@@ -420,8 +420,8 @@ def _b_arrayfun2(f, *a, nargout=1):
     if any(type(x) is MStructArr for x in a):
         args = list(a)
         uniform = True
-        while len(args) >= 2 and type(args[-2]) is str and args[-2] in ('UniformOutput', 'ErrorHandler'):
-            if args[-2] == 'UniformOutput':
+        while len(args) >= 2 and type(args[-2]) is str and args[-2].lower() in ('uniformoutput', 'errorhandler'):
+            if args[-2].lower() == 'uniformoutput':
                 uniform = _t(args[-1])
             args = args[:-2]
         shape = args[0].a.shape if type(args[0]) is MStructArr else _shape(args[0])
@@ -441,12 +441,15 @@ def _b_arrayfun2(f, *a, nargout=1):
             outs = []
             for o in range(nout):
                 arr = np.empty(shape)
+                isb = n > 0
                 for k in range(n):
                     v = res[o].reshape(-1, order='F')[k]
                     if _numel(v) != 1 or type(v) in (MCell, MStruct, str, MStructArr):
                         raise MError("Non-scalar in Uniform output, at index %d, output %d.\nSet 'UniformOutput' to false." % (k + 1, o + 1))
+                    if type(v) is not bool and not (type(v) is np.ndarray and v.dtype == bool):
+                        isb = False
                     arr.reshape(-1, order='F')[k] = _f(v)
-                outs.append(_r(arr))
+                outs.append(_r(arr.astype(bool) if isb else arr))
             return tuple(outs) if nout > 1 else outs[0]
         return tuple(MCell(r) for r in res) if nout > 1 else MCell(res[0])
     return _arrayfun_base0(f, *a, nargout=nargout)
@@ -519,6 +522,8 @@ def _t(x):
 def _spm(x):
     """operand -> (kind, value): 's' sparse matrix, 'c' scalar, 'd' dense ndarray"""
     if type(x) is MSparse:
+        if x.m.shape == (1, 1):
+            return 'c', float(x.m[0, 0]) if x.m.dtype != bool else float(bool(x.m[0, 0]))
         return 's', x.m
     v = _n(x)
     if type(v) is np.ndarray and v.size != 1:
@@ -795,6 +800,8 @@ def _sp_cat(items, how):
     mats = []
     for x in items:
         if type(x) is MSparse:
+            if x.m.shape[0] * x.m.shape[1] == 0 and x.m.shape in ((0, 0),) or (x.m.shape[0] == 0 and x.m.shape[1] == 0):
+                continue
             mats.append(x.m)
         elif _ishomog_empty(x):
             continue
@@ -1096,7 +1103,7 @@ def _b_eigs(A, *a, nargout=1):
             which = m_.get(s_.lower(), 'LM')
         elif type(s_) is not MStruct:
             sigma = _f(s_)
-    k = min(k, n - 2) if n > 2 else n
+    k = min(k, n) if n <= 50 else min(k, n - 2)
     sym = (abs(M - M.T) > 1e-12 * (abs(M).max() if M.nnz else 1)).nnz == 0
     if n <= 50:
         w, Vv = np.linalg.eigh(M.toarray()) if sym else np.linalg.eig(M.toarray())
@@ -1132,22 +1139,31 @@ def _b_eigs(A, *a, nargout=1):
     return _r(np.asarray(w).reshape(-1, 1))
 
 def _iter_solver(kind):
-    def f(A, b, tol=None, maxit=None, *rest, nargout=1):
+    def f(A, b, *rest, nargout=1):
+        rest = list(rest)
+        if kind == 'gmres' and rest:
+            rest = rest[1:]                       # gmres(A,b,restart,tol,maxit)
+        tol = rest[0] if len(rest) > 0 else None
+        maxit = rest[1] if len(rest) > 1 else None
         from scipy.sparse import linalg as spl
         M = A.m if type(A) is MSparse else (_sps().csc_matrix(_na(A)) if not callable(A) else None)
         bb = _flat(b)
         tol = 1e-6 if _empty(tol) else _f(tol)
         maxit = min(bb.size, 20) if _empty(maxit) else _i(maxit)
         fn = {'pcg': spl.cg, 'bicgstab': spl.bicgstab, 'gmres': spl.gmres, 'minres': spl.minres}[kind]
+        maxit = max(maxit, 1)
+        its = [0]
+        def cb(*_a):
+            its[0] += 1
         try:
-            x, info = fn(M, bb, rtol=tol, maxiter=maxit)
+            x, info = fn(M, bb, rtol=tol, maxiter=maxit, callback=cb)
         except TypeError:
-            x, info = fn(M, bb, tol=tol, maxiter=maxit)
+            x, info = fn(M, bb, tol=tol, maxiter=maxit, callback=cb)
         relres = float(np.linalg.norm(bb - M @ x) / max(np.linalg.norm(bb), 1e-300))
         flag = 0.0 if info == 0 else 1.0
         if nargout < 2 and flag != 0:
             _out('%s stopped at iteration %d without converging to the desired tolerance %g\nbecause the maximum number of iterations was reached.\nThe iterate returned has relative residual %.2g.\n' % (kind, maxit, tol, relres))
-        out = (_r(x.reshape(-1, 1)), flag, relres, float(maxit if info else 0))
+        out = (_r(x.reshape(-1, 1)), flag, relres, float(its[0]))
         return out[:nargout] if nargout > 1 else out[0]
     return f
 for _k in ('pcg', 'bicgstab', 'gmres', 'minres'):
@@ -1165,6 +1181,12 @@ def _b_spy(S, *a, nargout=0):
     ax['xlim'] = [0.0, m.shape[1] + 1.0]; ax['ylim'] = [0.0, m.shape[0] + 1.0]
     _touch()
     return None
+
+_lin_b0 = _lin
+def _lin(k, N, read=True, pos=None, nargs=1):
+    if type(k) is MSparse:
+        k = _r(k.m.toarray())
+    return _lin_b0(k, N, read, pos, nargs)
 
 _init_ns()
 _NS['MStructArr'] = MStructArr

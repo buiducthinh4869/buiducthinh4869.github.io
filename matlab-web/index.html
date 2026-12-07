@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MATLAB Web — Trình mô phỏng MATLAB cho học tập</title>
-<meta name="description" content="Trình mô phỏng MATLAB chạy hoàn toàn trong trình duyệt (NumPy/SciPy qua WebAssembly) để dạy và học mô hình lý thuyết kinh tế.">
+<title>MATLAB Web — Trình mô phỏng MATLAB (tham khảo, không thay thế MATLAB)</title>
+<meta name="description" content="Trình mô phỏng MATLAB chạy trong trình duyệt (NumPy/SciPy qua WebAssembly) phục vụ các nhà nghiên cứu. Kết quả chỉ mang tính tham khảo, không thay thế MATLAB thật.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 22 L12 9 L17 15 L22 6 L29 24 Z' fill='%23E16737'/%3E%3Cpath d='M3 22 L12 9 L17 15 Z' fill='%230076A8'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/dialog/dialog.css">
@@ -193,6 +193,13 @@
     <div class="crumbs"><span>▸</span><span>/</span><span>▸</span><span id="crumb-folder">MATLAB Drive</span><span>▸</span></div>
   </div>
 
+  <!-- ================= DISCLAIMER (always visible) ================= -->
+  <div id="disclaimer-bar" role="note">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-info"/></svg>
+    <span><b>Lưu ý:</b> Đây chỉ là <b>trình mô phỏng MATLAB</b> phục vụ các nhà nghiên cứu và người học. Kết quả <b>chỉ mang tính tham khảo</b> và <b>không thay thế được MATLAB® thật</b>. Với kết quả đưa vào nghiên cứu hay công bố, hãy kiểm tra lại bằng MATLAB hoặc GNU Octave.</span>
+    <a href="#" data-act="about">Chi tiết</a>
+  </div>
+
   <!-- ================= DESKTOP ================= -->
   <main id="desktop">
     <section id="pane-folder" class="pane">
@@ -259,7 +266,7 @@
     <span id="st-engine"></span>
     <span class="st-spacer"></span>
     <span id="st-pos"></span>
-    <a href="#" data-act="about" class="st-disclaimer">Trình mô phỏng phục vụ học tập — không thay thế MATLAB®</a>
+    <a href="#" data-act="about" class="st-disclaimer">Trình mô phỏng phục vụ nghiên cứu — kết quả tham khảo, không thay thế MATLAB®</a>
   </footer>
 </div>
 

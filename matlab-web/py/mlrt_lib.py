@@ -2042,7 +2042,7 @@ def _b_version(*a, nargout=1): return '9.14 (MATLAB Web simulator, NumPy/SciPy e
 @bi('ver')
 def _b_ver(*a, nargout=1):
     import scipy
-    _out('-----------------------------------------------------------------\nMATLAB Web (trình mô phỏng học tập — không phải MATLAB của MathWorks)\nEngine: Python %s, NumPy %s, SciPy %s (Pyodide/WebAssembly)\n-----------------------------------------------------------------\n' % (sys.version.split()[0], np.__version__, scipy.__version__))
+    _out('-----------------------------------------------------------------\nMATLAB Web (trình mô phỏng phục vụ nghiên cứu — kết quả tham khảo, không thay thế MATLAB của MathWorks)\nEngine: Python %s, NumPy %s, SciPy %s (Pyodide/WebAssembly)\n-----------------------------------------------------------------\n' % (sys.version.split()[0], np.__version__, scipy.__version__))
 @bi('computer')
 def _b_computer(*a, nargout=1): return 'WASM'
 @bi('ispc')

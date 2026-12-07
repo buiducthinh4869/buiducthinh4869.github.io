@@ -2,7 +2,7 @@
 
 Trình mô phỏng môi trường MATLAB **chạy hoàn toàn trong trình duyệt**, dành cho nghiên cứu sinh và học viên làm **mô hình lý thuyết kinh tế** (tăng trưởng, quy hoạch động, DSGE tuyến tính, cân bằng tổng quát) khi chưa có giấy phép MATLAB. Đây là phần tiếp nối của [Stata Web](https://buiducthinh4869.github.io/stata-web/).
 
-> **Miễn trừ trách nhiệm.** Đây chỉ là trình mô phỏng phục vụ giảng dạy và học tập, không phải MATLAB® của MathWorks và không thay thế MATLAB. Kết quả chỉ mang tính tham khảo. Người dùng tự chịu trách nhiệm khi đưa kết quả vào nghiên cứu, luận án hay công bố. Với kết quả cần công bố, hãy chạy lại bằng MATLAB hoặc GNU Octave. MATLAB® là thương hiệu của The MathWorks, Inc.; dự án không liên kết với MathWorks.
+> **Miễn trừ trách nhiệm.** MATLAB Web chỉ là **trình mô phỏng MATLAB** phục vụ các nhà nghiên cứu và người học. Đây không phải MATLAB® của MathWorks và **không thay thế được MATLAB thật**. Mọi kết quả **chỉ mang tính tham khảo**; người dùng tự chịu trách nhiệm khi đưa kết quả vào nghiên cứu, luận án hay công bố. Với kết quả cần công bố, hãy chạy lại bằng MATLAB hoặc GNU Octave. MATLAB® là thương hiệu của The MathWorks, Inc.; dự án không liên kết với MathWorks.
 
 ## Tính năng
 

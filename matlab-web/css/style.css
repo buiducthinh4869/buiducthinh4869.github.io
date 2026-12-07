@@ -80,6 +80,12 @@ button.run svg use { filter: drop-shadow(0 1px 0 rgba(0,0,0,.15)); }
 .ab-ico { width: 15px; height: 15px; margin: 0 4px 0 6px; }
 .crumbs { flex: 1; display: flex; gap: 6px; align-items: center; height: 20px; border: 1px solid #C9D1DA; background: #fff; padding: 0 6px; color: #374151; }
 
+/* disclaimer bar */
+#disclaimer-bar { flex: none; display: flex; align-items: center; gap: 8px; min-height: 26px; padding: 3px 10px; background: #FFF4D6; border-bottom: 1px solid #E8C770; color: #4A3B00; font-size: 12px; line-height: 1.35; }
+#disclaimer-bar svg { width: 15px; height: 15px; flex: none; }
+#disclaimer-bar span { flex: 1; }
+#disclaimer-bar a { color: var(--accent); white-space: nowrap; }
+
 /* ---------------- desktop ---------------- */
 #desktop { flex: 1; display: flex; min-height: 0; padding: 3px; gap: 0; }
 .pane { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--border); min-width: 0; min-height: 0; }
@@ -225,6 +231,8 @@ button.run svg use { filter: drop-shadow(0 1px 0 rgba(0,0,0,.15)); }
 #modal-body kbd { border: 1px solid #CBD2DA; border-bottom-width: 2px; }
 #modal-body pre { background: #F6F8FA; border: 1px solid #E5E7EB; padding: 8px 10px; font-family: var(--mono); font-size: 12px; overflow: auto; }
 #modal-body .warnbox { background: #FFF7E6; border: 1px solid #F5D08A; padding: 8px 12px; margin: 10px 0; }
+#modal-body .ackrow { margin-top: 12px; display: flex; gap: 8px; align-items: flex-start; font-weight: 600; }
+#modal-body .btn:disabled { opacity: .45; cursor: default; }
 #modal-body .btnrow { margin-top: 14px; display: flex; gap: 8px; justify-content: flex-end; }
 #modal-body .btn { border: 1px solid #7A8794; background: #F8FAFC; padding: 4px 14px; cursor: pointer; border-radius: 2px; }
 #modal-body .btn.primary { background: var(--accent); color: #fff; border-color: #005A80; }

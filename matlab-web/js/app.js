@@ -3,7 +3,8 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '1.0.0';
+  const APP_VERSION = '1.0.1';
+  const DISCLAIMER_VERSION = '1';
   const VQ = '?v=' + APP_VERSION;
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -889,10 +890,10 @@
     $('#modal').classList.remove('hidden');
   }
   function closeModal() { $('#modal').classList.add('hidden'); }
-  const DISCLAIMER = `<div class="warnbox"><b>Miễn trừ trách nhiệm.</b> Đây chỉ là <b>trình mô phỏng MATLAB phục vụ giảng dạy và học tập</b>, không phải MATLAB® của MathWorks và không thay thế MATLAB. Kết quả chỉ mang tính tham khảo; người dùng tự chịu trách nhiệm khi đưa kết quả vào nghiên cứu, luận án hay công bố. Trang web không chịu trách nhiệm về bất kỳ sai lệch nào. Với kết quả cần công bố, hãy chạy lại bằng MATLAB hoặc GNU Octave.</div>`;
+  const DISCLAIMER = `<div class="warnbox"><b>Miễn trừ trách nhiệm.</b> MATLAB Web chỉ là <b>trình mô phỏng MATLAB</b>, xây dựng để <b>phục vụ các nhà nghiên cứu và người học</b>. Đây không phải MATLAB® của MathWorks và <b>không thay thế được MATLAB thật</b>. Mọi kết quả <b>chỉ mang tính tham khảo</b>: thuật toán số, số ngẫu nhiên và cách xử lý một số trường hợp có thể khác MATLAB. Người dùng tự chịu trách nhiệm khi đưa kết quả vào nghiên cứu, luận án hay công bố; trang web không chịu trách nhiệm về bất kỳ sai lệch nào. Với kết quả cần công bố, hãy chạy lại bằng MATLAB hoặc GNU Octave.</div>`;
   function showAbout() {
     showModal('Giới thiệu & miễn trừ trách nhiệm', `
-      <p><b>MATLAB Web</b> là trình mô phỏng môi trường MATLAB chạy hoàn toàn trên trình duyệt, dành cho nghiên cứu sinh và học viên làm mô hình lý thuyết kinh tế (tăng trưởng, DSGE, quy hoạch động, cân bằng tổng quát) nhưng chưa có giấy phép MATLAB.</p>
+      <p><b>MATLAB Web</b> là trình mô phỏng môi trường MATLAB chạy hoàn toàn trên trình duyệt, phục vụ các nhà nghiên cứu, nghiên cứu sinh và học viên làm mô hình lý thuyết kinh tế (tăng trưởng, DSGE, quy hoạch động, cân bằng tổng quát) khi chưa có giấy phép MATLAB.</p>
       ${DISCLAIMER}
       <h4>Cách hoạt động</h4>
       <p>Mã MATLAB được dịch sang Python rồi chạy bằng <b>NumPy/SciPy</b> trong trình duyệt qua Pyodide (WebAssembly). Các thuật toán số là các thư viện đã được kiểm chứng lâu năm: MINPACK (fsolve), LAPACK (đại số tuyến tính, QZ), Dormand–Prince (ode45), Brent (fzero), Nelder–Mead (fminsearch), SLSQP (fmincon). Mã và dữ liệu không rời khỏi máy của bạn.</p>
@@ -920,7 +921,13 @@
       <p>Mở <b>HOME → Ví dụ</b> và chọn <i>Làm quen</i> hoặc một mô hình (Solow–Ramsey, VFI, RBC, Aiyagari), rồi bấm <b>Run</b>.</p>
       <p>Lần đầu mở trang, trình duyệt cần tải bộ máy tính toán (~30 MB), những lần sau sẽ nhanh hơn nhờ cache.</p>
       ${DISCLAIMER}
-      <div class="btnrow"><button class="btn" data-act="openexample" data-file="gioi_thieu.m">Mở ví dụ Làm quen</button><button class="btn primary" data-act="closemodal">Đã hiểu</button></div>`);
+      ${first ? '<label class="ackrow"><input type="checkbox" id="ack-disclaimer"> Tôi hiểu đây là trình mô phỏng, kết quả chỉ mang tính tham khảo và không thay thế được MATLAB thật.</label>' : ''}
+      <div class="btnrow"><button class="btn" data-act="openexample" data-file="gioi_thieu.m" ${first ? 'disabled' : ''}>Mở ví dụ Làm quen</button><button class="btn primary" data-act="${first ? 'ackdisclaimer' : 'closemodal'}" ${first ? 'disabled' : ''}>Đã hiểu</button></div>`);
+    if (first) {
+      const cb = $('#ack-disclaimer');
+      cb.addEventListener('change', () => { $$('#modal-body .btnrow .btn').forEach(b => { b.disabled = !cb.checked; }); });
+      $('#modal-body [data-act="openexample"]').addEventListener('click', () => store.set('ack', DISCLAIMER_VERSION), true);
+    }
     store.set('seen', APP_VERSION);
   }
   function showShortcuts() {
@@ -1014,7 +1021,8 @@
       case 'quickstart': showQuickstart(false); break;
       case 'about': showAbout(); break;
       case 'shortcuts': showShortcuts(); break;
-      case 'closemodal': closeModal(); break;
+      case 'closemodal': if (store.get('ack', null) !== DISCLAIMER_VERSION && $('#ack-disclaimer')) break; closeModal(); break;
+      case 'ackdisclaimer': store.set('ack', DISCLAIMER_VERSION); closeModal(); break;
       case 'layout': resetLayout(); break;
       case 'fontbig': setFont(state.fontSize + 1); break;
       case 'fontsmall': setFont(state.fontSize - 1); break;
@@ -1194,10 +1202,10 @@
       else if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); saveActive(); }
       else if (e.ctrlKey && e.key === '0' && !e.shiftKey) { e.preventDefault(); cmdInputEl().focus(); }
       else if (e.ctrlKey && (e.key === ')' || (e.shiftKey && e.key === '0'))) { e.preventDefault(); if (cm) cm.focus(); }
-      else if (e.key === 'Escape') { closeMenus(); if (!$('#modal').classList.contains('hidden')) closeModal(); }
+      else if (e.key === 'Escape') { closeMenus(); if (!$('#modal').classList.contains('hidden') && !$('#ack-disclaimer')) closeModal(); }
       else if (e.ctrlKey && (e.key === 'c' || e.key === 'C') && state.busy && !window.getSelection().toString() && document.activeElement !== cmdInputEl() && !(cm && cm.hasFocus())) { stopRun(); }
     });
-    $('#modal').addEventListener('mousedown', (e) => { if (e.target.id === 'modal') closeModal(); });
+    $('#modal').addEventListener('mousedown', (e) => { if (e.target.id === 'modal' && !$('#ack-disclaimer')) closeModal(); });
     window.addEventListener('resize', () => { resizeFigs(); sendTermWidth(); });
     window.addEventListener('beforeunload', (e) => {
       const dirty = Object.keys(state.docs).some(isDirty);
@@ -1232,9 +1240,9 @@
     store.set('drafts', {});
     if (!state.tabs.length) activateTab(-1);
     renderTabs();
-    appendOut(`<span class="help"><b>MATLAB Web</b> — trình mô phỏng MATLAB chạy trong trình duyệt để học và giảng dạy mô hình lý thuyết. Kết quả chỉ mang tính tham khảo, <a href="#" data-act="about">không thay thế MATLAB</a>. Gõ <code>help</code> để xem trợ giúp.</span>`, 'html');
+    appendOut(`<span class="help"><b>MATLAB Web</b> — trình mô phỏng MATLAB phục vụ các nhà nghiên cứu. <b>Kết quả chỉ mang tính tham khảo, không thay thế được MATLAB thật</b> (<a href="#" data-act="about">chi tiết</a>). Gõ <code>help</code> để xem trợ giúp.</span>`, 'html');
     startWorker();
-    if (store.get('seen', null) !== APP_VERSION) showQuickstart(true);
+    if (store.get('ack', null) !== DISCLAIMER_VERSION) showQuickstart(true);
     cmdInputEl().focus();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

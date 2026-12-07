@@ -21,7 +21,7 @@
     magic: ['Tạo mảng', 'M = magic(n)', 'Ma phương n×n.'],
     cat: ['Tạo mảng', 'C = cat(dim,A,B)', 'Ghép mảng theo chiều dim.'],
     cell: ['Cell & struct', 'C = cell(m,n)', 'Tạo cell array rỗng.'],
-    struct: ['Cell & struct', "s = struct('a',1,'b',2)", 'Tạo struct (cấu trúc) với các trường.'],
+    struct: ['Cell & struct', "s = struct('a',1,'b',2) | struct('a',{1,2})", 'Tạo struct; nếu giá trị là cell có nhiều phần tử thì tạo mảng struct (vd. struct(\'beta\',{0.96,0.99})).'],
     // ---- Kích thước
     size: ['Kích thước', '[m,n] = size(A) | size(A,dim)', 'Kích thước mảng.'],
     numel: ['Kích thước', 'n = numel(A)', 'Số phần tử.'],
@@ -195,6 +195,20 @@
     view: ['Đồ thị', 'view(az,el) | view(2)', 'Góc nhìn 3D.'],
     sgtitle: ['Đồ thị', "sgtitle('Hàm phản ứng xung')", 'Tiêu đề chung cho toàn figure.'],
     close: ['Đồ thị', 'close all | close(2)', 'Đóng figure.'],
+    // ---- Ma trận thưa
+    sparse: ['Ma trận thưa', 'S = sparse(A) | sparse(i,j,v,m,n) | sparse(m,n)', 'Tạo ma trận thưa (chỉ lưu phần tử khác 0; các cặp (i,j) trùng được cộng dồn). Phép toán giữ dạng thưa như MATLAB; S\\b dùng bộ giải thưa.'],
+    full: ['Ma trận thưa', 'A = full(S)', 'Chuyển ma trận thưa sang ma trận đầy đủ.'],
+    speye: ['Ma trận thưa', 'S = speye(n)', 'Ma trận đơn vị dạng thưa.'],
+    spdiags: ['Ma trận thưa', 'S = spdiags(B,d,m,n)', 'Ma trận thưa từ các đường chéo (cột của B đặt vào đường chéo d). Dùng dựng ma trận upwind trong mô hình thời gian liên tục (HACT).'],
+    issparse: ['Ma trận thưa', 'tf = issparse(S)', 'Kiểm tra ma trận thưa.'],
+    nnz: ['Ma trận thưa', 'n = nnz(S)', 'Số phần tử khác 0.'],
+    nonzeros: ['Ma trận thưa', 'v = nonzeros(S)', 'Các phần tử khác 0 (theo thứ tự cột).'],
+    eigs: ['Ma trận thưa', "d = eigs(A,k,'smallestabs') | [V,D] = eigs(A,k)", 'Một số trị riêng của ma trận lớn/thưa (ARPACK).'],
+    pcg: ['Ma trận thưa', '[x,flag] = pcg(A,b,tol,maxit)', 'Gradient liên hợp cho hệ đối xứng xác định dương. Có cả bicgstab, gmres, minres.'],
+    spy: ['Ma trận thưa', 'spy(S)', 'Vẽ cấu trúc phần tử khác 0 của ma trận.'],
+    sprand: ['Ma trận thưa', 'S = sprand(m,n,density)', 'Ma trận thưa ngẫu nhiên.'],
+    // ---- Mảng struct
+    struct_array: ['Cell & struct', "s = struct('a',{1,2,3}); s(2).a; [s.a]; s(end+1).a = 4", 'Mảng struct: mỗi phần tử có cùng các trường. Truy cập s(i).f, gom giá trị bằng [s.f] hoặc {s.f}, thêm phần tử bằng s(end+1).f = ..., xóa bằng s(i) = [].'],
     // ---- Tệp
     readmatrix: ['Tệp', "A = readmatrix('data.csv')", 'Đọc ma trận số từ tệp CSV/TXT trong Current Folder.'],
     writematrix: ['Tệp', "writematrix(A,'out.csv')", 'Ghi ma trận ra CSV (xuất hiện ở Current Folder).'],

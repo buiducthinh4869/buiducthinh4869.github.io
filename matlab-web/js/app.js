@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '1.0.1';
+  const APP_VERSION = '1.1.0';
   const DISCLAIMER_VERSION = '1';
   const VQ = '?v=' + APP_VERSION;
   const $ = (s, r) => (r || document).querySelector(s);
@@ -22,6 +22,7 @@
     { file: 'rbc_klein.m', title: 'RBC tuyến tính hóa: giải bằng QZ (Klein 2000)', desc: 'fsolve trạng thái dừng, ordqz, IRF, mô men' },
     { file: 'consumer_ge.m', title: 'Tối ưu & cân bằng tổng quát tĩnh', desc: 'fmincon, fsolve, fminsearch, Cournot, nền kinh tế trao đổi' },
     { file: 'aiyagari.m', title: 'Aiyagari (1994): tiết kiệm phòng ngừa & cân bằng', desc: 'Hộ gia đình không đồng nhất, phân phối dừng, fzero theo lãi suất' },
+    { file: 'huggett_hact.m', title: 'Huggett thời gian liên tục (Achdou–Moll, HACT)', desc: 'Ma trận thưa: spdiags, speye, A\\b, phân phối dừng A\'g = 0, spy' },
   ];
 
   // ======================================================== state
@@ -703,6 +704,10 @@
     const box = $('#var-view');
     if (d.error) { box.innerHTML = `<div class="var-head">Biến <b>${esc(name)}</b> không còn trong Workspace.</div>`; return; }
     if (d.kind === 'text') { box.innerHTML = `<div class="var-head"><b>${esc(name)}</b></div><pre style="padding:8px 12px;font-family:var(--mono)">${esc(d.text)}</pre>`; return; }
+    if (d.kind === 'structarr') {
+      box.innerHTML = `<div class="var-head"><b>${esc(name)}</b> — ${esc(d.shape.join('×'))} struct array</div><table class="var-table"><thead><tr><th class="rh"></th>${d.fields.map(f => `<th>${esc(f)}</th>`).join('')}</tr></thead><tbody>${d.rows.map((r, i) => `<tr><th class="rh">${i + 1}</th>${r.map(v => `<td class="l">${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+      return;
+    }
     if (d.kind === 'struct') {
       box.innerHTML = `<div class="var-head"><b>${esc(name)}</b> — 1×1 struct</div><table class="var-table"><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody>${d.rows.map(r => `<tr><td class="l">${esc(r[0])}</td><td class="l">${esc(r[1])}</td></tr>`).join('')}</tbody></table>`;
       return;

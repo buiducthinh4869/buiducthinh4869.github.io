@@ -7,7 +7,7 @@ Trình mô phỏng môi trường MATLAB **chạy hoàn toàn trong trình duy�
 ## Tính năng
 
 - **Giao diện giống MATLAB:** toolstrip HOME / PLOTS / EDITOR, Current Folder, Editor nhiều thẻ (tô màu cú pháp, section `%%`, thụt lề tự động), Command Window (lịch sử lệnh, Tab gợi ý), Workspace (bảng biến, trình xem biến), Figures (dock thành thẻ hoặc tách cửa sổ nổi, xoay 3D, lưu PNG).
-- **Ngôn ngữ:** ma trận, chỉ số 1-based, `end`, mở rộng ngầm (implicit expansion), tự mở rộng khi gán, xóa bằng `[]`, ngữ nghĩa sao chép giá trị, cell, struct, function handle, hàm ẩn danh, hàm cục bộ trong script, tệp hàm riêng, `nargin`/`nargout`/`varargin`, nhiều output, `try/catch`, `switch`, `global`, `persistent`, `eval`, cú pháp lệnh (`hold on`, `format long`).
+- **Ngôn ngữ:** ma trận, ma trận thưa (`sparse`, `spdiags`, `speye`, `eigs`, `pcg`, `S\b`), mảng struct (`s(i).f`, `[s.f]`, `struct('a',{1,2})`), chỉ số 1-based, `end`, mở rộng ngầm (implicit expansion), tự mở rộng khi gán, xóa bằng `[]`, ngữ nghĩa sao chép giá trị, cell, struct, function handle, hàm ẩn danh, hàm cục bộ trong script, tệp hàm riêng, `nargin`/`nargout`/`varargin`, nhiều output, `try/catch`, `switch`, `global`, `persistent`, `eval`, cú pháp lệnh (`hold on`, `format long`).
 - **Hơn 550 hàm dựng sẵn**, trong đó có:
   - Tối ưu & phương trình: `fsolve`, `fzero`, `fminsearch`, `fminunc`, `fmincon`, `fminbnd`, `lsqnonlin`, `linprog`, `quadprog`
   - ODE & tích phân: `ode45`, `ode23`, `ode15s` (có `odeset`, `Events`, `deval`), `integral`, `integral2`, `trapz`
@@ -16,7 +16,7 @@ Trình mô phỏng môi trường MATLAB **chạy hoàn toàn trong trình duy�
   - Thống kê: `normcdf`, `norminv`, `mvnrnd`, `histcounts`, `prctile`, …
   - Đồ thị: `plot`, `subplot`, `tiledlayout`, `surf`, `mesh`, `contour(f)`, `quiver`, `bar`, `histogram`, `scatter`, `fplot`, `fimplicit`, `xline`/`yline`, nhãn có ký hiệu TeX (`\alpha`, `k_t`, `\dot{c}`)
   - Tệp: `readmatrix`, `writematrix`, `save`/`load` (.mat đọc được bằng MATLAB thật), `fopen`/`fprintf`
-- **6 mô hình mẫu có chú thích tiếng Việt:** làm quen; Solow–Ramsey (sơ đồ pha, đường yên ngựa); VFI tăng trưởng ngẫu nhiên (Tauchen); RBC giải bằng QZ theo Klein (2000); tối ưu hóa & cân bằng tổng quát tĩnh; Aiyagari (1994).
+- **7 mô hình mẫu có chú thích tiếng Việt:** làm quen; Solow–Ramsey (sơ đồ pha, đường yên ngựa); VFI tăng trưởng ngẫu nhiên (Tauchen); RBC giải bằng QZ theo Klein (2000); tối ưu hóa & cân bằng tổng quát tĩnh; Aiyagari (1994); Huggett thời gian liên tục theo Achdou–Han–Lasry–Lions–Moll (ma trận thưa).
 - Riêng tư: mã và dữ liệu không rời khỏi máy người dùng. Tệp được lưu trong trình duyệt (localStorage); trên Chrome/Edge có thể mở trực tiếp một thư mục trên máy.
 
 ## Kiến trúc
@@ -38,14 +38,15 @@ Phần cú pháp và ngữ nghĩa MATLAB do dự án tự viết. Mọi thuật 
 | `js/worker.js` | Web Worker tải Pyodide + NumPy + SciPy và chạy mã |
 | `js/figures.js` | Vẽ figure bằng Plotly theo phong cách trục của MATLAB |
 | `js/helpdata.js` | Trợ giúp tiếng Việt cho các hàm (`help fsolve`) |
-| `py/mlrt.py`, `py/mlrt_lib.py`, `py/mlrt_plot.py` | Runtime: kiểu dữ liệu, chỉ số, hiển thị, thư viện hàm, đồ thị |
+| `py/mlrt.py`, `py/mlrt_lib.py`, `py/mlrt_plot.py`, `py/mlrt_ext.py` | Runtime: kiểu dữ liệu, chỉ số, hiển thị, thư viện hàm, đồ thị; mảng struct và ma trận thưa |
 | `examples/` | Mô hình mẫu |
 | `tests/` | Bộ kiểm thử (chạy bằng CPython + Node) |
 
 ## Khác biệt đã biết so với MATLAB
 
 - `rand` cho cùng chuỗi số với MATLAB sau `rng(seed)`; `randn` thì khác (vd. `rng(0); randn` cho -0.7733, MATLAB cho 0.5377), nên kết quả mô phỏng Monte Carlo chỉ khớp về mặt thống kê.
-- Chưa hỗ trợ: mảng struct (`s(2).x`, `struct('a',{1,2})`; dùng cell chứa struct thay thế), classdef/OOP, ma trận ký tự nhiều hàng, kiểu `string` (chuỗi trong nháy kép được coi là char), kiểu số nguyên thật (`int32(5)/int32(2)` cho 2.5 thay vì 3), Symbolic Toolbox, Simulink, Dynare.
+- Ma trận thưa: các hàm chưa hỗ trợ trực tiếp dạng thưa sẽ tự chuyển sang ma trận đầy đủ (chỉ khi ma trận không quá lớn); `sum`/`max` của ma trận thưa trả về kết quả hợp lệ nhưng có thể khác MATLAB về việc giữ dạng thưa.
+- Chưa hỗ trợ: `[s.f] = deal(...)` (gán nhiều phần tử struct một lúc), classdef/OOP, ma trận ký tự nhiều hàng, kiểu `string` (chuỗi trong nháy kép được coi là char), kiểu số nguyên thật (`int32(5)/int32(2)` cho 2.5 thay vì 3), Symbolic Toolbox, Simulink, Dynare.
 - `fminsearch` với `'Display','iter'` chưa in bảng từng vòng lặp.
 - Vòng lặp vô hướng chậm hơn MATLAB vì không có JIT: hãy vector hóa (xem `examples/vfi_growth.m`).
 - Nút **Stop** khởi động lại bộ máy, nên Workspace bị xóa.
@@ -58,6 +59,8 @@ Cần Node.js và Python 3 có NumPy/SciPy:
 ```bash
 python3 tests/runm.py tests/semantics.m     # ~250 assert về ngữ nghĩa: phải in ALL SEMANTICS TESTS PASSED
 python3 tests/runm.py tests/regressions.m   # các lỗi từng phát hiện: phải in R2 OK
+python3 tests/runm.py tests/structarrays.m  # mảng struct: STRUCT ARRAYS OK
+python3 tests/runm.py tests/sparse.m        # ma trận thưa: SPARSE OK
 python3 tests/runm.py examples/rbc_klein.m  # chạy một ví dụ
 python3 tests/runm.py file.m --py           # xem mã Python được sinh ra
 ```

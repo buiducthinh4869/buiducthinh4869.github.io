@@ -813,8 +813,13 @@
         default: throw new MSyntaxError('Unsupported expression.', 0, 0);
       }
     }
+    gFcsl(x, ctx) {
+      const b = this.gx(x.base, ctx);
+      return `*_fcsl(${b}, ${x.dyn ? this.gx(x.dyn, ctx) : pyStr(x.name)})`;
+    }
     gElem(x, ctx) {
       if (x.t === 'idx' && x.br === '{}') return '*' + this.gCsl(x, ctx);
+      if (x.t === 'fld') return this.gFcsl(x, ctx);
       return this.gx(x, ctx);
     }
     gMat(e, ctx) {
@@ -844,6 +849,7 @@
     }
     gArg(a, ctx) {
       if (a.t === 'idx' && a.br === '{}') return '*' + this.gCsl(a, ctx);
+      if (a.t === 'fld') return this.gFcsl(a, ctx);
       return this.gx(a, ctx);
     }
     gCsl(e, ctx) {
@@ -940,6 +946,10 @@
             } else {
               this.emit(ind, `_exs(V, ${pyStr(e.name)}, ${s.show ? 'True' : 'False'})`);
             }
+            return;
+          }
+          if (e.t === 'fld') {
+            this.emit(ind, `_ans_multi(V, [${this.gFcsl(e, ctx)}], ${s.show ? 'True' : 'False'})`);
             return;
           }
           this.emit(ind, `_ans(V, ${this.gx(e, ctx, '0')}, ${s.show ? 'True' : 'False'})`);

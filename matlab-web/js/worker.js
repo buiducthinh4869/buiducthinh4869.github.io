@@ -1,0 +1,156 @@
+/* worker.js — runs Pyodide (NumPy/SciPy) + the MATLAB runtime off the main thread. */
+/* global loadPyodide, MTranspiler */
+'use strict';
+
+const PYODIDE_VERSION = '0.26.4';
+const PYODIDE_URL = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
+const RUNTIME_PARTS = ['../py/mlrt.py', '../py/mlrt_lib.py', '../py/mlrt_plot.py'];
+const VERSION_TAG = self.location.search || '';
+
+importScripts(PYODIDE_URL + 'pyodide.js');
+importScripts('transpiler.js' + VERSION_TAG);
+
+let py = null;
+let M = null;          // runtime module (Python dict-like proxy)
+let ready = false;
+const queue = [];
+
+function post(type, data) { self.postMessage(Object.assign({ type }, data || {})); }
+
+function emit(stream, text) {
+  // called from Python for every output chunk
+  if (stream === 'figs') post('figs', { json: text });
+  else if (stream === 'clc') post('clc');
+  else if (stream === 'help') post('help', { name: text });
+  else if (stream === 'save_fig') post('savefig', { json: text });
+  else post('out', { stream, text });
+}
+
+async function init() {
+  try {
+    post('status', { text: 'Đang tải Python (Pyodide)…', progress: 5 });
+    py = await loadPyodide({ indexURL: PYODIDE_URL });
+    post('status', { text: 'Đang tải NumPy…', progress: 35 });
+    await py.loadPackage(['numpy']);
+    post('status', { text: 'Đang tải SciPy (lần đầu khá lâu, sau đó được lưu cache)…', progress: 55 });
+    await py.loadPackage(['scipy']);
+    post('status', { text: 'Đang khởi tạo bộ máy MATLAB…', progress: 85 });
+    const parts = await Promise.all(RUNTIME_PARTS.map(p => fetch(p + VERSION_TAG).then(r => {
+      if (!r.ok) throw new Error('Không tải được ' + p);
+      return r.text();
+    })));
+    const src = parts.join('\n');
+    py.FS.writeFile('/home/pyodide/mlrt_web.py', src);
+    py.runPython(`
+import sys
+sys.path.insert(0, '/home/pyodide')
+import mlrt_web as M
+`);
+    M = py.pyimport('mlrt_web');
+    M._EMIT.set(0, emit);
+    // eval / str2func hooks (need the JS transpiler)
+    M.eval_hook_setup((src, known) => {
+      const r = MTranspiler.translate(src, { name: '', mode: 'command', knownVars: JSON.parse(known) });
+      return r.code;
+    });
+    M.anon_hook_setup((s) => MTranspiler.translateAnon(s));
+    py.runPython('import scipy.optimize, scipy.integrate, scipy.interpolate, scipy.linalg, scipy.stats');
+    ready = true;
+    post('ready', { builtins: JSON.parse(M.builtin_names_json()) });
+    while (queue.length) handle(queue.shift());
+  } catch (e) {
+    post('fatal', { text: String(e && e.message || e) });
+  }
+}
+
+function syntaxErrorText(e, file, mode) {
+  if (e && e.isMSyntax) {
+    if (mode === 'command') return `Error: ${e.message}\n`;
+    return `Error: File: ${file}.m Line: ${e.line} Column: ${e.col}\n${e.message}\n`;
+  }
+  return `Error: ${e && e.message || e}\n`;
+}
+
+function defineFiles(files, skip) {
+  M.reset_definitions();
+  for (const [fname, content] of Object.entries(files)) {
+    if (!fname.endsWith('.m')) continue;
+    const name = fname.slice(0, -2);
+    if (name === skip) continue;
+    let code;
+    try {
+      const r = MTranspiler.translate(content, { name, mode: 'script', asScriptFunction: true });
+      code = r.code;
+    } catch (e) {
+      code = `_UF[${JSON.stringify(name)}] = _stub(${JSON.stringify(syntaxErrorText(e, name, 'script').trim())})\n`;
+    }
+    const res = M.run_python(code);
+    const ok = res.get(0);
+    if (!ok) {
+      post('out', { stream: 'warn', text: `Warning: could not load ${fname}: ${res.get(1)}` });
+    }
+    res.destroy();
+  }
+}
+
+function syncFS(fsFiles) {
+  if (!fsFiles) return;
+  for (const [n, b64] of Object.entries(fsFiles)) M.fs_put(n, b64);
+}
+
+function handle(msg) {
+  if (!ready) { queue.push(msg); return; }
+  switch (msg.type) {
+    case 'run': return doRun(msg);
+    case 'var': {
+      const j = M.var_json(msg.name);
+      post('var', { name: msg.name, json: j, target: msg.target });
+      return;
+    }
+    case 'termwidth': M._TERMW.set(0, msg.cols); return;
+    case 'fsremove': M.fs_remove(msg.name); return;
+  }
+}
+
+function doRun(msg) {
+  const t0 = performance.now();
+  let ok = true;
+  try {
+    syncFS(msg.fsFiles);
+    const files = msg.files || {};
+    const target = msg.name || '';
+    defineFiles(files, msg.mode === 'script' ? target : null);
+    let code;
+    try {
+      const known = JSON.parse(M.base_names_json());
+      const r = MTranspiler.translate(msg.code, { name: target || 'command', mode: msg.mode, lineOffset: msg.lineOffset || 0, knownVars: known });
+      if (r.kind === 'function') {
+        if (msg.mode === 'command') throw new MTranspiler.MSyntaxError('Function definitions are not supported in the Command Window. Create a file instead.', 1, 1);
+        // running a function file directly: call it with no arguments (like MATLAB's Run button)
+        const fn = r.functions[0];
+        code = r.code + `\ndef __main__(V):\n    _LN[0] = ${JSON.stringify(target)}\n    _ans(V, _call(${JSON.stringify(fn)}, [], 0), True)\n`;
+      } else {
+        code = r.code;
+      }
+    } catch (e) {
+      post('out', { stream: 'err', text: syntaxErrorText(e, target, msg.mode) });
+      ok = false;
+    }
+    if (ok) {
+      const res = M.run_python(code);
+      ok = res.get(0);
+      const err = res.get(1);
+      res.destroy();
+      if (!ok) post('out', { stream: 'err', text: err });
+    }
+  } catch (e) {
+    ok = false;
+    post('out', { stream: 'err', text: 'Internal error: ' + (e && e.message || e) + '\n' });
+  }
+  let ws = '[]', dirty = '{}';
+  try { ws = M.workspace_json(); dirty = M.fs_dirty_json(); } catch (e) { /* ignore */ }
+  post('done', { id: msg.id, ok, ws, dirty, ms: performance.now() - t0 });
+}
+
+self.onmessage = (ev) => handle(ev.data);
+init();

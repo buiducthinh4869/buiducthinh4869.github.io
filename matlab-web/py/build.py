@@ -1,0 +1,9 @@
+# Concatenate runtime parts into a single module source (used by tests and by the web worker build).
+import os
+HERE = os.path.dirname(os.path.abspath(__file__))
+PARTS = ['mlrt.py', 'mlrt_lib.py', 'mlrt_plot.py']
+def source():
+    return '\n'.join(open(os.path.join(HERE, p), encoding='utf-8').read() for p in PARTS)
+if __name__ == '__main__':
+    open(os.path.join(HERE, 'runtime.py'), 'w', encoding='utf-8').write(source())
+    print('runtime.py written')

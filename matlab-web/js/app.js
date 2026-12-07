@@ -1,0 +1,1241 @@
+/* app.js — MATLAB Web desktop UI */
+/* global CodeMirror, MTranspiler, MHelp, MFigures, Plotly */
+(function () {
+  'use strict';
+
+  const APP_VERSION = '1.0.0';
+  const VQ = '?v=' + APP_VERSION;
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem('mlweb.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem('mlweb.' + k, JSON.stringify(v)); } catch (e) { /* quota or disabled */ } },
+  };
+  const MKEYWORDS = ['if', 'elseif', 'else', 'end', 'for', 'while', 'switch', 'case', 'otherwise', 'try', 'catch', 'function', 'return', 'break', 'continue', 'global', 'persistent'];
+
+  const EXAMPLES = [
+    { file: 'gioi_thieu.m', title: 'Làm quen: ma trận, vòng lặp, hàm, đồ thị', desc: 'Các thao tác cơ bản trong 10 phút' },
+    { file: 'solow_ramsey.m', title: 'Solow & Ramsey: trạng thái dừng, sơ đồ pha, shooting', desc: 'fzero, ode45, quiver, đường k̇ = 0 và ċ = 0' },
+    { file: 'vfi_growth.m', title: 'Value Function Iteration: tăng trưởng ngẫu nhiên', desc: 'Tauchen, VFI vector hóa, hàm chính sách, mô phỏng' },
+    { file: 'rbc_klein.m', title: 'RBC tuyến tính hóa: giải bằng QZ (Klein 2000)', desc: 'fsolve trạng thái dừng, ordqz, IRF, mô men' },
+    { file: 'consumer_ge.m', title: 'Tối ưu & cân bằng tổng quát tĩnh', desc: 'fmincon, fsolve, fminsearch, Cournot, nền kinh tế trao đổi' },
+    { file: 'aiyagari.m', title: 'Aiyagari (1994): tiết kiệm phòng ngừa & cân bằng', desc: 'Hộ gia đình không đồng nhất, phân phối dừng, fzero theo lãi suất' },
+  ];
+
+  // ======================================================== state
+  const state = {
+    files: {},            // name -> { text?: string, b64?: string }
+    saved: {},            // name -> last saved text (for dirty markers)
+    docs: {},             // name -> CodeMirror.Doc
+    tabs: [],             // [{kind:'file'|'var', name}]
+    active: -1,
+    busy: false,
+    ready: false,
+    runId: 0,
+    queue: [],
+    hist: store.get('hist', []),
+    histPos: -1,
+    builtins: [],
+    ws: [],
+    wsSel: new Set(),
+    selFile: null,
+    figs: {},             // id -> {tab, panel, data, float}
+    figOrder: [],
+    activeFig: null,
+    fontSize: store.get('font', 13),
+    dirHandle: null,
+    fsVersion: 0,
+    sentFsVersion: -1,
+  };
+
+  // ======================================================== worker
+  let worker = null;
+  function startWorker() {
+    state.ready = false;
+    setStatus('Đang khởi động bộ máy…', true);
+    worker = new Worker('js/worker.js' + VQ);
+    worker.onmessage = (ev) => onWorker(ev.data);
+    worker.onerror = (e) => { printErr('Lỗi bộ máy: ' + (e.message || e) + '\n'); };
+  }
+  function onWorker(m) {
+    switch (m.type) {
+      case 'status': setStatus(m.text, true, m.progress); break;
+      case 'ready':
+        state.ready = true;
+        state.builtins = m.builtins || [];
+        state.sentFsVersion = -1;
+        setStatus('Ready', false);
+        $('#st-engine').textContent = 'Engine: NumPy/SciPy (WebAssembly)';
+        sendTermWidth();
+        pump();
+        break;
+      case 'fatal':
+        setStatus('Không khởi động được bộ máy', false);
+        printErr('Không khởi động được bộ máy tính toán: ' + m.text + '\nHãy kiểm tra kết nối mạng (lần đầu cần tải khoảng 30 MB) rồi tải lại trang.\n');
+        break;
+      case 'out': appendOut(m.text, m.stream); break;
+      case 'clc': clearCmd(); break;
+      case 'help': printHelp(m.name); break;
+      case 'figs': onFigs(JSON.parse(m.json)); break;
+      case 'savefig': {
+        const j = JSON.parse(m.json);
+        savePng(j.fig, j.name);
+        break;
+      }
+      case 'var': renderVar(m.name, JSON.parse(m.json)); break;
+      case 'done': onDone(m); break;
+    }
+  }
+  function sendTermWidth() {
+    const cmd = $('#cmd');
+    if (!worker || !cmd) return;
+    const cw = measureCharWidth();
+    const cols = Math.max(40, Math.floor((cmd.clientWidth - 30) / cw));
+    worker.postMessage({ type: 'termwidth', cols });
+  }
+  let _cw = 0;
+  function measureCharWidth() {
+    if (_cw) return _cw;
+    const s = document.createElement('span');
+    s.style.cssText = 'font-family:' + getComputedStyle(document.body).getPropertyValue('--mono') + ';font-size:' + state.fontSize + 'px;position:absolute;visibility:hidden';
+    s.textContent = 'x'.repeat(100);
+    document.body.appendChild(s); _cw = s.getBoundingClientRect().width / 100; s.remove();
+    return _cw || 7.5;
+  }
+
+  function fsPayload() {
+    if (state.sentFsVersion === state.fsVersion) return null;
+    const out = {};
+    for (const [n, f] of Object.entries(state.files)) {
+      if (n.endsWith('.m')) continue;
+      out[n] = f.b64 != null ? f.b64 : b64encode(f.text || '');
+    }
+    state.sentFsVersion = state.fsVersion;
+    return out;
+  }
+  function mfiles() {
+    const out = {};
+    for (const [n, f] of Object.entries(state.files)) if (n.endsWith('.m')) out[n] = currentText(n);
+    return out;
+  }
+  function submit(job) { state.queue.push(job); pump(); }
+  function pump() {
+    if (!state.ready || state.busy || !state.queue.length) return;
+    const job = state.queue.shift();
+    state.busy = true;
+    state.runId++;
+    job.id = state.runId;
+    state.currentJob = job;
+    if (job.echo) appendOut(job.echo, 'echo');
+    setBusy(true);
+    clearErrLines();
+    worker.postMessage({ type: 'run', id: job.id, mode: job.mode, code: job.code, name: job.name || '', lineOffset: job.lineOffset || 0, files: mfiles(), fsFiles: fsPayload() });
+  }
+  function onDone(m) {
+    state.busy = false;
+    setBusy(false);
+    try { renderWorkspace(JSON.parse(m.ws)); } catch (e) { /* ignore */ }
+    try {
+      const dirty = JSON.parse(m.dirty || '{}');
+      const names = Object.keys(dirty);
+      if (names.length) {
+        for (const n of names) {
+          const isText = /\.(csv|txt|dat|m|json|tex|md)$/i.test(n);
+          state.files[n] = isText ? { text: b64decode(dirty[n]) } : { b64: dirty[n] };
+          state.saved[n] = state.files[n].text;
+          persistFile(n);
+        }
+        state.sentFsVersion = state.fsVersion;
+        renderFiles();
+      }
+    } catch (e) { /* ignore */ }
+    refreshOpenVars();
+    if (state.currentJob && state.currentJob.after) state.currentJob.after(m.ok);
+    state.currentJob = null;
+    pump();
+  }
+  function stopRun() {
+    if (!state.busy) return;
+    worker.terminate();
+    state.busy = false;
+    state.queue = [];
+    setBusy(false);
+    appendOut('\nOperation terminated by user. (Bộ máy được khởi động lại — Workspace đã bị xóa.)\n', 'warn');
+    renderWorkspace([]);
+    startWorker();
+  }
+  function setBusy(b) {
+    $$('[data-act="stop"]').forEach(x => { x.disabled = !b; });
+    $('#cmd').classList.toggle('busy', b);
+    const st = $('#st-busy');
+    st.textContent = b ? 'Busy' : (state.ready ? 'Ready' : st.textContent);
+    st.classList.toggle('busy', b);
+  }
+  function setStatus(text, busy, progress) {
+    const st = $('#st-busy');
+    st.textContent = text;
+    st.classList.toggle('busy', !!busy);
+    const pr = $('#st-progress');
+    if (progress != null && busy) { pr.classList.add('on'); $('#st-bar').style.width = progress + '%'; }
+    else pr.classList.remove('on');
+  }
+
+  // ======================================================== base64 helpers
+  function b64encode(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  }
+  function b64decode(b64) {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+  function b64ToBlob(b64, type) {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new Blob([bytes], { type: type || 'application/octet-stream' });
+  }
+
+  // ======================================================== command window
+  const cmdOut = () => $('#cmd-out');
+  let pendingOut = [];
+  let outScheduled = false;
+  function appendOut(text, stream) {
+    pendingOut.push([text, stream || 'out']);
+    if (!outScheduled) { outScheduled = true; requestAnimationFrame(flushOut); }
+  }
+  function flushOut() {
+    outScheduled = false;
+    const box = cmdOut();
+    const frag = document.createDocumentFragment();
+    for (const [text, stream] of pendingOut) {
+      const span = document.createElement('span');
+      if (stream === 'err') {
+        span.className = 'err';
+        span.innerHTML = linkifyErrors(esc(text));
+      } else if (stream === 'warn') {
+        span.className = 'warn'; span.textContent = text;
+      } else if (stream === 'echo') {
+        span.className = 'echo'; span.textContent = text;
+      } else if (stream === 'info') {
+        span.className = 'info'; span.innerHTML = text;
+      } else if (stream === 'html') {
+        span.innerHTML = text;
+      } else span.textContent = text;
+      frag.appendChild(span);
+    }
+    pendingOut = [];
+    box.appendChild(frag);
+    while (box.childNodes.length > 4000) box.removeChild(box.firstChild);
+    const cmd = $('#cmd');
+    cmd.scrollTop = cmd.scrollHeight;
+  }
+  function linkifyErrors(html) {
+    html = html.replace(/Error in ([A-Za-z]\w*) \(line (\d+)\)/g, (m, f, l) => {
+      markErrLine(f, +l);
+      return `Error in <a href="#" data-goto="${f}:${l}">${f}</a> (<a href="#" data-goto="${f}:${l}">line ${l}</a>)`;
+    });
+    html = html.replace(/Error: File: ([\w.]+)\.m Line: (\d+) Column: (\d+)/g, (m, f, l, c) => {
+      markErrLine(f, +l);
+      return `Error: File: <a href="#" data-goto="${f}:${l}">${f}.m</a> Line: ${l} Column: ${c}`;
+    });
+    return html;
+  }
+  function printErr(t) { appendOut(t, 'err'); }
+  function clearCmd() { pendingOut = []; cmdOut().innerHTML = ''; }
+
+  function cmdInputEl() { return $('#cmd-input'); }
+  function autoGrow() { const ta = cmdInputEl(); ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; }
+
+  function runCommand(text) {
+    const t = text.replace(/\s+$/, '');
+    if (!t.trim()) { appendOut('>> \n', 'echo'); return; }
+    if (!state.hist.length || state.hist[state.hist.length - 1] !== t) { state.hist.push(t); if (state.hist.length > 300) state.hist.shift(); store.set('hist', state.hist); }
+    state.histPos = -1;
+    // UI-side commands
+    const echoNow = () => appendOut('>> ' + t + '\n', 'echo');
+    const mHelp = /^\s*(help|doc)\s*([\w.]*)\s*;?\s*$/.exec(t);
+    if (mHelp) { echoNow(); if (mHelp[1] === 'doc') openHelpBrowser(mHelp[2]); else printHelp(mHelp[2]); return; }
+    if (/^\s*clc\s*;?\s*$/.test(t)) { clearCmd(); return; }
+    const mEdit = /^\s*(edit|open)\s+([\w.]+)\s*;?\s*$/.exec(t);
+    if (mEdit) { echoNow(); let n = mEdit[2]; if (!/\.\w+$/.test(n)) n += '.m'; if (!state.files[n]) createFile(n, n.endsWith('.m') ? templateFor(n) : ''); openFile(n); return; }
+    if (/^\s*(dir|ls|what)\s*;?\s*$/.test(t)) { echoNow(); appendOut('\n' + Object.keys(state.files).sort().join('  ') + '\n\n'); return; }
+    if (/^\s*type\s+[\w.]+/.test(t)) { echoNow(); let n = t.trim().split(/\s+/)[1].replace(/;$/, ''); if (!state.files[n] && state.files[n + '.m']) n += '.m'; appendOut(state.files[n] ? '\n' + currentText(n) + '\n' : `Error: File '${n}' not found.\n`, state.files[n] ? 'out' : 'err'); return; }
+    submit({ mode: 'command', code: t, echo: '>> ' + t + '\n' });
+  }
+
+  function completeCmd() {
+    const ta = cmdInputEl();
+    const pos = ta.selectionStart;
+    const before = ta.value.slice(0, pos);
+    const m = /[A-Za-z_]\w*$/.exec(before);
+    if (!m) return;
+    const pre = m[0];
+    const pool = new Set([...state.ws.map(v => v.name), ...state.builtins, ...MKEYWORDS, ...Object.keys(state.files).filter(n => n.endsWith('.m')).map(n => n.slice(0, -2))]);
+    const c = [...pool].filter(n => n.startsWith(pre)).sort();
+    if (!c.length) return;
+    let common = c[0];
+    for (const s of c) { let k = 0; while (k < common.length && common[k] === s[k]) k++; common = common.slice(0, k); }
+    if (common.length > pre.length) {
+      ta.value = before.slice(0, -pre.length) + common + ta.value.slice(pos);
+      ta.selectionStart = ta.selectionEnd = pos - pre.length + common.length;
+    } else if (c.length > 1) {
+      appendOut(c.slice(0, 60).join('   ') + (c.length > 60 ? '   …' : '') + '\n', 'info');
+    }
+  }
+
+  // ======================================================== files & storage
+  function loadFilesFromStore() {
+    const f = store.get('files', null);
+    if (f && typeof f === 'object') {
+      state.files = f;
+      for (const [n, v] of Object.entries(f)) state.saved[n] = v.text;
+      return true;
+    }
+    return false;
+  }
+  function persistAll() { store.set('files', state.files); }
+  function persistFile() { persistAll(); }
+  function isScriptOrFunction(n) { return n.endsWith('.m'); }
+  function isFunctionFile(text) { return /^\s*(%[^\n]*\n\s*)*function\b/.test(text || ''); }
+  function currentText(n) { return state.docs[n] ? state.docs[n].getValue() : (state.files[n] ? (state.files[n].text || '') : ''); }
+  function isDirty(n) { return state.docs[n] ? state.docs[n].getValue() !== (state.saved[n] || '') : false; }
+  function validName(n) { return /^[A-Za-z][\w]{0,62}\.(m|csv|txt|dat|mat|json)$/.test(n); }
+  function uniqueName(base, ext) {
+    let k = 0, n;
+    do { n = base + (k ? k : '') + ext; k++; } while (state.files[n]);
+    return n;
+  }
+  function templateFor(name) {
+    const fn = name.replace(/\.m$/, '');
+    return `function out = ${fn}(in)\n%${fn.toUpperCase()} Mô tả ngắn gọn hàm (dòng H1)\n%   out = ${fn}(in) ...\n\nout = in;\nend\n`;
+  }
+  function createFile(name, text) {
+    state.files[name] = { text };
+    state.saved[name] = text;
+    persistAll();
+    state.fsVersion++;
+    renderFiles();
+  }
+  function saveFile(name) {
+    if (!name || !state.files[name]) return;
+    const text = currentText(name);
+    state.files[name] = { text };
+    state.saved[name] = text;
+    persistAll();
+    if (!name.endsWith('.m')) state.fsVersion++;
+    renderFiles(); renderTabs();
+    if (state.dirHandle) writeToDir(name, text);
+  }
+  function saveAllDirty() { for (const n of Object.keys(state.docs)) if (isDirty(n)) saveFile(n); }
+  function deleteFile(name) {
+    if (!confirm(`Xóa tệp "${name}" khỏi Current Folder?`)) return;
+    closeTabByName(name, true);
+    delete state.files[name]; delete state.saved[name]; delete state.docs[name];
+    persistAll(); state.fsVersion++;
+    if (worker && state.ready) worker.postMessage({ type: 'fsremove', name });
+    renderFiles();
+  }
+  function renameFile(name) {
+    const nn = prompt('Tên mới:', name);
+    if (!nn || nn === name) return;
+    if (!validName(nn)) { alert('Tên tệp không hợp lệ. Dùng chữ cái, số, dấu gạch dưới; bắt đầu bằng chữ cái; có đuôi .m/.csv/.txt.'); return; }
+    if (state.files[nn]) { alert('Đã có tệp trùng tên.'); return; }
+    state.files[nn] = state.files[name]; state.saved[nn] = state.saved[name];
+    if (state.docs[name]) { state.docs[nn] = state.docs[name]; delete state.docs[name]; }
+    delete state.files[name]; delete state.saved[name];
+    state.tabs.forEach(t => { if (t.kind === 'file' && t.name === name) t.name = nn; });
+    persistAll(); state.fsVersion++;
+    renderFiles(); renderTabs();
+  }
+  function downloadFile(name) {
+    const f = state.files[name];
+    if (!f) return;
+    const blob = f.b64 != null ? b64ToBlob(f.b64) : new Blob([currentText(name)], { type: 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  async function importFiles(fileList) {
+    for (const file of fileList) {
+      let name = file.name.replace(/[^\w.]/g, '_');
+      if (!/^[A-Za-z]/.test(name)) name = 'f_' + name;
+      if (/\.mat$/i.test(name)) {
+        const buf = new Uint8Array(await file.arrayBuffer());
+        let bin = '';
+        for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+        state.files[name] = { b64: btoa(bin) };
+      } else {
+        const text = await file.text();
+        state.files[name] = { text };
+        state.saved[name] = text;
+        if (state.docs[name]) state.docs[name].setValue(text);
+      }
+      state.fsVersion++;
+      persistAll();
+      if (name.endsWith('.m')) openFile(name);
+    }
+    renderFiles();
+  }
+  async function openFolder() {
+    if (!window.showDirectoryPicker) { alert('Trình duyệt này chưa hỗ trợ mở thư mục trực tiếp. Hãy dùng Chrome hoặc Edge, hoặc dùng nút Open để tải tệp lên.'); return; }
+    try {
+      const dir = await window.showDirectoryPicker({ mode: 'readwrite' });
+      state.dirHandle = dir;
+      let count = 0;
+      for await (const [name, handle] of dir.entries()) {
+        if (handle.kind !== 'file' || !/\.(m|csv|txt|dat|mat)$/i.test(name)) continue;
+        const file = await handle.getFile();
+        if (/\.mat$/i.test(name)) await importFiles([file]);
+        else { const text = await file.text(); state.files[name] = { text }; state.saved[name] = text; if (state.docs[name]) state.docs[name].setValue(text); }
+        count++;
+      }
+      state.fsVersion++; persistAll(); renderFiles();
+      $('#crumb-folder').textContent = dir.name;
+      appendOut(`Đã mở thư mục "${dir.name}" (${count} tệp). Khi bấm Save, tệp sẽ được ghi trực tiếp vào thư mục này.\n`, 'info');
+    } catch (e) { if (e.name !== 'AbortError') alert('Không mở được thư mục: ' + e.message); }
+  }
+  async function writeToDir(name, text) {
+    try {
+      const h = await state.dirHandle.getFileHandle(name, { create: true });
+      const w = await h.createWritable(); await w.write(text); await w.close();
+    } catch (e) { appendOut('Không ghi được ' + name + ' vào thư mục: ' + e.message + '\n', 'warn'); }
+  }
+
+  function fileIcon(n) {
+    if (n.endsWith('.m')) return isFunctionFile(state.files[n] && state.files[n].text) ? 'f-fn' : 'f-m';
+    if (n.endsWith('.mat')) return 'f-mat';
+    return 'f-data';
+  }
+  function renderFiles() {
+    const box = $('#filelist');
+    const names = Object.keys(state.files).sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
+    if (!names.length) { box.innerHTML = '<div class="folder-hint">Thư mục trống. Bấm <b>New Script</b> hoặc kéo-thả tệp .m/.csv vào đây.</div>'; return; }
+    box.innerHTML = names.map(n => `<div class="file${n === state.selFile ? ' sel' : ''}${isDirty(n) ? ' dirty' : ''}" data-file="${esc(n)}" title="${esc(n)}"><svg viewBox="0 0 16 16"><use href="#${fileIcon(n)}"/></svg><span class="fn">${esc(n)}</span></div>`).join('');
+  }
+  function fileDetails(n) {
+    const f = state.files[n];
+    const box = $('#filedetails');
+    if (!f) { box.textContent = 'Chọn tệp để xem mô tả'; return; }
+    if (n.endsWith('.m')) {
+      const text = f.text || '';
+      const h1 = /^\s*(?:function[^\n]*\n)?\s*%+\s*([^\n]*)/.exec(text);
+      const kind = isFunctionFile(text) ? 'Function' : 'Script';
+      box.innerHTML = `<b>${esc(n)}</b> (${kind})<br>${h1 ? esc(h1[1]) : '<i>Không có dòng mô tả</i>'}`;
+    } else box.innerHTML = `<b>${esc(n)}</b><br>${f.b64 != null ? 'Tệp nhị phân (.mat) — dùng load(\'' + esc(n) + '\')' : (f.text || '').split('\n').length + ' dòng — dùng readmatrix(\'' + esc(n) + '\')'}`;
+  }
+
+  // ======================================================== editor
+  let cm = null;
+  function initEditor() {
+    cm = CodeMirror($('#cm-wrap'), {
+      value: '', mode: 'octave', theme: 'matlab', lineNumbers: true, indentUnit: 4, tabSize: 4, indentWithTabs: false,
+      matchBrackets: true, styleActiveLine: true, lineWrapping: false, smartIndent: false, electricChars: false,
+      extraKeys: {
+        'Ctrl-S': () => saveActive(), 'Cmd-S': () => saveActive(),
+        'F5': () => runActive(), 'Ctrl-Enter': () => runSection(false), 'Cmd-Enter': () => runSection(false),
+        'Shift-Ctrl-Enter': () => runSection(true), 'F9': () => runSelection(),
+        'Ctrl-R': () => commentSel(true), 'Ctrl-T': () => commentSel(false), 'Ctrl-/': () => cm.toggleComment(),
+        'Ctrl-I': () => smartIndent(), 'Ctrl-G': 'jumpToLine', 'Ctrl-F': 'findPersistent',
+        'Enter': (c) => newlineIndent(c), 'Tab': (c) => { if (c.somethingSelected()) c.indentSelection('add'); else c.replaceSelection('    '); },
+        'Shift-Tab': (c) => c.indentSelection('subtract'),
+      },
+    });
+    cm.on('change', () => { onEditorChange(); });
+    cm.on('cursorActivity', () => { highlightSections(); const p = cm.getCursor(); $('#st-pos').textContent = `Ln ${p.line + 1}  Col ${p.ch + 1}`; });
+    cm.on('focus', () => focusPane('pane-editor'));
+  }
+  let changeTimer = null;
+  function onEditorChange() {
+    clearTimeout(changeTimer);
+    changeTimer = setTimeout(() => { renderTabs(); markDirtyFiles(); highlightSections(); }, 120);
+  }
+  function markDirtyFiles() { $$('#filelist .file').forEach(el => el.classList.toggle('dirty', isDirty(el.dataset.file))); }
+
+  function lineIndentInfo(text) {
+    const t = text.replace(/%.*$/, '').replace(/'[^'\n]*'/g, "''").replace(/"[^"\n]*"/g, '""').trim();
+    const first = (/^[a-z]+/.exec(t) || [''])[0];
+    const opens = ['if', 'for', 'parfor', 'while', 'switch', 'try', 'function'];
+    let delta = 0;
+    // count block openers / closers on the line (single-line `if x, y, end` cancels)
+    const words = t.match(/\b(if|for|parfor|while|switch|try|function|end)\b/g) || [];
+    for (const w of words) delta += w === 'end' ? -1 : 1;
+    // `end` used inside indexing does not close blocks
+    const idxEnds = (t.match(/[\(\{][^\)\}]*\bend\b/g) || []).length;
+    delta += idxEnds;
+    const dedentSelf = ['end', 'else', 'elseif', 'case', 'otherwise', 'catch'].includes(first) ? 1 : 0;
+    const indentAfter = ['else', 'elseif', 'case', 'otherwise', 'catch'].includes(first) ? 1 : 0;
+    return { delta, dedentSelf, indentAfter, opener: opens.includes(first) };
+  }
+  function computeIndents(lines) {
+    const out = [];
+    let level = 0;
+    let inSwitch = [];
+    for (const raw of lines) {
+      const info = lineIndentInfo(raw);
+      const first = (/^\s*([a-z]+)/.exec(raw) || [, ''])[1];
+      let my = level;
+      if (first === 'case' || first === 'otherwise') my = Math.max(0, level - 1);
+      else if (info.dedentSelf) my = Math.max(0, level - 1);
+      if (first === 'end' && inSwitch.length && inSwitch[inSwitch.length - 1] === level) { my = Math.max(0, level - 2); }
+      out.push(my);
+      if (first === 'switch') { level += 1; inSwitch.push(level + 1); level += 1; continue; }
+      if (first === 'end' && inSwitch.length && inSwitch[inSwitch.length - 1] === level) { inSwitch.pop(); level = Math.max(0, level - 2); continue; }
+      level = Math.max(0, level + info.delta);
+    }
+    return out;
+  }
+  function smartIndent() {
+    const from = cm.somethingSelected() ? cm.getCursor('from').line : 0;
+    const to = cm.somethingSelected() ? cm.getCursor('to').line : cm.lineCount() - 1;
+    const lines = cm.getValue().split('\n');
+    const ind = computeIndents(lines);
+    cm.operation(() => {
+      for (let i = from; i <= to; i++) {
+        const cur = lines[i];
+        const body = cur.replace(/^\s+/, '');
+        if (!body) continue;
+        const want = ' '.repeat(4 * ind[i]) + body;
+        if (want !== cur) cm.replaceRange(want, { line: i, ch: 0 }, { line: i, ch: cur.length });
+      }
+    });
+  }
+  function newlineIndent(c) {
+    const cur = c.getCursor();
+    const lines = c.getValue().split('\n').slice(0, cur.line + 1);
+    lines[cur.line] = lines[cur.line].slice(0, cur.ch);
+    lines.push('x');
+    const ind = computeIndents(lines);
+    const want = ind[ind.length - 1];
+    // re-indent the current line if it starts with end/else/...
+    const curLine = c.getLine(cur.line);
+    const first = (/^\s*([a-z]+)/.exec(curLine) || [, ''])[1];
+    if (['end', 'else', 'elseif', 'case', 'otherwise', 'catch'].includes(first)) {
+      const body = curLine.replace(/^\s+/, '');
+      const wantCur = ' '.repeat(4 * ind[ind.length - 2]) + body;
+      if (wantCur !== curLine) {
+        c.replaceRange(wantCur, { line: cur.line, ch: 0 }, { line: cur.line, ch: curLine.length });
+        cur.ch += wantCur.length - curLine.length;
+        c.setCursor(cur);
+      }
+    }
+    c.replaceSelection('\n' + ' '.repeat(4 * want));
+  }
+  function commentSel(on) {
+    const from = cm.getCursor('from').line, to = cm.getCursor('to').line;
+    cm.operation(() => {
+      for (let i = from; i <= to; i++) {
+        const t = cm.getLine(i);
+        if (on) cm.replaceRange('%' + t, { line: i, ch: 0 }, { line: i, ch: t.length });
+        else { const m = /^(\s*)%\s?/.exec(t); if (m) cm.replaceRange(t.replace(/^(\s*)%/, '$1'), { line: i, ch: 0 }, { line: i, ch: t.length }); }
+      }
+    });
+  }
+  let secMarks = [];
+  function highlightSections() {
+    if (!cm || activeTab() == null || activeTab().kind !== 'file') return;
+    cm.operation(() => {
+      for (const h of secMarks) { cm.removeLineClass(h.l, h.w, h.c); }
+      secMarks = [];
+      const n = cm.lineCount();
+      const isSec = (i) => /^\s*%%(\s|$)/.test(cm.getLine(i));
+      let any = false;
+      for (let i = 0; i < n; i++) if (isSec(i)) { any = true; const h = cm.addLineClass(i, 'wrap', 'cm-section-line'); secMarks.push({ l: h, w: 'wrap', c: 'cm-section-line' }); }
+      if (!any) return;
+      const cur = cm.getCursor().line;
+      let s = cur; while (s > 0 && !isSec(s)) s--;
+      let e = cur + 1; while (e < n && !isSec(e)) e++;
+      for (let i = s; i < e; i++) { const h = cm.addLineClass(i, 'background', 'cm-cursec'); secMarks.push({ l: h, w: 'background', c: 'cm-cursec' }); }
+    });
+  }
+  let errMarks = [];
+  function markErrLine(file, line) {
+    setTimeout(() => {
+      const t = activeTab();
+      if (!t || t.kind !== 'file' || t.name !== file + '.m' || !cm) return;
+      if (line - 1 < cm.lineCount()) errMarks.push(cm.addLineClass(line - 1, 'background', 'cm-errline'));
+    }, 30);
+  }
+  function clearErrLines() { if (!cm) return; for (const h of errMarks) cm.removeLineClass(h, 'background', 'cm-errline'); errMarks = []; }
+
+  function activeTab() { return state.tabs[state.active] || null; }
+  function openFile(name, line) {
+    if (!state.files[name]) return;
+    if (!name.endsWith('.m') && !/\.(csv|txt|dat|json)$/i.test(name)) { appendOut(`Tệp ${name} là tệp dữ liệu nhị phân. Dùng load('${name}') trong Command Window.\n`, 'info'); return; }
+    if (!state.docs[name]) state.docs[name] = CodeMirror.Doc(state.files[name].text || '', name.endsWith('.m') ? 'octave' : 'text/plain');
+    let k = state.tabs.findIndex(t => t.kind === 'file' && t.name === name);
+    if (k < 0) { state.tabs.push({ kind: 'file', name }); k = state.tabs.length - 1; }
+    activateTab(k);
+    if (line) { cm.setCursor({ line: line - 1, ch: 0 }); cm.scrollIntoView({ line: line - 1, ch: 0 }, 120); cm.focus(); }
+    store.set('open', state.tabs.filter(t => t.kind === 'file').map(t => t.name));
+  }
+  function activateTab(k) {
+    state.active = k;
+    const t = state.tabs[k];
+    $('#editor-empty').classList.toggle('hidden', !!t);
+    $('#cm-wrap').classList.toggle('hidden', !t || t.kind !== 'file');
+    $('#var-view').classList.toggle('hidden', !t || t.kind !== 'var');
+    if (t && t.kind === 'file') {
+      cm.swapDoc(state.docs[t.name]);
+      cm.refresh();
+      setTimeout(() => cm.refresh(), 0);
+      $('#editor-title').textContent = 'Editor — ' + t.name;
+      highlightSections();
+    } else if (t && t.kind === 'var') {
+      $('#editor-title').textContent = 'Variables — ' + t.name;
+      requestVar(t.name);
+    } else $('#editor-title').textContent = 'Editor';
+    renderTabs();
+  }
+  function closeTab(k, force) {
+    const t = state.tabs[k];
+    if (!t) return;
+    if (t.kind === 'file' && isDirty(t.name) && !force) {
+      const r = confirm(`Lưu thay đổi của ${t.name} trước khi đóng?\n\nOK = Lưu, Cancel = Bỏ thay đổi`);
+      if (r) saveFile(t.name); else { delete state.docs[t.name]; }
+    }
+    state.tabs.splice(k, 1);
+    if (state.active >= state.tabs.length) state.active = state.tabs.length - 1;
+    activateTab(state.active);
+    store.set('open', state.tabs.filter(x => x.kind === 'file').map(x => x.name));
+  }
+  function closeTabByName(name, force) { const k = state.tabs.findIndex(t => t.kind === 'file' && t.name === name); if (k >= 0) closeTab(k, force); }
+  function renderTabs() {
+    const box = $('#editor-tabs');
+    box.innerHTML = state.tabs.map((t, k) => {
+      const icon = t.kind === 'file' ? fileIcon(t.name) : 'v-mat';
+      const dirty = t.kind === 'file' && isDirty(t.name);
+      return `<div class="doc-tab${k === state.active ? ' active' : ''}${dirty ? ' dirty' : ''}" data-tab="${k}" title="${esc(t.name)}"><svg viewBox="0 0 16 16"><use href="#${icon}"/></svg><span class="tn">${esc(t.name)}</span><button class="x" data-closetab="${k}" title="Đóng">×</button></div>`;
+    }).join('');
+  }
+  function saveActive() {
+    const t = activeTab();
+    if (t && t.kind === 'file') { saveFile(t.name); appendOut('', 'out'); }
+  }
+
+  // ======================================================== running code
+  function runActive() {
+    const t = activeTab();
+    if (!t || t.kind !== 'file') { appendOut('Hãy mở một script trong Editor trước khi bấm Run.\n', 'info'); return; }
+    const name = t.name;
+    if (!name.endsWith('.m')) { appendOut('Chỉ chạy được tệp .m.\n', 'info'); return; }
+    saveAllDirty();
+    const base = name.slice(0, -2);
+    if (!/^[A-Za-z]\w*$/.test(base)) { printErr(`Tên tệp "${name}" không hợp lệ cho MATLAB: tên phải bắt đầu bằng chữ cái và chỉ gồm chữ, số, dấu gạch dưới (đổi tên tệp để chạy).\n`); return; }
+    submit({ mode: 'script', code: currentText(name), name: base, echo: '>> ' + base + '\n' });
+  }
+  function currentSection() {
+    const n = cm.lineCount();
+    const isSec = (i) => /^\s*%%(\s|$)/.test(cm.getLine(i));
+    const cur = cm.getCursor().line;
+    let s = cur; while (s > 0 && !isSec(s)) s--;
+    let e = cur + 1; while (e < n && !isSec(e)) e++;
+    return { s, e };
+  }
+  function runSection(advance) {
+    const t = activeTab();
+    if (!t || t.kind !== 'file') return;
+    const { s, e } = currentSection();
+    const lines = [];
+    for (let i = s; i < e; i++) lines.push(cm.getLine(i));
+    let code = lines.join('\n');
+    // drop local function definitions that may follow in the last section (they are defined from the file)
+    const fpos = code.search(/^\s*function\b/m);
+    if (fpos >= 0 && !isFunctionFile(currentText(t.name))) code = code.slice(0, fpos);
+    submit({ mode: 'section', code, name: t.name.replace(/\.m$/, ''), lineOffset: s });
+    if (advance && e < cm.lineCount()) { cm.setCursor({ line: e + 1 > cm.lineCount() - 1 ? e : e + 1, ch: 0 }); cm.scrollIntoView(null, 100); }
+  }
+  function runSelection() {
+    const t = activeTab();
+    if (!t || t.kind !== 'file') return;
+    const code = cm.somethingSelected() ? cm.getSelection() : cm.getLine(cm.getCursor().line);
+    submit({ mode: 'section', code, name: t.name.replace(/\.m$/, ''), lineOffset: cm.getCursor('from').line, echo: '>> ' + code.split('\n').join('\n   ') + '\n' });
+  }
+
+  // ======================================================== workspace
+  function wsIcon(cls, size) {
+    if (cls === 'char') return 'v-char';
+    if (cls === 'cell') return 'v-cell';
+    if (cls === 'struct') return 'v-struct';
+    if (cls === 'function_handle') return 'v-fh';
+    if (cls === 'logical') return 'v-bool';
+    return 'v-mat';
+  }
+  function renderWorkspace(rows) {
+    const prev = new Map(state.ws.map(r => [r.name, r.value + '|' + r.size]));
+    state.ws = rows;
+    for (const n of [...state.wsSel]) if (!rows.some(r => r.name === n)) state.wsSel.delete(n);
+    const tb = $('#ws-table tbody');
+    tb.innerHTML = rows.map(r => {
+      const changed = prev.size && prev.get(r.name) !== r.value + '|' + r.size;
+      return `<tr data-var="${esc(r.name)}" class="${state.wsSel.has(r.name) ? 'sel' : ''}${changed ? ' changed' : ''}"><td title="${esc(r.name)}"><svg viewBox="0 0 16 16"><use href="#${wsIcon(r.class)}"/></svg>${esc(r.name)}</td><td class="val" title="${esc(r.value)}">${esc(r.value)}</td><td>${esc(r.size)}</td><td>${esc(r.class)}</td></tr>`;
+    }).join('');
+    $('#ws-empty').classList.toggle('hidden', rows.length > 0);
+    updatePlotSel();
+  }
+  function updatePlotSel() {
+    const sel = [...state.wsSel];
+    $('#plot-selected').innerHTML = sel.length ? 'Đã chọn: ' + sel.map(s => '<b>' + esc(s) + '</b>').join(', ') : 'Chọn biến trong Workspace<br>(Ctrl+click để chọn 2–3 biến)';
+  }
+  function plotSelected(kind) {
+    const sel = [...state.wsSel];
+    if (!sel.length) { appendOut('Hãy chọn biến trong Workspace trước (nhấp vào tên biến; Ctrl+click để chọn nhiều biến), rồi bấm loại đồ thị.\n', 'info'); return; }
+    const newfig = $('#plot-newfig').checked ? 'figure; ' : '';
+    const cmd = `${newfig}${kind}(${sel.join(',')})`;
+    submit({ mode: 'command', code: cmd, echo: '>> ' + cmd + '\n' });
+  }
+  function openVar(name) {
+    let k = state.tabs.findIndex(t => t.kind === 'var' && t.name === name);
+    if (k < 0) { state.tabs.push({ kind: 'var', name }); k = state.tabs.length - 1; }
+    activateTab(k);
+  }
+  function requestVar(name) { if (state.ready && !state.busy) worker.postMessage({ type: 'var', name }); }
+  function refreshOpenVars() { const t = activeTab(); if (t && t.kind === 'var') requestVar(t.name); }
+  function renderVar(name, d) {
+    const t = activeTab();
+    if (!t || t.kind !== 'var' || t.name !== name) return;
+    const box = $('#var-view');
+    if (d.error) { box.innerHTML = `<div class="var-head">Biến <b>${esc(name)}</b> không còn trong Workspace.</div>`; return; }
+    if (d.kind === 'text') { box.innerHTML = `<div class="var-head"><b>${esc(name)}</b></div><pre style="padding:8px 12px;font-family:var(--mono)">${esc(d.text)}</pre>`; return; }
+    if (d.kind === 'struct') {
+      box.innerHTML = `<div class="var-head"><b>${esc(name)}</b> — 1×1 struct</div><table class="var-table"><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody>${d.rows.map(r => `<tr><td class="l">${esc(r[0])}</td><td class="l">${esc(r[1])}</td></tr>`).join('')}</tbody></table>`;
+      return;
+    }
+    const rows = d.rows;
+    const nc = rows.length ? rows[0].length : 0;
+    let h = `<div class="var-head"><b>${esc(name)}</b> — ${esc(d.shape.join('×'))} ${d.kind === 'cell' ? 'cell' : ''}${d.truncated ? ' (chỉ hiển thị 1000 hàng × 200 cột đầu)' : ''}</div>`;
+    h += '<table class="var-table"><thead><tr><th class="rh"></th>';
+    for (let j = 0; j < nc; j++) h += `<th>${j + 1}</th>`;
+    h += '</tr></thead><tbody>';
+    rows.forEach((r, i) => { h += `<tr><th class="rh">${i + 1}</th>` + r.map(v => `<td class="${d.kind === 'cell' ? 'l' : ''}">${esc(v)}</td>`).join('') + '</tr>'; });
+    h += '</tbody></table>';
+    box.innerHTML = h;
+  }
+
+  // ======================================================== figures
+  function onFigs(p) {
+    for (const id of p.closed || []) removeFig(id);
+    let last = null;
+    for (const f of p.figs || []) { upsertFig(f); last = f.id; }
+    const target = p.current != null && state.figs[p.current] ? p.current : last;
+    if (target != null && (p.figs || []).length) showFig(target);
+    $('#pane-figures').classList.toggle('hidden', !state.figOrder.length || state.figOrder.every(id => state.figs[id].float));
+    $('#split-fig').classList.toggle('hidden', $('#pane-figures').classList.contains('hidden'));
+    resizeFigs();
+  }
+  function figTitle(f) { return (f.numbertitle !== false ? 'Figure ' + f.id : '') + (f.name ? (f.numbertitle !== false ? ': ' : '') + f.name : ''); }
+  function upsertFig(f) {
+    let F = state.figs[f.id];
+    if (!F) {
+      const panel = document.createElement('div');
+      panel.className = 'fig-panel';
+      $('#fig-host').appendChild(panel);
+      F = state.figs[f.id] = { panel, data: f, float: null };
+      state.figOrder.push(f.id);
+    }
+    F.data = f;
+    renderFigTabs();
+    const visible = F.float || state.activeFig === f.id || state.activeFig == null;
+    if (visible) MFigures.render(f, F.panel); else F.stale = true;
+    if (F.float) F.float.querySelector('.ttl').textContent = figTitle(f);
+  }
+  function removeFig(id) {
+    const F = state.figs[id];
+    if (!F) return;
+    try { Plotly.purge(F.panel); } catch (e) { /* ignore */ }
+    F.panel.remove();
+    if (F.float) F.float.remove();
+    delete state.figs[id];
+    state.figOrder = state.figOrder.filter(x => x !== id);
+    if (state.activeFig === id) state.activeFig = state.figOrder.filter(x => !state.figs[x].float).slice(-1)[0] ?? null;
+    renderFigTabs();
+    if (state.activeFig != null) showFig(state.activeFig);
+    $('#pane-figures').classList.toggle('hidden', !state.figOrder.some(x => !state.figs[x].float));
+    $('#split-fig').classList.toggle('hidden', $('#pane-figures').classList.contains('hidden'));
+  }
+  function renderFigTabs() {
+    $('#fig-tabs').innerHTML = state.figOrder.filter(id => !state.figs[id].float).map(id => {
+      const f = state.figs[id].data;
+      return `<div class="doc-tab${id === state.activeFig ? ' active' : ''}" data-fig="${id}"><svg viewBox="0 0 16 16"><use href="#i-figure"/></svg><span>${esc(figTitle(f))}</span><button class="x" data-closefig="${id}" title="Đóng">×</button></div>`;
+    }).join('');
+  }
+  function showFig(id) {
+    const F = state.figs[id];
+    if (!F) return;
+    if (F.float) { F.float.style.zIndex = 60; return; }
+    state.activeFig = id;
+    for (const fid of state.figOrder) if (!state.figs[fid].float) state.figs[fid].panel.style.visibility = fid === id ? 'visible' : 'hidden';
+    if (F.stale) { F.stale = false; MFigures.render(F.data, F.panel); }
+    renderFigTabs();
+    setTimeout(() => { try { Plotly.Plots.resize(F.panel); } catch (e) { /* */ } }, 0);
+  }
+  function closeFigUI(id) {
+    removeFig(id);
+    submit({ mode: 'command', code: `close(${id})` });
+  }
+  function undockFig(id) {
+    const F = state.figs[id];
+    if (!F || F.float) return;
+    const win = document.createElement('div');
+    win.className = 'fig-float';
+    const n = document.querySelectorAll('.fig-float').length;
+    win.style.left = (120 + 30 * n) + 'px'; win.style.top = (110 + 30 * n) + 'px';
+    win.innerHTML = `<div class="fh"><span class="ttl">${esc(figTitle(F.data))}</span><span><button data-dock="${id}" title="Gắn lại vào khung Figures">⇲</button><button data-png="${id}" title="Lưu PNG">PNG</button><button data-closefig="${id}" title="Đóng">✕</button></span></div><div class="fb"></div>`;
+    document.body.appendChild(win);
+    win.querySelector('.fb').appendChild(F.panel);
+    F.panel.style.visibility = 'visible';
+    F.float = win;
+    dragWindow(win, win.querySelector('.fh'));
+    new ResizeObserver(() => { try { Plotly.Plots.resize(F.panel); } catch (e) { /* */ } }).observe(win);
+    if (state.activeFig === id) state.activeFig = state.figOrder.filter(x => !state.figs[x].float).slice(-1)[0] ?? null;
+    renderFigTabs();
+    if (state.activeFig != null) showFig(state.activeFig);
+    $('#pane-figures').classList.toggle('hidden', !state.figOrder.some(x => !state.figs[x].float));
+    $('#split-fig').classList.toggle('hidden', $('#pane-figures').classList.contains('hidden'));
+    MFigures.render(F.data, F.panel);
+  }
+  function dockFig(id) {
+    const F = state.figs[id];
+    if (!F || !F.float) return;
+    $('#fig-host').appendChild(F.panel);
+    F.float.remove(); F.float = null;
+    $('#pane-figures').classList.remove('hidden'); $('#split-fig').classList.remove('hidden');
+    showFig(id);
+    MFigures.render(F.data, F.panel);
+  }
+  function dragWindow(win, handle) {
+    handle.addEventListener('mousedown', (e) => {
+      if (e.target.tagName === 'BUTTON') return;
+      const sx = e.clientX, sy = e.clientY, ox = win.offsetLeft, oy = win.offsetTop;
+      const mv = (ev) => { win.style.left = (ox + ev.clientX - sx) + 'px'; win.style.top = Math.max(0, oy + ev.clientY - sy) + 'px'; };
+      const up = () => { document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up); };
+      document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up);
+    });
+  }
+  function savePng(id, name) {
+    const fid = id != null && state.figs[id] ? id : state.activeFig;
+    const F = state.figs[fid];
+    if (!F) return;
+    const fname = (name || ('figure' + fid)).replace(/\.(png|jpg|pdf|eps|fig|svg)$/i, '');
+    Plotly.downloadImage(F.panel, { format: 'png', filename: fname, scale: 2, width: F.panel.clientWidth || 800, height: F.panel.clientHeight || 600 });
+  }
+  function resizeFigs() {
+    for (const id of state.figOrder) { const F = state.figs[id]; if (F && (F.float || id === state.activeFig)) { try { Plotly.Plots.resize(F.panel); } catch (e) { /* */ } } }
+  }
+
+  // ======================================================== help
+  function printHelp(name) {
+    if (!name) {
+      appendOut(`<span class="help"><b>Trợ giúp.</b> Gõ <code>help tên_hàm</code> (vd. <code>help fsolve</code>) để xem cú pháp, hoặc <a href="#" data-act="helpbrowser">mở danh sách hàm</a>. Có ${state.builtins.length} hàm được hỗ trợ.</span>`, 'html');
+      return;
+    }
+    const h = MHelp[name];
+    const userFile = state.files[name + '.m'];
+    if (userFile) {
+      const lines = (userFile.text || '').split('\n');
+      let i = 0; if (/^\s*function/.test(lines[0])) i = 1;
+      const doc = [];
+      while (i < lines.length && /^\s*%/.test(lines[i])) { doc.push(lines[i].replace(/^\s*%\s?/, '')); i++; }
+      appendOut('\n' + (doc.length ? doc.map(l => ' ' + l).join('\n') : ` ${name}.m không có chú thích mô tả.`) + '\n\n');
+      return;
+    }
+    if (h) {
+      appendOut(`<span class="help"><b><code>${esc(name)}</code></b> — ${esc(h[0])}<br>Cú pháp: <code>${esc(h[1])}</code><br>${esc(h[2])}</span>`, 'html');
+    } else if (state.builtins.includes(name)) {
+      appendOut(`<span class="help"><b><code>${esc(name)}</code></b> được hỗ trợ trong trình mô phỏng. Cú pháp giống MATLAB; xem tài liệu MathWorks để biết chi tiết.</span>`, 'html');
+    } else {
+      appendOut(`<span class="help"><b><code>${esc(name)}</code></b> chưa được hỗ trợ trong trình mô phỏng (hoặc không phải hàm MATLAB). <a href="#" data-act="helpbrowser">Xem danh sách hàm được hỗ trợ</a>.</span>`, 'html');
+    }
+  }
+  function openHelpBrowser(query) {
+    const cats = {};
+    for (const [k, v] of Object.entries(MHelp)) (cats[v[0]] = cats[v[0]] || []).push(k);
+    const other = state.builtins.filter(b => !MHelp[b]);
+    const html = `<div class="help-layout"><div class="help-cats"><input id="help-q" placeholder="Tìm hàm…" value="${esc(query || '')}"><div id="help-list"></div></div><div class="help-main" id="help-main"></div></div>`;
+    showModal('Trợ giúp — các hàm được hỗ trợ', html);
+    const renderList = (q) => {
+      q = (q || '').toLowerCase();
+      let h = '';
+      for (const [c, fns] of Object.entries(cats)) {
+        const f = fns.filter(n => !q || n.toLowerCase().includes(q) || MHelp[n][2].toLowerCase().includes(q));
+        if (f.length) h += `<div class="cat">${esc(c)}</div>` + f.map(n => `<span class="fnlink" data-fn="${n}">${n}</span>`).join('');
+      }
+      const o = other.filter(n => !q || n.toLowerCase().includes(q));
+      if (o.length) h += `<div class="cat">Các hàm khác (${o.length})</div>` + o.map(n => `<span class="fnlink" data-fn="${n}">${n}</span>`).join('');
+      $('#help-list').innerHTML = h || '<i>Không tìm thấy.</i>';
+    };
+    const showFn = (n) => {
+      const h = MHelp[n];
+      $('#help-main').innerHTML = h
+        ? `<div class="fnname">${esc(n)}</div><p><i>${esc(h[0])}</i></p><table><tr><td><b>Cú pháp</b></td><td><code>${esc(h[1])}</code></td></tr><tr><td><b>Mô tả</b></td><td>${esc(h[2])}</td></tr></table><p style="margin-top:12px;color:#6B7280">Gõ <code>help ${esc(n)}</code> trong Command Window để xem nhanh.</p>`
+        : `<div class="fnname">${esc(n)}</div><p>Hàm được hỗ trợ với cú pháp như MATLAB. Xem tài liệu MathWorks để biết đầy đủ các dạng gọi.</p>`;
+    };
+    $('#help-q').addEventListener('input', (e) => renderList(e.target.value));
+    $('#help-list').addEventListener('click', (e) => { const f = e.target.closest('[data-fn]'); if (f) showFn(f.dataset.fn); });
+    renderList(query);
+    if (query && (MHelp[query] || state.builtins.includes(query))) showFn(query);
+    else $('#help-main').innerHTML = `<p>Trình mô phỏng hỗ trợ <b>${state.builtins.length || 'hơn 500'}</b> hàm MATLAB phổ biến cho mô hình lý thuyết: đại số tuyến tính, tối ưu hóa (<code>fsolve</code>, <code>fmincon</code>, <code>fminsearch</code>), phương trình vi phân (<code>ode45</code>), nội suy, thống kê, cell/struct, đồ thị 2D/3D.</p><p>Chọn một hàm ở cột trái để xem cú pháp.</p><div class="warnbox">Kết quả số được tính bằng NumPy/SciPy, nên có thể khác MATLAB ở chữ số thập phân cuối, ở số ngẫu nhiên <code>randn</code>, và ở các thuật toán lặp (fmincon, fsolve) khi bài toán có nhiều nghiệm.</div>`;
+  }
+
+  // ======================================================== modals
+  function showModal(title, html) {
+    $('#modal-title').textContent = title;
+    $('#modal-body').innerHTML = html;
+    $('#modal').classList.remove('hidden');
+  }
+  function closeModal() { $('#modal').classList.add('hidden'); }
+  const DISCLAIMER = `<div class="warnbox"><b>Miễn trừ trách nhiệm.</b> Đây chỉ là <b>trình mô phỏng MATLAB phục vụ giảng dạy và học tập</b>, không phải MATLAB® của MathWorks và không thay thế MATLAB. Kết quả chỉ mang tính tham khảo; người dùng tự chịu trách nhiệm khi đưa kết quả vào nghiên cứu, luận án hay công bố. Trang web không chịu trách nhiệm về bất kỳ sai lệch nào. Với kết quả cần công bố, hãy chạy lại bằng MATLAB hoặc GNU Octave.</div>`;
+  function showAbout() {
+    showModal('Giới thiệu & miễn trừ trách nhiệm', `
+      <p><b>MATLAB Web</b> là trình mô phỏng môi trường MATLAB chạy hoàn toàn trên trình duyệt, dành cho nghiên cứu sinh và học viên làm mô hình lý thuyết kinh tế (tăng trưởng, DSGE, quy hoạch động, cân bằng tổng quát) nhưng chưa có giấy phép MATLAB.</p>
+      ${DISCLAIMER}
+      <h4>Cách hoạt động</h4>
+      <p>Mã MATLAB được dịch sang Python rồi chạy bằng <b>NumPy/SciPy</b> trong trình duyệt qua Pyodide (WebAssembly). Các thuật toán số là các thư viện đã được kiểm chứng lâu năm: MINPACK (fsolve), LAPACK (đại số tuyến tính, QZ), Dormand–Prince (ode45), Brent (fzero), Nelder–Mead (fminsearch), SLSQP (fmincon). Mã và dữ liệu không rời khỏi máy của bạn.</p>
+      <h4>Khác biệt chính so với MATLAB</h4>
+      <ul>
+        <li><code>rand</code> cho cùng chuỗi số với MATLAB sau <code>rng(seed)</code>; <code>randn</code> thì khác (MATLAB dùng Ziggurat).</li>
+        <li>Chưa hỗ trợ: mảng struct (<code>s(2).x</code>), lớp/đối tượng (classdef), kiểu số nguyên thật (int32 trả về double), Symbolic Toolbox, Simulink, Dynare.</li>
+        <li>Vòng lặp vô hướng chậm hơn MATLAB (không có JIT): nên vector hóa (xem ví dụ VFI).</li>
+        <li>Nút Stop khởi động lại bộ máy nên Workspace sẽ bị xóa.</li>
+      </ul>
+      <p style="color:#6B7280">MATLAB® là thương hiệu đã đăng ký của The MathWorks, Inc. Trang này không liên kết với MathWorks. Phiên bản ${APP_VERSION}.</p>
+      <div class="btnrow"><button class="btn primary" data-act="closemodal">Đóng</button></div>`);
+  }
+  function showQuickstart(first) {
+    showModal(first ? 'Chào mừng đến với MATLAB Web' : 'Hướng dẫn nhanh', `
+      <p>Giao diện được thiết kế giống MATLAB để bạn chuyển sang MATLAB thật dễ dàng:</p>
+      <ul>
+        <li><b>Current Folder</b> (trái): các tệp của bạn, được lưu trong trình duyệt. Nhấp đúp để mở; chuột phải để chạy, đổi tên, tải về.</li>
+        <li><b>Editor</b> (giữa trên): soạn script <code>.m</code>. <kbd>F5</kbd> chạy cả tệp, <kbd>Ctrl</kbd>+<kbd>Enter</kbd> chạy section hiện tại (các đoạn bắt đầu bằng <code>%%</code>), <kbd>F9</kbd> chạy đoạn đang chọn.</li>
+        <li><b>Command Window</b> (giữa dưới): gõ lệnh rồi <kbd>Enter</kbd>. <kbd>↑</kbd>/<kbd>↓</kbd> lấy lại lệnh cũ, <kbd>Tab</kbd> gợi ý tên. Gõ <code>help fsolve</code> để xem trợ giúp.</li>
+        <li><b>Workspace</b> (phải): các biến hiện có. Nhấp đúp để xem dạng bảng; chọn biến rồi vào thẻ <b>PLOTS</b> để vẽ nhanh.</li>
+        <li><b>Figures</b>: đồ thị hiện thành thẻ cạnh Editor; có thể phóng to, xoay 3D, lưu PNG hoặc tách thành cửa sổ nổi.</li>
+      </ul>
+      <h4>Bắt đầu</h4>
+      <p>Mở <b>HOME → Ví dụ</b> và chọn <i>Làm quen</i> hoặc một mô hình (Solow–Ramsey, VFI, RBC, Aiyagari), rồi bấm <b>Run</b>.</p>
+      <p>Lần đầu mở trang, trình duyệt cần tải bộ máy tính toán (~30 MB), những lần sau sẽ nhanh hơn nhờ cache.</p>
+      ${DISCLAIMER}
+      <div class="btnrow"><button class="btn" data-act="openexample" data-file="gioi_thieu.m">Mở ví dụ Làm quen</button><button class="btn primary" data-act="closemodal">Đã hiểu</button></div>`);
+    store.set('seen', APP_VERSION);
+  }
+  function showShortcuts() {
+    showModal('Phím tắt', `<table>
+      <tr><td><kbd>F5</kbd></td><td>Chạy script (Run)</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>Enter</kbd></td><td>Chạy section hiện tại</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd></td><td>Chạy section và chuyển xuống section kế</td></tr>
+      <tr><td><kbd>F9</kbd></td><td>Chạy đoạn đang chọn (hoặc dòng hiện tại)</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>C</kbd> (khi đang chạy)</td><td>Dừng chương trình</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Lưu tệp</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>N</kbd></td><td>Script mới</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>R</kbd> / <kbd>Ctrl</kbd>+<kbd>T</kbd></td><td>Comment / Uncomment</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>I</kbd></td><td>Thụt lề tự động</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>F</kbd> / <kbd>Ctrl</kbd>+<kbd>G</kbd></td><td>Tìm / Đi tới dòng</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>0</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>0</kbd></td><td>Chuyển tới Command Window / Editor</td></tr>
+      <tr><td><kbd>↑</kbd> <kbd>↓</kbd> (Command Window)</td><td>Lịch sử lệnh (gõ vài ký tự rồi ↑ để lọc)</td></tr>
+      <tr><td><kbd>Tab</kbd> (Command Window)</td><td>Gợi ý tên biến/hàm</td></tr>
+    </table><div class="btnrow"><button class="btn primary" data-act="closemodal">Đóng</button></div>`);
+  }
+
+  // ======================================================== examples
+  function renderExamplesMenu() {
+    $('#menu-examples').innerHTML = EXAMPLES.map(e => `<div data-act="openexample" data-file="${e.file}"><b>${esc(e.title)}</b><small>${esc(e.desc)} — ${e.file}</small></div>`).join('');
+  }
+  async function fetchExample(file) {
+    const r = await fetch('examples/' + file + VQ);
+    if (!r.ok) throw new Error('không tải được ' + file);
+    return r.text();
+  }
+  async function openExample(file) {
+    closeMenus(); closeModal();
+    try {
+      if (!state.files[file]) createFile(file, await fetchExample(file));
+      openFile(file);
+      appendOut(`Đã mở ví dụ ${file}. Bấm Run (F5) để chạy cả tệp, hoặc Ctrl+Enter để chạy từng section.\n`, 'info');
+    } catch (e) { printErr('Lỗi: ' + e.message + '\n'); }
+  }
+  async function seedExamples() {
+    for (const e of EXAMPLES) {
+      try { const t = await fetchExample(e.file); state.files[e.file] = { text: t }; state.saved[e.file] = t; } catch (err) { /* offline */ }
+    }
+    persistAll(); renderFiles();
+  }
+
+  // ======================================================== menus & actions
+  function closeMenus() { $$('.menu.open').forEach(m => m.classList.remove('open')); $('#ctxmenu').classList.add('hidden'); }
+  function toggleMenu(id) { const m = $('#' + id); const was = m.classList.contains('open'); closeMenus(); if (!was) m.classList.add('open'); }
+  function ctxMenu(x, y, items) {
+    const m = $('#ctxmenu');
+    m.innerHTML = items.map((it, k) => it === '-' ? '<div class="sep"></div>' : `<div data-ctx="${k}">${esc(it[0])}</div>`).join('');
+    m.classList.remove('hidden');
+    m.style.left = Math.min(x, innerWidth - 200) + 'px'; m.style.top = Math.min(y, innerHeight - 30 * items.length) + 'px';
+    m.onclick = (e) => { const d = e.target.closest('[data-ctx]'); if (!d) return; closeMenus(); items[+d.dataset.ctx][1](); };
+  }
+  function newScript(fn) {
+    const name = fn ? uniqueName('myfunction', '.m') : uniqueName('untitled', '.m');
+    createFile(name, fn ? templateFor(name) : '');
+    openFile(name);
+    cm.focus();
+  }
+  function doAction(act, el) {
+    switch (act) {
+      case 'newscript': closeMenus(); newScript(false); break;
+      case 'newfunction': closeMenus(); newScript(true); break;
+      case 'newmenu': toggleMenu('menu-new'); break;
+      case 'examplesmenu': toggleMenu('menu-examples'); break;
+      case 'examplesmenu2': showModal('Mô hình mẫu', EXAMPLES.map(e => `<p><a href="#" data-act="openexample" data-file="${e.file}"><b>${esc(e.title)}</b></a><br><span style="color:#6B7280">${esc(e.desc)} — <code>${e.file}</code></span></p>`).join('')); break;
+      case 'openexample': openExample(el.dataset.file); break;
+      case 'open': case 'import': $('#file-input').click(); break;
+      case 'openfolder': openFolder(); break;
+      case 'save': saveActive(); break;
+      case 'download': { const t = activeTab(); if (t && t.kind === 'file') downloadFile(t.name); else if (state.selFile) downloadFile(state.selFile); break; }
+      case 'undo': if (cm) cm.undo(); break;
+      case 'redo': if (cm) cm.redo(); break;
+      case 'run': runActive(); break;
+      case 'runsection': runSection(false); break;
+      case 'runadvance': runSection(true); break;
+      case 'runselection': runSelection(); break;
+      case 'stop': stopRun(); break;
+      case 'clearcmd': clearCmd(); break;
+      case 'closefigs': runCommand('close all'); break;
+      case 'clearworkspace': runCommand('clear'); break;
+      case 'saveworkspace': { const n = prompt('Lưu Workspace vào tệp:', 'workspace.mat'); if (n) runCommand(`save('${n.replace(/'/g, '')}')`); break; }
+      case 'comment': commentSel(true); break;
+      case 'uncomment': commentSel(false); break;
+      case 'indent': smartIndent(); break;
+      case 'find': cm.execCommand('findPersistent'); break;
+      case 'gotoline': cm.execCommand('jumpToLine'); break;
+      case 'insertsection': { const c = cm.getCursor(); cm.replaceRange('\n%% Section mới\n', { line: c.line, ch: cm.getLine(c.line).length }); cm.focus(); break; }
+      case 'helpbrowser': closeMenus(); openHelpBrowser(''); break;
+      case 'quickstart': showQuickstart(false); break;
+      case 'about': showAbout(); break;
+      case 'shortcuts': showShortcuts(); break;
+      case 'closemodal': closeModal(); break;
+      case 'layout': resetLayout(); break;
+      case 'fontbig': setFont(state.fontSize + 1); break;
+      case 'fontsmall': setFont(state.fontSize - 1); break;
+      case 'figpng': savePng(state.activeFig); break;
+      case 'figundock': if (state.activeFig != null) undockFig(state.activeFig); break;
+      case 'figclose': if (state.activeFig != null) closeFigUI(state.activeFig); break;
+      case 'maxeditor': { const p = $('#pane-cmd'); p.classList.toggle('hidden'); $('.splitter.h').classList.toggle('hidden'); cm.refresh(); resizeFigs(); break; }
+      case 'foldermenu': {
+        const r = el.getBoundingClientRect();
+        ctxMenu(r.left, r.bottom, [['Script mới', () => newScript(false)], ['Function mới', () => newScript(true)], ['Tải tệp lên…', () => $('#file-input').click()], ['Mở thư mục trên máy… (Chrome/Edge)', openFolder], '-', ['Khôi phục các ví dụ mẫu', seedExamples]]);
+        break;
+      }
+    }
+  }
+  function setFont(px) {
+    px = Math.max(10, Math.min(20, px));
+    state.fontSize = px; store.set('font', px); _cw = 0;
+    document.documentElement.style.setProperty('--cmd-font', px + 'px');
+    document.documentElement.style.setProperty('--ed-font', px + 'px');
+    if (cm) cm.refresh();
+    sendTermWidth();
+  }
+  function resetLayout() {
+    const r = document.documentElement.style;
+    r.setProperty('--left-w', '230px'); r.setProperty('--right-w', '330px'); r.setProperty('--cmd-h', '34%'); r.setProperty('--fig-w', '48%');
+    store.set('layout', null);
+    $('#pane-cmd').classList.remove('hidden'); $('.splitter.h').classList.remove('hidden');
+    if (cm) cm.refresh(); resizeFigs(); sendTermWidth();
+  }
+  function applyLayout() {
+    const L = store.get('layout', null);
+    if (!L) return;
+    const r = document.documentElement.style;
+    for (const [k, v] of Object.entries(L)) r.setProperty(k, v);
+  }
+  function initSplitters() {
+    $$('.splitter').forEach(sp => {
+      sp.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        sp.classList.add('drag');
+        const kind = sp.dataset.split;
+        const desk = $('#desktop').getBoundingClientRect();
+        const center = $('#center').getBoundingClientRect();
+        const docarea = $('#docarea').getBoundingClientRect();
+        const mv = (ev) => {
+          const r = document.documentElement.style;
+          if (kind === 'left') r.setProperty('--left-w', Math.max(140, Math.min(500, ev.clientX - desk.left)) + 'px');
+          else if (kind === 'right') r.setProperty('--right-w', Math.max(160, Math.min(600, desk.right - ev.clientX)) + 'px');
+          else if (kind === 'cmd') r.setProperty('--cmd-h', Math.max(70, Math.min(center.height - 120, center.bottom - ev.clientY)) + 'px');
+          else if (kind === 'fig') r.setProperty('--fig-w', Math.max(220, Math.min(docarea.width - 220, docarea.right - ev.clientX)) + 'px');
+        };
+        const up = () => {
+          sp.classList.remove('drag');
+          document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up);
+          const r = document.documentElement.style;
+          store.set('layout', { '--left-w': r.getPropertyValue('--left-w'), '--right-w': r.getPropertyValue('--right-w'), '--cmd-h': r.getPropertyValue('--cmd-h'), '--fig-w': r.getPropertyValue('--fig-w') });
+          if (cm) cm.refresh(); resizeFigs(); sendTermWidth();
+        };
+        document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up);
+      });
+    });
+  }
+  function focusPane(id) { $$('.pane').forEach(p => p.classList.toggle('focused', p.id === id)); }
+
+  // ======================================================== events
+  function bindEvents() {
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('[data-act]');
+      if (a && !a.disabled) {
+        e.preventDefault();
+        if (!a.closest('.menu') || a.dataset.act !== 'newmenu') { /* keep */ }
+        doAction(a.dataset.act, a);
+        if (!['newmenu', 'examplesmenu'].includes(a.dataset.act)) $$('.ts-dd .menu.open').forEach(m => m.classList.remove('open'));
+        return;
+      }
+      const g = e.target.closest('[data-goto]');
+      if (g) { e.preventDefault(); const [f, l] = g.dataset.goto.split(':'); if (state.files[f + '.m']) openFile(f + '.m', +l); return; }
+      if (!e.target.closest('.ts-dd') && !e.target.closest('#ctxmenu')) closeMenus();
+      const ct = e.target.closest('[data-closetab]');
+      if (ct) { e.stopPropagation(); closeTab(+ct.dataset.closetab); return; }
+      const tb = e.target.closest('#editor-tabs [data-tab]');
+      if (tb) { activateTab(+tb.dataset.tab); return; }
+      const cf = e.target.closest('[data-closefig]');
+      if (cf) { closeFigUI(+cf.dataset.closefig); return; }
+      const ft = e.target.closest('#fig-tabs [data-fig]');
+      if (ft) { showFig(+ft.dataset.fig); return; }
+      const dk = e.target.closest('[data-dock]');
+      if (dk) { dockFig(+dk.dataset.dock); return; }
+      const pg = e.target.closest('[data-png]');
+      if (pg) { savePng(+pg.dataset.png); return; }
+    });
+    // toolstrip tabs
+    $$('.ts-tab').forEach(t => t.addEventListener('click', () => {
+      $$('.ts-tab').forEach(x => x.classList.toggle('active', x === t));
+      $$('.ts-body').forEach(b => b.classList.toggle('hidden', b.id !== 'ts-' + t.dataset.tab));
+    }));
+    $$('.plotbtn').forEach(b => b.addEventListener('click', () => plotSelected(b.dataset.plot)));
+    // files
+    const fl = $('#filelist');
+    fl.addEventListener('click', (e) => { const f = e.target.closest('[data-file]'); if (!f) return; state.selFile = f.dataset.file; $$('#filelist .file').forEach(x => x.classList.toggle('sel', x === f)); fileDetails(state.selFile); focusPane('pane-folder'); });
+    fl.addEventListener('dblclick', (e) => { const f = e.target.closest('[data-file]'); if (f) openFile(f.dataset.file); });
+    fl.addEventListener('contextmenu', (e) => {
+      const f = e.target.closest('[data-file]');
+      e.preventDefault();
+      if (!f) { ctxMenu(e.clientX, e.clientY, [['Script mới', () => newScript(false)], ['Function mới', () => newScript(true)], ['Tải tệp lên…', () => $('#file-input').click()]]); return; }
+      const n = f.dataset.file;
+      const items = [['Mở', () => openFile(n)]];
+      if (n.endsWith('.m') && !isFunctionFile(state.files[n].text)) items.push(['Chạy', () => { openFile(n); runActive(); }]);
+      if (/\.(csv|txt|dat)$/i.test(n)) items.push(['Nhập vào Workspace (readmatrix)', () => runCommand(`${n.replace(/\.\w+$/, '').replace(/\W/g, '_')} = readmatrix('${n}');`)]);
+      if (/\.mat$/i.test(n)) items.push(['Nạp vào Workspace (load)', () => runCommand(`load('${n}')`)]);
+      items.push('-', ['Đổi tên…', () => renameFile(n)], ['Tải xuống', () => downloadFile(n)], ['Xóa', () => deleteFile(n)]);
+      ctxMenu(e.clientX, e.clientY, items);
+    });
+    fl.addEventListener('dragover', (e) => { e.preventDefault(); });
+    fl.addEventListener('drop', (e) => { e.preventDefault(); importFiles(e.dataTransfer.files); });
+    $('#file-input').addEventListener('change', (e) => { importFiles(e.target.files); e.target.value = ''; });
+    // workspace
+    const ws = $('#ws-table tbody');
+    ws.addEventListener('click', (e) => {
+      const r = e.target.closest('[data-var]'); if (!r) return;
+      const n = r.dataset.var;
+      if (e.ctrlKey || e.metaKey) { if (state.wsSel.has(n)) state.wsSel.delete(n); else state.wsSel.add(n); }
+      else { state.wsSel.clear(); state.wsSel.add(n); }
+      $$('#ws-table tbody tr').forEach(x => x.classList.toggle('sel', state.wsSel.has(x.dataset.var)));
+      updatePlotSel(); focusPane('pane-ws');
+    });
+    ws.addEventListener('dblclick', (e) => { const r = e.target.closest('[data-var]'); if (r) openVar(r.dataset.var); });
+    ws.addEventListener('contextmenu', (e) => {
+      const r = e.target.closest('[data-var]'); if (!r) return;
+      e.preventDefault();
+      const n = r.dataset.var;
+      ctxMenu(e.clientX, e.clientY, [['Mở dạng bảng', () => openVar(n)], ['Hiển thị trong Command Window', () => runCommand(n)], ['plot(' + n + ')', () => runCommand(`figure; plot(${n})`)], '-',
+        ['Lưu ra tệp .mat', () => runCommand(`save('${n}.mat','${n}')`)], ['Xóa biến', () => runCommand(`clear ${n}`)]]);
+    });
+    // command window
+    const ta = cmdInputEl();
+    ta.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        const v = ta.value;
+        if (/\.\.\.\s*$/.test(v)) { ta.value += '\n'; autoGrow(); return; }
+        ta.value = ''; autoGrow();
+        runCommand(v);
+      } else if (e.key === 'ArrowUp' && !ta.value.slice(0, ta.selectionStart).includes('\n')) {
+        e.preventDefault();
+        if (!state.hist.length) return;
+        const prefix = state.histPos === -1 ? ta.value : (state.histPrefix || '');
+        if (state.histPos === -1) state.histPrefix = ta.value;
+        let p = state.histPos === -1 ? state.hist.length : state.histPos;
+        do { p--; } while (p >= 0 && !state.hist[p].startsWith(prefix));
+        if (p >= 0) { state.histPos = p; ta.value = state.hist[p]; autoGrow(); }
+      } else if (e.key === 'ArrowDown' && state.histPos !== -1) {
+        e.preventDefault();
+        const prefix = state.histPrefix || '';
+        let p = state.histPos;
+        do { p++; } while (p < state.hist.length && !state.hist[p].startsWith(prefix));
+        if (p < state.hist.length) { state.histPos = p; ta.value = state.hist[p]; } else { state.histPos = -1; ta.value = prefix; }
+        autoGrow();
+      } else if (e.key === 'Tab') {
+        e.preventDefault(); completeCmd();
+      } else if (e.key === 'Escape') {
+        ta.value = ''; state.histPos = -1; autoGrow();
+      } else if ((e.key === 'c' || e.key === 'C') && e.ctrlKey && state.busy && ta.selectionStart === ta.selectionEnd) {
+        e.preventDefault(); stopRun();
+      }
+    });
+    ta.addEventListener('input', autoGrow);
+    ta.addEventListener('focus', () => focusPane('pane-cmd'));
+    $('#cmd').addEventListener('mouseup', () => { if (!window.getSelection().toString()) ta.focus(); });
+    // docs search
+    $('#docsearch').addEventListener('keydown', (e) => { if (e.key === 'Enter') { openHelpBrowser(e.target.value.trim()); e.target.value = ''; } });
+    // global keys
+    document.addEventListener('keydown', (e) => {
+      if (e.defaultPrevented) return;
+      if (e.key === 'F5') { e.preventDefault(); runActive(); }
+      else if ((e.ctrlKey || e.metaKey) && e.key === 'n') { e.preventDefault(); newScript(false); }
+      else if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); saveActive(); }
+      else if (e.ctrlKey && e.key === '0' && !e.shiftKey) { e.preventDefault(); cmdInputEl().focus(); }
+      else if (e.ctrlKey && (e.key === ')' || (e.shiftKey && e.key === '0'))) { e.preventDefault(); if (cm) cm.focus(); }
+      else if (e.key === 'Escape') { closeMenus(); if (!$('#modal').classList.contains('hidden')) closeModal(); }
+      else if (e.ctrlKey && (e.key === 'c' || e.key === 'C') && state.busy && !window.getSelection().toString() && document.activeElement !== cmdInputEl() && !(cm && cm.hasFocus())) { stopRun(); }
+    });
+    $('#modal').addEventListener('mousedown', (e) => { if (e.target.id === 'modal') closeModal(); });
+    window.addEventListener('resize', () => { resizeFigs(); sendTermWidth(); });
+    window.addEventListener('beforeunload', (e) => {
+      const dirty = Object.keys(state.docs).some(isDirty);
+      if (dirty) { persistDrafts(); }
+    });
+    new ResizeObserver(() => { resizeFigs(); }).observe($('#fig-host'));
+  }
+  function persistDrafts() {
+    // keep unsaved edits as drafts so nothing is lost on reload
+    const drafts = {};
+    for (const n of Object.keys(state.docs)) if (isDirty(n)) drafts[n] = state.docs[n].getValue();
+    store.set('drafts', drafts);
+  }
+
+  // ======================================================== init
+  async function init() {
+    CodeMirror.defineMode('text/plain', () => ({ token(s) { s.skipToEnd(); return null; } }));
+    applyLayout();
+    setFont(state.fontSize);
+    initEditor();
+    bindEvents();
+    initSplitters();
+    renderExamplesMenu();
+    const had = loadFilesFromStore();
+    if (!had) await seedExamples();
+    renderFiles();
+    // reopen tabs + drafts
+    const drafts = store.get('drafts', {});
+    const open = store.get('open', had ? [] : ['gioi_thieu.m']);
+    for (const n of open) if (state.files[n]) openFile(n);
+    for (const [n, t] of Object.entries(drafts || {})) { if (state.files[n]) { if (!state.docs[n]) openFile(n); state.docs[n].setValue(t); } }
+    store.set('drafts', {});
+    if (!state.tabs.length) activateTab(-1);
+    renderTabs();
+    appendOut(`<span class="help"><b>MATLAB Web</b> — trình mô phỏng MATLAB chạy trong trình duyệt để học và giảng dạy mô hình lý thuyết. Kết quả chỉ mang tính tham khảo, <a href="#" data-act="about">không thay thế MATLAB</a>. Gõ <code>help</code> để xem trợ giúp.</span>`, 'html');
+    startWorker();
+    if (store.get('seen', null) !== APP_VERSION) showQuickstart(true);
+    cmdInputEl().focus();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();

@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MATLAB Web — Trình mô phỏng MATLAB cho học tập</title>
+<meta name="description" content="Trình mô phỏng MATLAB chạy hoàn toàn trong trình duyệt (NumPy/SciPy qua WebAssembly) để dạy và học mô hình lý thuyết kinh tế.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 22 L12 9 L17 15 L22 6 L29 24 Z' fill='%23E16737'/%3E%3Cpath d='M3 22 L12 9 L17 15 Z' fill='%230076A8'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/dialog/dialog.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ================= TOOLSTRIP ================= -->
+  <header id="toolstrip">
+    <div class="ts-tabs">
+      <div class="ts-tab active" data-tab="home">HOME</div>
+      <div class="ts-tab" data-tab="plots">PLOTS</div>
+      <div class="ts-tab" data-tab="editor">EDITOR</div>
+      <div class="ts-tab" data-tab="help">TRỢ GIÚP</div>
+      <div class="ts-spacer"></div>
+      <div class="ts-quick">
+        <button class="qa" data-act="save" title="Lưu (Ctrl+S)"><svg viewBox="0 0 16 16"><use href="#i-save"/></svg></button>
+        <button class="qa" data-act="undo" title="Hoàn tác (Ctrl+Z)"><svg viewBox="0 0 16 16"><use href="#i-undo"/></svg></button>
+        <button class="qa" data-act="redo" title="Làm lại (Ctrl+Y)"><svg viewBox="0 0 16 16"><use href="#i-redo"/></svg></button>
+        <button class="qa" data-act="helpbrowser" title="Trợ giúp"><svg viewBox="0 0 16 16"><use href="#i-help"/></svg></button>
+        <div class="ts-search"><input id="docsearch" type="search" placeholder="Tìm trong tài liệu (vd: fsolve)" autocomplete="off"><svg viewBox="0 0 16 16"><use href="#i-search"/></svg></div>
+      </div>
+    </div>
+
+    <div class="ts-body" id="ts-home">
+      <div class="ts-group">
+        <div class="ts-row">
+          <button class="big" data-act="newscript" title="Tạo script mới (Ctrl+N)"><svg viewBox="0 0 32 32"><use href="#i-newscript"/></svg><span>New<br>Script</span></button>
+          <div class="ts-dd">
+            <button class="big" data-act="newmenu" title="Tạo mới"><svg viewBox="0 0 32 32"><use href="#i-new"/></svg><span>New<br>▾</span></button>
+            <div class="menu" id="menu-new">
+              <div data-act="newscript">Script (.m)</div>
+              <div data-act="newfunction">Function (.m)</div>
+            </div>
+          </div>
+          <button class="big" data-act="open" title="Mở tệp .m / .csv từ máy tính"><svg viewBox="0 0 32 32"><use href="#i-open"/></svg><span>Open</span></button>
+          <div class="ts-col">
+            <button class="small" data-act="download" title="Tải tệp đang mở về máy"><svg viewBox="0 0 16 16"><use href="#i-download"/></svg>Tải xuống</button>
+            <button class="small" data-act="openfolder" title="Làm việc trực tiếp với một thư mục trên máy (Chrome/Edge)"><svg viewBox="0 0 16 16"><use href="#i-folder"/></svg>Mở thư mục…</button>
+          </div>
+        </div>
+        <div class="ts-label">FILE</div>
+      </div>
+      <div class="ts-group">
+        <div class="ts-row">
+          <button class="big" data-act="import" title="Nhập dữ liệu CSV/TXT/MAT vào Current Folder"><svg viewBox="0 0 32 32"><use href="#i-import"/></svg><span>Import<br>Data</span></button>
+          <div class="ts-col">
+            <button class="small" data-act="saveworkspace" title="Lưu toàn bộ Workspace ra tệp .mat"><svg viewBox="0 0 16 16"><use href="#i-save"/></svg>Save Workspace</button>
+            <button class="small" data-act="clearworkspace" title="Xóa toàn bộ biến (clear)"><svg viewBox="0 0 16 16"><use href="#i-clear"/></svg>Clear Workspace</button>
+          </div>
+        </div>
+        <div class="ts-label">VARIABLE</div>
+      </div>
+      <div class="ts-group">
+        <div class="ts-row">
+          <button class="big run" data-act="run" title="Chạy script đang mở (F5)"><svg viewBox="0 0 32 32"><use href="#i-run"/></svg><span>Run</span></button>
+          <button class="big" data-act="stop" title="Dừng chương trình đang chạy (Ctrl+C)" disabled><svg viewBox="0 0 32 32"><use href="#i-stop"/></svg><span>Stop</span></button>
+          <div class="ts-col">
+            <button class="small" data-act="clearcmd" title="Xóa Command Window (clc)"><svg viewBox="0 0 16 16"><use href="#i-clear"/></svg>Clear Commands</button>
+            <button class="small" data-act="closefigs" title="Đóng tất cả figure (close all)"><svg viewBox="0 0 16 16"><use href="#i-figure"/></svg>Close Figures</button>
+          </div>
+        </div>
+        <div class="ts-label">CODE</div>
+      </div>
+      <div class="ts-group">
+        <div class="ts-row">
+          <div class="ts-dd">
+            <button class="big" data-act="examplesmenu" title="Mở các mô hình mẫu"><svg viewBox="0 0 32 32"><use href="#i-examples"/></svg><span>Ví dụ<br>▾</span></button>
+            <div class="menu wide" id="menu-examples"></div>
+          </div>
+          <div class="ts-col">
+            <button class="small" data-act="layout" title="Khôi phục bố cục mặc định"><svg viewBox="0 0 16 16"><use href="#i-layout"/></svg>Layout mặc định</button>
+            <button class="small" data-act="fontbig" title="Tăng cỡ chữ"><svg viewBox="0 0 16 16"><use href="#i-font"/></svg>Cỡ chữ +</button>
+            <button class="small" data-act="fontsmall" title="Giảm cỡ chữ"><svg viewBox="0 0 16 16"><use href="#i-font"/></svg>Cỡ chữ −</button>
+          </div>
+        </div>
+        <div class="ts-label">ENVIRONMENT</div>
+      </div>
+      <div class="ts-group">
+        <div class="ts-row">
+          <button class="big" data-act="helpbrowser" title="Danh sách hàm được hỗ trợ"><svg viewBox="0 0 32 32"><use href="#i-help32"/></svg><span>Help</span></button>
+          <div class="ts-col">
+            <button class="small" data-act="quickstart" title="Hướng dẫn nhanh"><svg viewBox="0 0 16 16"><use href="#i-book"/></svg>Hướng dẫn nhanh</button>
+            <button class="small" data-act="about" title="Giới thiệu & miễn trừ trách nhiệm"><svg viewBox="0 0 16 16"><use href="#i-info"/></svg>Giới thiệu</button>
+          </div>
+        </div>
+        <div class="ts-label">RESOURCES</div>
+      </div>
+    </div>
+
+    <div class="ts-body hidden" id="ts-plots">
+      <div class="ts-group">
+        <div class="ts-row">
+          <div class="ts-selvars" id="plot-selected">Chọn biến trong Workspace<br>(Ctrl+click để chọn 2–3 biến)</div>
+        </div>
+        <div class="ts-label">SELECTION</div>
+      </div>
+      <div class="ts-group">
+        <div class="ts-row gallery">
+          <button class="plotbtn" data-plot="plot" title="plot"><svg viewBox="0 0 32 32"><use href="#p-plot"/></svg><span>plot</span></button>
+          <button class="plotbtn" data-plot="scatter" title="scatter"><svg viewBox="0 0 32 32"><use href="#p-scatter"/></svg><span>scatter</span></button>
+          <button class="plotbtn" data-plot="bar" title="bar"><svg viewBox="0 0 32 32"><use href="#p-bar"/></svg><span>bar</span></button>
+          <button class="plotbtn" data-plot="area" title="area"><svg viewBox="0 0 32 32"><use href="#p-area"/></svg><span>area</span></button>
+          <button class="plotbtn" data-plot="stairs" title="stairs"><svg viewBox="0 0 32 32"><use href="#p-stairs"/></svg><span>stairs</span></button>
+          <button class="plotbtn" data-plot="histogram" title="histogram"><svg viewBox="0 0 32 32"><use href="#p-hist"/></svg><span>histogram</span></button>
+          <button class="plotbtn" data-plot="semilogy" title="semilogy"><svg viewBox="0 0 32 32"><use href="#p-log"/></svg><span>semilogy</span></button>
+          <button class="plotbtn" data-plot="surf" title="surf"><svg viewBox="0 0 32 32"><use href="#p-surf"/></svg><span>surf</span></button>
+          <button class="plotbtn" data-plot="contour" title="contour"><svg viewBox="0 0 32 32"><use href="#p-contour"/></svg><span>contour</span></button>
+          <button class="plotbtn" data-plot="imagesc" title="imagesc"><svg viewBox="0 0 32 32"><use href="#p-image"/></svg><span>imagesc</span></button>
+        </div>
+        <div class="ts-label">PLOTS: chọn biến rồi bấm loại đồ thị</div>
+      </div>
+      <div class="ts-group">
+        <div class="ts-row">
+          <label class="chk"><input type="checkbox" id="plot-newfig" checked> Vẽ trong figure mới</label>
+        </div>
+        <div class="ts-label">OPTIONS</div>
+      </div>
+    </div>
+
+    <div class="ts-body hidden" id="ts-editor">
+      <div class="ts-group">
+        <div class="ts-row">
+          <button class="big" data-act="newscript"><svg viewBox="0 0 32 32"><use href="#i-newscript"/></svg><span>New</span></button>
+          <button class="big" data-act="open"><svg viewBox="0 0 32 32"><use href="#i-open"/></svg><span>Open</span></button>
+          <button class="big" data-act="save" title="Lưu (Ctrl+S)"><svg viewBox="0 0 32 32"><use href="#i-save32"/></svg><span>Save</span></button>
+        </div>
+        <div class="ts-label">FILE</div>
+      </div>
+      <div class="ts-group">
+        <div class="ts-row">
+          <div class="ts-col">
+            <button class="small" data-act="comment" title="Chuyển thành chú thích (Ctrl+R)"><b class="glyph">%</b>Comment</button>
+            <button class="small" data-act="uncomment" title="Bỏ chú thích (Ctrl+T)"><b class="glyph">%̶</b>Uncomment</button>
+            <button class="small" data-act="indent" title="Thụt lề tự động (Ctrl+I)"><b class="glyph">⇥</b>Smart Indent</button>
+          </div>
+          <div class="ts-col">
+            <button class="small" data-act="find" title="Tìm / thay thế (Ctrl+F)"><svg viewBox="0 0 16 16"><use href="#i-search"/></svg>Find</button>
+            <button class="small" data-act="gotoline" title="Đi tới dòng (Ctrl+G)"><b class="glyph">↧</b>Go To</button>
+          </div>
+        </div>
+        <div class="ts-label">EDIT</div>
+      </div>
+      <div class="ts-group">
+        <div class="ts-row">
+          <button class="big" data-act="insertsection" title="Chèn ngắt section %%"><svg viewBox="0 0 32 32"><use href="#i-section"/></svg><span>Section<br>Break</span></button>
+          <button class="big" data-act="runsection" title="Chạy section hiện tại (Ctrl+Enter)"><svg viewBox="0 0 32 32"><use href="#i-runsec"/></svg><span>Run<br>Section</span></button>
+          <button class="big" data-act="runadvance" title="Chạy section và chuyển sang section kế (Ctrl+Shift+Enter)"><svg viewBox="0 0 32 32"><use href="#i-runadv"/></svg><span>Run and<br>Advance</span></button>
+          <button class="big" data-act="runselection" title="Chạy đoạn đang chọn (F9)"><svg viewBox="0 0 32 32"><use href="#i-runsel"/></svg><span>Run<br>Selection</span></button>
+        </div>
+        <div class="ts-label">SECTION</div>
+      </div>
+      <div class="ts-group">
+        <div class="ts-row">
+          <button class="big run" data-act="run" title="Chạy (F5)"><svg viewBox="0 0 32 32"><use href="#i-run"/></svg><span>Run</span></button>
+          <button class="big" data-act="stop" title="Dừng" disabled><svg viewBox="0 0 32 32"><use href="#i-stop"/></svg><span>Stop</span></button>
+        </div>
+        <div class="ts-label">RUN</div>
+      </div>
+    </div>
+
+    <div class="ts-body hidden" id="ts-help">
+      <div class="ts-group">
+        <div class="ts-row">
+          <button class="big" data-act="quickstart"><svg viewBox="0 0 32 32"><use href="#i-book32"/></svg><span>Hướng dẫn<br>nhanh</span></button>
+          <button class="big" data-act="helpbrowser"><svg viewBox="0 0 32 32"><use href="#i-help32"/></svg><span>Danh sách<br>hàm</span></button>
+          <button class="big" data-act="shortcuts"><svg viewBox="0 0 32 32"><use href="#i-keys"/></svg><span>Phím<br>tắt</span></button>
+          <button class="big" data-act="about"><svg viewBox="0 0 32 32"><use href="#i-info32"/></svg><span>Giới thiệu &amp;<br>miễn trừ</span></button>
+        </div>
+        <div class="ts-label">TÀI LIỆU</div>
+      </div>
+      <div class="ts-group">
+        <div class="ts-row">
+          <div class="ts-note">Trình mô phỏng chạy <b>hoàn toàn trên trình duyệt của bạn</b>: mã và dữ liệu không được gửi đi đâu. Bộ máy tính toán: NumPy/SciPy (Pyodide/WebAssembly).</div>
+        </div>
+        <div class="ts-label">THÔNG TIN</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= ADDRESS BAR ================= -->
+  <div id="addressbar">
+    <button class="ab" title="Quay lại" disabled>◀</button><button class="ab" title="Tiến" disabled>▶</button><button class="ab" title="Lên thư mục cha" disabled>▲</button>
+    <svg class="ab-ico" viewBox="0 0 16 16"><use href="#i-folder"/></svg>
+    <div class="crumbs"><span>▸</span><span>/</span><span>▸</span><span id="crumb-folder">MATLAB Drive</span><span>▸</span></div>
+  </div>
+
+  <!-- ================= DESKTOP ================= -->
+  <main id="desktop">
+    <section id="pane-folder" class="pane">
+      <div class="pane-head"><span>Current Folder</span><div class="pane-tools">
+        <button title="Tạo script mới" data-act="newscript">＋</button>
+        <button title="Tải tệp lên" data-act="open">⇪</button>
+        <button title="Tùy chọn" data-act="foldermenu">⌄</button></div></div>
+      <div class="pane-sub"><span class="col-name">Name ▲</span></div>
+      <div id="filelist" class="pane-body" tabindex="0"></div>
+      <div id="filedetails" class="pane-foot">Chọn tệp để xem mô tả</div>
+    </section>
+    <div class="splitter v" data-split="left"></div>
+
+    <section id="center">
+      <div id="docarea">
+        <section id="pane-editor" class="pane">
+          <div class="pane-head"><span id="editor-title">Editor</span><div class="pane-tools"><button title="Thu nhỏ/mở rộng" data-act="maxeditor">▢</button></div></div>
+          <div id="editor-tabs" class="doc-tabs"></div>
+          <div id="editor-host">
+            <div id="cm-wrap"></div>
+            <div id="var-view" class="hidden"></div>
+            <div id="editor-empty" class="hidden">
+              <div class="empty-inner">
+                <h3>Chưa mở tệp nào</h3>
+                <p><a href="#" data-act="newscript">Tạo script mới</a> · <a href="#" data-act="examplesmenu2">Mở một mô hình mẫu</a> · <a href="#" data-act="quickstart">Hướng dẫn nhanh</a></p>
+              </div>
+            </div>
+          </div>
+        </section>
+        <div class="splitter v hidden" data-split="fig" id="split-fig"></div>
+        <section id="pane-figures" class="pane hidden">
+          <div class="pane-head"><span>Figures</span><div class="pane-tools">
+            <button title="Lưu ảnh PNG" data-act="figpng">PNG</button>
+            <button title="Tách figure ra cửa sổ nổi" data-act="figundock">⇱</button>
+            <button title="Đóng figure đang xem" data-act="figclose">✕</button></div></div>
+          <div id="fig-tabs" class="doc-tabs"></div>
+          <div id="fig-host"></div>
+        </section>
+      </div>
+      <div class="splitter h" data-split="cmd"></div>
+      <section id="pane-cmd" class="pane">
+        <div class="pane-head"><span>Command Window</span><div class="pane-tools"><button title="Xóa (clc)" data-act="clearcmd">⌫</button></div></div>
+        <div id="cmd-banner">Bạn mới dùng? Xem <a href="#" data-act="quickstart">Hướng dẫn nhanh</a> hoặc mở <a href="#" data-act="examplesmenu2">mô hình mẫu</a>.</div>
+        <div id="cmd" class="pane-body" tabindex="-1">
+          <div id="cmd-out"></div>
+          <div id="cmd-line"><span class="fx" title="Gõ lệnh MATLAB rồi Enter. ↑/↓: lịch sử lệnh, Tab: gợi ý tên">fx</span><span class="prompt">&gt;&gt;</span><textarea id="cmd-input" rows="1" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea></div>
+        </div>
+      </section>
+    </section>
+
+    <div class="splitter v" data-split="right"></div>
+    <section id="pane-ws" class="pane">
+      <div class="pane-head"><span>Workspace</span><div class="pane-tools"><button title="Xóa toàn bộ biến" data-act="clearworkspace">⌫</button></div></div>
+      <div class="ws-table-wrap pane-body">
+        <table id="ws-table"><thead><tr><th>Name ▲</th><th>Value</th><th>Size</th><th>Class</th></tr></thead><tbody></tbody></table>
+        <div id="ws-empty">Workspace trống.<br><span>Biến tạo ra khi chạy code sẽ xuất hiện ở đây. Nhấp đúp để xem dạng bảng.</span></div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="statusbar">
+    <span id="st-busy">Đang khởi động…</span>
+    <span id="st-progress"><span id="st-bar"></span></span>
+    <span id="st-engine"></span>
+    <span class="st-spacer"></span>
+    <span id="st-pos"></span>
+    <a href="#" data-act="about" class="st-disclaimer">Trình mô phỏng phục vụ học tập — không thay thế MATLAB®</a>
+  </footer>
+</div>
+
+<!-- modal -->
+<div id="modal" class="hidden"><div class="modal-box"><div class="modal-head"><span id="modal-title"></span><button data-act="closemodal">✕</button></div><div id="modal-body"></div></div></div>
+<div id="ctxmenu" class="menu hidden"></div>
+<input type="file" id="file-input" multiple accept=".m,.csv,.txt,.dat,.mat" hidden>
+
+<!-- ================= ICONS ================= -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="gdoc" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#E8EEF4"/></linearGradient>
+  </defs>
+  <symbol id="i-newscript" viewBox="0 0 32 32"><path d="M7 3h13l6 6v20H7z" fill="url(#gdoc)" stroke="#6B7C8F"/><path d="M20 3v6h6" fill="none" stroke="#6B7C8F"/><path d="M10 14h12M10 18h12M10 22h8" stroke="#9AA8B8"/><circle cx="24" cy="25" r="6" fill="#2E9E44"/><path d="M24 21.5v7M20.5 25h7" stroke="#fff" stroke-width="2"/></symbol>
+  <symbol id="i-new" viewBox="0 0 32 32"><path d="M8 4h12l6 6v19H8z" fill="url(#gdoc)" stroke="#6B7C8F"/><path d="M20 4v6h6" fill="none" stroke="#6B7C8F"/><path d="M14 12l-3 6 3 6M20 12l3 6-3 6" stroke="#E16737" stroke-width="1.6" fill="none"/></symbol>
+  <symbol id="i-open" viewBox="0 0 32 32"><path d="M3 9h9l2 2h13v16H3z" fill="#F2C14E" stroke="#B88A1C"/><path d="M3 27l4-11h23l-3 11z" fill="#F7D677" stroke="#B88A1C"/></symbol>
+  <symbol id="i-save" viewBox="0 0 16 16"><path d="M2 2h10l2 2v10H2z" fill="#3D7CC9"/><path d="M4 2h7v4H4z" fill="#fff"/><path d="M4 9h8v5H4z" fill="#DCE8F5"/></symbol>
+  <symbol id="i-save32" viewBox="0 0 32 32"><path d="M5 5h19l4 4v18H5z" fill="#3D7CC9"/><path d="M9 5h13v8H9z" fill="#fff"/><path d="M9 18h15v9H9z" fill="#DCE8F5"/><path d="M18 7h2v4h-2z" fill="#3D7CC9"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 16 16"><path d="M5 4L1 8l4 4V9h5a3 3 0 010 6H8v1h2a4 4 0 000-8H5z" fill="#3D6A99"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 16 16"><path d="M11 4l4 4-4 4V9H6a3 3 0 000 6h2v1H6a4 4 0 010-8h5z" fill="#3D6A99"/></symbol>
+  <symbol id="i-help" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#2D7FC1"/><path d="M6 6a2 2 0 114 0c0 1.3-2 1.5-2 3M8 11v1.5" stroke="#fff" stroke-width="1.5" fill="none"/></symbol>
+  <symbol id="i-help32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="#2D7FC1"/><path d="M12 12.5a4 4 0 118 0c0 2.8-4 3.2-4 6.5M16 22.5v2.5" stroke="#fff" stroke-width="2.6" fill="none"/></symbol>
+  <symbol id="i-search" viewBox="0 0 16 16"><circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="#555" stroke-width="1.5"/><path d="M10 10l4.5 4.5" stroke="#555" stroke-width="1.8"/></symbol>
+  <symbol id="i-download" viewBox="0 0 16 16"><path d="M7 1h2v7h3l-4 4-4-4h3z" fill="#2E9E44"/><path d="M2 13h12v2H2z" fill="#6B7C8F"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 16 16"><path d="M1 4h5l1.5 1.5H15V14H1z" fill="#F2C14E" stroke="#B88A1C" stroke-width=".7"/></symbol>
+  <symbol id="i-import" viewBox="0 0 32 32"><rect x="5" y="6" width="20" height="20" fill="#fff" stroke="#6B7C8F"/><path d="M5 12h20M5 18h20M12 6v20M18 6v20" stroke="#9AA8B8"/><path d="M22 18l7 0M26 15l3 3-3 3" stroke="#2E9E44" stroke-width="2" fill="none"/></symbol>
+  <symbol id="i-clear" viewBox="0 0 16 16"><path d="M3 14l5-9 4 2-5 9z" fill="#D9534F"/><path d="M9 3l2-2 3 2-2 3z" fill="#8D6E63"/></symbol>
+  <symbol id="i-run" viewBox="0 0 32 32"><path d="M8 4l20 12-20 12z" fill="#2EA043" stroke="#1E7A30" stroke-width="1"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 32 32"><rect x="6" y="6" width="20" height="20" rx="2" fill="#D9342B"/></symbol>
+  <symbol id="i-figure" viewBox="0 0 16 16"><rect x="1" y="2" width="14" height="12" fill="#fff" stroke="#6B7C8F"/><path d="M3 11l3-4 3 2 4-5" stroke="#0072BD" fill="none" stroke-width="1.3"/></symbol>
+  <symbol id="i-examples" viewBox="0 0 32 32"><path d="M5 6h10a3 3 0 013 3v18a3 3 0 00-3-3H5z" fill="#fff" stroke="#3D6A99"/><path d="M27 6H18a3 3 0 00-3 3v18a3 3 0 013-3h9z" fill="#EAF2FB" stroke="#3D6A99"/><path d="M19 18l3-5 2 3 2-4" stroke="#E16737" fill="none" stroke-width="1.5"/></symbol>
+  <symbol id="i-layout" viewBox="0 0 16 16"><rect x="1" y="2" width="14" height="12" fill="#fff" stroke="#6B7C8F"/><path d="M5 2v12M5 9h10" stroke="#6B7C8F"/></symbol>
+  <symbol id="i-font" viewBox="0 0 16 16"><text x="1" y="13" font-size="12" font-family="serif" fill="#3D6A99">A</text><text x="9" y="13" font-size="8" font-family="serif" fill="#3D6A99">a</text></symbol>
+  <symbol id="i-book" viewBox="0 0 16 16"><path d="M2 2h5a1 1 0 011 1v11a1 1 0 00-1-1H2zM14 2H9a1 1 0 00-1 1v11a1 1 0 011-1h5z" fill="#EAF2FB" stroke="#3D6A99"/></symbol>
+  <symbol id="i-book32" viewBox="0 0 32 32"><path d="M4 6h11a2 2 0 012 2v19a2 2 0 00-2-2H4zM28 6H18a2 2 0 00-2 2v19a2 2 0 012-2h10z" fill="#EAF2FB" stroke="#3D6A99" stroke-width="1.3"/></symbol>
+  <symbol id="i-info" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#5B7FA6"/><path d="M8 7v5M8 4v1.6" stroke="#fff" stroke-width="1.7"/></symbol>
+  <symbol id="i-info32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="#5B7FA6"/><path d="M16 14v10M16 8v3" stroke="#fff" stroke-width="3"/></symbol>
+  <symbol id="i-keys" viewBox="0 0 32 32"><rect x="3" y="9" width="26" height="15" rx="2" fill="#fff" stroke="#6B7C8F"/><path d="M7 13h2M11 13h2M15 13h2M19 13h2M23 13h2M7 17h2M11 17h2M15 17h2M19 17h2M23 17h2M10 21h12" stroke="#6B7C8F" stroke-width="1.5"/></symbol>
+  <symbol id="i-section" viewBox="0 0 32 32"><path d="M4 8h24M4 13h18M4 24h24M4 29h14" stroke="#9AA8B8" stroke-width="2"/><path d="M2 18.5h28" stroke="#3D6A99" stroke-width="2.4"/><text x="5" y="17" font-size="7" fill="#228B22" font-family="monospace">%%</text></symbol>
+  <symbol id="i-runsec" viewBox="0 0 32 32"><path d="M3 6h14M3 11h14M3 21h14M3 26h14" stroke="#9AA8B8" stroke-width="2"/><path d="M3 16h12" stroke="#3D6A99" stroke-width="2.4"/><path d="M18 9l11 7-11 7z" fill="#2EA043"/></symbol>
+  <symbol id="i-runadv" viewBox="0 0 32 32"><path d="M3 6h12M3 16h12M3 26h12" stroke="#9AA8B8" stroke-width="2"/><path d="M16 5l9 6-9 6z" fill="#2EA043"/><path d="M24 18v9M20 23l4 4 4-4" stroke="#3D6A99" stroke-width="2" fill="none"/></symbol>
+  <symbol id="i-runsel" viewBox="0 0 32 32"><rect x="2" y="10" width="16" height="10" fill="#CFE3F7" stroke="#3D6A99"/><path d="M4 13h12M4 17h9" stroke="#3D6A99"/><path d="M19 8l11 7-11 7z" fill="#2EA043"/></symbol>
+  <symbol id="p-plot" viewBox="0 0 32 32"><path d="M3 3v26h26" stroke="#555" fill="none"/><path d="M5 24c4-14 7-14 10-6s6 8 13-12" stroke="#0072BD" stroke-width="2" fill="none"/></symbol>
+  <symbol id="p-scatter" viewBox="0 0 32 32"><path d="M3 3v26h26" stroke="#555" fill="none"/><g fill="none" stroke="#0072BD" stroke-width="1.5"><circle cx="9" cy="21" r="2"/><circle cx="13" cy="15" r="2"/><circle cx="18" cy="18" r="2"/><circle cx="22" cy="10" r="2"/><circle cx="26" cy="13" r="2"/></g></symbol>
+  <symbol id="p-bar" viewBox="0 0 32 32"><path d="M3 3v26h26" stroke="#555" fill="none"/><g fill="#0072BD"><rect x="6" y="16" width="4" height="12"/><rect x="12" y="8" width="4" height="20"/><rect x="18" y="12" width="4" height="16"/><rect x="24" y="20" width="4" height="8"/></g></symbol>
+  <symbol id="p-area" viewBox="0 0 32 32"><path d="M3 3v26h26" stroke="#555" fill="none"/><path d="M4 28V20l6-8 7 5 6-10 6 5v16z" fill="#0072BD" opacity=".8"/></symbol>
+  <symbol id="p-stairs" viewBox="0 0 32 32"><path d="M3 3v26h26" stroke="#555" fill="none"/><path d="M5 25h5v-6h5v-5h6v-6h7" stroke="#0072BD" stroke-width="2" fill="none"/></symbol>
+  <symbol id="p-hist" viewBox="0 0 32 32"><path d="M3 3v26h26" stroke="#555" fill="none"/><g fill="#0072BD" opacity=".75" stroke="#222" stroke-width=".5"><rect x="5" y="22" width="4" height="6"/><rect x="9" y="14" width="4" height="14"/><rect x="13" y="7" width="4" height="21"/><rect x="17" y="11" width="4" height="17"/><rect x="21" y="19" width="4" height="9"/></g></symbol>
+  <symbol id="p-log" viewBox="0 0 32 32"><path d="M3 3v26h26" stroke="#555" fill="none"/><path d="M5 27C10 26 16 22 18 14S24 6 28 5" stroke="#0072BD" stroke-width="2" fill="none"/><text x="6" y="11" font-size="7" fill="#555">log</text></symbol>
+  <symbol id="p-surf" viewBox="0 0 32 32"><path d="M3 22l9-6 9 3 9-7v10l-9 7-9-3-9 6z" fill="#3B6CF9"/><path d="M3 22l9-6 9 3 9-7" stroke="#F9DA2B" stroke-width="1.5" fill="none"/><path d="M12 16v10M21 19v10" stroke="#24BFA2"/></symbol>
+  <symbol id="p-contour" viewBox="0 0 32 32"><g fill="none" stroke-width="1.6"><ellipse cx="16" cy="16" rx="13" ry="10" stroke="#3E26A8"/><ellipse cx="16" cy="16" rx="9" ry="7" stroke="#1CAED4"/><ellipse cx="16" cy="16" rx="5" ry="4" stroke="#BCBE38"/><ellipse cx="16" cy="16" rx="1.6" ry="1.2" stroke="#F9DA2B"/></g></symbol>
+  <symbol id="p-image" viewBox="0 0 32 32"><g><rect x="4" y="4" width="8" height="8" fill="#3E26A8"/><rect x="12" y="4" width="8" height="8" fill="#1CAED4"/><rect x="20" y="4" width="8" height="8" fill="#6AC963"/><rect x="4" y="12" width="8" height="8" fill="#24BFA2"/><rect x="12" y="12" width="8" height="8" fill="#F4BA3C"/><rect x="20" y="12" width="8" height="8" fill="#3B6CF9"/><rect x="4" y="20" width="8" height="8" fill="#F9FB15"/><rect x="12" y="20" width="8" height="8" fill="#4743E0"/><rect x="20" y="20" width="8" height="8" fill="#BCBE38"/></g></symbol>
+  <symbol id="f-m" viewBox="0 0 16 16"><path d="M3 1h7l3 3v11H3z" fill="#fff" stroke="#6B7C8F"/><path d="M5.5 12V7l2 3 2-3v5" stroke="#E16737" fill="none" stroke-width="1.1"/></symbol>
+  <symbol id="f-fn" viewBox="0 0 16 16"><path d="M3 1h7l3 3v11H3z" fill="#fff" stroke="#6B7C8F"/><text x="4.2" y="12" font-size="7" font-style="italic" font-family="serif" fill="#0E00FF">fx</text></symbol>
+  <symbol id="f-data" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" fill="#fff" stroke="#6B7C8F"/><path d="M2 6h12M2 10h12M6 2v12M10 2v12" stroke="#9AA8B8"/></symbol>
+  <symbol id="f-mat" viewBox="0 0 16 16"><path d="M3 1h7l3 3v11H3z" fill="#EAF2FB" stroke="#6B7C8F"/><text x="3.6" y="12" font-size="5.5" font-weight="bold" fill="#3D6A99">MAT</text></symbol>
+  <symbol id="v-mat" viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="13" height="13" fill="#fff" stroke="#6B7C8F"/><path d="M1.5 6h13M1.5 10.5h13M6 1.5v13M10.5 1.5v13" stroke="#9AA8B8"/></symbol>
+  <symbol id="v-char" viewBox="0 0 16 16"><text x="0" y="12" font-size="9" fill="#A709F5" font-family="monospace">ab</text></symbol>
+  <symbol id="v-cell" viewBox="0 0 16 16"><text x="1" y="12" font-size="11" fill="#3D6A99" font-family="monospace">{}</text></symbol>
+  <symbol id="v-struct" viewBox="0 0 16 16"><path d="M8 2v4M8 6H4v4M8 6h4v4" stroke="#3D6A99" fill="none"/><rect x="6" y="1" width="4" height="3" fill="#3D6A99"/><rect x="2" y="10" width="4" height="3" fill="#7FA7D4"/><rect x="10" y="10" width="4" height="3" fill="#7FA7D4"/></symbol>
+  <symbol id="v-fh" viewBox="0 0 16 16"><text x="2" y="12" font-size="11" fill="#E16737" font-family="monospace">@</text></symbol>
+  <symbol id="v-bool" viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="13" height="13" fill="#fff" stroke="#6B7C8F"/><path d="M4 8l3 3 5-6" stroke="#2EA043" stroke-width="1.6" fill="none"/></symbol>
+</svg>
+
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/octave/octave.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/edit/matchbrackets.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/comment/comment.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/selection/active-line.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/dialog/dialog.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/search/searchcursor.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/search/search.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/search/jump-to-line.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<script src="js/transpiler.js"></script>
+<script src="js/helpdata.js"></script>
+<script src="js/figures.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

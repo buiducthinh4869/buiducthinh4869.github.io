@@ -9,7 +9,7 @@
     'function', 'return', 'break', 'continue', 'global', 'persistent']);
   const CMDWORDS = new Set(['hold', 'grid', 'clc', 'clear', 'close', 'format', 'axis', 'figure', 'clearvars', 'box', 'warning',
     'more', 'rng', 'legend', 'colorbar', 'drawnow', 'shg', 'pkg', 'clf', 'help', 'doc', 'who', 'whos', 'load', 'save', 'cd',
-    'diary', 'echo', 'beep', 'lookfor', 'shading', 'colormap', 'view', 'disp', 'tic', 'toc', 'syms', 'cla', 'home', 'type', 'edit']);
+    'diary', 'echo', 'beep', 'lookfor', 'shading', 'colormap', 'view', 'disp', 'tic', 'toc', 'syms', 'cla', 'home', 'type', 'edit', 'which', 'addpath', 'rmpath', 'path', 'restoredefaultpath']);
   const VALUE_END_OPS = new Set([')', ']', '}', "'", ".'"]);
 
   class MSyntaxError extends Error {
@@ -1073,7 +1073,7 @@
       this.emit(2, 'raise');
       this.emit(1, 'finally:');
       this.emit(2, '_LN[:] = _sv');
-      this.emit(0, `_UF[${pyStr(name)}] = ${pyname}`);
+      this.emit(0, `_reg(${pyStr(name)}, ${pyname}, ${pyStr(this.folder || '')})`);
     }
   }
 
@@ -1091,12 +1091,13 @@
     const name = opts.name || 'script';
     const ast = parse(src);
     const g = new Gen(name);
+    g.folder = opts.folder || '';
     const lineOffset = opts.lineOffset || 0;
     for (const f of ast.funcs) g.gFunction(f, lineOffset);
     if (ast.kind === 'function') {
       // function file: register main under the file name as well
       if (ast.funcs.length && opts.name && ast.funcs[0].name !== opts.name) {
-        g.emit(0, `_UF[${pyStr(opts.name)}] = _f_${ast.funcs[0].name}`);
+        g.emit(0, `_reg(${pyStr(opts.name)}, _f_${ast.funcs[0].name}, ${pyStr(opts.folder || '')})`);
       }
       return { kind: 'function', code: g.out.join('\n') + '\n', functions: ast.funcs.map(f => f.name) };
     }
@@ -1106,7 +1107,7 @@
     g.emit(0, `def ${fn}(V):`);
     g.emit(1, `_LN[0] = ${pyStr(opts.mode === 'command' ? '' : name)}`);
     g.gBlock(ast.body, 1, ctx);
-    if (opts.asScriptFunction) g.emit(0, `_SC[${pyStr(name)}] = ${fn}`);
+    if (opts.asScriptFunction) g.emit(0, `_regs(${pyStr(name)}, ${fn}, ${pyStr(opts.folder || '')})`);
     return { kind: 'script', code: g.out.join('\n') + '\n', functions: ast.funcs.map(f => f.name) };
   }
 

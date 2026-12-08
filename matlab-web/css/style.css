@@ -116,6 +116,11 @@ button.run svg use { filter: drop-shadow(0 1px 0 rgba(0,0,0,.15)); }
 .file:hover { background: #EEF4FA; }
 .file.sel { background: #CCE0F5; }
 .file .fn { overflow: hidden; text-overflow: ellipsis; }
+.dir { display: flex; align-items: center; gap: 4px; padding: 2px 8px; cursor: default; white-space: nowrap; user-select: none; }
+.dir:hover { background: #EEF4FA; }
+.dir .tw { width: 10px; font-size: 9px; color: #6B7280; }
+.dir svg { width: 16px; height: 16px; flex: none; }
+.dir.onpath .dn::after { content: '  (trên path)'; color: #2E7D32; font-size: 10.5px; }
 .file.dirty .fn::after { content: ' *'; color: var(--accent2); }
 .folder-hint { padding: 10px; color: var(--muted); font-size: 11px; }
 

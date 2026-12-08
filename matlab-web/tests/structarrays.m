@@ -23,7 +23,7 @@ caught = 0; try, m(3) = struct('other', 1); catch err, caught = 1; end, assert(c
 nested.list(2).val = 4; assert(numel(nested.list) == 2 && nested.list(2).val == 4);
 g = s; g(1).a = -1; assert(s(1).a == 1);
 h = rmfield(m, 'v'); assert(isequal(fieldnames(h), {'n'}));
-cc = struct2cell(u); assert(isequal(size(cc), [1 2]));
+cc = struct2cell(u); assert(isequal(size(cc), [1 1 2]));
 assert(isfield(m, 'n')); assert(isequal(u(end).a, 2));
 mm = [u, struct('a', 3)]; assert(numel(mm) == 3);
 L = {m.n}; assert(isequal(L, {'a', 'b'}));

@@ -44,6 +44,7 @@
           <button class="big" data-act="open" title="Mở tệp .m / .csv từ máy tính"><svg viewBox="0 0 32 32"><use href="#i-open"/></svg><span>Open</span></button>
           <div class="ts-col">
             <button class="small" data-act="download" title="Tải tệp đang mở về máy"><svg viewBox="0 0 16 16"><use href="#i-download"/></svg>Tải xuống</button>
+            <button class="small" data-act="uploadfolder" title="Tải cả một thư mục code (vd. CompEcon) vào Current Folder, giữ nguyên thư mục con; sau đó dùng addpath(genpath('tên_thư_mục'))"><svg viewBox="0 0 16 16"><use href="#i-folder"/></svg>Tải thư mục lên…</button>
             <button class="small" data-act="openfolder" title="Làm việc trực tiếp với một thư mục trên máy (Chrome/Edge)"><svg viewBox="0 0 16 16"><use href="#i-folder"/></svg>Mở thư mục…</button>
           </div>
         </div>
@@ -274,6 +275,7 @@
 <div id="modal" class="hidden"><div class="modal-box"><div class="modal-head"><span id="modal-title"></span><button data-act="closemodal">✕</button></div><div id="modal-body"></div></div></div>
 <div id="ctxmenu" class="menu hidden"></div>
 <input type="file" id="file-input" multiple accept=".m,.csv,.txt,.dat,.mat" hidden>
+<input type="file" id="folder-input" webkitdirectory directory multiple hidden>
 
 <!-- ================= ICONS ================= -->
 <svg width="0" height="0" style="position:absolute">

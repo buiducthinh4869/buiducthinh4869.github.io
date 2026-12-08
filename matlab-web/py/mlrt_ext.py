@@ -1191,3 +1191,230 @@ def _lin(k, N, read=True, pos=None, nargs=1):
 _init_ns()
 _NS['MStructArr'] = MStructArr
 _NS['MSparse'] = MSparse
+
+# =====================================================================================
+# FOLDERS AND THE SEARCH PATH (addpath / rmpath / genpath / path / which)
+# =====================================================================================
+_UFP = {}          # function name -> {folder: fn}   ('' = current folder)
+_SCP = {}          # script name   -> {folder: fn}
+_PATH = []         # folders on the search path, in order
+
+def _norm_dir(p):
+    p = _s(p).replace('\\', '/').strip()
+    for pre in ('/MATLAB Drive/', '/MATLAB Drive', './'):
+        if p.startswith(pre):
+            p = p[len(pre):]
+    return p.strip('/')
+
+def _reg(name, fn, folder=''):
+    _UFP.setdefault(name, {})[folder] = fn
+    if folder == '':
+        _UF[name] = fn
+
+def _regs(name, fn, folder=''):
+    _SCP.setdefault(name, {})[folder] = fn
+    if folder == '':
+        _SC[name] = fn
+
+def _on_path(name, table):
+    d = table.get(name)
+    if not d:
+        return None
+    if '' in d:
+        return d['']
+    for p in _PATH:
+        if p in d:
+            return d[p]
+    return None
+
+_lookup_b0 = _lookup
+def _lookup(name):
+    f = _lookup_b0(name)
+    if f is not None:
+        return f
+    f = _on_path(name, _UFP)
+    if f is not None:
+        return f
+    s = _on_path(name, _SCP)
+    if s is not None:
+        def runscript(*a, nargout=1):
+            if a:
+                raise MError('Attempt to execute SCRIPT %s as a function.' % name)
+            try:
+                s(_BASE)
+            except _SRet:
+                pass
+            return None
+        return runscript
+    d = _UFP.get(name) or _SCP.get(name)
+    if d:
+        where = sorted(k for k in d if k)
+        if where:
+            raise MError("Unrecognized function or variable '%s'.\n'%s' exists in folder '%s', which is not on the MATLAB path. Use addpath('%s') first." % (name, name, where[0], where[0]))
+    return None
+
+_reset_defs_b0 = reset_definitions
+def reset_definitions():
+    _reset_defs_b0()
+    _UFP.clear()
+    _SCP.clear()
+
+def _all_folders():
+    out = set()
+    for n in list(_FS.keys()) + [f for d in list(_UFP.values()) + list(_SCP.values()) for f in d]:
+        parts = n.split('/')
+        rng_ = range(1, len(parts)) if n in _FS or '.' in parts[-1] else range(1, len(parts) + 1)
+        for k in rng_:
+            out.add('/'.join(parts[:k]))
+    out.discard('')
+    return out
+
+_KNOWN_DIRS = [set()]
+def set_folders_json(js):
+    _KNOWN_DIRS[0] = set(json.loads(js))
+
+def _folder_exists(p):
+    return p == '' or p in _KNOWN_DIRS[0] or p in _all_folders()
+
+@bi('addpath')
+def _b_addpath(*a, nargout=1):
+    at_end = any(type(x) is str and x.lower() == '-end' for x in a) or any(type(x) is not str and _f(x) == 1 for x in a)
+    dirs = []
+    for x in a:
+        if type(x) is not str or x.lower() in ('-end', '-begin', '-frozen'):
+            continue
+        for p in _s(x).split(';'):
+            p = _norm_dir(p)
+            if p and p not in dirs:
+                dirs.append(p)
+    old = ';'.join(_PATH)
+    good = []
+    for p in dirs:
+        if _folder_exists(p):
+            good.append(p)
+        else:
+            _warn('Name is nonexistent or not a directory: %s' % p)
+    for p in good:
+        if p in _PATH:
+            _PATH.remove(p)
+    if at_end:
+        _PATH.extend(good)
+    else:
+        _PATH[0:0] = good
+    return old if nargout >= 1 and nargout != 0 else None
+
+@bi('rmpath')
+def _b_rmpath(*a, nargout=1):
+    for x in a:
+        for p in _s(x).split(';'):
+            p = _norm_dir(p)
+            if p in _PATH:
+                _PATH.remove(p)
+            elif p:
+                _warn('"%s" not found in path.' % p)
+    return None
+
+@bi('genpath')
+def _b_genpath(d='', nargout=1):
+    root = _norm_dir(d)
+    if root and not _folder_exists(root):
+        return ''
+    subs = sorted(f for f in _all_folders() | _KNOWN_DIRS[0]
+                  if (f == root or f.startswith(root + '/') or root == '') and not any(seg.startswith(('+', '@', '.')) or seg == 'private' for seg in f.split('/')))
+    if root and root not in subs:
+        subs.insert(0, root)
+    return ';'.join(subs) + (';' if subs else '')
+
+@bi('path')
+def _b_path(*a, nargout=1):
+    if a:
+        newp = []
+        for x in a:
+            for p in _s(x).split(';'):
+                p = _norm_dir(p)
+                if p and p not in newp:
+                    newp.append(p)
+        _PATH[:] = newp
+        return None
+    s = ';'.join(['/MATLAB Drive'] + ['/MATLAB Drive/' + p for p in _PATH])
+    if nargout >= 1 and nargout != 0:
+        return s
+    _out('\n\t\tMATLAB PATH\n\n' + ''.join('\t/MATLAB Drive/%s\n' % p for p in _PATH) + '\t/MATLAB Drive (thư mục hiện tại)\n\t<hàm dựng sẵn của trình mô phỏng>\n\n')
+    return None
+
+@bi('restoredefaultpath')
+def _b_restoredefaultpath(*a, nargout=1):
+    _PATH.clear()
+    return None
+
+@bi('which')
+def _b_which(name, *a, nargout=1):
+    n = _s(name)
+    if n in _BASE:
+        msg = "%s is a variable." % n
+    elif n in _UF:
+        msg = '/MATLAB Drive/%s.m' % n
+    elif _on_path(n, _UFP) is not None or _on_path(n, _SCP) is not None:
+        d = _UFP.get(n) or _SCP.get(n)
+        folder = next((p for p in _PATH if p in d), '')
+        msg = '/MATLAB Drive/%s%s.m' % (folder + '/' if folder else '', n)
+    elif n in _SC:
+        msg = '/MATLAB Drive/%s.m' % n
+    elif n in _BI:
+        msg = 'built-in (MATLAB Web simulator: %s)' % n
+    else:
+        msg = "'%s' not found." % n
+    if nargout >= 1 and nargout != 0:
+        return msg
+    _out(msg + '\n')
+    return None
+
+_exist_b0 = _BI['exist']
+@bi('exist')
+def _b_exist2(name, *a, nargout=1):
+    n = _s(name)
+    kind = _s(a[0]).lower() if a else ''
+    if kind == 'dir':
+        return 7.0 if _folder_exists(_norm_dir(n)) and _norm_dir(n) else 0.0
+    if kind == 'file' and (n in _FS or _norm_dir(n) in _FS):
+        return 2.0
+    r = _exist_b0(name, *a)
+    if r == 0.0:
+        if _on_path(n, _UFP) is not None or _on_path(n, _SCP) is not None:
+            return 2.0
+        if not kind and _folder_exists(_norm_dir(n)) and _norm_dir(n):
+            return 7.0
+    return r
+
+@bi('isfolder', 'isdir')
+def _b_isfolder(p, nargout=1):
+    q = _norm_dir(p)
+    return bool(q) and _folder_exists(q)
+
+# data files inside folders: readmatrix('data/x.csv') etc.
+def _fs_read_text(name):
+    n = _norm_dir(name)
+    if n not in _FS:
+        b = n.split('/')[-1]
+        if b in _FS:
+            n = b
+        else:
+            raise MError("Unable to find or open '%s'. Check the path and filename or file permissions." % _s(name))
+    return _FS[n].decode('utf-8', errors='replace')
+
+# struct2cell of a struct array: nf x size(s)
+def _sa_struct2cell(S, nargout=1):
+    nf = len(S.fields)
+    shape = (nf,) + tuple(S.a.shape)
+    c = np.empty(shape, dtype=object)
+    for idx, el in np.ndenumerate(S.a):
+        for i, f in enumerate(S.fields):
+            c[(i,) + idx] = el.f[f]
+    while c.ndim > 2 and c.shape[-1] == 1:
+        c = c.reshape(c.shape[:-1])
+    return MCell(c)
+_BI['struct2cell'] = (lambda base: (lambda *a, nargout=1: _sa_struct2cell(*a) if a and type(a[0]) is MStructArr else base(*a, nargout=nargout)))(_BI['struct2cell'])
+
+_init_ns()
+_NS['MStructArr'] = MStructArr
+_NS['MSparse'] = MSparse

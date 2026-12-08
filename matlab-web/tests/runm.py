@@ -20,10 +20,10 @@ def runtime():
         m.eval_hook_setup(tr_cmd)
     return _mod
 
-def translate(src, name='script', mode='script'):
+def translate(src, name='script', mode='script', folder=''):
     with tempfile.NamedTemporaryFile('w', suffix='.m', delete=False) as f:
         f.write(src); p = f.name
-    out = subprocess.run(['node', os.path.join(HERE, 'm2py.js'), p, name, mode], capture_output=True, text=True)
+    out = subprocess.run(['node', os.path.join(HERE, 'm2py.js'), p, name, mode, '[]', folder], capture_output=True, text=True)
     os.unlink(p)
     return json.loads(out.stdout)
 
@@ -55,3 +55,25 @@ if __name__ == '__main__':
     out, figs = run(src, os.path.splitext(os.path.basename(sys.argv[1]))[0], '--py' in sys.argv)
     print(out)
     if figs: print('[figs]', len(figs), 'payloads')
+
+
+def run_project(files, main_src, name='main'):
+    """files: {'dir/sub/f.m': src, 'data/x.csv': text}; defines functions per folder like the web worker"""
+    R = runtime()
+    R.reset_definitions()
+    dirs = set()
+    for p in files:
+        parts = p.split('/')
+        for k in range(1, len(parts)):
+            dirs.add('/'.join(parts[:k]))
+    R.set_folders_json(json.dumps(sorted(dirs)))
+    import base64
+    for p, src in files.items():
+        if not p.endswith('.m'):
+            R.fs_put(p, base64.b64encode(src.encode()).decode())
+            continue
+        folder, _, fn = p.rpartition('/')
+        t = translate(src, fn[:-2], 'lib', folder)
+        ok, err = R.run_python(t['code'])
+        assert ok, err
+    return run(main_src, name)

@@ -71,24 +71,28 @@ function syntaxErrorText(e, file, mode) {
   return `Error: ${e && e.message || e}\n`;
 }
 
-function defineFiles(files, skip) {
+function defineFiles(files, skipPath) {
   M.reset_definitions();
-  for (const [fname, content] of Object.entries(files)) {
-    if (!fname.endsWith('.m')) continue;
-    const name = fname.slice(0, -2);
-    if (name === skip) continue;
+  const dirs = new Set();
+  for (const p of Object.keys(files)) { const parts = p.split('/'); for (let k = 1; k < parts.length; k++) dirs.add(parts.slice(0, k).join('/')); }
+  M.set_folders_json(JSON.stringify([...dirs]));
+  for (const [fpath, content] of Object.entries(files)) {
+    if (!fpath.endsWith('.m') || fpath === skipPath) continue;
+    const slash = fpath.lastIndexOf('/');
+    const folder = slash >= 0 ? fpath.slice(0, slash) : '';
+    const name = fpath.slice(slash + 1, -2);
+    if (!/^[A-Za-z]\w*$/.test(name)) continue;
+    if (folder.split('/').some(seg => seg.startsWith('+') || seg.startsWith('@') || seg === 'private')) continue;
     let code;
     try {
-      const r = MTranspiler.translate(content, { name, mode: 'script', asScriptFunction: true });
+      const r = MTranspiler.translate(content, { name, folder, mode: 'script', asScriptFunction: true });
       code = r.code;
     } catch (e) {
-      code = `_UF[${JSON.stringify(name)}] = _stub(${JSON.stringify(syntaxErrorText(e, name, 'script').trim())})\n`;
+      code = `_reg(${JSON.stringify(name)}, _stub(${JSON.stringify(syntaxErrorText(e, (folder ? folder + '/' : '') + name, 'script').trim())}), ${JSON.stringify(folder)})\n`;
     }
     const res = M.run_python(code);
     const ok = res.get(0);
-    if (!ok) {
-      post('out', { stream: 'warn', text: `Warning: could not load ${fname}: ${res.get(1)}` });
-    }
+    if (!ok) post('out', { stream: 'warn', text: `Warning: could not load ${fpath}: ${res.get(1)}` });
     res.destroy();
   }
 }
@@ -119,7 +123,7 @@ function doRun(msg) {
     syncFS(msg.fsFiles);
     const files = msg.files || {};
     const target = msg.name || '';
-    defineFiles(files, msg.mode === 'script' ? target : null);
+    defineFiles(files, msg.mode === 'script' ? (msg.path || target + '.m') : null);
     let code;
     try {
       const known = JSON.parse(M.base_names_json());

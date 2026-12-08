@@ -19,6 +19,13 @@ Trình mô phỏng môi trường MATLAB **chạy hoàn toàn trong trình duy�
 - **7 mô hình mẫu có chú thích tiếng Việt:** làm quen; Solow–Ramsey (sơ đồ pha, đường yên ngựa); VFI tăng trưởng ngẫu nhiên (Tauchen); RBC giải bằng QZ theo Klein (2000); tối ưu hóa & cân bằng tổng quát tĩnh; Aiyagari (1994); Huggett thời gian liên tục theo Achdou–Han–Lasry–Lions–Moll (ma trận thưa).
 - Riêng tư: mã và dữ liệu không rời khỏi máy người dùng. Tệp được lưu trong trình duyệt (localStorage); trên Chrome/Edge có thể mở trực tiếp một thư mục trên máy.
 
+## Thư mục code và path (từ 1.2.0)
+
+- **HOME → Tải thư mục lên…**: tải cả một thư mục (vd. CompEcon, code từ File Exchange), giữ nguyên thư mục con. Current Folder hiện dạng cây; chuột phải vào thư mục để `addpath`/`rmpath`.
+- Hỗ trợ `addpath` (kể cả `'-end'`), `rmpath`, `genpath`, `path`, `restoredefaultpath`, `which`, `exist(...,'dir')`, `isfolder`. Hàm nằm trong thư mục chưa có trên path sẽ báo lỗi như MATLAB, kèm gợi ý `addpath`.
+- Tệp dữ liệu trong thư mục con đọc bằng đường dẫn tương đối: `readmatrix('data/x.csv')`.
+- Chưa hỗ trợ: thư mục package `+pkg`, lớp `@class`, thư mục `private`.
+
 ## Kiến trúc
 
 ```

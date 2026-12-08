@@ -209,6 +209,12 @@
     sprand: ['Ma trận thưa', 'S = sprand(m,n,density)', 'Ma trận thưa ngẫu nhiên.'],
     // ---- Mảng struct
     struct_array: ['Cell & struct', "s = struct('a',{1,2,3}); s(2).a; [s.a]; s(end+1).a = 4", 'Mảng struct: mỗi phần tử có cùng các trường. Truy cập s(i).f, gom giá trị bằng [s.f] hoặc {s.f}, thêm phần tử bằng s(end+1).f = ..., xóa bằng s(i) = [].'],
+    // ---- Thư mục & path
+    addpath: ['Thư mục & path', "addpath('compecon') | addpath(genpath('compecon'))", 'Thêm thư mục vào path để gọi các hàm bên trong (vd. bộ CompEcon đã tải lên bằng HOME → Tải thư mục lên). Thư mục thêm sau được ưu tiên trước; dùng \'-end\' để thêm vào cuối.'],
+    genpath: ['Thư mục & path', "p = genpath('compecon')", 'Chuỗi gồm thư mục và mọi thư mục con, dùng cùng addpath.'],
+    rmpath: ['Thư mục & path', "rmpath('compecon')", 'Bỏ thư mục khỏi path.'],
+    path: ['Thư mục & path', 'path', 'Hiển thị path hiện tại.'],
+    which: ['Thư mục & path', 'which tên_hàm', 'Cho biết hàm được lấy từ tệp nào (hoặc là hàm dựng sẵn).'],
     // ---- Tệp
     readmatrix: ['Tệp', "A = readmatrix('data.csv')", 'Đọc ma trận số từ tệp CSV/TXT trong Current Folder.'],
     writematrix: ['Tệp', "writematrix(A,'out.csv')", 'Ghi ma trận ra CSV (xuất hiện ở Current Folder).'],

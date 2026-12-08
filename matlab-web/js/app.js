@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '1.1.0';
+  const APP_VERSION = '1.2.0';
   const DISCLAIMER_VERSION = '1';
   const VQ = '?v=' + APP_VERSION;
   const $ = (s, r) => (r || document).querySelector(s);
@@ -132,7 +132,7 @@
     if (job.echo) appendOut(job.echo, 'echo');
     setBusy(true);
     clearErrLines();
-    worker.postMessage({ type: 'run', id: job.id, mode: job.mode, code: job.code, name: job.name || '', lineOffset: job.lineOffset || 0, files: mfiles(), fsFiles: fsPayload() });
+    worker.postMessage({ type: 'run', id: job.id, mode: job.mode, code: job.code, name: job.name || '', path: job.path || '', lineOffset: job.lineOffset || 0, files: mfiles(), fsFiles: fsPayload() });
   }
   function onDone(m) {
     state.busy = false;
@@ -301,13 +301,16 @@
     }
     return false;
   }
-  function persistAll() { store.set('files', state.files); }
+  function persistAll() {
+    try { localStorage.setItem('mlweb.files', JSON.stringify(state.files)); return true; }
+    catch (e) { if (!state.quotaWarned) { state.quotaWarned = true; appendOut('Lưu ý: bộ nhớ trình duyệt đã đầy, các thay đổi tệp chỉ giữ trong phiên này. Hãy tải các tệp quan trọng về máy (chuột phải → Tải xuống).\n', 'warn'); } return false; }
+  }
   function persistFile() { persistAll(); }
   function isScriptOrFunction(n) { return n.endsWith('.m'); }
   function isFunctionFile(text) { return /^\s*(%[^\n]*\n\s*)*function\b/.test(text || ''); }
   function currentText(n) { return state.docs[n] ? state.docs[n].getValue() : (state.files[n] ? (state.files[n].text || '') : ''); }
   function isDirty(n) { return state.docs[n] ? state.docs[n].getValue() !== (state.saved[n] || '') : false; }
-  function validName(n) { return /^[A-Za-z][\w]{0,62}\.(m|csv|txt|dat|mat|json)$/.test(n); }
+  function validName(n) { return /^([A-Za-z0-9_.+@-]+\/)*[A-Za-z][\w]{0,62}\.(m|csv|txt|dat|mat|json)$/.test(n); }
   function uniqueName(base, ext) {
     let k = 0, n;
     do { n = base + (k ? k : '') + ext; k++; } while (state.files[n]);
@@ -390,13 +393,22 @@
       const dir = await window.showDirectoryPicker({ mode: 'readwrite' });
       state.dirHandle = dir;
       let count = 0;
-      for await (const [name, handle] of dir.entries()) {
-        if (handle.kind !== 'file' || !/\.(m|csv|txt|dat|mat)$/i.test(name)) continue;
-        const file = await handle.getFile();
-        if (/\.mat$/i.test(name)) await importFiles([file]);
-        else { const text = await file.text(); state.files[name] = { text }; state.saved[name] = text; if (state.docs[name]) state.docs[name].setValue(text); }
-        count++;
-      }
+      const walk = async (h, prefix, depth) => {
+        for await (const [name, handle] of h.entries()) {
+          if (name.startsWith('.')) continue;
+          if (handle.kind === 'directory') { if (depth < 6) await walk(handle, prefix + name + '/', depth + 1); continue; }
+          if (!/\.(m|csv|txt|dat|mat|json)$/i.test(name)) continue;
+          const key = prefix + name;
+          const file = await handle.getFile();
+          if (/\.mat$/i.test(name)) {
+            const buf = new Uint8Array(await file.arrayBuffer()); let bin = '';
+            for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+            state.files[key] = { b64: btoa(bin) };
+          } else { const text = await file.text(); state.files[key] = { text }; state.saved[key] = text; if (state.docs[key]) state.docs[key].setValue(text); }
+          count++;
+        }
+      };
+      await walk(dir, '', 0);
       state.fsVersion++; persistAll(); renderFiles();
       $('#crumb-folder').textContent = dir.name;
       appendOut(`Đã mở thư mục "${dir.name}" (${count} tệp). Khi bấm Save, tệp sẽ được ghi trực tiếp vào thư mục này.\n`, 'info');
@@ -414,14 +426,78 @@
     if (n.endsWith('.mat')) return 'f-mat';
     return 'f-data';
   }
+  state.openDirs = new Set(store.get('opendirs', []));
   function renderFiles() {
     const box = $('#filelist');
-    const names = Object.keys(state.files).sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
-    if (!names.length) { box.innerHTML = '<div class="folder-hint">Thư mục trống. Bấm <b>New Script</b> hoặc kéo-thả tệp .m/.csv vào đây.</div>'; return; }
-    box.innerHTML = names.map(n => `<div class="file${n === state.selFile ? ' sel' : ''}${isDirty(n) ? ' dirty' : ''}" data-file="${esc(n)}" title="${esc(n)}"><svg viewBox="0 0 16 16"><use href="#${fileIcon(n)}"/></svg><span class="fn">${esc(n)}</span></div>`).join('');
+    const names = Object.keys(state.files).sort((a, b) => {
+      const da = a.includes('/'), db = b.includes('/');
+      const pa = a.toLowerCase(), pb = b.toLowerCase();
+      return pa.localeCompare(pb);
+    });
+    if (!names.length) { box.innerHTML = '<div class="folder-hint">Thư mục trống. Bấm <b>New Script</b>, kéo-thả tệp .m/.csv vào đây, hoặc <b>Tải thư mục lên</b>.</div>'; return; }
+    // build tree
+    const tree = { dirs: {}, files: [] };
+    for (const n of names) {
+      const parts = n.split('/');
+      let node = tree;
+      for (let k = 0; k < parts.length - 1; k++) {
+        const key = parts.slice(0, k + 1).join('/');
+        node = node.dirs[parts[k]] = node.dirs[parts[k]] || { key, dirs: {}, files: [] };
+      }
+      node.files.push(n);
+    }
+    const html = [];
+    const walk = (node, depth) => {
+      for (const name of Object.keys(node.dirs).sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()))) {
+        const d = node.dirs[name];
+        const open = state.openDirs.has(d.key);
+        html.push(`<div class="dir" data-dir="${esc(d.key)}" style="padding-left:${8 + depth * 14}px" title="${esc(d.key)}"><span class="tw">${open ? '▾' : '▸'}</span><svg viewBox="0 0 16 16"><use href="#i-folder"/></svg><span class="dn">${esc(name)}</span></div>`);
+        if (open) walk(d, depth + 1);
+      }
+      for (const n of node.files) {
+        const base = n.split('/').pop();
+        html.push(`<div class="file${n === state.selFile ? ' sel' : ''}${isDirty(n) ? ' dirty' : ''}" data-file="${esc(n)}" title="${esc(n)}" style="padding-left:${8 + depth * 14 + (depth ? 14 : 0)}px"><svg viewBox="0 0 16 16"><use href="#${fileIcon(n)}"/></svg><span class="fn">${esc(base)}</span></div>`);
+      }
+    };
+    walk(tree, 0);
+    box.innerHTML = html.join('');
+  }
+  function toggleDir(key) {
+    if (state.openDirs.has(key)) state.openDirs.delete(key); else state.openDirs.add(key);
+    store.set('opendirs', [...state.openDirs]);
+    renderFiles();
+  }
+  async function uploadFolder(fileList) {
+    let count = 0, skipped = 0, bytes = 0;
+    const roots = new Set();
+    for (const file of fileList) {
+      const rel = (file.webkitRelativePath || file.name).replace(/\\/g, '/');
+      if (!/\.(m|csv|txt|dat|mat|json)$/i.test(rel) || rel.split('/').some(seg => seg.startsWith('.'))) { skipped++; continue; }
+      const parts = rel.split('/').map(seg => seg.replace(/[^\w.+@-]/g, '_'));
+      const name = parts.join('/');
+      roots.add(parts[0]);
+      if (/\.mat$/i.test(name)) {
+        const buf = new Uint8Array(await file.arrayBuffer());
+        let bin = '';
+        for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+        state.files[name] = { b64: btoa(bin) };
+      } else {
+        const text = await file.text();
+        state.files[name] = { text }; state.saved[name] = text;
+        if (state.docs[name]) state.docs[name].setValue(text);
+      }
+      bytes += file.size; count++;
+    }
+    state.fsVersion++;
+    const ok = persistAll();
+    for (const r of roots) state.openDirs.add(r);
+    renderFiles();
+    const rootList = [...roots];
+    appendOut(`<span class="help">Đã tải <b>${count}</b> tệp (${(bytes / 1024).toFixed(0)} KB) từ thư mục <code>${esc(rootList.join(', '))}</code>${skipped ? `; bỏ qua ${skipped} tệp không phải .m/.csv/.txt/.mat` : ''}. Để dùng các hàm trong thư mục, gõ <code>addpath(genpath('${esc(rootList[0] || '')}'))</code>.${ok ? '' : ' <b>Lưu ý:</b> thư mục quá lớn để lưu trong trình duyệt; các tệp vẫn dùng được trong phiên này nhưng sẽ mất khi tải lại trang.'}</span>`, 'html');
   }
   function fileDetails(n) {
     const f = state.files[n];
+    if (!f && state.openDirs) { $('#filedetails').innerHTML = `<b>${esc(n)}</b> (thư mục)<br>addpath(genpath('${esc(n)}')) để dùng các hàm bên trong.`; return; }
     const box = $('#filedetails');
     if (!f) { box.textContent = 'Chọn tệp để xem mô tả'; return; }
     if (n.endsWith('.m')) {
@@ -559,7 +635,7 @@
   function markErrLine(file, line) {
     setTimeout(() => {
       const t = activeTab();
-      if (!t || t.kind !== 'file' || t.name !== file + '.m' || !cm) return;
+      if (!t || t.kind !== 'file' || (t.name !== file + '.m' && !t.name.endsWith('/' + file + '.m')) || !cm) return;
       if (line - 1 < cm.lineCount()) errMarks.push(cm.addLineClass(line - 1, 'background', 'cm-errline'));
     }, 30);
   }
@@ -627,9 +703,9 @@
     const name = t.name;
     if (!name.endsWith('.m')) { appendOut('Chỉ chạy được tệp .m.\n', 'info'); return; }
     saveAllDirty();
-    const base = name.slice(0, -2);
+    const base = name.split('/').pop().slice(0, -2);
     if (!/^[A-Za-z]\w*$/.test(base)) { printErr(`Tên tệp "${name}" không hợp lệ cho MATLAB: tên phải bắt đầu bằng chữ cái và chỉ gồm chữ, số, dấu gạch dưới (đổi tên tệp để chạy).\n`); return; }
-    submit({ mode: 'script', code: currentText(name), name: base, echo: '>> ' + base + '\n' });
+    submit({ mode: 'script', code: currentText(name), name: base, path: name, echo: '>> ' + (name.includes('/') ? "run('" + name + "')" : base) + '\n' });
   }
   function currentSection() {
     const n = cm.lineCount();
@@ -649,14 +725,14 @@
     // drop local function definitions that may follow in the last section (they are defined from the file)
     const fpos = code.search(/^\s*function\b/m);
     if (fpos >= 0 && !isFunctionFile(currentText(t.name))) code = code.slice(0, fpos);
-    submit({ mode: 'section', code, name: t.name.replace(/\.m$/, ''), lineOffset: s });
+    submit({ mode: 'section', code, name: t.name.split('/').pop().replace(/\.m$/, ''), lineOffset: s });
     if (advance && e < cm.lineCount()) { cm.setCursor({ line: e + 1 > cm.lineCount() - 1 ? e : e + 1, ch: 0 }); cm.scrollIntoView(null, 100); }
   }
   function runSelection() {
     const t = activeTab();
     if (!t || t.kind !== 'file') return;
     const code = cm.somethingSelected() ? cm.getSelection() : cm.getLine(cm.getCursor().line);
-    submit({ mode: 'section', code, name: t.name.replace(/\.m$/, ''), lineOffset: cm.getCursor('from').line, echo: '>> ' + code.split('\n').join('\n   ') + '\n' });
+    submit({ mode: 'section', code, name: t.name.split('/').pop().replace(/\.m$/, ''), lineOffset: cm.getCursor('from').line, echo: '>> ' + code.split('\n').join('\n   ') + '\n' });
   }
 
   // ======================================================== workspace
@@ -1003,6 +1079,7 @@
       case 'openexample': openExample(el.dataset.file); break;
       case 'open': case 'import': $('#file-input').click(); break;
       case 'openfolder': openFolder(); break;
+      case 'uploadfolder': $('#folder-input').click(); break;
       case 'save': saveActive(); break;
       case 'download': { const t = activeTab(); if (t && t.kind === 'file') downloadFile(t.name); else if (state.selFile) downloadFile(state.selFile); break; }
       case 'undo': if (cm) cm.undo(); break;
@@ -1037,7 +1114,7 @@
       case 'maxeditor': { const p = $('#pane-cmd'); p.classList.toggle('hidden'); $('.splitter.h').classList.toggle('hidden'); cm.refresh(); resizeFigs(); break; }
       case 'foldermenu': {
         const r = el.getBoundingClientRect();
-        ctxMenu(r.left, r.bottom, [['Script mới', () => newScript(false)], ['Function mới', () => newScript(true)], ['Tải tệp lên…', () => $('#file-input').click()], ['Mở thư mục trên máy… (Chrome/Edge)', openFolder], '-', ['Khôi phục các ví dụ mẫu', seedExamples]]);
+        ctxMenu(r.left, r.bottom, [['Script mới', () => newScript(false)], ['Function mới', () => newScript(true)], ['Tải tệp lên…', () => $('#file-input').click()], ['Tải thư mục lên…', () => $('#folder-input').click()], ['Mở thư mục trên máy… (Chrome/Edge)', openFolder], '-', ['Khôi phục các ví dụ mẫu', seedExamples]]);
         break;
       }
     }
@@ -1104,7 +1181,7 @@
         return;
       }
       const g = e.target.closest('[data-goto]');
-      if (g) { e.preventDefault(); const [f, l] = g.dataset.goto.split(':'); if (state.files[f + '.m']) openFile(f + '.m', +l); return; }
+      if (g) { e.preventDefault(); const [f, l] = g.dataset.goto.split(':'); const key = state.files[f + '.m'] ? f + '.m' : Object.keys(state.files).find(k => k.endsWith('/' + f + '.m')); if (key) openFile(key, +l); return; }
       if (!e.target.closest('.ts-dd') && !e.target.closest('#ctxmenu')) closeMenus();
       const ct = e.target.closest('[data-closetab]');
       if (ct) { e.stopPropagation(); closeTab(+ct.dataset.closetab); return; }
@@ -1127,11 +1204,18 @@
     $$('.plotbtn').forEach(b => b.addEventListener('click', () => plotSelected(b.dataset.plot)));
     // files
     const fl = $('#filelist');
-    fl.addEventListener('click', (e) => { const f = e.target.closest('[data-file]'); if (!f) return; state.selFile = f.dataset.file; $$('#filelist .file').forEach(x => x.classList.toggle('sel', x === f)); fileDetails(state.selFile); focusPane('pane-folder'); });
+    fl.addEventListener('click', (e) => { const dd = e.target.closest('[data-dir]'); if (dd) { toggleDir(dd.dataset.dir); fileDetails(dd.dataset.dir); return; } const f = e.target.closest('[data-file]'); if (!f) return; state.selFile = f.dataset.file; $$('#filelist .file').forEach(x => x.classList.toggle('sel', x === f)); fileDetails(state.selFile); focusPane('pane-folder'); });
     fl.addEventListener('dblclick', (e) => { const f = e.target.closest('[data-file]'); if (f) openFile(f.dataset.file); });
     fl.addEventListener('contextmenu', (e) => {
       const f = e.target.closest('[data-file]');
       e.preventDefault();
+      const dd = e.target.closest('[data-dir]');
+      if (dd) {
+        const k = dd.dataset.dir;
+        ctxMenu(e.clientX, e.clientY, [['Thêm vào path (addpath)', () => runCommand(`addpath('${k}')`)], ['Thêm cả thư mục con (addpath(genpath))', () => runCommand(`addpath(genpath('${k}'))`)], ['Bỏ khỏi path (rmpath)', () => runCommand(`rmpath(genpath('${k}'))`)], '-',
+          ['Xóa thư mục', () => { const ks = Object.keys(state.files).filter(n => n.startsWith(k + '/')); if (!confirm(`Xóa thư mục "${k}" (${ks.length} tệp)?`)) return; for (const n of ks) { closeTabByName(n, true); delete state.files[n]; delete state.saved[n]; delete state.docs[n]; } state.fsVersion++; persistAll(); renderFiles(); }]]);
+        return;
+      }
       if (!f) { ctxMenu(e.clientX, e.clientY, [['Script mới', () => newScript(false)], ['Function mới', () => newScript(true)], ['Tải tệp lên…', () => $('#file-input').click()]]); return; }
       const n = f.dataset.file;
       const items = [['Mở', () => openFile(n)]];
@@ -1143,7 +1227,8 @@
     });
     fl.addEventListener('dragover', (e) => { e.preventDefault(); });
     fl.addEventListener('drop', (e) => { e.preventDefault(); importFiles(e.dataTransfer.files); });
-    $('#file-input').addEventListener('change', (e) => { importFiles(e.target.files); e.target.value = ''; });
+    $('#file-input').addEventListener('change', (e) => { const fl = [...e.target.files]; e.target.value = ''; importFiles(fl); });
+    $('#folder-input').addEventListener('change', (e) => { const fl = [...e.target.files]; e.target.value = ''; uploadFolder(fl); });
     // workspace
     const ws = $('#ws-table tbody');
     ws.addEventListener('click', (e) => {

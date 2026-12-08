@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '1.4.0';
+  const APP_VERSION = '1.5.0';
   const DISCLAIMER_VERSION = '1';
   const VQ = '?v=' + APP_VERSION;
   const $ = (s, r) => (r || document).querySelector(s);
@@ -23,6 +23,8 @@
     { file: 'consumer_ge.m', title: 'Tối ưu & cân bằng tổng quát tĩnh', desc: 'fmincon, fsolve, fminsearch, Cournot, nền kinh tế trao đổi' },
     { file: 'aiyagari.m', title: 'Aiyagari (1994): tiết kiệm phòng ngừa & cân bằng', desc: 'Hộ gia đình không đồng nhất, phân phối dừng, fzero theo lãi suất' },
     { file: 'symbolic_growth.m', title: 'Tăng trưởng tân cổ điển bằng Symbolic Math', desc: 'syms, solve, jacobian, subs, latex: trạng thái dừng và tuyến tính hóa bằng biểu tượng' },
+    { file: 'rbc_dynare.mod', title: 'Dynare-mini: RBC có lao động (.mod)', desc: 'var/varexo/model/steady_state_model/shocks; steady, check, stoch_simul: IRF, mô men' },
+    { file: 'nk_dynare.mod', title: 'Dynare-mini: New Keynesian 3 phương trình', desc: 'model(linear), nguyên tắc Taylor và điều kiện Blanchard–Kahn' },
     { file: 'huggett_hact.m', title: 'Huggett thời gian liên tục (Achdou–Moll, HACT)', desc: 'Ma trận thưa: spdiags, speye, A\\b, phân phối dừng A\'g = 0, spy' },
   ];
 
@@ -144,7 +146,7 @@
       const names = Object.keys(dirty);
       if (names.length) {
         for (const n of names) {
-          const isText = /\.(csv|txt|dat|m|json|tex|md)$/i.test(n);
+          const isText = /\.(csv|txt|dat|m|mod|json|tex|md)$/i.test(n);
           state.files[n] = isText ? { text: b64decode(dirty[n]) } : { b64: dirty[n] };
           state.saved[n] = state.files[n].text;
           persistFile(n);
@@ -311,7 +313,7 @@
   function isFunctionFile(text) { return /^\s*(%[^\n]*\n\s*)*function\b/.test(text || ''); }
   function currentText(n) { return state.docs[n] ? state.docs[n].getValue() : (state.files[n] ? (state.files[n].text || '') : ''); }
   function isDirty(n) { return state.docs[n] ? state.docs[n].getValue() !== (state.saved[n] || '') : false; }
-  function validName(n) { return /^([A-Za-z0-9_.+@-]+\/)*[A-Za-z][\w]{0,62}\.(m|csv|txt|dat|mat|json)$/.test(n); }
+  function validName(n) { return /^([A-Za-z0-9_.+@-]+\/)*[A-Za-z][\w]{0,62}\.(m|mod|csv|txt|dat|mat|json)$/.test(n); }
   function uniqueName(base, ext) {
     let k = 0, n;
     do { n = base + (k ? k : '') + ext; k++; } while (state.files[n]);
@@ -398,7 +400,7 @@
         for await (const [name, handle] of h.entries()) {
           if (name.startsWith('.')) continue;
           if (handle.kind === 'directory') { if (depth < 6) await walk(handle, prefix + name + '/', depth + 1); continue; }
-          if (!/\.(m|csv|txt|dat|mat|json)$/i.test(name)) continue;
+          if (!/\.(m|mod|csv|txt|dat|mat|json)$/i.test(name)) continue;
           const key = prefix + name;
           const file = await handle.getFile();
           if (/\.mat$/i.test(name)) {
@@ -425,6 +427,7 @@
   function fileIcon(n) {
     if (n.endsWith('.m')) return isFunctionFile(state.files[n] && state.files[n].text) ? 'f-fn' : 'f-m';
     if (n.endsWith('.mat')) return 'f-mat';
+    if (n.endsWith('.mod')) return 'f-m';
     return 'f-data';
   }
   state.openDirs = new Set(store.get('opendirs', []));
@@ -473,7 +476,7 @@
     const roots = new Set();
     for (const file of fileList) {
       const rel = (file.webkitRelativePath || file.name).replace(/\\/g, '/');
-      if (!/\.(m|csv|txt|dat|mat|json)$/i.test(rel) || rel.split('/').some(seg => seg.startsWith('.'))) { skipped++; continue; }
+      if (!/\.(m|mod|csv|txt|dat|mat|json)$/i.test(rel) || rel.split('/').some(seg => seg.startsWith('.'))) { skipped++; continue; }
       const parts = rel.split('/').map(seg => seg.replace(/[^\w.+@-]/g, '_'));
       const name = parts.join('/');
       roots.add(parts[0]);
@@ -506,7 +509,8 @@
       const h1 = /^\s*(?:function[^\n]*\n)?\s*%+\s*([^\n]*)/.exec(text);
       const kind = isFunctionFile(text) ? 'Function' : 'Script';
       box.innerHTML = `<b>${esc(n)}</b> (${kind})<br>${h1 ? esc(h1[1]) : '<i>Không có dòng mô tả</i>'}`;
-    } else box.innerHTML = `<b>${esc(n)}</b><br>${f.b64 != null ? 'Tệp nhị phân (.mat) — dùng load(\'' + esc(n) + '\')' : (f.text || '').split('\n').length + ' dòng — dùng readmatrix(\'' + esc(n) + '\')'}`;
+    } else if (n.endsWith('.mod')) box.innerHTML = `<b>${esc(n)}</b><br>Mô hình Dynare — bấm Run hoặc gõ dynare ${esc(n.split('/').pop().slice(0, -4))}`;
+    else box.innerHTML = `<b>${esc(n)}</b><br>${f.b64 != null ? 'Tệp nhị phân (.mat) — dùng load(\'' + esc(n) + '\')' : (f.text || '').split('\n').length + ' dòng — dùng readmatrix(\'' + esc(n) + '\')'}`;
   }
 
   // ======================================================== editor
@@ -660,8 +664,8 @@
   function activeTab() { return state.tabs[state.active] || null; }
   function openFile(name, line) {
     if (!state.files[name]) return;
-    if (!name.endsWith('.m') && !/\.(csv|txt|dat|json)$/i.test(name)) { appendOut(`Tệp ${name} là tệp dữ liệu nhị phân. Dùng load('${name}') trong Command Window.\n`, 'info'); return; }
-    if (!state.docs[name]) state.docs[name] = CodeMirror.Doc(state.files[name].text || '', name.endsWith('.m') ? 'matlab' : 'text/plain');
+    if (!name.endsWith('.m') && !/\.(mod|csv|txt|dat|json)$/i.test(name)) { appendOut(`Tệp ${name} là tệp dữ liệu nhị phân. Dùng load('${name}') trong Command Window.\n`, 'info'); return; }
+    if (!state.docs[name]) state.docs[name] = CodeMirror.Doc(state.files[name].text || '', name.endsWith('.m') ? 'matlab' : name.endsWith('.mod') ? 'dynare' : 'text/plain');
     let k = state.tabs.findIndex(t => t.kind === 'file' && t.name === name);
     if (k < 0) { state.tabs.push({ kind: 'file', name }); k = state.tabs.length - 1; }
     activateTab(k);
@@ -717,7 +721,14 @@
     const t = activeTab();
     if (!t || t.kind !== 'file') { appendOut('Hãy mở một script trong Editor trước khi bấm Run.\n', 'info'); return; }
     const name = t.name;
-    if (!name.endsWith('.m')) { appendOut('Chỉ chạy được tệp .m.\n', 'info'); return; }
+    if (name.endsWith('.mod')) {
+      saveAllDirty();
+      const mb = name.split('/').pop().slice(0, -4);
+      if (name.includes('/')) { printErr('Hãy đặt tệp .mod ở thư mục gốc của Current Folder để chạy dynare.\n'); return; }
+      submit({ mode: 'command', code: 'dynare ' + mb, echo: '>> dynare ' + mb + '\n' });
+      return;
+    }
+    if (!name.endsWith('.m')) { appendOut('Chỉ chạy được tệp .m hoặc .mod (Dynare).\n', 'info'); return; }
     saveAllDirty();
     const base = name.split('/').pop().slice(0, -2);
     if (!/^[A-Za-z]\w*$/.test(base)) { printErr(`Tên tệp "${name}" không hợp lệ cho MATLAB: tên phải bắt đầu bằng chữ cái và chỉ gồm chữ, số, dấu gạch dưới (đổi tên tệp để chạy).\n`); return; }

@@ -4,7 +4,7 @@
 
 const PYODIDE_VERSION = '0.26.4';
 const PYODIDE_URL = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
-const RUNTIME_PARTS = ['../py/mlrt.py', '../py/mlrt_lib.py', '../py/mlrt_plot.py', '../py/mlrt_ext.py', '../py/mlrt_sym.py', '../py/mlrt_stats.py'];
+const RUNTIME_PARTS = ['../py/mlrt.py', '../py/mlrt_lib.py', '../py/mlrt_plot.py', '../py/mlrt_ext.py', '../py/mlrt_sym.py', '../py/mlrt_stats.py', '../py/mlrt_dynare.py'];
 const VERSION_TAG = self.location.search || '';
 
 importScripts(PYODIDE_URL + 'pyodide.js');
@@ -107,7 +107,7 @@ function handle(msg) {
   if (!ready) { queue.push(msg); return; }
   switch (msg.type) {
     case 'run': {
-      const needSym = !symLoaded && [msg.code || '', ...Object.values(msg.files || {})].some(t => /\b(syms|sym|str2sym)\b/.test(t));
+      const needSym = !symLoaded && [msg.code || '', ...Object.values(msg.files || {})].some(t => /\b(syms|sym|str2sym|dynare)\b/.test(t));
       if (!needSym) return doRun(msg);
       ready = false;
       post('status', { text: 'Đang tải SymPy cho Symbolic Math (chỉ lần đầu)…', progress: 50 });

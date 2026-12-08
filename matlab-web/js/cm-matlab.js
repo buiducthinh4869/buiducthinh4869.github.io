@@ -6,11 +6,11 @@
     'otherwise', 'parfor', 'persistent', 'return', 'spmd', 'switch', 'try', 'while', 'arguments', 'properties', 'methods', 'events', 'enumeration']);
   const CMD_WORDS = new Set(['hold', 'format', 'clear', 'clearvars', 'close', 'clc', 'axis', 'grid', 'box', 'warning', 'load', 'save', 'cd',
     'addpath', 'rmpath', 'which', 'help', 'doc', 'edit', 'type', 'shading', 'colormap', 'rng', 'syms', 'dir', 'ls', 'more', 'echo', 'diary',
-    'view', 'lookfor', 'pkg', 'dbstop', 'dbclear', 'colorbar', 'legend', 'figure', 'drawnow', 'tic', 'toc', 'beep', 'exist', 'what']);
+    'view', 'lookfor', 'pkg', 'dynare', 'dbstop', 'dbclear', 'colorbar', 'legend', 'figure', 'drawnow', 'tic', 'toc', 'beep', 'exist', 'what']);
 
   // ------------------------------------------------------------ mode
   function defineMode(CodeMirror) {
-    CodeMirror.defineMode('matlab', function () {
+    const factory = function (KW, dyn) {
       return {
         startState: () => ({ block: 0, value: false, depth: 0, cmd: false, stmtStart: true }),
         copyState: (s) => Object.assign({}, s),
@@ -33,6 +33,7 @@
             return null;
           }
           const ch = stream.peek();
+          if (dyn && stream.match('//')) { stream.skipToEnd(); return 'comment'; }
           if (ch === '%') { stream.skipToEnd(); return /^\s*%%(\s|$)/.test(stream.string) ? 'comment section' : 'comment'; }
           if (stream.match('...')) { st.cont = true; stream.skipToEnd(); return 'comment'; }
           if (ch === "'" && !st.value) {
@@ -57,7 +58,7 @@
             const word = w[0];
             const wasStart = st.stmtStart;
             st.stmtStart = false;
-            if (KEYWORDS.has(word) && !(word === 'end' && st.depth > 0) ) {
+            if (KW.has(word) && !(word === 'end' && st.depth > 0) ) {
               st.value = word === 'end';
               if (['else', 'try', 'otherwise', 'end'].includes(word)) st.stmtStart = true;
               return 'keyword';
@@ -83,11 +84,15 @@
           st.value = false; st.stmtStart = false;
           return 'operator';
         },
-        lineComment: '%',
+        lineComment: dyn ? '//' : '%',
         blockCommentStart: '%{',
         blockCommentEnd: '%}',
       };
-    });
+    };
+    CodeMirror.defineMode('matlab', () => factory(KEYWORDS, false));
+    const DYN = new Set([...KEYWORDS, 'var', 'varexo', 'parameters', 'model', 'initval', 'endval', 'steady_state_model', 'shocks', 'steady', 'check',
+      'stoch_simul', 'stderr', 'corr', 'resid', 'linear', 'varobs', 'estimation', 'estimated_params', 'histval']);
+    CodeMirror.defineMode('dynare', () => factory(DYN, true));
     CodeMirror.defineMIME('text/x-matlab', 'matlab');
   }
   if (root.CodeMirror) defineMode(root.CodeMirror);

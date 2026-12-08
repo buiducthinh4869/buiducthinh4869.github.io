@@ -9,7 +9,7 @@
     'function', 'return', 'break', 'continue', 'global', 'persistent']);
   const CMDWORDS = new Set(['hold', 'grid', 'clc', 'clear', 'close', 'format', 'axis', 'figure', 'clearvars', 'box', 'warning',
     'more', 'rng', 'legend', 'colorbar', 'drawnow', 'shg', 'pkg', 'clf', 'help', 'doc', 'who', 'whos', 'load', 'save', 'cd',
-    'diary', 'echo', 'beep', 'lookfor', 'shading', 'colormap', 'view', 'disp', 'tic', 'toc', 'syms', 'cla', 'home', 'type', 'edit', 'which', 'addpath', 'rmpath', 'path', 'restoredefaultpath']);
+    'diary', 'echo', 'beep', 'lookfor', 'shading', 'colormap', 'view', 'disp', 'tic', 'toc', 'syms', 'cla', 'home', 'type', 'edit', 'which', 'addpath', 'rmpath', 'path', 'restoredefaultpath', 'dynare']);
   const VALUE_END_OPS = new Set([')', ']', '}', "'", ".'"]);
 
   class MSyntaxError extends Error {

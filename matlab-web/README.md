@@ -19,6 +19,16 @@ Trình mô phỏng môi trường MATLAB **chạy hoàn toàn trong trình duy�
 - **7 mô hình mẫu có chú thích tiếng Việt:** làm quen; Solow–Ramsey (sơ đồ pha, đường yên ngựa); VFI tăng trưởng ngẫu nhiên (Tauchen); RBC giải bằng QZ theo Klein (2000); tối ưu hóa & cân bằng tổng quát tĩnh; Aiyagari (1994); Huggett thời gian liên tục theo Achdou–Han–Lasry–Lions–Moll (ma trận thưa).
 - Riêng tư: mã và dữ liệu không rời khỏi máy người dùng. Tệp được lưu trong trình duyệt (localStorage); trên Chrome/Edge có thể mở trực tiếp một thư mục trên máy.
 
+## Dynare-mini (từ 1.5.0)
+
+Chạy tệp `.mod` theo cú pháp Dynare: mở tệp và bấm Run, hoặc gõ `dynare ten_mo_hinh`. Ví dụ: `examples/rbc_dynare.mod`, `examples/nk_dynare.mod`.
+
+- Khai báo `var`, `varexo`, `parameters`; gán tham số (kể cả theo tham số khác); khối `model;` và `model(linear);` với biến cục bộ `#`, nhãn phương trình, lead/lag bất kỳ (tự thêm biến phụ như Dynare), cú sốc có độ trễ.
+- `initval` (trạng thái dừng giải số bằng Newton) hoặc `steady_state_model` (công thức đóng, có kiểm tra phần dư); `shocks` với `stderr`, phương sai, hiệp phương sai, `corr`.
+- Lệnh `steady`, `check` (trị riêng, điều kiện Blanchard–Kahn), `stoch_simul(order=1, irf, periods, drop, ar, nograph, noprint, nomoments, nocorr)` kèm danh sách biến: bảng hàm chính sách, mô men lý thuyết, phân rã phương sai, tương quan, tự tương quan, IRF theo cú sốc trực giao hóa (Cholesky), mô phỏng.
+- Kết quả trong `oo_` (`steady_state`, `dr.ghx`, `dr.ghu`, `dr.eigval`, `irfs`, `var`, `endo_simul`), `M_`, `options_`.
+- Khác Dynare: chỉ xấp xỉ bậc 1; `oo_.dr.ghx` là ma trận n×n theo thứ tự khai báo (Dynare dùng thứ tự DR và chỉ các biến trạng thái); chưa có `estimation`, `perfect_foresight`, `order=2`, macro `@#`, `histval`. Đạo hàm lấy chính xác bằng SymPy, nghiệm bằng QZ (Klein 2000).
+
 ## Symbolic Math, thống kê và Code Analyzer (từ 1.4.0)
 
 - **Symbolic Math** (SymPy, tải tự động khi code có `syms`/`sym`): `syms` (kể cả `real`, `positive`, `y(t)`), phép toán và so sánh trên biểu thức, `diff`, `int`, `solve`, `vpasolve`, `dsolve`, `jacobian`, `hessian`, `gradient`, `taylor`, `limit`, `symsum`, `subs`, `simplify`, `expand`, `factor`, `collect`, `numden`, `coeffs`, `sym2poly`, `poly2sym`, `vpa`, `double`, `matlabFunction`, `latex`, `pretty`, `isAlways`, `det`/`inv`/`eig` trên ma trận biểu tượng. Ví dụ: `examples/symbolic_growth.m`.

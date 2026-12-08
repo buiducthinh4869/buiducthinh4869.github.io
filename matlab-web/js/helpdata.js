@@ -209,6 +209,8 @@
     sprand: ['Ma trận thưa', 'S = sprand(m,n,density)', 'Ma trận thưa ngẫu nhiên.'],
     // ---- Mảng struct
     struct_array: ['Cell & struct', "s = struct('a',{1,2,3}); s(2).a; [s.a]; s(end+1).a = 4", 'Mảng struct: mỗi phần tử có cùng các trường. Truy cập s(i).f, gom giá trị bằng [s.f] hoặc {s.f}, thêm phần tử bằng s(end+1).f = ..., xóa bằng s(i) = [].'],
+    // ---- Dynare-mini
+    dynare: ['Dynare', 'dynare ten_mo_hinh | dynare ten_mo_hinh noclearall', 'Chạy tệp ten_mo_hinh.mod trong Current Folder: khối var/varexo/parameters/model (kể cả model(linear), biến cục bộ #, lead/lag bất kỳ)/initval/steady_state_model/shocks; lệnh steady, check, stoch_simul(order=1, irf, periods, drop, ar, nograph, noprint, nomoments, nocorr). Kết quả trong oo_ (steady_state, dr.ghx/ghu theo thứ tự khai báo, irfs, var) và M_. Chỉ xấp xỉ bậc 1; chưa có estimation, perfect foresight, order=2.'],
     // ---- Symbolic Math (SymPy)
     syms: ['Symbolic Math', 'syms x y real | syms y(t)', 'Tạo biến biểu tượng (SymPy được tải tự động lần đầu dùng). Thêm real/positive/integer để đặt giả thiết; y(t) tạo hàm biểu tượng dùng cho dsolve.'],
     sym: ['Symbolic Math', "s = sym(1/3) | x = sym('x',[2 1])", 'Chuyển số sang dạng biểu tượng chính xác (0.1 → 1/10, sqrt(2) → sqrt(2)); sym(\'x\',[n 1]) tạo véc tơ x1…xn.'],

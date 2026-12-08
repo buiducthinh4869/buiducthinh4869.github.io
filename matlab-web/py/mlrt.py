@@ -759,7 +759,7 @@ def _aidx(A, args):
                     raise _badidx(k, d + 1)
                 if kk > shp[d]:
                     raise MError('Index in position %d exceeds array bounds. Index must not exceed %d.' % (d + 1, shp[d]))
-                sl.append(kk - 1); oshape.append(1)
+                sl.append(slice(kk - 1, kk)); oshape.append(1)
             else:
                 fast = False
                 break

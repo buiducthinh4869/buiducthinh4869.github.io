@@ -4,7 +4,7 @@
 
 const PYODIDE_VERSION = '0.26.4';
 const PYODIDE_URL = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
-const RUNTIME_PARTS = ['../py/mlrt.py', '../py/mlrt_lib.py', '../py/mlrt_plot.py', '../py/mlrt_ext.py'];
+const RUNTIME_PARTS = ['../py/mlrt.py', '../py/mlrt_lib.py', '../py/mlrt_plot.py', '../py/mlrt_ext.py', '../py/mlrt_sym.py', '../py/mlrt_stats.py'];
 const VERSION_TAG = self.location.search || '';
 
 importScripts(PYODIDE_URL + 'pyodide.js');
@@ -102,10 +102,20 @@ function syncFS(fsFiles) {
   for (const [n, b64] of Object.entries(fsFiles)) M.fs_put(n, b64);
 }
 
+let symLoaded = false;
 function handle(msg) {
   if (!ready) { queue.push(msg); return; }
   switch (msg.type) {
-    case 'run': return doRun(msg);
+    case 'run': {
+      const needSym = !symLoaded && [msg.code || '', ...Object.values(msg.files || {})].some(t => /\b(syms|sym|str2sym)\b/.test(t));
+      if (!needSym) return doRun(msg);
+      ready = false;
+      post('status', { text: 'Đang tải SymPy cho Symbolic Math (chỉ lần đầu)…', progress: 50 });
+      py.loadPackage(['sympy']).then(() => { symLoaded = true; }, (e) => {
+        post('out', { stream: 'warn', text: 'Warning: could not load SymPy (' + e + '). Symbolic functions are unavailable.\n' });
+      }).finally(() => { post('status', { text: 'Busy' }); ready = true; doRun(msg); while (queue.length) handle(queue.shift()); });
+      return;
+    }
     case 'var': {
       const j = M.var_json(msg.name);
       post('var', { name: msg.name, json: j, target: msg.target });

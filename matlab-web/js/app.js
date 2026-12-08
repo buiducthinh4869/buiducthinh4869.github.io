@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '1.3.0';
+  const APP_VERSION = '1.4.0';
   const DISCLAIMER_VERSION = '1';
   const VQ = '?v=' + APP_VERSION;
   const $ = (s, r) => (r || document).querySelector(s);
@@ -22,6 +22,7 @@
     { file: 'rbc_klein.m', title: 'RBC tuyến tính hóa: giải bằng QZ (Klein 2000)', desc: 'fsolve trạng thái dừng, ordqz, IRF, mô men' },
     { file: 'consumer_ge.m', title: 'Tối ưu & cân bằng tổng quát tĩnh', desc: 'fmincon, fsolve, fminsearch, Cournot, nền kinh tế trao đổi' },
     { file: 'aiyagari.m', title: 'Aiyagari (1994): tiết kiệm phòng ngừa & cân bằng', desc: 'Hộ gia đình không đồng nhất, phân phối dừng, fzero theo lãi suất' },
+    { file: 'symbolic_growth.m', title: 'Tăng trưởng tân cổ điển bằng Symbolic Math', desc: 'syms, solve, jacobian, subs, latex: trạng thái dừng và tuyến tính hóa bằng biểu tượng' },
     { file: 'huggett_hact.m', title: 'Huggett thời gian liên tục (Achdou–Moll, HACT)', desc: 'Ma trận thưa: spdiags, speye, A\\b, phân phối dừng A\'g = 0, spy' },
   ];
 
@@ -62,7 +63,7 @@
   }
   function onWorker(m) {
     switch (m.type) {
-      case 'status': setStatus(m.text, true, m.progress); break;
+      case 'status': setStatus(m.text, true, m.progress); if (m.progress == null) $('#st-progress').classList.remove('on'); break;
       case 'ready':
         state.ready = true;
         state.builtins = m.builtins || [];
@@ -513,6 +514,7 @@
   function initEditor() {
     cm = CodeMirror($('#cm-wrap'), {
       value: '', mode: 'matlab', theme: 'matlab', lineNumbers: true, indentUnit: 4, tabSize: 4, indentWithTabs: false,
+      gutters: ['ml-lint', 'CodeMirror-linenumbers'],
       matchBrackets: true, styleActiveLine: true, lineWrapping: false, smartIndent: false, electricChars: false,
       extraKeys: {
         'Ctrl-S': () => saveActive(), 'Cmd-S': () => saveActive(),
@@ -528,6 +530,7 @@
     cm.on('cursorActivity', () => { highlightSections(); const p = cm.getCursor(); $('#st-pos').textContent = `Ln ${p.line + 1}  Col ${p.ch + 1}`; });
     cm.on('focus', () => focusPane('pane-editor'));
     if (window.MCode) MCode.attach(cm, codeCtx);
+    if (window.MAnalyzer) MAnalyzer.attach(cm, { badge: $('#lint-badge') });
   }
   let sigCache = null, sigKey = '';
   const codeCtx = {

@@ -272,7 +272,7 @@
       if (t.k === 'id' && CMDWORDS.has(t.v)) {
         const n1 = this.peek(1);
         if (n1.sp && n1.line === t.line && (n1.k === 'id' || n1.k === 'kw' || (n1.k === 'num' && ['format', 'figure', 'close', 'rng', 'help', 'doc'].includes(t.v)) || (n1.k === 'op' && n1.v === '-' && (t.v === 'clear' || t.v === 'save' || t.v === 'load')))
-          && !(this.peek(2).k === 'op' && ['=', '('].includes(this.peek(2).v) && !this.peek(2).sp) && !(n1.k === 'op' && n1.v === '=')) {
+          && !(this.peek(2).k === 'op' && ['=', '('].includes(this.peek(2).v) && !this.peek(2).sp && !(t.v === 'syms' && this.peek(2).v === '(')) && !(n1.k === 'op' && n1.v === '=')) {
           this.next();
           let j = this.p;
           while (true) {
@@ -956,6 +956,7 @@
           return;
         }
         case 'cmd': {
+          if (s.name === 'syms') { this.emit(ind, `_syms(V, [${s.args.map(pyStr).join(', ')}])`); return; }
           this.emit(ind, `_ans(V, _call(${pyStr(s.name)}, [${s.args.map(pyStr).join(', ')}], 0), ${s.show ? 'True' : 'False'})`);
           return;
         }

@@ -1,7 +1,7 @@
 # Concatenate runtime parts into a single module source (used by tests and by the web worker build).
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
-PARTS = ['mlrt.py', 'mlrt_lib.py', 'mlrt_plot.py', 'mlrt_ext.py']
+PARTS = ['mlrt.py', 'mlrt_lib.py', 'mlrt_plot.py', 'mlrt_ext.py', 'mlrt_sym.py', 'mlrt_stats.py']
 def source():
     return '\n'.join(open(os.path.join(HERE, p), encoding='utf-8').read() for p in PARTS)
 if __name__ == '__main__':

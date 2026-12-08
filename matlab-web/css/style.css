@@ -267,3 +267,13 @@ button.run svg use { filter: drop-shadow(0 1px 0 rgba(0,0,0,.15)); }
 .sig-hint .sh-sig { font-family: var(--mono); color: #1F2937; line-height: 1.5; }
 .sig-hint .sh-sig b { color: #0E00FF; }
 .sig-hint .sh-desc { color: #4B5563; margin-top: 2px; font-size: 11.5px; }
+
+/* ---- Code Analyzer (analyzer.js) */
+.ml-lint { width: 10px; }
+.ml-gut { width: 6px; height: 6px; margin: 6px 0 0 2px; border-radius: 1px; cursor: help; }
+.ml-gut-error { background: #D32F2F; } .ml-gut-warning { background: #F29100; } .ml-gut-info { background: #F2C200; }
+.cm-s-matlab .ml-error { text-decoration: underline wavy #D32F2F; text-decoration-skip-ink: none; text-underline-offset: 3px; }
+.cm-s-matlab .ml-warning { text-decoration: underline wavy #F29100; text-decoration-skip-ink: none; text-underline-offset: 3px; }
+.cm-s-matlab .ml-info { text-decoration: underline dotted #C9A300; text-underline-offset: 3px; }
+.ml-badge { display: inline-block; min-width: 14px; height: 14px; padding: 0 4px; margin-right: 6px; font: 600 10.5px/14px var(--ui, sans-serif); border-radius: 2px; color: #fff; cursor: pointer; text-align: center; vertical-align: middle; }
+.ml-badge-ok { background: #2E9E44; } .ml-badge-warning { background: #F29100; } .ml-badge-error { background: #D32F2F; }

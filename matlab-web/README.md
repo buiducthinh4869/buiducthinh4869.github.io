@@ -19,6 +19,12 @@ Trình mô phỏng môi trường MATLAB **chạy hoàn toàn trong trình duy�
 - **7 mô hình mẫu có chú thích tiếng Việt:** làm quen; Solow–Ramsey (sơ đồ pha, đường yên ngựa); VFI tăng trưởng ngẫu nhiên (Tauchen); RBC giải bằng QZ theo Klein (2000); tối ưu hóa & cân bằng tổng quát tĩnh; Aiyagari (1994); Huggett thời gian liên tục theo Achdou–Han–Lasry–Lions–Moll (ma trận thưa).
 - Riêng tư: mã và dữ liệu không rời khỏi máy người dùng. Tệp được lưu trong trình duyệt (localStorage); trên Chrome/Edge có thể mở trực tiếp một thư mục trên máy.
 
+## Symbolic Math, thống kê và Code Analyzer (từ 1.4.0)
+
+- **Symbolic Math** (SymPy, tải tự động khi code có `syms`/`sym`): `syms` (kể cả `real`, `positive`, `y(t)`), phép toán và so sánh trên biểu thức, `diff`, `int`, `solve`, `vpasolve`, `dsolve`, `jacobian`, `hessian`, `gradient`, `taylor`, `limit`, `symsum`, `subs`, `simplify`, `expand`, `factor`, `collect`, `numden`, `coeffs`, `sym2poly`, `poly2sym`, `vpa`, `double`, `matlabFunction`, `latex`, `pretty`, `isAlways`, `det`/`inv`/`eig` trên ma trận biểu tượng. Ví dụ: `examples/symbolic_growth.m`.
+- **Thống kê và kinh tế lượng**: `fitlm` (in bảng hệ số như MATLAB), `predict`, `coefCI`, `regress`, `lscov`, `glmfit`/`glmval`/`fitglm` (logit, probit, Poisson), `makedist`/`fitdist`/`pdf`/`cdf`/`icdf`/`random`, thêm nhiều phân phối và hàm sinh số ngẫu nhiên (`exprnd`, `gamrnd`, `betarnd`, `lognrnd`, `binornd`, `poissrnd`, `trnd`, `chi2rnd`, `mvnrnd`…), `skewness`, `kurtosis`, `zscore`, `normalize`, `iqr`, `mad`, `range`, `movmean`/`movsum`/`movmedian`/`movstd`, `detrend`, `autocorr`, `parcorr`, `hpfilter`, `ksdensity`, `tabulate`. Chưa hỗ trợ `table`.
+- **Code Analyzer**: gạch chân đỏ lỗi cú pháp và cam các cảnh báo thường gặp của MATLAB (biến gán mà không dùng, giá trị trả về chưa gán, tham số không dùng, mảng tăng kích thước trong vòng lặp, thiếu `;` trong hàm, biến trùng tên hàm). Ô màu ở góc trên Editor đếm số vấn đề; bấm vào để nhảy tới vấn đề kế tiếp.
+
 ## Trình soạn thảo (từ 1.3.0)
 
 - Tô màu theo mặc định của MATLAB: từ khóa xanh dương, chú thích xanh lá (tiêu đề `%%` in đậm, khối `%{ … %}`), chuỗi tím, chuỗi chưa đóng nâu đỏ, đối số dạng lệnh (`hold on`, `format long`) tím; phân biệt `'` chuyển vị với `'` mở chuỗi.

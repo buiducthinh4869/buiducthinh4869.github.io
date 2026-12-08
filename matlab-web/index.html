@@ -246,7 +246,7 @@
         <div id="cmd-banner">Bạn mới dùng? Xem <a href="#" data-act="quickstart">Hướng dẫn nhanh</a> hoặc mở <a href="#" data-act="examplesmenu2">mô hình mẫu</a>.</div>
         <div id="cmd" class="pane-body" tabindex="-1">
           <div id="cmd-out"></div>
-          <div id="cmd-line"><span class="fx" title="Gõ lệnh MATLAB rồi Enter. ↑/↓: lịch sử lệnh, Tab: gợi ý tên">fx</span><span class="prompt">&gt;&gt;</span><textarea id="cmd-input" rows="1" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea></div>
+          <div id="cmd-line"><span class="fx" title="Gõ lệnh MATLAB rồi Enter. ↑/↓: lịch sử lệnh, Tab: gợi ý tên hàm/biến">fx</span><span class="prompt">&gt;&gt;</span><textarea id="cmd-input" rows="1" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea></div>
         </div>
       </section>
     </section>
@@ -334,7 +334,6 @@
 </svg>
 
 <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/octave/octave.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/edit/matchbrackets.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/comment/comment.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/selection/active-line.js"></script>
@@ -343,6 +342,7 @@
 <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/search/search.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/search/jump-to-line.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<script src="js/cm-matlab.js"></script>
 <script src="js/transpiler.js"></script>
 <script src="js/helpdata.js"></script>
 <script src="js/figures.js"></script>

@@ -19,6 +19,12 @@ Trình mô phỏng môi trường MATLAB **chạy hoàn toàn trong trình duy�
 - **7 mô hình mẫu có chú thích tiếng Việt:** làm quen; Solow–Ramsey (sơ đồ pha, đường yên ngựa); VFI tăng trưởng ngẫu nhiên (Tauchen); RBC giải bằng QZ theo Klein (2000); tối ưu hóa & cân bằng tổng quát tĩnh; Aiyagari (1994); Huggett thời gian liên tục theo Achdou–Han–Lasry–Lions–Moll (ma trận thưa).
 - Riêng tư: mã và dữ liệu không rời khỏi máy người dùng. Tệp được lưu trong trình duyệt (localStorage); trên Chrome/Edge có thể mở trực tiếp một thư mục trên máy.
 
+## Trình soạn thảo (từ 1.3.0)
+
+- Tô màu theo mặc định của MATLAB: từ khóa xanh dương, chú thích xanh lá (tiêu đề `%%` in đậm, khối `%{ … %}`), chuỗi tím, chuỗi chưa đóng nâu đỏ, đối số dạng lệnh (`hold on`, `format long`) tím; phân biệt `'` chuyển vị với `'` mở chuỗi.
+- Gợi ý hoàn thành (tự hiện khi gõ từ 2 ký tự, hoặc Tab / Ctrl+Space): biến trong Workspace, hàm trong các tệp của bạn, từ khóa và hàm dựng sẵn, kèm cú pháp và mô tả. ↑/↓ để chọn, Enter/Tab để chèn, Esc để đóng. Có trong cả Editor lẫn Command Window.
+- Gợi ý tham số: khi gõ trong `fsolve(…`, ô gợi ý hiện cú pháp và in đậm tham số đang nhập; với hàm của bạn, lấy từ dòng `function` và dòng chú thích H1.
+
 ## Thư mục code và path (từ 1.2.0)
 
 - **HOME → Tải thư mục lên…**: tải cả một thư mục (vd. CompEcon, code từ File Exchange), giữ nguyên thư mục con. Current Folder hiện dạng cây; chuột phải vào thư mục để `addpath`/`rmpath`.

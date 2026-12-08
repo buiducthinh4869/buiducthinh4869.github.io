@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '1.2.0';
+  const APP_VERSION = '1.3.0';
   const DISCLAIMER_VERSION = '1';
   const VQ = '?v=' + APP_VERSION;
   const $ = (s, r) => (r || document).querySelector(s);
@@ -278,7 +278,7 @@
     const m = /[A-Za-z_]\w*$/.exec(before);
     if (!m) return;
     const pre = m[0];
-    const pool = new Set([...state.ws.map(v => v.name), ...state.builtins, ...MKEYWORDS, ...Object.keys(state.files).filter(n => n.endsWith('.m')).map(n => n.slice(0, -2))]);
+    const pool = new Set([...state.ws.map(v => v.name), ...state.builtins, ...MKEYWORDS, ...Object.keys(state.files).filter(n => n.endsWith('.m')).map(n => n.split('/').pop().slice(0, -2))]);
     const c = [...pool].filter(n => n.startsWith(pre)).sort();
     if (!c.length) return;
     let common = c[0];
@@ -512,7 +512,7 @@
   let cm = null;
   function initEditor() {
     cm = CodeMirror($('#cm-wrap'), {
-      value: '', mode: 'octave', theme: 'matlab', lineNumbers: true, indentUnit: 4, tabSize: 4, indentWithTabs: false,
+      value: '', mode: 'matlab', theme: 'matlab', lineNumbers: true, indentUnit: 4, tabSize: 4, indentWithTabs: false,
       matchBrackets: true, styleActiveLine: true, lineWrapping: false, smartIndent: false, electricChars: false,
       extraKeys: {
         'Ctrl-S': () => saveActive(), 'Cmd-S': () => saveActive(),
@@ -527,9 +527,22 @@
     cm.on('change', () => { onEditorChange(); });
     cm.on('cursorActivity', () => { highlightSections(); const p = cm.getCursor(); $('#st-pos').textContent = `Ln ${p.line + 1}  Col ${p.ch + 1}`; });
     cm.on('focus', () => focusPane('pane-editor'));
+    if (window.MCode) MCode.attach(cm, codeCtx);
   }
+  let sigCache = null, sigKey = '';
+  const codeCtx = {
+    vars: () => state.ws.map(v => v.name),
+    builtins: () => state.builtins,
+    userFns: () => {
+      const key = state.fsVersion + ':' + editVer;
+      if (key !== sigKey) { const fs = {}; for (const n of Object.keys(state.files)) if (n.endsWith('.m')) fs[n] = currentText(n); sigCache = MCode.scanSigs(fs); sigKey = key; }
+      return sigCache;
+    },
+  };
+  let editVer = 0;
   let changeTimer = null;
   function onEditorChange() {
+    editVer++;
     clearTimeout(changeTimer);
     changeTimer = setTimeout(() => { renderTabs(); markDirtyFiles(); highlightSections(); }, 120);
   }
@@ -645,7 +658,7 @@
   function openFile(name, line) {
     if (!state.files[name]) return;
     if (!name.endsWith('.m') && !/\.(csv|txt|dat|json)$/i.test(name)) { appendOut(`Tệp ${name} là tệp dữ liệu nhị phân. Dùng load('${name}') trong Command Window.\n`, 'info'); return; }
-    if (!state.docs[name]) state.docs[name] = CodeMirror.Doc(state.files[name].text || '', name.endsWith('.m') ? 'octave' : 'text/plain');
+    if (!state.docs[name]) state.docs[name] = CodeMirror.Doc(state.files[name].text || '', name.endsWith('.m') ? 'matlab' : 'text/plain');
     let k = state.tabs.findIndex(t => t.kind === 'file' && t.name === name);
     if (k < 0) { state.tabs.push({ kind: 'file', name }); k = state.tabs.length - 1; }
     activateTab(k);
@@ -1280,6 +1293,7 @@
       }
     });
     ta.addEventListener('input', autoGrow);
+    if (window.MCode) MCode.attachInput(ta, codeCtx, completeCmd);
     ta.addEventListener('focus', () => focusPane('pane-cmd'));
     $('#cmd').addEventListener('mouseup', () => { if (!window.getSelection().toString()) ta.focus(); });
     // docs search

@@ -1,0 +1,42 @@
+/* ===== Atlas table of contents (assets/atlas_toc.js) ===== */
+.atoc{--atoc-gutter:200px;position:fixed;z-index:40;font-family:var(--sans);opacity:0;pointer-events:none;transition:opacity .3s ease}
+.atoc.is-shown{opacity:1;pointer-events:auto}
+.atoc-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* collapsed: a quiet column of ticks */
+.atoc-rail{position:fixed;left:22px;top:50%;transform:translateY(-50%);padding:10px 10px 10px 0;border:0;background:none;cursor:pointer;opacity:.6;transition:opacity .25s ease}
+.atoc-rail:hover,.atoc.is-open .atoc-rail,.atoc-rail:focus-visible{opacity:1}
+.atoc-track{display:flex;flex-direction:column;align-items:flex-start;gap:9px}
+.atoc-dot{display:block;width:10px;height:2px;border-radius:1px;background:#c9c4b8;transition:width .25s ease,background .25s ease}
+.atoc-dot.is-past{background:#9fb7c2}
+.atoc-dot.is-active{width:22px;background:var(--accent)}
+.atoc-actmark{display:block;height:6px}            /* gap between acts, no visible mark */
+.atoc-actmark:first-child{display:none}
+.atoc-rail:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+
+/* expanded panel */
+.atoc-panel{position:fixed;left:14px;top:50%;width:min(270px,calc(var(--atoc-gutter) + 90px));max-height:78vh;overflow:auto;
+  transform:translate(-6px,-50%);opacity:0;visibility:hidden;
+  background:rgba(250,249,245,.97);border:1px solid var(--rule);border-radius:8px;box-shadow:0 8px 28px rgba(35,39,43,.08);
+  padding:12px 14px 10px;transition:opacity .18s ease,transform .18s ease,visibility 0s linear .18s}
+.atoc.is-open .atoc-panel{opacity:1;visibility:visible;transform:translate(0,-50%);transition:opacity .18s ease,transform .18s ease}
+.atoc-title{margin:0 0 6px;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.atoc-list{list-style:none;margin:0;padding:0}
+.atoc-act{margin:10px 0 2px;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.atoc-act:first-child{margin-top:0}
+.atoc-item a{display:block;padding:4px 6px 4px 10px;border-left:2px solid transparent;font-size:.82rem;line-height:1.32;color:var(--muted);text-decoration:none;transition:color .15s ease}
+.atoc-item a:hover{color:var(--ink)}
+.atoc-item a:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:3px}
+.atoc-item.is-active a{border-left-color:var(--accent);color:var(--ink);font-weight:600}
+
+/* narrow screens: small floating button + bottom sheet */
+.atoc-fab{display:none}
+.atoc.is-narrow .atoc-rail{display:none}
+.atoc.is-narrow .atoc-fab{display:inline-flex;align-items:center;gap:8px;position:fixed;left:14px;bottom:14px;padding:7px 12px;
+  font:500 .78rem var(--sans);color:var(--ink);background:rgba(250,249,245,.96);border:1px solid var(--rule);border-radius:999px;box-shadow:0 3px 12px rgba(35,39,43,.08);cursor:pointer}
+.atoc-fab-count{color:var(--accent);font-variant-numeric:tabular-nums}
+.atoc.is-narrow .atoc-panel{left:12px;right:12px;top:auto;bottom:58px;width:auto;max-height:66vh;transform:translateY(8px)}
+.atoc.is-narrow.is-open .atoc-panel{transform:translateY(0)}
+
+@media (prefers-reduced-motion: reduce){.atoc,.atoc-rail,.atoc-panel,.atoc-dot{transition:none!important}}
+@media print{.atoc{display:none}}

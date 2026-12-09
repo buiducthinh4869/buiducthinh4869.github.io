@@ -204,6 +204,8 @@
       fig.querySelectorAll("#cp-map-mode button").forEach(function (b) {
         b.addEventListener("click", function () {
           st.mode = b.getAttribute("data-mode");
+          var el = E.years[E.years.length - 1];
+          if (st.mode === "ecp" && st.y > el) { st.y = el; yr.value = el; }
           fig.querySelectorAll("#cp-map-mode button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
           fig._draw(true);
         });

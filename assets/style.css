@@ -1264,3 +1264,9 @@ html:not(.js) .housing-teaser > :not(figcaption), .housing-failed .housing-tease
 @media (pointer: coarse) { .carbon .se-btn, .carbon .se-seg button, .carbon .sg-select { min-height: 44px; } }
 @media (prefers-reduced-motion: reduce) { .cp-fig * { transition: none !important; } }
 .cp-strip-t { margin: 1rem 0 0.2rem; }
+.cp-pair2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem 40px; }
+@media (min-width: 640px) { .cp-pair2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.cp-pair2 .cp-src { margin-top: 0.2rem; }
+.cp-cbar .hs-search { width: min(22rem, 100%); }
+.cp-cbar input { width: 100%; }
+.cp-cpanel .cp-lg-sw { vertical-align: middle; }

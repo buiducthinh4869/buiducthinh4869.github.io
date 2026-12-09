@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '1.7.0';
+  const APP_VERSION = '1.8.0';
   const DISCLAIMER_VERSION = '1';
   const VQ = '?v=' + APP_VERSION;
   const $ = (s, r) => (r || document).querySelector(s);
@@ -31,6 +31,8 @@
     { file: 'uoc_luong_bayes.m', title: 'Dynare-mini: ước lượng Bayes mô hình NK', desc: 'Mô phỏng dữ liệu, varobs, estimated_params, mode hậu nghiệm và Metropolis-Hastings' },
     { file: 'nk_mo_phong.mod', title: 'Dynare-mini: NK để mô phỏng dữ liệu', desc: 'Dùng trong ví dụ ước lượng Bayes (tạo dữ liệu)' },
     { file: 'nk_uoc_luong.mod', title: 'Dynare-mini: NK để ước lượng', desc: 'varobs, estimated_params, estimation(datafile=...)' },
+    { file: 'rbc_bac2.mod', title: 'Dynare-mini: RBC xấp xỉ bậc 2', desc: 'order=2: hiệu chỉnh rủi ro, hệ số bậc hai, IRF tổng quát, mô phỏng có pruning' },
+    { file: 'ramsey_bvp.m', title: 'Ramsey thời gian liên tục (bvp4c) và tối ưu toàn cục', desc: 'bvp4c/bvpinit/deval cho đường yên ngựa; MultiStart, particleswarm' },
     { file: 'huggett_hact.m', title: 'Huggett thời gian liên tục (Achdou–Moll, HACT)', desc: 'Ma trận thưa: spdiags, speye, A\\b, phân phối dừng A\'g = 0, spy' },
   ];
 

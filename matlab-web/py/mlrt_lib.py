@@ -2484,7 +2484,7 @@ def _b_quadprog(H, f, A=None, b=None, Aeq=None, beq=None, lb=None, ub=None, x0=N
     n = Hm.shape[0]
     obj = MFunc(lambda x, nargout=1: float(0.5 * _flat(x) @ Hm @ _flat(x) + fv @ _flat(x)), '@quad')
     z0 = np.zeros((n, 1)) if _empty(x0) else _na(x0)
-    r = _b_fmincon(obj, z0, A, b, Aeq, beq, lb, ub, None, MStruct({'Display': 'off'}), nargout=max(nargout, 3))
+    r = _b_fmincon(obj, z0, A, b, Aeq, beq, lb, ub, None, MStruct({'Display': 'off'}), nargout=4)
     x, fval, ef = r[0], r[1], r[2]
     _out('\nMinimum found that satisfies the constraints.\n\n')
     out = (x, fval, ef, r[3])

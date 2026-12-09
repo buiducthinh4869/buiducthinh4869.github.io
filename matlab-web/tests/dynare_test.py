@@ -51,9 +51,21 @@ dynare pf2
 y = oo_.endo_simul; e = oo_.exo_simul';
 r = y(2:41) - 0.5*y(1:40) - 0.3*y(3:42) - e(2:41); assert(max(abs(r)) < 1e-10 && e(2) == 1 && e(4) == 0 && e(5) == 0.5)
 dynare ramsey_pf
+dynare bm2
+dr = oo_.dr; a = 0.33; b = 0.96; r = 0.9; kss = (a*b)^(1/(1-a));
+H = reshape(dr.ghxx(1,:), 2, 2);                % states: k(-1), z(-1)
+assert(abs(H(1,1) - a*b*a*(a-1)*kss^(a-2)) < 1e-8 && abs(H(1,2) - a*b*a*kss^(a-1)*r) < 1e-8 && abs(H(2,2) - a*b*kss^a*r^2) < 1e-8)
+assert(abs(dr.ghuu(1) - a*b*kss^a) < 1e-8 && max(abs(dr.ghs2)) < 1e-12)
+dynare ex2
+assert(abs(oo_.dr.ghs2(2) - 0.01) < 1e-12)
 disp('DYNARE OK')
 """
-extra = {'pf.mod': open('/tmp/dyn/pf.mod').read() if False else '''var c k; varexo a; parameters alpha beta delta sigma;
+extra = {'bm2.mod': '''var k c z; varexo e; parameters alpha beta rho; alpha = 0.33; beta = 0.96; rho = 0.9;
+model; 1/c = beta/c(+1)*alpha*exp(z(+1))*k^(alpha-1); k = exp(z)*k(-1)^alpha - c; z = rho*z(-1) + e; end;
+steady_state_model; k = (alpha*beta)^(1/(1-alpha)); c = (1-alpha*beta)*k^alpha; z = 0; end;
+shocks; var e; stderr 0.05; end; stoch_simul(order=2, irf=10, nograph, noprint, replic=10);''',
+    'ex2.mod': "var x y; varexo e; parameters rho; rho = 0.5; model; x = rho*x(-1) + e; y = exp(x(+1)); end; steady_state_model; x = 0; y = 1; end; shocks; var e; stderr 0.1; end; stoch_simul(order=2, irf=5, nograph, noprint);",
+    'pf.mod': open('/tmp/dyn/pf.mod').read() if False else '''var c k; varexo a; parameters alpha beta delta sigma;
 alpha = 0.33; beta = 0.96; delta = 0.1; sigma = 2;
 model; c^(-sigma) = beta*c(+1)^(-sigma)*(alpha*a*k^(alpha-1) + 1 - delta); k = a*k(-1)^alpha + (1-delta)*k(-1) - c; end;
 initval; a = 1; k = 3; c = 1; end; steady(noprint);

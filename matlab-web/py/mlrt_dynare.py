@@ -625,7 +625,7 @@ def _dyn_stoch_simul(M, opts, varlist):
             _dyn_err("'%s' in the stoch_simul variable list is not an endogenous variable" % v)
     vi = [M.endo.index(v) for v in vl]
     states = [i for i in range(len(M.dyn_endo)) if np.any(P[:, i] != 0)]
-    if not noprint:
+    if not noprint and not getattr(M, 'quiet_header', False):
         _out('\nMODEL SUMMARY\n\n  Number of variables:         %d\n  Number of stochastic shocks: %d\n  Number of state variables:   %d\n  Number of jumpers:           %d\n  Number of static variables:  %d\n\n'
              % (n, len(M.exo), M.nstate, M.nfwd, M.nstatic))
         if M.exo:
@@ -643,7 +643,8 @@ def _dyn_stoch_simul(M, opts, varlist):
     sd = np.sqrt(np.clip(np.diag(V), 0, None))
     res_oo = {}
     if periods == 0 and not nomoments and not noprint:
-        _out(_dyn_table('THEORETICAL MOMENTS', vl, ['MEAN', 'STD. DEV.', 'VARIANCE'], np.column_stack([M.ys[vi], sd[vi], np.diag(V)[vi]])))
+        mean_ = M.mean2 if (getattr(M, 'quiet_header', False) and getattr(M, 'mean2', None) is not None) else M.ys
+        _out(_dyn_table('THEORETICAL MOMENTS', vl, ['MEAN', 'STD. DEV.', 'VARIANCE'], np.column_stack([mean_[vi], sd[vi], np.diag(V)[vi]])))
         if len(M.exo) >= 1 and np.any(S):
             L = _dyn_chol(S)
             dec = np.zeros((len(vi), len(M.exo)))
@@ -955,7 +956,7 @@ def _b_dynare(name=None, *a, nargout=0):
         _BASE.clear()
     import time as _time
     t0 = _time.time()
-    _out('Starting Dynare-mini (MATLAB Web simulator: first-order perturbation only).\nStarting preprocessing of the model file ...\n')
+    _out('Starting Dynare-mini (MATLAB Web simulator: perturbation of order 1 or 2, perfect foresight, Bayesian estimation).\nStarting preprocessing of the model file ...\n')
     M = _dyn_parse(src, nm)
     _dyn_build(M)
     _out('Found %d equation(s).\nEvaluating expressions...\nComputing static model derivatives (order 1).\nComputing dynamic model derivatives (order 1).\nPreprocessing completed.\n\n' % len(M.eqs))

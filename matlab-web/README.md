@@ -19,6 +19,12 @@ Trình mô phỏng môi trường MATLAB **chạy hoàn toàn trong trình duy�
 - **7 mô hình mẫu có chú thích tiếng Việt:** làm quen; Solow–Ramsey (sơ đồ pha, đường yên ngựa); VFI tăng trưởng ngẫu nhiên (Tauchen); RBC giải bằng QZ theo Klein (2000); tối ưu hóa & cân bằng tổng quát tĩnh; Aiyagari (1994); Huggett thời gian liên tục theo Achdou–Han–Lasry–Lions–Moll (ma trận thưa).
 - Riêng tư: mã và dữ liệu không rời khỏi máy người dùng. Tệp được lưu trong trình duyệt (localStorage); trên Chrome/Edge có thể mở trực tiếp một thư mục trên máy.
 
+## Bảng dữ liệu và perfect foresight (từ 1.6.0)
+
+- **`table`**: `table` (tên cột lấy từ tên biến), `array2table`, `cell2table`, `struct2table`, `table2array`/`table2cell`/`table2struct`, `readtable`/`writetable` (CSV/TXT), truy cập `T.x`, `T(hàng, cột)` (số, logic, tên, `:`), `T{hàng, cột}`, gán và xóa hàng/cột, `T.Properties.VariableNames`, ghép `[T1; T2]`, `head`, `tail`, `sortrows`, `summary`, `groupsummary`, `varfun`, `addvars`, `removevars`, `renamevars`, `rmmissing`, `innerjoin`, `outerjoin`, `join`. Trình xem biến hiển thị tên cột. Ví dụ: `examples/bang_du_lieu.m`.
+- **`fitlm`/`fitglm` với table và công thức Wilkinson**: `fitlm(T, 'y ~ x1*x2 + x3^2 + nhom - 1')`; biến chữ tự tạo biến giả (nhóm đầu theo thứ tự chữ cái là nhóm gốc), `predict(mdl, T_moi)`.
+- **Dynare-mini: mô phỏng perfect foresight**: `initval`/`endval` + `steady`, cú sốc định trước (`var e; periods 1:4; values 0.1;`), cú sốc vĩnh viễn qua `endval`, `histval`, lead của biến ngoại sinh `a(+1)`, `perfect_foresight_setup(periods=T)` + `perfect_foresight_solver` (hoặc `simul(periods=T)`), `rplot`. Giải bằng Newton trên hệ xếp chồng với Jacobian thưa; kết quả `oo_.endo_simul`, `oo_.exo_simul`. Ví dụ: `examples/ramsey_pf.mod`.
+
 ## Dynare-mini (từ 1.5.0)
 
 Chạy tệp `.mod` theo cú pháp Dynare: mở tệp và bấm Run, hoặc gõ `dynare ten_mo_hinh`. Ví dụ: `examples/rbc_dynare.mod`, `examples/nk_dynare.mod`.

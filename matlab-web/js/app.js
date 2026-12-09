@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '1.5.0';
+  const APP_VERSION = '1.6.0';
   const DISCLAIMER_VERSION = '1';
   const VQ = '?v=' + APP_VERSION;
   const $ = (s, r) => (r || document).querySelector(s);
@@ -25,6 +25,8 @@
     { file: 'symbolic_growth.m', title: 'Tăng trưởng tân cổ điển bằng Symbolic Math', desc: 'syms, solve, jacobian, subs, latex: trạng thái dừng và tuyến tính hóa bằng biểu tượng' },
     { file: 'rbc_dynare.mod', title: 'Dynare-mini: RBC có lao động (.mod)', desc: 'var/varexo/model/steady_state_model/shocks; steady, check, stoch_simul: IRF, mô men' },
     { file: 'nk_dynare.mod', title: 'Dynare-mini: New Keynesian 3 phương trình', desc: 'model(linear), nguyên tắc Taylor và điều kiện Blanchard–Kahn' },
+    { file: 'ramsey_pf.mod', title: 'Dynare-mini: Ramsey perfect foresight', desc: 'initval/endval, cú sốc vĩnh viễn và tạm thời, perfect_foresight_solver, rplot' },
+    { file: 'bang_du_lieu.m', title: 'Bảng dữ liệu (table) và hồi quy theo công thức', desc: 'readtable, lọc/sắp xếp, groupsummary, fitlm(T, \'y ~ x1*x2 + nhom\')' },
     { file: 'huggett_hact.m', title: 'Huggett thời gian liên tục (Achdou–Moll, HACT)', desc: 'Ma trận thưa: spdiags, speye, A\\b, phân phối dừng A\'g = 0, spy' },
   ];
 
@@ -817,11 +819,11 @@
     }
     const rows = d.rows;
     const nc = rows.length ? rows[0].length : 0;
-    let h = `<div class="var-head"><b>${esc(name)}</b> — ${esc(d.shape.join('×'))} ${d.kind === 'cell' ? 'cell' : ''}${d.truncated ? ' (chỉ hiển thị 1000 hàng × 200 cột đầu)' : ''}</div>`;
+    let h = `<div class="var-head"><b>${esc(name)}</b> — ${esc(d.shape.join('×'))} ${d.kind === 'cell' ? 'cell' : d.kind === 'table' ? 'table' : ''}${d.truncated ? ' (chỉ hiển thị 1000 hàng × 200 cột đầu)' : ''}</div>`;
     h += '<table class="var-table"><thead><tr><th class="rh"></th>';
-    for (let j = 0; j < nc; j++) h += `<th>${j + 1}</th>`;
+    for (let j = 0; j < nc; j++) h += `<th>${d.colnames ? esc(d.colnames[j]) : j + 1}</th>`;
     h += '</tr></thead><tbody>';
-    rows.forEach((r, i) => { h += `<tr><th class="rh">${i + 1}</th>` + r.map(v => `<td class="${d.kind === 'cell' ? 'l' : ''}">${esc(v)}</td>`).join('') + '</tr>'; });
+    rows.forEach((r, i) => { h += `<tr><th class="rh">${d.rownames ? esc(d.rownames[i]) : i + 1}</th>` + r.map(v => `<td class="${d.kind === 'cell' || (d.kind === 'table' && isNaN(+v)) ? 'l' : ''}">${esc(v)}</td>`).join('') + '</tr>'; });
     h += '</tbody></table>';
     box.innerHTML = h;
   }

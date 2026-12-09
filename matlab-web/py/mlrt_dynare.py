@@ -59,11 +59,13 @@ def _dyn_parse(src, fname):
     M.initval = []       # (name, expr)
     M.ssmodel = None     # list of (lhs, expr)
     M.shocks = []        # statements inside shocks block
+    M.histval = []
     M.commands = []      # (name, options text, varlist, line)
     src = _dyn_strip(src)
     if re.search(r'^\s*@#', src, flags=re.M):
         _dyn_err('macro-processor directives (@#) are not supported in this simulator.')
     block = None
+    M._init_done = False
     for text, line in _dyn_statements(src):
         t = text.strip()
         low = t.lower()
@@ -83,7 +85,14 @@ def _dyn_parse(src, fname):
             elif block in ('initval', 'endval'):
                 m = re.match(r'^([A-Za-z_]\w*)\s*=\s*(.+)$', t, flags=re.S)
                 if m:
-                    M.initval.append((m.group(1), m.group(2)))
+                    M.commands[-1][1].append((m.group(1), m.group(2)))
+                    if block == 'initval' and not M._init_done:
+                        M.initval.append((m.group(1), m.group(2)))
+            elif block == 'histval':
+                m = re.match(r'^([A-Za-z_]\w*)\s*\(\s*([+-]?\d+)\s*\)\s*=\s*(.+)$', t, flags=re.S)
+                if not m:
+                    _dyn_err('histval expects "name(lag) = value;"', line)
+                M.histval.append((m.group(1), int(m.group(2)), m.group(3)))
             elif block == 'steady_state_model':
                 m = re.match(r'^([A-Za-z_]\w*)\s*=\s*(.+)$', t, flags=re.S)
                 if not m:
@@ -111,8 +120,13 @@ def _dyn_parse(src, fname):
             if m.group(2) and 'linear' in m.group(2).lower():
                 M.linear = True
             continue
-        if re.match(r'^(initval|endval)\s*(\([^)]*\))?$', low):
-            block = 'initval'
+        mm = re.match(r'^(initval|endval|histval)\s*(\([^)]*\))?$', low)
+        if mm:
+            block = mm.group(1)
+            if block == 'initval' and M.commands and any(c[0] == 'initval' for c in M.commands):
+                M._init_done = True
+            if block != 'histval':
+                M.commands.append((block, [], '', line))
             continue
         if re.match(r'^steady_state_model$', low):
             block = 'steady_state_model'
@@ -236,8 +250,10 @@ def _dyn_build(M):
     sub = {}
     for v, ks in ll.items():
         if v in M.exo:
-            if any(k > 0 for k in ks):
-                _dyn_err("leads of exogenous variables ('%s(+k)') are not supported" % v)
+            if any(k > 1 for k in ks):
+                _dyn_err("leads of more than one period of exogenous variables ('%s(+k)') are not supported" % v)
+            if not any(k < 0 for k in ks):
+                continue
             # aux endo equal to current shock, then lag chain
             a0 = 'AUX_EXO_%s' % v
             endo.append(a0)
@@ -280,8 +296,10 @@ def _dyn_build(M):
     M.sym_0 = [sp.Symbol(v) for v in endo]
     M.sym_m = [sp.Symbol(_dyn_symname(v, -1)) for v in endo]
     M.sym_e = [sp.Symbol(v) for v in exo]
+    M.sym_ep = [sp.Symbol(_dyn_symname(v, 1)) for v in exo]
     M.sym_par = [sp.Symbol(p) for p in M.params]
-    allowed = set(M.sym_p + M.sym_0 + M.sym_m + M.sym_e + M.sym_par)
+    allowed = set(M.sym_p + M.sym_0 + M.sym_m + M.sym_e + M.sym_ep + M.sym_par)
+    M.exo_lead = any(s_ in ex.free_symbols for ex in M.res for s_ in M.sym_ep)
     for i, ex in enumerate(M.res):
         bad = ex.free_symbols - allowed
         if bad:
@@ -297,28 +315,31 @@ def _dyn_params_vector(M):
             _dyn_err("parameter '%s' has no value" % p)
     return [M.pvals[p] for p in M.params]
 
-def _dyn_static(M):
+def _dyn_static(M, xv=None):
     sp = _sy()
     subs = {}
     for a, b, c in zip(M.sym_p, M.sym_0, M.sym_m):
         subs[a] = b
         subs[c] = b
-    for e in M.sym_e:
-        subs[e] = 0
+    for i, e in enumerate(M.sym_e):
+        subs[e] = float(xv[i]) if xv is not None else 0
+        subs[M.sym_ep[i]] = subs[e]
     return [ex.xreplace(subs) for ex in M.res]
 
-def _dyn_steady(M, quiet=False):
+def _dyn_steady(M, quiet=False, guess=None, xv=None, setys=True):
     sp = _sy()
     pv = dict(zip(M.params, _dyn_params_vector(M)))
     n = len(M.dyn_endo)
     ys = np.zeros(n)
     idx = {v: i for i, v in enumerate(M.dyn_endo)}
-    static = _dyn_static(M)
+    static = _dyn_static(M, xv)
     pars = {sp.Symbol(k): v for k, v in pv.items()}
     stat_num = [e.xreplace(pars) for e in static]
     f = sp.lambdify([M.sym_0], stat_num, modules='numpy')
     if M.ssmodel is not None:
         vals = dict(pv)
+        for i, e in enumerate(M.exo):
+            vals[e] = float(xv[i]) if xv is not None else 0.0
         for lhs, ex in M.ssmodel:
             vals[lhs] = _dyn_num(ex, vals, M)
         for v in M.endo:
@@ -330,16 +351,20 @@ def _dyn_steady(M, quiet=False):
         if np.max(np.abs(r)) > 1e-6:
             bad = int(np.argmax(np.abs(r)))
             _dyn_err('the steady state from steady_state_model does not solve the static model (residual %.3g in equation %d)' % (r[bad], bad + 1))
-        M.ys = ys
+        if setys:
+            M.ys = ys
         return ys
-    vals = dict(pv)
-    for v, ex in M.initval:
-        if v in idx:
-            vals[v] = _dyn_num(ex, vals, M)
-            ys[idx[v]] = vals[v]
-        elif v in M.exo:
-            pass
-    ys = _dyn_fill_aux(M, ys)
+    if guess is not None:
+        ys = np.array(guess, dtype=float)
+    else:
+        vals = dict(pv)
+        for v, ex in M.initval:
+            if v in idx:
+                vals[v] = _dyn_num(ex, vals, M)
+                ys[idx[v]] = vals[v]
+            elif v in M.exo:
+                pass
+        ys = _dyn_fill_aux(M, ys)
     if M.linear:
         x0 = np.zeros(n)
     else:
@@ -357,7 +382,8 @@ def _dyn_steady(M, quiet=False):
             r = np.asarray(f(list(x)), dtype=float)
     if not np.all(np.isfinite(r)) or np.max(np.abs(r)) > 1e-8:
         _dyn_err('Impossible to find the steady state from the initval values. Give better starting values in initval, or write a steady_state_model block. (largest residual %.3g in equation %d)' % (np.nanmax(np.abs(r)) if np.any(np.isfinite(r)) else np.inf, int(np.nanargmax(np.abs(r))) + 1 if np.any(np.isfinite(r)) else 1))
-    M.ys = x
+    if setys:
+        M.ys = x
     return x
 
 def _dyn_fill_aux(M, ys):
@@ -370,16 +396,19 @@ def _dyn_fill_aux(M, ys):
             ys[idx[v]] = 0.0
     return ys
 
-def _dyn_print_steady(M):
+def _dyn_print_steady(M, ys=None):
+    ys = M.ys if ys is None else ys
     w = max(len(v) for v in M.endo) + 2
     lines = ['', 'STEADY-STATE RESULTS:', '']
     for i, v in enumerate(M.endo):
-        lines.append('%s %14.6g' % (v.ljust(w), M.ys[i]))
+        lines.append('%s %14.6g' % (v.ljust(w), ys[i]))
     _out('\n'.join(lines) + '\n\n')
 
 # ------------------------------------------------------------- first-order solution
 def _dyn_jacobians(M):
     sp = _sy()
+    if getattr(M, 'exo_lead', False):
+        _dyn_err('leads of exogenous variables are only allowed in perfect foresight simulations (not in check or stoch_simul)')
     pv = {sp.Symbol(k): v for k, v in zip(M.params, _dyn_params_vector(M))}
     pt = {}
     for i, v in enumerate(M.dyn_endo):
@@ -492,6 +521,8 @@ def _dyn_sigma(M):
         if m and cur is not None:
             sd = _dyn_num(m.group(1), pv, M, line)
             S[idx[cur], idx[cur]] = sd * sd
+            continue
+        if re.match(r'^(periods|values)\b', t):
             continue
         m = re.match(r'^corr\s+([A-Za-z_]\w*)\s*,\s*([A-Za-z_]\w*)\s*=\s*(.+)$', t, flags=re.S)
         if m:
@@ -666,6 +697,188 @@ def _dyn_stoch_simul(M, opts, varlist):
             _BASE[v] = _r(sim[i].reshape(-1, 1))
     M.out = dict(V=V, irfs=irfs, sim=sim, res_oo=res_oo)
 
+
+# ------------------------------------------------------------- perfect foresight (deterministic simulation)
+def _dyn_split_tokens(txt):
+    out, depth, cur = [], 0, ''
+    for ch in txt:
+        if ch in '([':
+            depth += 1
+        elif ch in ')]':
+            depth -= 1
+        if depth == 0 and (ch.isspace() or ch == ','):
+            if cur:
+                out.append(cur); cur = ''
+            continue
+        cur += ch
+    if cur:
+        out.append(cur)
+    return out
+
+def _dyn_det_shocks(M):
+    """list of (exo index, [periods], [values]) from the shocks block"""
+    pv = dict(zip(M.params, _dyn_params_vector(M)))
+    idx = {v: i for i, v in enumerate(M.exo)}
+    out = []
+    cur, per = None, None
+    for t, line in M.shocks:
+        m = re.match(r'^var\s+([A-Za-z_]\w*)\s*$', t)
+        if m:
+            cur, per = m.group(1), None
+            continue
+        m = re.match(r'^periods\s+(.+)$', t, flags=re.S)
+        if m:
+            groups = []
+            for tok in _dyn_split_tokens(m.group(1)):
+                if ':' in tok:
+                    a, b = tok.split(':', 1)
+                    groups.append(list(range(int(a), int(b) + 1)))
+                else:
+                    groups.append([int(tok)])
+            per = groups
+            continue
+        m = re.match(r'^values\s+(.+)$', t, flags=re.S)
+        if m:
+            if cur is None or per is None:
+                _dyn_err('"values" must follow "var" and "periods" in the shocks block', line)
+            vals = [_dyn_num(v.strip('()[] ') if v.startswith('(') and v.endswith(')') else v, pv, M, line) for v in _dyn_split_tokens(m.group(1))]
+            if len(vals) == 1:
+                vals = vals * len(per)
+            if len(vals) != len(per):
+                _dyn_err('the number of values does not match the number of periods', line)
+            out.append((idx[cur], per, vals))
+    return out
+
+def _dyn_pf_setup(M, T):
+    n, ne = len(M.dyn_endo), len(M.exo)
+    yi = M.y_init if getattr(M, 'y_init', None) is not None else (M.ys if hasattr(M, 'ys') else np.zeros(n))
+    xi = M.x_init if getattr(M, 'x_init', None) is not None else np.zeros(ne)
+    ye = M.y_end if getattr(M, 'y_end', None) is not None else yi
+    xe = M.x_end if getattr(M, 'x_end', None) is not None else xi
+    Y = np.zeros((n, T + 2))
+    Y[:, 0] = yi
+    Y[:, 1:] = ye.reshape(-1, 1)
+    X = np.zeros((T + 2, ne))
+    X[0] = xi
+    X[1:] = xe
+    for j, groups, vals in _dyn_det_shocks(M):
+        for g, v in zip(groups, vals):
+            for t in g:
+                if t < 1 or t > T:
+                    _dyn_err('shock period %d is outside the simulation (1 to %d)' % (t, T))
+                X[t, j] = v
+    if M.histval:
+        idx = {v: i for i, v in enumerate(M.dyn_endo)}
+        pv = dict(zip(M.params, _dyn_params_vector(M)))
+        for name, lag, ex in M.histval:
+            if lag != 0:
+                _dyn_err('histval with lags other than 0 is not supported in this simulator')
+            Y[idx[name], 0] = _dyn_num(ex, pv, M)
+    M.pf = {'T': T, 'Y': Y, 'X': X}
+    return M.pf
+
+def _dyn_pf_funcs(M):
+    if getattr(M, '_pf_funcs', None) is not None:
+        return M._pf_funcs
+    sp = _sy()
+    pv = {sp.Symbol(k): v for k, v in zip(M.params, _dyn_params_vector(M))}
+    F = sp.Matrix([e.xreplace(pv) for e in M.res])
+    args = list(M.sym_p) + list(M.sym_0) + list(M.sym_m) + list(M.sym_e) + list(M.sym_ep)
+    J = F.jacobian(list(M.sym_p) + list(M.sym_0) + list(M.sym_m))
+    fF = sp.lambdify([args], F, modules='numpy')
+    fJ = sp.lambdify([args], J, modules='numpy')
+    M._pf_funcs = (fF, fJ)
+    return M._pf_funcs
+
+def _dyn_pf_solve(M, maxit=50, tol=1e-8, quiet=False):
+    import time as _time
+    from scipy import sparse as _ssp
+    from scipy.sparse.linalg import spsolve
+    if getattr(M, 'pf', None) is None:
+        _dyn_err('call perfect_foresight_setup (or simul) first')
+    fF, fJ = _dyn_pf_funcs(M)
+    T, Y, X = M.pf['T'], M.pf['Y'].copy(), M.pf['X']
+    n = Y.shape[0]
+    t0 = _time.time()
+    def resid_jac(Y, need_jac=True):
+        R = np.zeros((n, T))
+        rows, cols, vals = [], [], []
+        for t in range(1, T + 1):
+            a = list(Y[:, t + 1]) + list(Y[:, t]) + list(Y[:, t - 1]) + list(X[t]) + list(X[t + 1])
+            with np.errstate(all='ignore'):
+                R[:, t - 1] = np.asarray(fF(a), dtype=float).ravel()
+                if need_jac:
+                    Jt = np.asarray(fJ(a), dtype=float).reshape(n, 3 * n)
+            if need_jac:
+                base_r = (t - 1) * n
+                for blk, tt in ((0, t + 1), (1, t), (2, t - 1)):
+                    if tt < 1 or tt > T:
+                        continue
+                    B = Jt[:, blk * n:(blk + 1) * n]
+                    nz = np.nonzero(B)
+                    rows.extend(base_r + nz[0]); cols.extend((tt - 1) * n + nz[1]); vals.extend(B[nz])
+        Jm = _ssp.csc_matrix((vals, (rows, cols)), shape=(n * T, n * T)) if need_jac else None
+        return R, Jm
+    ok = False
+    for it in range(1, maxit + 1):
+        R, Jm = resid_jac(Y)
+        err = np.max(np.abs(R)) if R.size else 0.0
+        if not np.isfinite(err):
+            break
+        if err < tol:
+            ok = True
+            break
+        try:
+            dx = spsolve(Jm, -R.ravel(order='F'))
+        except Exception:
+            break
+        if not np.all(np.isfinite(dx)):
+            break
+        step = 1.0
+        Ynew = Y.copy()
+        for _ in range(12):
+            Ynew[:, 1:T + 1] = Y[:, 1:T + 1] + step * dx.reshape(n, T, order='F')
+            Rn, _ = resid_jac(Ynew, False)
+            en = np.max(np.abs(Rn))
+            if np.isfinite(en) and en < err * (1 - 1e-4 * step) or en < tol:
+                break
+            step /= 2
+        Y = Ynew
+        if not quiet:
+            _out('Iter: %d,\t err. = %.6g,\t time = %.2f\n' % (it, en if np.isfinite(en) else err, _time.time() - t0))
+    if not ok:
+        R, _ = resid_jac(Y, False)
+        ok = np.all(np.isfinite(R)) and np.max(np.abs(R)) < tol
+    if not ok:
+        _dyn_err('Perfect foresight solution not found (Newton did not converge). Try a longer simulation, smaller shocks, or better initval/endval values.')
+    if not quiet:
+        _out('Perfect foresight solution found.\n\n')
+    M.pf['Y'] = Y
+    M.endo_simul = Y
+    M.exo_simul = X
+    return Y
+
+def _dyn_rplot(M, varlist):
+    if getattr(M, 'endo_simul', None) is None:
+        _dyn_err('rplot needs a simulation (perfect_foresight_solver or stoch_simul with periods).')
+    names = _dyn_names(varlist)
+    if not names:
+        _dyn_err('rplot needs at least one variable name')
+    Y = M.endo_simul
+    t = np.arange(Y.shape[1], dtype=float).reshape(1, -1)
+    _BI['figure']('Name', 'Simulated trajectory', nargout=0)
+    for k, v in enumerate(names):
+        if v not in M.dyn_endo:
+            _dyn_err("'%s' in rplot is not an endogenous variable" % v)
+        _BI['plot'](t, Y[M.dyn_endo.index(v)].reshape(1, -1), 'LineWidth', 1.0, nargout=0)
+        if k == 0 and len(names) > 1:
+            _BI['hold']('on', nargout=0)
+    if len(names) > 1:
+        _BI['hold']('off', nargout=0)
+        _BI['legend'](MCell(np.array([names], dtype=object)), nargout=0)
+    _BI['title']('Plot of ' + ' '.join(names), nargout=0)
+    _BI['xlim'](np.array([[0.0, float(Y.shape[1] - 1)]]), nargout=0)
+
 def _dyn_workspace(M):
     def colcell(names):
         a = np.empty((len(names), 1), dtype=object)
@@ -698,6 +911,10 @@ def _dyn_workspace(M):
             oo['endo_simul'] = _r(o['sim'][:n])
         for k, v in o['res_oo'].items():
             oo[k] = v
+    if getattr(M, 'pf', None) is not None and getattr(M, 'endo_simul', None) is not None:
+        oo['endo_simul'] = _r(M.endo_simul)
+        oo['exo_simul'] = _r(M.exo_simul)
+        oo['deterministic_simulation'] = MStruct({'status': True})
     _BASE['oo_'] = MStruct(oo)
     _BASE['options_'] = MStruct(getattr(M, 'options', {}))
 
@@ -724,6 +941,7 @@ def _b_dynare(name=None, *a, nargout=0):
     _dyn_build(M)
     _out('Found %d equation(s).\nEvaluating expressions...\nComputing static model derivatives (order 1).\nComputing dynamic model derivatives (order 1).\nPreprocessing completed.\n\n' % len(M.eqs))
     M.options = {}
+    cur_block = None
     for cmd in M.commands:
         kind = cmd[0]
         if kind == '=':
@@ -735,10 +953,49 @@ def _b_dynare(name=None, *a, nargout=0):
                 _BASE[cmd[1]] = v
             continue
         opts, varlist, line = cmd[1], cmd[2], cmd[3]
+        if kind in ('initval', 'endval'):
+            pv = dict(M.pvals)
+            nd, ne = len(M.dyn_endo), len(M.exo)
+            base_y = getattr(M, 'y_init', None)
+            base_x = getattr(M, 'x_init', None)
+            y = base_y.copy() if (kind == 'endval' and base_y is not None) else np.zeros(nd)
+            x = base_x.copy() if (kind == 'endval' and base_x is not None) else np.zeros(ne)
+            vals = dict(pv)
+            idx = {v: i for i, v in enumerate(M.dyn_endo)}
+            for nm_, ex in opts:
+                vals[nm_] = _dyn_num(ex, vals, M, line)
+                if nm_ in idx:
+                    y[idx[nm_]] = vals[nm_]
+                elif nm_ in M.exo:
+                    x[M.exo.index(nm_)] = vals[nm_]
+                else:
+                    _dyn_err("'%s' in %s is not a variable of the model" % (nm_, kind), line)
+            y = _dyn_fill_aux(M, y)
+            if kind == 'initval':
+                M.y_init, M.x_init = y, x
+            else:
+                M.y_end, M.x_end = y, x
+            cur_block = kind
+            continue
         if kind == 'steady':
-            _dyn_steady(M)
+            if cur_block == 'endval':
+                M.y_end = _dyn_steady(M, guess=M.y_end, xv=M.x_end, setys=False)
+                ys_print = M.y_end
+            else:
+                ys_print = _dyn_steady(M, guess=getattr(M, 'y_init', None), xv=getattr(M, 'x_init', None))
+                M.y_init = ys_print.copy()
             if 'noprint' not in _dyn_opts(opts):
-                _dyn_print_steady(M)
+                _dyn_print_steady(M, ys_print)
+        elif kind in ('perfect_foresight_setup', 'simul', 'perfect_foresight_solver'):
+            o = _dyn_opts(opts)
+            if kind in ('perfect_foresight_setup', 'simul'):
+                if 'periods' not in o:
+                    _dyn_err('%s needs the periods option, e.g. %s(periods=100);' % (kind, kind), line)
+                _dyn_pf_setup(M, int(float(o['periods'])))
+            if kind in ('perfect_foresight_solver', 'simul'):
+                _dyn_pf_solve(M, maxit=int(float(o.get('maxit', 50))), tol=float(o.get('tolf', 1e-8)), quiet='noprint' in o)
+        elif kind == 'rplot':
+            _dyn_rplot(M, (opts + ' ' + varlist).strip())
         elif kind == 'check':
             if not hasattr(M, 'ys'):
                 _dyn_steady(M)
@@ -753,7 +1010,7 @@ def _b_dynare(name=None, *a, nargout=0):
             o = _dyn_opts(opts)
             M.options = {'irf': float(o.get('irf', 40)), 'order': float(o.get('order', 1)), 'periods': float(o.get('periods', 0))}
             _dyn_stoch_simul(M, o, varlist)
-        elif kind in ('estimation', 'varobs', 'estimated_params', 'simul', 'perfect_foresight_setup', 'perfect_foresight_solver',
+        elif kind in ('estimation', 'varobs', 'estimated_params',
                       'identification', 'osr', 'ramsey_model', 'ramsey_policy', 'discretionary_policy', 'shock_decomposition', 'calib_smoother'):
             _dyn_err("'%s' is not available in this simulator (only steady, check and stoch_simul with order=1)." % kind, line)
         elif kind in ('write_latex_dynamic_model', 'write_latex_static_model', 'model_diagnostics', 'model_info', 'options_'):

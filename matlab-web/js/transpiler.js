@@ -858,7 +858,11 @@
     }
     gIdx(e, ctx, nargout) {
       const needEnd = e.args.some(a => this.containsEnd(a));
-      const args = this.gArgs(e.args, ctx, needEnd);
+      let args = this.gArgs(e.args, ctx, needEnd);
+      if (e.br !== '{}' && e.base.t === 'id' && e.base.name === 'table' && !this.varRef('table', ctx) && !needEnd && args.startsWith('[') && args.endsWith(']')) {
+        const nm = e.args.map(a => (a && a.t === 'id') ? a.name : '');
+        args = args.slice(0, -1) + (e.args.length ? ', ' : '') + `_InNames(${JSON.stringify(nm)})]`;
+      }
       if (e.br === '{}') return `_bix(${this.gx(e.base, ctx)}, ${args})`;
       if (e.base.t === 'id') {
         const name = e.base.name;

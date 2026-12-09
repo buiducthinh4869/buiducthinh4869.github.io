@@ -44,9 +44,24 @@ assert(abs(oo_.dr.ghx - 0.7) < 1e-12)
 dynare aux
 G = oo_.dr.ghx; H = oo_.dr.ghu; x = H; r = zeros(1,8); for t=1:8, if t>1, x = G*x; end, r(t) = x(1); end
 assert(max(abs(r - oo_.irfs.y_e)) < 1e-12 && M_.orig_endo_nbr == 2)
+dynare pf
+Y = oo_.endo_simul; kss1 = ((1/0.96 - 0.9)/(0.33*1))^(1/(0.33-1)); kss2 = ((1/0.96 - 0.9)/(0.33*1.1))^(1/(0.33-1));
+assert(abs(Y(2,1) - kss1) < 1e-8 && abs(Y(2,end) - kss2) < 1e-8 && all(diff(Y(2,2:end)) > -1e-5))
+dynare pf2
+y = oo_.endo_simul; e = oo_.exo_simul';
+r = y(2:41) - 0.5*y(1:40) - 0.3*y(3:42) - e(2:41); assert(max(abs(r)) < 1e-10 && e(2) == 1 && e(4) == 0 && e(5) == 0.5)
+dynare ramsey_pf
 disp('DYNARE OK')
 """
-extra = {'rw.mod': "var y; varexo e; model; y = y(-1) + e; end; shocks; var e; stderr 1; end; stoch_simul(irf=5, nograph, periods=50);",
+extra = {'pf.mod': open('/tmp/dyn/pf.mod').read() if False else '''var c k; varexo a; parameters alpha beta delta sigma;
+alpha = 0.33; beta = 0.96; delta = 0.1; sigma = 2;
+model; c^(-sigma) = beta*c(+1)^(-sigma)*(alpha*a*k^(alpha-1) + 1 - delta); k = a*k(-1)^alpha + (1-delta)*k(-1) - c; end;
+initval; a = 1; k = 3; c = 1; end; steady(noprint);
+endval; a = 1.1; end; steady(noprint);
+perfect_foresight_setup(periods=100); perfect_foresight_solver(noprint);''',
+    'pf2.mod': "var y; varexo e; parameters rho; rho = 0.5; model(linear); y = rho*y(-1) + 0.3*y(+1) + e; end; shocks; var e; periods 1:2 4; values 1 0.5; end; simul(periods=40, noprint);",
+    'ramsey_pf.mod': ex('ramsey_pf.mod'),
+    'rw.mod': "var y; varexo e; model; y = y(-1) + e; end; shocks; var e; stderr 1; end; stoch_simul(irf=5, nograph, periods=50);",
     'lam.mod': "var y; varexo e; parameters lambda; lambda = 0.7; model; y = lambda*y(-1) + e; end; shocks; var e; stderr 1; end; stoch_simul(irf=0, nograph, noprint);",
     'aux.mod': "var y w; varexo e; model; y = 0.3*y(-3) + 0.1*w(+2) + e(-2); w = 0.5*w(-1) + e; end; shocks; var e; stderr 1; end; stoch_simul(irf=8, nograph, noprint);"}
 out, figs = runm.run_project({**extra, 'bm.mod': bm, 'll.mod': ll, 'nk_dynare.mod': ex('nk_dynare.mod'), 'rbc_dynare.mod': ex('rbc_dynare.mod')}, main)

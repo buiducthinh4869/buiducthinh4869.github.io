@@ -91,7 +91,8 @@
     };
     CodeMirror.defineMode('matlab', () => factory(KEYWORDS, false));
     const DYN = new Set([...KEYWORDS, 'var', 'varexo', 'parameters', 'model', 'initval', 'endval', 'steady_state_model', 'shocks', 'steady', 'check',
-      'stoch_simul', 'stderr', 'corr', 'resid', 'linear', 'varobs', 'estimation', 'estimated_params', 'histval']);
+      'stoch_simul', 'stderr', 'corr', 'resid', 'linear', 'varobs', 'estimation', 'estimated_params', 'histval', 'periods', 'values',
+      'perfect_foresight_setup', 'perfect_foresight_solver', 'simul', 'rplot']);
     CodeMirror.defineMode('dynare', () => factory(DYN, true));
     CodeMirror.defineMIME('text/x-matlab', 'matlab');
   }

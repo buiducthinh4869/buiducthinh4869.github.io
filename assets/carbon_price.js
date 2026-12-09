@@ -1,1 +1,168 @@
-/* Carbon atlas: Acts II and III (filled in P4). */
+/* Carbon atlas: Act II (5 OECD waterfall, 6 free permits); shares C.opt, C.seg, C.axisTitle with carbon_species.js. Text in CP.TX (EN, VI); all numbers from the JSON files. */
+(function () {
+  "use strict";
+  var C = window.CP;
+  if (!C || !window.d3) return;
+  C.add({
+    FUETAX: "Fuel excise tax", CARBTAX: "Carbon tax", MPERPRI: "Permit price", SUBSID: "Fossil fuel subsidy", NETECR: "Net effective carbon rate",
+    ENE: "All energy use", ELEC: "Electricity", INDUSTRY: "Industry", ROAD: "Road transport", OFFROAD: "Off-road transport", RESCOM: "Buildings",
+    AGRIFISH: "Agriculture and fishing", FUETAX_s: "Fuel tax", CARBTAX_s: "Carbon tax", MPERPRI_s: "Permits", SUBSID_s: "Subsidy", NETECR_s: "Net rate",
+    eur: "€{v} a tonne", wf_y: "Euros per tonne of CO₂ (2023 prices)",
+    wf_take: "In {y}, fuel excise taxes were larger than carbon taxes and permit prices together in {n} of {m} country-sectors. In {neg} the net rate was below zero.",
+    wf_strip: "Net effective carbon rate, {s}, {y}, all countries (click a dot to choose a country)",
+    wf_none: "No OECD data for this country, sector and year.",
+    fr_take: "In {y}, the median firm in electricity paid on average {e}% of the permit price after free permits. In industry it paid {i}%.",
+    fr_mk: "Permit price", fr_av: "Average price paid after free permits", fr_share: "Average paid: {v}% of the permit price",
+    fr_none: "No permit price in this sector."
+  }, {
+    FUETAX: "Thuế tiêu thụ nhiên liệu", CARBTAX: "Thuế carbon", MPERPRI: "Giá giấy phép", SUBSID: "Trợ giá nhiên liệu hóa thạch",
+    NETECR: "Giá carbon hiệu dụng ròng", ENE: "Toàn bộ năng lượng", ELEC: "Điện", INDUSTRY: "Công nghiệp", ROAD: "Giao thông đường bộ",
+    OFFROAD: "Giao thông ngoài đường bộ", RESCOM: "Nhà ở và thương mại", AGRIFISH: "Nông nghiệp và thủy sản", FUETAX_s: "Thuế nhiên liệu", CARBTAX_s: "Thuế carbon", MPERPRI_s: "Giấy phép", SUBSID_s: "Trợ giá", NETECR_s: "Giá ròng",
+    eur: "{v} euro mỗi tấn",
+    wf_y: "Euro mỗi tấn CO₂ (giá năm 2023)",
+    wf_take: "Năm {y}, thuế tiêu thụ nhiên liệu lớn hơn tổng thuế carbon và giá giấy phép ở {n} trong {m} cặp nước và ngành. Ở {neg} cặp, giá ròng thấp hơn 0.",
+    wf_strip: "Giá carbon hiệu dụng ròng, {s}, {y}, mọi nước (bấm vào một chấm để chọn nước)",
+    wf_none: "OECD không có dữ liệu cho nước, ngành và năm này.",
+    fr_take: "Năm {y}, doanh nghiệp trung vị ngành điện trả trung bình {e}% giá giấy phép sau khi tính hạn ngạch miễn phí. Trong công nghiệp, con số này là {i}%.",
+    fr_mk: "Giá giấy phép", fr_av: "Giá trung bình thực trả sau hạn ngạch miễn phí", fr_share: "Trả trung bình: {v}% giá giấy phép",
+    fr_none: "Ngành này không có giá giấy phép."
+  });
+  var MCOL = { FUETAX: "#b7b2a6", CARBTAX: C.KEY.tax, MPERPRI: C.KEY.ets, SUBSID: "#9b5b4e", NETECR: C.INK };
+  function opt(sel, items, val) {
+    sel.textContent = "";
+    items.forEach(function (it) { var o = C.el("option", null, it[1]); o.value = it[0]; if (it[0] === val) o.selected = true; sel.appendChild(o); });
+  }
+  function seg(box, items, val, on) {
+    box.textContent = "";
+    items.forEach(function (it) {
+      var b = C.el("button", null, it[1]); b.type = "button"; b.setAttribute("aria-pressed", String(it[0] === val));
+      b.addEventListener("click", function () { box.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); on(it[0]); });
+      box.appendChild(b);
+    });
+  }
+  function axisTitle(svg, x, y, txt, anchor) { return svg.append("text").attr("x", x).attr("y", y).attr("text-anchor", anchor || "start").text(txt); }
+  function fit(el, wd) {   // shorten a label with an ellipsis to fit a width
+    var s = el.textContent;
+    while (s.length > 3 && el.getComputedTextLength() > wd) { s = s.slice(0, -1); el.textContent = s.replace(/\s+$/, "") + "…"; }
+  }
+  function oname(O, k) { return C.meta.names[k] ? C.name(k) : (O.names[k] || k); }
+
+  C.opt = opt; C.seg = seg; C.axisTitle = axisTitle;
+
+  // ------------------------------------------------------------------ 5. OECD waterfall
+  C.mount("waterfall", ["oecd"], function (fig, O) {
+    var f = C.meta.facts;
+    var st = fig._st || (fig._st = { c: O.c.DEU ? "DEU" : Object.keys(O.c)[0], s: "ENE", y: String(f.oecd_year) });
+    var cs = Object.keys(O.c).sort(function (a, b) { return oname(O, a).localeCompare(oname(O, b)); });
+    opt(fig.querySelector("#cp-wf-c"), cs.map(function (k) { return [k, oname(O, k)]; }), st.c);
+    opt(fig.querySelector("#cp-wf-s"), O.sectors.map(function (s) { return [s, C.t(s)]; }), st.s);
+    seg(fig.querySelector("#cp-wf-y"), O.years.map(function (y) { return [String(y), String(y)]; }), st.y, function (y) { st.y = y; draw(); });
+    if (!fig._bound) {
+      fig._bound = true;
+      fig.querySelector("#cp-wf-c").addEventListener("change", function (e) { st.c = e.target.value; fig._draw(); });
+      fig.querySelector("#cp-wf-s").addEventListener("change", function (e) { st.s = e.target.value; fig._draw(); });
+    }
+    var plot = C.plot(fig), w = plot.clientWidth, nar = C.narrow(w);
+    function val(c, s, y) { var q = O.c[c] && O.c[c][s] && O.c[c][s][y]; return q || null; }
+    function draw() {
+      plot.textContent = "";
+      fig.querySelector("#cp-wf-c").value = st.c;
+      var v = val(st.c, st.s, st.y), h = nar ? 250 : 300, m = { t: 22, r: 10, b: nar ? 40 : 30, l: 44 };
+      if (!v) { plot.appendChild(C.el("p", "cp-src", C.t("wf_none"))); }
+      else {
+        var steps = [], run = 0;
+        ["FUETAX", "CARBTAX", "MPERPRI", "SUBSID"].forEach(function (k, i) { var a = run; run += v[i]; steps.push({ k: k, a: a, b: run, v: v[i] }); });
+        steps.push({ k: "NETECR", a: 0, b: v[4], v: v[4], tot: 1 });
+        var lo = Math.min(0, d3.min(steps, function (d) { return Math.min(d.a, d.b); })), hi = Math.max(1, d3.max(steps, function (d) { return Math.max(d.a, d.b); }));
+        var x = d3.scaleBand().domain(steps.map(function (d) { return d.k; })).range([m.l, w - m.r]).padding(0.28);
+        var y = d3.scaleLinear().domain([lo, hi * 1.12]).nice().range([h - m.b, m.t]);
+        var svg = C.svg(plot, w, h, C.t("NETECR"));
+        svg.append("g").attr("class", "grid").attr("transform", "translate(" + m.l + ",0)").call(d3.axisLeft(y).ticks(5).tickSize(-(w - m.l - m.r)).tickFormat("")).select(".domain").remove();
+        svg.append("g").attr("class", "ax").attr("transform", "translate(" + m.l + ",0)").call(d3.axisLeft(y).ticks(5));
+        svg.append("line").attr("x1", m.l).attr("x2", w - m.r).attr("y1", y(0)).attr("y2", y(0)).attr("stroke", C.INK).attr("stroke-width", 0.8);
+        var g = svg.append("g").selectAll("g").data(steps).join("g").attr("tabindex", 0).attr("aria-label", function (d) { return C.t(d.k) + ": " + C.nf(d.v, 1); });
+        g.append("rect").attr("x", function (d) { return x(d.k); }).attr("width", x.bandwidth())
+          .attr("y", function (d) { return y(Math.max(d.a, d.b)); }).attr("height", function (d) { return Math.max(d.v ? 1 : 0, Math.abs(y(d.a) - y(d.b))); })
+          .attr("fill", function (d) { return MCOL[d.k]; });
+        g.filter(function (d) { return !d.tot; }).append("line").attr("x1", function (d) { return x(d.k) + x.bandwidth(); }).attr("x2", function (d) { return x(d.k) + x.step(); })
+          .attr("y1", function (d) { return y(d.b); }).attr("y2", function (d) { return y(d.b); }).attr("stroke", C.MUTED).attr("stroke-dasharray", "2 2");
+        g.append("text").attr("x", function (d) { return x(d.k) + x.bandwidth() / 2; }).attr("y", function (d) { return y(Math.max(d.a, d.b)) - 5; })
+          .attr("text-anchor", "middle").attr("class", "k").text(function (d) { return (d.k === "SUBSID" && d.v < 0 ? "−" : "") + C.nf(Math.abs(d.v), 1); });
+        svg.append("g").attr("class", "ax").attr("transform", "translate(0," + (h - m.b) + ")").call(d3.axisBottom(x).tickSize(0).tickFormat(function (k) { return C.t(nar ? k + "_s" : k); }))
+          .call(function (s) { s.select(".domain").remove(); if (nar) s.selectAll("text").call(wrap, x.bandwidth() + 6); });
+        axisTitle(svg, m.l + 4, m.t - 8, C.t("wf_y"));
+        C.hover(g, function (d) { return C.card({ h: oname(O, st.c) + " · " + C.t(st.s) + " · " + st.y, sw: MCOL[d.k], rows: [[C.t(d.k) + ":", C.t("eur", { v: C.nf(d.v, 2) })]] }); });
+      }
+      strip();
+    }
+    function strip() {   // every country's net rate for the sector and year
+      var pts = cs.map(function (c) { var q = val(c, st.s, st.y); return q ? { c: c, v: q[4] } : null; }).filter(Boolean);
+      if (!pts.length) return;
+      var h = 46, m = { t: 4, r: 12, b: 20, l: 12 };
+      var x = d3.scaleLinear().domain(d3.extent(pts.map(function (p) { return p.v; }).concat([0]))).nice().range([m.l, w - m.r]);
+      plot.appendChild(C.el("p", "cp-src cp-strip-t", C.t("wf_strip", { s: C.t(st.s), y: st.y })));
+      var svg = C.svg(plot, w, h, C.t("wf_strip", { s: C.t(st.s), y: st.y }));
+      svg.append("g").attr("class", "ax").attr("transform", "translate(0," + (h - m.b) + ")").call(d3.axisBottom(x).ticks(nar ? 4 : 8).tickSizeOuter(0));
+      var dots = svg.append("g").selectAll("circle").data(pts).join("circle").attr("cx", function (p) { return x(p.v); }).attr("cy", (h - m.b + m.t) / 2)
+        .attr("r", function (p) { return p.c === st.c ? 6 : 3.5; }).attr("fill", function (p) { return p.c === st.c ? C.INK : "#b7b2a6"; }).attr("fill-opacity", 0.8)
+        .attr("stroke", C.PAPER).attr("tabindex", 0).attr("aria-label", function (p) { return oname(O, p.c); }).style("cursor", "pointer");
+      dots.filter(function (p) { return p.c === st.c; }).raise();
+      C.hover(dots, function (p) { return C.card({ h: oname(O, p.c), rows: [[C.t("NETECR") + ":", C.t("eur", { v: C.nf(p.v, 1) })]] }); });
+      dots.on("click", function (ev, p) { st.c = p.c; draw(); }).on("keydown", function (ev, p) { if (ev.key === "Enter") { st.c = p.c; draw(); } });
+    }
+    fig._draw = draw;
+    draw();
+    C.take(fig, C.t("wf_take", { y: f.oecd_year, n: f.oecd_fuel_bigger, m: f.oecd_n, neg: f.oecd_neg }));
+  });
+  function wrap(texts, width) {   // break axis labels on spaces
+    texts.each(function () {
+      var t = d3.select(this), words = t.text().split(" "), line = [], tsp = t.text(null).append("tspan").attr("x", 0).attr("dy", "0.9em"), k = 0;
+      words.forEach(function (wd) {
+        line.push(wd); tsp.text(line.join(" "));
+        if (tsp.node().getComputedTextLength() > width && line.length > 1) { line.pop(); tsp.text(line.join(" ")); line = [wd]; k++; tsp = t.append("tspan").attr("x", 0).attr("dy", "1.1em").text(wd); }
+      });
+    });
+  }
+
+  // ------------------------------------------------------------------ 6. free permits: dumbbells
+  C.mount("free", ["oecd"], function (fig, O) {
+    var f = C.meta.facts, Y = String(f.oecd_year), M = O.measures.indexOf("MPERPRI"), A = O.measures.indexOf("AVPERPRI");
+    var secs = O.sectors.filter(function (s) { return Object.keys(O.c).some(function (c) { var q = O.c[c][s] && O.c[c][s][Y]; return q && q[M] > 0; }); });
+    var st = fig._st || (fig._st = { s: secs.indexOf("INDUSTRY") >= 0 ? "INDUSTRY" : secs[0] });
+    seg(fig.querySelector("#cp-fr-s"), secs.map(function (s) { return [s, C.t(s)]; }), st.s, function (s) { st.s = s; draw(); });
+    var plot = C.plot(fig), w = plot.clientWidth, nar = C.narrow(w);
+    function draw() {
+      plot.textContent = "";
+      var rows = Object.keys(O.c).map(function (c) { var q = O.c[c][st.s] && O.c[c][st.s][Y]; return q && q[M] > 0 ? { c: c, m: q[M], a: Math.min(q[A] || 0, q[M]) } : null; })
+        .filter(Boolean).sort(function (p, q) { return q.m - p.m || q.a - p.a; });
+      if (!rows.length) { plot.appendChild(C.el("p", "cp-src", C.t("fr_none"))); return; }
+      var rh = 17, m = { t: 26, r: 14, b: 28, l: nar ? 96 : 150 }, h = m.t + rh * rows.length + m.b;
+      var x = d3.scaleLinear().domain([0, d3.max(rows, function (r) { return r.m; }) * 1.05]).nice().range([m.l, w - m.r]);
+      var svg = C.svg(plot, w, h, C.t("fr_mk"));
+      svg.append("g").attr("class", "grid").attr("transform", "translate(0," + (h - m.b) + ")").call(d3.axisBottom(x).ticks(nar ? 4 : 8).tickSize(-(h - m.t - m.b)).tickFormat("")).select(".domain").remove();
+      svg.append("g").attr("class", "ax").attr("transform", "translate(0," + (h - m.b) + ")").call(d3.axisBottom(x).ticks(nar ? 4 : 8).tickSizeOuter(0));
+      axisTitle(svg, w - m.r, m.t - 10, C.t("wf_y"), "end");
+      var g = svg.append("g").selectAll("g").data(rows).join("g").attr("transform", function (r, i) { return "translate(0," + (m.t + rh * (i + 0.5)) + ")"; })
+        .attr("tabindex", 0).attr("aria-label", function (r) { return oname(O, r.c); });
+      g.append("rect").attr("x", 0).attr("y", -rh / 2).attr("width", w).attr("height", rh).attr("fill", "transparent");
+      g.append("text").attr("x", m.l - 8).attr("y", 4).attr("text-anchor", "end").attr("class", "k").style("font-size", "11px").text(function (r) { return oname(O, r.c); }).each(function () { fit(this, m.l - 12); });
+      g.append("line").attr("x1", function (r) { return x(r.a); }).attr("x2", function (r) { return x(r.m); }).attr("stroke", C.KEY.ets).attr("stroke-opacity", 0.5).attr("stroke-width", 2);
+      g.append("circle").attr("cx", function (r) { return x(r.m); }).attr("r", 4.5).attr("fill", C.PAPER).attr("stroke", C.KEY.ets).attr("stroke-width", 1.6);
+      g.append("circle").attr("cx", function (r) { return x(r.a); }).attr("r", 4.5).attr("fill", C.KEY.ets);
+      C.hover(g, function (r) {
+        return C.card({ h: oname(O, r.c) + " · " + C.t(st.s) + " · " + Y, sw: C.KEY.ets, rows: [[C.t("fr_mk") + ":", C.t("eur", { v: C.nf(r.m, 1) })],
+          [C.t("fr_av") + ":", C.t("eur", { v: C.nf(r.a, 1) })]], m: [C.t("fr_share", { v: C.nf(100 * r.a / r.m, 0) })] });
+      });
+      var lg = C.el("div", "cp-legend"), sv;
+      [[0, "fr_mk"], [1, "fr_av"]].forEach(function (q) {
+        var s = C.el("span", "cp-lg-row"); sv = d3.select(s).append("svg").attr("width", 14).attr("height", 14);
+        sv.append("circle").attr("cx", 7).attr("cy", 7).attr("r", 4.5).attr("fill", q[0] ? C.KEY.ets : C.PAPER).attr("stroke", C.KEY.ets).attr("stroke-width", 1.6);
+        s.appendChild(C.el("span", "cp-lg-name", C.t(q[1]))); lg.appendChild(s);
+      });
+      plot.appendChild(lg);
+    }
+    draw();
+    C.take(fig, C.t("fr_take", { y: Y, e: f.ratio_elec, i: f.ratio_ind }));
+  });
+
+})();

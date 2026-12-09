@@ -1263,3 +1263,4 @@ html:not(.js) .housing-teaser > :not(figcaption), .housing-failed .housing-tease
 .cp-fig button:focus-visible, .cp-fig select:focus-visible, .cp-fig input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (pointer: coarse) { .carbon .se-btn, .carbon .se-seg button, .carbon .sg-select { min-height: 44px; } }
 @media (prefers-reduced-motion: reduce) { .cp-fig * { transition: none !important; } }
+.cp-strip-t { margin: 1rem 0 0.2rem; }

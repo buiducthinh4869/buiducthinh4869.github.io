@@ -100,6 +100,12 @@
       const isPie = ax.traces.some(t => t.t === 'pie');
       let colorbarDone = false;
       const anyLegend = ax.legend === true;
+      if (ax.xdate && !ax._xdateDone) {
+        const iso = (v) => (v == null || !isFinite(v)) ? null : new Date(Math.round(v * 86400000)).toISOString().replace('T', ' ').replace(/(\.000)?Z$/, '').replace(/ 00:00:00$/, '');
+        for (const t of ax.traces) if (Array.isArray(t.x)) t.x = t.x.map(iso);
+        if (ax.xlim) ax.xlim = ax.xlim.map(iso);
+        ax._xdateDone = true;
+      }
 
       for (const tr of ax.traces) {
         const base = is3d ? { scene: sc } : { xaxis: xr, yaxis: yr };
@@ -267,13 +273,14 @@
         for (const key of ['xaxis', 'yaxis', 'zaxis']) { delete layout[sc][key].mirror; delete layout[sc][key].automargin; delete layout[sc][key].minor; layout[sc][key].ticks = 'outside'; }
       } else {
         layout[xa] = Object.assign(axisStyle(ax.xlabel, ax.xlim, null, ax.xscale === 'log', ax.xticks, ax.xticklabels, ax.grid), { domain: dom.x, anchor: yr });
+        if (ax.xdate) layout[xa].type = 'date';
         layout[ya] = Object.assign(axisStyle(ax.ylabel, ax.ylim, null, ax.yscale === 'log', ax.yticks, ax.yticklabels, ax.grid), { domain: dom.y, anchor: xr });
         if (ax.ydir === 'reverse') layout[ya].autorange = 'reversed';
         if (ax.equal) { layout[ya].scaleanchor = xr; layout[ya].scaleratio = 1; }
         if (ax.tight) { layout[xa].autorange = true; layout[ya].autorange = layout[ya].autorange || true; }
         // MATLAB pads y slightly for line plots? keep Plotly defaults
         const xt = ax.traces.filter(t => t.t !== 'refline');
-        if (!ax.xlim && xt.length && xt.every(t => t.t === 'line' || t.t === 'area')) {
+        if (!ax.xlim && !ax.xdate && xt.length && xt.every(t => t.t === 'line' || t.t === 'area')) {
           // MATLAB: x limits fit the data exactly for line plots
           let lo = Infinity, hi = -Infinity;
           for (const t of xt) { const e = niceExtent(t.x); lo = Math.min(lo, e[0]); hi = Math.max(hi, e[1]); }

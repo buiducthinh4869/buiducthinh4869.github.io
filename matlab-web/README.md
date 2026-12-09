@@ -19,6 +19,12 @@ Trình mô phỏng môi trường MATLAB **chạy hoàn toàn trong trình duy�
 - **7 mô hình mẫu có chú thích tiếng Việt:** làm quen; Solow–Ramsey (sơ đồ pha, đường yên ngựa); VFI tăng trưởng ngẫu nhiên (Tauchen); RBC giải bằng QZ theo Klein (2000); tối ưu hóa & cân bằng tổng quát tĩnh; Aiyagari (1994); Huggett thời gian liên tục theo Achdou–Han–Lasry–Lions–Moll (ma trận thưa).
 - Riêng tư: mã và dữ liệu không rời khỏi máy người dùng. Tệp được lưu trong trình duyệt (localStorage); trên Chrome/Edge có thể mở trực tiếp một thư mục trên máy.
 
+## Chuỗi thời gian và ước lượng Bayes (từ 1.7.0)
+
+- **Ngày tháng**: `datetime` (từ số, chuỗi, `InputFormat`, `ConvertFrom` datenum/excel/posixtime), `duration` (`days`, `hours`, …), lịch (`calmonths`, `calquarters`, `calyears`, giữ đúng cuối tháng), dãy `t1:calquarters(1):t2`, so sánh, `year`/`month`/`day`/`quarter`/`weekday`, `dateshift`, `between`, cột ngày trong `table`, `readtable` tự nhận cột ngày, `plot(t, y)` với trục thời gian.
+- **Mô hình chuỗi thời gian**: `lagmatrix`; `varm` + `estimate` (ML), `summarize`, `irf` (trực giao hóa hoặc tổng quát), `forecast` (kèm MSE), `simulate`, `infer`; `arima(p,d,q)` + `estimate` (MLE chính xác bằng bộ lọc Kalman), `summarize`, `forecast` (kèm MSE, tự tích phân khi d > 0), `simulate`, `irf`. Ví dụ: `examples/chuoi_thoi_gian.m`.
+- **Dynare-mini: ước lượng Bayes**: `varobs`, `estimated_params` (tham số và độ lệch chuẩn cú sốc; tiên nghiệm beta, gamma, normal, uniform, inv_gamma, inv_gamma2), `estimation(datafile=...)`: hàm hợp lý Kalman (khởi tạo phân phối dừng, chuyển sang bộ lọc dừng khi hội tụ, chấp nhận dữ liệu thiếu), mode hậu nghiệm, độ lệch chuẩn từ Hessian, mật độ dữ liệu Laplace, Metropolis–Hastings, trung bình hậu nghiệm, khoảng HPD, trung bình điều hòa hiệu chỉnh (Geweke), đồ thị tiên nghiệm/hậu nghiệm. Ví dụ: `examples/uoc_luong_bayes.m`. Chưa có sai số đo lường, ước lượng tương quan cú sốc, `order=2`.
+
 ## Bảng dữ liệu và perfect foresight (từ 1.6.0)
 
 - **`table`**: `table` (tên cột lấy từ tên biến), `array2table`, `cell2table`, `struct2table`, `table2array`/`table2cell`/`table2struct`, `readtable`/`writetable` (CSV/TXT), truy cập `T.x`, `T(hàng, cột)` (số, logic, tên, `:`), `T{hàng, cột}`, gán và xóa hàng/cột, `T.Properties.VariableNames`, ghép `[T1; T2]`, `head`, `tail`, `sortrows`, `summary`, `groupsummary`, `varfun`, `addvars`, `removevars`, `renamevars`, `rmmissing`, `innerjoin`, `outerjoin`, `join`. Trình xem biến hiển thị tên cột. Ví dụ: `examples/bang_du_lieu.m`.

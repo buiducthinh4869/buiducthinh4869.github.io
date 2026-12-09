@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '1.6.0';
+  const APP_VERSION = '1.7.0';
   const DISCLAIMER_VERSION = '1';
   const VQ = '?v=' + APP_VERSION;
   const $ = (s, r) => (r || document).querySelector(s);
@@ -27,6 +27,10 @@
     { file: 'nk_dynare.mod', title: 'Dynare-mini: New Keynesian 3 phương trình', desc: 'model(linear), nguyên tắc Taylor và điều kiện Blanchard–Kahn' },
     { file: 'ramsey_pf.mod', title: 'Dynare-mini: Ramsey perfect foresight', desc: 'initval/endval, cú sốc vĩnh viễn và tạm thời, perfect_foresight_solver, rplot' },
     { file: 'bang_du_lieu.m', title: 'Bảng dữ liệu (table) và hồi quy theo công thức', desc: 'readtable, lọc/sắp xếp, groupsummary, fitlm(T, \'y ~ x1*x2 + nhom\')' },
+    { file: 'chuoi_thoi_gian.m', title: 'Chuỗi thời gian: datetime, VAR, ARIMA', desc: 'Trục thời gian theo quý, varm/estimate/irf/forecast, arima và khoảng dự báo' },
+    { file: 'uoc_luong_bayes.m', title: 'Dynare-mini: ước lượng Bayes mô hình NK', desc: 'Mô phỏng dữ liệu, varobs, estimated_params, mode hậu nghiệm và Metropolis-Hastings' },
+    { file: 'nk_mo_phong.mod', title: 'Dynare-mini: NK để mô phỏng dữ liệu', desc: 'Dùng trong ví dụ ước lượng Bayes (tạo dữ liệu)' },
+    { file: 'nk_uoc_luong.mod', title: 'Dynare-mini: NK để ước lượng', desc: 'varobs, estimated_params, estimation(datafile=...)' },
     { file: 'huggett_hact.m', title: 'Huggett thời gian liên tục (Achdou–Moll, HACT)', desc: 'Ma trận thưa: spdiags, speye, A\\b, phân phối dừng A\'g = 0, spy' },
   ];
 

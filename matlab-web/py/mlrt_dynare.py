@@ -60,6 +60,8 @@ def _dyn_parse(src, fname):
     M.ssmodel = None     # list of (lhs, expr)
     M.shocks = []        # statements inside shocks block
     M.histval = []
+    M.estparams = []
+    M.varobs = []
     M.commands = []      # (name, options text, varlist, line)
     src = _dyn_strip(src)
     if re.search(r'^\s*@#', src, flags=re.M):
@@ -100,6 +102,8 @@ def _dyn_parse(src, fname):
                 M.ssmodel.append((m.group(1), m.group(2)))
             elif block == 'shocks':
                 M.shocks.append((t, line))
+            elif block == 'estimated_params':
+                M.estparams.append((t, line))
             continue
         m = re.match(r'^(var|varexo|parameters|varexo_det|predetermined_variables)\b(.*)$', t, flags=re.S)
         if m:
@@ -135,6 +139,11 @@ def _dyn_parse(src, fname):
         if re.match(r'^shocks\s*(\([^)]*\))?$', low):
             block = 'shocks'
             continue
+        if re.match(r'^estimated_params\s*(\([^)]*\))?$', low):
+            block = 'estimated_params'
+            continue
+        if re.match(r'^(estimated_params_init|estimated_params_bounds)\b', low):
+            _dyn_err('%s is not supported in this simulator; put initial values and bounds in estimated_params' % low.split()[0], line)
         m = re.match(r'^([A-Za-z_]\w*)\s*=\s*(.+)$', t, flags=re.S)
         if m and not re.match(r'^[A-Za-z_]\w*\s*==', t):
             M.commands.append(('=', m.group(1), m.group(2), line))
@@ -531,6 +540,16 @@ def _dyn_sigma(M):
         _dyn_err('could not read "%s" in the shocks block' % t[:60], line)
     for i, j, r in getattr(M, '_corr', []):
         S[i, j] = S[j, i] = r * math.sqrt(S[i, i] * S[j, j])
+    ov = getattr(M, 'sd_override', {})
+    if ov:
+        old = np.sqrt(np.diag(S))
+        with np.errstate(invalid='ignore', divide='ignore'):
+            C = np.where(np.outer(old, old) > 0, S / np.outer(old, old), 0.0)
+        np.fill_diagonal(C, 1.0)
+        sds = old.copy()
+        for i, sd in ov.items():
+            sds[i] = sd
+        S = C * np.outer(sds, sds)
     M.Sigma_e = S
     return S
 
@@ -674,7 +693,7 @@ def _dyn_stoch_simul(M, opts, varlist):
                     _BI['plot'](np.array([[1.0, float(irf)]]), np.array([[0.0, 0.0]]), '-r', 'LineWidth', 0.5, nargout=0)
                     _BI['hold']('off', nargout=0)
                     _BI['xlim'](np.array([[1.0, float(irf)]]), nargout=0)
-                    _BI['title'](name, nargout=0)
+                    _BI['title'](name.replace('_', '\\_'), nargout=0)
     # simulation
     sim = None
     if periods > 0:
@@ -876,7 +895,7 @@ def _dyn_rplot(M, varlist):
     if len(names) > 1:
         _BI['hold']('off', nargout=0)
         _BI['legend'](MCell(np.array([names], dtype=object)), nargout=0)
-    _BI['title']('Plot of ' + ' '.join(names), nargout=0)
+    _BI['title'](('Plot of ' + ' '.join(names)).replace('_', '\\_'), nargout=0)
     _BI['xlim'](np.array([[0.0, float(Y.shape[1] - 1)]]), nargout=0)
 
 def _dyn_workspace(M):
@@ -1010,8 +1029,14 @@ def _b_dynare(name=None, *a, nargout=0):
             o = _dyn_opts(opts)
             M.options = {'irf': float(o.get('irf', 40)), 'order': float(o.get('order', 1)), 'periods': float(o.get('periods', 0))}
             _dyn_stoch_simul(M, o, varlist)
-        elif kind in ('estimation', 'varobs', 'estimated_params',
-                      'identification', 'osr', 'ramsey_model', 'ramsey_policy', 'discretionary_policy', 'shock_decomposition', 'calib_smoother'):
+        elif kind == 'varobs':
+            M.varobs = _dyn_names((opts + ' ' + varlist).strip())
+            for v in M.varobs:
+                if v not in M.endo:
+                    _dyn_err("varobs: '%s' is not an endogenous variable" % v, line)
+        elif kind == 'estimation':
+            _dyn_estimation(M, _dyn_opts(opts), varlist, line)
+        elif kind in ('identification', 'osr', 'ramsey_model', 'ramsey_policy', 'discretionary_policy', 'shock_decomposition', 'calib_smoother'):
             _dyn_err("'%s' is not available in this simulator (only steady, check and stoch_simul with order=1)." % kind, line)
         elif kind in ('write_latex_dynamic_model', 'write_latex_static_model', 'model_diagnostics', 'model_info', 'options_'):
             continue

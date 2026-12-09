@@ -4,7 +4,7 @@
 
 const PYODIDE_VERSION = '0.26.4';
 const PYODIDE_URL = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
-const RUNTIME_PARTS = ['../py/mlrt.py', '../py/mlrt_lib.py', '../py/mlrt_plot.py', '../py/mlrt_ext.py', '../py/mlrt_sym.py', '../py/mlrt_stats.py', '../py/mlrt_dynare.py', '../py/mlrt_table.py'];
+const RUNTIME_PARTS = ['../py/mlrt.py', '../py/mlrt_lib.py', '../py/mlrt_plot.py', '../py/mlrt_ext.py', '../py/mlrt_sym.py', '../py/mlrt_stats.py', '../py/mlrt_dynare.py', '../py/mlrt_table.py', '../py/mlrt_ts.py', '../py/mlrt_dynest.py'];
 const VERSION_TAG = self.location.search || '';
 
 importScripts(PYODIDE_URL + 'pyodide.js');

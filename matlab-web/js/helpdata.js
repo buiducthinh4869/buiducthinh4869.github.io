@@ -210,7 +210,7 @@
     // ---- Mảng struct
     struct_array: ['Cell & struct', "s = struct('a',{1,2,3}); s(2).a; [s.a]; s(end+1).a = 4", 'Mảng struct: mỗi phần tử có cùng các trường. Truy cập s(i).f, gom giá trị bằng [s.f] hoặc {s.f}, thêm phần tử bằng s(end+1).f = ..., xóa bằng s(i) = [].'],
     // ---- Dynare-mini
-    dynare: ['Dynare', 'dynare ten_mo_hinh | dynare ten_mo_hinh noclearall', 'Chạy tệp ten_mo_hinh.mod trong Current Folder: khối var/varexo/parameters/model (kể cả model(linear), biến cục bộ #, lead/lag bất kỳ)/initval/steady_state_model/shocks; lệnh steady, check, stoch_simul(order=1, irf, periods, drop, ar, nograph, noprint, nomoments, nocorr). Kết quả trong oo_ (steady_state, dr.ghx/ghu theo thứ tự khai báo, irfs, var) và M_. Chỉ xấp xỉ bậc 1 cho mô hình ngẫu nhiên. Mô phỏng tất định: initval/endval + steady, shocks với periods/values, perfect_foresight_setup(periods=T) + perfect_foresight_solver (hoặc simul(periods=T)), rplot; kết quả oo_.endo_simul. Chưa có estimation, order=2.'],
+    dynare: ['Dynare', 'dynare ten_mo_hinh | dynare ten_mo_hinh noclearall', 'Chạy tệp ten_mo_hinh.mod trong Current Folder: khối var/varexo/parameters/model (kể cả model(linear), biến cục bộ #, lead/lag bất kỳ)/initval/steady_state_model/shocks; lệnh steady, check, stoch_simul(order=1, irf, periods, drop, ar, nograph, noprint, nomoments, nocorr). Kết quả trong oo_ (steady_state, dr.ghx/ghu theo thứ tự khai báo, irfs, var) và M_. Chỉ xấp xỉ bậc 1 cho mô hình ngẫu nhiên. Mô phỏng tất định: initval/endval + steady, shocks với periods/values, perfect_foresight_setup(periods=T) + perfect_foresight_solver (hoặc simul(periods=T)), rplot; kết quả oo_.endo_simul. Ước lượng Bayes: varobs, khối estimated_params (beta_pdf, gamma_pdf, normal_pdf, uniform_pdf, inv_gamma_pdf, inv_gamma2_pdf; stderr cú sốc), estimation(datafile=\'du_lieu.csv\', mh_replic, mh_nblocks, mh_jscale, mh_drop, first_obs, nobs, prefilter, mode_compute=0): mode hậu nghiệm, Metropolis-Hastings, HPD, mật độ dữ liệu; kết quả trong oo_.posterior_mode/posterior_mean. Chưa có order=2, sai số đo lường.'],
     // ---- Symbolic Math (SymPy)
     syms: ['Symbolic Math', 'syms x y real | syms y(t)', 'Tạo biến biểu tượng (SymPy được tải tự động lần đầu dùng). Thêm real/positive/integer để đặt giả thiết; y(t) tạo hàm biểu tượng dùng cho dsolve.'],
     sym: ['Symbolic Math', "s = sym(1/3) | x = sym('x',[2 1])", 'Chuyển số sang dạng biểu tượng chính xác (0.1 → 1/10, sqrt(2) → sqrt(2)); sym(\'x\',[n 1]) tạo véc tơ x1…xn.'],
@@ -228,6 +228,14 @@
     vpa: ['Symbolic Math', 'vpa(x, d)', 'Đánh giá số với d chữ số (mặc định 32).'],
     latex: ['Symbolic Math', 'latex(f)', 'Chuỗi LaTeX của biểu thức — dán thẳng vào bài báo.'],
     coeffs: ['Symbolic Math', "c = coeffs(p, x) | coeffs(p, x, 'All')", 'Hệ số của đa thức (từ bậc thấp đến cao; \'All\' theo bậc giảm dần).'],
+    // ---- Ngày tháng và chuỗi thời gian
+    datetime: ['Chuỗi thời gian', "t = datetime(2024,1,31) | datetime('2024-01-31') | datetime(s, 'InputFormat', 'dd/MM/yyyy')", 'Ngày giờ. Cộng days(n), hours(n), calmonths(n), calquarters(n), calyears(n); dãy t1:calquarters(1):t2; year, month, day, quarter, weekday, dateshift; vẽ plot(t, y) với trục thời gian.'],
+    calmonths: ['Chuỗi thời gian', 't + calmonths(1)', 'Khoảng thời gian theo lịch (tháng). Cuối tháng được giữ đúng (31/1 + 1 tháng = 29/2 năm nhuận). Xem thêm calquarters, calyears, caldays.'],
+    lagmatrix: ['Chuỗi thời gian', 'X = lagmatrix(y, [1 2])', 'Ma trận trễ (đầu chuỗi là NaN); trễ âm = biến dẫn trước.'],
+    varm: ['Chuỗi thời gian', 'Mdl = varm(2, 4); EstMdl = estimate(Mdl, Y)', 'Mô hình VAR(p). Sau khi ước lượng: summarize, irf (trực giao hóa Cholesky), forecast, simulate, infer.'],
+    arima: ['Chuỗi thời gian', 'EstMdl = estimate(arima(1,1,1), y)', 'Mô hình ARIMA(p,d,q), MLE chính xác bằng bộ lọc Kalman. Sau đó summarize, [y, mse] = forecast(EstMdl, h, \'Y0\', y), simulate, irf.'],
+    estimate: ['Chuỗi thời gian', 'EstMdl = estimate(Mdl, Y)', 'Ước lượng mô hình varm hoặc arima.'],
+    irf: ['Chuỗi thời gian', "R = irf(EstMdl, 'NumObs', 20)", 'Phản ứng xung: R(t, cú sốc j, biến k). Không có đầu ra thì vẽ đồ thị.'],
     // ---- Bảng dữ liệu (table)
     table: ['Table', "T = table(x, y) | table(x, y, 'VariableNames', {'a','b'})", 'Bảng dữ liệu có tên cột (tên lấy từ tên biến). Truy cập T.x, T(rows, vars), T{rows, vars}; T.Properties.VariableNames.'],
     readtable: ['Table', "T = readtable('du_lieu.csv')", 'Đọc CSV/TXT có dòng tiêu đề thành table (tự nhận cột số và cột chữ). Excel: lưu thành CSV trước.'],

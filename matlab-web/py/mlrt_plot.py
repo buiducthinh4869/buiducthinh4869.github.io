@@ -1134,6 +1134,7 @@ def _tex_html(s):
     if not s or ('\\' not in s and '_' not in s and '^' not in s and '$' not in s):
         return s
     s = s.replace('$', '')
+    s = s.replace('\\_', '\x01').replace('\\^', '\x02')
     s = re.sub(r'\\frac\{([^{}]*)\}\{([^{}]*)\}', r'(\1)/(\2)', s)
     _ACC = {'hat': '\u0302', 'bar': '\u0304', 'tilde': '\u0303', 'dot': '\u0307', 'ddot': '\u0308', 'vec': '\u20D7', 'overline': '\u0305'}
     s = re.sub(r'\\(hat|bar|tilde|dot|ddot|vec|overline)\{([^{}]*)\}', lambda m: m.group(2) + _ACC[m.group(1)], s)
@@ -1145,7 +1146,7 @@ def _tex_html(s):
         return '<%s>%s</%s>' % (tag, body, tag)
     s = re.sub(r'([\^_])(\{[^{}]*\}|.)', subsup, s)
     s = s.replace('{', '').replace('}', '')
-    return s
+    return s.replace('\x01', '_').replace('\x02', '^')
 
 def _fig_json(fig):
     axes = []

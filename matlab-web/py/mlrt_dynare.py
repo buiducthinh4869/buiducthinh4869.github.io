@@ -1037,7 +1037,11 @@ def _b_dynare(name=None, *a, nargout=0):
                     _dyn_err("varobs: '%s' is not an endogenous variable" % v, line)
         elif kind == 'estimation':
             _dyn_estimation(M, _dyn_opts(opts), varlist, line)
-        elif kind in ('identification', 'osr', 'ramsey_model', 'ramsey_policy', 'discretionary_policy', 'shock_decomposition', 'calib_smoother'):
+        elif kind == 'calib_smoother':
+            _dyn_calib_smoother(M, _dyn_opts(opts), varlist, line)
+        elif kind == 'shock_decomposition':
+            _dyn_shock_decomposition(M, _dyn_opts(opts), varlist, line)
+        elif kind in ('identification', 'osr', 'ramsey_model', 'ramsey_policy', 'discretionary_policy'):
             _dyn_err("'%s' is not available in this simulator (only steady, check and stoch_simul with order=1)." % kind, line)
         elif kind in ('write_latex_dynamic_model', 'write_latex_static_model', 'model_diagnostics', 'model_info', 'options_'):
             continue

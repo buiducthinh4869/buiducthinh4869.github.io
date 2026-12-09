@@ -19,6 +19,16 @@ Trình mô phỏng môi trường MATLAB **chạy hoàn toàn trong trình duy�
 - **7 mô hình mẫu có chú thích tiếng Việt:** làm quen; Solow–Ramsey (sơ đồ pha, đường yên ngựa); VFI tăng trưởng ngẫu nhiên (Tauchen); RBC giải bằng QZ theo Klein (2000); tối ưu hóa & cân bằng tổng quát tĩnh; Aiyagari (1994); Huggett thời gian liên tục theo Achdou–Han–Lasry–Lions–Moll (ma trận thưa).
 - Riêng tư: mã và dữ liệu không rời khỏi máy người dùng. Tệp được lưu trong trình duyệt (localStorage); trên Chrome/Edge có thể mở trực tiếp một thư mục trên máy.
 
+## Kiểm định, GARCH, bộ làm trơn Kalman và publish (từ 1.9.0)
+
+- Kiểm định thống kê: `ttest`, `ttest2` (Welch), `ztest`, `vartest`, `vartest2`, `signrank`, `ranksum`, `anova1`, `kruskalwallis`, `kstest`, `kstest2`, `jbtest`, `lillietest`, `chi2gof`, `crosstab`, `grpstats`; `[rho, pval] = corr(x, y, 'Type', ...)`.
+- Hồi quy phi tuyến và bootstrap: `nlinfit`, `nlparci`, `fitnlm` (+ `predict`), `bootstrp`, `bootci` (BCa, percentile, normal), `jackknife`. Đồ thị: `boxplot`, `qqplot`, `normplot`, `histfit`.
+- Chuỗi thời gian: `adftest`, `pptest` (giá trị p và giá trị tới hạn Dickey–Fuller bằng Monte Carlo 20.000 lần, seed cố định, nên có thể lệch chút so với bảng của MATLAB), `kpsstest` (bảng KPSS), `lbqtest`, `archtest`; mô hình `garch(P,Q)` với `estimate`, `summarize`, `infer`, `forecast`, `simulate`.
+- Dynare-mini: `calib_smoother(datafile=...)` và sau `estimation` có `oo_.SmoothedVariables`, `oo_.SmoothedShocks` (bộ làm trơn RTS); `shock_decomposition` vẽ biểu đồ cột chồng, `oo_.shock_decomposition` (biến × (cú sốc + giá trị ban đầu + biến làm trơn) × thời gian).
+- `publish('script.m')`: chạy từng section `%%`, xuất `html/script.html` (mục lục, chú thích có định dạng `*đậm*`, `|code|`, danh sách, code, kết quả, hình).
+- Ví dụ mới: `kiem_dinh.m`.
+- Giới hạn: các kiểm định gộp ma trận thành một mẫu (MATLAB làm theo từng cột); `garch` chưa hỗ trợ cố định một phần tham số khi `estimate`; `bootci` chỉ có kiểu `bca`, `percentile`, `normal`; với `prefilter=1` biến làm trơn trả về dạng đã trừ trung bình.
+
 ## Dynare bậc 2 và thêm toolbox (từ 1.8.0)
 
 - **Dynare-mini `stoch_simul(order=2)`**: lời giải bậc hai (Schmitt-Grohé–Uribe) với đạo hàm bậc hai chính xác; `oo_.dr.ghx/ghu/ghxx/ghxu/ghuu/ghs2`; bảng hàm chính sách có các số hạng bậc hai; trung bình hiệu chỉnh rủi ro (`oo_.mean`, theo xấp xỉ có pruning); IRF tổng quát (`replic`); mô phỏng bậc hai, tùy chọn `pruning`. Ví dụ: `examples/rbc_bac2.mod`.
@@ -111,6 +121,8 @@ python3 tests/runm.py tests/semantics.m     # ~250 assert về ngữ nghĩa: ph�
 python3 tests/runm.py tests/regressions.m   # các lỗi từng phát hiện: phải in R2 OK
 python3 tests/runm.py tests/structarrays.m  # mảng struct: STRUCT ARRAYS OK
 python3 tests/runm.py tests/sparse.m        # ma trận thưa: SPARSE OK
+python3 tests/runm.py tests/htests.m        # kiểm định, GARCH: HTESTS OK
+python3 tests/smoother_test.py               # bộ làm trơn Kalman, shock_decomposition: SMOOTHER OK
 python3 tests/runm.py examples/rbc_klein.m  # chạy một ví dụ
 python3 tests/runm.py file.m --py           # xem mã Python được sinh ra
 ```

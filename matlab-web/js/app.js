@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '1.8.0';
+  const APP_VERSION = '1.9.0';
   const DISCLAIMER_VERSION = '1';
   const VQ = '?v=' + APP_VERSION;
   const $ = (s, r) => (r || document).querySelector(s);
@@ -32,6 +32,7 @@
     { file: 'nk_mo_phong.mod', title: 'Dynare-mini: NK để mô phỏng dữ liệu', desc: 'Dùng trong ví dụ ước lượng Bayes (tạo dữ liệu)' },
     { file: 'nk_uoc_luong.mod', title: 'Dynare-mini: NK để ước lượng', desc: 'varobs, estimated_params, estimation(datafile=...)' },
     { file: 'rbc_bac2.mod', title: 'Dynare-mini: RBC xấp xỉ bậc 2', desc: 'order=2: hiệu chỉnh rủi ro, hệ số bậc hai, IRF tổng quát, mô phỏng có pruning' },
+    { file: 'kiem_dinh.m', title: 'Kiểm định thống kê, nghiệm đơn vị và GARCH', desc: 'ttest2, ranksum, anova1, fitnlm, jbtest, adftest, kpsstest, archtest, garch; thử publish(\'kiem_dinh.m\')' },
     { file: 'ramsey_bvp.m', title: 'Ramsey thời gian liên tục (bvp4c) và tối ưu toàn cục', desc: 'bvp4c/bvpinit/deval cho đường yên ngựa; MultiStart, particleswarm' },
     { file: 'huggett_hact.m', title: 'Huggett thời gian liên tục (Achdou–Moll, HACT)', desc: 'Ma trận thưa: spdiags, speye, A\\b, phân phối dừng A\'g = 0, spy' },
   ];
@@ -140,6 +141,7 @@
     state.runId++;
     job.id = state.runId;
     state.currentJob = job;
+    if (job.before) job.before();
     if (job.echo) appendOut(job.echo, 'echo');
     setBusy(true);
     clearErrLines();
@@ -154,7 +156,7 @@
       const names = Object.keys(dirty);
       if (names.length) {
         for (const n of names) {
-          const isText = /\.(csv|txt|dat|m|mod|json|tex|md)$/i.test(n);
+          const isText = /\.(csv|txt|dat|m|mod|json|tex|md|html)$/i.test(n);
           state.files[n] = isText ? { text: b64decode(dirty[n]) } : { b64: dirty[n] };
           state.saved[n] = state.files[n].text;
           persistFile(n);
@@ -219,6 +221,7 @@
   let pendingOut = [];
   let outScheduled = false;
   function appendOut(text, stream) {
+    if (state.capture) { if (stream === 'err') state.capture.err += text; else if (stream !== 'echo') state.capture.out += text; }
     pendingOut.push([text, stream || 'out']);
     if (!outScheduled) { outScheduled = true; requestAnimationFrame(flushOut); }
   }
@@ -272,6 +275,8 @@
     state.histPos = -1;
     // UI-side commands
     const echoNow = () => appendOut('>> ' + t + '\n', 'echo');
+    const mPub = /^\s*publish\s*(?:\(\s*['"]([\w./-]+)['"][^)]*\)|\s+([\w./-]+))\s*;?\s*$/.exec(t);
+    if (mPub) { echoNow(); publishFile(mPub[1] || mPub[2]); return; }
     const mHelp = /^\s*(help|doc)\s*([\w.]*)\s*;?\s*$/.exec(t);
     if (mHelp) { echoNow(); if (mHelp[1] === 'doc') openHelpBrowser(mHelp[2]); else printHelp(mHelp[2]); return; }
     if (/^\s*clc\s*;?\s*$/.test(t)) { clearCmd(); return; }
@@ -280,6 +285,34 @@
     if (/^\s*(dir|ls|what)\s*;?\s*$/.test(t)) { echoNow(); appendOut('\n' + Object.keys(state.files).sort().join('  ') + '\n\n'); return; }
     if (/^\s*type\s+[\w.]+/.test(t)) { echoNow(); let n = t.trim().split(/\s+/)[1].replace(/;$/, ''); if (!state.files[n] && state.files[n + '.m']) n += '.m'; appendOut(state.files[n] ? '\n' + currentText(n) + '\n' : `Error: File '${n}' not found.\n`, state.files[n] ? 'out' : 'err'); return; }
     submit({ mode: 'command', code: t, echo: '>> ' + t + '\n' });
+  }
+
+  // publish('script.m'): run section by section, build html/<name>.html, open it in a new tab
+  function runCaptured(code, lineOffset, name) {
+    return new Promise((resolve) => {
+      submit({ mode: 'section', code, name, lineOffset, before: () => { state.capture = { out: '', err: '', figs: {} }; },
+        after: () => { const c = state.capture || { out: '', err: '', figs: {} }; state.capture = null; resolve({ out: c.out, err: c.err, figs: Object.values(c.figs) }); } });
+    });
+  }
+  async function publishFile(n) {
+    if (!/\.m$/.test(n)) n += '.m';
+    if (!state.files[n]) { appendOut(`Error using publish\nFile '${n}' not found.\n\n`, 'err'); return; }
+    if (!window.MPublish) { appendOut('Error using publish\nThe publish module did not load.\n\n', 'err'); return; }
+    appendOut('Đang xuất báo cáo, chạy từng section...\n');
+    const base = n.split('/').pop().replace(/\.m$/, '');
+    try {
+      const r = await MPublish.run({
+        name: base + '.m', text: currentText(n),
+        runSection: (code, off) => runCaptured(code, off, base),
+        closeAll: () => runCaptured('close all', 0, base),
+        save: (path, html) => { state.files[path] = { text: html }; state.saved[path] = html; persistFile(path); renderFiles(); },
+      });
+      const url = URL.createObjectURL(new Blob([r.html], { type: 'text/html' }));
+      appendOut(`\nĐã tạo ${r.path} (mở trong tab mới; tải về từ cửa sổ Current Folder).\n\n`);
+      window.open(url, '_blank');
+    } catch (e) {
+      appendOut('Error using publish\n' + (e && e.message || e) + '\n\n', 'err');
+    }
   }
 
   function completeCmd() {
@@ -836,6 +869,7 @@
 
   // ======================================================== figures
   function onFigs(p) {
+    if (state.capture) for (const f of p.figs || []) state.capture.figs[f.id] = f;
     for (const id of p.closed || []) removeFig(id);
     let last = null;
     for (const f of p.figs || []) { upsertFig(f); last = f.id; }

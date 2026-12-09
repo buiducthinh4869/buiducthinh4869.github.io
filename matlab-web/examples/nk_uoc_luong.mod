@@ -31,3 +31,6 @@ estimated_params;
 end;
 
 estimation(datafile='nk_du_lieu.csv', mh_replic=2000, mh_nblocks=1, mh_jscale=0.6);
+
+// Phân rã cú sốc của các biến quan sát (dùng biến làm trơn ở tham số ước lượng)
+shock_decomposition y pi;

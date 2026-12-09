@@ -197,7 +197,7 @@
             const t = Object.assign({}, common, { type: 'bar', marker: { color: tr.color, line: { color: tr.edge || '#000000', width: 0.5 } } });
             if (tr.horiz) { t.orientation = 'h'; t.x = tr.y; t.y = tr.x; } else { t.x = tr.x; t.y = tr.y; }
             if (!tr.group) t.width = tr.width;
-            barmode = tr.stacked ? 'stack' : (tr.group ? 'group' : (barmode || 'overlay'));
+            barmode = tr.stacked ? 'relative' : (tr.group ? 'group' : (barmode || 'overlay'));
             data.push(t); break;
           }
           case 'hist': {

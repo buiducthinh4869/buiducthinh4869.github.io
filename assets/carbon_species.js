@@ -193,6 +193,11 @@
         else b.style.cursor = "default";
       });
     });
+    var cnt = function (t, f) { var s = ins.filter(function (d) { return d.t === t; }); return [s.filter(f).length, s.length]; };
+    var de = cnt("ets", function (d) { return d.cl[0] === "downstream"; }), dt = cnt("tax", function (d) { return d.cl[0] === "downstream"; }),
+      ut = cnt("tax", function (d) { return d.cl[0] === "upstream"; }), be = cnt("ets", function (d) { return d.sec[5] === 1; }), bt = cnt("tax", function (d) { return d.sec[5] === 1; });
+    C.take(fig, C.vi() ? de[0] + " trong " + de[1] + " thị trường carbon đang áp dụng điều tiết trực tiếp nguồn phát thải; với thuế là " + dt[0] + " trong " + dt[1] + ", và " + ut[0] + " thuế thu ở nhà cung cấp nhiên liệu. " + bt[0] + " thuế và " + be[0] + " thị trường carbon phủ tòa nhà."
+      : de[0] + " of " + de[1] + " trading systems in force regulate emitters directly; for taxes it is " + dt[0] + " of " + dt[1] + ", and " + ut[0] + " taxes are collected from fuel suppliers. " + bt[0] + " taxes and " + be[0] + " trading systems cover buildings.");
   });
   C.mount("heat", ["wcpd"], function (fig, P) {
     var cs = Object.keys(P.c).sort(function (a, b) { return C.name(a).localeCompare(C.name(b)); });
@@ -225,9 +230,6 @@
     fig._set = function (iso, scroll) { st.c = iso; draw(); if (scroll) fig.scrollIntoView({ behavior: C.reduced() ? "auto" : "smooth", block: "center" }); };
     fig._draw = draw;
     draw();
-    var f = C.meta.facts;
-    C.take(fig, C.vi() ? "Bộ dữ liệu WCPD theo dõi " + f.wcpd_n + " nước có ít nhất một ngành chịu giá carbon trong giai đoạn " + f.wcpd_y0 + " đến " + f.wcpd_y1 + "."
-      : "The World Carbon Pricing Database follows " + f.wcpd_n + " countries with at least one priced sector between " + f.wcpd_y0 + " and " + f.wcpd_y1 + ".");
   });
 
   // ------------------------------------------------------------------ 9. tax vs trading trails; revenue-implied price

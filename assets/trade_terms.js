@@ -76,7 +76,32 @@
       "Mỗi dòng hàng được nước xuất và nước nhập cùng báo cáo; nguồn dữ liệu đối chiếu hai báo cáo, nên các nước ít báo cáo vẫn có mặt."],
     idx: [/= 100\b/, /= 100\b/, "Index", "Chỉ số",
       "Each line is divided by its value in the base year and multiplied by 100: 150 means half as much again as in the base year.",
-      "Mỗi đường được chia cho giá trị năm gốc rồi nhân 100: 150 nghĩa là gấp rưỡi năm gốc."]
+      "Mỗi đường được chia cho giá trị năm gốc rồi nhân 100: 150 nghĩa là gấp rưỡi năm gốc."],
+    // import side (Trade atlas 1.1)
+    ishare: [/(world )?import share|share of world imports/i, /(?<![\p{L}])thị phần nhập khẩu( thế giới)?(?![\p{L}])/iu, "World import share", "Thị phần nhập khẩu thế giới",
+      "A country's imports of a product divided by all countries' imports of it. World imports equal world exports, since every flow is one country's export and another's import.",
+      "Nhập khẩu một sản phẩm của một nước chia cho tổng nhập khẩu sản phẩm đó của mọi nước. Tổng nhập khẩu thế giới bằng tổng xuất khẩu thế giới, vì mỗi dòng hàng là xuất khẩu của nước này và nhập khẩu của nước kia."],
+    ircam: [/import RCA/i, /(?<![\p{L}])RCA nhập khẩu(?![\p{L}])/u, "Import RCA", "RCA nhập khẩu",
+      "The product's share in the country's imports divided by its share in world imports. Above 1: the product weighs more in this country's purchases than in the world's.",
+      "Tỷ trọng của sản phẩm trong nhập khẩu của nước đó chia cho tỷ trọng của nó trong nhập khẩu thế giới. Lớn hơn 1: sản phẩm chiếm phần lớn hơn trong lượng mua của nước này so với của thế giới."],
+    dep: [/largest supplier'?s share|depend\w* on one supplier|rest on one supplier/i, /(?<![\p{L}])(tỷ trọng nhà cung cấp lớn nhất|phụ thuộc (một|nhà) (nhà )?cung cấp)(?![\p{L}])/iu, "Largest supplier's share", "Tỷ trọng nhà cung cấp lớn nhất",
+      "Of all a country buys of a product, the part that comes from its largest single supplier country. Near 1: one supplier sells almost all of it.",
+      "Trong toàn bộ lượng một nước mua của một sản phẩm, phần đến từ nước cung cấp lớn nhất. Gần 1: một nhà cung cấp bán gần như toàn bộ."],
+    imp: [/\bImports\b|buyer's side/, /(?<![\p{L}])(Nhập khẩu|phía người mua)(?![\p{L}])/u, "Imports", "Nhập khẩu",
+      "Purchases from abroad, here the same BACI flows seen from the buyer. BACI values are close to free-on-board prices; customs import statistics include freight and insurance (CIF) and run a few per cent higher.",
+      "Hàng mua từ nước ngoài, ở đây là cùng các dòng hàng của BACI nhìn từ phía người mua. Giá trị BACI gần với giá FOB; thống kê nhập khẩu của hải quan tính cả cước và bảo hiểm (CIF) nên cao hơn vài phần trăm."],
+    bal: [/trade balance|\bsurplus\b|\bdeficit\b/i, /(?<![\p{L}])(cán cân thương mại|thặng dư|thâm hụt)(?![\p{L}])/iu, "Trade balance", "Cán cân thương mại",
+      "Exports minus imports in a year: a surplus when positive, a deficit when negative. It describes the two flows, not how good or bad they are.",
+      "Xuất khẩu trừ nhập khẩu trong một năm: thặng dư khi dương, thâm hụt khi âm. Đây là mô tả hai dòng hàng, không phải đánh giá tốt hay xấu."],
+    flow: [/(main|bilateral|largest) flows?/i, /(?<![\p{L}])dòng hàng( chính| song phương| lớn nhất)?(?![\p{L}])/iu, "Bilateral flow", "Dòng hàng song phương",
+      "The value of one product shipped from one country to another in a year: an export of the first and an import of the second.",
+      "Giá trị một sản phẩm chuyển từ một nước sang một nước khác trong một năm: là xuất khẩu của nước thứ nhất và nhập khẩu của nước thứ hai."],
+    pr: [/\bPageRank\b/, /(?<![\p{L}])PageRank(?![\p{L}])/u, "PageRank", "PageRank",
+      "A score of a country's place in the trade network: high for a buyer whose suppliers are themselves large buyers. Computed on the country-to-country flows, with each flow weighted by its value.",
+      "Điểm vị trí của một nước trong mạng lưới thương mại: cao với nước mua có các nhà cung cấp cũng là những nước mua lớn. Tính trên các dòng hàng giữa từng cặp nước, mỗi dòng có trọng số theo giá trị."],
+    btw: [/\bbetweenness\b/i, /(?<![\p{L}])(độ trung gian|betweenness)(?![\p{L}])/iu, "Betweenness", "Độ trung gian (betweenness)",
+      "How often a country lies on the shortest paths between other countries in the network of large flows, where a larger flow counts as a shorter step.",
+      "Mức độ thường xuyên một nước nằm trên đường ngắn nhất giữa các nước khác trong mạng các dòng hàng lớn, trong đó dòng hàng càng lớn thì bước đi càng ngắn."]
   };
   var KEYS = Object.keys(D);
   var SKIP = "script,style,svg,canvas,button,a,input,select,option,textarea,label,summary,.tt,.tt-pop,.at-tip,.at-gloss,.maplibregl-map,.cp-sky-map,[data-noterm],.toc,.atoc";

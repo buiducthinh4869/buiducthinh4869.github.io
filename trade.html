@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/style.css?v=20261210g">
+<link rel="stylesheet" href="assets/style.css?v=20261211a">
 <link rel="stylesheet" href="assets/atlas_toc.css">
 </head>
 <body class="atlas-page trade-page">
@@ -39,12 +39,12 @@
 
   <figure class="cp-fig cp-sky ta-sky" data-ta="sky">
     <h3 class="cp-ftitle"></h3>
-    <p class="cp-fsub"><span data-l="en">Each exporter of the product rises as a column on its own map shape: taller for a larger share of world exports. Its colour is the tone of the product's industry, darker for a stronger position (SPP) or, if you choose, a higher RCA. Find a product, press Play, or click a country.</span><span data-l="vi" lang="vi">Mỗi nước xuất khẩu sản phẩm mọc thành một cột trên chính hình dạng nước đó: thị phần xuất khẩu thế giới càng lớn, cột càng cao. Màu là tông của ngành mà sản phẩm thuộc về, càng đậm khi vị thế (SPP) càng mạnh hoặc, nếu bạn chọn, RCA càng cao. Tìm một sản phẩm, bấm Play, hoặc bấm vào một nước.</span></p>
-    <div class="cp-bar se-text"><span class="ta-skyfind"></span><span class="se-seg ta-skyview" role="group" aria-label="View"></span><span class="ta-skymode"></span></div>
+    <p class="cp-fsub"><span data-l="en">Each exporter of the product rises as a column on its own map shape: taller for a larger share of world exports. Its colour is the tone of the product's industry, darker for a stronger position (SPP) or, if you choose, a higher RCA. Find a product, press Play, or click a country. With Imports, each buyer rises by its share of world imports, coloured by its largest supplier's share or its import RCA. Lines show the largest flows between two countries.</span><span data-l="vi" lang="vi">Mỗi nước xuất khẩu sản phẩm mọc thành một cột trên chính hình dạng nước đó: thị phần xuất khẩu thế giới càng lớn, cột càng cao. Màu là tông của ngành mà sản phẩm thuộc về, càng đậm khi vị thế (SPP) càng mạnh hoặc, nếu bạn chọn, RCA càng cao. Tìm một sản phẩm, bấm Play, hoặc bấm vào một nước. Ở chế độ Nhập khẩu, mỗi nước mua mọc theo thị phần nhập khẩu thế giới, tô màu theo tỷ trọng nhà cung cấp lớn nhất hoặc RCA nhập khẩu. Các đường cho thấy những dòng hàng lớn nhất giữa hai nước.</span></p>
+    <div class="cp-bar se-text"><span class="ta-skyfind"></span><span class="se-seg ta-skyview" role="group" aria-label="View"></span><span class="ta-skymode"></span><span class="ta-tm"></span></div>
     <div data-time="sky"></div>
     <div class="cp-plot"></div>
     <figcaption>
-      <p class="cp-src" data-num-ok><span data-l="en">Source: CEPII BACI (HS12, version 202601), exports by product; boundaries from Natural Earth; author's calculations. The 25 largest exporters of each year are drawn, plus Vietnam. Countries without a shape on the map (some small territories) appear in the list only. Netherlands, Hong Kong, Singapore and Belgium re-export goods made elsewhere.</span><span data-l="vi" lang="vi">Nguồn: CEPII BACI (HS12, phiên bản 202601), xuất khẩu theo sản phẩm; ranh giới từ Natural Earth; tác giả tính toán. Hình vẽ 25 nước xuất khẩu lớn nhất mỗi năm, cùng Việt Nam. Nước không có hình trên bản đồ (một số vùng lãnh thổ nhỏ) chỉ có trong danh sách. Hà Lan, Hồng Kông, Singapore và Bỉ tái xuất hàng làm ở nơi khác.</span></p>
+      <p class="cp-src" data-num-ok><span data-l="en">Source: CEPII BACI (HS12, version 202601), exports by product; boundaries from Natural Earth; author's calculations. The 25 largest exporters of each year are drawn, plus Vietnam; with Imports, the 15 largest buyers, plus Vietnam. Lines: the 10 largest flows between two countries, plus Vietnam's among the 50 largest. Countries without a shape on the map (some small territories) appear in the list only. Netherlands, Hong Kong, Singapore and Belgium re-export goods made elsewhere.</span><span data-l="vi" lang="vi">Nguồn: CEPII BACI (HS12, phiên bản 202601), xuất khẩu theo sản phẩm; ranh giới từ Natural Earth; tác giả tính toán. Hình vẽ 25 nước xuất khẩu lớn nhất mỗi năm, cùng Việt Nam; ở chế độ Nhập khẩu, 15 nước mua lớn nhất, cùng Việt Nam. Các đường: 10 dòng hàng lớn nhất giữa hai nước, cùng các dòng của Việt Nam trong 50 dòng lớn nhất. Nước không có hình trên bản đồ (một số vùng lãnh thổ nhỏ) chỉ có trong danh sách. Hà Lan, Hồng Kông, Singapore và Bỉ tái xuất hàng làm ở nơi khác.</span></p>
       <p class="cp-fail"><span data-l="en">The data for this figure could not be loaded.</span><span data-l="vi" lang="vi">Không tải được dữ liệu cho hình này.</span></p>
     </figcaption>
   </figure>
@@ -52,15 +52,17 @@
   <section class="at-sec at-primer" id="ta-primer" aria-labelledby="h-ta-primer">
     <div class="at-head">
     <h2 id="h-ta-primer"><span data-l="en">World trade in plain words</span><span data-l="vi" lang="vi">Thương mại thế giới, nói một cách dễ hiểu</span></h2>
-    <p class="at-how"><span data-l="en">Five short paragraphs and a glossary for readers new to the topic, folded away until you open them. Anywhere on the page, a term with a dotted underline shows its meaning when you point at it or tap it.</span><span data-l="vi" lang="vi">Năm đoạn ngắn và bảng thuật ngữ cho người mới đọc về chủ đề này, được thu gọn cho đến khi bạn mở ra. Ở mọi chỗ trên trang, thuật ngữ có gạch chân chấm sẽ hiện nghĩa khi bạn rê chuột hoặc chạm vào.</span></p>
+    <p class="at-how"><span data-l="en">Six short paragraphs and a glossary for readers new to the topic, folded away until you open them. Anywhere on the page, a term with a dotted underline shows its meaning when you point at it or tap it.</span><span data-l="vi" lang="vi">Sáu đoạn ngắn và bảng thuật ngữ cho người mới đọc về chủ đề này, được thu gọn cho đến khi bạn mở ra. Ở mọi chỗ trên trang, thuật ngữ có gạch chân chấm sẽ hiện nghĩa khi bạn rê chuột hoặc chạm vào.</span></p>
     </div>
     <details class="at-pfold" id="ta-primer-fold">
-    <summary><span data-l="en">Open the guide: five short paragraphs and the glossary</span><span data-l="vi" lang="vi">Mở phần giải thích: năm đoạn ngắn và bảng thuật ngữ</span></summary>
+    <summary><span data-l="en">Open the guide: six short paragraphs and the glossary</span><span data-l="vi" lang="vi">Mở phần giải thích: sáu đoạn ngắn và bảng thuật ngữ</span></summary>
     <div class="at-pbody">
     <h3><span data-l="en">Trade product by product</span><span data-l="vi" lang="vi">Thương mại theo từng sản phẩm</span></h3>
     <p data-num-ok><span data-l="en">Customs offices around the world sort every shipment into the same list of goods, the Harmonized System (HS). Its finest common level, HS6, has about five thousand products with a six-digit code: 851712 is mobile phones, 610910 is cotton T-shirts. The first two digits give the chapter (85: electrical machinery). This atlas follows each country's exports of each HS6 product from 2012 on.</span><span data-l="vi" lang="vi">Hải quan khắp thế giới xếp mọi lô hàng vào cùng một danh mục, Hệ thống hài hòa (HS). Cấp chi tiết chung nhất, HS6, có khoảng năm nghìn sản phẩm, mỗi sản phẩm một mã sáu chữ số: 851712 là điện thoại di động, 610910 là áo phông cotton. Hai chữ số đầu là chương (85: máy móc và thiết bị điện). Atlas này theo dõi xuất khẩu của từng nước ở từng sản phẩm HS6 từ năm 2012.</span></p>
     <h3><span data-l="en">Share and comparative advantage</span><span data-l="vi" lang="vi">Thị phần và lợi thế so sánh</span></h3>
     <p data-num-ok><span data-l="en">A country's world share in a product is its exports of that product divided by all countries' exports of it. Revealed comparative advantage (RCA) asks a different question: does the product weigh more in this country's exports than in the world's? An RCA above 1 says yes. A small country can have a high RCA and a tiny share; a giant can have a large share and an RCA below 1.</span><span data-l="vi" lang="vi">Thị phần thế giới của một nước ở một sản phẩm là xuất khẩu sản phẩm đó của nước ấy chia cho tổng xuất khẩu sản phẩm đó của mọi nước. Lợi thế so sánh hiện hữu (RCA) hỏi một câu khác: sản phẩm này có chiếm tỷ trọng lớn hơn trong xuất khẩu của nước này so với trong xuất khẩu của thế giới không? RCA lớn hơn 1 nghĩa là có. Một nước nhỏ có thể có RCA cao mà thị phần rất nhỏ; một nước lớn có thể có thị phần lớn mà RCA dưới 1.</span></p>
+    <h3><span data-l="en">Selling and buying</span><span data-l="vi" lang="vi">Bán và mua</span></h3>
+    <p><span data-l="en">Every shipment has two ends. A container of phones from Vietnam to the United States is an export of Vietnam and an import of the United States: the same value, seen from each side. Add up all countries' exports of a product and you get all countries' imports of it; a buyer's world share reads the same way as a seller's. The Imports switch shows the buyer's side: who buys a product, how much of each buyer's purchases comes from a single supplier, and which flows between two countries are the largest.</span><span data-l="vi" lang="vi">Mỗi lô hàng có hai đầu. Một công-te-nơ điện thoại từ Việt Nam sang Mỹ là xuất khẩu của Việt Nam và nhập khẩu của Mỹ: cùng một giá trị, nhìn từ hai phía. Cộng xuất khẩu một sản phẩm của mọi nước thì được nhập khẩu sản phẩm đó của mọi nước; thị phần của một nước mua được đọc giống thị phần của một nước bán. Công tắc Nhập khẩu cho thấy phía người mua: ai mua một sản phẩm, bao nhiêu phần lượng mua của mỗi nước đến từ một nhà cung cấp duy nhất, và dòng hàng nào giữa hai nước lớn nhất.</span></p>
     <h3><span data-l="en">Volume is not position</span><span data-l="vi" lang="vi">Khối lượng không phải là vị thế</span></h3>
     <p><span data-l="en">Two countries can export the same amount and hold very different positions. The atlas measures a position, the Strategic Product Position (SPP), from three properties of the country's place in that product, each turned into a score and averaged.</span><span data-l="vi" lang="vi">Hai nước có thể xuất khẩu cùng một lượng hàng mà nắm vị thế rất khác nhau. Atlas đo vị thế, gọi là Vị thế sản phẩm chiến lược (SPP), từ ba tính chất của chỗ đứng của nước đó trong sản phẩm, mỗi tính chất được quy thành một điểm số rồi lấy trung bình.</span></p>
     <table class="at-ptab">
@@ -118,8 +120,8 @@
     <p class="cp-take" aria-live="polite"></p>
     <figure class="cp-fig" data-ta="basket">
       <h3 class="cp-ftitle"></h3>
-      <p class="cp-fsub"><span data-l="en">Area = export value; colour = industry; full colour = RCA of 1 or more.</span><span data-l="vi" lang="vi">Diện tích = giá trị xuất khẩu; màu = ngành; màu đậm = RCA từ 1 trở lên.</span></p>
-      <div class="cp-bar se-text"><span class="ta-cfind"></span></div>
+      <p class="cp-fsub"><span data-l="en">Area = export value; colour = industry; full colour = RCA of 1 or more. With Imports: area = import value; full colour = import RCA of 1 or more.</span><span data-l="vi" lang="vi">Diện tích = giá trị xuất khẩu; màu = ngành; màu đậm = RCA từ 1 trở lên. Ở chế độ Nhập khẩu: diện tích = giá trị nhập khẩu; màu đậm = RCA nhập khẩu từ 1 trở lên.</span></p>
+      <div class="cp-bar se-text"><span class="ta-cfind"></span><span class="ta-tm"></span></div>
       <div data-time="basket"></div>
       <div class="cp-plot"></div>
       <figcaption>
@@ -310,7 +312,7 @@
     <p class="at-how"><span data-l="en">Type a country in English or Vietnamese, with or without accents, or its three-letter code. The panels gather its exports, Fitness, strongest positions, chokepoint products and its change in US market share. Parts without data say so.</span><span data-l="vi" lang="vi">Gõ tên một nước bằng tiếng Anh hoặc tiếng Việt, có dấu hay không dấu, hoặc mã ba chữ cái. Các ô gom xuất khẩu, Fitness, các vị thế mạnh nhất, các sản phẩm điểm nghẽn và thay đổi thị phần tại Mỹ của nước đó. Phần nào không có dữ liệu sẽ ghi rõ.</span></p>
     </div>
     <figure class="cp-fig" data-ta="tool">
-      <div class="cp-bar se-text cp-cbar"><span class="ta-tfind"></span></div>
+      <div class="cp-bar se-text cp-cbar"><span class="ta-tfind"></span><span class="ta-tm"></span></div>
       <div data-time="tool"></div>
       <div class="cp-plot cp-country-out"></div>
       <figcaption>
@@ -342,6 +344,7 @@
           <li><span data-l="en">Value-chain embeddedness: each product is matched to one of the 45 industries of the OECD tables (through UN correspondences); for the exporting country's industry, the atlas sums the value added in all other countries that rests on one dollar of its output (Ghosh inverse). It is multiplied by the world share and by a weight for the end use: 1 for parts and materials, 0.5 for capital and mixed goods, 0.25 for consumer goods.</span><span data-l="vi" lang="vi">Gắn kết chuỗi giá trị: mỗi sản phẩm được ghép với một trong 45 ngành của bảng OECD (qua các bảng tương ứng của Liên Hợp Quốc); với ngành đó của nước xuất khẩu, atlas cộng giá trị gia tăng ở mọi nước khác dựa vào một đô la sản lượng của nó (nghịch đảo Ghosh). Kết quả nhân với thị phần thế giới và một trọng số theo mục đích sử dụng: 1 cho linh kiện và nguyên liệu, 0,5 cho tư liệu sản xuất và hàng hỗn hợp, 0,25 cho hàng tiêu dùng.</span></li>
           <li><span data-l="en">SPP: positions worth at least US$ 100 thousand. Each part is logged and turned into a z-score over all years together, so a rise over time shows; SPP is the average of the parts available, and needs at least two.</span><span data-l="vi" lang="vi">SPP: các vị thế có giá trị từ 100 nghìn US$. Mỗi thành phần được lấy log rồi quy thành điểm z trên tất cả các năm gộp lại, để mức tăng theo thời gian hiện ra; SPP là trung bình của các thành phần có số liệu, cần ít nhất hai.</span></li>
           <li><span data-l="en">Section 301: every US tariff line on lists 1, 2, 3 and 4A is matched to its HS6 product (HS 2017, then HS 2012 with the UN conversion table). A product counts as on the lists if any of its lines is; list 4B, suspended, is not counted. Matched this way, US imports from China in 2017 on listed products come close to the official totals of the lists.</span><span data-l="vi" lang="vi">Section 301: mỗi dòng thuế của Mỹ trong danh sách 1, 2, 3 và 4A được ghép với sản phẩm HS6 của nó (HS 2017, rồi HS 2012 theo bảng chuyển đổi của Liên Hợp Quốc). Một sản phẩm được tính là trong danh sách nếu có ít nhất một dòng của nó bị đánh thuế; danh sách 4B, đã bị hoãn, không được tính. Ghép như vậy, nhập khẩu của Mỹ từ Trung Quốc năm 2017 ở các sản phẩm trong danh sách gần với tổng chính thức của các danh sách.</span></li>
+          <li><span data-l="en">Imports are the same BACI flows seen from the buyer, summed over exporters for each importer, HS6 product and year; world imports equal world exports each year. World import share and import RCA use the same formulas as on the export side. Largest supplier's share: the value bought from the largest single supplier country, divided by all the importer's purchases of the product. Trade balance: exports minus imports.</span><span data-l="vi" lang="vi">Nhập khẩu là cùng các dòng hàng của BACI nhìn từ phía người mua, cộng qua các nước xuất cho mỗi nước nhập, sản phẩm HS6 và năm; mỗi năm tổng nhập khẩu thế giới bằng tổng xuất khẩu thế giới. Thị phần nhập khẩu thế giới và RCA nhập khẩu dùng cùng công thức như phía xuất khẩu. Tỷ trọng nhà cung cấp lớn nhất: giá trị mua từ nước cung cấp lớn nhất chia cho toàn bộ lượng mua sản phẩm đó của nước nhập. Cán cân thương mại: xuất khẩu trừ nhập khẩu.</span></li>
         </ul>
         <h3><span data-l="en">Main limits</span><span data-l="vi" lang="vi">Giới hạn chính</span></h3>
         <ul>
@@ -351,6 +354,7 @@
           <li><span data-l="en">Embeddedness exists only for the 76 economies of the OECD tables; for other exporters it is missing (not estimated), and their SPP rests on two parts. The OECD tables end in <span data-f="fl_last_year"></span>; later years reuse that year's linkages.</span><span data-l="vi" lang="vi">Gắn kết chuỗi giá trị chỉ có cho 76 nền kinh tế trong bảng OECD; với các nước xuất khẩu khác, thành phần này để trống (không ước lượng), và SPP của họ dựa trên hai thành phần. Bảng OECD kết thúc năm <span data-f="fl_last_year"></span>; các năm sau dùng lại liên kết của năm đó.</span></li>
           <li><span data-l="en">End use comes from BEC Rev. 4 (the Rev. 5 correspondence was not available for download); a few products have no end use.</span><span data-l="vi" lang="vi">Mục đích sử dụng lấy từ BEC bản 4 (bảng tương ứng bản 5 không tải được); một số ít sản phẩm không có mục đích sử dụng.</span></li>
           <li><span data-l="en">The opening map draws the 25 largest exporters of each product and year, plus Vietnam; country files list products worth at least US$ 1 million (more for the largest exporters, to keep files small).</span><span data-l="vi" lang="vi">Bản đồ mở đầu vẽ 25 nước xuất khẩu lớn nhất của mỗi sản phẩm và năm, cùng Việt Nam; tệp của mỗi nước liệt kê sản phẩm từ 1 triệu US$ (cao hơn với các nước xuất khẩu lớn nhất, để tệp gọn).</span></li>
+          <li><span data-l="en">BACI values are reconciled and close to free-on-board prices; customs import statistics, valued with freight and insurance (CIF), are a few per cent higher. Import files list the 15 largest buyers of each product and year, plus Vietnam, and each country's purchases worth at least US$ 10 million (smaller ones grouped by chapter).</span><span data-l="vi" lang="vi">Giá trị của BACI đã được đối chiếu và gần với giá FOB; thống kê nhập khẩu của hải quan tính cả cước vận chuyển và bảo hiểm (CIF) nên cao hơn vài phần trăm. Tệp nhập khẩu liệt kê 15 nước mua lớn nhất của mỗi sản phẩm và năm, cùng Việt Nam, và các mặt hàng mỗi nước mua từ 10 triệu US$ trở lên (mặt hàng nhỏ hơn gộp theo chương).</span></li>
         </ul>
         <h3><span data-l="en">Downloads</span><span data-l="vi" lang="vi">Tải dữ liệu</span></h3>
         <ul>
@@ -358,7 +362,7 @@
           <li><a href="data/trade/downloads/spp_top1000.csv">spp_top1000.csv</a>: <span data-l="en">the 1,000 strongest positions of each year with their three parts</span><span data-l="vi" lang="vi">1.000 vị thế mạnh nhất mỗi năm cùng ba thành phần</span></li>
           <li><a href="data/trade/downloads/README.txt">README.txt</a>: <span data-l="en">citation and notes</span><span data-l="vi" lang="vi">trích dẫn và ghi chú</span></li>
         </ul>
-        <p class="small"><span data-l="en">Bilateral trade rows from BACI are not published here; only totals by exporter and product, and the measures built from them.</span><span data-l="vi" lang="vi">Các dòng thương mại song phương của BACI không được đăng ở đây; chỉ có tổng theo nước xuất và sản phẩm, cùng các chỉ số tính từ đó.</span></p>
+        <p class="small"><span data-l="en">For each product and year, the 20 largest flows between two countries, and every flow with Vietnam among the 50 largest, are published (data/trade/fl/), an aggregate the Etalab 2.0 licence allows. The full bilateral rows of BACI are not. Network files built from country-to-country totals sit in data/trade/net/.</span><span data-l="vi" lang="vi">Với mỗi sản phẩm và năm, atlas đăng 20 dòng hàng lớn nhất giữa hai nước, và mọi dòng có Việt Nam nằm trong 50 dòng lớn nhất (data/trade/fl/), một dạng tổng hợp mà giấy phép Etalab 2.0 cho phép. Toàn bộ các dòng song phương của BACI không được đăng. Các tệp mạng lưới tính từ tổng thương mại giữa từng cặp nước nằm ở data/trade/net/.</span></p>
       </div>
     </details></div>
     </div>
@@ -370,14 +374,17 @@
 <script src="assets/site.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
-<script src="assets/trade_core.js?v=20261210g" defer></script>
-<script src="assets/trade_time.js?v=20261210g" defer></script>
-<script src="assets/trade_skyline.js?v=20261210g" defer></script>
-<script src="assets/trade_acts.js?v=20261210g" defer></script>
-<script src="assets/trade_shock.js?v=20261210g" defer></script>
-<script src="assets/trade_pos.js?v=20261210g" defer></script>
-<script src="assets/trade_tool.js?v=20261210g" defer></script>
-<script src="assets/trade_terms.js?v=20261210g" defer></script>
-<script src="assets/atlas_toc.js?v=20261210g" defer></script>
+<script src="assets/trade_core.js?v=20261211a" defer></script>
+<script src="assets/trade_imp.js?v=20261211a" defer></script>
+<script src="assets/trade_time.js?v=20261211a" defer></script>
+<script src="assets/trade_skyline.js?v=20261211a" defer></script>
+<script src="assets/trade_flows.js?v=20261211a" defer></script>
+<script src="assets/trade_acts.js?v=20261211a" defer></script>
+<script src="assets/trade_shock.js?v=20261211a" defer></script>
+<script src="assets/trade_pos.js?v=20261211a" defer></script>
+<script src="assets/trade_tool.js?v=20261211a" defer></script>
+<script src="assets/trade_tool_imp.js?v=20261211a" defer></script>
+<script src="assets/trade_terms.js?v=20261211a" defer></script>
+<script src="assets/atlas_toc.js?v=20261211a" defer></script>
 </body>
 </html>

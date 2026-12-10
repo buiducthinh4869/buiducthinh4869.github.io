@@ -19,6 +19,7 @@
   });
   var LINE = "#7b8288", N = 10, FADE = 260;
   function arc(a, b) {
+    if (b[0] - a[0] > 180) b = [b[0] - 360, b[1]]; else if (a[0] - b[0] > 180) b = [b[0] + 360, b[1]];   // the short way (the map repeats the world)
     var dx = b[0] - a[0], dy = b[1] - a[1], d = Math.sqrt(dx * dx + dy * dy) || 1;
     var c = [(a[0] + b[0]) / 2 - dy / d * d * 0.22, (a[1] + b[1]) / 2 + dx / d * d * 0.22], pts = [];
     for (var i = 0; i <= 32; i++) {
@@ -59,7 +60,7 @@
         var a = fid[q[0]].properties.c, b = fid[q[1]].properties.c, vn = q[0] === "VNM" || q[1] === "VNM" ? 1 : 0;
         var w = 1 + 6 * Math.sqrt(q[2] / mx), p = { n: n, vn: vn, w: w };
         out.push({ type: "Feature", properties: p, geometry: { type: "LineString", coordinates: arc(a, b) } });
-        out.push({ type: "Feature", properties: p, geometry: { type: "Point", coordinates: b } });
+        out.push({ type: "Feature", properties: p, geometry: { type: "Point", coordinates: arc(a, b)[32] } });
       });
       return { type: "FeatureCollection", features: out };
     }

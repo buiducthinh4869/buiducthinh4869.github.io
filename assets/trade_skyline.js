@@ -222,8 +222,8 @@
       });
       header(y, rows); rank(y, rows); keys();
       yearMark.textContent = y;
+      if (S.fl) S.fl.update(y, why);   // before the style check: adding the flow source leaves the style loading for a moment
       if (!S.map || !S.map.isStyleLoaded()) return;
-      if (S.fl) S.fl.update(y, why);
       var dur = T.dur(why === "play" ? 650 : why === "init" || why === "lang" || why === "mode" ? 0 : 600);
       var from = {}, ids = Object.keys(T2);
       ids.forEach(function (id) {

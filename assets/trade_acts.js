@@ -7,6 +7,9 @@
   var T = window.TA;
   if (!T || !window.d3) return;
   T.add({
+    bi_title: "In {y}, {c} imported {X}; products with import RCA of 1 or more made up {p} of it",
+    bi_take: "Largest import in {y}: {k} ({p} of the country's imports, {s} of world imports); largest supplier {sup} ({d}).",
+    bi_sh: "Share of the country's imports:", bi_shade: "Each chapter has its own shade of its industry's colour. Full colour: import RCA of 1 or more; light: below 1; pale: small products grouped by chapter",
     cfind: "Country: type a name or code", b_title: "In {y}, {c} exported {X}; products with RCA of 1 or more made up {p} of it",
     b_take: "Largest export in {y}: {k} ({p} of the country's exports, {s} of the world market).", b_rest: "Smaller products, chapter {h}",
     b_n: "{n} products", b_sh: "Share of the country's exports:", b_spec: "RCA of 1 or more", b_nspec: "RCA below 1", b_restk: "Products below the threshold", b_shade: "Each chapter has its own shade of its industry's colour. Full colour: RCA of 1 or more; light: RCA below 1; pale: small products grouped by chapter",
@@ -22,6 +25,9 @@
     t_title: "{c}: Fitness rank {a} in {y0}, {b} in {y1}", t_add: "Add a country to compare", t_lf: "Fitness (log)", t_nr: "Products with RCA of 1 or more",
     t_take: "{c} exported {a} products with RCA of 1 or more in {y0} and {b} in {y1}.", t_rm: "Remove {c}"
   }, {
+    bi_title: "Năm {y}, {c} nhập khẩu {X}; các sản phẩm có RCA nhập khẩu từ 1 trở lên chiếm {p}",
+    bi_take: "Mặt hàng nhập khẩu lớn nhất năm {y}: {k} ({p} nhập khẩu của nước này, {s} nhập khẩu thế giới); nhà cung cấp lớn nhất {sup} ({d}).",
+    bi_sh: "Tỷ trọng trong nhập khẩu của nước:", bi_shade: "Mỗi chương có một sắc riêng trong tông màu của ngành. Màu đậm: RCA nhập khẩu từ 1 trở lên; màu nhạt: dưới 1; màu rất nhạt: sản phẩm nhỏ gộp theo chương",
     cfind: "Quốc gia: gõ tên hoặc mã", b_title: "Năm {y}, {c} xuất khẩu {X}; các sản phẩm có RCA từ 1 trở lên chiếm {p}",
     b_take: "Mặt hàng xuất khẩu lớn nhất năm {y}: {k} ({p} xuất khẩu của nước này, {s} thị trường thế giới).", b_rest: "Sản phẩm nhỏ, chương {h}",
     b_n: "{n} sản phẩm", b_sh: "Tỷ trọng trong xuất khẩu của nước:", b_spec: "RCA từ 1 trở lên", b_nspec: "RCA dưới 1", b_restk: "Sản phẩm dưới ngưỡng", b_shade: "Mỗi chương có một sắc riêng trong tông màu của ngành. Màu đậm: RCA từ 1 trở lên; màu nhạt: RCA dưới 1; màu rất nhạt: sản phẩm nhỏ gộp theo chương",
@@ -53,20 +59,22 @@
   // ------------------------------------------------------------------ 1. export basket (treemap)
   T.mount("basket", [], function (fig) {
     csearch(fig, ".ta-cfind"); onC(fig);
+    if (!fig._ontm && T.on) { fig._ontm = 1; T.on("tm", function () { draw(); }); }   // Exports | Imports switch
     var tb = T.timebar(fig, { id: "basket", min: T.Y[0], max: T.YL, onChange: function () { draw(); } });
     function draw() {
-      var iso = T.st.c, y = tb.st.y;
-      T.loadC(iso).then(function (cf) {
-        if (iso !== T.st.c) return;
-        var plot = T.plot(fig), W = plot.clientWidth, H = T.narrow(W) ? 380 : 460, rows = (cf.y[String(y)] || []).map(T.crow);
-        var tot = cX(iso, y), note = fig.querySelector(".cp-note");
+      var iso = T.st.c, y = tb.st.y, im = !!(T.imp && T.imp());
+      (im ? T.loadCI(iso) : T.loadC(iso)).then(function (cf) {
+        if (iso !== T.st.c || im !== !!(T.imp && T.imp())) return;
+        var plot = T.plot(fig), W = plot.clientWidth, H = T.narrow(W) ? 380 : 460, rows = (cf.y[String(y)] || []).map(im ? T.icrow : T.crow);
+        var tot = im ? (T.C.M[iso] || [])[yi(y)] : cX(iso, y), note = fig.querySelector(".cp-note");
         note.textContent = cf.thr > 1000 ? T.t("b_thr", { v: T.nf(cf.thr / 1000, 0) }) : "";
         if (!rows.length || !tot) { plot.appendChild(T.el("p", "cp-note", T.t("nodata"))); T.title(fig, T.cname(iso) + " · " + y); T.take(fig, ""); return; }
         var spec = d3.sum(rows, function (r) { return r.rca >= 1 ? r.x : 0; });
         // colour = industry group; full colour for RCA of 1 or more, a light tint below 1, a pale tint for grouped small products
         function fillOf(r) { var s = T.CH(r.rest ? r.h : r.k); return r.rest ? T.light(s, 0.78) : r.rca >= 1 ? s : T.light(s, 0.62); }
-        T.title(fig, T.t("b_title", { y: y, c: T.cname(iso), X: T.usd(tot), p: T.pct(spec / tot, 0) }));
-        T.take(fig, T.t("b_take", { y: y, k: T.pshort(rows[0].k, 50) + " (HS " + rows[0].k + ")", p: T.pct(rows[0].x / tot, 1), s: T.pct(rows[0].s, 1) }));
+        T.title(fig, T.t(im ? "bi_title" : "b_title", { y: y, c: T.cname(iso), X: T.usd(tot), p: T.pct(spec / tot, 0) }));
+        T.take(fig, T.t(im ? "bi_take" : "b_take", { y: y, k: T.pshort(rows[0].k, 50) + " (HS " + rows[0].k + ")", p: T.pct(rows[0].x / tot, 1), s: T.pct(rows[0].s, 1),
+          sup: rows[0].sup ? T.cname(rows[0].sup) : "–", d: T.pct(rows[0].dep, 0) }));
         var byCh = {};
         rows.forEach(function (r) { var h = r.k.slice(0, 2); (byCh[h] = byCh[h] || []).push(r); });
         ((cf.rest || {})[String(y)] || []).forEach(function (q) { if (q[1] > 0) (byCh[q[0]] = byCh[q[0]] || []).push({ rest: 1, h: q[0], x: q[1], n: q[2] }); });
@@ -89,14 +97,18 @@
         });
         T.hover(leaf, function (d) {
           var r = d.data;
-          if (r.rest) return T.card({ h: T.t("b_rest", { h: r.h + " " + T.ch(r.h) }), rows: [[T.t("value"), T.usd(r.x)], [T.t("b_sh"), T.pct(r.x / tot, 1)]], m: [T.t("b_n", { n: r.n })] });
+          if (r.rest) return T.card({ h: T.t("b_rest", { h: r.h + " " + T.ch(r.h) }), rows: [[T.t(im ? "ivalue" : "value"), T.usd(r.x)], [T.t(im ? "bi_sh" : "b_sh"), T.pct(r.x / tot, 1)]], m: [T.t("b_n", { n: r.n })] });
+          if (im) return T.card({ h: T.pshort(r.k, 60) + " (HS " + r.k + ")", sw: fillOf(r),
+            rows: [[T.t("ivalue"), T.usd(r.x)], [T.t("bi_sh"), T.pct(r.x / tot, 1)], [T.t("ishare"), T.pct(r.s, 1)], [T.t("ircam"), T.rca(r.rca)],
+              [T.t("idep"), r.sup ? T.t("idep_v", { c: T.cname(r.sup), p: T.pct(r.dep, 0) }) : T.t("nodata")]],
+            m: [T.sname(T.sect(r.k)) + " · " + T.t("ch") + " " + r.k.slice(0, 2) + ": " + T.ch(r.k.slice(0, 2))] });
           return T.card({ h: T.pshort(r.k, 60) + " (HS " + r.k + ")", sw: fillOf(r),
             rows: [[T.t("value"), T.usd(r.x)], [T.t("b_sh"), T.pct(r.x / tot, 1)], [T.t("share"), T.pct(r.s, 1)], [T.t("rca"), T.rca(r.rca)], [T.t("spp"), r.pct == null ? T.t("nodata") : T.nf(r.pct, 0)]],
             m: [T.sname(T.sect(r.k)) + " · " + T.t("ch") + " " + r.k.slice(0, 2) + ": " + T.ch(r.k.slice(0, 2))] });
         });
         // key: the industry groups present, largest first, then how the shade reads
         var gs = root.children.map(function (d) { return d.data.s; });
-        T.key(plot, gs.map(function (s) { return { k: "box", c: s[3], t: T.sname(s), tone: 1 }; }).concat([{ k: "text", t: T.t("b_shade") }]));
+        T.key(plot, gs.map(function (s) { return { k: "box", c: s[3], t: T.sname(s), tone: 1 }; }).concat([{ k: "text", t: T.t(im ? "bi_shade" : "b_shade") }]));
       }).catch(function (e) { T.fail(fig, e); });
     }
     draw();

@@ -242,7 +242,7 @@
     io.observe(e);
   };
   // mount(id, [json names], draw(fig, data...)): lazy; redraw on width and language change; one retry on failure
-  var FOCUS_FIGS = ["choke", "bump", "imports", "dumbbell"];
+  var FOCUS_FIGS = ["choke", "bump", "imports", "dumbbell", "tool"];   // tool: the main suppliers of section 11 (imports)
   T.mount = function (id, files, draw) {
     doc.querySelectorAll('figure[data-ta="' + id + '"]').forEach(function (fig) {
       function get() { return Promise.all([T.ready].concat(files.map(T.load))); }

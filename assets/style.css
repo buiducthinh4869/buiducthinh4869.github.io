@@ -1526,3 +1526,12 @@ html:not(.js) .housing-teaser > :not(figcaption), .housing-failed .housing-tease
 .ta-who-s { font-family: var(--sans); font-size: 0.78rem; color: var(--muted); }
 .ta-cdot { display: inline-block; width: 0.55rem; height: 0.55rem; border-radius: 50%; margin-right: 0.4rem; vertical-align: 0.05rem; }
 .ta-sky .cp-sky-lab, .trade-teaser .cp-sky-lab { border-left-width: 3px; }
+
+/* ---------------------------------------------------------------- Trade atlas: imports and network (1.1) */
+.ta-tm { display: inline-flex; }
+.ta-tm button { font-weight: 500; }
+.ta-flt { display: inline-flex; align-items: center; gap: 0.35rem; font-family: var(--sans); font-size: 0.8125rem; cursor: pointer; }
+.ta-flt input { margin: 0; accent-color: var(--ink); }
+.ta-sky-side { order: 0; font-family: var(--sans); font-size: 0.7rem; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase;
+  padding: 0.05rem 0.45rem; border: 1px solid var(--rule); border-radius: 999px; color: var(--ink); }
+.ta-flkey { margin-top: 0.2rem; }

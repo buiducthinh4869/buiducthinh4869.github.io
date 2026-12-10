@@ -1489,3 +1489,33 @@ html:not(.js) .housing-teaser > :not(figcaption), .housing-failed .housing-tease
 .ta-axt { margin: 0.1rem 0 0.4rem; }
 .ta-skyfind { flex: 1 1 16rem; max-width: 24rem; }
 .ta-skyfind .ta-search { width: 100%; }
+
+/* ---------- Trade atlas: folded guide and term definitions on hover or tap (trade_terms.js; Thinh, 2026-12-10) ---------- */
+.at-pfold { max-width: 40rem; }
+@media (min-width: 1000px) { .at-primer .at-pfold { margin-left: auto; } }
+.at-pfold > summary { cursor: pointer; font-family: var(--sans); font-size: 0.9rem; color: var(--accent); padding: 0.2rem 0; }
+.at-pfold[open] > summary { margin-bottom: 0.8rem; }
+.tt { border-bottom: 1px dotted rgba(35, 39, 43, 0.55); cursor: help; }
+.tt:hover, .tt:focus-visible { border-bottom-style: solid; outline: none; }
+.tt-pop { pointer-events: none; max-width: 20rem; }
+.cp-key-note { color: var(--muted); }
+
+/* ---------- Trade atlas, section 11 as charts (trade_tool.js; Thinh, 2026-12-10) ---------- */
+.ta-tool2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem 3rem; }
+@media (min-width: 900px) { .ta-tool2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .ta-tool2 .ta-wide { grid-column: 1 / -1; } }
+.ta-tool2 .ta-tp h3 { margin: 0 0 0.2rem; font-family: var(--sans); font-size: 0.95rem; font-weight: 500; }
+.ta-tsub { margin: 0 0 0.6rem; font-family: var(--sans); font-size: 0.78rem; color: var(--muted); }
+.ta-heads { display: flex; flex-wrap: wrap; gap: 1rem 3rem; padding: 0.4rem 0 1rem; border-bottom: 1px solid var(--rule); }
+.ta-head-l { font-family: var(--sans); font-size: 0.78rem; color: var(--muted); }
+.ta-head-v { font-family: var(--serif); font-size: 2rem; line-height: 1.15; color: var(--ink); font-variant-numeric: tabular-nums; }
+.ta-head-s { font-family: var(--sans); font-size: 0.75rem; color: var(--muted); }
+.ta-heads .cp-note { flex-basis: 100%; margin: 0; }
+.ta-tool2 svg { display: block; max-width: 100%; height: auto; overflow: visible; }
+/* the product and its industry on the opening map and in its title (Thinh, 2026-12-10) */
+.ta-hl { font-style: italic; }   /* the product name in the industry colour (set in trade_skyline.js) */
+.ta-sky-prod { position: absolute; left: 14px; top: 3.6rem; z-index: 2; max-width: 22rem; padding: 0.35rem 0.6rem 0.4rem; border-left: 4px solid var(--hl, var(--ink));
+  background: rgba(250, 249, 245, 0.9); font-family: var(--sans); pointer-events: none; }
+.ta-sky-sec { font-size: 0.72rem; color: var(--muted); }
+.ta-sky-pn { font-family: var(--serif); font-size: 1rem; line-height: 1.25; color: var(--ink); }
+.ta-sky-hs { font-size: 0.72rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) { .ta-sky-prod { top: 2.6rem; max-width: 62%; } .ta-sky-pn { font-size: 0.85rem; } }

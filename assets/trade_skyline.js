@@ -11,7 +11,7 @@
   var T = window.TA;
   if (!T || !window.d3) return;
   T.add({
-    sk_title: "In {y}, {lead} sold {s} of world exports of {p}; {n} countries had at least 1%",
+    sk_ch: "HS chapter", sk_title: "In {y}, {lead} sold {s} of world exports of {p}; {n} countries had at least 1%",
     sk_title1: "In {y}, no country reached 1% of world exports of {p}",
     sk_sum: "{p} (HS {k}) · world exports {X} · concentration (HHI) {h} · {n} countries with 1% or more · leader {lead} ({s})",
     sk_t1: "On the US Section 301 lists (from list {l}, up to {tau}% at end 2019).", sk_t0: "Not on the US Section 301 lists of 2018–2019.", sk_tn: "Section 301: no US tariff line matches this product code (no data).",
@@ -21,7 +21,7 @@
     sk_nogl: "This view needs WebGL, which this browser does not offer. The ranking list beside it shows the same shares.",
     sk_nopoly: "not on the map", sk_bec: "Colour: end use of the product ({g})", sk_vn: "Vietnam: ink outline"
   }, {
-    sk_title: "Năm {y}, {lead} chiếm {s} xuất khẩu {p} của thế giới; {n} nước có từ 1% trở lên",
+    sk_ch: "Chương HS", sk_title: "Năm {y}, {lead} chiếm {s} xuất khẩu {p} của thế giới; {n} nước có từ 1% trở lên",
     sk_title1: "Năm {y}, không nước nào đạt 1% xuất khẩu {p} của thế giới",
     sk_sum: "{p} (HS {k}) · xuất khẩu thế giới {X} · mức tập trung (HHI) {h} · {n} nước có từ 1% trở lên · dẫn đầu {lead} ({s})",
     sk_t1: "Thuộc danh sách thuế Section 301 của Mỹ (từ danh sách {l}, tối đa {tau}% cuối 2019).", sk_t0: "Không thuộc danh sách thuế Section 301 của Mỹ 2018–2019.", sk_tn: "Section 301: không có dòng thuế nào của Mỹ khớp với mã sản phẩm này (không có dữ liệu).",
@@ -49,7 +49,7 @@
     mlP = from(0); mlP.catch(function () { mlP = null; }); return mlP;
   }
   function glOK() { try { var c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (e) { return false; } }
-  var HM = 6e6, SHR = 0.42, RMIN = 1.1;          // metres of column for a share of 1; shrink factor; minimum footprint radius (degrees)
+  var HM = 6e6, SHR = 0.58, RMIN = 1.3;          // metres of column for a share of 1; shrink factor; minimum footprint radius (degrees)
   function geo() { return fetch("data/carbon/geo.json").then(function (r) { if (!r.ok) throw new Error("geo.json " + r.status); return r.json(); }); }
 
   T.mount("sky", [], function (fig) {
@@ -70,6 +70,8 @@
     (ctl || bar).appendChild(angle);
     var viewBar = fig.querySelector(".ta-skyview"), modeBar = fig.querySelector(".ta-skymode"), findBox = fig.querySelector(".ta-skyfind");
     var yearMark = T.el("div", "cp-sky-year"); box.appendChild(yearMark);
+    // which product and industry the map shows, written on the map under the year (Thinh, 2026-12-10)
+    var prodMark = T.el("div", "ta-sky-prod"); box.appendChild(prodMark);
     var listH = T.el("p", "cp-sky-lh"), list = T.el("ol", "cp-sky-list"); side.appendChild(listH); side.appendChild(list);
     var srch = null;
     if (findBox) srch = T.search(findBox, { ph: function () { return T.t("sk_find"); }, find: function (q) { return T.findK(q, 10); },
@@ -131,7 +133,7 @@
     }
     // ---------------------------------------------------------------- the map
     var cur = {}, shown = {}, anim = null, hov = null;
-    var VIEW = nar ? { center: [75, 24], zoom: 0.62, pitch: 40, bearing: -10 } : { center: [40, 25], zoom: 1.1, pitch: 46, bearing: -10 };
+    var VIEW = nar ? { center: [75, 30], zoom: 0.62, pitch: 40, bearing: -10 } : { center: [40, 31], zoom: 1.15, pitch: 46, bearing: -10 };
     function build(ml) {
       S.ml = ml;
       var map = S.map = new ml.Map({
@@ -140,8 +142,8 @@
         doubleClickZoom: !TZ, keyboard: false, boxZoom: !TZ, renderWorldCopies: false, maxPitch: 70, minZoom: 0, maxZoom: 6,
         center: VIEW.center, zoom: VIEW.zoom, pitch: S.v === "2d" ? 0 : VIEW.pitch, bearing: S.v === "2d" ? 0 : VIEW.bearing,
         style: { version: 8, sources: { g: { type: "geojson", data: fc, promoteId: "id" }, t: { type: "geojson", data: { type: "FeatureCollection", features: [] }, promoteId: "id" } }, layers: [
-          { id: "bg", type: "background", paint: { "background-color": T.PAPER } },
-          { id: "land", type: "fill", source: "g", paint: { "fill-color": ["coalesce", ["feature-state", "base"], T.NONE], "fill-outline-color": "#d9d5cb" } },
+          { id: "bg", type: "background", paint: { "background-color": "#e3ecef" } },   // sea, a light tint of the housing water colour
+          { id: "land", type: "fill", source: "g", paint: { "fill-color": ["coalesce", ["feature-state", "base"], "#f1eee6"], "fill-outline-color": "#d6d1c5" } },
           { id: "vn", type: "line", source: "g", filter: ["==", ["get", "k"], "VNM"], paint: { "line-color": T.INK, "line-width": 1.6 } },
           { id: "ext", type: "fill-extrusion", source: "t", paint: {
             "fill-extrusion-color": ["coalesce", ["feature-state", "col"], T.NONE],
@@ -191,11 +193,11 @@
     function paint(why) {
       if (!S.tb || !S.F) return;
       var y = S.tb.st.y, rows = rowsOf(y), T2 = {}, flat = S.v === "2d";
-      feats.forEach(function (q) { T2[q.id] = { h: 0, col: T.NONE, base: T.NONE }; });
+      feats.forEach(function (q) { T2[q.id] = { h: 0, col: T.NONE, base: "#f1eee6" }; });
       rows.forEach(function (r) {
         var q = fid[r.i]; if (!q) return;
         var col = colOf(r);
-        T2[q.id] = { h: flat ? 0 : r.s * HM, col: col, base: flat ? col : d3.interpolateRgb(col, T.PAPER)(0.55), r: r };
+        T2[q.id] = { h: flat ? 0 : r.s * HM, col: col, base: flat ? col : d3.interpolateRgb(col, T.PAPER)(0.28), r: r };
       });
       header(y, rows); rank(y, rows); keys();
       yearMark.textContent = y;
@@ -252,6 +254,17 @@
       if (!st) { sum.textContent = ""; T.title(fig, T.t("nodata")); return; }
       var lead = st[3] ? T.cname(st[3]) : "–";
       T.title(fig, st[2] > 0 ? T.t("sk_title", { y: y, lead: lead, s: T.pct(st[4], 0), p: name, n: st[2] }) : T.t("sk_title1", { y: y, p: name }));
+      // the product name in the title is marked with its industry colour
+      var sec = T.sect(S.k), h = fig.querySelector(".cp-ftitle"), tx = h ? h.textContent : "", ix = tx.indexOf(name);
+      if (h && ix >= 0) {
+        h.textContent = ""; h.appendChild(document.createTextNode(tx.slice(0, ix)));
+        var hl = T.el("span", "ta-hl", name); hl.style.color = T.onDark(sec[3]) ? sec[3] : d3.color(sec[3]).darker(0.9).formatHex(); h.appendChild(hl);
+        h.appendChild(document.createTextNode(tx.slice(ix + name.length)));
+      }
+      prodMark.textContent = ""; prodMark.style.setProperty("--hl", sec[3]);
+      prodMark.appendChild(T.el("div", "ta-sky-sec", T.sname(sec) + " · " + T.t("sk_ch") + " " + S.k.slice(0, 2)));
+      prodMark.appendChild(T.el("div", "ta-sky-pn", T.pshort(S.k, 64)));
+      prodMark.appendChild(T.el("div", "ta-sky-hs", "HS " + S.k + " · " + T.usd(st[0])));
       sum.textContent = T.t("sk_sum", { p: T.pname(S.k), k: S.k, X: T.usd(st[0]), h: T.nf(st[1], 3), n: st[2], lead: lead, s: T.pct(st[4], 1) });
       s301.textContent = !p || p[4] == null ? T.t("sk_tn") : p[4] ? T.t("sk_t1", { l: p[6], tau: T.nf(p[5], 0) }) : T.t("sk_t0");
     }

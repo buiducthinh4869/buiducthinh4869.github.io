@@ -69,14 +69,32 @@
   // ------------------------------------------------------------------ colours (validated with the dataviz palette script)
   T.INK = "#23272b"; T.MUTED = "#6b6f72"; T.RULE = "#e4e1d8"; T.PAPER = "#faf9f5"; T.NONE = "#ebe8df";
   T.RAMP = ["#efe6cf", "#d3bb8f", "#c49a62", "#ad7a45", "#8f5a32", "#6b3c26", "#45231c"];   // one warm hue, light to dark (housing price ramp)
+  // multi-hue ramps, lightness falling steadily (L* 91 to 26 and 90 to 20; Thinh asked for more colour, 2026-12-10)
+  T.SPPR = ["#f6e7a1", "#c3dd8c", "#7cc49a", "#3fa6a3", "#2c7fa7", "#3a5b9c", "#3a3474"];   // SPP: yellow, green, teal, blue, indigo
+  T.RCAR = ["#fbe0b0", "#f5b678", "#ec8a57", "#d6604b", "#b03e50", "#7d2b56", "#47204d"];   // RCA: sand, orange, red, plum
   T.SPPB = [40, 60, 75, 85, 92, 97];             // SPP percentile class edges
   T.RCAB = [0.5, 1, 2, 4, 8, 16];
   function cls(v, b) { var i = 0; while (i < b.length && v >= b[i]) i++; return i; }
-  T.sppCol = function (p) { return p == null ? T.NONE : T.RAMP[cls(p, T.SPPB)]; };
-  T.rcaCol = function (r) { return r == null ? T.NONE : T.RAMP[cls(r, T.RCAB)]; };
+  T.sppCol = function (p) { return p == null ? T.NONE : T.SPPR[cls(p, T.SPPB)]; };
+  T.rcaCol = function (r) { return r == null ? T.NONE : T.RCAR[cls(r, T.RCAB)]; };
   T.BEC = { int: "#2a6fc0", cap: "#d9632e", cons: "#179a6c", mix: "#5a4ac4" };
   T.SRC = { CHN: "#d9632e", MEX: "#2a6fc0", TWN: "#179a6c", KOR: "#c98a00", IND: "#c95f8c" };   // others grey, Vietnam ink
   T.TREAT = "#d9632e"; T.UNTREAT = "#2a6fc0";
+  // fifteen industry groups of HS chapters, each with its own colour (treemap, country lookup; Thinh, 2026-12-10)
+  T.SECT = [
+    ["agri", 1, 15, "#8db35a", "Farm and fish products", "Nông, thủy sản"], ["food", 16, 24, "#d4b13f", "Food, drinks and tobacco", "Thực phẩm, đồ uống, thuốc lá"],
+    ["min", 25, 27, "#8a7360", "Minerals and fuels", "Khoáng sản, nhiên liệu"], ["chem", 28, 38, "#c95f8c", "Chemicals and medicines", "Hóa chất, dược phẩm"],
+    ["plas", 39, 40, "#9b6fc9", "Plastics and rubber", "Nhựa, cao su"], ["wood", 41, 49, "#b07a43", "Leather, wood and paper", "Da, gỗ, giấy"],
+    ["tex", 50, 63, "#ec8a4d", "Textiles and garments", "Dệt may"], ["shoe", 64, 67, "#d6604b", "Footwear and headgear", "Giày dép, mũ"],
+    ["stone", 68, 71, "#9fb6bd", "Stone, glass and jewellery", "Đá, thủy tinh, trang sức"], ["metal", 72, 83, "#6f8794", "Metals", "Kim loại"],
+    ["mach", 84, 84, "#2a6fc0", "Machinery", "Máy móc"], ["elec", 85, 85, "#2fa3b5", "Electronics and electrical", "Điện tử, thiết bị điện"],
+    ["veh", 86, 89, "#5a4ac4", "Vehicles and transport", "Phương tiện vận tải"], ["inst", 90, 92, "#179a6c", "Instruments and clocks", "Dụng cụ, thiết bị chính xác"],
+    ["oth", 93, 99, "#b5ad9e", "Furniture, toys and other", "Nội thất, đồ chơi, khác"]
+  ];
+  T.sect = function (hs2) { var n = +String(hs2).slice(0, 2); for (var i = 0; i < T.SECT.length; i++) if (n >= T.SECT[i][1] && n <= T.SECT[i][2]) return T.SECT[i]; return T.SECT[T.SECT.length - 1]; };
+  T.sname = function (s) { return T.vi() ? s[5] : s[4]; };
+  T.light = function (col, t) { return d3.interpolateRgb(col, T.PAPER)(t); };
+  T.onDark = function (col) { var c = d3.rgb(col); return (0.299 * c.r + 0.587 * c.g + 0.114 * c.b) < 150; };
 
   // ------------------------------------------------------------------ data
   var cache = {};
@@ -220,6 +238,7 @@
   T.key = function (parent, items) {
     var box = T.el("div", "cp-key");
     items.forEach(function (it) {
+      if (it.k === "text") { box.appendChild(T.el("span", "cp-key-i cp-key-note", it.t)); return; }
       var row = T.el("span", "cp-key-i"), sv = d3.select(row).append("svg").attr("width", 22).attr("height", 12).attr("aria-hidden", "true");
       if (it.k === "line" || it.k === "dash") sv.append("line").attr("x1", 1).attr("x2", 21).attr("y1", 6).attr("y2", 6).attr("stroke", it.c).attr("stroke-width", it.w || 2).attr("stroke-dasharray", it.k === "dash" ? "4 3" : null);
       else if (it.k === "dot") sv.append("circle").attr("cx", 11).attr("cy", 6).attr("r", 4.5).attr("fill", it.c).attr("stroke", it.s || "none").attr("stroke-width", 1.5);
@@ -240,8 +259,8 @@
     edges.forEach(function (e) { box.appendChild(T.el("span", "cp-ramp-e", e)); });
     return box;
   };
-  T.sppKey = function () { return T.rampKey(T.vi() ? "Phân vị SPP" : "SPP percentile", T.RAMP, [""].concat(T.SPPB.map(String)), ""); };
-  T.rcaKey = function () { return T.rampKey("RCA", T.RAMP, [""].concat(T.RCAB.map(function (v) { return T.nf(v, v < 1 ? 1 : 0); })), ""); };
+  T.sppKey = function () { return T.rampKey(T.vi() ? "Phân vị SPP" : "SPP percentile", T.SPPR, [""].concat(T.SPPB.map(String)), ""); };
+  T.rcaKey = function () { return T.rampKey("RCA", T.RCAR, [""].concat(T.RCAB.map(function (v) { return T.nf(v, v < 1 ? 1 : 0); })), ""); };
   T.seg = function (box, items, val, on) {
     box.textContent = "";
     items.forEach(function (it) {

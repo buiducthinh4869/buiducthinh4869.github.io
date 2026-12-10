@@ -137,8 +137,13 @@
     var planned = {};
     W.ins.forEach(function (ins) { if ((ins.s === "D" || ins.s === "C") && Array.isArray(ins.k)) ins.k.forEach(function (k) { (planned[k] = planned[k] || []).push(ins); }); });
     var st = fig._st || (fig._st = { mode: "wb", y: +fig.querySelector("#cp-map-year").value });
+    // a state, province or city also pays its country's national instruments. Canada is left out: the federal
+    // backstop applied only in some provinces and years (see the note under the map).
+    var PAR = { CN: "CHN", ES: "ESP", JP: "JPN", MX: "MEX", RU: "RUS", US: "USA", "CITY-Shenzhen": "CHN", "CITY-Minneapolis": "USA" };
+    function keysOf(k) { var q = PAR[k] || (k.length > 3 && PAR[k.slice(0, 2)]); return q ? [k, q] : [k]; }
     function stateOf(k, y) {
-      var yi = y - Y0, on = (byKey[k] || []).filter(function (e) { return y >= e.a && y <= e.b && e.ins.p[yi] > 0; });
+      var yi = y - Y0, on = [];
+      keysOf(k).forEach(function (q) { (byKey[q] || []).forEach(function (e) { if (y >= e.a && y <= e.b && e.ins.p[yi] > 0) on.push(e); }); });
       if (!on.length) return null;
       var types = {}, p = 0;
       on.forEach(function (e) { types[e.ins.t] = 1; p = Math.max(p, e.ins.p[yi]); });

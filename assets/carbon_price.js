@@ -11,7 +11,7 @@
     wf_take: "In {y}, fuel excise taxes were larger than carbon taxes and permit prices together in {n} of {m} country-sectors. In {neg} the net rate was below zero.",
     wf_strip: "Net effective carbon rate, {s}, {y}, all countries (click a dot to choose a country)",
     wf_none: "No OECD data for this country, sector and year.",
-    fr_take: "In {y}, the median firm in electricity paid on average {e}% of the permit price after free permits. In industry it paid {i}%.",
+    fr_take: "In {y}, in the median country, electricity paid on average {e}% of the permit price after free permits. In industry the figure was {i}%.",
     fr_mk: "Permit price", fr_av: "Average price paid after free permits", fr_share: "Average paid: {v}% of the permit price",
     fr_none: "No permit price in this sector."
   }, {
@@ -23,7 +23,7 @@
     wf_take: "Năm {y}, thuế tiêu thụ nhiên liệu lớn hơn tổng thuế carbon và giá giấy phép ở {n} trong {m} cặp nước và ngành. Ở {neg} cặp, giá ròng thấp hơn 0.",
     wf_strip: "Giá carbon hiệu dụng ròng, {s}, {y}, mọi nước (bấm vào một chấm để chọn nước)",
     wf_none: "OECD không có dữ liệu cho nước, ngành và năm này.",
-    fr_take: "Năm {y}, doanh nghiệp trung vị ngành điện trả trung bình {e}% giá giấy phép sau khi tính hạn ngạch miễn phí. Trong công nghiệp, con số này là {i}%.",
+    fr_take: "Năm {y}, ở nước trung vị, ngành điện trả trung bình {e}% giá giấy phép sau khi tính hạn ngạch miễn phí. Trong công nghiệp, con số này là {i}%.",
     fr_mk: "Giá giấy phép", fr_av: "Giá trung bình thực trả sau hạn ngạch miễn phí", fr_share: "Trả trung bình: {v}% giá giấy phép",
     fr_none: "Ngành này không có giá giấy phép."
   });
@@ -127,13 +127,13 @@
   // ------------------------------------------------------------------ 6. free permits: dumbbells
   C.mount("free", ["oecd"], function (fig, O) {
     var f = C.meta.facts, Y = String(f.oecd_year), M = O.measures.indexOf("MPERPRI"), A = O.measures.indexOf("AVPERPRI");
-    var secs = O.sectors.filter(function (s) { return Object.keys(O.c).some(function (c) { var q = O.c[c][s] && O.c[c][s][Y]; return q && q[M] > 0; }); });
+    var secs = O.sectors.filter(function (s) { return Object.keys(O.c).some(function (c) { var q = O.c[c][s] && O.c[c][s][Y]; return q && q[M] > 1; }); });
     var st = fig._st || (fig._st = { s: secs.indexOf("INDUSTRY") >= 0 ? "INDUSTRY" : secs[0] });
     seg(fig.querySelector("#cp-fr-s"), secs.map(function (s) { return [s, C.t(s)]; }), st.s, function (s) { st.s = s; draw(); });
     var plot = C.plot(fig), w = plot.clientWidth, nar = C.narrow(w);
     function draw() {
       plot.textContent = "";
-      var rows = Object.keys(O.c).map(function (c) { var q = O.c[c][st.s] && O.c[c][st.s][Y]; return q && q[M] > 0 ? { c: c, m: q[M], a: Math.min(q[A] || 0, q[M]) } : null; })
+      var rows = Object.keys(O.c).map(function (c) { var q = O.c[c][st.s] && O.c[c][st.s][Y]; return q && q[M] > 1 ? { c: c, m: q[M], a: Math.min(q[A] || 0, q[M]) } : null; })
         .filter(Boolean).sort(function (p, q) { return q.m - p.m || q.a - p.a; });
       if (!rows.length) { plot.appendChild(C.el("p", "cp-src", C.t("fr_none"))); return; }
       var rh = 17, m = { t: 26, r: 14, b: 28, l: nar ? 96 : 150 }, h = m.t + rh * rows.length + m.b;

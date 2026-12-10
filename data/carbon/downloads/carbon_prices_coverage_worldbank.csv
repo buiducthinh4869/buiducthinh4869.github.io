@@ -811,7 +811,7 @@ Tax_DK,Denmark carbon tax,tax,Denmark,2021,27.9,27.9,0.0381
 Tax_DK,Denmark carbon tax,tax,Denmark,2022,26.4,24.6,0.0362
 Tax_DK,Denmark carbon tax,tax,Denmark,2023,26.3,23.7,0.0334
 Tax_DK,Denmark carbon tax,tax,Denmark,2024,28.4,24.9,0.0324
-Tax_DK,Denmark carbon tax,tax,Denmark,2025,1.08,0.927,0.0316
+Tax_DK,Denmark carbon tax,tax,Denmark,2025,,,0.0316
 Tax_DK,Denmark carbon tax,tax,Denmark,2026,116.0,99.5,0.0316
 Tax_MX_Durango,Durango carbon tax,tax,Durango,1990,,,0.0
 Tax_MX_Durango,Durango carbon tax,tax,Durango,1991,,,0.0
@@ -885,7 +885,7 @@ Tax_EE,Estonia carbon tax,tax,Estonia,2021,2.35,2.35,0.0029
 Tax_EE,Estonia carbon tax,tax,Estonia,2022,2.21,2.06,0.0033
 Tax_EE,Estonia carbon tax,tax,Estonia,2023,2.17,1.96,0.0026
 Tax_EE,Estonia carbon tax,tax,Estonia,2024,2.15,1.89,0.0024
-Tax_EE,Estonia carbon tax,tax,Estonia,2025,27.0,23.0,0.0024
+Tax_EE,Estonia carbon tax,tax,Estonia,2025,,,0.0024
 Tax_EE,Estonia carbon tax,tax,Estonia,2026,2.32,1.98,0.0024
 ETS_EU,EU ETS,ets,EU27+,1990,,,0.0
 ETS_EU,EU ETS,ets,EU27+,1991,,,0.0

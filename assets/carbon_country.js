@@ -11,7 +11,7 @@
     cc_e: "Effective price over all CO₂, 2021 US$ a tonne", cc_ne: "No effective price: the country is not in the emissions-weighted carbon price data.", cc_e0: "The effective price was zero in every year to {y}.",
     cc_h: "Sectors with a carbon price", cc_nh: "No sector with a carbon price in the World Carbon Pricing Database (to {y}).",
     cc_o: "OECD breakdown, all energy use, {y}, € a tonne", cc_no: "Not covered by the OECD Net Effective Carbon Rates.",
-    cc_k: "CO₂ and its parts, % change since {y}", cc_nk: "No GDP, energy or CO₂ series for this country.", cc_kev: "First national price: {y} ({t})",
+    cc_k: "CO₂ and its parts, log change × 100 since {y}", cc_nk: "No GDP, energy or CO₂ series for this country.", cc_kev: "First national instrument in force: {y} ({t})",
     cc_r: "Revenue from carbon pricing, US$ million (current dollars)", cc_nr: "No revenue reported.",
     cc_sub: "subnational", cc_eu: "as a member of the EU ETS since {y}", cc_q: "Type a country", cc_nores: "No match"
   }, {
@@ -21,7 +21,7 @@
     cc_e: "Giá hiệu dụng trên toàn bộ CO₂, USD năm 2021 mỗi tấn", cc_ne: "Không có giá hiệu dụng: nước này không có trong dữ liệu giá carbon bình quân theo phát thải.", cc_e0: "Giá hiệu dụng bằng 0 trong mọi năm đến {y}.",
     cc_h: "Các ngành chịu giá carbon", cc_nh: "Không có ngành nào chịu giá carbon trong World Carbon Pricing Database (đến {y}).",
     cc_o: "Cấu phần giá theo OECD, toàn bộ năng lượng, {y}, euro mỗi tấn", cc_no: "Không thuộc phạm vi Net Effective Carbon Rates của OECD.",
-    cc_k: "CO₂ và các thành phần, % thay đổi so với {y}", cc_nk: "Không có chuỗi GDP, năng lượng hoặc CO₂ cho nước này.", cc_kev: "Năm đầu có giá cấp quốc gia: {y} ({t})",
+    cc_k: "CO₂ và các thành phần, thay đổi log × 100 so với {y}", cc_nk: "Không có chuỗi GDP, năng lượng hoặc CO₂ cho nước này.", cc_kev: "Năm công cụ cấp quốc gia đầu tiên có hiệu lực: {y} ({t})",
     cc_r: "Số thu từ định giá carbon, triệu USD (giá hiện hành)", cc_nr: "Không có số thu được báo cáo.",
     cc_sub: "cấp địa phương", cc_eu: "là thành viên EU ETS từ {y}", cc_q: "Gõ tên một nước", cc_nores: "Không tìm thấy"
   });
@@ -171,7 +171,7 @@
           comp.lc.push(ok ? 100 * ((lc - le) - (c0 - e0)) : null);
         }
         p6.firstChild.textContent = C.t("cc_k", { y: b });
-        lines(p6, yrs, ["l", "lg", "le", "lc"].map(function (k) { return { v: comp[k], c: (C.KAYA || {})[k] || C.INK, n: C.t(k), wd: k === "l" ? 2.2 : 1.4, dash: k === "lg" ? "5 3" : null }; }), { pct: true, mark: ev ? ev[0] : null });
+        lines(p6, yrs, ["l", "lg", "le", "lc"].map(function (k) { return { v: comp[k], c: (C.KAYA || {})[k] || C.INK, n: C.t(k), wd: k === "l" ? 2.2 : 1.4, dash: k === "lg" ? "5 3" : null }; }), { mark: ev ? ev[0] : null });
         if (ev) p6.appendChild(C.el("p", null, C.t("cc_kev", { y: ev[0], t: C.t(ev[1]) })));
       }
       // ---- revenue

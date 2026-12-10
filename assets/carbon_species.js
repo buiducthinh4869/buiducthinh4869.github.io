@@ -13,9 +13,9 @@
     upstream: "upstream (fuel suppliers)", downstream: "downstream (emitters)", mixed: "mixed", unknown: "not stated", na: "not applicable",
     free: "mostly free", auction: "mostly auctioned", yes: "yes", no: "no", fl_cov: "Sectors covered: {v}", fl_nocov: "No sector listed",
     ht_title: "Which sectors of {c} have paid a carbon price, {a} to {b}?", power: "Electricity and heat", energy: "Other energy industries",
-    manuf: "Manufacturing", transport: "Transport", buildings: "Buildings", agri: "Agriculture and fishing (fuel)", process: "Industrial processes",
+    manuf: "Manufacturing", transport: "Transport", buildings: "Buildings", agri: "Farming and fishing (fuel)", process: "Industrial processes",
     ht_c0: "No price",
-    fx_take: "By {y}, {n} countries used both a tax and trading at the national level. In {c} of them the two effective prices were within a factor of two.",
+    fx_take: "By {y}, {n} countries used both a tax and trading at the national level (counting the EU ETS for its members). In {c} of them the two effective prices were within a factor of two.",
     fx_x: "Effective price from taxes, 2021 US$", fx_y: "Effective price from trading, 2021 US$", fx_eq: "Same price from both", fx_t: "From taxes:",
     fx_e: "From trading:", im_x: "Listed price, 2021 US$ (log)", im_y: "Price implied by revenue (log)", im_eq: "Revenue matches the listed price",
     im_note: "Median ratio of implied to listed price: taxes {t}%, trading systems {e}% ({n} instruments, latest year with revenue).",
@@ -30,8 +30,8 @@
     unknown: "không nêu", na: "không áp dụng", free: "phần lớn miễn phí", auction: "phần lớn đấu giá", yes: "có", no: "không",
     fl_cov: "Ngành chịu giá: {v}", fl_nocov: "Không nêu ngành", ht_title: "Những ngành nào của {c} đã chịu giá carbon, {a} đến {b}?",
     power: "Điện và nhiệt", energy: "Năng lượng khác", manuf: "Chế biến, chế tạo", transport: "Giao thông", buildings: "Tòa nhà",
-    agri: "Nông nghiệp, thủy sản (nhiên liệu)", process: "Quy trình công nghiệp", ht_c0: "Chưa có giá",
-    fx_take: "Đến năm {y}, {n} nước dùng cả thuế và thị trường carbon ở cấp quốc gia. Ở {c} nước trong số đó, hai mức giá hiệu dụng chênh nhau không quá hai lần.",
+    agri: "Nông, thủy sản (nhiên liệu)", process: "Quy trình công nghiệp", ht_c0: "Chưa có giá",
+    fx_take: "Đến năm {y}, {n} nước dùng cả thuế và thị trường carbon ở cấp quốc gia (tính cả EU ETS cho các nước thành viên). Ở {c} nước trong số đó, hai mức giá hiệu dụng chênh nhau không quá hai lần.",
     fx_x: "Giá hiệu dụng từ thuế, USD năm 2021", fx_y: "Giá hiệu dụng từ thị trường carbon, USD năm 2021", fx_eq: "Hai công cụ cho cùng mức giá",
     fx_t: "Từ thuế:", fx_e: "Từ thị trường carbon:", im_x: "Giá niêm yết, USD năm 2021 (log)", im_y: "Giá suy ra từ số thu (log)",
     im_eq: "Số thu khớp với giá niêm yết",
@@ -206,7 +206,7 @@
     opt(sel, cs.map(function (k) { return [k, C.name(k)]; }), st.c);
     if (!fig._bound) { fig._bound = true; sel.addEventListener("change", function () { st.c = sel.value; fig._draw(); }); }
     var plot = C.plot(fig), w = plot.clientWidth, nar = C.narrow(w), ny = P.y1 - P.y0 + 1;
-    var m = { t: 6, r: 8, b: 24, l: nar ? 112 : 190 }, ch = nar ? 18 : 22, h = m.t + ch * P.groups.length + m.b;
+    var m = { t: 6, r: 8, b: 24, l: nar ? 158 : 190 }, ch = nar ? 18 : 22, h = m.t + ch * P.groups.length + m.b;
     var x = d3.scaleBand().domain(d3.range(P.y0, P.y1 + 1)).range([m.l, w - m.r]).paddingInner(0.08);
     var cf = [C.NONE, C.RAMP.tax[3], C.RAMP.ets[3], C.RAMP.both[4]], cn = ["ht_c0", "tax", "ets", "both"];
     function draw() {
@@ -214,7 +214,7 @@
       fig.querySelector("#cp-heat-title").textContent = C.t("ht_title", { c: C.name(st.c), a: P.y0, b: P.y1 });
       var svg = C.svg(plot, w, h, C.t("ht_title", { c: C.name(st.c), a: P.y0, b: P.y1 })), rows = P.c[st.c];
       P.groups.forEach(function (g, r) {
-        svg.append("text").attr("x", m.l - 8).attr("y", m.t + ch * r + ch / 2 + 4).attr("text-anchor", "end").attr("class", "k").style("font-size", "11px").text(C.t(g));
+        svg.append("text").attr("x", m.l - 8).attr("y", m.t + ch * r + ch / 2 + 4).attr("text-anchor", "end").attr("class", "k").style("font-size", nar ? "10px" : "11px").text(C.t(g));
         var cells = [];
         for (var k = 0; k < ny; k++) cells.push({ g: g, y: P.y0 + k, v: +rows[r][k] });
         var cc = svg.append("g").selectAll("rect").data(cells).join("rect").attr("x", function (d) { return x(d.y); }).attr("y", m.t + ch * r + 1)
@@ -263,10 +263,14 @@
       .attr("r", function (d) { return d.both ? 4 : 2.5; }).attr("fill", function (d) { var l = d.pts[d.pts.length - 1]; return d.both ? C.KEY.both : l.t > 0 ? C.KEY.tax : C.KEY.ets; });
     var lab = data.filter(function (d) { return d.both; }).map(function (d) { var l = d.pts[d.pts.length - 1]; return { d: d, px: x(l.t), py: y(l.e) }; }).sort(function (a, b) { return a.py - b.py; });
     var placed = [];
+    // labels: estimated width, flipped to the left near the right edge, skipped when they would overlap one already placed
     lab.forEach(function (l) {
-      if (placed.some(function (q) { return Math.abs(q.py - l.py) < 12 && Math.abs(q.px - l.px) < 60; })) return;
+      var nm = C.name(l.d.k), tw = nm.length * 5.8, right = l.px + 6 + tw <= s - 2;
+      l.x0 = right ? l.px + 6 : l.px - 6 - tw; l.x1 = l.x0 + tw;
+      if (l.x0 < m.l) return;
+      if (placed.some(function (q) { return Math.abs(q.py - l.py) < 12 && l.x0 < q.x1 + 4 && q.x0 < l.x1 + 4; })) return;
       placed.push(l);
-      svg.append("text").attr("x", l.px + 6).attr("y", l.py + 4).attr("class", "k halo").style("font-size", "11px").text(C.name(l.d.k));
+      svg.append("text").attr("x", right ? l.px + 6 : l.px - 6).attr("y", l.py + 4).attr("text-anchor", right ? "start" : "end").attr("class", "k halo").style("font-size", "11px").text(nm);
     });
     g.on("pointerenter", function () { d3.select(this).raise().select("path").attr("stroke-width", 2.6); }).on("pointerleave", function () { d3.select(this).select("path").attr("stroke-width", 1.2); });
     C.hover(g, function (d) {

@@ -6,9 +6,9 @@
   if (!C || !window.d3 || !C.seg) return;
   C.add({
     l: "CO₂", lg: "Output (GDP)", le: "Energy per unit of GDP", lc: "CO₂ per unit of energy", ky_all: "All parts",
-    ky_tax: "Tax first", ky_ets: "Trading first", ky_x: "Years since the first national price", ky_y: "% change since year −1",
-    ky_band: "Countries that never priced carbon, same calendar years (middle half and mean)",
-    ky_take: "Five years after the first price, CO₂ in the tax-first group was {tc}% from the year before the price, against {tn}% in countries without a price over the same years. In the trading-first group the figures were {ec}% and {en}%.",
+    ky_tax: "Tax first", ky_ets: "Trading first", ky_x: "Years since the first national instrument", ky_y: "Log change × 100 since year −1",
+    ky_band: "Countries that never priced carbon, same calendar years: middle half", ky_bandm: "Countries that never priced carbon: mean",
+    ky_take: "Five years after the first national instrument, CO₂ in the tax-first group had changed by {tc} log points from the year before, against {tn} in countries without a price over the same years. In the trading-first group the figures were {ec} and {en}. The two kinds of country differ in many ways, so the gap is not an effect.",
     ky_note: "Tax first: {nt} countries; trading first: {ne} countries; {nv} countries never priced carbon. Countries below {m} million tonnes of CO₂ a year are left out, as are {dr}, which have no data in the year before their first price. The number of countries with data falls at the ends of the window.",
     ky_n: "Countries with data: {n}", ky_c: "Comparison: {v}% (middle half {a} to {b})",
     ds_tax: "From taxes", ds_ets: "From trading", ds_x: "5-year change in effective price, 2021 US$", ds_y: "5-year change in CO₂ vs. never-priced (%)",
@@ -19,9 +19,9 @@
     ds_bin: "{n} observations", ds_px: "Price change: US$ {v}", ds_py: "CO₂ change: {v}%"
   }, {
     l: "CO₂", lg: "Sản lượng (GDP)", le: "Năng lượng trên mỗi đơn vị GDP", lc: "CO₂ trên mỗi đơn vị năng lượng", ky_all: "Mọi thành phần",
-    ky_tax: "Thuế trước", ky_ets: "Thị trường carbon trước", ky_x: "Số năm kể từ khi có giá cấp quốc gia", ky_y: "% thay đổi so với năm −1",
-    ky_band: "Các nước chưa bao giờ định giá carbon, cùng năm dương lịch (nửa giữa và trung bình)",
-    ky_take: "Năm năm sau khi có giá, CO₂ của nhóm thuế trước thay đổi {tc}% so với năm liền trước khi có giá, so với {tn}% ở các nước không có giá trong cùng các năm. Ở nhóm thị trường carbon trước, hai con số này là {ec}% và {en}%.",
+    ky_tax: "Thuế trước", ky_ets: "Thị trường carbon trước", ky_x: "Số năm kể từ khi có công cụ cấp quốc gia", ky_y: "Thay đổi log × 100 so với năm −1",
+    ky_band: "Các nước chưa bao giờ định giá carbon, cùng năm dương lịch: nửa giữa", ky_bandm: "Các nước chưa bao giờ định giá carbon: trung bình",
+    ky_take: "Năm năm sau khi có công cụ cấp quốc gia đầu tiên, CO₂ của nhóm thuế trước thay đổi {tc} điểm log so với năm liền trước, so với {tn} ở các nước không có giá trong cùng các năm. Ở nhóm thị trường carbon trước, hai con số này là {ec} và {en}. Hai nhóm nước khác nhau ở nhiều mặt, nên khoảng cách này không phải là tác động.",
     ky_note: "Thuế trước: {nt} nước; thị trường carbon trước: {ne} nước; {nv} nước chưa bao giờ định giá carbon. Bỏ ra các nước phát thải dưới {m} triệu tấn CO₂ mỗi năm, và {dr}, vì không có dữ liệu ở năm liền trước năm áp giá. Số nước có dữ liệu giảm dần ở hai đầu cửa sổ.",
     ky_n: "Số nước có dữ liệu: {n}", ky_c: "Nhóm so sánh: {v}% (nửa giữa từ {a} đến {b})",
     ds_tax: "Từ thuế", ds_ets: "Từ thị trường carbon", ds_x: "Thay đổi giá hiệu dụng trong 5 năm, USD năm 2021", ds_y: "Thay đổi CO₂ trong 5 năm so với nhóm chưa định giá (%)",
@@ -55,7 +55,7 @@
         var svg = C.svg(box, pw, ph, C.t("ky_" + g));
         svg.append("text").attr("x", m.l).attr("y", 12).attr("class", "k").style("font-size", "13px").text(C.t("ky_" + g) + " · " + G.countries.length);
         svg.append("g").attr("class", "grid").attr("transform", "translate(" + m.l + ",0)").call(d3.axisLeft(y).ticks(5).tickSize(-(pw - m.l - m.r)).tickFormat("")).select(".domain").remove();
-        svg.append("g").attr("class", "ax").attr("transform", "translate(" + m.l + ",0)").call(d3.axisLeft(y).ticks(5).tickFormat(function (v) { return v + "%"; }));
+        svg.append("g").attr("class", "ax").attr("transform", "translate(" + m.l + ",0)").call(d3.axisLeft(y).ticks(5).tickFormat(function (v) { return v; }));
         svg.append("g").attr("class", "ax").attr("transform", "translate(0," + (ph - m.b) + ")").call(d3.axisBottom(x).ticks(nar ? 5 : 10).tickSizeOuter(0));
         svg.append("text").attr("x", pw - m.r).attr("y", ph - 4).attr("text-anchor", "end").text(C.t("ky_x"));
         svg.append("line").attr("x1", x(0)).attr("x2", x(0)).attr("y1", m.t).attr("y2", ph - m.b).attr("stroke", C.MUTED).attr("stroke-dasharray", "3 3");
@@ -64,7 +64,7 @@
         svg.append("path").attr("d", d3.area().x(function (q, i) { return x(T[i]); }).y0(function (q) { return y(q[0]); }).y1(function (q) { return y(q[2]); }).defined(function (q) { return q && q[0] != null; })(band))
           .attr("fill", "#d9d5cb").attr("fill-opacity", 0.55);
         svg.append("path").attr("d", d3.line().x(function (q, i) { return x(T[i]); }).y(function (q) { return y(q[1]); }).defined(function (q) { return q && q[1] != null; })(band))
-          .attr("fill", "none").attr("stroke", "#9a968c").attr("stroke-dasharray", "4 3");
+          .attr("fill", "none").attr("stroke", "#8a8478").attr("stroke-width", 1.4).attr("stroke-dasharray", "1 3").attr("stroke-linecap", "round");
         var labs = [];
         ms.forEach(function (k) {
           var p = svg.append("path").attr("d", d3.line().x(function (v, i) { return x(T[i]); }).y(function (v) { return y(v); }).defined(function (v) { return v != null; })(G.mean[k]))
@@ -96,6 +96,9 @@
         s.appendChild(C.el("span", "cp-lg-name", C.t(k))); lg.appendChild(s);
       });
       var b = C.el("span", "cp-lg-row"), bs = C.el("span", "cp-lg-sw"); bs.style.background = "#d9d5cb"; b.appendChild(bs); b.appendChild(C.el("span", "cp-lg-name", C.t("ky_band"))); lg.appendChild(b);
+      var bm2 = C.el("span", "cp-lg-row"), bv = d3.select(bm2).append("svg").attr("width", 22).attr("height", 10);
+      bv.append("line").attr("x1", 1).attr("x2", 21).attr("y1", 5).attr("y2", 5).attr("stroke", "#8a8478").attr("stroke-width", 1.4).attr("stroke-dasharray", "1 3").attr("stroke-linecap", "round");
+      bm2.appendChild(C.el("span", "cp-lg-name", C.t("ky_bandm"))); lg.appendChild(bm2);
       plot.appendChild(lg);
     }
     fig._draw = draw;

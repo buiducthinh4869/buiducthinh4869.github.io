@@ -260,7 +260,7 @@
           var to;
           window.addEventListener("resize", function () { clearTimeout(to); to = setTimeout(function () { go(false); }, 150); });
           T.onLang(function () { go(true); });
-          if (FOCUS_FIGS.indexOf(id) >= 0) { T.on("focus", function () { go(true); }); if (id === "imports" || id === "dumbbell") T.on("c", function () { go(true); }); }
+          if (FOCUS_FIGS.indexOf(id) >= 0) { T.on("focus", function () { if (id !== "tool" || T.imp()) go(true); }); if (id === "imports" || id === "dumbbell") T.on("c", function () { go(true); }); }
         }, function (e) { T.fail(fig, e); });
       });
     });

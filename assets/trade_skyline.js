@@ -130,8 +130,8 @@
       if (TZ) S.tb.set({ y: T.YL }, "init");
       return setK(T.st.k, a[2]);
     }).catch(function (e) { T.fail(fig, e); });
-    T.on("k", function (k) { setK(k); });
-    if (!TZ) T.on("tm", function () { if (S.k) setK(S.k).then(function () { S.relabel(); }); });
+    T.on("k", function (k) { setK(k).catch(function (e) { T.fail(fig, e); }); });
+    if (!TZ) T.on("tm", function () { if (S.k) setK(S.k).then(function () { S.relabel(); }).catch(function (e) { T.fail(fig, e); }); });
     function setK(k, ml) {
       var side = !TZ && T.imp() ? "imp" : "exp";
       return (side === "imp" ? T.loadKI(k) : T.loadK(k)).then(function (F) {
@@ -223,7 +223,8 @@
       header(y, rows); rank(y, rows); keys();
       yearMark.textContent = y;
       if (S.fl) S.fl.update(y, why);   // before the style check: adding the flow source leaves the style loading for a moment
-      if (!S.map || !S.map.isStyleLoaded()) return;
+      if (!S.map) return;
+      if (!S.map.isStyleLoaded()) { S.why = why; if (!S.wait) { S.wait = 1; S.map.once("idle", function () { S.wait = 0; paint(S.why); }); } return; }   // a flow setData leaves the style loading: draw once it settles
       var dur = T.dur(why === "play" ? 650 : why === "init" || why === "lang" || why === "mode" ? 0 : 600);
       var from = {}, ids = Object.keys(T2);
       ids.forEach(function (id) {

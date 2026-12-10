@@ -154,7 +154,7 @@
     var plot = C.plot(fig), w = plot.clientWidth, nar = C.narrow(w), R = nar ? 22 : 26;
     // the key: one large flower with labels
     var kd = C.el("div", "cp-fgroup"); kd.appendChild(C.el("h4", null, C.t("fl_key"))); plot.appendChild(kd);
-    var KR = nar ? 46 : 60, kw = Math.min(w, nar ? 360 : 640), kh = 2 * KR + 70;
+    var KR = nar ? 46 : 60, kw = Math.min(w, nar ? 360 : 640), kh = 2 * KR + (nar ? 70 : 100);
     var ks = C.svg(kd, kw, kh, C.t("fl_key"));
     var demo = { t: "tax", sec: [1, 1, 0, 1, null, 1, 0, 0, 0, 0], cl: ["upstream", "mixed", "no", "yes"] };
     var kg = flower(ks, demo, KR).attr("transform", "translate(" + (kw / 2) + "," + (kh / 2) + ")");
@@ -163,7 +163,7 @@
       kg.append("text").attr("x", lx).attr("y", ly + 3).attr("text-anchor", Math.abs(lx) < 4 ? "middle" : lx > 0 ? "start" : "end").style("font-size", nar ? "9px" : "10px").text(C.t("s" + i));
     }
     if (!nar) [[1, -1], [1, 1], [-1, 1], [-1, -1]].forEach(function (q, k) {
-      kg.append("text").attr("x", q[0] * (KR + (nar ? 70 : 120))).attr("y", q[1] * (KR * 0.95)).attr("text-anchor", q[0] > 0 ? "start" : "end")
+      kg.append("text").attr("x", q[0] * (KR + 24)).attr("y", q[1] * (KR + 34) + 3).attr("text-anchor", q[0] > 0 ? "start" : "end")
         .attr("class", "k").style("font-size", "10px").text(C.t("r" + k));
     });
     var note = C.el("p", "cp-src", C.vi() ? "Cánh tô màu: ngành chịu giá; cánh rỗng: không; cánh nét đứt: không nêu. Vòng ngoài, theo chiều kim đồng hồ từ góc trên bên phải: khâu thu, phân bổ, kiểm soát giá hoặc nguồn cung, tín chỉ bù trừ; đậm đến nhạt: thượng nguồn, hỗn hợp, hạ nguồn; đấu giá, hỗn hợp, miễn phí; có, không. Nét đứt: không áp dụng hoặc không nêu."

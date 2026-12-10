@@ -122,7 +122,8 @@
       x.domain(fig._dom || full); draw(true); mark();
     });
     var big = ev.slice().sort(function (a, b) { return Math.abs(b.v) - Math.abs(a.v); })[0];
-    C.take(fig, C.t("eu_take", { n: f.eu_n_ev, a: f.eu_first, b: f.eu_last, lo: C.nf(f.eu_min, 2), hi: C.nf(f.eu_max, 2) }) + (big ? " " + (C.vi() ? "Cú sốc lớn nhất: " : "The largest surprise: ") + (big.v > 0 ? "+" : "") + C.nf(big.v, 1) + "%, " + fmt(big.t) + " (" + big.s + ")." : ""));
+    var isoD = function (q) { var d = String(q).split("-"); return C.vi() ? +d[2] + "/" + +d[1] + "/" + d[0] : C.month(+d[1]) + " " + +d[2] + ", " + d[0]; };
+    C.take(fig, C.t("eu_take", { n: f.eu_n_ev, a: isoD(f.eu_first), b: isoD(f.eu_last), lo: C.nf(f.eu_min, 2), hi: C.nf(f.eu_max, 2) }) + (big ? " " + (C.vi() ? "Cú sốc lớn nhất: " : "The largest surprise: ") + (big.v > 0 ? "+" : "") + C.nf(big.v, 1) + "%, " + isoD(fmt(big.t)) + " (" + big.s + ")." : ""));
   });
 
   // ------------------------------------------------------------------ 8. flowers and the WCPD sector grid

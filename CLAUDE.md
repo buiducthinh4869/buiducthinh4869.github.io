@@ -4,7 +4,7 @@ Static site served by GitHub Pages from the root of `buiducthinh4869/buiducthinh
 
 ## Files
 
-- `index.html`, `research.html`, `writing.html`, `cv.html`: the four pages in the nav bar (with `storms.html` and `housing.html`, six links).
+- `index.html`, `research.html`, `writing.html`, `cv.html`: the four pages in the nav bar (with `storms.html`, `housing.html` and `carbon.html`, seven links).
 - `writing/<slug>/index.html`: one folder per blog post.
 - `blog/*.md`: post sources in Markdown, one file per language.
 - `assets/style.css`: all styles. `assets/site.js`: EN/VI switch. `assets/post.js`: renders a post and mounts Giscus comments.

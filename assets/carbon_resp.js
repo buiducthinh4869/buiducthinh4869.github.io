@@ -6,6 +6,7 @@
   if (!C || !window.d3 || !C.seg) return;
   C.add({
     l: "CO₂", lg: "Output (GDP)", le: "Energy per unit of GDP", lc: "CO₂ per unit of energy", ky_all: "All parts",
+    l_s: "CO₂", lg_s: "Output", le_s: "Energy / GDP", lc_s: "CO₂ / energy",
     ky_tax: "Tax first", ky_ets: "Trading first", ky_x: "Years since the first national instrument", ky_y: "Log change × 100 since year −1",
     ky_band: "Countries that never priced carbon, same calendar years: middle half", ky_bandm: "Countries that never priced carbon: mean",
     ky_take: "Five years after the first national instrument, CO₂ in the tax-first group had changed by {tc} log points from the year before, against {tn} in countries without a price over the same years. In the trading-first group the figures were {ec} and {en}. The two kinds of country differ in many ways, so the gap cannot be read as an effect.",
@@ -19,6 +20,7 @@
     ds_bin: "{n} observations", ds_px: "Price change: US$ {v}", ds_py: "CO₂ change: {v} log points"
   }, {
     l: "CO₂", lg: "Sản lượng (GDP)", le: "Năng lượng trên mỗi đơn vị GDP", lc: "CO₂ trên mỗi đơn vị năng lượng", ky_all: "Mọi thành phần",
+    l_s: "CO₂", lg_s: "Sản lượng", le_s: "Năng lượng / GDP", lc_s: "CO₂ / năng lượng",
     ky_tax: "Thuế trước", ky_ets: "Thị trường carbon trước", ky_x: "Số năm kể từ khi có công cụ cấp quốc gia", ky_y: "Thay đổi log × 100 so với năm −1",
     ky_band: "Các nước chưa bao giờ định giá carbon, cùng năm dương lịch: nửa giữa", ky_bandm: "Các nước chưa bao giờ định giá carbon: trung bình",
     ky_take: "Năm năm sau khi có công cụ cấp quốc gia đầu tiên, CO₂ của nhóm thuế trước thay đổi {tc} điểm log so với năm liền trước, so với {tn} ở các nước không có giá trong cùng các năm. Ở nhóm thị trường carbon trước, hai con số này là {ec} và {en}. Hai nhóm nước khác nhau ở nhiều mặt, nên không thể đọc khoảng cách này là tác động.",
@@ -43,7 +45,7 @@
     var all = [];
     groups.forEach(function (g) { var G = K.groups[g]; MS.forEach(function (m) { all = all.concat(G.mean[m]); G.ctrl[m].forEach(function (q) { all.push(q[0], q[2]); }); }); });
     var ext = d3.extent(all.filter(function (v) { return v != null; }));
-    var pw = nar ? w : (w - 40) / 2, ph = nar ? 240 : 300, m = { t: 26, r: 10, b: 36, l: 40 };
+    var pw = nar ? w : (w - 40) / 2, ph = nar ? 240 : 300, m = { t: 26, r: nar ? 10 : 112, b: 36, l: 40 };
     function draw() {
       plot.textContent = "";
       var wrap = C.el("div", "cp-pair2"); plot.appendChild(wrap);
@@ -76,8 +78,13 @@
         });
         if (st.m === "all" && !nar) {
           labs.sort(function (a, b) { return a.y - b.y; });
-          for (var q = 1; q < labs.length; q++) labs[q].y = Math.max(labs[q].y, labs[q - 1].y + 13);
-          labs.forEach(function (l) { svg.append("text").attr("x", l.x - 2).attr("y", l.y - 5).attr("text-anchor", "end").attr("class", "halo").style("font-size", "11px").attr("fill", MC[l.k]).text(C.t(l.k)); });
+          labs.forEach(function (l) { l.ly = l.y; });
+          for (var q = 1; q < labs.length; q++) labs[q].ly = Math.max(labs[q].ly, labs[q - 1].ly + 13);
+          // labels in the right margin, each joined to the end of its line
+          labs.forEach(function (l) {
+            svg.append("line").attr("x1", l.x + 2).attr("x2", pw - m.r + 6).attr("y1", l.y).attr("y2", l.ly).attr("stroke", MC[l.k]).attr("stroke-width", 0.6).attr("stroke-opacity", 0.6);
+            svg.append("text").attr("x", pw - m.r + 8).attr("y", l.ly + 4).attr("class", "halo").style("font-size", "11px").attr("fill", MC[l.k]).text(C.t(l.k + "_s"));
+          });
         }
         // hover: one column per event year
         var cols = svg.append("g").selectAll("rect").data(T).join("rect").attr("x", function (t) { return x(t) - (x(1) - x(0)) / 2; }).attr("width", x(1) - x(0))

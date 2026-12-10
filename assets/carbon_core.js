@@ -299,6 +299,11 @@
     stFns.forEach(function (f) { try { f(iso); } catch (e) { warn(e); } });
     if (scroll) scrollTool();
   };
+  // a hash typed or pasted by the reader, or the back button, moves the tool too
+  window.addEventListener("hashchange", function () {
+    var m = /(?:^#|&)c=([A-Z]{3})/.exec(location.hash);
+    C.setCountry(m ? m[1] : "VNM", false);
+  });
   function scrollTool() {
     var s = doc.getElementById("cp-country");
     if (s) s.scrollIntoView({ behavior: C.reduced() ? "auto" : "smooth", block: "start" });

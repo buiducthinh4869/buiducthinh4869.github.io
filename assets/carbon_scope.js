@@ -293,7 +293,11 @@
     // labels of the largest single jumps (from the data)
     var labs = W.jumps.slice(0, nar ? 3 : 5).map(function (j) {
       var s = stack.find(function (q) { return q.key === j[0]; }), i = j[1] - Y[0];
-      return s ? { id: j[0], yr: j[1], px: x(j[1]), py: y((s[i][0] + s[i][1]) / 2), ins: byId[j[0]] } : null;
+      if (!s) return null;
+      // on wide screens the label sits beside the layer at the right edge (no line across other layers),
+      // unless the layer has ended by then
+      var e = s[Y.length - 1], endOk = !nar && e && e[1] - e[0] > 0.0004;
+      return { id: j[0], yr: j[1], px: endOk ? x(Y[Y.length - 1]) : x(j[1]), py: y(endOk ? (e[0] + e[1]) / 2 : (s[i][0] + s[i][1]) / 2), ins: byId[j[0]] };
     }).filter(Boolean).sort(function (a, b) { return a.py - b.py; });
     var last = -99;
     labs.forEach(function (l) { l.ly = Math.max(l.py, last + 15); last = l.ly; });

@@ -46,7 +46,7 @@
     var t0 = new Date(E.t0 + "T00:00:00Z"), day = function (d) { return new Date(t0.getTime() + d * 864e5); };
     var pts = E.d.map(function (d, i) { return { t: day(d), p: E.p[i] }; });
     var ev = E.ev.map(function (e) { return { t: day(e[0]), s: e[1], v: e[2] }; });
-    var m = { t: 18, r: 12, l: 40 }, h1 = nar ? 220 : 280, h2 = nar ? 70 : 90, h3 = 44, gap = 44, H = m.t + h1 + gap + h2 + gap + h3 + 22;
+    var m = { t: 18, r: 12, l: 40 }, h1 = nar ? 220 : 280, h2 = 90, h3 = 44, gap = 44, H = m.t + h1 + gap + h2 + gap + h3 + 22;
     var full = d3.extent(pts, function (q) { return q.t; });
     var x = d3.scaleUtc().domain(fig._dom || full).range([m.l, w - m.r]), xc = d3.scaleUtc().domain(full).range([m.l, w - m.r]);
     var y = d3.scaleLinear().range([m.t + h1, m.t]);
@@ -292,10 +292,10 @@
     var lo = d3.min(pts, function (p) { return Math.min(p.p, p.q); }) * 0.8, hi = d3.max(pts, function (p) { return Math.max(p.p, p.q); }) * 1.2;
     var s = Math.min(w, nar ? w : 420), m = { t: 14, r: 14, b: 40, l: 46 };
     var x = d3.scaleLog().domain([lo, hi]).range([m.l, s - m.r]), y = d3.scaleLog().domain([lo, hi]).range([s - m.b, m.t]);
-    var tv = [0.1, 1, 10, 100, 1000].filter(function (v) { return v >= lo && v <= hi; });
+    var tv = [0.001, 0.01, 0.1, 1, 10, 100, 1000].filter(function (v) { return v >= lo && v <= hi; }), tf = function (v) { return C.nf(v, v < 1 ? Math.round(-Math.log10(v)) : 0); };
     var svg = C.svg(plot, s, s, C.t("im_y"));
-    svg.append("g").attr("class", "ax").attr("transform", "translate(0," + (s - m.b) + ")").call(d3.axisBottom(x).tickValues(tv).tickFormat(function (v) { return C.nf(v, v < 1 ? 1 : 0); }));
-    svg.append("g").attr("class", "ax").attr("transform", "translate(" + m.l + ",0)").call(d3.axisLeft(y).tickValues(tv).tickFormat(function (v) { return C.nf(v, v < 1 ? 1 : 0); }));
+    svg.append("g").attr("class", "ax").attr("transform", "translate(0," + (s - m.b) + ")").call(d3.axisBottom(x).tickValues(tv).tickFormat(tf));
+    svg.append("g").attr("class", "ax").attr("transform", "translate(" + m.l + ",0)").call(d3.axisLeft(y).tickValues(tv).tickFormat(tf));
     axisTitle(svg, s - m.r, s - 6, C.t("im_x"), "end");
     axisTitle(svg, m.l + 4, m.t + 4, C.t("im_y"));
     svg.append("line").attr("x1", x(lo)).attr("y1", y(lo)).attr("x2", x(hi)).attr("y2", y(hi)).attr("stroke", C.MUTED).attr("stroke-dasharray", "4 3");
@@ -308,6 +308,14 @@
         rows: [[C.vi() ? "Giá niêm yết:" : "Listed:", C.t("usd", { v: C.price(p.p) })], [C.vi() ? "Giá suy ra:" : "Implied:", C.t("usd", { v: C.price(p.q) })]],
         m: [C.t("im_r", { v: C.nf(100 * p.q / p.p, 0) })] });
     });
+    // key: tax a solid dot, trading a ring (the same marks as the map and the swarm)
+    var key = C.el("div", "cp-legend");
+    ["tax", "ets"].forEach(function (t) {
+      var row = C.el("span", "cp-lg-row"), sv = d3.select(row).append("svg").attr("width", 12).attr("height", 12);
+      C.mark(sv.append("circle").attr("cx", 6).attr("cy", 6), t, 4);
+      row.appendChild(C.el("span", "cp-lg-name", C.t(t))); key.appendChild(row);
+    });
+    plot.appendChild(key);
     function med(t) { return d3.median(pts.filter(function (p) { return p.d.t === t; }), function (p) { return 100 * p.q / p.p; }); }
     plot.appendChild(C.el("p", "cp-src", C.t("im_note", { t: C.nf(med("tax"), 0), e: C.nf(med("ets"), 0), n: pts.length })));
   });

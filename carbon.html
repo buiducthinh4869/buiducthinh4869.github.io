@@ -36,16 +36,29 @@
     <p class="cp-version"><span data-l="en">Version <span data-meta="version"></span> · built <span data-meta="built"></span></span><span data-l="vi" lang="vi">Phiên bản <span data-meta="version"></span> · cập nhật <span data-meta="built"></span></span></p>
   </div>
 
-  <figure class="cp-fig cp-cover" data-cp="cover">
-    <h3 class="cp-ftitle"><span data-l="en">A mountain range of carbon prices, 1990 to 2026</span><span data-l="vi" lang="vi">Dãy núi giá carbon, 1990 đến 2026</span></h3>
-    <p class="cp-fsub"><span data-l="en">Each ridge is one instrument, starting in its first priced year; the oldest are at the top. Height is the price in 2021 dollars, on a log scale. Brown ridges are taxes, teal ridges are emissions trading systems. The bar on the right is how much the price jumps from year to year.</span><span data-l="vi" lang="vi">Mỗi dải núi là một công cụ, bắt đầu từ năm đầu tiên có giá; công cụ ra đời sớm nhất nằm trên cùng. Độ cao là mức giá tính theo USD năm 2021, theo thang log. Dải nâu là thuế, dải xanh mòng két là thị trường carbon. Thanh bên phải cho biết giá nhảy bao nhiêu từ năm này sang năm khác.</span></p>
+  <figure class="cp-fig cp-cover" data-cp="lines">
+    <h3 class="cp-ftitle"></h3>
+    <p class="cp-fsub"><span data-l="en">Each thin line is one instrument; the bold lines are the yearly medians. Higher means a higher price.</span><span data-l="vi" lang="vi">Mỗi đường mảnh là một công cụ; hai đường đậm là trung vị từng năm. Đường càng cao, giá càng cao.</span></p>
+    <div class="cp-bar se-text"><span class="se-seg cp-filter" role="group" aria-label="Instruments shown"></span></div>
+    <div data-time="lines"></div>
     <div class="cp-plot"></div>
     <figcaption>
       <p class="cp-src" data-num-ok><span data-l="en">Source: World Bank Carbon Pricing Dashboard (May 2026 data), prices on 1 April of each year, converted to 2021 US dollars with the US GDP deflator (World Development Indicators); author's calculations.</span><span data-l="vi" lang="vi">Nguồn: World Bank Carbon Pricing Dashboard (dữ liệu tháng 5/2026), giá ngày 1/4 mỗi năm, quy về USD năm 2021 bằng chỉ số giảm phát GDP của Mỹ (World Development Indicators); tác giả tính toán.</span></p>
       <p class="cp-fail"><span data-l="en">The data for this figure could not be loaded.</span><span data-l="vi" lang="vi">Không tải được dữ liệu cho hình này.</span></p>
     </figcaption>
   </figure>
-  <p class="cp-take cp-cover-take" aria-live="polite"></p>
+
+  <figure class="cp-fig" data-cp="swing">
+    <h3 class="cp-ftitle"></h3>
+    <p class="cp-fsub"><span data-l="en">Each dot is one instrument with five or more priced years. Higher dots swing more from year to year.</span><span data-l="vi" lang="vi">Mỗi chấm là một công cụ có từ năm năm có giá trở lên. Chấm càng cao, giá càng dao động mạnh giữa các năm.</span></p>
+    <div class="cp-plot"></div>
+    <figcaption>
+      <p class="cp-src" data-num-ok><span data-l="en">Source: World Bank Carbon Pricing Dashboard (May 2026 data), prices on 1 April of each year, converted to 2021 US dollars with the US GDP deflator (World Development Indicators); author's calculations.</span><span data-l="vi" lang="vi">Nguồn: World Bank Carbon Pricing Dashboard (dữ liệu tháng 5/2026), giá ngày 1/4 mỗi năm, quy về USD năm 2021 bằng chỉ số giảm phát GDP của Mỹ (World Development Indicators); tác giả tính toán.</span></p>
+      <p class="cp-note"><span data-l="en">Typical yearly change: the standard deviation of the year-on-year change in the log price, times 100, over consecutive priced years. Average price: the geometric mean over the priced years.</span><span data-l="vi" lang="vi">Mức thay đổi điển hình mỗi năm: độ lệch chuẩn của thay đổi log giá giữa hai năm liền nhau cùng có giá, nhân 100. Giá trung bình: trung bình nhân qua các năm có giá.</span></p>
+      <p class="cp-fail"><span data-l="en">The data for this figure could not be loaded.</span><span data-l="vi" lang="vi">Không tải được dữ liệu cho hình này.</span></p>
+    </figcaption>
+  </figure>
+  <p class="cp-take cp-cover-take" data-for="swing" aria-live="polite"></p>
 
   <p class="at-act" data-toc-act><span data-l="en">I. Scope</span><span data-l="vi" lang="vi">I. Phạm vi</span></p>
   <p class="at-act-q"><span data-l="en">Who prices carbon, and how much of the world pays?</span><span data-l="vi" lang="vi">Ai định giá carbon, và bao nhiêu phần thế giới phải trả?</span></p>
@@ -57,11 +70,12 @@
     </div>
     <p class="cp-take" aria-live="polite"></p>
     <figure class="cp-fig cp-mapfig" data-cp="map">
+      <h3 class="cp-ftitle"></h3>
+      <p class="cp-fsub"><span data-l="en">Colour shows the type of instrument; darker means a higher price. Hover or tap a place for its prices.</span><span data-l="vi" lang="vi">Màu cho biết loại công cụ; màu càng đậm, giá càng cao. Rê chuột hoặc chạm vào một nơi để xem giá.</span></p>
       <div class="cp-bar se-text">
-        <span class="se-seg" id="cp-map-mode" role="group" aria-label="Price shown"><button type="button" data-mode="wb" aria-pressed="true"><span data-l="en">Listed price</span><span data-l="vi" lang="vi">Giá niêm yết</span></button><button type="button" data-mode="ecp" aria-pressed="false"><span data-l="en">Effective price, whole economy</span><span data-l="vi" lang="vi">Giá hiệu dụng, cả nền kinh tế</span></button></span>
-        <button type="button" class="se-btn" id="cp-map-play"><span data-l="en">Play</span><span data-l="vi" lang="vi">Chạy</span></button>
-        <label class="cp-yr"><span class="sr-only"><span data-l="en">Year</span><span data-l="vi" lang="vi">Năm</span></span><input type="range" id="cp-map-year" min="1990" max="2026" step="1" value="2026" aria-label="Year"></label>
+        <span class="se-seg" id="cp-map-mode" role="group" aria-label="Price shown"><button type="button" data-mode="wb" aria-pressed="true" disabled><span data-l="en">Listed price</span><span data-l="vi" lang="vi">Giá niêm yết</span></button><button type="button" data-mode="ecp" aria-pressed="false" disabled><span data-l="en">Effective price, whole economy</span><span data-l="vi" lang="vi">Giá hiệu dụng, cả nền kinh tế</span></button></span>
       </div>
+      <div data-time="map"></div>
       <div class="cp-plot"></div>
       <figcaption>
         <p class="cp-src" data-num-ok><span data-l="en">Sources: World Bank Carbon Pricing Dashboard (listed prices, May 2026 data); Dolphin and Merkle (2024), emissions-weighted carbon price (effective price, to 2022); boundaries from Natural Earth. Prices in 2021 US dollars.</span><span data-l="vi" lang="vi">Nguồn: World Bank Carbon Pricing Dashboard (giá niêm yết, dữ liệu tháng 5/2026); Dolphin và Merkle (2024), giá carbon bình quân theo phát thải (giá hiệu dụng, đến 2022); ranh giới từ Natural Earth. Giá tính theo USD năm 2021.</span></p>
@@ -75,10 +89,13 @@
   <section class="at-sec" id="cp-income" aria-labelledby="h-cp-income">
     <div class="at-head">
     <h2 id="h-cp-income"><span data-l="en">2. Do richer countries charge more?</span><span data-l="vi" lang="vi">2. Nước giàu hơn có định giá cao hơn không?</span></h2>
-    <p class="at-how"><span data-l="en">Each dot is one instrument with a price in 2026, placed by its price on a log scale, in rows by the World Bank income group of its jurisdiction. Larger dots cover a larger share of global emissions.</span><span data-l="vi" lang="vi">Mỗi chấm là một công cụ có giá năm 2026, đặt theo mức giá trên thang log, chia hàng theo nhóm thu nhập của vùng tài phán theo phân loại của World Bank. Chấm càng lớn, công cụ càng phủ nhiều phát thải toàn cầu.</span></p>
+    <p class="at-how"><span data-l="en">Each dot is one instrument with a price in the year shown, placed by its price on a log scale, in rows by the World Bank income group of its jurisdiction. Larger dots cover a larger share of global emissions. Press Play to watch the years go by.</span><span data-l="vi" lang="vi">Mỗi chấm là một công cụ có giá trong năm đang xem, đặt theo mức giá trên thang log, chia hàng theo nhóm thu nhập của vùng tài phán theo phân loại của World Bank. Chấm càng lớn, công cụ càng phủ nhiều phát thải toàn cầu. Bấm Chạy để xem lần lượt từng năm.</span></p>
     </div>
     <p class="cp-take" aria-live="polite"></p>
     <figure class="cp-fig" data-cp="income">
+      <h3 class="cp-ftitle"></h3>
+      <p class="cp-fsub"><span data-l="en">Each dot is one instrument with a price that year, in rows by income group. Further right means a higher price.</span><span data-l="vi" lang="vi">Mỗi chấm là một công cụ có giá trong năm đó, chia hàng theo nhóm thu nhập. Càng sang phải, giá càng cao.</span></p>
+      <div data-time="inc"></div>
       <div class="cp-plot"></div>
       <figcaption>
         <p class="cp-src" data-num-ok><span data-l="en">Source: World Bank Carbon Pricing Dashboard (May 2026 data); income groups as in the dashboard; prices in 2021 US dollars; author's calculations.</span><span data-l="vi" lang="vi">Nguồn: World Bank Carbon Pricing Dashboard (dữ liệu tháng 5/2026); nhóm thu nhập theo dashboard; giá tính theo USD năm 2021; tác giả tính toán.</span></p>
@@ -95,6 +112,9 @@
     </div>
     <p class="cp-take" aria-live="polite"></p>
     <figure class="cp-fig" data-cp="tide">
+      <h3 class="cp-ftitle"></h3>
+      <p class="cp-fsub"><span data-l="en">Each thin layer is one instrument: taxes in brown at the bottom, trading systems in teal above.</span><span data-l="vi" lang="vi">Mỗi lớp mỏng là một công cụ: thuế màu nâu ở dưới, thị trường carbon màu xanh mòng két ở trên.</span></p>
+      <div data-time="tide"></div>
       <div class="cp-plot"></div>
       <figcaption>
         <p class="cp-src" data-num-ok><span data-l="en">Source: World Bank Carbon Pricing Dashboard (May 2026 data), share of global greenhouse gas emissions covered by each instrument.</span><span data-l="vi" lang="vi">Nguồn: World Bank Carbon Pricing Dashboard (dữ liệu tháng 5/2026), tỷ trọng phát thải khí nhà kính toàn cầu mà mỗi công cụ bao phủ.</span></p>
@@ -104,26 +124,23 @@
     <p class="cp-means"><strong><span data-l="en">What this means.</span><span data-l="vi" lang="vi">Điều này có nghĩa là gì.</span></strong> <span data-l="en">Global coverage moves in steps, and most of the large steps are one trading system starting. Counting instruments gives a different picture from counting tonnes: most instruments are taxes, but most priced tonnes sit in a few trading systems.</span><span data-l="vi" lang="vi">Độ phủ toàn cầu tăng theo từng bậc, và phần lớn các bậc lớn là lúc một thị trường carbon bắt đầu vận hành. Đếm số công cụ cho một bức tranh khác với đếm số tấn phát thải: phần lớn công cụ là thuế, nhưng phần lớn số tấn chịu giá nằm trong vài thị trường carbon.</span></p>
   </section>
 
-  <section class="at-sec" id="cp-galaxy" aria-labelledby="h-cp-galaxy">
+  <section class="at-sec" id="cp-bands" aria-labelledby="h-cp-bands">
     <div class="at-head">
-    <h2 id="h-cp-galaxy"><span data-l="en">4. Has the price risen as fast as the coverage?</span><span data-l="vi" lang="vi">4. Giá có tăng nhanh như độ phủ không?</span></h2>
-    <p class="at-how"><span data-l="en">Each bubble is an instrument: across, the share of its jurisdiction's CO₂ it covers; up, its price (log scale, 2021 dollars); size, the emissions it covers. The dashed lines are the OECD benchmark rates of 30, 60 and 120 euros a tonne. Press Play to move through the years.</span><span data-l="vi" lang="vi">Mỗi bong bóng là một công cụ: trục ngang là tỷ trọng CO₂ của vùng tài phán mà công cụ bao phủ; trục dọc là mức giá (thang log, USD năm 2021); kích thước là lượng phát thải được bao phủ. Các đường nét đứt là mức giá tham chiếu của OECD: 30, 60 và 120 euro mỗi tấn. Bấm Chạy để đi qua từng năm.</span></p>
+    <h2 id="h-cp-bands"><span data-l="en">4. Has the price risen as fast as the coverage?</span><span data-l="vi" lang="vi">4. Giá có tăng nhanh như độ phủ không?</span></h2>
+    <p class="at-how"><span data-l="en">The height of the band is the share of global greenhouse gases under a carbon price, as in section 3. Here it is split by the price those emissions pay: the highest prices at the bottom, the lowest above, and on top the coverage whose price the World Bank does not report. The dashed line marks how much of the world pays at least the OECD benchmark of 60 euros a tonne.</span><span data-l="vi" lang="vi">Độ cao của dải là tỷ trọng khí nhà kính toàn cầu chịu giá carbon, như ở mục 3. Ở đây dải được chia theo mức giá mà phần phát thải đó phải trả: giá cao nhất ở dưới cùng, giá thấp hơn ở trên, và trên cùng là phần được phủ nhưng World Bank không báo cáo giá. Đường nét đứt cho biết bao nhiêu phần thế giới trả ít nhất mức tham chiếu 60 euro mỗi tấn của OECD.</span></p>
     </div>
     <p class="cp-take" aria-live="polite"></p>
-    <figure class="cp-fig" data-cp="galaxy">
-      <div class="cp-bar se-text">
-        <button type="button" class="se-btn" id="cp-gal-play"><span data-l="en">Play</span><span data-l="vi" lang="vi">Chạy</span></button>
-        <label class="cp-yr"><input type="range" id="cp-gal-year" min="0" max="1" step="1" value="1" aria-label="Year"></label>
-        <output class="cp-yr-out" id="cp-gal-out"></output>
-      </div>
+    <figure class="cp-fig" data-cp="bands">
+      <h3 class="cp-ftitle"></h3>
+      <p class="cp-fsub"><span data-l="en">Darker bands pay a higher price. Below the dashed line, emissions pay at least the OECD €60 benchmark.</span><span data-l="vi" lang="vi">Dải càng đậm, giá càng cao. Phần dưới đường nét đứt trả ít nhất mức tham chiếu 60 euro của OECD.</span></p>
+      <div data-time="bands"></div>
       <div class="cp-plot"></div>
       <figcaption>
-        <p class="cp-src" data-num-ok><span data-l="en">Sources: World Bank Carbon Pricing Dashboard (prices, share of global emissions; reported coverage of the jurisdiction in 2026); Dolphin and Merkle (2024) for the coverage of the jurisdiction's CO₂ up to 2022; euro converted at the 2021 rate (WDI).</span><span data-l="vi" lang="vi">Nguồn: World Bank Carbon Pricing Dashboard (giá, tỷ trọng phát thải toàn cầu; độ phủ của vùng tài phán năm 2026 theo báo cáo); Dolphin và Merkle (2024) cho độ phủ CO₂ của vùng tài phán đến 2022; euro quy đổi theo tỷ giá năm 2021 (WDI).</span></p>
-        <p class="cp-note"><span data-l="en">Years 1990 to 2022 use the coverage of CO₂ estimated in the World Carbon Pricing Database; 2026 uses the coverage of all greenhouse gases reported by the World Bank, so the two are not strictly comparable. Years 2023 to 2025 are not shown.</span><span data-l="vi" lang="vi">Các năm 1990 đến 2022 dùng độ phủ CO₂ ước tính từ cơ sở dữ liệu WCPD; năm 2026 dùng độ phủ toàn bộ khí nhà kính do World Bank báo cáo, nên hai phần này không hoàn toàn so sánh được. Không hiển thị các năm 2023 đến 2025.</span></p>
+        <p class="cp-src" data-num-ok><span data-l="en">Source: World Bank Carbon Pricing Dashboard (May 2026 data): share of global greenhouse gases covered and price of each instrument, in 2021 US dollars; the €60 benchmark converted at the 2021 exchange rate (WDI); author's calculations. Iceland, Liechtenstein and Norway take the EU ETS price.</span><span data-l="vi" lang="vi">Nguồn: World Bank Carbon Pricing Dashboard (dữ liệu tháng 5/2026): tỷ trọng khí nhà kính toàn cầu được phủ và giá của từng công cụ, USD năm 2021; mức tham chiếu 60 euro quy đổi theo tỷ giá năm 2021 (WDI); tác giả tính toán. Iceland, Liechtenstein và Na Uy lấy giá EU ETS.</span></p>
         <p class="cp-fail"><span data-l="en">The data for this figure could not be loaded.</span><span data-l="vi" lang="vi">Không tải được dữ liệu cho hình này.</span></p>
       </figcaption>
     </figure>
-    <p class="cp-means"><strong><span data-l="en">What this means.</span><span data-l="vi" lang="vi">Điều này có nghĩa là gì.</span></strong> <span data-l="en">Over time the bubbles move right more than they move up: coverage has grown faster than price. Most priced tonnes still pay less than the lowest OECD benchmark.</span><span data-l="vi" lang="vi">Theo thời gian, các bong bóng dịch sang phải nhiều hơn là đi lên: độ phủ tăng nhanh hơn mức giá. Phần lớn số tấn chịu giá vẫn trả thấp hơn mức tham chiếu thấp nhất của OECD.</span></p>
+    <p class="cp-means"><strong><span data-l="en">What this means.</span><span data-l="vi" lang="vi">Điều này có nghĩa là gì.</span></strong> <span data-l="en">Coverage has grown faster than price. Most of the new coverage came in at the light end of the scale, and only a thin layer at the bottom pays at least the OECD's €60 benchmark.</span><span data-l="vi" lang="vi">Độ phủ tăng nhanh hơn mức giá. Phần lớn độ phủ mới nằm ở đầu nhạt của thang giá, và chỉ một lớp mỏng dưới cùng trả ít nhất mức tham chiếu 60 euro của OECD.</span></p>
   </section>
 
   <p class="at-act" data-toc-act><span data-l="en">II. The real price</span><span data-l="vi" lang="vi">II. Giá thật</span></p>
@@ -136,11 +153,13 @@
     </div>
     <p class="cp-take" aria-live="polite"></p>
     <figure class="cp-fig" data-cp="waterfall">
+      <h3 class="cp-ftitle"></h3>
+      <p class="cp-fsub"><span data-l="en">Bars step from one part of the price to the next; the dark bar on the right is the net total.</span><span data-l="vi" lang="vi">Các cột đi từ phần giá này sang phần kế tiếp; cột sẫm bên phải là tổng ròng.</span></p>
       <div class="cp-bar se-text">
         <label><span class="se-label"><span data-l="en">Country</span><span data-l="vi" lang="vi">Nước</span></span> <select class="sg-select" id="cp-wf-c"></select></label>
         <label><span class="se-label"><span data-l="en">Sector</span><span data-l="vi" lang="vi">Ngành</span></span> <select class="sg-select" id="cp-wf-s"></select></label>
-        <span class="se-seg" id="cp-wf-y" role="group" aria-label="Year"></span>
       </div>
+      <div data-time="wf"></div>
       <div class="cp-plot"></div>
       <figcaption>
         <p class="cp-src" data-num-ok><span data-l="en">Source: OECD, Net Effective Carbon Rates (dataset DSD_NECR@DF_NECRS, version 1.1): euros per tonne of CO₂ at constant 2023 prices, emission-weighted averages over all energy sources.</span><span data-l="vi" lang="vi">Nguồn: OECD, Net Effective Carbon Rates (bộ dữ liệu DSD_NECR@DF_NECRS, phiên bản 1.1): euro mỗi tấn CO₂ theo giá cố định năm 2023, bình quân theo trọng số phát thải trên mọi nguồn năng lượng.</span></p>
@@ -157,7 +176,10 @@
     </div>
     <p class="cp-take" aria-live="polite"></p>
     <figure class="cp-fig" data-cp="free">
+      <h3 class="cp-ftitle"></h3>
+      <p class="cp-fsub"><span data-l="en">Each row is a country. The longer the line, the more of the permit price free permits took off.</span><span data-l="vi" lang="vi">Mỗi hàng là một nước. Đoạn nối càng dài, hạn ngạch miễn phí càng làm giảm nhiều giá giấy phép.</span></p>
       <div class="cp-bar se-text"><span class="se-seg" id="cp-fr-s" role="group" aria-label="Sector"></span></div>
+      <div data-time="fr"></div>
       <div class="cp-plot"></div>
       <figcaption>
         <p class="cp-src" data-num-ok><span data-l="en">Source: OECD, Net Effective Carbon Rates: permit price (MPERPRI) and permit price net of free allocation (AVPERPRI), euros per tonne of CO₂ at constant 2023 prices.</span><span data-l="vi" lang="vi">Nguồn: OECD, Net Effective Carbon Rates: giá giấy phép (MPERPRI) và giá giấy phép sau khi trừ phần cấp miễn phí (AVPERPRI), euro mỗi tấn CO₂ theo giá cố định năm 2023.</span></p>
@@ -177,6 +199,8 @@
     </div>
     <p class="cp-take" aria-live="polite"></p>
     <figure class="cp-fig" data-cp="euets">
+      <h3 class="cp-ftitle"></h3>
+      <p class="cp-fsub"><span data-l="en">The line is the daily price; bars below show how far it moved on each regulatory event day.</span><span data-l="vi" lang="vi">Đường là giá hằng ngày; các cột bên dưới cho biết giá biến động bao nhiêu trong mỗi ngày có sự kiện điều tiết.</span></p>
       <div class="cp-plot"></div>
       <figcaption>
         <p class="cp-src" data-num-ok><span data-l="en">Source: Bauer, Känzig and Rudebusch (2026), updated EU ETS carbon policy surprises (permit price, event days and descriptions, surprise in percent); Känzig (2023).</span><span data-l="vi" lang="vi">Nguồn: Bauer, Känzig và Rudebusch (2026), chuỗi cú sốc chính sách carbon EU ETS cập nhật (giá giấy phép, ngày sự kiện và mô tả, cú sốc tính theo phần trăm); Känzig (2023).</span></p>
@@ -189,10 +213,12 @@
   <section class="at-sec" id="cp-finger" aria-labelledby="h-cp-finger">
     <div class="at-head">
     <h2 id="h-cp-finger"><span data-l="en">8. Whom does each instrument reach?</span><span data-l="vi" lang="vi">8. Mỗi công cụ chạm tới ai?</span></h2>
-    <p class="at-how"><span data-l="en">Each flower is one instrument in force. Its ten petals are ten sectors; a filled petal means the sector is covered. Four marks around the flower show where the price is collected, how permits are handed out, whether there are price or supply controls, and whether offsets are allowed. Click a flower of a national instrument to see its country's sectors year by year below.</span><span data-l="vi" lang="vi">Mỗi bông hoa là một công cụ đang áp dụng. Mười cánh hoa là mười ngành; cánh được tô màu nghĩa là ngành đó chịu giá. Bốn dấu quanh bông hoa cho biết giá được thu ở khâu nào, hạn ngạch được phân bổ thế nào, có cơ chế kiểm soát giá hoặc nguồn cung không, và có cho dùng tín chỉ bù trừ không. Bấm vào bông hoa của một công cụ cấp quốc gia để xem các ngành của nước đó qua từng năm ở bên dưới.</span></p>
+    <p class="at-how"><span data-l="en">Each row is one instrument in force, taxes on the left and trading systems on the right, sorted by how many sectors they cover. The first ten columns are sectors; the last four are design choices. A filled dot means yes, an open dot no, a dash that the dashboard does not say. The bars on top give the share of instruments that cover each sector. Click a row of a national instrument to see its country's sectors year by year below.</span><span data-l="vi" lang="vi">Mỗi hàng là một công cụ đang áp dụng, thuế ở bên trái và thị trường carbon ở bên phải, xếp theo số ngành được phủ. Mười cột đầu là các ngành; bốn cột cuối là các lựa chọn thiết kế. Chấm đặc nghĩa là có, chấm rỗng là không, gạch ngang là dashboard không nêu. Các cột nhỏ phía trên cho biết tỷ lệ công cụ phủ từng ngành. Bấm vào hàng của một công cụ cấp quốc gia để xem các ngành của nước đó qua từng năm ở bên dưới.</span></p>
     </div>
     <p class="cp-take" aria-live="polite"></p>
     <figure class="cp-fig" data-cp="finger">
+      <h3 class="cp-ftitle"></h3>
+      <p class="cp-fsub"><span data-l="en">Each row is one instrument; a filled dot means the sector is covered or the design choice is used.</span><span data-l="vi" lang="vi">Mỗi hàng là một công cụ; chấm đặc nghĩa là ngành được phủ hoặc có lựa chọn thiết kế đó.</span></p>
       <div class="cp-plot"></div>
       <figcaption>
         <p class="cp-src" data-num-ok><span data-l="en">Source: World Bank Carbon Pricing Dashboard (May 2026 data): sectors covered, point of regulation, allocation, price management and offset rules, grouped by the rules in docs/instrument_classification.csv of the project.</span><span data-l="vi" lang="vi">Nguồn: World Bank Carbon Pricing Dashboard (dữ liệu tháng 5/2026): ngành chịu giá, khâu thu, cách phân bổ, cơ chế quản lý giá và quy định về tín chỉ bù trừ, phân nhóm theo quy tắc ghi trong docs/instrument_classification.csv của dự án.</span></p>
@@ -200,8 +226,10 @@
       </figcaption>
     </figure>
     <figure class="cp-fig" data-cp="heat">
-      <h3 class="cp-ftitle" id="cp-heat-title"></h3>
+      <h3 class="cp-ftitle"></h3>
+      <p class="cp-fsub"><span data-l="en">Each row is a group of sectors, each column a year; the outlined column is the year shown.</span><span data-l="vi" lang="vi">Mỗi hàng là một nhóm ngành, mỗi cột là một năm; cột có viền là năm đang xem.</span></p>
       <div class="cp-bar se-text"><label><span class="se-label"><span data-l="en">Country</span><span data-l="vi" lang="vi">Nước</span></span> <select class="sg-select" id="cp-heat-c"></select></label></div>
+      <div data-time="heat"></div>
       <div class="cp-plot"></div>
       <figcaption>
         <p class="cp-src" data-num-ok><span data-l="en">Source: World Carbon Pricing Database, release v2025.0.0 (Dolphin and Xiahou 2022): coverage of CO₂ by IPCC category, grouped into seven sectors; a cell counts as covered if any category in the group is covered.</span><span data-l="vi" lang="vi">Nguồn: World Carbon Pricing Database, bản v2025.0.0 (Dolphin và Xiahou 2022): độ phủ CO₂ theo hạng mục IPCC, gộp thành bảy ngành; một ô được tính là chịu giá nếu có bất kỳ hạng mục nào trong nhóm chịu giá.</span></p>
@@ -214,11 +242,13 @@
   <section class="at-sec" id="cp-fix" aria-labelledby="h-cp-fix">
     <div class="at-head">
     <h2 id="h-cp-fix"><span data-l="en">9. Tax and trading on the same scale</span><span data-l="vi" lang="vi">9. Thuế và thị trường carbon trên cùng một thang đo</span></h2>
-    <p class="at-how"><span data-l="en">Each trail is a country that uses both instruments, over the years in which it had both, to 2022: across, the part of its economy-wide effective price that comes from taxes; up, the part that comes from trading. Countries with one instrument sit on an axis. Both axes count all of the country's CO₂, priced or not. Countries on the diagonal get the same price from both. The panel beside it compares each instrument's listed price with the price implied by its revenue.</span><span data-l="vi" lang="vi">Mỗi vệt là một nước dùng cả hai công cụ, qua những năm nước đó có cả hai, đến 2022: trục ngang là phần giá hiệu dụng của cả nền kinh tế đến từ thuế; trục dọc là phần đến từ thị trường carbon. Nước chỉ có một công cụ nằm trên một trục. Cả hai trục tính trên toàn bộ CO₂ của nước đó, kể cả phần chưa chịu giá. Nước nằm trên đường chéo nhận mức giá như nhau từ hai công cụ. Ô bên cạnh so sánh giá niêm yết của mỗi công cụ với mức giá suy ra từ số thu ngân sách của nó.</span></p>
+    <p class="at-how"><span data-l="en">Each bar is a country that had both a carbon tax and a trading system in the year shown. The brown part is the effective price from taxes, the teal part from trading, both averaged over all of the country's CO₂, priced or not, in 2021 dollars. A country is marked ≈ when one part is no more than twice the other. The second chart compares each instrument's listed price with the price implied by its revenue.</span><span data-l="vi" lang="vi">Mỗi thanh là một nước có cả thuế carbon và thị trường carbon trong năm đang xem. Phần nâu là giá hiệu dụng từ thuế, phần xanh mòng két từ thị trường carbon, cả hai tính bình quân trên toàn bộ CO₂ của nước đó, kể cả phần chưa chịu giá, theo USD năm 2021. Nước được đánh dấu ≈ khi phần này không lớn hơn hai lần phần kia. Hình thứ hai so sánh giá niêm yết của mỗi công cụ với mức giá suy ra từ số thu ngân sách của nó.</span></p>
     </div>
     <p class="cp-take" aria-live="polite"></p>
-    <div class="cp-pair">
     <figure class="cp-fig" data-cp="fix">
+      <h3 class="cp-ftitle"></h3>
+      <p class="cp-fsub"><span data-l="en">Longer bars mean a higher effective price; ≈ marks countries where the two parts are within a factor of two.</span><span data-l="vi" lang="vi">Thanh càng dài, giá hiệu dụng càng cao; dấu ≈ chỉ các nước có hai phần chênh nhau không quá hai lần.</span></p>
+      <div data-time="fix"></div>
       <div class="cp-plot"></div>
       <figcaption>
         <p class="cp-src" data-num-ok><span data-l="en">Source: Dolphin and Merkle (2024), emissions-weighted carbon price by instrument type, 2021 US dollars per tonne of CO₂, national jurisdictions, to 2022.</span><span data-l="vi" lang="vi">Nguồn: Dolphin và Merkle (2024), giá carbon bình quân theo phát thải chia theo loại công cụ, USD năm 2021 mỗi tấn CO₂, cấp quốc gia, đến 2022.</span></p>
@@ -226,14 +256,15 @@
       </figcaption>
     </figure>
     <figure class="cp-fig" data-cp="implied">
+      <h3 class="cp-ftitle"></h3>
+      <p class="cp-fsub"><span data-l="en">Each dot is one instrument in its latest year with revenue. Dots below the dashed line raise less than their listed price implies.</span><span data-l="vi" lang="vi">Mỗi chấm là một công cụ trong năm gần nhất có số liệu thu. Chấm nằm dưới đường nét đứt thu ít hơn mức giá niêm yết ngụ ý.</span></p>
       <div class="cp-plot"></div>
       <figcaption>
         <p class="cp-src" data-num-ok><span data-l="en">Sources: World Bank Carbon Pricing Dashboard (revenue, price, share of global emissions); EDGAR 2026 (world greenhouse gases). Implied price = revenue / (share of global emissions × world emissions), in 2021 dollars.</span><span data-l="vi" lang="vi">Nguồn: World Bank Carbon Pricing Dashboard (số thu, giá, tỷ trọng phát thải toàn cầu); EDGAR 2026 (khí nhà kính thế giới). Giá suy ra = số thu / (tỷ trọng phát thải toàn cầu × phát thải thế giới), USD năm 2021.</span></p>
         <p class="cp-fail"><span data-l="en">The data for this figure could not be loaded.</span><span data-l="vi" lang="vi">Không tải được dữ liệu cho hình này.</span></p>
       </figcaption>
     </figure>
-    </div>
-    <p class="cp-means"><strong><span data-l="en">What this means.</span><span data-l="vi" lang="vi">Điều này có nghĩa là gì.</span></strong> <span data-l="en">This picture is the research question in one frame. Countries that use both instruments at similar effective prices are the most useful comparisons, because the two instruments share a country, though not the sectors they cover (section 8). A revenue-implied price below the listed rate is consistent with exemptions or free permits, and also with gaps between the coverage and revenue years, the timing of collection, or refunds.</span><span data-l="vi" lang="vi">Hình này là câu hỏi nghiên cứu trong một khung. Những nước dùng cả hai công cụ ở mức giá hiệu dụng tương đương là các quan sát hữu ích nhất, vì hai công cụ cùng ở một nước, dù không phủ cùng các ngành (mục 8). Khi giá suy ra từ số thu thấp hơn giá niêm yết, điều đó phù hợp với miễn giảm hoặc cấp hạn ngạch miễn phí, và cũng phù hợp với độ lệch giữa năm tính độ phủ và năm thu, thời điểm thu hay hoàn thuế.</span></p>
+    <p class="cp-means"><strong><span data-l="en">What this means.</span><span data-l="vi" lang="vi">Điều này có nghĩa là gì.</span></strong> <span data-l="en">Countries that use both instruments at similar effective prices are the most useful comparisons, because the two instruments share a country, though not the sectors they cover (section 8). A revenue-implied price below the listed rate is consistent with exemptions or free permits, and also with gaps between the coverage and revenue years, the timing of collection, or refunds.</span><span data-l="vi" lang="vi">Những nước dùng cả hai công cụ ở mức giá hiệu dụng tương đương là các quan sát hữu ích nhất, vì hai công cụ cùng ở một nước, dù không phủ cùng các ngành (mục 8). Khi giá suy ra từ số thu thấp hơn giá niêm yết, điều đó phù hợp với miễn giảm hoặc cấp hạn ngạch miễn phí, và cũng phù hợp với độ lệch giữa năm tính độ phủ và năm thu, thời điểm thu hay hoàn thuế.</span></p>
   </section>
 
   <p class="at-act" data-toc-act><span data-l="en">IV. Response</span><span data-l="vi" lang="vi">IV. Phản ứng</span></p>
@@ -247,6 +278,8 @@
     <div class="cp-caution" role="note"><strong><span data-l="en">A description, not an effect.</span><span data-l="vi" lang="vi">Đây là mô tả, không phải tác động.</span></strong> <span data-l="en">Countries chose when to price carbon and how high, so the timing and the level are not random. These lines show what happened around the price, not what the price caused. The research behind this atlas will address this with an identification design.</span><span data-l="vi" lang="vi">Các nước tự chọn thời điểm định giá carbon và mức giá, nên thời điểm và mức giá không ngẫu nhiên. Các đường này cho thấy điều đã diễn ra quanh thời điểm áp giá, không phải điều mà giá gây ra. Nghiên cứu đứng sau atlas này sẽ xử lý vấn đề đó bằng một thiết kế nhận diện.</span></div>
     <p class="cp-take" aria-live="polite"></p>
     <figure class="cp-fig" data-cp="kaya">
+      <h3 class="cp-ftitle"></h3>
+      <p class="cp-fsub"><span data-l="en">Each line is the change since the year before the first instrument; below zero means a fall.</span><span data-l="vi" lang="vi">Mỗi đường là mức thay đổi so với năm trước khi có công cụ đầu tiên; dưới 0 nghĩa là giảm.</span></p>
       <div class="cp-bar se-text"><span class="se-seg" id="cp-ky-m" role="group" aria-label="Component"></span></div>
       <div class="cp-plot"></div>
       <figcaption>
@@ -266,6 +299,8 @@
     <div class="cp-caution" role="note"><strong><span data-l="en">A description, not an effect.</span><span data-l="vi" lang="vi">Đây là mô tả, không phải tác động.</span></strong> <span data-l="en">Prices rose where and when governments chose, often alongside other climate policies, so these slopes are associations. The research behind this atlas will address this with an identification design.</span><span data-l="vi" lang="vi">Giá tăng ở nơi và vào lúc các chính phủ lựa chọn, thường đi cùng các chính sách khí hậu khác, nên các độ dốc này chỉ là tương quan. Nghiên cứu đứng sau atlas này sẽ xử lý vấn đề đó bằng một thiết kế nhận diện.</span></div>
     <p class="cp-take" aria-live="polite"></p>
     <figure class="cp-fig" data-cp="dose">
+      <h3 class="cp-ftitle"></h3>
+      <p class="cp-fsub"><span data-l="en">Each dot is the average of one price-change bin; further right means a larger rise in price.</span><span data-l="vi" lang="vi">Mỗi chấm là trung bình của một khoảng thay đổi giá; càng sang phải, giá tăng càng nhiều.</span></p>
       <div class="cp-plot"></div>
       <figcaption>
         <p class="cp-src" data-num-ok><span data-l="en">Sources: Dolphin and Merkle (2024), emissions-weighted carbon price, 2021 US dollars, to 2022; Our World in Data (CO₂ from fossil fuels and industry); author's calculations, standard errors clustered by country.</span><span data-l="vi" lang="vi">Nguồn: Dolphin và Merkle (2024), giá carbon bình quân theo phát thải, USD năm 2021, đến 2022; Our World in Data (CO₂ từ nhiên liệu hóa thạch và công nghiệp); tác giả tính toán, sai số chuẩn theo cụm quốc gia.</span></p>
@@ -298,6 +333,7 @@
       <div class="cp-bar se-text cp-cbar">
         <div class="hs-search"><label class="sr-only" for="cp-cq"><span data-l="en">Country</span><span data-l="vi" lang="vi">Quốc gia</span></label>
           <input type="text" id="cp-cq" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="cp-csugg" autocomplete="off" spellcheck="false">
+          <button type="button" class="cp-cclr" id="cp-cclr" hidden>×</button>
           <ul class="hs-sugg" id="cp-csugg" role="listbox" hidden></ul></div>
       </div>
       <div class="cp-plot cp-country-out"></div>
@@ -367,9 +403,12 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
 <script src="assets/carbon_core.js" defer></script>
+<script src="assets/carbon_time.js" defer></script>
+<script src="assets/carbon_cover.js" defer></script>
 <script src="assets/carbon_scope.js" defer></script>
 <script src="assets/carbon_price.js" defer></script>
 <script src="assets/carbon_species.js" defer></script>
+<script src="assets/carbon_match.js" defer></script>
 <script src="assets/carbon_resp.js" defer></script>
 <script src="assets/carbon_country.js" defer></script>
 <script src="assets/atlas_toc.js" defer></script>

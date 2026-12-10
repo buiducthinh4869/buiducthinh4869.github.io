@@ -66,6 +66,10 @@
   C.BREAKS = [5, 15, 30, 60, 100];                                    // US$ 2021 a tonne, class edges
   C.cls = function (p) { var i = 0; while (i < C.BREAKS.length && p >= C.BREAKS[i]) i++; return i; };
   C.fill = function (type, p) { return p == null || p <= 0 ? C.NONE : C.RAMP[type][C.cls(p)]; };
+  // marks: tax = solid dot, ETS = ring, both = plum
+  C.mark = function (sel, t, r) {
+    return sel.attr("r", r).attr("fill", t === "ets" ? "#e9f0f3" : C.KEY[t]).attr("stroke", C.KEY[t]).attr("stroke-width", t === "ets" ? Math.max(1.5, r * 0.38) : 0.8);
+  };
 
   // ------------------------------------------------------------------ data
   var cache = {};
@@ -142,7 +146,13 @@
     if (text != null) e.textContent = text;
     return e;
   };
-  C.fail = function (fig, err) { warn(err); if (fig) fig.classList.add("cp-failed"); };
+  // a figure shows its failure note only when nothing could be drawn; the original error goes to the console
+  C.fail = function (fig, err) {
+    if (window.console) console.error("carbon atlas:", fig && fig.getAttribute("data-cp"), err);
+    if (!fig) return;
+    var p = fig.querySelector(".cp-plot");
+    if (!p || !p.querySelector("svg, canvas")) fig.classList.add("cp-failed");
+  };
   C.lazy = function (e, fn) {
     if (!("IntersectionObserver" in window)) { fn(); return; }
     var io = new IntersectionObserver(function (es) {
@@ -150,28 +160,100 @@
     }, { rootMargin: "500px" });
     io.observe(e);
   };
-  // mount(figureId, [json names], draw(fig, data...)): lazy, redraw on resize (width change) and language change
+  // mount(figureId, [json names], draw(fig, data...)): lazy, redraw on resize (width change) and language change.
+  // Data that fail to load are tried once more before the figure gives up.
   C.mount = function (id, files, draw) {
     var fig = doc.querySelector('figure[data-cp="' + id + '"]');
     if (!fig) return;
+    function get() { return Promise.all([C.ready].concat(files.map(C.load))); }
     C.lazy(fig, function () {
-      Promise.all([C.ready].concat(files.map(C.load))).then(function (ds) {
-        var args = [fig].concat(ds.slice(1)), w = 0, api = null;
+      get().catch(function () { return new Promise(function (ok) { setTimeout(ok, 1200); }).then(get); }).then(function (ds) {
+        var args = [fig].concat(ds.slice(1)), w = 0;
         function go(force) {
           var nw = fig.clientWidth;
           if (!force && nw === w) return;
           w = nw;
-          try { api = draw.apply(null, args) || api; } catch (e) { C.fail(fig, e); }
+          try { draw.apply(null, args); fig.classList.remove("cp-failed"); } catch (e) { C.fail(fig, e); }
         }
         go(true);
         var to;
         window.addEventListener("resize", function () { clearTimeout(to); to = setTimeout(function () { go(false); }, 150); });
         C.onLang(function () { go(true); });
-      }).catch(function (e) { C.fail(fig, e); });
+      }, function (e) { C.fail(fig, e); });
     });
   };
   C.plot = function (fig) { var p = fig.querySelector(".cp-plot"); p.textContent = ""; return p; };
-  C.take = function (fig, html) { var p = fig.closest("section").querySelector(".cp-take"); if (p) p.textContent = html; };
+  // the figure's title (a conclusion from the data) and its key, drawn inside the figure frame above the chart
+  C.title = function (fig, txt) { var h = fig.querySelector(".cp-ftitle"); if (h) h.textContent = txt; };
+  // key items: {k: "line"|"dash"|"dot"|"ring"|"box"|"hatch"|"band"|"text", c: colour, t: label, w: stroke width}
+  C.key = function (parent, items, cls) {
+    var box = C.el("div", "cp-key" + (cls ? " " + cls : ""));
+    items.forEach(function (it) {
+      var row = C.el("span", "cp-key-i");
+      if (it.k === "hatch") row.appendChild(C.el("span", "cp-lg-sw cp-lg-hatch"));
+      else if (it.k !== "text") {
+        var sv = d3.select(row).append("svg").attr("width", 22).attr("height", 12).attr("aria-hidden", "true");
+        if (it.k === "line" || it.k === "dash") sv.append("line").attr("x1", 1).attr("x2", 21).attr("y1", 6).attr("y2", 6).attr("stroke", it.c).attr("stroke-width", it.w || 2)
+          .attr("stroke-dasharray", it.k === "dash" ? (it.d || "4 3") : null).attr("stroke-opacity", it.o || 1);
+        else if (it.k === "dot" || it.k === "ring") C.mark(sv.append("circle").attr("cx", 11).attr("cy", 6), it.k === "ring" ? "ets" : (it.t2 || "tax"), it.r || 4.5, it.c);
+        else if (it.k === "open") sv.append("circle").attr("cx", 11).attr("cy", 6).attr("r", 4.5).attr("fill", C.PAPER).attr("stroke", it.c).attr("stroke-width", 1.6);
+        else if (it.k === "filled") sv.append("circle").attr("cx", 11).attr("cy", 6).attr("r", 4.5).attr("fill", it.c);
+        else sv.append("rect").attr("x", 3).attr("y", 1).attr("width", 16).attr("height", 10).attr("fill", it.c).attr("fill-opacity", it.o || 1)
+          .attr("stroke", it.s || "none");
+      }
+      row.appendChild(C.el("span", "cp-key-t", it.t));
+      box.appendChild(row);
+    });
+    if (parent) parent.appendChild(box);
+    return box;
+  };
+  // a colour ramp key: label, swatches and the class edges under them
+  C.rampKey = function (rows, edges, unit) {
+    var box = C.el("div", "cp-key cp-key-ramp");
+    rows.forEach(function (r) {
+      box.appendChild(C.el("span", "cp-ramp-n", r[0]));
+      r[1].forEach(function (c) { var q = C.el("span", "cp-ramp-c"); q.style.background = c; box.appendChild(q); });
+    });
+    box.appendChild(C.el("span", "cp-ramp-n cp-ramp-u", unit));
+    edges.forEach(function (e) { box.appendChild(C.el("span", "cp-ramp-e", e)); });
+    return box;
+  };
+  // log axis ticks 1, 3, 10, 30 ... inside a domain, with 0.1, 0.3 below 1
+  C.logTicks = function (lo, hi) {
+    return [0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1, 3, 10, 30, 100, 300, 1000].filter(function (v) { return v >= lo * 0.999 && v <= hi * 1.001; });
+  };
+  C.logFmt = function (v) { return C.nf(v, v < 0.01 ? 3 : v < 0.1 ? 2 : v < 1 ? 1 : 0); };
+  // simple vertical label de-overlap: items {y}, min gap; returns them with .ly
+  C.spread = function (items, gap, lo, hi) {
+    items.sort(function (a, b) { return a.y - b.y; });
+    items.forEach(function (it, i) { it.ly = i ? Math.max(it.y, items[i - 1].ly + gap) : it.y; });
+    if (hi != null && items.length && items[items.length - 1].ly > hi) {
+      items[items.length - 1].ly = hi;
+      for (var i = items.length - 2; i >= 0; i--) items[i].ly = Math.min(items[i].ly, items[i + 1].ly - gap);
+    }
+    if (lo != null) items.forEach(function (it) { it.ly = Math.max(lo, it.ly); });
+    return items;
+  };
+  // the take sentence of a figure: p.cp-take[data-for=id] anywhere, else the first p.cp-take of its section
+  C.take = function (fig, txt) {
+    var id = fig.getAttribute("data-cp"), p = doc.querySelector('.cp-take[data-for="' + id + '"]');
+    if (!p) { var s = fig.closest("section"); p = s && s.querySelector(".cp-take:not([data-for])"); }
+    if (p) p.textContent = txt;
+  };
+  // controls shared by the figures: options of a select, a segmented button group, an axis title
+  C.opt = function (sel, items, val) {
+    sel.textContent = "";
+    items.forEach(function (it) { var o = C.el("option", null, it[1]); o.value = it[0]; if (it[0] === val) o.selected = true; sel.appendChild(o); });
+  };
+  C.seg = function (box, items, val, on) {
+    box.textContent = "";
+    items.forEach(function (it) {
+      var b = C.el("button", null, it[1]); b.type = "button"; b.setAttribute("aria-pressed", String(it[0] === val));
+      b.addEventListener("click", function () { box.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); on(it[0]); });
+      box.appendChild(b);
+    });
+  };
+  C.axisTitle = function (svg, x, y, txt, anchor) { return svg.append("text").attr("x", x).attr("y", y).attr("text-anchor", anchor || "start").text(txt); };
   C.svg = function (parent, w, h, label) {
     return d3.select(parent).append("svg").attr("viewBox", "0 0 " + w + " " + h).attr("width", w).attr("height", h)
       .attr("role", "img").attr("aria-label", label || "").attr("class", "cp-svg");
@@ -245,6 +327,15 @@
     t2.textContent = C.nf(mx, mx < 10 ? 1 : 0); svg.appendChild(t2);
     return svg;
   };
+  // tooltip card of an instrument in a year (index yi into the World Bank years)
+  C.insCard = function (ins, yi, extra, Y0) {
+    Y0 = Y0 || 1990;
+    var rows = [[C.t(ins.t) + ",", C.t(ins.s)]];
+    if (yi != null && ins.p[yi] != null) rows.push([(C.vi() ? "Giá " : "Price ") + (Y0 + yi) + ":", C.t("usd21", { v: C.price(ins.p[yi]) })]);
+    if (yi != null && ins.c && ins.c[yi]) rows.push([C.vi() ? "Độ phủ:" : "Coverage:", C.t("gghg", { v: C.nf(ins.c[yi], 2) })]);
+    return C.card({ h: C.iname(ins) + " · " + C.jname(ins), sw: C.KEY[ins.t], rows: rows.concat(extra || []),
+      spark: { years: [Y0, Y0 + ins.p.length - 1], series: [{ vals: ins.p, color: C.KEY[ins.t] }] } });
+  };
   // pointer helpers: hover with mouse, tap on touch shows the same card
   C.hover = function (sel, card) {
     sel.on("pointerenter pointermove", function (ev, d) { C.tip.show(ev, card(d)); })
@@ -284,25 +375,37 @@
     return box;
   };
 
-  // ------------------------------------------------------------------ state: country of the tool, in the hash (#c=VNM)
+  // ------------------------------------------------------------------ state in the hash: #c=VNM&map=2015&mm=ecp ...
+  // keys are written only when not at their default, with history.replaceState (no new history entry)
+  C.hs = {
+    all: function () {
+      var o = {};
+      location.hash.replace(/^#/, "").split("&").forEach(function (kv) { var p = kv.split("="); if (p.length === 2 && p[0]) o[p[0]] = decodeURIComponent(p[1]); });
+      return o;
+    },
+    get: function (k) { return C.hs.all()[k] || null; },
+    set: function (k, v) {
+      var o = C.hs.all();
+      if (v == null || v === "") delete o[k]; else o[k] = v;
+      var s = Object.keys(o).map(function (q) { return q + "=" + encodeURIComponent(o[q]).replace(/%2C/g, ","); }).join("&");
+      if (window.history && history.replaceState) history.replaceState(null, "", location.pathname + location.search + (s ? "#" + s : ""));
+    }
+  };
   C.st = { c: "VNM" };
-  (function () {
-    var m = /(?:^#|&)c=([A-Z]{3})/.exec(location.hash);
-    if (m) C.st.c = m[1];
-  })();
+  (function () { var c = C.hs.get("c"); if (c && /^[A-Z]{3}$/.test(c)) C.st.c = c; })();
   var stFns = [];
   C.onState = function (f) { stFns.push(f); };
   C.setCountry = function (iso, scroll) {
     if (!iso || iso === C.st.c) { if (scroll) scrollTool(); return; }
     C.st.c = iso;
-    if (window.history && history.replaceState) history.replaceState(null, "", location.pathname + location.search + (iso === "VNM" ? "" : "#c=" + iso));
+    C.hs.set("c", iso === "VNM" ? null : iso);
     stFns.forEach(function (f) { try { f(iso); } catch (e) { warn(e); } });
     if (scroll) scrollTool();
   };
   // a hash typed or pasted by the reader, or the back button, moves the tool too
   window.addEventListener("hashchange", function () {
-    var m = /(?:^#|&)c=([A-Z]{3})/.exec(location.hash);
-    C.setCountry(m ? m[1] : "VNM", false);
+    var c = C.hs.get("c");
+    C.setCountry(c && /^[A-Z]{3}$/.test(c) ? c : "VNM", false);
   });
   function scrollTool() {
     var s = doc.getElementById("cp-country");

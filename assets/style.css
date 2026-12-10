@@ -1135,7 +1135,7 @@ html:not(.js) .housing-teaser > :not(figcaption), .housing-failed .housing-tease
 
 /* Justified reading paragraphs (Thinh, 2026-11-25): bio, ledes, atlas "how to read" and take sentences, post body.
    Hyphenation keeps the word gaps even; short labels, captions, lists and tables stay ragged right. */
-.profile p:not(.role):not(.contact), .page-lede, .at-how, .hs-take, .prose p, .cp-pbody > p, .at-act-intro {
+.profile p:not(.role):not(.contact), .page-lede, .at-how, .hs-take, .prose p, .at-pbody > p, .at-act-intro {
   text-align: justify; hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 7 3 3; text-wrap: pretty;
 }
 
@@ -1389,25 +1389,28 @@ html:not(.js) .housing-teaser > :not(figcaption), .housing-failed .housing-tease
 .cp-sky-year { position: absolute; left: 14px; top: 8px; z-index: 2; font-family: var(--serif); font-size: 2.6rem; line-height: 1; color: var(--ink); opacity: 0.85; pointer-events: none; font-variant-numeric: tabular-nums; }
 @media (max-width: 760px) { .cp-sky-year { font-size: 1.8rem; } }
 
-/* ---------- Carbon atlas: guide in plain words and act intros (Thinh, 2026-12-10, for readers outside research) ---------- */
-.cp-start { margin: 0 0 0.5rem; font-family: var(--sans); font-size: 0.875rem; }
-.cp-pbody { max-width: 40rem; }
-@media (min-width: 1000px) { .cp-pbody { margin-left: auto; } }
-.cp-pbody h3 { margin: 1.6rem 0 0.35rem; font-family: var(--serif); font-size: 1.15rem; font-weight: 500; line-height: 1.3; color: var(--ink); }
-.cp-pbody h3:first-child { margin-top: 0.4rem; }
-.cp-pbody > p { margin: 0 0 0.8rem; font-size: 1.05rem; line-height: 1.6; }
-.cp-ptab { width: 100%; margin: 0.6rem 0 1rem; border-collapse: collapse; font-family: var(--sans); font-size: 0.875rem; line-height: 1.4; }
-.cp-ptab th, .cp-ptab td { padding: 0.45rem 0.6rem 0.45rem 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); }
-.cp-ptab thead th { font-weight: 500; color: var(--ink); border-bottom-color: var(--ink); }
-.cp-ptab tbody th { font-weight: 400; color: var(--muted); width: 34%; }
-.cp-pmark { display: inline-block; width: 0.7rem; height: 0.7rem; margin-right: 0.4rem; border-radius: 50%; vertical-align: -0.05rem; }
-.cp-pmark-tax { background: #ad7a45; }
-.cp-pmark-ets { border: 2px solid #1f5f7a; box-sizing: border-box; background: #e9f0f3; }
-.cp-gloss { margin: 1.2rem 0 0; }
-.cp-gloss summary { cursor: pointer; font-family: var(--sans); font-size: 0.9rem; color: var(--accent); }
-.cp-gloss dl { margin: 0.8rem 0 0; font-size: 0.95rem; line-height: 1.5; }
-.cp-gloss dt { margin: 0.7rem 0 0.1rem; font-weight: 500; color: var(--ink); }
-.cp-gloss dd { margin: 0; color: var(--ink); }
+/* ---------- Guides in plain words on the three atlases (carbon, storms, housing) and act intros (Thinh, 2026-12-10, for readers outside research) ---------- */
+.at-start { margin: 0 0 0.5rem; font-family: var(--sans); font-size: 0.875rem; }
+.at-pbody { max-width: 40rem; }
+@media (min-width: 1000px) { .at-pbody { margin-left: auto; } }
+.at-pbody h3 { margin: 1.6rem 0 0.35rem; font-family: var(--serif); font-size: 1.15rem; font-weight: 500; line-height: 1.3; color: var(--ink); }
+.at-pbody h3:first-child { margin-top: 0.4rem; }
+.at-pbody > p { margin: 0 0 0.8rem; font-size: 1.05rem; line-height: 1.6; }
+.at-ptab { width: 100%; margin: 0.6rem 0 1rem; border-collapse: collapse; font-family: var(--sans); font-size: 0.875rem; line-height: 1.4; }
+.at-ptab th, .at-ptab td { padding: 0.45rem 0.6rem 0.45rem 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); }
+.at-ptab thead th { font-weight: 500; color: var(--ink); border-bottom-color: var(--ink); }
+.at-ptab tbody th { font-weight: 400; color: var(--muted); width: 34%; }
+.at-pmark { display: inline-block; width: 0.7rem; height: 0.7rem; margin-right: 0.4rem; border-radius: 50%; vertical-align: -0.05rem; }
+.at-pmark-tax { background: #ad7a45; }
+.at-pmark-ets { border: 2px solid #1f5f7a; box-sizing: border-box; background: #e9f0f3; }
+.at-gloss { margin: 1.2rem 0 0; }
+.at-gloss summary { cursor: pointer; font-family: var(--sans); font-size: 0.9rem; color: var(--accent); }
+.at-gloss dl { margin: 0.8rem 0 0; font-size: 0.95rem; line-height: 1.5; }
+.at-gloss dt { margin: 0.7rem 0 0.1rem; font-weight: 500; color: var(--ink); }
+.at-gloss dd { margin: 0; color: var(--ink); }
 .at-act-q:has(+ .at-act-intro) { margin-bottom: 0.6rem; }
 .at-act-intro { max-width: 40rem; margin: 0 0 2.6rem; font-size: 1.05rem; line-height: 1.55; color: var(--muted); }
-@media (max-width: 599px) { .cp-ptab tbody th { width: 30%; } }
+@media (max-width: 599px) { .at-ptab tbody th { width: 30%; } }
+.atlas > .at-start { margin: -0.5rem 0 2rem; }
+@media (min-width: 1000px) { .atlas > .at-start { width: 40rem; max-width: 100%; margin-left: auto; } }
+.at-primer .at-pbody { margin-bottom: 1rem; }

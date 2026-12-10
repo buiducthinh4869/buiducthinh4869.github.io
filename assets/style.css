@@ -1414,3 +1414,12 @@ html:not(.js) .housing-teaser > :not(figcaption), .housing-failed .housing-tease
 .atlas > .at-start { margin: -0.5rem 0 2rem; }
 @media (min-width: 1000px) { .atlas > .at-start { width: 40rem; max-width: 100%; margin-left: auto; } }
 .at-primer .at-pbody { margin-bottom: 1rem; }
+
+/* ---------- Carbon atlas teaser (research.html): the live skyline of carbon_skyline.js in teaser mode (data-teaser), no controls ---------- */
+.carbon-teaser { margin: 0 0 3.5rem; }
+.carbon-teaser .cp-plot { min-height: 420px; }   /* reserved, so the page does not jump while the data load */
+.carbon-teaser [data-time], .carbon-teaser .cp-sky-side, .carbon-teaser .cp-sky-bar, .carbon-teaser .cp-fail { display: none; }
+.carbon-teaser .cp-sky-map { height: min(60vh, 520px); min-height: 360px; }
+.carbon-teaser figcaption { margin-top: 0.8rem; max-width: 40rem; }
+.carbon-teaser.cp-failed .cp-plot, html:not(.js) .carbon-teaser .cp-plot { display: none; }
+@media (max-width: 599px) { .carbon-teaser .cp-plot { min-height: 340px; } .carbon-teaser .cp-sky-map { height: 52vh; min-height: 300px; } }

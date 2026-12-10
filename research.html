@@ -47,6 +47,15 @@
     </figcaption>
   </figure>
 
+  <figure class="cp-fig cp-sky carbon-teaser" data-cp="sky" data-teaser="carbon.html">
+    <div data-time="sky"></div>
+    <div class="cp-plot"></div>
+    <figcaption>
+      <p class="se-cap"><span data-l="en"><strong>Carbon atlas.</strong> Every carbon tax and emissions trading system since 1990, each place a column as tall as its carbon price: who prices carbon, what firms really pay, and how taxes and trading differ at the same price.</span><span data-l="vi" lang="vi"><strong>Bản đồ giá carbon.</strong> Mọi sắc thuế carbon và thị trường carbon từ năm 1990, mỗi nơi là một cột cao theo giá carbon của nơi đó: ai định giá carbon, doanh nghiệp thực trả bao nhiêu, và thuế khác thị trường carbon ra sao ở cùng một mức giá.</span></p>
+      <p><a class="atlas-open" href="carbon.html"><span data-l="en">Open the carbon atlas →</span><span data-l="vi" lang="vi">Mở bản đồ giá carbon →</span></a></p>
+    </figcaption>
+  </figure>
+
   <h2><span data-l="en">Under review</span><span data-l="vi" lang="vi">Đang bình duyệt</span></h2>
   <ul class="entries"><li class="entry"><h3 class="entry-title">Trade Diversification and Consolidation of Vietnam in Global Supply Chains under Successive Shocks</h3><p class="small"><span data-l="en">with Doan Quang Hung (Foreign Trade University)</span><span data-l="vi" lang="vi">cùng Đoàn Quang Hưng (Đại học Ngoại thương)</span></p><p class="small"><span data-l="en">Under review, <em>Economic Analysis and Policy</em></span><span data-l="vi" lang="vi">Đang được bình duyệt tại <em>Economic Analysis and Policy</em></span></p></li></ul>
 
@@ -72,5 +81,9 @@
 <script src="assets/housing_mapbase.js" defer></script>
 <script src="assets/housing_map.js" defer></script>
 <script>document.addEventListener("DOMContentLoaded", function () { var f = document.querySelector(".housing-teaser"); if (window.Housing && Housing.map && f) Housing.lazy(f, function () { Housing.map(f, { teaser: true, href: "housing.html" }); }); else document.documentElement.classList.add("housing-failed"); });</script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js" defer></script>
+<script src="assets/carbon_core.js" defer></script>
+<script src="assets/carbon_time.js" defer></script>
+<script src="assets/carbon_skyline.js" defer></script>
 </body>
 </html>

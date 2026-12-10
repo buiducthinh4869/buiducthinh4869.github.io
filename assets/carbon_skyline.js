@@ -69,7 +69,10 @@
     var S = fig._sky;
     if (S) { S.relabel(); if (S.map) S.map.resize(); return; }   // redraws on width or language keep the map
     plot.textContent = "";
-    S = fig._sky = { mode: C.hs.get("sm") === "ecp" ? "ecp" : "wb", v: C.hs.get("sv") === "2d" ? "2d" : "3d" };   // 3D by default
+    // teaser (research.html, data-teaser="carbon.html"): listed prices in 3D for the latest year, turning; no controls, no pan or zoom,
+    // hover card kept, a click opens the atlas; it never reads or writes the URL hash
+    var TZ = fig.getAttribute("data-teaser");
+    S = fig._sky = TZ ? { mode: "wb", v: "3d" } : { mode: C.hs.get("sm") === "ecp" ? "ecp" : "wb", v: C.hs.get("sv") === "2d" ? "2d" : "3d" };   // 3D by default
     var nar = C.narrow(plot.clientWidth);
     // ---------------------------------------------------------------- data: price of a place in a year (as the flat map)
     var byKey = {};
@@ -126,8 +129,8 @@
     var planned = [];
     W.ins.forEach(function (ins) { if ((ins.s === "D" || ins.s === "C") && Array.isArray(ins.k)) ins.k.forEach(function (k) { if (planned.indexOf(k) < 0) planned.push(k); }); });
     var LAY = { lab: 1, co2: 1, plan: 0 };   // planned prices off by default (third tier)
-    (C.hs.get("sl") || "").split(",").forEach(function (s) { if (s === "none") LAY = { lab: 0, co2: 0, plan: 0 }; });
-    if (C.hs.get("sl") && C.hs.get("sl") !== "none") { LAY = { lab: 0, co2: 0, plan: 0 }; C.hs.get("sl").split(",").forEach(function (s) { if (s in LAY) LAY[s] = 1; }); }
+    if (!TZ) (C.hs.get("sl") || "").split(",").forEach(function (s) { if (s === "none") LAY = { lab: 0, co2: 0, plan: 0 }; });
+    if (!TZ && C.hs.get("sl") && C.hs.get("sl") !== "none") { LAY = { lab: 0, co2: 0, plan: 0 }; C.hs.get("sl").split(",").forEach(function (s) { if (s in LAY) LAY[s] = 1; }); }
     var towers = { type: "FeatureCollection", features: feats.map(function (q) { return { type: "Feature", id: q.id, properties: { id: q.id }, geometry: shrink(q) }; }) };
     // target of a year: per feature id, height (m) and colour
     function target(y) {
@@ -204,7 +207,8 @@
       var map = S.map = new ml.Map({
         container: box, attributionControl: false, dragRotate: true, scrollZoom: false,
         // phones and tablets: one finger moves the map, two fingers zoom, turn and tilt; no dimmed "use two fingers" overlay (Thinh, 2026-12-10)
-        cooperativeGestures: false, dragPan: true, touchZoomRotate: true, touchPitch: true,
+        cooperativeGestures: false, dragPan: !TZ, touchZoomRotate: !TZ, touchPitch: !TZ,
+        doubleClickZoom: !TZ, keyboard: !TZ, boxZoom: !TZ,
         renderWorldCopies: false, maxPitch: 70, minZoom: 0, maxZoom: 6,
         center: VIEW.center, zoom: VIEW.zoom, pitch: VIEW.pitch, bearing: VIEW.bearing,
         style: { version: 8, sources: { g: { type: "geojson", data: fc, promoteId: "id" }, t: { type: "geojson", data: { type: "FeatureCollection", features: [] }, promoteId: "id" },
@@ -225,8 +229,11 @@
               3, ["*", 0.36, ["coalesce", ["feature-state", "h"], 0]], 5, ["*", 0.12, ["coalesce", ["feature-state", "h"], 0]]], "fill-extrusion-base": 0,
             "fill-extrusion-opacity": 0.94, "fill-extrusion-vertical-gradient": true } }] }
       });
-      map.addControl(new ml.NavigationControl({ showCompass: true, visualizePitch: true }), "top-right");
-      ["mousedown", "touchstart", "wheel", "dragstart"].forEach(function (ev) { map.on(ev, function () { touched = true; }); });
+      if (TZ) { map.dragRotate.disable(); map.getCanvas().style.cursor = "pointer"; }
+      else {
+        map.addControl(new ml.NavigationControl({ showCompass: true, visualizePitch: true }), "top-right");
+        ["mousedown", "touchstart", "wheel", "dragstart"].forEach(function (ev) { map.on(ev, function () { touched = true; }); });
+      }
       map.on("load", function () {
         map.setLight({ anchor: "map", position: [1.4, 210, 35], intensity: 0.45, color: "#ffffff" });
         S.tb = C.timebar(fig, { id: "sky", min: Y0, max: Y[Y.length - 1], since: 2005, onChange: function (s, why) { paint(why); } });
@@ -246,7 +253,10 @@
       map.on("mouseout", function () { C.tip.hide(); hov = null; focus(null); });
       var dq = false;
       map.on("move", function () { if (dq) return; dq = true; requestAnimationFrame(function () { dq = false; declutter(); }); });
-      map.on("click", function (ev) { var f = map.queryRenderedFeatures(ev.point, { layers: ["ext", "land"] })[0]; if (f) fly(feats[f.id - 1]); });
+      map.on("click", function (ev) {
+        if (TZ) { location.href = TZ; return; }
+        var f = map.queryRenderedFeatures(ev.point, { layers: ["ext", "land"] })[0]; if (f) fly(feats[f.id - 1]);
+      });
     }, function () { box.appendChild(C.el("p", "cp-note", C.t("sk_nogl"))); });
     function card(q, y) {
       var k = q.properties.k, rows = [], m = [], e2 = q.properties.t === "c" ? co2(k, y) : null;
@@ -406,6 +416,7 @@
     S.setView = setView;
     if (viewBar) C.seg(viewBar, [["2d", "2D"], ["3d", "3D"]], S.v, function (k) { setView(k); });
     function modePills() {
+      if (!modeBar) return;   // the teaser has no controls
       C.seg(modeBar, [["wb", C.t("sk_mode_wb")], ["ecp", C.t("sk_mode_ecp")]], S.mode, function (k) {
         S.mode = k; C.hs.set("sm", k === "ecp" ? "ecp" : null); keys();
         // setBounds repaints through the time bar's onChange; paint here only before the bar exists

@@ -15,7 +15,7 @@
     sk_titlee: "In {y}, the highest economy-wide carbon price was {name}'s at US$ {p} a tonne of CO₂",
     sk_list: "Highest prices in {y}", sk_liste: "Highest effective prices in {y}",
     sk_h: "Column height = price per tonne (2021 US$)", sk_turn: "Pause turning", sk_turn2: "Turn the map",
-    sk_reset: "Whole world", sk_hint: "Drag to move; right-drag or two fingers to tilt and turn; + and − to zoom.",
+    sk_v_world: "World", sk_v_eu: "Europe", sk_v_na: "North America", sk_v_ap: "Asia and Pacific", sk_v_la: "Latin America", sk_hint: "Drag to move; right-drag or two fingers to tilt and turn; + and − to zoom.",
     sk_mode_wb: "Listed price", sk_mode_ecp: "Effective price, whole economy",
     sk_inst: "In force:", sk_price: "Price:", sk_peff: "Effective price over all CO₂:", sk_none: "No carbon price this year",
     sk_nogl: "This view needs WebGL, which this browser does not offer. The flat map in section 1 shows the same prices.",
@@ -26,7 +26,7 @@
     sk_titlee: "Năm {y}, giá carbon hiệu dụng của cả nền kinh tế cao nhất thuộc về {name}: {p} US$ mỗi tấn CO₂",
     sk_list: "Giá cao nhất năm {y}", sk_liste: "Giá hiệu dụng cao nhất năm {y}",
     sk_h: "Chiều cao cột = giá mỗi tấn (USD năm 2021)", sk_turn: "Dừng xoay", sk_turn2: "Xoay bản đồ",
-    sk_reset: "Cả thế giới", sk_hint: "Kéo để di chuyển; kéo chuột phải hoặc hai ngón tay để nghiêng và xoay; + và − để phóng to, thu nhỏ.",
+    sk_v_world: "Thế giới", sk_v_eu: "Châu Âu", sk_v_na: "Bắc Mỹ", sk_v_ap: "Châu Á và Thái Bình Dương", sk_v_la: "Mỹ Latinh", sk_hint: "Kéo để di chuyển; kéo chuột phải hoặc hai ngón tay để nghiêng và xoay; + và − để phóng to, thu nhỏ.",
     sk_mode_wb: "Giá niêm yết", sk_mode_ecp: "Giá hiệu dụng, cả nền kinh tế",
     sk_inst: "Đang áp dụng:", sk_price: "Giá:", sk_peff: "Giá hiệu dụng trên toàn bộ CO₂:", sk_none: "Năm này chưa có giá carbon",
     sk_nogl: "Hình này cần WebGL, trình duyệt này không hỗ trợ. Bản đồ phẳng ở mục 1 cho thấy cùng các mức giá.",
@@ -100,7 +100,7 @@
     feats.forEach(function (q, i) { q.id = i + 1; q.properties.id = q.id; q.properties.c = d3.geoCentroid(q); });
     var fc = { type: "FeatureCollection", features: feats };
     // towers: each place shrunk around its centre in Mercator space (main part only), so neighbours stand apart
-    var SHR = { c: 0.5, s: 0.55 };
+    var SHR = { c: 0.42, s: 0.48 };
     function my(lat) { return Math.log(Math.tan(Math.PI / 4 + Math.max(-85, Math.min(85, lat)) * Math.PI / 360)); }
     function iy(v) { return (2 * Math.atan(Math.exp(v)) - Math.PI / 2) * 180 / Math.PI; }
     function shrink(q) {
@@ -136,9 +136,9 @@
     var wrap = C.el("div", "cp-sky-wrap"), box = C.el("div", "cp-sky-map"), side = C.el("div", "cp-sky-side");
     wrap.appendChild(box); wrap.appendChild(side); plot.appendChild(wrap);
     var keyBox = C.el("div", "cp-key-col"); plot.insertBefore(keyBox, wrap);
-    var bar = C.el("p", "cp-sky-bar se-text"), turnBtn = C.el("button", "se-link"), resetBtn = C.el("button", "se-link"), hint = C.el("span", "cp-sky-hint");
-    turnBtn.type = resetBtn.type = "button";
-    bar.appendChild(resetBtn); bar.appendChild(turnBtn); bar.appendChild(hint); plot.appendChild(bar);
+    var bar = C.el("p", "cp-sky-bar se-text"), views = C.el("span", "se-seg cp-sky-views"), turnBtn = C.el("button", "se-link"), hint = C.el("span", "cp-sky-hint");
+    turnBtn.type = "button";
+    bar.appendChild(views); bar.appendChild(turnBtn); bar.appendChild(hint); plot.appendChild(bar);
     var listH = C.el("p", "cp-sky-lh"), list = C.el("ol", "cp-sky-list");
     side.appendChild(listH); side.appendChild(list);
     var modeBar = fig.querySelector(".cp-skymode");
@@ -151,9 +151,13 @@
     // ---------------------------------------------------------------- the map
     var reduce = C.reduced(), cur = {}, anim = null, turning = !reduce, touched = false, hov = null;
     S.relabel = function () {
-      turnBtn.textContent = C.t(turning ? "sk_turn" : "sk_turn2"); resetBtn.textContent = C.t("sk_reset"); hint.textContent = C.t("sk_hint");
+      turnBtn.textContent = C.t(turning ? "sk_turn" : "sk_turn2"); hint.textContent = C.t("sk_hint");
+      C.seg(views, VIEWS.map(function (v) { return [v.k, C.t("sk_v_" + v.k)]; }), S.view || "world", function (k) { S.view = k; go(k); });
       keys(); if (S.tb) paint("lang");
     };
+    var VIEWS = [{ k: "world", c: nar ? [25, 30] : [8, 30], z: nar ? 1.35 : 1.15, p: nar ? 40 : 46, b: -10 },
+      { k: "eu", c: [14, 50], z: 3.1, p: 56, b: -14 }, { k: "na", c: [-96, 47], z: 2.4, p: 54, b: -8 },
+      { k: "ap", c: [122, 30], z: 2.3, p: 54, b: -10 }, { k: "la", c: [-68, -16], z: 2.3, p: 52, b: -8 }];
     var VIEW = nar ? { center: [25, 30], zoom: 0.55, pitch: 40, bearing: -10 } : { center: [8, 30], zoom: 1.15, pitch: 46, bearing: -10 };
     loadML().then(function (ml) {
       var map = S.map = new ml.Map({
@@ -165,7 +169,9 @@
           { id: "land", type: "fill", source: "g", paint: { "fill-color": ["coalesce", ["feature-state", "base"], C.NONE], "fill-outline-color": "#d9d5cb" } },
           { id: "ext", type: "fill-extrusion", source: "t", paint: {
             "fill-extrusion-color": ["coalesce", ["feature-state", "col"], C.NONE],
-            "fill-extrusion-height": ["coalesce", ["feature-state", "h"], 0], "fill-extrusion-base": 0,
+            "fill-extrusion-height": ["interpolate", ["exponential", 2], ["zoom"],   // towers keep a readable height when zoomed in
+              0, ["*", 1.6, ["coalesce", ["feature-state", "h"], 0]], 1, ["coalesce", ["feature-state", "h"], 0],
+              3, ["*", 0.36, ["coalesce", ["feature-state", "h"], 0]], 5, ["*", 0.12, ["coalesce", ["feature-state", "h"], 0]]], "fill-extrusion-base": 0,
             "fill-extrusion-opacity": 0.94, "fill-extrusion-vertical-gradient": true } }] }
       });
       map.addControl(new ml.NavigationControl({ showCompass: true, visualizePitch: true }), "top-right");
@@ -209,7 +215,13 @@
       var c = q.properties.c;
       S.map.flyTo({ center: c, zoom: q.properties.t === "s" ? 3.6 : 3, pitch: 58, bearing: S.map.getBearing() - 20, duration: C.dur(1800) || 0, essential: true });
     }
-    resetBtn.addEventListener("click", function () { touched = false; S.map && S.map.flyTo(Object.assign({ duration: C.dur(1400) || 0, essential: true }, VIEW)); });
+    function go(k) {
+      var v = VIEWS.filter(function (q) { return q.k === k; })[0] || VIEWS[0];
+      touched = k !== "world";
+      if (!S.map) return;
+      S.map.flyTo({ center: v.c, zoom: v.z + (nar ? -0.8 : 0), pitch: v.p, bearing: v.b, duration: C.dur(1600) || 0, essential: true });
+      if (k === "world") spin();
+    }
     turnBtn.addEventListener("click", function () { turning = !turning; touched = false; S.relabel(); spin(); });
     // slow turn while idle and on screen
     var onScreen = true, spinning = false;

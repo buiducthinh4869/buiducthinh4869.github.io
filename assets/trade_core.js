@@ -396,10 +396,16 @@
       if (window.history && history.replaceState) history.replaceState(null, "", location.pathname + location.search + (s ? "#" + s : ""));
     }
   };
-  T.st = { c: "VNM", k: null };
-  (function () { var c = T.hs.get("c"), k = T.hs.get("k"); if (c && /^[A-Z]{3}$/.test(c)) T.st.c = c; if (k && /^\d{6}$/.test(k)) T.st.k = k; })();
-  var fns = { c: [], k: [] };
+  // tm: "exp" (default) or "imp", the Exports | Imports switch shared by the opening map, section 1 and section 11
+  T.st = { c: "VNM", k: null, tm: "exp" };
+  (function () { var c = T.hs.get("c"), k = T.hs.get("k"); if (c && /^[A-Z]{3}$/.test(c)) T.st.c = c; if (k && /^\d{6}$/.test(k)) T.st.k = k; if (T.hs.get("tm") === "imp") T.st.tm = "imp"; })();
+  var fns = { c: [], k: [], tm: [] };
   T.on = function (what, f) { fns[what].push(f); };
+  T.setMode = function (m) {
+    m = m === "imp" ? "imp" : "exp"; if (m === T.st.tm) return;
+    T.st.tm = m; T.hs.set("tm", m === "imp" ? m : null);
+    fns.tm.forEach(function (f) { try { f(m); } catch (e) { warn(e); } });
+  };
   T.setCountry = function (iso) {
     if (!iso || iso === T.st.c) return;
     T.st.c = iso; T.hs.set("c", iso === "VNM" ? null : iso);

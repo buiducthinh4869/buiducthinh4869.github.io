@@ -19,7 +19,12 @@
     sk_col: "Colour by:", sk_m_spp: "SPP", sk_m_rca: "RCA",
     sk_find: "Find a product: HS code or name", sk_hint: "Drag to move; the Turn slider turns the map; on a phone, one finger moves the map and two fingers zoom and turn.",
     sk_nogl: "This view needs WebGL, which this browser does not offer. The ranking list beside it shows the same shares.",
-    sk_nopoly: "not on the map", sk_vn: "Vietnam: ink outline"
+    sk_nopoly: "not on the map", sk_vn: "Vietnam: ink outline",
+    sk_ititle: "In {y}, {lead} bought {s} of world imports of {p}; {n} countries bought at least 1%",
+    sk_ititle1: "In {y}, no country bought 1% of world imports of {p}",
+    sk_isum: "{p} (HS {k}) · world imports {X} · buyer concentration (HHI) {h} · {n} countries with 1% or more · largest buyer {lead} ({s})",
+    sk_ilist: "Largest shares of world imports in {y}", sk_ih: "Column height = share of world imports",
+    sk_m_dep: "Largest supplier's share", sk_m_irca: "Import RCA"
   }, {
     sk_ch: "Chương HS", sk_title: "Năm {y}, {lead} chiếm {s} xuất khẩu {p} của thế giới; {n} nước có từ 1% trở lên",
     sk_title1: "Năm {y}, không nước nào đạt 1% xuất khẩu {p} của thế giới",
@@ -29,7 +34,12 @@
     sk_col: "Màu theo:", sk_m_spp: "SPP", sk_m_rca: "RCA",
     sk_find: "Tìm sản phẩm: mã HS hoặc tên", sk_hint: "Kéo để di chuyển; thanh Xoay để xoay bản đồ; trên điện thoại, một ngón tay để di chuyển, hai ngón tay để phóng to và xoay.",
     sk_nogl: "Hình này cần WebGL, trình duyệt này không hỗ trợ. Danh sách xếp hạng bên cạnh cho thấy cùng các thị phần.",
-    sk_nopoly: "không có trên bản đồ", sk_vn: "Việt Nam: viền mực"
+    sk_nopoly: "không có trên bản đồ", sk_vn: "Việt Nam: viền mực",
+    sk_ititle: "Năm {y}, {lead} mua {s} nhập khẩu {p} của thế giới; {n} nước mua từ 1% trở lên",
+    sk_ititle1: "Năm {y}, không nước nào mua tới 1% nhập khẩu {p} của thế giới",
+    sk_isum: "{p} (HS {k}) · nhập khẩu thế giới {X} · mức tập trung người mua (HHI) {h} · {n} nước có từ 1% trở lên · nước mua lớn nhất {lead} ({s})",
+    sk_ilist: "Thị phần nhập khẩu thế giới lớn nhất năm {y}", sk_ih: "Chiều cao cột = thị phần nhập khẩu thế giới",
+    sk_m_dep: "Tỷ trọng nhà cung cấp lớn nhất", sk_m_irca: "RCA nhập khẩu"
   });
   var ML = "4.7.1", CDN = ["https://cdn.jsdelivr.net/npm/maplibre-gl@" + ML + "/dist/", "https://unpkg.com/maplibre-gl@" + ML + "/dist/"], mlP = null;
   function tag(t, a) {
@@ -56,7 +66,9 @@
     var S = fig._sky;
     if (S) { S.relabel(); if (S.map) S.map.resize(); return; }
     var plot = T.plot(fig), TZ = fig.getAttribute("data-teaser");
-    S = fig._sky = { v: TZ ? "3d" : (T.hs.get("sv") === "2d" ? "2d" : "3d"), mode: TZ ? "spp" : (T.hs.get("sm") === "rca" ? "rca" : "spp") };
+    S = fig._sky = { v: TZ ? "3d" : (T.hs.get("sv") === "2d" ? "2d" : "3d"), mode: TZ ? "spp" : (T.hs.get("sm") === "rca" ? "rca" : "spp"),
+      imode: !TZ && T.hs.get("im") === "rca" ? "rca" : "dep" };
+    function IM() { return !TZ && S.side === "imp"; }   // the loaded product file is the importer file
     var nar = T.narrow(plot.clientWidth), Y = T.Y;
     // ---------------------------------------------------------------- layout
     var keyBox = T.el("div", "cp-key-col"), wrap = T.el("div", "cp-sky-wrap"), box = T.el("div", "cp-sky-map"), side = T.el("div", "cp-sky-side");
@@ -83,7 +95,8 @@
       if (modeBar) {
         modeBar.textContent = ""; modeBar.appendChild(T.el("span", "cp-sky-lt", T.t("sk_col")));
         var seg = T.el("span", "se-seg"); modeBar.appendChild(seg);
-        T.seg(seg, [["spp", T.t("sk_m_spp")], ["rca", T.t("sk_m_rca")]], S.mode, function (m) { S.mode = m; T.hs.set("sm", m === "spp" ? null : m); paint("mode"); });
+        if (IM()) T.seg(seg, [["dep", T.t("sk_m_dep")], ["rca", T.t("sk_m_irca")]], S.imode, function (m) { S.imode = m; T.hs.set("im", m === "dep" ? null : m); paint("mode"); });
+        else T.seg(seg, [["spp", T.t("sk_m_spp")], ["rca", T.t("sk_m_rca")]], S.mode, function (m) { S.mode = m; T.hs.set("sm", m === "spp" ? null : m); paint("mode"); });
       }
       if (srch) srch._relabel();
       if (S.F) paint("lang");
@@ -118,18 +131,23 @@
       return setK(T.st.k, a[2]);
     }).catch(function (e) { T.fail(fig, e); });
     T.on("k", function (k) { setK(k); });
+    if (!TZ) T.on("tm", function () { if (S.k) setK(S.k).then(function () { S.relabel(); }); });
     function setK(k, ml) {
-      return T.loadK(k).then(function (F) {
+      var side = !TZ && T.imp() ? "imp" : "exp";
+      return (side === "imp" ? T.loadKI(k) : T.loadK(k)).then(function (F) {
         if (!F) throw new Error("no product " + k);
-        S.F = F; S.k = k;
+        if (k !== (T.st.k || k) || side !== (!TZ && T.imp() ? "imp" : "exp")) return;   // a newer choice is loading
+        S.F = F; S.k = k; S.side = side;
         if (k === T.defKey) T.hs.set("k", null);
         if (ml && !S.map) build(ml); else paint("product");
       });
     }
-    function rowsOf(y) { var r = S.F && S.F.y[String(y)]; return r ? r.map(T.row) : []; }
+    function rowsOf(y) { var r = S.F && S.F.y[String(y)]; return r ? r.map(IM() ? T.irow : T.row) : []; }
     function colOf(r) {
-      // the hue of the product's industry, lighter to darker by SPP or RCA class (Thinh, 2026-12-10: one tone per industry)
+      // the hue of the product's industry, lighter to darker by SPP or RCA class (Thinh, 2026-12-10: one tone per industry);
+      // imports: by the largest supplier's share or by import RCA, in the same tone
       var ramp = T.sramp(S.k);
+      if (IM()) return S.imode === "rca" ? (r.rca == null ? T.NONE : ramp[T.cls(r.rca, T.RCAB)]) : (r.dep == null ? T.NONE : ramp[T.cls(r.dep, T.DEPB)]);
       if (S.mode === "rca") return r.rca == null ? T.NONE : ramp[T.cls(r.rca, T.RCAB)];
       return r.pct == null ? T.NONE : ramp[T.cls(r.pct, T.SPPB)];
     }
@@ -159,9 +177,10 @@
       else map.addControl(new ml.NavigationControl({ showCompass: false }), "top-right");
       map.on("load", function () {
         map.setLight({ anchor: "map", position: [1.4, 210, 35], intensity: 0.45, color: "#ffffff" });
-        S.relabel(); paint("init"); syncTurn();
+        S.relabel(); if (T.skyFlows) S.fl = T.skyFlows(S, fig, fid, TZ); paint("init"); syncTurn();
       });
       map.on("mousemove", function (ev) {
+        if (S.fl && S.fl.hover(ev)) { if (hov !== null) { hov = null; focus(null); } return; }
         var f = map.queryRenderedFeatures(ev.point, { layers: ["ext", "land"] })[0];
         var id = f ? f.id : null;
         if (id !== hov) { hov = id; focus(hov && cur[hov] && cur[hov].h > 0 ? hov : null); }
@@ -180,7 +199,7 @@
     function card(iso) {
       var y = S.tb.st.y, r = rowsOf(y).filter(function (q) { return q.i === iso; })[0];
       if (!r) return T.card({ h: T.cname(iso) + " · " + y, m: [T.t("nodata")] });
-      return T.posCard(iso, S.k, y, r);
+      return IM() ? T.impCard(iso, S.k, y, r, colOf(r)) : T.posCard(iso, S.k, y, r);
     }
     function fly(iso) {
       var q = fid[iso]; if (!q || !S.map) return;
@@ -204,6 +223,7 @@
       header(y, rows); rank(y, rows); keys();
       yearMark.textContent = y;
       if (!S.map || !S.map.isStyleLoaded()) return;
+      if (S.fl) S.fl.update(y, why);
       var dur = T.dur(why === "play" ? 650 : why === "init" || why === "lang" || why === "mode" ? 0 : 600);
       var from = {}, ids = Object.keys(T2);
       ids.forEach(function (id) {
@@ -254,8 +274,8 @@
     function header(y, rows) {
       var st = S.F.st && S.F.st[Y.indexOf(y)], p = T.prod(S.k), name = T.lc(T.pshort(S.k, 72));
       if (!st) { sum.textContent = ""; T.title(fig, T.t("nodata")); return; }
-      var lead = st[3] ? T.cname(st[3]) : "–";
-      T.title(fig, st[2] > 0 ? T.t("sk_title", { y: y, lead: lead, s: T.pct(st[4], 0), p: name, n: st[2] }) : T.t("sk_title1", { y: y, p: name }));
+      var lead = st[3] ? T.cname(st[3]) : "–", im = IM();
+      T.title(fig, st[2] > 0 ? T.t(im ? "sk_ititle" : "sk_title", { y: y, lead: lead, s: T.pct(st[4], 0), p: name, n: st[2] }) : T.t(im ? "sk_ititle1" : "sk_title1", { y: y, p: name }));
       // the product name in the title is marked with its industry colour
       var sec = T.sect(S.k), h = fig.querySelector(".cp-ftitle"), tx = h ? h.textContent : "", ix = tx.indexOf(name);
       if (h && ix >= 0) {
@@ -264,15 +284,16 @@
         h.appendChild(document.createTextNode(tx.slice(ix + name.length)));
       }
       prodMark.textContent = ""; prodMark.style.setProperty("--hl", sec[3]);
+      if (!TZ) prodMark.appendChild(T.el("div", "ta-sky-side", T.t(im ? "tm_imp" : "tm_exp")));
       var se = T.el("div", "ta-sky-sec", T.sname(sec) + " · " + T.t("sk_ch") + " " + S.k.slice(0, 2)); se.style.color = T.ink(sec[3]); prodMark.appendChild(se);
       var bec = (p && p[3]) ? T.t(p[3]) : ""; if (bec) prodMark.appendChild(T.el("div", "ta-sky-hs", bec));
       prodMark.appendChild(T.el("div", "ta-sky-pn", T.pshort(S.k, 64)));
       prodMark.appendChild(T.el("div", "ta-sky-hs", "HS " + S.k + " · " + T.usd(st[0])));
-      sum.textContent = T.t("sk_sum", { p: T.pname(S.k), k: S.k, X: T.usd(st[0]), h: T.nf(st[1], 3), n: st[2], lead: lead, s: T.pct(st[4], 1) });
+      sum.textContent = T.t(im ? "sk_isum" : "sk_sum", { p: T.pname(S.k), k: S.k, X: T.usd(st[0]), h: T.nf(st[1], 3), n: st[2], lead: lead, s: T.pct(st[4], 1) });
       s301.textContent = !p || p[4] == null ? T.t("sk_tn") : p[4] ? T.t("sk_t1", { l: p[6], tau: T.nf(p[5], 0) }) : T.t("sk_t0");
     }
     function rank(y, rows) {
-      listH.textContent = T.t("sk_list", { y: y });
+      listH.textContent = T.t(IM() ? "sk_ilist" : "sk_list", { y: y });
       list.textContent = "";
       if (!hov) focus(null);
       var top = rows.slice(0, nar ? 6 : 10), vn = rows.filter(function (r) { return r.i === "VNM"; })[0];
@@ -286,16 +307,17 @@
         fil.style.width = (100 * r.s / mx).toFixed(1) + "%"; fil.style.background = colOf(r);
         trk.appendChild(fil); b.appendChild(nm); b.appendChild(v); b.appendChild(trk);
         b.addEventListener("click", function () { if (TZ) { location.href = TZ; return; } fly(r.i); });
-        b.addEventListener("mouseenter", function (ev) { if (fid[r.i]) focus(fid[r.i].id); T.tip.show(ev, T.posCard(r.i, S.k, y, r)); });
+        b.addEventListener("mouseenter", function (ev) { if (fid[r.i]) focus(fid[r.i].id); T.tip.show(ev, card(r.i)); });
         b.addEventListener("mouseleave", function () { focus(null); T.tip.hide(); });
         li.appendChild(b); list.appendChild(li);
       });
     }
     function keys() {
       keyBox.textContent = "";
-      keyBox.appendChild(S.mode === "rca" ? T.rcaKey(T.sramp(S.k)) : T.sppKey(T.sramp(S.k)));
+      var rp = T.sramp(S.k);
+      keyBox.appendChild(IM() ? (S.imode === "rca" ? T.ircaKey(rp) : T.depKey(rp)) : S.mode === "rca" ? T.rcaKey(rp) : T.sppKey(rp));
       var k2 = T.key(null, [{ k: "box", c: T.PAPER, s: T.INK, t: T.t("sk_vn") }]); keyBox.appendChild(k2);
-      keyBox.appendChild(T.el("span", "cp-key ta-hkey", T.t("sk_h")));
+      keyBox.appendChild(T.el("span", "cp-key ta-hkey", T.t(IM() ? "sk_ih" : "sk_h")));
     }
     function setView(k) {
       S.v = k; T.hs.set("sv", k === "2d" ? "2d" : null);

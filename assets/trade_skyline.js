@@ -141,9 +141,9 @@
       var map = S.map = new ml.Map({
         container: box, attributionControl: false, dragRotate: !TZ, scrollZoom: false,
         cooperativeGestures: false, dragPan: !TZ, touchZoomRotate: !TZ, touchPitch: false, pitchWithRotate: false,
-        doubleClickZoom: !TZ, keyboard: false, boxZoom: !TZ, renderWorldCopies: false, maxPitch: 70, minZoom: 0, maxZoom: 6,
+        doubleClickZoom: !TZ, keyboard: false, boxZoom: !TZ, renderWorldCopies: true, maxPitch: 70, minZoom: VIEW.zoom, maxZoom: 6,   // no zooming out past the first view: the world would shrink inside the frame
         center: VIEW.center, zoom: VIEW.zoom, pitch: S.v === "2d" ? 0 : VIEW.pitch, bearing: S.v === "2d" ? 0 : VIEW.bearing,
-        style: { version: 8, sources: { g: { type: "geojson", data: fc, promoteId: "id" }, t: { type: "geojson", data: { type: "FeatureCollection", features: [] }, promoteId: "id" } }, layers: [
+        style: { version: 8, sky: { "sky-color": "#e3ecef", "horizon-color": "#e3ecef", "fog-color": "#e3ecef", "sky-horizon-blend": 1, "horizon-fog-blend": 1, "fog-ground-blend": 1 }, sources: { g: { type: "geojson", data: fc, promoteId: "id" }, t: { type: "geojson", data: { type: "FeatureCollection", features: [] }, promoteId: "id" } }, layers: [
           { id: "bg", type: "background", paint: { "background-color": "#e3ecef" } },   // sea, a light tint of the housing water colour
           { id: "land", type: "fill", source: "g", paint: { "fill-color": ["coalesce", ["feature-state", "base"], "#f1eee6"], "fill-outline-color": "#d6d1c5" } },
           { id: "vn", type: "line", source: "g", filter: ["==", ["get", "k"], "VNM"], paint: { "line-color": T.INK, "line-width": 1.6 } },

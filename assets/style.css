@@ -1519,3 +1519,4 @@ html:not(.js) .housing-teaser > :not(figcaption), .housing-failed .housing-tease
 .ta-sky-sec { order: 2; font-size: 0.78rem; font-weight: 500; }
 .ta-sky-hs { order: 3; font-size: 0.78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 @media (max-width: 760px) { .ta-sky-pn { font-size: 1rem; } }
+.ta-sky .cp-sky-map, .trade-teaser .cp-sky-map { background: #e3ecef; }   /* the sea colour, also around the map plane */

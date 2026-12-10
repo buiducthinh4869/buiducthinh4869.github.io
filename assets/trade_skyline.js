@@ -70,8 +70,9 @@
     (ctl || bar).appendChild(angle);
     var viewBar = fig.querySelector(".ta-skyview"), modeBar = fig.querySelector(".ta-skymode"), findBox = fig.querySelector(".ta-skyfind");
     var yearMark = T.el("div", "cp-sky-year"); box.appendChild(yearMark);
-    // which product and industry the map shows, written on the map under the year (Thinh, 2026-12-10)
-    var prodMark = T.el("div", "ta-sky-prod"); box.appendChild(prodMark);
+    // which product and industry the map shows: a line between the key and the map, outside the map so it covers
+    // nothing (Thinh, 2026-12-10)
+    var prodMark = T.el("div", "ta-sky-prod"); plot.insertBefore(prodMark, wrap);
     var listH = T.el("p", "cp-sky-lh"), list = T.el("ol", "cp-sky-list"); side.appendChild(listH); side.appendChild(list);
     var srch = null;
     if (findBox) srch = T.search(findBox, { ph: function () { return T.t("sk_find"); }, find: function (q) { return T.findK(q, 10); },

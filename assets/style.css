@@ -1513,9 +1513,9 @@ html:not(.js) .housing-teaser > :not(figcaption), .housing-failed .housing-tease
 .ta-tool2 svg { display: block; max-width: 100%; height: auto; overflow: visible; }
 /* the product and its industry on the opening map and in its title (Thinh, 2026-12-10) */
 .ta-hl { font-style: italic; }   /* the product name in the industry colour (set in trade_skyline.js) */
-.ta-sky-prod { position: absolute; left: 14px; top: 3.6rem; z-index: 2; max-width: 22rem; padding: 0.35rem 0.6rem 0.4rem; border-left: 4px solid var(--hl, var(--ink));
-  background: rgba(250, 249, 245, 0.9); font-family: var(--sans); pointer-events: none; }
-.ta-sky-sec { font-size: 0.72rem; color: var(--muted); }
-.ta-sky-pn { font-family: var(--serif); font-size: 1rem; line-height: 1.25; color: var(--ink); }
-.ta-sky-hs { font-size: 0.72rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-@media (max-width: 760px) { .ta-sky-prod { top: 2.6rem; max-width: 62%; } .ta-sky-pn { font-size: 0.85rem; } }
+.ta-sky-prod { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 0.9rem; margin: 0.4rem 0 0.7rem; padding: 0.1rem 0 0.1rem 0.7rem;
+  border-left: 4px solid var(--hl, var(--ink)); font-family: var(--sans); }
+.ta-sky-pn { order: 1; flex-basis: 100%; font-family: var(--serif); font-size: 1.15rem; line-height: 1.3; color: var(--ink); }
+.ta-sky-sec { order: 2; font-size: 0.78rem; font-weight: 500; }
+.ta-sky-hs { order: 3; font-size: 0.78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) { .ta-sky-pn { font-size: 1rem; } }

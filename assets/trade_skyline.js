@@ -17,7 +17,7 @@
     sk_t1: "On the US Section 301 lists (from list {l}, up to {tau}% at end 2019).", sk_t0: "Not on the US Section 301 lists of 2018–2019.", sk_tn: "Section 301: no US tariff line matches this product code (no data).",
     sk_list: "Largest shares in {y}", sk_turn: "Turn", sk_h: "Column height = share of world exports",
     sk_col: "Colour by:", sk_m_spp: "SPP", sk_m_rca: "RCA",
-    sk_find: "Find a product: HS code or name", sk_hint: "The globe turns by itself and stops while you point at it; drag to turn it, + and − to zoom, click a country to fly to it. On a phone, one finger turns the globe and two fingers zoom.",
+    sk_find: "Find a product: HS code or name", sk_hint: "Drag to turn the globe, + and − to zoom, click a country to fly to it. On a phone, one finger turns the globe and two fingers zoom.",
     sk_nogl: "This view needs WebGL, which this browser does not offer. The ranking list beside it shows the same shares.",
     sk_nopoly: "not on the map", sk_vn: "Chosen countries: outlined in their colour", sk_vn1: "Vietnam: outlined",
     sk_ititle: "In {y}, {lead} bought {s} of world imports of {p}; {n} countries bought at least 1%",
@@ -35,7 +35,7 @@
     sk_t1: "Thuộc danh sách thuế Section 301 của Mỹ (từ danh sách {l}, tối đa {tau}% cuối 2019).", sk_t0: "Không thuộc danh sách thuế Section 301 của Mỹ 2018–2019.", sk_tn: "Section 301: không có dòng thuế nào của Mỹ khớp với mã sản phẩm này (không có dữ liệu).",
     sk_list: "Thị phần lớn nhất năm {y}", sk_turn: "Xoay", sk_h: "Chiều cao cột = thị phần xuất khẩu thế giới",
     sk_col: "Màu theo:", sk_m_spp: "SPP", sk_m_rca: "RCA",
-    sk_find: "Tìm sản phẩm: mã HS hoặc tên", sk_hint: "Quả địa cầu tự quay và dừng khi bạn rê chuột lên; kéo để xoay, + và − để phóng to, thu nhỏ, bấm vào một nước để bay tới nước đó. Trên điện thoại, một ngón tay để xoay, hai ngón tay để phóng to.",
+    sk_find: "Tìm sản phẩm: mã HS hoặc tên", sk_hint: "Kéo để xoay quả địa cầu, + và − để phóng to, thu nhỏ, bấm vào một nước để bay tới nước đó. Trên điện thoại, một ngón tay để xoay, hai ngón tay để phóng to.",
     sk_nogl: "Hình này cần WebGL, trình duyệt này không hỗ trợ. Danh sách xếp hạng bên cạnh cho thấy cùng các thị phần.",
     sk_nopoly: "không có trên bản đồ", sk_vn: "Các nước được chọn: viền theo màu của nước", sk_vn1: "Việt Nam: có viền",
     sk_ititle: "Năm {y}, {lead} mua {s} nhập khẩu {p} của thế giới; {n} nước mua từ 1% trở lên",
@@ -97,7 +97,8 @@
     // the globe turns by itself (Thinh, 2026-12-10): a button stops or restarts it, a slider sets the speed; it pauses
     // while the pointer is on the globe or a finger drags it; none under reduced motion unless the reader starts it.
     // A second slider sets how long a year stays on screen when Play runs (the page year, bar at the top).
-    S.spin = { on: !T.reduced() && T.hs.get("spin") !== "0", v: 1, hold: false };
+    // automatic turning removed on 2026-12-10 (Thinh): the globe turns only when dragged; the loop stays off
+    S.spin = { on: false, v: 1, hold: false };
     var prow = T.el("div", "ta-skyplay se-text"), sbtn = T.el("button", "se-btn ta-spinb"), spd = T.el("label", "ta-rng"), spdI = document.createElement("input");
     var sec = T.el("label", "ta-rng"), secI = document.createElement("input"), secO = T.el("output", "ta-rng-o");
     sbtn.type = "button"; spdI.type = "range"; spdI.min = 0.25; spdI.max = 4; spdI.step = 0.25; spdI.value = 1;
@@ -109,7 +110,7 @@
     spdI.addEventListener("input", function () { S.spin.v = +spdI.value; if (!S.spin.on) { S.spin.on = true; spinLabel(); spinGo(); } });
     secI.addEventListener("input", function () { var v = +secI.value; secO.textContent = T.t("sk_s", { v: T.nf(v, v % 1 ? 1 : 0) }); if (T.gtb) T.gtb.setStep(v * 1000); T.hs.set("sp", v === 2 ? null : String(v)); });
     function spinLabel() {
-      sbtn.hidden = spd.hidden = S.v !== "3d";   // turning is for the globe only
+      sbtn.hidden = spd.hidden = true;
       sbtn.textContent = (S.spin.on ? "❚❚ " : "⟳ ") + T.t(S.spin.on ? "sk_spin" : "sk_spin0"); sbtn.setAttribute("aria-pressed", String(S.spin.on));
       spd.firstChild.textContent = T.t("sk_spd"); sec.firstChild.textContent = T.t("sk_sec");
       var v = T.gtb ? T.gtb.step / 1000 : 2; secI.value = v; secO.textContent = T.t("sk_s", { v: T.nf(v, v % 1 ? 1 : 0) });

@@ -1601,6 +1601,7 @@ html:not(.js) .housing-teaser > :not(figcaption), .housing-failed .housing-tease
 /* the globe turning and the seconds per year (trade_skyline.js) */
 .ta-skyplay { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.2rem; margin: 0.5rem 0 0.2rem; max-width: none; }
 .ta-skyplay[hidden] { display: none; }
+.trade-teaser .ta-skyplay { display: none; }   /* only the turning controls lived there; the teaser has no seconds per year */
 .ta-spinb { min-width: 8.5rem; }
 .ta-rng { display: inline-flex; align-items: center; gap: 0.5rem; font-family: var(--sans); font-size: 0.8125rem; color: var(--ink); }
 .ta-rng input { width: 8rem; accent-color: var(--ink); }

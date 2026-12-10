@@ -188,6 +188,7 @@
         var n = sr[2].length, yrs = d3.range(S.y0, S.y0 + n), bi = -1;
         for (var i = 0; i < n; i++) if (sr[0][i] > 0 && sr[1][i] > 0 && sr[2][i] > 0) { bi = i; break; }
         if (bi < 0) for (i = 0; i < n; i++) if (sr[2][i] > 0) { bi = i; break; }
+        if (bi < 0) bi = 0;
         var b = S.y0 + bi, comp = { l: [], lg: [], le: [], lc: [] };
         var R = function (a, c, j) { return a[j] > 0 && c[j] > 0 && a[bi] > 0 && c[bi] > 0 ? 100 * (a[j] / c[j]) / (a[bi] / c[bi]) : null; };
         var one = sr[0].map(function () { return 1; });

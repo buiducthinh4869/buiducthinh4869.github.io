@@ -55,7 +55,7 @@
     C.seg(fig.querySelector("#cp-ky-m"), [["all", C.t("ky_all")]].concat(MS.map(function (m) { return [m, C.t(m)]; })), st.m, function (m) { st.m = m; fig._draw(); });
     var groups = ["tax", "ets"].filter(function (g) { return K.groups[g]; });
     var all = [];
-    groups.forEach(function (g) { var G = K.groups[g]; MS.forEach(function (m) { all = all.concat(G.mean[m]); G.ctrl[m].forEach(function (q) { all.push(q[0], q[2]); }); }); });
+    groups.forEach(function (g) { var G = K.groups[g]; MS.forEach(function (m) { all = all.concat(G.mean[m]); G.ctrl[m].forEach(function (q) { if (q) all.push(q[0], q[2]); }); }); });
     var ext = d3.extent(all.filter(function (v) { return v != null; }));
     var pw = nar ? w : (w - 40) / 2, ph = nar ? 254 : 314, m = { t: 40, r: nar ? 10 : 112, b: 36, l: 40 };
     function draw() {
@@ -163,6 +163,7 @@
       C.hover(dots, function (b) { return C.card({ h: C.t("ds_" + p), sw: col, rows: [["", C.t("ds_px", { v: C.nf(b[0], 1) })], ["", C.t("ds_py", { v: C.nf(b[1], 1) })]], m: [C.t("ds_bin", { n: b[2] })] }); });
       box.appendChild(C.el("p", "cp-src", C.t("ds_slope", { b: C.nf(R.slope, 3), s: C.nf(R.se, 3), n: R.n, c: R.countries })));
     });
+    if (!D.tax || !D.ets) return;
     var zero = parts.every(function (p) { return Math.abs(D[p].slope) < 1.96 * D[p].se; });
     C.title(fig, zero ? C.t("ds_title") : C.t("ds_title2", { t: C.nf(D.tax.slope, 2), e: C.nf(D.ets.slope, 2) }));
     C.take(fig, C.t(zero ? "ds_take" : "ds_take2", { t: C.nf(D.tax.slope, 2), ts: C.nf(D.tax.se, 2), e: C.nf(D.ets.slope, 2), es: C.nf(D.ets.se, 2) }));

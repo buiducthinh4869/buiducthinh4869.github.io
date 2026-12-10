@@ -34,9 +34,9 @@
     // state from the hash
     var h = C.hs.get(o.id);
     if (h) {
-      var q = h.split(",").map(Number);
+      var q = h.split(",").map(function (v) { return Math.round(Number(v)); });
       if (q[0]) st.y = q[0];
-      if (q.length === 3 && q[1] && q[2]) { st.a = q[1]; st.b = q[2]; }
+      if (q.length === 3 && q[1] && q[2]) { st.a = Math.min(q[1], q[2]); st.b = Math.max(q[1], q[2]); }
     }
     if (o.y != null && !h) st.y = o.y;
     fix();
@@ -86,7 +86,7 @@
     function fix() {
       st.b = clamp(st.b, st.min, st.max); st.a = clamp(st.a, st.min, st.b);
       if (api.years) { if (api.years.indexOf(st.y) < 0) st.y = api.years[api.years.length - 1]; }
-      else st.y = clamp(st.y, st.min, st.max);
+      else st.y = clamp(st.y, st.a, st.b);
     }
     function set(p, why) {
       var o0 = st.y + "," + st.a + "," + st.b;
@@ -104,10 +104,13 @@
       var def = st.y === (o.y != null ? o.y : st.max) && full;
       C.hs.set(o.id, def ? null : (full ? String(st.y) : st.y + "," + st.a + "," + st.b));
     }
+    var keep = null;   // the range and year before bounds narrowed, restored when they widen again
     api.setBounds = function (min, max, msg) {
       note.textContent = msg || "";
       if (min === st.min && max === st.max) return;
       var wasFull = st.a === st.min && st.b === st.max;
+      if (keep && min <= keep.a && max >= keep.b) { st.min = min; st.max = max; st.a = keep.a; st.b = keep.b; st.y = keep.y; keep = null; build(); set({}, "bounds"); return; }
+      if (!keep && (min > st.a || max < st.b)) keep = { a: st.a, b: st.b, y: st.y };
       st.min = min; st.max = max;
       if (wasFull) { st.a = min; st.b = max; }
       build();

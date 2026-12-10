@@ -16,14 +16,15 @@
     mp_plan: "Instrument under development or consideration (2026)", mp_ecp_t: "Effective price from taxes", mp_ecp_e: "from trading", mp_ecp_b: "from both",
     in_title: "In {y}, the median price was US$ {h} in high-income jurisdictions and US$ {u} in upper-middle-income ones",
     in_title1: "In {y}, {n} instruments had a price; {h} of them were in high-income jurisdictions",
-    in_take: "In 2026, {h} of the {n} instruments with a price are in high-income jurisdictions; their median price is US$ {m}, against US$ {u} in upper-middle-income ones.",
+    in_take: "In {y}, {h} of the {n} instruments with a price are in high-income jurisdictions; their median price is US$ {m}, against US$ {u} in upper-middle-income ones.",
     in_med: "median US$ {m}", in_x: "Price, US$ a tonne (2021 dollars, log scale)", in_size: "Larger dot: more of global emissions covered",
     in_medk: "Median of the row", in_n: "{g} · {n}",
     "High income": "High income", "Upper middle income": "Upper middle income", "Lower middle income": "Lower middle income", "Low income": "Low income",
     td_title: "In {y}, carbon prices covered {c}% of global greenhouse gases; trading systems held {s}% of that",
-    td_take: "In 2026, {nt} taxes and {ne} trading systems had a price. Trading systems covered {ce}% of global greenhouse gases, taxes {ct}%. The three largest instruments hold {b}% of all priced emissions.",
+    td_take: "In {y}, {nt} taxes and {ne} trading systems had a price. Trading systems covered {ce}% of global greenhouse gases, taxes {ct}%. The three largest instruments hold {b}% of all priced emissions.",
     td_y: "Share of global greenhouse gases covered (%)", td_tot: "All: {v}%",
-    bd_title: "Coverage rose from {c0}% of global emissions in {y0} to {c1}% in {y}, but {s}% of the covered emissions with a price paid under US$ 30 a tonne",
+    bd_title: "Coverage rose from {c0}% of global emissions in {y0} to {c1}% in {y}; {s}% of the covered emissions with a price paid under US$ 30 a tonne",
+    bd_titled: "Coverage fell from {c0}% of global emissions in {y0} to {c1}% in {y}; {s}% of the covered emissions with a price paid under US$ 30 a tonne",
     bd_title1: "In {y}, {c1}% of global emissions had a carbon price; {s}% of the covered emissions with a price paid under US$ 30 a tonne",
     bd_y: "Share of global greenhouse gases covered (%)", bd_b0: "Under US$ 10", bd_b1: "US$ 10–30", bd_b2: "US$ 30–60", bd_b3: "US$ 60–100", bd_b4: "US$ 100 or more",
     bd_b5: "No price reported", bd_bench: "At or above €60 (US$ {b}): {v}%", bd_benchk: "At or above €60 (US$ {b}): the area below this line",
@@ -39,14 +40,15 @@
     mp_plan: "Công cụ đang xây dựng hoặc cân nhắc (2026)", mp_ecp_t: "Giá hiệu dụng từ thuế", mp_ecp_e: "từ thị trường carbon", mp_ecp_b: "từ cả hai",
     in_title: "Năm {y}, giá trung vị là {h} US$ ở các vùng tài phán thu nhập cao và {u} US$ ở nhóm thu nhập trung bình cao",
     in_title1: "Năm {y} có {n} công cụ có giá; {h} công cụ thuộc vùng tài phán thu nhập cao",
-    in_take: "Năm 2026, {h} trong {n} công cụ có giá thuộc các vùng tài phán thu nhập cao; giá trung vị của chúng là {m} US$, so với {u} US$ ở nhóm thu nhập trung bình cao.",
+    in_take: "Năm {y}, {h} trong {n} công cụ có giá thuộc các vùng tài phán thu nhập cao; giá trung vị của chúng là {m} US$, so với {u} US$ ở nhóm thu nhập trung bình cao.",
     in_med: "trung vị {m} US$", in_x: "Giá, US$ mỗi tấn (USD năm 2021, thang log)", in_size: "Chấm lớn hơn: phủ nhiều phát thải toàn cầu hơn",
     in_medk: "Trung vị của hàng", in_n: "{g} · {n}",
     "High income": "Thu nhập cao", "Upper middle income": "Thu nhập trung bình cao", "Lower middle income": "Thu nhập trung bình thấp", "Low income": "Thu nhập thấp",
     td_title: "Năm {y}, giá carbon phủ {c}% khí nhà kính toàn cầu; thị trường carbon chiếm {s}% phần đó",
-    td_take: "Năm 2026 có {nt} thuế và {ne} thị trường carbon đang có giá. Thị trường carbon bao phủ {ce}% khí nhà kính toàn cầu, thuế {ct}%. Ba công cụ lớn nhất chiếm {b}% toàn bộ phát thải chịu giá.",
+    td_take: "Năm {y} có {nt} thuế và {ne} thị trường carbon đang có giá. Thị trường carbon bao phủ {ce}% khí nhà kính toàn cầu, thuế {ct}%. Ba công cụ lớn nhất chiếm {b}% toàn bộ phát thải chịu giá.",
     td_y: "Tỷ trọng khí nhà kính toàn cầu được bao phủ (%)", td_tot: "Tổng: {v}%",
-    bd_title: "Độ phủ tăng từ {c0}% phát thải toàn cầu năm {y0} lên {c1}% năm {y}, nhưng {s}% lượng phát thải được phủ có giá chỉ trả dưới 30 US$ mỗi tấn",
+    bd_title: "Độ phủ tăng từ {c0}% phát thải toàn cầu năm {y0} lên {c1}% năm {y}; {s}% lượng phát thải được phủ có giá trả dưới 30 US$ mỗi tấn",
+    bd_titled: "Độ phủ giảm từ {c0}% phát thải toàn cầu năm {y0} xuống {c1}% năm {y}; {s}% lượng phát thải được phủ có giá trả dưới 30 US$ mỗi tấn",
     bd_title1: "Năm {y}, {c1}% phát thải toàn cầu chịu giá carbon; {s}% lượng phát thải được phủ có giá chỉ trả dưới 30 US$ mỗi tấn",
     bd_y: "Tỷ trọng khí nhà kính toàn cầu được bao phủ (%)", bd_b0: "Dưới 10 US$", bd_b1: "10–30 US$", bd_b2: "30–60 US$", bd_b3: "60–100 US$", bd_b4: "Từ 100 US$",
     bd_b5: "Chưa báo cáo giá", bd_bench: "Từ 60 euro ({b} US$): {v}%", bd_benchk: "Từ 60 euro ({b} US$): phần dưới đường này",
@@ -83,7 +85,7 @@
     var cities = Object.keys(W.cities).map(function (k) { var c = W.cities[k]; return { k: "CITY-" + k, xy: proj([c[0], c[1]]), name: [k, c[2]] }; });
     var pd = gP.selectAll("circle").data(cities).join("circle").attr("cx", function (d) { return d.xy[0]; }).attr("cy", function (d) { return d.xy[1]; })
       .attr("r", Math.max(2.5, w / 260)).attr("stroke", C.PAPER).attr("stroke-width", 0.8);
-    var cnt = C.el("div", "cp-counter"); box.appendChild(cnt);
+    var cnt = C.el("div", "cp-counter"); box.insertBefore(cnt, box.firstChild);   // the counter sits above the map
 
     // instruments by map key, in force in a year
     var byKey = {};
@@ -284,7 +286,7 @@
     prev = {};
     draw(false);
     var hi = f.inc["High income"] || [0, 0], um = f.inc["Upper middle income"] || [0, 0];
-    C.take(fig, C.t("in_take", { h: hi[0], n: f.n_priced, m: C.price(hi[1]), u: C.price(um[1]) }));
+    C.take(fig, C.t("in_take", { y: Y[Y.length - 1], h: hi[0], n: f.n_priced, m: C.price(hi[1]), u: C.price(um[1]) }));
   });
 
   // ------------------------------------------------------------------ 3. coverage tide
@@ -358,7 +360,7 @@
     }
     var tb = C.timebar(fig, { id: "tide", min: B[0], max: B[1], since: 2005, onChange: function (s, why) { draw(why === "range" || why === "bounds"); } });
     draw(false);
-    C.take(fig, C.t("td_take", { nt: f.n_tax_priced, ne: f.n_ets_priced, ce: C.nf(f.cov_ets, 1), ct: C.nf(f.cov_tax, 1), b: C.nf(f.big3_share, 0) }));
+    C.take(fig, C.t("td_take", { y: Y[Y.length - 1], nt: f.n_tax_priced, ne: f.n_ets_priced, ce: C.nf(f.cov_ets, 1), ct: C.nf(f.cov_tax, 1), b: C.nf(f.big3_share, 0) }));
   });
 
   // ------------------------------------------------------------------ 4. coverage by price band
@@ -429,7 +431,9 @@
       // title: the year shown against ten years earlier (inside the range)
       var v = V[s.y], priced = v[0] + v[1] + v[2] + v[3] + v[4], sh = priced > 0 ? 100 * (v[0] + v[1]) / priced : 0;
       var y0 = Math.max(s.a, s.y - 10), c0 = W.cov_total[y0] || 0;
-      C.title(fig, y0 < s.y && c0 > 0 ? C.t("bd_title", { c0: C.nf(c0, 1), y0: y0, c1: C.nf(tot, 1), y: s.y, s: C.nf(sh, 0) }) : C.t("bd_title1", { y: s.y, c1: C.nf(tot, 1), s: C.nf(sh, 0) }));
+      // rose or fell from the sign at one decimal; unchanged at one decimal reads as the one-year title
+      var r0 = Math.round(10 * c0), r1 = Math.round(10 * tot);
+      C.title(fig, y0 < s.y && c0 > 0 && r0 !== r1 ? C.t(r1 > r0 ? "bd_title" : "bd_titled", { c0: C.nf(c0, 1), y0: y0, c1: C.nf(tot, 1), y: s.y, s: C.nf(sh, 0) }) : C.t("bd_title1", { y: s.y, c1: C.nf(tot, 1), s: C.nf(sh, 0) }));
     }
     var tb = C.timebar(fig, { id: "bands", min: B[0], max: B[1], since: 2005, onChange: function (s, why) { draw(why === "range" || why === "bounds"); } });
     draw(false);

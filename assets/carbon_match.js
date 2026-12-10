@@ -7,28 +7,30 @@
   if (!C || !window.d3) return;
   C.add({
     mx_title: "Taxes reach {a} and {b} more often; trading systems reach {c} and {d} more often",
+    mx_title0: "Which sectors and design choices each instrument in force covers",
     mx_pt: "% of taxes covering it", mx_pe: "% of trading systems covering it", mx_sec: "Sectors covered", mx_des: "Design",
     mx_tax: "Carbon taxes in force ({n})", mx_ets: "Trading systems in force ({n})",
     q0: "Power", q1: "Industry", q2: "Mining", q3: "Transport", q4: "Aviation", q5: "Buildings", q6: "Farm fuel", q7: "Farm emissions", q8: "Waste", q9: "Land use",
     d0: "Upstream", d1: "Auctioned", d2: "Price controls", d3: "Offsets",
     mx_k1: "Yes, covered", mx_k2: "No", mx_k3: "Partly (mixed)", mx_k4: "Not stated", mx_k5: "Click a row to see the country's sectors year by year (below)",
-    mx_k6: "Small bars on top: % of instruments of the type covering the sector", mx_d0: "Price collected from fuel suppliers (upstream)", mx_d1: "Permits mostly auctioned", mx_d2: "Price or supply controls", mx_d3: "Offsets allowed",
+    mx_k6: "Small bars on top: % of instruments of the type that cover the sector, among those that state it", mx_d0: "Price collected from fuel suppliers (upstream)", mx_d1: "Permits mostly auctioned", mx_d2: "Price or supply controls", mx_d3: "Offsets allowed",
     ht_t2: "In {y}, {n} of {m} sector groups in {c} paid a carbon price",
-    st_title: "In {y}, taxes and trading gave similar effective prices in {c} of {n} countries that used both",
-    st_x: "Effective price over all CO₂, US$ a tonne (2021 dollars)", st_sim: "Similar: within a factor of two", st_tot: "Total",
+    st_title: "In {y}, taxes and trading added similar amounts to the effective price in {c} of {n} countries that used both",
+    st_x: "Effective price over all CO₂, US$ a tonne (2021 dollars)", st_sim: "Similar: one part at most twice the other", st_tot: "Total",
     im_title: "Revenue implies a lower price than the listed rate: a median of {t}% of it for taxes and {e}% for trading systems",
     im_below: "Below the line: revenue implies a lower price"
   }, {
     mx_title: "Thuế chạm tới {a} và {b} thường hơn; thị trường carbon chạm tới {c} và {d} thường hơn",
+    mx_title0: "Các ngành và lựa chọn thiết kế của từng công cụ đang áp dụng",
     mx_pt: "% số thuế phủ ngành này", mx_pe: "% số thị trường carbon phủ ngành này", mx_sec: "Ngành được phủ", mx_des: "Thiết kế",
     mx_tax: "Thuế carbon đang áp dụng ({n})", mx_ets: "Thị trường carbon đang áp dụng ({n})",
     q0: "Điện", q1: "Công nghiệp", q2: "Khai khoáng", q3: "Giao thông", q4: "Hàng không", q5: "Tòa nhà", q6: "Nhiên liệu nông nghiệp", q7: "Phát thải nông nghiệp", q8: "Chất thải", q9: "Đất và rừng",
     d0: "Thượng nguồn", d1: "Đấu giá", d2: "Kiểm soát giá", d3: "Tín chỉ bù trừ",
     mx_k1: "Có, được phủ", mx_k2: "Không", mx_k3: "Một phần (hỗn hợp)", mx_k4: "Không nêu", mx_k5: "Bấm vào một hàng để xem các ngành của nước đó qua từng năm (bên dưới)",
-    mx_k6: "Cột nhỏ trên cùng: % số công cụ cùng loại phủ ngành đó", mx_d0: "Giá thu ở nhà cung cấp nhiên liệu (thượng nguồn)", mx_d1: "Hạn ngạch phần lớn được đấu giá", mx_d2: "Có kiểm soát giá hoặc nguồn cung", mx_d3: "Cho dùng tín chỉ bù trừ",
+    mx_k6: "Cột nhỏ trên cùng: % số công cụ cùng loại phủ ngành đó, trong số công cụ có nêu", mx_d0: "Giá thu ở nhà cung cấp nhiên liệu (thượng nguồn)", mx_d1: "Hạn ngạch phần lớn được đấu giá", mx_d2: "Có kiểm soát giá hoặc nguồn cung", mx_d3: "Cho dùng tín chỉ bù trừ",
     ht_t2: "Năm {y}, {n} trong {m} nhóm ngành của {c} chịu giá carbon",
-    st_title: "Năm {y}, thuế và thị trường carbon cho giá hiệu dụng tương đương ở {c} trong {n} nước dùng cả hai",
-    st_x: "Giá hiệu dụng trên toàn bộ CO₂, US$ mỗi tấn (USD năm 2021)", st_sim: "Tương đương: chênh nhau không quá hai lần", st_tot: "Tổng",
+    st_title: "Năm {y}, thuế và thị trường carbon đóng góp tương đương vào giá hiệu dụng ở {c} trong {n} nước dùng cả hai",
+    st_x: "Giá hiệu dụng trên toàn bộ CO₂, US$ mỗi tấn (USD năm 2021)", st_sim: "Tương đương: phần này không lớn hơn hai lần phần kia", st_tot: "Tổng",
     im_title: "Số thu ngụ ý mức giá thấp hơn giá niêm yết: trung vị bằng {t}% giá niêm yết với thuế và {e}% với thị trường carbon",
     im_below: "Dưới đường này: số thu ngụ ý giá thấp hơn"
   });
@@ -65,19 +67,22 @@
     var share = {};
     ["tax", "ets"].forEach(function (t) {
       var s = ins.filter(function (d) { return d.t === t; });
-      share[t] = d3.range(10).map(function (i) { return 100 * s.filter(function (d) { return d.sec[i] === 1; }).length / s.length; })
-        .concat(d3.range(4).map(function (k) {
-          var v = s.map(function (d) { return design(d)[k]; }).filter(function (q) { return q !== "na" && q != null; });
-          return v.length ? 100 * v.filter(function (q) { return q === 1; }).length / s.length : null;
-        }));
+      // shares among the instruments of the type that state it (a dash in the matrix is left out); mixed counts as half
+      share[t] = d3.range(10).map(function (i) {
+        var k = s.filter(function (d) { return d.sec[i] != null; });
+        return k.length ? 100 * k.filter(function (d) { return d.sec[i] === 1; }).length / k.length : null;
+      }).concat(d3.range(4).map(function (k) {
+        var v = s.map(function (d) { return design(d)[k]; }).filter(function (q) { return q !== "na" && q != null; });
+        return v.length ? 100 * d3.sum(v) / v.length : null;
+      }));
     });
     // title from the data: the two sectors where taxes lead most, the two where trading leads most
-    var diff = d3.range(10).map(function (i) { return { i: i, d: share.tax[i] - share.ets[i] }; });
-    var tl = diff.slice().sort(function (a, b) { return b.d - a.d; }), el = diff.slice().sort(function (a, b) { return a.d - b.d; });
+    var diff = d3.range(10).filter(function (i) { return share.tax[i] != null && share.ets[i] != null; }).map(function (i) { return { i: i, d: share.tax[i] - share.ets[i] }; });
+    var tl = diff.filter(function (q) { return q.d > 0; }).sort(function (a, b) { return b.d - a.d; }), el = diff.filter(function (q) { return q.d < 0; }).sort(function (a, b) { return a.d - b.d; });
     var nm = function (i) { return C.t("s" + i).toLowerCase(); };
-    C.title(fig, C.t("mx_title", { a: nm(tl[0].i), b: nm(tl[1].i), c: nm(el[0].i), d: nm(el[1].i) }));
+    C.title(fig, tl.length >= 2 && el.length >= 2 ? C.t("mx_title", { a: nm(tl[0].i), b: nm(tl[1].i), c: nm(el[0].i), d: nm(el[1].i) }) : C.t("mx_title0"));
     plot.appendChild(C.key(null, [{ k: "filled", c: C.KEY.tax, t: C.t("mx_k1") + " (" + C.t("tax").toLowerCase() + ")" }, { k: "filled", c: C.KEY.ets, t: C.t("mx_k1") + " (ETS)" },
-      { k: "open", c: "#b9b3a6", t: C.t("mx_k2") }, { k: "text", t: "◐ " + C.t("mx_k3") }, { k: "text", t: "— " + C.t("mx_k4") }]
+      { k: "open", c: "#b9b3a6", t: C.t("mx_k2") }, { k: "text", t: "◐ " + C.t("mx_k3") }, { k: "dash", c: "#b9b3a6", w: 1.2, d: "none", t: C.t("mx_k4") }]
       .concat(nar ? [{ k: "text", t: C.t("mx_k6") }] : []).concat([{ k: "text", t: C.t("mx_k5") }])));
     var wrap = C.el("div", "cp-pair2 cp-mx"); plot.appendChild(wrap);
     var cur = fig._c || "SWE";

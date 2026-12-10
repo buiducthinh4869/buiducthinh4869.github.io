@@ -36,6 +36,18 @@
     <p class="cp-version"><span data-l="en">Version <span data-meta="version"></span> · built <span data-meta="built"></span></span><span data-l="vi" lang="vi">Phiên bản <span data-meta="version"></span> · cập nhật <span data-meta="built"></span></span></p>
   </div>
 
+  <figure class="cp-fig cp-sky" data-cp="sky">
+    <h3 class="cp-ftitle"></h3>
+    <p class="cp-fsub"><span data-l="en">Each column is a country, state or province with a carbon price: taller means a higher price, the colour shows the type. Press Play, or click a column.</span><span data-l="vi" lang="vi">Mỗi cột là một quốc gia, bang hoặc tỉnh có giá carbon: cột càng cao, giá càng cao; màu cho biết loại công cụ. Bấm Play, hoặc bấm vào một cột.</span></p>
+    <div class="cp-bar se-text"><span class="se-seg cp-skymode" role="group" aria-label="Price shown"></span></div>
+    <div data-time="sky"></div>
+    <div class="cp-plot"></div>
+    <figcaption>
+      <p class="cp-src" data-num-ok><span data-l="en">Sources: World Bank Carbon Pricing Dashboard (listed prices, May 2026 data); Dolphin and Merkle (2024), emissions-weighted carbon price (effective price, to 2022); boundaries from Natural Earth. Prices in 2021 US dollars. A state or province rises only where its price is above its country's own; the highest price in force is shown where instruments overlap.</span><span data-l="vi" lang="vi">Nguồn: World Bank Carbon Pricing Dashboard (giá niêm yết, dữ liệu tháng 5/2026); Dolphin và Merkle (2024), giá carbon bình quân theo phát thải (giá hiệu dụng, đến 2022); ranh giới từ Natural Earth. Giá tính bằng USD năm 2021. Một bang hoặc tỉnh chỉ nhô lên khi giá của nó cao hơn giá của chính quốc gia đó; nơi nhiều công cụ chồng nhau, hình cho thấy mức giá cao nhất đang áp dụng.</span></p>
+      <p class="cp-fail"><span data-l="en">The data for this figure could not be loaded.</span><span data-l="vi" lang="vi">Không tải được dữ liệu cho hình này.</span></p>
+    </figcaption>
+  </figure>
+
   <figure class="cp-fig cp-cover" data-cp="lines">
     <h3 class="cp-ftitle"></h3>
     <p class="cp-fsub"><span data-l="en">Each circle is one carbon price: further right is more expensive, a bigger circle covers more of the world's emissions. Press Play.</span><span data-l="vi" lang="vi">Mỗi vòng tròn là một mức giá carbon: càng sang phải càng đắt, vòng càng to càng phủ nhiều phát thải của thế giới. Bấm Play.</span></p>
@@ -404,6 +416,7 @@
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
 <script src="assets/carbon_core.js" defer></script>
 <script src="assets/carbon_time.js" defer></script>
+<script src="assets/carbon_skyline.js" defer></script>
 <script src="assets/carbon_cover.js" defer></script>
 <script src="assets/carbon_scope.js" defer></script>
 <script src="assets/carbon_price.js" defer></script>

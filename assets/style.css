@@ -1357,3 +1357,24 @@ html:not(.js) .housing-teaser > :not(figcaption), .housing-failed .housing-tease
 .cp-lp-line { font-size: 0.8rem; color: var(--ink); line-height: 1.35; margin-top: 0.35rem; }
 .cp-lp-stack .cp-lp-year { font-size: 2.4rem; }
 .cp-lp-stack .cp-lp-big { font-size: 1.5rem; margin-top: 0.3rem; }
+
+/* Carbon atlas v1.3: opening skyline (3D) */
+.cp-sky-wrap { display: flex; gap: 24px; align-items: stretch; }
+.cp-sky-map { position: relative; flex: 1 1 auto; min-width: 0; height: min(68vh, 620px); min-height: 420px; background: var(--paper); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.cp-sky-side { flex: 0 0 230px; font-family: var(--sans); }
+.cp-sky-lh { font-size: 0.8rem; color: var(--muted); margin: 0.2rem 0 0.5rem; }
+.cp-sky-list { list-style: none; margin: 0; padding: 0; }
+.cp-sky-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; width: 100%; padding: 5px 0; border: 0; background: none; text-align: left; cursor: pointer; font: inherit; color: var(--ink); border-bottom: 1px solid var(--rule); }
+.cp-sky-row:hover .cp-sky-n, .cp-sky-row:focus-visible .cp-sky-n { color: var(--accent); }
+.cp-sky-n { font-size: 0.82rem; }
+.cp-sky-v { font-size: 0.82rem; font-variant-numeric: tabular-nums; font-weight: 500; }
+.cp-sky-trk { grid-column: 1 / -1; height: 4px; background: #efece4; }
+.cp-sky-fil { display: block; height: 4px; }
+.cp-sky-bar { display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; align-items: baseline; margin: 0.5rem 0 0; font-size: 0.8rem; }
+.cp-sky-hint { color: var(--muted); }
+.cp-sky .maplibregl-ctrl-group { background: var(--paper); box-shadow: none; border: 1px solid var(--rule); }
+@media (max-width: 760px) {
+  .cp-sky-wrap { flex-direction: column; }
+  .cp-sky-map { height: 62vh; min-height: 340px; }
+  .cp-sky-side { flex: none; }
+}

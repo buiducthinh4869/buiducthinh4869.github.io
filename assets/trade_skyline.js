@@ -17,14 +17,15 @@
     sk_t1: "On the US Section 301 lists (from list {l}, up to {tau}% at end 2019).", sk_t0: "Not on the US Section 301 lists of 2018–2019.", sk_tn: "Section 301: no US tariff line matches this product code (no data).",
     sk_list: "Largest shares in {y}", sk_turn: "Turn", sk_h: "Column height = share of world exports",
     sk_col: "Colour by:", sk_m_spp: "SPP", sk_m_rca: "RCA",
-    sk_find: "Find a product: HS code or name", sk_hint: "Drag to move; the Turn slider turns the map; on a phone, one finger moves the map and two fingers zoom and turn.",
+    sk_find: "Find a product: HS code or name", sk_hint: "The globe turns by itself and stops while you point at it; drag to turn it, + and − to zoom, click a country to fly to it. On a phone, one finger turns the globe and two fingers zoom.",
     sk_nogl: "This view needs WebGL, which this browser does not offer. The ranking list beside it shows the same shares.",
-    sk_nopoly: "not on the map", sk_vn: "Vietnam: ink outline",
+    sk_nopoly: "not on the map", sk_vn: "Chosen countries: outlined in their colour", sk_vn1: "Vietnam: outlined",
     sk_ititle: "In {y}, {lead} bought {s} of world imports of {p}; {n} countries bought at least 1%",
     sk_ititle1: "In {y}, no country bought 1% of world imports of {p}",
     sk_isum: "{p} (HS {k}) · world imports {X} · buyer concentration (HHI) {h} · {n} countries with 1% or more · largest buyer {lead} ({s})",
     sk_ilist: "Largest shares of world imports in {y}", sk_ih: "Column height = share of world imports",
-    sk_m_dep: "Largest supplier's share", sk_m_irca: "Import RCA"
+    sk_m_dep: "Largest supplier's share", sk_m_irca: "Import RCA",
+    sk_spin: "Turning", sk_spin0: "Turn the globe", sk_spd: "Speed", sk_sec: "Seconds per year", sk_s: "{v} s"
   }, {
     sk_ch: "Chương HS", sk_title: "Năm {y}, {lead} chiếm {s} xuất khẩu {p} của thế giới; {n} nước có từ 1% trở lên",
     sk_title1: "Năm {y}, không nước nào đạt 1% xuất khẩu {p} của thế giới",
@@ -32,34 +33,43 @@
     sk_t1: "Thuộc danh sách thuế Section 301 của Mỹ (từ danh sách {l}, tối đa {tau}% cuối 2019).", sk_t0: "Không thuộc danh sách thuế Section 301 của Mỹ 2018–2019.", sk_tn: "Section 301: không có dòng thuế nào của Mỹ khớp với mã sản phẩm này (không có dữ liệu).",
     sk_list: "Thị phần lớn nhất năm {y}", sk_turn: "Xoay", sk_h: "Chiều cao cột = thị phần xuất khẩu thế giới",
     sk_col: "Màu theo:", sk_m_spp: "SPP", sk_m_rca: "RCA",
-    sk_find: "Tìm sản phẩm: mã HS hoặc tên", sk_hint: "Kéo để di chuyển; thanh Xoay để xoay bản đồ; trên điện thoại, một ngón tay để di chuyển, hai ngón tay để phóng to và xoay.",
+    sk_find: "Tìm sản phẩm: mã HS hoặc tên", sk_hint: "Quả địa cầu tự quay và dừng khi bạn rê chuột lên; kéo để xoay, + và − để phóng to, thu nhỏ, bấm vào một nước để bay tới nước đó. Trên điện thoại, một ngón tay để xoay, hai ngón tay để phóng to.",
     sk_nogl: "Hình này cần WebGL, trình duyệt này không hỗ trợ. Danh sách xếp hạng bên cạnh cho thấy cùng các thị phần.",
-    sk_nopoly: "không có trên bản đồ", sk_vn: "Việt Nam: viền mực",
+    sk_nopoly: "không có trên bản đồ", sk_vn: "Các nước được chọn: viền theo màu của nước", sk_vn1: "Việt Nam: có viền",
     sk_ititle: "Năm {y}, {lead} mua {s} nhập khẩu {p} của thế giới; {n} nước mua từ 1% trở lên",
     sk_ititle1: "Năm {y}, không nước nào mua tới 1% nhập khẩu {p} của thế giới",
     sk_isum: "{p} (HS {k}) · nhập khẩu thế giới {X} · mức tập trung người mua (HHI) {h} · {n} nước có từ 1% trở lên · nước mua lớn nhất {lead} ({s})",
     sk_ilist: "Thị phần nhập khẩu thế giới lớn nhất năm {y}", sk_ih: "Chiều cao cột = thị phần nhập khẩu thế giới",
-    sk_m_dep: "Tỷ trọng nhà cung cấp lớn nhất", sk_m_irca: "RCA nhập khẩu"
+    sk_m_dep: "Tỷ trọng nhà cung cấp lớn nhất", sk_m_irca: "RCA nhập khẩu",
+    sk_spin: "Đang quay", sk_spin0: "Quay quả cầu", sk_spd: "Tốc độ", sk_sec: "Số giây mỗi năm", sk_s: "{v} giây"
   });
-  var ML = "4.7.1", CDN = ["https://cdn.jsdelivr.net/npm/maplibre-gl@" + ML + "/dist/", "https://unpkg.com/maplibre-gl@" + ML + "/dist/"], mlP = null;
+  var ML = "5.24.1", CDN = ["https://cdn.jsdelivr.net/npm/maplibre-gl@" + ML + "/dist/", "https://unpkg.com/maplibre-gl@" + ML + "/dist/"], mlP = null;
   function tag(t, a) {
     return new Promise(function (ok, bad) {
       var e = document.createElement(t); Object.keys(a).forEach(function (k) { e[k] = a[k]; });
       e.onload = ok; e.onerror = function () { e.remove(); bad(new Error(a.src || a.href)); }; document.head.appendChild(e);
     });
   }
+  // MapLibre 5 (globe) is read into its own variable, never window.maplibregl: the research page also runs the
+  // carbon and housing maps on MapLibre 4.7.1, which keep the global. The bundle's UMD wrapper takes the AMD path.
   function loadML() {
-    if (window.maplibregl) return Promise.resolve(window.maplibregl);
+    if (T.ml5) return Promise.resolve(T.ml5);
     if (mlP) return mlP;
     function from(i) {
       if (i >= CDN.length) return Promise.reject(new Error("maplibre-gl"));
-      return Promise.all([tag("script", { src: CDN[i] + "maplibre-gl.js" }), tag("link", { rel: "stylesheet", href: CDN[i] + "maplibre-gl.css" })])
-        .then(function () { return window.maplibregl; }, function () { return from(i + 1); });
+      if (!document.querySelector('link[href^="' + CDN[i] + 'maplibre-gl.css"]')) tag("link", { rel: "stylesheet", href: CDN[i] + "maplibre-gl.css" }).catch(function () {});
+      return fetch(CDN[i] + "maplibre-gl.js").then(function (r) { if (!r.ok) throw new Error("maplibre " + r.status); return r.text(); }).then(function (code) {
+        var fac = null, def = function (a, b) { fac = typeof a === "function" ? a : b; };
+        def.amd = {};
+        (new Function("define", "exports", "module", code)).call({}, def, undefined, undefined);
+        if (!fac) throw new Error("maplibre factory");
+        return (T.ml5 = fac());
+      }).catch(function () { return from(i + 1); });
     }
     mlP = from(0); mlP.catch(function () { mlP = null; }); return mlP;
   }
   function glOK() { try { var c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (e) { return false; } }
-  var HM = 6e6, SHR = 0.58, RMIN = 1.3;          // metres of column for a share of 1; shrink factor; minimum footprint radius (degrees)
+  var HM = 2.6e6, SHR = 0.58, RMIN = 1.3;          // metres of column for a share of 1; shrink factor; minimum footprint radius (degrees)
   function geo() { return fetch("data/carbon/geo.json").then(function (r) { if (!r.ok) throw new Error("geo.json " + r.status); return r.json(); }); }
 
   T.mount("sky", [], function (fig) {
@@ -78,6 +88,37 @@
     angle.appendChild(T.el("span")); rng.type = "range"; rng.min = -180; rng.max = 180; rng.step = 5; angle.appendChild(rng);
     rng.addEventListener("input", function () { if (S.map && S.v === "3d") S.map.setBearing(+rng.value); });
     bar.appendChild(hint); plot.appendChild(bar);
+    // the globe turns by itself (Thinh, 2026-12-10): a button stops or restarts it, a slider sets the speed; it pauses
+    // while the pointer is on the globe or a finger drags it; none under reduced motion unless the reader starts it.
+    // A second slider sets how long a year stays on screen when Play runs (the page year, bar at the top).
+    S.spin = { on: !T.reduced() && T.hs.get("spin") !== "0", v: 1, hold: false };
+    var prow = T.el("div", "ta-skyplay se-text"), sbtn = T.el("button", "se-btn ta-spinb"), spd = T.el("label", "ta-rng"), spdI = document.createElement("input");
+    var sec = T.el("label", "ta-rng"), secI = document.createElement("input"), secO = T.el("output", "ta-rng-o");
+    sbtn.type = "button"; spdI.type = "range"; spdI.min = 0.25; spdI.max = 4; spdI.step = 0.25; spdI.value = 1;
+    secI.type = "range"; secI.min = 0.5; secI.max = 8; secI.step = 0.5;
+    spd.appendChild(T.el("span")); spd.appendChild(spdI); sec.appendChild(T.el("span")); sec.appendChild(secI); sec.appendChild(secO);
+    prow.appendChild(sbtn); prow.appendChild(spd); if (!TZ) prow.appendChild(sec);
+    if (TZ) prow.hidden = true;
+    sbtn.addEventListener("click", function () { S.spin.on = !S.spin.on; T.hs.set("spin", S.spin.on ? null : "0"); spinLabel(); spinGo(); });
+    spdI.addEventListener("input", function () { S.spin.v = +spdI.value; if (!S.spin.on) { S.spin.on = true; spinLabel(); spinGo(); } });
+    secI.addEventListener("input", function () { var v = +secI.value; secO.textContent = T.t("sk_s", { v: T.nf(v, v % 1 ? 1 : 0) }); if (T.gtb) T.gtb.setStep(v * 1000); T.hs.set("sp", v === 1.5 ? null : String(v)); });
+    function spinLabel() {
+      sbtn.textContent = (S.spin.on ? "❚❚ " : "⟳ ") + T.t(S.spin.on ? "sk_spin" : "sk_spin0"); sbtn.setAttribute("aria-pressed", String(S.spin.on));
+      spd.firstChild.textContent = T.t("sk_spd"); sec.firstChild.textContent = T.t("sk_sec");
+      var v = T.gtb ? T.gtb.step / 1000 : 1.5; secI.value = v; secO.textContent = T.t("sk_s", { v: T.nf(v, v % 1 ? 1 : 0) });
+    }
+    var ctl0 = fig.querySelector(".cp-bar"); if (ctl0 && !TZ) ctl0.parentNode.insertBefore(prow, ctl0.nextSibling); else plot.appendChild(prow);
+    var spinRaf = null, spinT = 0, spinVis = true;
+    function spinGo() { if (!spinRaf && S.map) { spinT = 0; spinRaf = requestAnimationFrame(spinFrame); } }
+    function spinFrame(now) {
+      spinRaf = null;
+      if (!S.map || !S.spin.on || !spinVis || document.hidden) return;
+      var dt = spinT ? Math.min(0.1, (now - spinT) / 1000) : 0; spinT = now;
+      if (!S.spin.hold && !S.map.isEasing() && !S.map.isMoving() && dt) { var c = S.map.getCenter(); S.map.jumpTo({ center: [c.lng - 5 * S.spin.v * dt, c.lat] }); }   // 5 degrees a second at speed 1
+      spinRaf = requestAnimationFrame(spinFrame);
+    }
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { spinVis = es[0].isIntersecting; if (spinVis) spinGo(); }).observe(box);
+    document.addEventListener("visibilitychange", spinGo);
     var ctl = fig.querySelector(".cp-bar");
     (ctl || bar).appendChild(angle);
     var viewBar = fig.querySelector(".ta-skyview"), modeBar = fig.querySelector(".ta-skymode"), findBox = fig.querySelector(".ta-skyfind");
@@ -90,7 +131,7 @@
     if (findBox) srch = T.search(findBox, { ph: function () { return T.t("sk_find"); }, find: function (q) { return T.findK(q, 10); },
       label: function (k) { return k + " · " + T.pshort(k, 70); }, pick: function (k) { T.setProduct(k); } });
     S.relabel = function () {
-      angle.firstChild.textContent = T.t("sk_turn"); angle.hidden = S.v === "2d"; hint.textContent = T.t("sk_hint");
+      angle.firstChild.textContent = T.t("sk_turn"); angle.hidden = true; hint.textContent = T.t("sk_hint");
       if (viewBar) T.seg(viewBar, [["2d", "2D"], ["3d", "3D"]], S.v, setView);
       if (modeBar) {
         modeBar.textContent = ""; modeBar.appendChild(T.el("span", "cp-sky-lt", T.t("sk_col")));
@@ -99,6 +140,7 @@
         else T.seg(seg, [["spp", T.t("sk_m_spp")], ["rca", T.t("sk_m_rca")]], S.mode, function (m) { S.mode = m; T.hs.set("sm", m === "spp" ? null : m); paint("mode"); });
       }
       if (srch) srch._relabel();
+      if (S.map) spinLabel();
       if (S.F) paint("lang");
     };
     // ---------------------------------------------------------------- data: product file and polygons
@@ -153,31 +195,46 @@
     }
     // ---------------------------------------------------------------- the map
     var cur = {}, shown = {}, anim = null, hov = null;
-    var VIEW = nar ? { center: [75, 30], zoom: 0.62, pitch: 40, bearing: -10 } : { center: [40, 31], zoom: 1.15, pitch: 46, bearing: -10 };
+    // a globe (Thinh, 2026-12-10), turned to the active country; tilted so the columns show their height
+    // with the tilt the globe sits low in the frame: a bottom padding lifts the focus point so the globe is centred
+    function pad() { return { top: 0, left: 0, right: 0, bottom: Math.round((box.clientHeight || 500) * 0.3) }; }
+    function home() { var q = fid[T.st.c], c = q ? q.properties.c : [105, 16]; return [c[0] - 8, Math.max(-30, Math.min(40, c[1] - 4))]; }
+    var VIEW = nar ? { zoom: 1.0, pitch: 16, bearing: 0 } : { zoom: 1.85, pitch: 18, bearing: 0 };
+    // the chosen countries of the bar at the top: outlined in their identity colours
+    function chosenF() { return ["in", ["get", "k"], ["literal", TZ ? ["VNM"] : T.st.cs]]; }
+    function chosenC() { var e = ["match", ["get", "k"]]; (TZ ? ["VNM"] : T.st.cs).forEach(function (c) { e.push(c, T.ccol(c)); }); e.push(T.INK); return e; }
+    function outline() {
+      if (!S.map || !S.map.getLayer("vn")) return;
+      ["vn", "vnt"].forEach(function (id) { S.map.setFilter(id, chosenF()); S.map.setPaintProperty(id, "line-color", chosenC()); });
+    }
+    if (!TZ) {
+      T.on("cs", function () { outline(); if (S.F) paint("mode"); });
+      T.on("c", function () { outline(); if (S.map) S.map.easeTo({ center: home(), duration: T.dur(1400) || 0, essential: true }); if (S.F) paint("mode"); });
+    }
     function build(ml) {
       S.ml = ml;
       var map = S.map = new ml.Map({
         container: box, attributionControl: false, dragRotate: !TZ, scrollZoom: false,
         cooperativeGestures: false, dragPan: !TZ, touchZoomRotate: !TZ, touchPitch: false, pitchWithRotate: false,
-        doubleClickZoom: !TZ, keyboard: false, boxZoom: !TZ, renderWorldCopies: true, maxPitch: 70, minZoom: VIEW.zoom, maxZoom: 6,   // no zooming out past the first view: the world would shrink inside the frame
-        center: VIEW.center, zoom: VIEW.zoom, pitch: S.v === "2d" ? 0 : VIEW.pitch, bearing: S.v === "2d" ? 0 : VIEW.bearing,
-        style: { version: 8, sky: { "sky-color": "#e3ecef", "horizon-color": "#e3ecef", "fog-color": "#e3ecef", "sky-horizon-blend": 1, "horizon-fog-blend": 1, "fog-ground-blend": 1 }, sources: { g: { type: "geojson", data: fc, promoteId: "id" }, t: { type: "geojson", data: { type: "FeatureCollection", features: [] }, promoteId: "id" } }, layers: [
+        doubleClickZoom: !TZ, keyboard: false, boxZoom: !TZ, maxPitch: 70, minZoom: Math.max(0, VIEW.zoom - 0.7), maxZoom: 6,
+        center: home(), zoom: VIEW.zoom, padding: pad(), pitch: S.v === "2d" ? 0 : VIEW.pitch, bearing: S.v === "2d" ? 0 : VIEW.bearing,
+        style: { version: 8, projection: { type: "globe" }, sky: { "atmosphere-blend": ["interpolate", ["linear"], ["zoom"], 0, 0.55, 3, 0.25, 5, 0] }, sources: { g: { type: "geojson", data: fc, promoteId: "id" }, t: { type: "geojson", data: { type: "FeatureCollection", features: [] }, promoteId: "id" } }, layers: [
           { id: "bg", type: "background", paint: { "background-color": "#e3ecef" } },   // sea, a light tint of the housing water colour
           { id: "land", type: "fill", source: "g", paint: { "fill-color": ["coalesce", ["feature-state", "base"], "#f1eee6"], "fill-outline-color": "#d6d1c5" } },
-          { id: "vn", type: "line", source: "g", filter: ["==", ["get", "k"], "VNM"], paint: { "line-color": T.INK, "line-width": 1.6 } },
+          { id: "vn", type: "line", source: "g", filter: chosenF(), paint: { "line-color": chosenC(), "line-width": 1.6 } },
           { id: "ext", type: "fill-extrusion", source: "t", paint: {
             "fill-extrusion-color": ["coalesce", ["feature-state", "col"], T.NONE],
-            "fill-extrusion-height": ["interpolate", ["exponential", 2], ["zoom"], 0, ["*", 1.6, ["coalesce", ["feature-state", "h"], 0]], 1, ["coalesce", ["feature-state", "h"], 0],
+            "fill-extrusion-height": ["interpolate", ["exponential", 2], ["zoom"], 1.5, ["coalesce", ["feature-state", "h"], 0],
               3, ["*", 0.36, ["coalesce", ["feature-state", "h"], 0]], 5, ["*", 0.12, ["coalesce", ["feature-state", "h"], 0]]],
             "fill-extrusion-base": 0, "fill-extrusion-opacity": 0.94, "fill-extrusion-vertical-gradient": true } },
-          { id: "vnt", type: "line", source: "t", filter: ["==", ["get", "k"], "VNM"], paint: { "line-color": T.INK, "line-width": 2 } }] }
+          { id: "vnt", type: "line", source: "t", filter: chosenF(), paint: { "line-color": chosenC(), "line-width": 2 } }] }
       });
       // pitch is fixed: right-drag and two fingers only turn (no pitch), no compass (it reset the tilt)
       if (TZ) { map.getCanvas().style.cursor = "pointer"; }
       else map.addControl(new ml.NavigationControl({ showCompass: false }), "top-right");
       map.on("load", function () {
         map.setLight({ anchor: "map", position: [1.4, 210, 35], intensity: 0.45, color: "#ffffff" });
-        S.relabel(); if (T.skyFlows) S.fl = T.skyFlows(S, fig, fid, TZ); paint("init"); syncTurn();
+        S.relabel(); if (T.skyFlows) S.fl = T.skyFlows(S, fig, fid, TZ); paint("init"); syncTurn(); spinLabel(); spinGo();
       });
       map.on("mousemove", function (ev) {
         if (S.fl && S.fl.hover(ev)) { if (hov !== null) { hov = null; focus(null); } return; }
@@ -187,7 +244,10 @@
         if (!f) { T.tip.hide(); return; }
         T.tip.show(ev.originalEvent, card(feats[f.id - 1].properties.k));
       });
-      map.on("mouseout", function () { T.tip.hide(); hov = null; focus(null); });
+      map.on("mouseout", function () { T.tip.hide(); hov = null; focus(null); S.spin.hold = false; });
+      map.on("mouseover", function () { S.spin.hold = true; });
+      map.on("dragstart", function () { S.spin.hold = true; });
+      map.on("dragend", function () { S.spin.hold = !!(window.matchMedia && matchMedia("(hover: hover)").matches); });
       map.on("rotate", syncTurn);
       var dq = false;
       map.on("move", function () { if (dq) return; dq = true; requestAnimationFrame(function () { dq = false; declutter(); }); });
@@ -225,7 +285,7 @@
       if (S.fl) S.fl.update(y, why);   // before the style check: adding the flow source leaves the style loading for a moment
       if (!S.map) return;
       if (!S.map.isStyleLoaded()) { S.why = why; if (!S.wait) { S.wait = 1; S.map.once("idle", function () { S.wait = 0; paint(S.why); }); } return; }   // a flow setData leaves the style loading: draw once it settles
-      var dur = T.dur(why === "play" ? 650 : why === "init" || why === "lang" || why === "mode" ? 0 : 600);
+      var dur = T.dur(why === "play" ? Math.min(900, ((T.gtb && T.gtb.step) || 700) * 0.8) : why === "init" || why === "lang" || why === "mode" ? 0 : 600);
       var from = {}, ids = Object.keys(T2);
       ids.forEach(function (id) {
         from[id] = shown[id] || 0;
@@ -252,7 +312,7 @@
       rows.filter(function (r) { return fid[r.i]; }).slice(0, nar ? 4 : 6).forEach(function (r) {
         var el = T.el("div", "cp-sky-lab"), a = T.cname(r.i), b = T.pct(r.s, 1);
         el.appendChild(T.el("span", null, a)); el.appendChild(T.el("b", null, b));
-        if (r.i === "VNM") el.classList.add("ta-vn");
+        if (T.chosen(r.i)) el.classList.add("ta-vn");
         el.style.borderLeftColor = T.ccol(r.i);   // the country's identity colour
         var mk = new S.ml.Marker({ element: el, anchor: "bottom", offset: [0, -4] }).setLngLat(fid[r.i].properties.c).addTo(S.map);
         mk._w = Math.max(a.length, b.length) * 6.3 + 12; mk._ll = fid[r.i].properties.c; S.marks.push(mk);
@@ -261,8 +321,9 @@
     }
     function declutter() {
       if (!S.map || !S.marks) return;
-      var placed = [], W0 = box.clientWidth, H0 = box.clientHeight;
+      var placed = [], W0 = box.clientWidth, H0 = box.clientHeight, ctr = S.map.getCenter(), cc = [ctr.lng, ctr.lat];
       S.marks.forEach(function (mk) {
+        if (d3.geoDistance(mk._ll, cc) > 1.35) { mk.getElement().style.visibility = "hidden"; return; }   // behind the globe
         var p = S.map.project(mk._ll), ok = false, tries = [[0, 0], [mk._w / 2 + 6, 16], [-mk._w / 2 - 6, 16], [0, 40], [mk._w / 2 + 6, -24], [-mk._w / 2 - 6, -24]];
         for (var i = 0; i < tries.length && !ok; i++) {
           var dx = tries[i][0], dy = tries[i][1], b = [p.x + dx - mk._w / 2, p.y + dy - 34, mk._w, 30];
@@ -298,12 +359,12 @@
       listH.textContent = T.t(IM() ? "sk_ilist" : "sk_list", { y: y });
       list.textContent = "";
       if (!hov) focus(null);
-      var top = rows.slice(0, nar ? 6 : 10), vn = rows.filter(function (r) { return r.i === "VNM"; })[0];
-      if (vn && top.indexOf(vn) < 0) top.push(vn);
+      var top = rows.slice(0, nar ? 6 : 10), n0 = top.length;
+      rows.forEach(function (r) { if ((TZ ? r.i === "VNM" : T.chosen(r.i)) && top.indexOf(r) < 0) top.push(r); });
       var mx = top.length ? top[0].s : 1;
       top.forEach(function (r) {
-        var li = T.el("li"), b = T.el("button", "cp-sky-row" + (r.i === "VNM" ? " ta-vn" : "")); b.type = "button";
-        if (r.i === "VNM" && rows.indexOf(r) >= top.length - 1 && rows.indexOf(r) > (nar ? 5 : 9)) li.setAttribute("value", rows.indexOf(r) + 1);
+        var li = T.el("li"), b = T.el("button", "cp-sky-row" + ((TZ ? r.i === "VNM" : T.chosen(r.i)) ? " ta-vn" : "")); b.type = "button";
+        if (top.indexOf(r) >= n0) li.setAttribute("value", rows.indexOf(r) + 1);
         var nm = T.el("span", "cp-sky-n", T.cname(r.i) + (fid[r.i] ? "" : " (" + T.t("sk_nopoly") + ")")), v = T.el("span", "cp-sky-v", T.pct(r.s, 1));
         var cd = T.el("i", "ta-cdot"); cd.style.background = T.ccol(r.i); nm.insertBefore(cd, nm.firstChild);
         var trk = T.el("span", "cp-sky-trk"), fil = T.el("span", "cp-sky-fil");
@@ -319,12 +380,12 @@
       keyBox.textContent = "";
       var rp = T.sramp(S.k);
       keyBox.appendChild(IM() ? (S.imode === "rca" ? T.ircaKey(rp) : T.depKey(rp)) : S.mode === "rca" ? T.rcaKey(rp) : T.sppKey(rp));
-      var k2 = T.key(null, [{ k: "box", c: T.PAPER, s: T.INK, t: T.t("sk_vn") }]); keyBox.appendChild(k2);
+      var k2 = T.key(null, [{ k: "box", c: T.PAPER, s: TZ ? T.ccol("VNM") : T.INK, t: T.t(TZ ? "sk_vn1" : "sk_vn") }]); keyBox.appendChild(k2);
       keyBox.appendChild(T.el("span", "cp-key ta-hkey", T.t(IM() ? "sk_ih" : "sk_h")));
     }
     function setView(k) {
       S.v = k; T.hs.set("sv", k === "2d" ? "2d" : null);
-      if (S.map) S.map.easeTo({ pitch: k === "2d" ? 0 : VIEW.pitch, bearing: k === "2d" ? 0 : VIEW.bearing, duration: T.dur(900) || 0 });
+      if (S.map) S.map.easeTo({ pitch: k === "2d" ? 0 : VIEW.pitch, duration: T.dur(900) || 0 });
       S.relabel(); paint("view");
     }
   });

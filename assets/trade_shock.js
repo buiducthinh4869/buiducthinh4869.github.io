@@ -35,7 +35,10 @@
     var tr = S.series.treated, un = S.series.untreated;
     T.title(fig, T.t("i_title", { y: Y[L], a: T.nf(tr.CHN.idx[L], 0), b: T.nf(tr.VNM.idx[L], 0) }));
     T.take(fig, T.t("i_take", { a: T.nf(un.CHN.idx[L], 0), b: T.nf(un.VNM.idx[L], 0), c: T.nf(un.all.idx[L], 0), y: Y[L] }));
-    var keys = SHOW.concat(["all"]), vals = [], lit = T.lit(SHOW);
+    if (T.onYear) T.onYear(fig, function () { fig._redraw(); });
+    var yc = T.year ? T.year() : Y[L], show = SHOW.slice();
+    T.st.cs.forEach(function (c) { if (tr[c] && show.indexOf(c) < 0) show.push(c); });   // chosen countries with a series
+    var keys = show.concat(["all"]), vals = [], lit = T.lit(show);
     [tr, un].forEach(function (g) { keys.forEach(function (k) { g[k].idx.forEach(function (v) { if (v != null) vals.push(v); }); }); });
     var yS = d3.scaleLog().domain([Math.min(40, d3.min(vals)), Math.max(200, d3.max(vals))]).nice();
     [["treated", T.t("i_tr")], ["untreated", T.t("i_un")]].forEach(function (P, pi) {
@@ -53,6 +56,7 @@
         svg.append("text").attr("x", x(w[0]) + 3 * w[2]).attr("text-anchor", w[2] < 0 ? "end" : "start").attr("y", m.t + 10).attr("font-size", 10).attr("fill", T.MUTED).text(w[1]);
       });
       var labs = [];
+      if (yc >= Y[0] && yc <= Y[L]) svg.append("line").attr("x1", x(yc)).attr("x2", x(yc)).attr("y1", m.t).attr("y2", H - m.b).attr("stroke", T.INK).attr("stroke-opacity", 0.45).attr("stroke-width", 1.5);
       keys.slice().reverse().forEach(function (k) {
         var pts = Y.map(function (y, j) { return { y: y, v: g[k].idx[j] }; });
         var on = k === "all" || lit(k);
@@ -76,7 +80,7 @@
         }).on("pointerleave", function () { hl.attr("visibility", "hidden"); T.tip.hide(); })
         .on("click", function (ev, y) {   // the nearest line under the pointer goes in or out of focus
           var j = Y.indexOf(y), py = d3.pointer(ev)[1], best = null, bd = 14;
-          SHOW.forEach(function (k) { var v = g[k].idx[j]; if (v > 0 && Math.abs(yS(v) - py) < bd) { bd = Math.abs(yS(v) - py); best = k; } });
+          show.forEach(function (k) { var v = g[k].idx[j]; if (v > 0 && Math.abs(yS(v) - py) < bd) { bd = Math.abs(yS(v) - py); best = k; } });
           if (best) T.toggleFocus(best);
         });
     });
@@ -88,7 +92,7 @@
     var Y = S.years, yl = Y[Y.length - 1], plot = T.plot(fig), W = plot.clientWidth, nar = T.narrow(W);
     var rows = S.share_change.rows.map(function (r) { return { c: r[0], t17: r[1], t24: r[2], u17: r[3], u24: r[4], dt: r[2] - r[1], du: r[4] - r[3] }; });
     var top = rows.slice().sort(function (a, b) { return b.dt - a.dt; }).slice(0, nar ? 12 : 20);
-    ["VNM", "CHN", T.st.c].forEach(function (c) { var r = rows.filter(function (q) { return q.c === c; })[0]; if (r && top.indexOf(r) < 0) top.push(r); });
+    ["CHN"].concat(T.st.cs).forEach(function (c) { var r = rows.filter(function (q) { return q.c === c; })[0]; if (r && top.indexOf(r) < 0) top.push(r); });
     top.sort(function (a, b) { return b.dt - a.dt; });
     var chn = rows.filter(function (q) { return q.c === "CHN"; })[0];
     T.title(fig, T.t("d_title", { c: T.cname(top[0].c), v: T.pp(top[0].dt, 1), y: yl }));

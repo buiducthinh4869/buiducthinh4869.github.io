@@ -1,6 +1,6 @@
 /* Trade atlas, acts I to III: 1 export basket (treemap), 2 RCA over time (small multiples), 3 chokepoint products
    (stacked columns), 4 market concentration by end use (dot strips), 5 Fitness ranks (bump chart),
-   6 Fitness and diversification over time (two panels). Country from TA.st.c (hash c=, default Vietnam).
+   6 Fitness and diversification over time (two panels). Countries from the bar at the top (TA.st.cs, active TA.st.c); year from TA.year().
    Text in TA.add (EN, VI); tooltips with textContent. */
 (function () {
   "use strict";
@@ -46,19 +46,12 @@
   var GREY = "#b9b5aa";
   function yi(y) { return T.Y.indexOf(+y); }
   function cX(iso, y) { var a = T.C.X[iso]; return a ? a[yi(y)] : null; }
-  // a country search in any bar with class .ta-cfind / .ta-tfind
-  function csearch(fig, sel) {
-    var b = fig.querySelector(sel); if (!b || b._s) return; b._s = 1;
-    var w = T.search(b, { ph: function () { return T.t("cfind"); }, find: function (q) { return T.findC(q, 8); },
-      label: function (c) { return T.cname(c) + " (" + c + ")"; }, pick: function (c) { T.setCountry(c); } });
-    T.onLang(w._relabel);
-  }
   function onC(fig) { if (fig._onc) return; fig._onc = 1; T.on("c", function () { if (fig._redraw) fig._redraw(); }); }
   function axisStyle(g) { g.selectAll("path").attr("stroke", T.RULE); g.selectAll("line").attr("stroke", T.RULE); g.selectAll("text").attr("fill", T.MUTED).attr("font-size", 11); }
 
   // ------------------------------------------------------------------ 1. export basket (treemap)
   T.mount("basket", [], function (fig) {
-    csearch(fig, ".ta-cfind"); onC(fig);
+    onC(fig); T.ctabs(fig);
     if (!fig._ontm && T.on) { fig._ontm = 1; T.on("tm", function () { draw(); }); }   // Exports | Imports switch
     var tb = T.timebar(fig, { id: "basket", min: T.Y[0], max: T.YL, onChange: function () { draw(); } });
     function draw() {
@@ -116,17 +109,18 @@
 
   // ------------------------------------------------------------------ 2. RCA over time, small multiples
   T.mount("rcatime", [], function (fig) {
-    onC(fig);
-    var iso = T.st.c;
+    onC(fig); T.ctabs(fig);
+    if (T.onYear) T.onYear(fig, function () { fig._redraw(); });
+    var iso = T.st.c, yc = T.year ? T.year() : T.YL;
     T.loadC(iso).then(function (cf) {
       if (iso !== T.st.c) return;
       var plot = T.plot(fig), W = plot.clientWidth, cols = W < 420 ? 2 : W < 760 ? 3 : 5, Y = T.Y;
-      var last = (cf.y[String(T.YL)] || []).slice(0, 10).map(function (r) { return r[0]; });
+      var last = (cf.y[String(yc)] || []).slice(0, 10).map(function (r) { return r[0]; });
       if (!last.length) { plot.appendChild(T.el("p", "cp-note", T.t("nodata"))); return; }
       var ser = last.map(function (k) {
         return { k: k, v: Y.map(function (y) { var r = (cf.y[String(y)] || []).filter(function (q) { return q[0] === k; })[0]; return r ? r[3] : null; }) };
       });
-      T.title(fig, T.t("r_title", { c: T.cname(iso), y: T.YL, y0: Y[0], y1: T.YL }));
+      T.title(fig, T.t("r_title", { c: T.cname(iso), y: yc, y0: Y[0], y1: T.YL }));
       var h0 = ser.filter(function (s) { return s.v[0] != null; }), a = h0.filter(function (s) { return s.v[0] >= 1; }).length, b = ser.filter(function (s) { return s.v[Y.length - 1] >= 1; }).length;
       T.take(fig, T.t("r_take", { a: a, n0: h0.length, b: b, n1: ser.length, y0: Y[0], y1: T.YL }));
       var all = [].concat.apply([], ser.map(function (s) { return s.v; })).filter(function (v) { return v > 0; });
@@ -148,6 +142,8 @@
         var dots = g.selectAll("circle").data(pts.filter(function (d) { return d.v > 0; })).join("circle").attr("cx", function (d) { return x(d.y); })
           .attr("cy", function (d) { return yS(Math.max(lo, d.v)); }).attr("r", 3).attr("fill", T.CH(s.k)).attr("stroke", T.PAPER).attr("stroke-width", 1);
         T.hover(dots, function (d) { return T.card({ h: T.pshort(s.k, 50) + " · " + d.y, rows: [[T.t("rca"), T.rca(d.v)]] }); });
+        var cy = pts.filter(function (d) { return d.y === yc && d.v > 0; })[0];   // the chosen year
+        if (cy) g.append("circle").attr("cx", x(cy.y)).attr("cy", yS(Math.max(lo, cy.v))).attr("r", 5.5).attr("fill", "none").attr("stroke", T.INK).attr("stroke-width", 1.5).attr("pointer-events", "none");
       });
     }).catch(function (e) { T.fail(fig, e); });
   });
@@ -155,9 +151,10 @@
   // ------------------------------------------------------------------ 3. chokepoint products by holder
   T.mount("choke", ["choke"], function (fig, CH) {
     onC(fig);
-    var plot = T.plot(fig), W = plot.clientWidth, Y = T.Y, iso = T.st.c, nar = T.narrow(W);
+    if (T.onYear) T.onYear(fig, function () { fig._redraw(); });
+    var plot = T.plot(fig), W = plot.clientWidth, Y = T.Y, iso = T.st.c, nar = T.narrow(W), yc = T.year ? T.year() : T.YL;
     var last = CH.count[String(T.YL)], top = Object.keys(last).sort(function (a, b) { return last[b] - last[a]; }).slice(0, 4);
-    if (top.indexOf(iso) < 0 && iso) top.push(iso);
+    T.st.cs.forEach(function (c) { if (top.indexOf(c) < 0) top.push(c); });
     var keys = top.concat(["_o"]), col = {}, lit = T.lit(top);
     top.forEach(function (c) { col[c] = T.ccol(c); });   // each country in its identity colour
     col._o = GREY;
@@ -167,9 +164,10 @@
       o._o = o.n - d3.sum(top, function (k) { return o[k]; });
       return o;
     });
-    var dl = data[data.length - 1], d0 = data[0];
-    T.title(fig, T.t("q_title", { y: T.YL, n: dl.n, c: T.cname(top[0]), m: dl[top[0]] }));
-    T.take(fig, dl[iso] ? T.t("q_take", { c: T.cname(iso), m: dl[iso], y: T.YL, m0: d0[iso], y0: Y[0] }) : T.t("q_take0", { c: T.cname(iso), y: T.YL }));
+    var dl = data[data.length - 1], d0 = data[0], dc = data[Y.indexOf(yc)] || dl;
+    var lead = top.slice().sort(function (a, b) { return dc[b] - dc[a]; })[0];
+    T.title(fig, T.t("q_title", { y: yc, n: dc.n, c: T.cname(lead), m: dc[lead] }));
+    T.take(fig, T.st.cs.map(function (c) { return dc[c] ? T.t("q_take", { c: T.cname(c), m: dc[c], y: yc, m0: d0[c], y0: Y[0] }) : T.t("q_take0", { c: T.cname(c), y: yc }); }).join(" "));
     var m = { l: 40, r: nar ? 8 : 120, t: 10, b: 24 }, H = 320;
     var svg = T.svg(plot, W, H, fig.querySelector(".cp-ftitle").textContent);
     var x = d3.scaleBand().domain(Y).range([m.l, W - m.r]).padding(0.25), yS = d3.scaleLinear().domain([0, d3.max(data, function (d) { return d.n; })]).nice().range([H - m.b, m.t]);
@@ -180,7 +178,7 @@
       .selectAll("rect").data(function (s) { return s.map(function (d) { return { k: s.key, d: d }; }); }).join("rect")
       .attr("x", function (q) { return x(q.d.data.y); }).attr("width", x.bandwidth()).attr("y", function (q) { return yS(q.d[1]); })
       .attr("height", function (q) { return Math.max(0, yS(q.d[0]) - yS(q.d[1]) - (q.d[1] > q.d[0] ? 1 : 0)); }).attr("stroke", T.PAPER).attr("stroke-width", 0.5)
-      .attr("opacity", function (q) { return q.k === "_o" || lit(q.k) ? 1 : 0.35; }).style("cursor", "pointer").on("click", function (ev, q) { T.toggleFocus(q.k); });
+      .attr("opacity", function (q) { return (q.k === "_o" || lit(q.k) ? 1 : 0.35) * (q.d.data.y === yc ? 1 : 0.62); }).style("cursor", "pointer").on("click", function (ev, q) { T.toggleFocus(q.k); });
     T.hover(seg, function (q) { var n = q.d[1] - q.d[0]; return T.card({ h: (q.k === "_o" ? T.t("q_other") : T.cname(q.k)) + " · " + q.d.data.y, sw: col[q.k], rows: [["", T.t("q_card", { n: n, s: "50%" })]] }); });
     if (!nar) {
       var lab = keys.map(function (k) { return { k: k, y: (yS(st[keys.indexOf(k)][Y.length - 1][0]) + yS(st[keys.indexOf(k)][Y.length - 1][1])) / 2 }; });
@@ -195,7 +193,7 @@
 
   // ------------------------------------------------------------------ 4. concentration by end use (dot strips)
   T.mount("hhi", ["hhi"], function (fig, HH) {
-    onC(fig);
+    onC(fig); T.ctabs(fig);
     var tb = T.timebar(fig, { id: "hhi", min: T.Y[0], max: T.YL, onChange: function () { draw(); } });
     var G = ["int", "cap", "cons", "mix"];
     function hash(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 9973; return h / 9973; }
@@ -205,7 +203,7 @@
       T.P.rows.forEach(function (p, n) { var h = HH.hhi[n][j]; if (h != null && h > 0 && p[3]) pts.push({ k: p[0], g: p[3], h: h, lead: HH.lead[n][j], ls: HH.lead_s[n][j], u: hash(p[0]) }); });
       var med = {}; G.forEach(function (g) { med[g] = d3.median(pts.filter(function (d) { return d.g === g; }), function (d) { return d.h; }); });
       T.title(fig, T.t("h_title", { y: y, a: T.nf(med.int, 3), b: T.nf(med.cons, 3) }));
-      var mine = pts.filter(function (d) { return d.lead === ci; });
+      var mine = pts.filter(function (d) { return d.lead === ci; }), cc = T.ccol(iso);   // rings: the country shown (tabs switch it)
       T.take(fig, T.t("h_take", { c: T.cname(iso), n: mine.length, y: y, m: mine.filter(function (d) { return d.g === "int"; }).length }));
       var m = { l: nar ? 8 : 150, r: 12, t: nar ? 22 : 8, b: 24 }, band = nar ? 112 : 86, H = m.t + band * G.length + m.b;
       var svg = T.svg(plot, W, H, fig.querySelector(".cp-ftitle").textContent);
@@ -222,7 +220,7 @@
       svg.append("g").selectAll("circle").data(pts).join("circle").attr("cx", function (d) { return d.cx; }).attr("cy", function (d) { return d.cy; })
         .attr("r", 1.9).attr("fill", function (d) { return T.CH(d.k); }).attr("opacity", 0.55);
       svg.append("g").selectAll("circle").data(mine).join("circle").attr("cx", function (d) { return d.cx; }).attr("cy", function (d) { return d.cy; })
-        .attr("r", 4).attr("fill", "none").attr("stroke", T.INK).attr("stroke-width", 1.5);
+        .attr("r", 4).attr("fill", "none").attr("stroke", cc).attr("stroke-width", 1.6);
       var del = d3.Delaunay.from(pts, function (d) { return d.cx; }, function (d) { return d.cy; }), hl = svg.append("circle").attr("r", 5).attr("fill", "none").attr("stroke", T.INK).attr("stroke-width", 2).attr("visibility", "hidden");
       svg.on("pointermove", function (ev) {
         var p = d3.pointer(ev), d = pts[del.find(p[0], p[1])];
@@ -230,7 +228,7 @@
         hl.attr("cx", d.cx).attr("cy", d.cy).attr("visibility", "visible");
         T.tip.show(ev, T.card({ h: T.pshort(d.k, 56) + " (HS " + d.k + ")", sw: T.CH(d.k), rows: [[T.t("h_hhi"), T.nf(d.h, 3)], [T.t("h_lead"), d.lead == null ? "–" : T.C.rows[d.lead][T.vi() ? 2 : 1] + " (" + T.pct(d.ls, 0) + ")"]], m: [T.t(d.g)] }));
       }).on("pointerleave", function () { hl.attr("visibility", "hidden"); T.tip.hide(); });
-      T.key(plot, [{ k: "ring", c: T.INK, t: T.t("h_ring", { c: T.cname(iso) }) }, { k: "text", t: T.t("h_dotcol") }]);
+      T.key(plot, [{ k: "ring", c: cc, t: T.t("h_ring", { c: T.cname(iso) }) }, { k: "text", t: T.t("h_dotcol") }]);
     }
     draw();
   });
@@ -238,23 +236,25 @@
   // ------------------------------------------------------------------ 5. Fitness ranks (bump chart)
   T.mount("bump", ["fitness"], function (fig, FI) {
     onC(fig);
-    var plot = T.plot(fig), W = plot.clientWidth, nar = T.narrow(W), Y = T.Y, iso = T.st.c;
+    if (T.onYear) T.onYear(fig, function () { fig._redraw(); });
+    var plot = T.plot(fig), W = plot.clientWidth, nar = T.narrow(W), Y = T.Y, iso = T.st.c, yc = T.year ? T.year() : T.YL, jc = Y.indexOf(yc);
     var rk = {}; Y.forEach(function (y, j) { (FI.countries[String(y)] || []).forEach(function (r) { (rk[r[0]] = rk[r[0]] || [])[j] = r[2]; }); });
     var lastL = FI.countries[String(T.YL)], show = lastL.slice(0, nar ? 15 : 30).map(function (r) { return r[0]; });
-    ["VNM", iso].forEach(function (c) { if (rk[c] && show.indexOf(c) < 0) show.push(c); });
-    var n0 = (FI.countries[String(Y[0])] || []).length, n1 = lastL.length, r0 = rk[iso] && rk[iso][0], r1 = rk[iso] && rk[iso][Y.length - 1];
+    T.st.cs.forEach(function (c) { if (rk[c] && show.indexOf(c) < 0) show.push(c); });
+    var n0 = (FI.countries[String(Y[0])] || []).length, n1 = (FI.countries[String(yc)] || lastL).length;
     var nTop = nar ? 15 : 30;
     T.title(fig, rk[iso] ? T.t("f_title", { y0: Y[0], y1: T.YL, c: T.cname(iso), n: nTop }) : T.t("f_title0", { y0: Y[0], y1: T.YL, n: nTop }));
-    T.take(fig, rk[iso] ? T.t("f_take", { c: T.cname(iso), a: r0 || "–", n: n0, b: r1 || "–", m: n1, y0: Y[0], y1: T.YL }) : T.cname(iso) + ": " + T.t("f_none"));
+    T.take(fig, T.st.cs.map(function (c) { return rk[c] ? T.t("f_take", { c: T.cname(c), a: rk[c][0] || "–", n: n0, b: rk[c][jc] || "–", m: n1, y0: Y[0], y1: yc }) : T.cname(c) + ": " + T.t("f_none"); }).join(" "));
     var maxR = d3.max(show, function (c) { return d3.max(rk[c].filter(Boolean)); });
     var m = { l: 30, r: nar ? 118 : 140, t: 10, b: 24 }, H = Math.max(320, Math.min(maxR, 70) * (nar ? 9 : 11) + m.t + m.b);
     var svg = T.svg(plot, W, H, fig.querySelector(".cp-ftitle").textContent);
     var x = d3.scaleLinear().domain([Y[0], T.YL]).range([m.l, W - m.r]), yS = d3.scaleLinear().domain([1, Math.min(maxR, 70)]).range([m.t, H - m.b]);
     svg.append("g").attr("transform", "translate(0," + (H - m.b + 6) + ")").call(d3.axisBottom(x).tickValues(Y.filter(function (y, i) { return !nar || i % 3 === 0 || y === T.YL; })).tickFormat(String).tickSize(0)).call(axisStyle).call(function (g) { g.select(".domain").remove(); });
     svg.append("g").attr("transform", "translate(" + (m.l - 6) + ",0)").call(d3.axisLeft(yS).tickValues([1, 10, 20, 30, 40, 50, 60, 70].filter(function (v) { return v <= yS.domain()[1]; })).tickSize(0)).call(axisStyle).call(function (g) { g.select(".domain").remove(); });
-    function on(c) { return c === "VNM" || T.inFocus(c); }   // Vietnam, the chosen country and any country clicked into focus
+    function on(c) { return T.inFocus(c); }   // the chosen countries and any country clicked into focus
     function colr(c) { return on(c) ? T.ccol(c) : GREY; }
     var line = d3.line().defined(function (d) { return d.r != null && d.r <= yS.domain()[1]; }).x(function (d) { return x(d.y); }).y(function (d) { return yS(d.r); });
+    if (jc >= 0) svg.append("line").attr("x1", x(yc)).attr("x2", x(yc)).attr("y1", m.t - 4).attr("y2", H - m.b + 2).attr("stroke", T.INK).attr("stroke-opacity", 0.45).attr("stroke-width", 1.5);
     var order = show.slice().sort(function (a, b) { return on(a) - on(b); });
     var g = svg.append("g").selectAll("g").data(order).join("g").attr("class", "ta-bump");
     g.append("path").attr("fill", "none").attr("stroke", colr).attr("stroke-width", function (c) { return on(c) ? 2.75 : 1.25; }).attr("opacity", function (c) { return on(c) ? 1 : 0.5; })
@@ -278,27 +278,15 @@
   // ------------------------------------------------------------------ 6. Fitness and number of RCA products, two panels
   T.mount("traj", [], function (fig) {
     onC(fig);
-    fig._cmp = fig._cmp || ["THA", "MYS", "IDN", "CHN"];
-    var bar = fig.querySelector(".ta-cmp");
-    if (!bar._s) {
-      bar._s = 1;
-      bar._chips = T.el("span", "ta-chips"); bar.appendChild(bar._chips);
-      var w = T.search(bar, { ph: function () { return T.t("t_add"); }, find: function (q) { return T.findC(q, 8).filter(function (c) { return T.C.logF[c]; }); },
-        label: function (c) { return T.cname(c); }, pick: function (c) { if (fig._cmp.indexOf(c) < 0 && c !== T.st.c) { fig._cmp.push(c); if (fig._cmp.length > 4) fig._cmp.shift(); } fig._redraw(); } });
-      T.onLang(w._relabel);
-    }
-    var iso = T.st.c, Y = T.Y, cmp = fig._cmp.filter(function (c) { return c !== iso; }).slice(0, 4), all = [iso].concat(cmp);
-    var col = {}; col[iso] = T.ccol(iso); cmp.forEach(function (c) { col[c] = T.ccol(c); });
-    bar._chips.textContent = "";
-    cmp.forEach(function (c) {
-      var b = T.el("button", "ta-chip"); b.type = "button"; b.setAttribute("aria-label", T.t("t_rm", { c: T.cname(c) }));
-      var sw = T.el("span", "ta-chip-sw"); sw.style.background = col[c]; b.appendChild(sw); b.appendChild(T.el("span", null, T.cname(c) + " ×"));
-      b.addEventListener("click", function () { fig._cmp = fig._cmp.filter(function (q) { return q !== c; }); fig._redraw(); });
-      bar._chips.appendChild(b);
-    });
+    if (T.onYear) T.onYear(fig, function () { fig._redraw(); });
+    // every chosen country in its colour; with only one chosen, four neighbours of the region are drawn beside it
+    var iso = T.st.c, Y = T.Y, yc = T.year ? T.year() : T.YL, jc = Y.indexOf(yc), sel = T.st.cs.slice();
+    var peers = T.st.cs.length > 1 ? [] : ["THA", "MYS", "IDN", "CHN", "IND", "MEX"].filter(function (c) { return sel.indexOf(c) < 0; }).slice(0, 4);
+    var all = sel.concat(peers), col = {};
+    all.forEach(function (c) { col[c] = T.ccol(c); });
     var rk = T.C.rankF[iso] || [], nr = T.C.n_rca1[iso] || [];
-    T.title(fig, rk.some(Boolean) ? T.t("t_title", { c: T.cname(iso), a: rk[0] || "–", y0: Y[0], b: rk[Y.length - 1] || "–", y1: T.YL }) : T.cname(iso) + ": " + T.t("f_none"));
-    T.take(fig, T.t("t_take", { c: T.cname(iso), a: nr[0] == null ? "–" : T.nf(nr[0], 0), y0: Y[0], b: nr[Y.length - 1] == null ? "–" : T.nf(nr[Y.length - 1], 0), y1: T.YL }));
+    T.title(fig, rk.some(Boolean) ? T.t("t_title", { c: T.cname(iso), a: rk[0] || "–", y0: Y[0], b: rk[jc] || "–", y1: yc }) : T.cname(iso) + ": " + T.t("f_none"));
+    T.take(fig, sel.map(function (c) { var n = T.C.n_rca1[c] || []; return T.t("t_take", { c: T.cname(c), a: n[0] == null ? "–" : T.nf(n[0], 0), y0: Y[0], b: n[jc] == null ? "–" : T.nf(n[jc], 0), y1: yc }); }).join(" "));
     var plot = T.plot(fig), W = plot.clientWidth, two = W >= 640, pw = two ? Math.floor((W - 16) / 2) : W, H = 260;
     [["logF", T.t("t_lf"), 2], ["n_rca1", T.t("t_nr"), 0]].forEach(function (P, pi) {
       var box = T.el("div", "ta-panel"); box.style.display = two ? "inline-block" : "block"; box.style.width = pw + "px"; if (two && pi) box.style.marginLeft = "16px";
@@ -311,10 +299,11 @@
       svg.append("g").attr("transform", "translate(" + m.l + ",0)").call(d3.axisLeft(yS).ticks(5).tickSize(-(pw - m.l - m.r)).tickFormat(function (v) { return T.nf(v, P[2] ? 1 : 0); })).call(axisStyle).call(function (g) { g.select(".domain").remove(); });
       svg.append("g").attr("transform", "translate(0," + (H - m.b) + ")").call(d3.axisBottom(x).ticks(4).tickFormat(String).tickSize(3)).call(axisStyle);
       var labs = [];
+      if (jc >= 0) svg.append("line").attr("x1", x(yc)).attr("x2", x(yc)).attr("y1", m.t).attr("y2", H - m.b).attr("stroke", T.INK).attr("stroke-opacity", 0.45).attr("stroke-width", 1.5);
       all.slice().reverse().forEach(function (c) {
         var v = src[c]; if (!v) return;
         var pts = Y.map(function (y, j) { return { y: y, v: v[j] }; });
-        svg.append("path").datum(pts).attr("fill", "none").attr("stroke", col[c]).attr("stroke-width", c === iso ? 2.5 : 2)
+        svg.append("path").datum(pts).attr("fill", "none").attr("stroke", col[c]).attr("stroke-width", sel.indexOf(c) >= 0 ? 2.5 : 1.5).attr("stroke-dasharray", sel.indexOf(c) >= 0 ? null : "4 3")
           .attr("d", d3.line().defined(function (d) { return d.v != null; }).x(function (d) { return x(d.y); }).y(function (d) { return yS(d.v); }));
         var dots = svg.append("g").selectAll("circle").data(pts.filter(function (d) { return d.v != null; })).join("circle").attr("cx", function (d) { return x(d.y); }).attr("cy", function (d) { return yS(d.v); })
           .attr("r", 3).attr("fill", col[c]).attr("stroke", T.PAPER);
@@ -322,7 +311,7 @@
         var lv = v[Y.length - 1]; if (lv != null) labs.push({ c: c, y: yS(lv) });
       });
       T.spread(labs, 13, m.t, H - m.b);
-      svg.append("g").selectAll("text").data(labs).join("text").attr("x", pw - m.r + 6).attr("y", function (d) { return d.ly + 4; }).attr("font-size", 11).attr("fill", T.INK).text(function (d) { return T.cname(d.c); });
+      svg.append("g").selectAll("text").data(labs).join("text").attr("x", pw - m.r + 6).attr("y", function (d) { return d.ly + 4; }).attr("font-size", 11).attr("fill", function (d) { return T.ink(col[d.c]); }).attr("font-weight", function (d) { return sel.indexOf(d.c) >= 0 ? 600 : 400; }).text(function (d) { return T.cname(d.c); });
     });
   });
 })();

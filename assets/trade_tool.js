@@ -35,14 +35,8 @@
 
   T.mount("tool", ["choke", "shock"], function (fig, CH, SH) {
     if (!fig._onc) { fig._onc = 1; T.on("c", function () { if (fig._redraw) fig._redraw(); }); T.on("tm", function () { if (fig._redraw) fig._redraw(); }); }
-    var fb = fig.querySelector(".ta-tfind");
-    if (fb && !fb._s) {
-      fb._s = 1;
-      var w = T.search(fb, { ph: function () { return T.t("cfind"); }, find: function (q) { return T.findC(q, 8); },
-        label: function (c) { return T.cname(c) + " (" + c + ")"; }, pick: function (c) { T.setCountry(c); } });
-      T.onLang(w._relabel);
-    }
-    // a year for the whole lookup (Thinh, 2026-12-10); the US share stays 2017 to the latest year
+    T.ctabs(fig);   // the country comes from the bar at the top; tabs when several are chosen
+    // the page year (bar at the top); the US share stays 2017 to the latest year
     if (!fig._tb) fig._tb = T.timebar(fig, { id: "tool", min: T.Y[0], max: T.YL, onChange: function () { draw(); } });
     draw();
     function draw() {

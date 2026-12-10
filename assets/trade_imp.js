@@ -1,6 +1,6 @@
 /* Trade atlas 1.1, the import side: loaders and rows of the importer files (pi/<hs4>, ci/<iso3>, fl/<hs4>), the
    colour classes of the largest supplier's share (TA.DEPB) and their key, the importer card, and the shared
-   Exports | Imports switch (.ta-tm pills on the opening map, section 1 and section 11; TA.setMode, hash tm=imp).
+   Exports | Imports switch (.ta-tm pills in the bar at the top of the page; TA.setMode, hash tm=imp).
    Imports are the same BACI flows seen from the buyer, so world imports equal world exports each year.
    Loaded after trade_core.js. Text in TA.add (EN, VI); tooltips with textContent. */
 (function () {
@@ -8,11 +8,11 @@
   var T = window.TA;
   if (!T || !window.d3) return;
   T.add({
-    tm_exp: "Exports", tm_imp: "Imports", tm_lab: "Exports or imports", ivalue: "Imports:", ishare: "World import share:",
+    tm_exp: "Exports", tm_imp: "Imports", tm_exps: "Exp.", tm_imps: "Imp.", tm_lab: "Exports or imports", ivalue: "Imports:", ishare: "World import share:",
     ircam: "Import RCA:", idep: "Largest supplier:", idep_v: "{c}, {p} of the purchases", insup: "Suppliers with 1% or more:",
     depk: "Largest supplier's share", ircak: "Import RCA"
   }, {
-    tm_exp: "Xuất khẩu", tm_imp: "Nhập khẩu", tm_lab: "Xuất khẩu hay nhập khẩu", ivalue: "Nhập khẩu:", ishare: "Thị phần nhập khẩu thế giới:",
+    tm_exp: "Xuất khẩu", tm_imp: "Nhập khẩu", tm_exps: "Xuất", tm_imps: "Nhập", tm_lab: "Xuất khẩu hay nhập khẩu", ivalue: "Nhập khẩu:", ishare: "Thị phần nhập khẩu thế giới:",
     ircam: "RCA nhập khẩu:", idep: "Nhà cung cấp lớn nhất:", idep_v: "{c}, {p} lượng mua", insup: "Số nhà cung cấp từ 1% trở lên:",
     depk: "Tỷ trọng nhà cung cấp lớn nhất", ircak: "RCA nhập khẩu"
   });
@@ -37,11 +37,13 @@
   var bars = [];
   function draw(el) {
     el.textContent = ""; el.setAttribute("role", "group"); el.setAttribute("aria-label", T.t("tm_lab"));
-    T.seg(el, [["exp", T.t("tm_exp")], ["imp", T.t("tm_imp")]], T.st.tm, function (m) { T.setMode(m); });
+    var sh = el.closest(".ta-gbar") && window.innerWidth < 600;   // short labels in the bar on a phone
+    T.seg(el, [["exp", T.t(sh ? "tm_exps" : "tm_exp")], ["imp", T.t(sh ? "tm_imps" : "tm_imp")]], T.st.tm, function (m) { T.setMode(m); });
   }
   if (!T.noHash) {
     document.querySelectorAll(".ta-tm").forEach(function (el) { el.classList.add("se-seg"); bars.push(el); draw(el); });
     T.on("tm", function () { bars.forEach(draw); });
     T.onLang(function () { bars.forEach(draw); });
   }
+  T.fillTm = function (el) { el.classList.add("se-seg"); bars.push(el); draw(el); };   // the bar at the top builds its switch later
 })();

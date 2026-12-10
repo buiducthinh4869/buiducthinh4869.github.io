@@ -27,12 +27,15 @@
     onC(fig);
     var tb = T.timebar(fig, { id: "scatter", min: T.Y[0], max: T.YL, onChange: function () { draw(); } });
     function draw() {
-      var y = tb.st.y, iso = T.st.c;
-      Promise.all([T.load("sc/" + y), T.loadC(iso)]).then(function (a) {
-        if (y !== tb.st.y || iso !== T.st.c) return;
-        var sc = a[0], mine = (a[1].y[String(y)] || []).map(T.crow).filter(function (r) { return r.rca > 0 && r.pct != null; });
+      // every chosen country: one country in the colours of its products' chapters; several, each in its identity colour
+      var y = tb.st.y, iso = T.st.c, cs = T.st.cs.slice(), tag = cs.join();
+      Promise.all([T.load("sc/" + y)].concat(cs.map(T.loadC))).then(function (a) {
+        if (y !== tb.st.y || tag !== T.st.cs.join()) return;
+        var sc = a[0], multi = cs.length > 1, mine = [];
+        cs.forEach(function (c, i) { (a[i + 1].y[String(y)] || []).map(T.crow).forEach(function (r) { if (r.rca > 0 && r.pct != null) { r.c = c; mine.push(r); } }); });
+        var act = mine.filter(function (r) { return r.c === iso; });
         var plot = T.plot(fig), W = plot.clientWidth, nar = T.narrow(W), H = nar ? 340 : 420, m = { l: 44, r: 14, t: 12, b: 40 };
-        var n1 = mine.filter(function (r) { return r.rca < 1 && r.pct > 50; }).length, n2 = mine.filter(function (r) { return r.rca >= 1 && r.pct < 50; }).length;
+        var n1 = act.filter(function (r) { return r.rca < 1 && r.pct > 50; }).length, n2 = act.filter(function (r) { return r.rca >= 1 && r.pct < 50; }).length;
         T.title(fig, T.t("s_title", { y: y, a: T.nf(n1, 0), b: T.nf(n2, 0), c: T.cname(iso) }));
         var cr = DV.corr.filter(function (q) { return q[0] === y; })[0];
         T.take(fig, cr ? T.t("s_take", { y: y, r: T.nf(cr[1], 2) }) : "");
@@ -49,8 +52,9 @@
         svg.append("g").selectAll("circle").data(cloud).join("circle").attr("cx", function (p) { return x(p[2]); }).attr("cy", function (p) { return yS(p[3]); })
           .attr("r", 1.6).attr("fill", "#b9b5aa").attr("opacity", 0.5);
         mine.forEach(function (r) { r.cx = x(r.rca); r.cy = yS(r.pct); });
+        mine.sort(function (p, q) { return (p.c === iso) - (q.c === iso); });   // the country shown on top
         svg.append("g").selectAll("circle").data(mine).join("circle").attr("cx", function (r) { return r.cx; }).attr("cy", function (r) { return r.cy; })
-          .attr("r", 2.8).attr("fill", function (r) { return T.CH(r.k); }).attr("stroke", T.PAPER).attr("stroke-width", 0.6).attr("opacity", 0.85);
+          .attr("r", function (r) { return multi && r.c !== iso ? 2.2 : 2.8; }).attr("fill", function (r) { return multi ? T.ccol(r.c) : T.CH(r.k); }).attr("stroke", T.PAPER).attr("stroke-width", 0.6).attr("opacity", function (r) { return multi && r.c !== iso ? 0.45 : 0.9; });
         svg.append("text").attr("class", "halo").attr("x", x(1) - 6).attr("y", m.t + 24).attr("text-anchor", "end").attr("font-size", 11).attr("fill", T.INK).attr("font-weight", 500).text(T.t("s_q1"));
         svg.append("text").attr("class", "halo").attr("x", x(1) + 6).attr("y", H - m.b - 8).attr("font-size", 11).attr("fill", T.INK).attr("font-weight", 500).text(T.t("s_q2"));
         if (mine.length) {
@@ -58,10 +62,10 @@
           svg.on("pointermove", function (ev) {
             var p = d3.pointer(ev), r = mine[del.find(p[0], p[1])];
             if (!r || Math.hypot(r.cx - p[0], r.cy - p[1]) > 14) { hl.attr("visibility", "hidden"); T.tip.hide(); return; }
-            hl.attr("cx", r.cx).attr("cy", r.cy).attr("visibility", "visible"); T.tip.show(ev, T.posCard(iso, r.k, y, r));
+            hl.attr("cx", r.cx).attr("cy", r.cy).attr("visibility", "visible"); T.tip.show(ev, T.posCard(r.c, r.k, y, r));
           }).on("pointerleave", function () { hl.attr("visibility", "hidden"); T.tip.hide(); });
         }
-        T.key(plot, [{ k: "dot", c: "#b9b5aa", t: T.t("s_cloud") }, { k: "dot", c: T.INK, t: T.t("s_mine2", { c: T.cname(iso) }) }]);
+        T.key(plot, [{ k: "dot", c: "#b9b5aa", t: T.t("s_cloud") }].concat(multi ? cs.map(function (c) { return { k: "dot", c: T.ccol(c), t: T.cname(c), tone: 1 }; }) : [{ k: "dot", c: T.ccol(iso), t: T.t("s_mine2", { c: T.cname(iso) }) }]));
       }).catch(function (e) { T.fail(fig, e); });
     }
     draw();
@@ -69,7 +73,7 @@
 
   // ------------------------------------------------------------------ 10. components of one position
   T.mount("comps", [], function (fig) {
-    onC(fig);
+    onC(fig); T.ctabs(fig);
     var sel = fig.querySelector(".ta-psel select");
     var tb = T.timebar(fig, { id: "comps", min: T.Y[0], max: T.YL, onChange: function () { draw(); } });
     if (!sel._s) { sel._s = 1; sel.addEventListener("change", function () { fig._k = sel.value; draw(); }); T.on("k", function (k) { fig._k = k; draw(); }); }

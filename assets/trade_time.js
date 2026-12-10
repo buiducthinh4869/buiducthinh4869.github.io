@@ -28,7 +28,7 @@
     var old = fig._tb[o.id];
     if (old) { old.onChange = o.onChange; return old; }
     var slot = fig.querySelector('[data-time="' + o.id + '"]') || fig.querySelector("[data-time]");
-    var api = { onChange: o.onChange, st: { min: o.min, max: o.max, y: o.max, a: o.min, b: o.max }, years: o.years || null };
+    var api = { onChange: o.onChange, st: { min: o.min, max: o.max, y: o.max, a: o.min, b: o.max }, years: o.years || null, step: o.step || STEP_MS };
     fig._tb[o.id] = api;
     var st = api.st;
     // state from the hash
@@ -121,6 +121,8 @@
     var timer = null;
     function stop() { if (timer) { clearInterval(timer); timer = null; } label(); }
     api.stop = stop;
+    // milliseconds a year stays on screen during Play; changeable mid-run
+    api.setStep = function (ms) { api.step = ms; if (timer) { clearInterval(timer); timer = setInterval(tick, ms); } };
     function tick() {
       if (st.y >= st.b) { stop(); return; }
       set({ y: st.y + 1 }, "play");
@@ -129,12 +131,13 @@
     if (play) play.addEventListener("click", function () {
       if (timer) { stop(); return; }
       if (st.y >= st.b || st.y < st.a) set({ y: st.a }, "play");
-      timer = setInterval(tick, STEP_MS);
+      timer = setInterval(tick, api.step);
       label();
     });
     function label() {
       if (!play) return;
-      play.textContent = (timer ? "❚❚ " : "▶ ") + C.t(timer ? "tb_pause" : "tb_play");
+      play.textContent = ""; play.appendChild(C.el("span", "cp-t-pi", timer ? "❚❚ " : "▶ ")); play.appendChild(C.el("span", "cp-t-pl", C.t(timer ? "tb_pause" : "tb_play")));
+      play.setAttribute("aria-label", C.t(timer ? "tb_pause" : "tb_play"));
       play.setAttribute("aria-pressed", String(!!timer));
     }
 

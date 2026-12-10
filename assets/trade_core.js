@@ -241,8 +241,17 @@
     var io = new IntersectionObserver(function (es) { if (es.some(function (x) { return x.isIntersecting; })) { io.disconnect(); fn(); } }, { rootMargin: "150px" });
     io.observe(e);
   };
+  // run fn now if the figure is on or near the screen, else once it comes near (keeps Play and country changes light)
+  T.near = function (e) { var r = e.getBoundingClientRect(), h = window.innerHeight || 800; return r.bottom > -400 && r.top < h + 400; };
+  T.whenSeen = function (e, fn) {
+    if (!("IntersectionObserver" in window) || T.near(e)) { e._pend = null; fn(); return; }
+    var had = !!e._pend; e._pend = fn;
+    if (had) return;
+    var io = new IntersectionObserver(function (es) { if (es.some(function (x) { return x.isIntersecting; })) { io.disconnect(); var f = e._pend; e._pend = null; if (f) f(); } }, { rootMargin: "400px" });
+    io.observe(e);
+  };
   // mount(id, [json names], draw(fig, data...)): lazy; redraw on width and language change; one retry on failure
-  var FOCUS_FIGS = ["choke", "bump", "imports", "dumbbell", "tool"];   // tool: the main suppliers of section 11 (imports)
+  var FOCUS_FIGS = ["choke", "bump", "traj", "imports", "dumbbell", "scatter", "tool"];   // tool: the main suppliers of section 11 (imports)
   T.mount = function (id, files, draw) {
     doc.querySelectorAll('figure[data-ta="' + id + '"]').forEach(function (fig) {
       function get() { return Promise.all([T.ready].concat(files.map(T.load))); }
@@ -260,7 +269,7 @@
           var to;
           window.addEventListener("resize", function () { clearTimeout(to); to = setTimeout(function () { go(false); }, 150); });
           T.onLang(function () { go(true); });
-          if (FOCUS_FIGS.indexOf(id) >= 0) { T.on("focus", function () { if (id !== "tool" || T.imp()) go(true); }); if (id === "imports" || id === "dumbbell") T.on("c", function () { go(true); }); }
+          if (FOCUS_FIGS.indexOf(id) >= 0) { T.on("focus", function () { if (id !== "tool" || T.imp()) T.whenSeen(fig, function () { go(true); }); }); if (id !== "tool") T.on("cs", function () { T.whenSeen(fig, function () { go(true); }); }); }
         }, function (e) { T.fail(fig, e); });
       });
     });
@@ -410,18 +419,34 @@
       if (window.history && history.replaceState) history.replaceState(null, "", location.pathname + location.search + (s ? "#" + s : ""));
     }
   };
-  // tm: "exp" (default) or "imp", the Exports | Imports switch shared by the opening map, section 1 and section 11
-  T.st = { c: "VNM", k: null, tm: "exp" };
-  (function () { var c = T.hs.get("c"), k = T.hs.get("k"); if (c && /^[A-Z]{3}$/.test(c)) T.st.c = c; if (k && /^\d{6}$/.test(k)) T.st.k = k; if (T.hs.get("tm") === "imp") T.st.tm = "imp"; })();
-  var fns = { c: [], k: [], focus: [], tm: [] };
-  // focus: the countries drawn in full on the country charts (3, 5, 7, 8); the rest fade (Thinh, 2026-12-10). The chosen
-  // country is always in focus; a click on a line, a name or a bar adds a country or takes it out.
+  // tm: "exp" (default) or "imp", the Exports | Imports switch of the bar at the top (trade_bar.js)
+  // Countries (Thinh, 2026-12-10): the bar at the top chooses up to MAXC countries (T.st.cs, hash c=VNM,CHN); one of them
+  // is active (T.st.c, hash ca= when it is not the first): figures about one country draw the active one and show tabs
+  // to switch; figures about many countries draw every chosen country in full colour.
+  T.MAXC = 5;
+  T.st = { c: "VNM", cs: ["VNM"], k: null, tm: "exp" };
+  (function () {
+    var c = T.hs.get("c"), a = T.hs.get("ca"), k = T.hs.get("k");
+    if (c) { var l = c.split(",").filter(function (q, i, all) { return /^[A-Z]{3}$/.test(q) && all.indexOf(q) === i; }).slice(0, T.MAXC); if (l.length) { T.st.cs = l; T.st.c = l[0]; } }
+    if (a && T.st.cs.indexOf(a) >= 0) T.st.c = a;
+    if (k && /^\d{6}$/.test(k)) T.st.k = k; if (T.hs.get("tm") === "imp") T.st.tm = "imp";
+  })();
+  var fns = { c: [], cs: [], k: [], focus: [], tm: [] };
+  function fire(w, v) { fns[w].forEach(function (f) { try { f(v); } catch (e) { warn(e); } }); }
+  function writeC() {
+    var l = T.st.cs;
+    T.hs.set("c", l.length === 1 && l[0] === "VNM" ? null : l.join(","));
+    T.hs.set("ca", T.st.c === l[0] ? null : T.st.c);
+  }
+  // focus: the countries drawn in full on the country charts; the rest fade. Every chosen country is in focus; a click
+  // on a line, a name or a bar adds another country or takes it out.
   T.focus = [];
-  T.inFocus = function (iso) { return iso === T.st.c || T.focus.indexOf(iso) >= 0; };
+  T.chosen = function (iso) { return T.st.cs.indexOf(iso) >= 0; };
+  T.inFocus = function (iso) { return T.chosen(iso) || T.focus.indexOf(iso) >= 0; };
   T.toggleFocus = function (iso) {
-    if (!iso || iso === T.st.c || iso === "all" || iso === "rest" || iso === "_o") return;
+    if (!iso || T.chosen(iso) || iso === "all" || iso === "rest" || iso === "_o") return;
     var i = T.focus.indexOf(iso); if (i >= 0) T.focus.splice(i, 1); else T.focus.push(iso);
-    fns.focus.forEach(function (f) { try { f(); } catch (e) { warn(e); } });
+    fire("focus");
   };
   // for one figure: is a country drawn in full? If no country of the figure is in focus, all are.
   T.lit = function (isos) { var any = isos.some(T.inFocus); return function (c) { return !any || T.inFocus(c); }; };
@@ -429,16 +454,28 @@
   T.setMode = function (m) {
     m = m === "imp" ? "imp" : "exp"; if (m === T.st.tm) return;
     T.st.tm = m; T.hs.set("tm", m === "imp" ? m : null);
-    fns.tm.forEach(function (f) { try { f(m); } catch (e) { warn(e); } });
+    fire("tm", m);
   };
+  // make a country the active one (adds it to the chosen list if needed)
   T.setCountry = function (iso) {
-    if (!iso || iso === T.st.c) return;
-    T.st.c = iso; T.hs.set("c", iso === "VNM" ? null : iso);
-    fns.c.forEach(function (f) { try { f(iso); } catch (e) { warn(e); } });
+    if (!iso) return;
+    var added = false;
+    if (!T.chosen(iso)) { T.st.cs.push(iso); if (T.st.cs.length > T.MAXC) T.st.cs.shift(); added = true; }
+    if (iso === T.st.c && !added) return;
+    T.st.c = iso; writeC();
+    if (added) { T.focus = T.focus.filter(function (q) { return q !== iso; }); fire("cs"); }
+    fire("c", iso);
+  };
+  T.addCountry = function (iso) { T.setCountry(iso); };
+  T.removeCountry = function (iso) {
+    var i = T.st.cs.indexOf(iso); if (i < 0 || T.st.cs.length === 1) return;
+    T.st.cs.splice(i, 1);
+    var was = T.st.c === iso; if (was) T.st.c = T.st.cs[Math.min(i, T.st.cs.length - 1)];
+    writeC(); fire("cs"); if (was) fire("c", T.st.c); else fire("focus");
   };
   T.setProduct = function (k, isDefault) {
     if (!k || k === T.st.k) return;
     T.st.k = k; T.hs.set("k", isDefault ? null : k);
-    fns.k.forEach(function (f) { try { f(k); } catch (e) { warn(e); } });
+    fire("k", k);
   };
 })();

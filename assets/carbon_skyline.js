@@ -50,6 +50,7 @@
     mlP = from(0); mlP.catch(function () { mlP = null; }); return mlP;
   }
   function glOK() { try { var c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (e) { return false; } }
+  function tint(col) { return d3.interpolateRgb(col, "#faf9f5")(0.62); }
   function live(x) { return (x.t === "tax" || x.t === "ets") && !x.same; }
   var HM = 15000, PMAX = 220;            // metres of column per US$; prices above PMAX are drawn at PMAX
   var ECPB = [2, 5, 10, 20, 40];
@@ -98,6 +99,17 @@
     function pname(k) { return C.meta.names[k] ? C.name(k) : (jn[k] ? C.jname(jn[k]) : k); }
     feats.forEach(function (q, i) { q.id = i + 1; q.properties.id = q.id; q.properties.c = d3.geoCentroid(q); });
     var fc = { type: "FeatureCollection", features: feats };
+    // towers: each place shrunk around its centre in Mercator space (main part only), so neighbours stand apart
+    var SHR = { c: 0.5, s: 0.55 };
+    function my(lat) { return Math.log(Math.tan(Math.PI / 4 + Math.max(-85, Math.min(85, lat)) * Math.PI / 360)); }
+    function iy(v) { return (2 * Math.atan(Math.exp(v)) - Math.PI / 2) * 180 / Math.PI; }
+    function shrink(q) {
+      var g = q.geometry, polys = g.type === "Polygon" ? [g.coordinates] : g.coordinates;
+      var big = polys.reduce(function (a, b) { return d3.geoArea({ type: "Polygon", coordinates: b }) > d3.geoArea({ type: "Polygon", coordinates: a }) ? b : a; });
+      var c = d3.geoCentroid({ type: "Polygon", coordinates: big }), cy = my(c[1]), s = SHR[q.properties.t] || 0.5;
+      return { type: "Polygon", coordinates: big.map(function (ring) { return ring.map(function (p) { return [c[0] + (p[0] - c[0]) * s, iy(cy + (my(p[1]) - cy) * s)]; }); }) };
+    }
+    var towers = { type: "FeatureCollection", features: feats.map(function (q) { return { type: "Feature", id: q.id, properties: { id: q.id }, geometry: shrink(q) }; }) };
     // target of a year: per feature id, height (m) and colour
     function target(y) {
       var out = {}, rows = [];
@@ -148,10 +160,10 @@
         container: box, attributionControl: false, dragRotate: true, scrollZoom: false, cooperativeGestures: !!(window.matchMedia && matchMedia("(pointer: coarse)").matches),
         renderWorldCopies: false, maxPitch: 70, minZoom: 0, maxZoom: 6,
         center: VIEW.center, zoom: VIEW.zoom, pitch: VIEW.pitch, bearing: VIEW.bearing,
-        style: { version: 8, sources: { g: { type: "geojson", data: fc, promoteId: "id" } }, layers: [
+        style: { version: 8, sources: { g: { type: "geojson", data: fc, promoteId: "id" }, t: { type: "geojson", data: { type: "FeatureCollection", features: [] }, promoteId: "id" } }, layers: [
           { id: "bg", type: "background", paint: { "background-color": C.PAPER } },
-          { id: "land", type: "fill", source: "g", paint: { "fill-color": C.NONE, "fill-outline-color": "#d9d5cb" } },
-          { id: "ext", type: "fill-extrusion", source: "g", paint: {
+          { id: "land", type: "fill", source: "g", paint: { "fill-color": ["coalesce", ["feature-state", "base"], C.NONE], "fill-outline-color": "#d9d5cb" } },
+          { id: "ext", type: "fill-extrusion", source: "t", paint: {
             "fill-extrusion-color": ["coalesce", ["feature-state", "col"], C.NONE],
             "fill-extrusion-height": ["coalesce", ["feature-state", "h"], 0], "fill-extrusion-base": 0,
             "fill-extrusion-opacity": 0.94, "fill-extrusion-vertical-gradient": true } }] }
@@ -169,14 +181,14 @@
         var f = map.queryRenderedFeatures(ev.point, { layers: ["ext", "land"] })[0];
         var id = f ? f.id : null;
         if (id !== hov) {
-          if (hov) map.setFeatureState({ source: "g", id: hov }, { col: cur[hov] ? cur[hov].col : C.NONE });
+          if (hov) map.setFeatureState({ source: "t", id: hov }, { col: cur[hov] ? cur[hov].col : C.NONE });
           hov = id;
-          if (hov && cur[hov] && cur[hov].h > 0) map.setFeatureState({ source: "g", id: hov }, { col: C.INK });
+          if (hov && cur[hov] && cur[hov].h > 0) map.setFeatureState({ source: "t", id: hov }, { col: C.INK });
         }
         if (!f) { C.tip.hide(); return; }
         C.tip.show(ev.originalEvent, card(feats[f.id - 1], S.tb.st.y));
       });
-      map.on("mouseout", function () { C.tip.hide(); if (hov) map.setFeatureState({ source: "g", id: hov }, { col: cur[hov] ? cur[hov].col : C.NONE }); hov = null; });
+      map.on("mouseout", function () { C.tip.hide(); if (hov) map.setFeatureState({ source: "t", id: hov }, { col: cur[hov] ? cur[hov].col : C.NONE }); hov = null; });
       map.on("click", function (ev) { var f = map.queryRenderedFeatures(ev.point, { layers: ["ext", "land"] })[0]; if (f) fly(feats[f.id - 1]); });
     }, function () { box.appendChild(C.el("p", "cp-note", C.t("sk_nogl"))); });
     function card(q, y) {
@@ -217,14 +229,24 @@
       var y = S.tb.st.y, T = target(y), dur = C.dur(why === "play" ? 650 : why === "init" || why === "lang" ? 0 : 500);
       if (why === "play") touched = touched || false;
       var from = {}, ids = Object.keys(T.by);
-      ids.forEach(function (id) { from[id] = cur[id] ? cur[id].h : 0; S.map.setFeatureState({ source: "g", id: +id }, { col: hov == id && T.by[id].h > 0 ? C.INK : T.by[id].col }); });
+      ids.forEach(function (id) {
+        from[id] = cur[id] ? cur[id].h : 0;
+        S.map.setFeatureState({ source: "t", id: +id }, { col: hov == id && T.by[id].h > 0 ? C.INK : T.by[id].col });
+        S.map.setFeatureState({ source: "g", id: +id }, { base: T.by[id].h > 0 ? tint(T.by[id].col) : C.NONE });
+      });
       cur = T.by;
+      // only towers that stand (or are leaving) are in the source, so empty places draw no flat ghost shape
+      function setTowers(keep) {
+        var src = S.map.getSource("t"); if (!src) return;
+        src.setData({ type: "FeatureCollection", features: towers.features.filter(function (q) { return keep(q.id); }) });
+      }
+      setTowers(function (id) { return from[id] > 0 || T.by[id].h > 0; });
       if (anim) cancelAnimationFrame(anim);
       var t0 = performance.now();
       (function frame(now) {
-        var u = dur ? Math.min(1, (now - t0) / dur) : 1, e = why === "play" ? u : d3.easeCubicOut(u);
-        ids.forEach(function (id) { var a = from[id], b = T.by[id].h; if (a !== b || u === 1) S.map.setFeatureState({ source: "g", id: +id }, { h: a + (b - a) * e }); });
-        if (u < 1) anim = requestAnimationFrame(frame); else anim = null;
+        var u = dur ? Math.min(1, (now - t0) / dur) : 1, e = why === "play" ? d3.easeSinInOut(u) : d3.easeCubicInOut(u);
+        ids.forEach(function (id) { var a = from[id], b = T.by[id].h; if (a !== b || u === 1) S.map.setFeatureState({ source: "t", id: +id }, { h: a + (b - a) * e }); });
+        if (u < 1) anim = requestAnimationFrame(frame); else { anim = null; setTowers(function (id) { return T.by[id].h > 0; }); }
       })(t0);
       // ranking list
       listH.textContent = C.t(S.mode === "ecp" ? "sk_liste" : "sk_list", { y: y });
@@ -237,8 +259,8 @@
         fil.style.width = (100 * r.p / mx).toFixed(1) + "%"; fil.style.background = S.mode === "ecp" ? ecpFill(r.t, r.p) : C.fill(r.t, r.p);
         trk.appendChild(fil); b.appendChild(nm); b.appendChild(v); b.appendChild(trk);
         b.addEventListener("click", function () { fly(r.q); });
-        b.addEventListener("mouseenter", function () { S.map.setFeatureState({ source: "g", id: r.q.id }, { col: C.INK }); });
-        b.addEventListener("mouseleave", function () { S.map.setFeatureState({ source: "g", id: r.q.id }, { col: cur[r.q.id].col }); });
+        b.addEventListener("mouseenter", function () { S.map.setFeatureState({ source: "t", id: r.q.id }, { col: C.INK }); });
+        b.addEventListener("mouseleave", function () { S.map.setFeatureState({ source: "t", id: r.q.id }, { col: cur[r.q.id].col }); });
         li.appendChild(b); list.appendChild(li);
       });
       var t = T.rows[0];

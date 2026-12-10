@@ -37,7 +37,7 @@
     t_title: "{c}: hạng Fitness {a} năm {y0}, {b} năm {y1}", t_add: "Thêm một nước để so sánh", t_lf: "Fitness (logarit)", t_nr: "Số sản phẩm có RCA từ 1 trở lên",
     t_take: "{c} xuất khẩu {a} sản phẩm có RCA từ 1 trở lên năm {y0} và {b} năm {y1}.", t_rm: "Bỏ {c}"
   });
-  var GREY = "#b9b5aa", CAT = ["#2a6fc0", "#d9632e", "#179a6c", "#c98a00", "#c95f8c"];
+  var GREY = "#b9b5aa";
   function yi(y) { return T.Y.indexOf(+y); }
   function cX(iso, y) { var a = T.C.X[iso]; return a ? a[yi(y)] : null; }
   // a country search in any bar with class .ta-cfind / .ta-tfind
@@ -147,7 +147,7 @@
     var last = CH.count[String(T.YL)], top = Object.keys(last).sort(function (a, b) { return last[b] - last[a]; }).slice(0, 4);
     if (top.indexOf(iso) < 0 && iso) top.push(iso);
     var keys = top.concat(["_o"]), col = {};
-    top.forEach(function (c, i) { col[c] = c === iso && iso === "VNM" ? T.INK : CAT[i % CAT.length]; });
+    top.forEach(function (c) { col[c] = T.ccol(c); });   // each country in its identity colour
     col._o = GREY;
     var data = Y.map(function (y) {
       var c = CH.count[String(y)] || {}, o = { y: y, n: d3.sum(Object.values(c)) };
@@ -237,7 +237,7 @@
     var x = d3.scaleLinear().domain([Y[0], T.YL]).range([m.l, W - m.r]), yS = d3.scaleLinear().domain([1, Math.min(maxR, 70)]).range([m.t, H - m.b]);
     svg.append("g").attr("transform", "translate(0," + (H - m.b + 6) + ")").call(d3.axisBottom(x).tickValues(Y.filter(function (y, i) { return !nar || i % 3 === 0 || y === T.YL; })).tickFormat(String).tickSize(0)).call(axisStyle).call(function (g) { g.select(".domain").remove(); });
     svg.append("g").attr("transform", "translate(" + (m.l - 6) + ",0)").call(d3.axisLeft(yS).tickValues([1, 10, 20, 30, 40, 50, 60, 70].filter(function (v) { return v <= yS.domain()[1]; })).tickSize(0)).call(axisStyle).call(function (g) { g.select(".domain").remove(); });
-    function colr(c) { return c === "VNM" ? T.INK : c === iso ? T.TREAT : GREY; }
+    function colr(c) { return c === "VNM" || c === iso ? T.ccol(c) : GREY; }
     var line = d3.line().defined(function (d) { return d.r != null && d.r <= yS.domain()[1]; }).x(function (d) { return x(d.y); }).y(function (d) { return yS(d.r); });
     var order = show.slice().sort(function (a, b) { return (a === "VNM" || a === iso) - (b === "VNM" || b === iso); });
     var g = svg.append("g").selectAll("g").data(order).join("g").attr("class", "ta-bump");
@@ -247,10 +247,10 @@
     var labs = show.filter(function (c) { return rk[c][Y.length - 1] != null && rk[c][Y.length - 1] <= yS.domain()[1]; }).map(function (c) { return { c: c, y: yS(rk[c][Y.length - 1]) }; });
     T.spread(labs, nar ? 9 : 11, m.t, H - m.b);
     svg.append("g").selectAll("text").data(labs).join("text").attr("x", W - m.r + 6).attr("y", function (d) { return d.ly + 4; }).attr("font-size", nar ? 9.5 : 11)
-      .attr("fill", function (d) { return d.c === "VNM" || d.c === iso ? T.INK : T.MUTED; }).attr("font-weight", function (d) { return d.c === "VNM" || d.c === iso ? 500 : 400; })
+      .attr("fill", function (d) { return d.c === "VNM" || d.c === iso ? T.ink(T.ccol(d.c)) : T.MUTED; }).attr("font-weight", function (d) { return d.c === "VNM" || d.c === iso ? 500 : 400; })
       .text(function (d) { return rk[d.c][Y.length - 1] + " " + T.cname(d.c); });
     g.on("pointerenter pointermove", function (ev, c) {
-      d3.select(this).raise().select("path").attr("stroke", T.INK).attr("stroke-width", 2.5);
+      d3.select(this).raise().select("path").attr("stroke", T.ccol(c)).attr("stroke-width", 2.5);
       var j = Math.max(0, Math.min(Y.length - 1, Math.round(x.invert(d3.pointer(ev, svg.node())[0]) - Y[0])));
       T.tip.show(ev, T.card({ h: T.cname(c) + " · " + Y[j], rows: [[T.t("f_rank"), rk[c][j] ? T.t("f_of", { r: rk[c][j], n: (FI.countries[String(Y[j])] || []).length }) : T.t("f_none")]] }));
     }).on("pointerleave", function (ev, c) { d3.select(this).select("path").attr("stroke", colr(c)).attr("stroke-width", c === "VNM" || c === iso ? 2.5 : 1.5); T.tip.hide(); });
@@ -269,7 +269,7 @@
       T.onLang(w._relabel);
     }
     var iso = T.st.c, Y = T.Y, cmp = fig._cmp.filter(function (c) { return c !== iso; }).slice(0, 4), all = [iso].concat(cmp);
-    var col = {}; col[iso] = T.INK; cmp.forEach(function (c, i) { col[c] = CAT[i]; });
+    var col = {}; col[iso] = T.ccol(iso); cmp.forEach(function (c) { col[c] = T.ccol(c); });
     bar._chips.textContent = "";
     cmp.forEach(function (c) {
       var b = T.el("button", "ta-chip"); b.type = "button"; b.setAttribute("aria-label", T.t("t_rm", { c: T.cname(c) }));

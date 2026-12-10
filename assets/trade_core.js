@@ -105,6 +105,18 @@
   });
   T.CH = function (k) { return CHC[+String(k).slice(0, 2)] || T.MUTED; };
   T.cls = cls;
+  // one identity colour per country, the same on every figure (Thinh, 2026-12-10): twelve countries that the atlas shows
+  // most often have their own; every other country takes a muted colour of its region
+  T.CCOL = { CHN: "#c23b2e", VNM: "#c98a00", USA: "#2b5fa8", MEX: "#2e8b57", KOR: "#7a4fa3", TWN: "#13868a",
+    IND: "#e0782f", DEU: "#555b61", JPN: "#c2185b", THA: "#8a6a3f", MYS: "#4f6bd0", IDN: "#8c9a1d" };
+  T.RCOL = { eap: "#8fa3b8", eca: "#9a8fb0", lac: "#8fb39a", mena: "#c4a27a", nam: "#7f95b5", sas: "#c79a7a", ssa: "#a89a6e" };
+  var REG = null;
+  T.creg = function (iso) {
+    if (!REG) { REG = {}; ((T.C && T.C.rows) || []).forEach(function (r) { REG[r[0]] = r[3]; }); }
+    return REG[iso];
+  };
+  T.ccol = function (iso) { return T.CCOL[iso] || T.RCOL[T.creg(iso)] || "#b9b5aa"; };
+  T.rname = function (iso) { var r = T.creg(iso), R = T.C && T.C.regions && T.C.regions[r]; return R ? R[T.vi() ? 1 : 0] : ""; };
   // a text tone of a colour, dark enough to read on paper
   T.ink = function (col) { var h = d3.hcl(col); return h.l <= 46 ? d3.rgb(col).formatHex() : d3.hcl(h.h, Math.min(h.c, 60), 46).formatHex(); };
   // a 7-step light-to-dark ramp in the hue of a product's industry (opening map: SPP and RCA classes)

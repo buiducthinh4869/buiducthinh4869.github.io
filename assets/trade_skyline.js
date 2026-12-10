@@ -232,6 +232,7 @@
         var el = T.el("div", "cp-sky-lab"), a = T.cname(r.i), b = T.pct(r.s, 1);
         el.appendChild(T.el("span", null, a)); el.appendChild(T.el("b", null, b));
         if (r.i === "VNM") el.classList.add("ta-vn");
+        el.style.borderLeftColor = T.ccol(r.i);   // the country's identity colour
         var mk = new S.ml.Marker({ element: el, anchor: "bottom", offset: [0, -4] }).setLngLat(fid[r.i].properties.c).addTo(S.map);
         mk._w = Math.max(a.length, b.length) * 6.3 + 12; mk._ll = fid[r.i].properties.c; S.marks.push(mk);
       });
@@ -282,6 +283,7 @@
         var li = T.el("li"), b = T.el("button", "cp-sky-row" + (r.i === "VNM" ? " ta-vn" : "")); b.type = "button";
         if (r.i === "VNM" && rows.indexOf(r) >= top.length - 1 && rows.indexOf(r) > (nar ? 5 : 9)) li.setAttribute("value", rows.indexOf(r) + 1);
         var nm = T.el("span", "cp-sky-n", T.cname(r.i) + (fid[r.i] ? "" : " (" + T.t("sk_nopoly") + ")")), v = T.el("span", "cp-sky-v", T.pct(r.s, 1));
+        var cd = T.el("i", "ta-cdot"); cd.style.background = T.ccol(r.i); nm.insertBefore(cd, nm.firstChild);
         var trk = T.el("span", "cp-sky-trk"), fil = T.el("span", "cp-sky-fil");
         fil.style.width = (100 * r.s / mx).toFixed(1) + "%"; fil.style.background = colOf(r);
         trk.appendChild(fil); b.appendChild(nm); b.appendChild(v); b.appendChild(trk);

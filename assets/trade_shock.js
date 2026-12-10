@@ -25,7 +25,7 @@
     d_17: "Thị phần năm 2017:", d_24: "Thị phần năm {y}:", d_ch: "Thay đổi:"
   });
   var SHOW = ["CHN", "VNM", "MEX", "TWN", "KOR", "IND"], GREY = "#b9b5aa";
-  function col(c) { return c === "VNM" ? T.INK : c === "all" ? T.MUTED : T.SRC[c] || GREY; }
+  function col(c) { return c === "all" ? T.MUTED : T.ccol(c); }   // country identity colours (trade_core.js)
   function nm(c) { return c === "all" ? T.t("i_all") : c === "rest" ? T.t("i_rest") : T.cname(c); }
   function axisStyle(g) { g.selectAll("path").attr("stroke", T.RULE); g.selectAll("line").attr("stroke", T.RULE); g.selectAll("text").attr("fill", T.MUTED).attr("font-size", 11); }
 

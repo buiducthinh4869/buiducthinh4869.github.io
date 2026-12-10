@@ -57,7 +57,7 @@
   // (EUR 30, 60, 120). A side panel follows the year: share of global emissions priced (with its history), counts and
   // the share paying at least the EUR 60 benchmark. Play glides the circles year by year.
   C.mount("lines", ["instruments"], function (fig, W) {
-    var Y = W.years, Y0 = Y[0], B = C.meta.facts.bounds.cover, I = C.meta.facts ? null : null;
+    var Y = W.years, Y0 = Y[0], B = C.meta.facts.bounds.cover;
     var D = W.raw || {};
     var bench = (D.bench || W.bench || [35.48, 70.96, 141.93]), covT = D.cov_total || W.cov_total || {};
     var plot = C.plot(fig), w = plot.clientWidth, nar = C.narrow(w);

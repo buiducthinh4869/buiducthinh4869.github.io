@@ -134,7 +134,7 @@
   };
 
   // ------------------------------------------------------------------ state and URL hash: #c=hn&v=3d&l=price,wards,metro&t=house&d=<key>
-  var DEF = { c: "hn", v: "2d", l: ["price", "metro", "cbd", "edu", "health", "shop", "park"], t: "", d: "" };
+  var DEF = { c: "hn", v: "3d", l: ["price", "metro", "cbd", "edu", "health", "shop", "park"], t: "", d: "" };
   // the teaser on research.html shows the map only: it neither reads nor writes the hash
   H.noHash = H.noHash || !!doc.querySelector('[data-hs="map"][data-teaser]');
   // bill groups: short ASCII keys in the hash, the data keys (Vietnamese) in H.st.t

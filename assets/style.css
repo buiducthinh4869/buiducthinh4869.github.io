@@ -1378,3 +1378,13 @@ html:not(.js) .housing-teaser > :not(figcaption), .housing-failed .housing-tease
   .cp-sky-map { height: 62vh; min-height: 340px; }
   .cp-sky-side { flex: none; }
 }
+.cp-sky-lays { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.8rem; }
+.cp-sky-lt { color: var(--muted); }
+.cp-sky-chk { display: inline-flex; align-items: center; gap: 0.3rem; cursor: pointer; }
+.cp-sky-chk input { accent-color: var(--accent); margin: 0; }
+.cp-sky-lab { font-family: var(--sans); font-size: 11px; line-height: 1.15; background: rgba(250,249,245,0.92); border-left: 2px solid var(--ink); padding: 2px 5px 2px 4px; white-space: nowrap; pointer-events: none; color: var(--ink); }
+.cp-sky-lab b { display: block; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cp-sky-lab-co2 { background: transparent; border-left: 0; color: var(--muted); text-align: center; }
+.cp-sky-lab-co2 b { font-weight: 500; }
+.cp-sky-year { position: absolute; left: 14px; top: 8px; z-index: 2; font-family: var(--serif); font-size: 2.6rem; line-height: 1; color: var(--ink); opacity: 0.85; pointer-events: none; font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) { .cp-sky-year { font-size: 1.8rem; } }

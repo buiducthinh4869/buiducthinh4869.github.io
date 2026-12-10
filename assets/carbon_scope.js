@@ -27,7 +27,7 @@
     bd_titled: "Coverage fell from {c0}% of global emissions in {y0} to {c1}% in {y}; {s}% of the covered emissions with a price paid under US$ 30 a tonne",
     bd_title1: "In {y}, {c1}% of global emissions had a carbon price; {s}% of the covered emissions with a price paid under US$ 30 a tonne",
     bd_y: "Share of global greenhouse gases covered (%)", bd_b0: "Under US$ 10", bd_b1: "US$ 10–30", bd_b2: "US$ 30–60", bd_b3: "US$ 60–100", bd_b4: "US$ 100 or more",
-    bd_b5: "No price reported", bd_bench: "At or above €60 (US$ {b}): {v}%", bd_benchk: "At or above €60 (US$ {b}): the area below this line",
+    bd_b5: "No price reported", bd_bench: "At or above €60 (US$ {b}): {v}%", bd_benchk: "At or above €60 (US$ {b}): the part below this mark",
     bd_tot: "All covered: {v}%", bd_unit: "Price band, US$ a tonne (2021 dollars)"
   }, {
     mp_title: "Năm {y}, {c}% khí nhà kính toàn cầu chịu giá carbon",
@@ -51,7 +51,7 @@
     bd_titled: "Độ phủ giảm từ {c0}% phát thải toàn cầu năm {y0} xuống {c1}% năm {y}; {s}% lượng phát thải được phủ có giá trả dưới 30 US$ mỗi tấn",
     bd_title1: "Năm {y}, {c1}% phát thải toàn cầu chịu giá carbon; {s}% lượng phát thải được phủ có giá chỉ trả dưới 30 US$ mỗi tấn",
     bd_y: "Tỷ trọng khí nhà kính toàn cầu được bao phủ (%)", bd_b0: "Dưới 10 US$", bd_b1: "10–30 US$", bd_b2: "30–60 US$", bd_b3: "60–100 US$", bd_b4: "Từ 100 US$",
-    bd_b5: "Chưa báo cáo giá", bd_bench: "Từ 60 euro ({b} US$): {v}%", bd_benchk: "Từ 60 euro ({b} US$): phần dưới đường này",
+    bd_b5: "Chưa báo cáo giá", bd_bench: "Từ 60 euro ({b} US$): {v}%", bd_benchk: "Từ 60 euro ({b} US$): phần dưới vạch này",
     bd_tot: "Tổng được phủ: {v}%", bd_unit: "Dải giá, US$ mỗi tấn (USD năm 2021)"
   });
 
@@ -373,7 +373,7 @@
     var col = function (i) { return i === 5 ? BNONE : BCOL[i]; };
     var h = nar ? 320 : 400, m = { t: 26, r: nar ? 12 : 200, b: 30, l: 40 };
     plot.appendChild(C.key(null, [0, 1, 2, 3, 4, 5].map(function (i) { return { k: "box", c: col(i), s: i === 5 ? "#c9c4b8" : null, t: C.t("bd_b" + i) }; })
-      .concat([{ k: "dash", c: C.INK, t: C.t("bd_benchk", { b: C.nf(b60, 0) }), w: 1.4 }])));
+      .concat([{ k: "line", c: C.INK, t: C.t("bd_benchk", { b: C.nf(b60, 0) }), w: 1.6 }])));
     var x = d3.scaleLinear().range([m.l, w - m.r]);
     var y = d3.scaleLinear().domain([0, Math.max(5, d3.max(Y, function (yy) { return W.cov_total[yy]; }) * 1.08)]).nice().range([h - m.b, m.t]);
     var svg = C.svg(plot, w, h, C.t("bd_y"));
@@ -383,11 +383,10 @@
     svg.append("text").attr("x", m.l).attr("y", 12).text(C.t("bd_y"));
     svg.append("defs").append("clipPath").attr("id", "cp-bd-clip").append("rect").attr("x", m.l).attr("y", 0).attr("width", w - m.l - m.r).attr("height", h);
     var body = svg.append("g").attr("clip-path", "url(#cp-bd-clip)");
-    var area = d3.area().x(function (d) { return x(d.data.y); }).y0(function (d) { return y(d[0]); }).y1(function (d) { return y(d[1]); });
-    var lay = body.selectAll("path.l").data(stack).join("path").attr("class", "l").attr("fill", function (s) { return col(+s.key.slice(1)); })
-      .attr("stroke", function (s) { return s.key === "b5" ? "#c9c4b8" : C.PAPER; }).attr("stroke-width", 0.5);
-    var bench = body.append("path").attr("fill", "none").attr("stroke", C.INK).attr("stroke-width", 1.4).attr("stroke-dasharray", "5 3");
-    var bl = d3.line().x(function (yy) { return x(yy); }).y(function (yy) { return y(W.bands.ab60[yy] || 0); });
+    // v1.3: one stacked column per year (an area made the bands look like spikes when an instrument's price crossed a band edge)
+    var lay = body.selectAll("g.l").data(stack).join("g").attr("class", "l").attr("fill", function (s) { return col(+s.key.slice(1)); })
+      .attr("stroke", function (s) { return s.key === "b5" ? "#c9c4b8" : "none"; }).attr("stroke-width", 0.5);
+    var bench = body.append("g");
     var gLab = svg.append("g"), gCur = svg.append("g");
     var guide = svg.append("line").attr("stroke", C.MUTED).attr("stroke-width", 0.6).attr("y1", m.t).attr("y2", h - m.b).style("display", "none");
     svg.append("rect").attr("x", m.l).attr("y", m.t).attr("width", w - m.l - m.r).attr("height", h - m.t - m.b).attr("fill", "transparent")
@@ -403,8 +402,20 @@
       function ap(q) { return t ? q.transition(t) : q; }
       x.domain([s.a, s.b === s.a ? s.a + 1 : s.b]);
       ap(gX).call(d3.axisBottom(x).ticks(nar ? 4 : Math.min(10, s.b - s.a)).tickFormat(d3.format("d")).tickSizeOuter(0));
-      ap(lay).attr("d", area);
-      ap(bench).attr("d", bl(d3.range(B[0], B[1] + 1)));
+      var bw = Math.max(2, (x(s.a + 1) - x(s.a)) * 0.78);
+      lay.each(function (sk) {
+        var cells = sk.filter(function (d) { return d.data.y >= s.a && d.data.y <= s.b && d[1] > d[0]; });
+        var r = d3.select(this).selectAll("rect").data(cells, function (d) { return d.data.y; });
+        r.exit().remove();
+        ap(r.enter().append("rect").merge(r)).attr("x", function (d) { return x(d.data.y) - bw / 2; }).attr("width", bw)
+          .attr("y", function (d) { return y(d[1]); }).attr("height", function (d) { return Math.max(0, y(d[0]) - y(d[1])); })
+          .attr("fill-opacity", function (d) { return d.data.y === s.y ? 1 : 0.72; });
+      });
+      var bt = bench.selectAll("line").data(d3.range(s.a, s.b + 1).filter(function (yy) { return (W.bands.ab60[yy] || 0) > 0; }), function (d) { return d; });
+      bt.exit().remove();
+      ap(bt.enter().append("line").merge(bt)).attr("x1", function (yy) { return x(yy) - bw / 2 - 1; }).attr("x2", function (yy) { return x(yy) + bw / 2 + 1; })
+        .attr("y1", function (yy) { return y(W.bands.ab60[yy]); }).attr("y2", function (yy) { return y(W.bands.ab60[yy]); })
+        .attr("stroke", C.INK).attr("stroke-width", 1.6);
       // right-edge labels of the bands at the last shown year (wide screens)
       gLab.selectAll("*").remove();
       if (!nar) {

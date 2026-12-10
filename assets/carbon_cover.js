@@ -6,6 +6,12 @@
   var C = window.CP;
   if (!C || !window.d3) return;
   C.add({
+    lp_title: "In {y}, carbon prices covered {c}% of global emissions; only {h}% paid the OECD's €60 benchmark or more",
+    lp_x: "Price per tonne, 2021 US dollars (log scale)", lp_bench: "OECD benchmarks (€ 2021)", lp_rown: "{n} with a price",
+    lp_cov: "of global greenhouse gases had a carbon price", lp_n: "{n} instruments with a price: {t} taxes, {e} trading systems",
+    lp_hi: "{v}% of global emissions under a price of €60 or more", lp_med: "Median price: US$ {v} a tonne",
+    lp_ktax: "Carbon tax", lp_kets: "Emissions trading system", lp_kbench: "OECD benchmark", lp_ksize: "Circle area = share of global emissions covered",
+    rg_eca: "Europe & Central Asia", rg_na: "North America", rg_eap: "East Asia & Pacific", rg_lac: "Latin America", rg_ame: "Africa & Middle East",
     lt_title: "In {y}, half of carbon prices were below US$ {m} a tonne; {n} were at US$ 100 or more",
     lt_title0: "In {y}, half of carbon prices were below US$ {m} a tonne; none was at US$ 100 or more",
     lt_titlet: "In {y}, half of carbon taxes were below US$ {m} a tonne; {n} were at US$ 100 or more",
@@ -21,6 +27,12 @@
     sc_take: "The median year-to-year variability is {e}% for {ne} trading systems and {t}% for {nt} taxes with at least five priced years. Among instruments with an average price between US$ 10 and US$ 100, it is {me}% against {mt}%.",
     sc_ann: "{n}: {v}% a year"
   }, {
+    lp_title: "Năm {y}, giá carbon phủ {c}% phát thải toàn cầu; chỉ {h}% chịu mức từ chuẩn €60 của OECD trở lên",
+    lp_x: "Giá mỗi tấn, USD năm 2021 (thang log)", lp_bench: "Mốc chuẩn OECD (€ 2021)", lp_rown: "{n} có giá",
+    lp_cov: "phát thải khí nhà kính toàn cầu đã có giá carbon", lp_n: "{n} công cụ có giá: {t} thuế, {e} thị trường carbon",
+    lp_hi: "{v}% phát thải toàn cầu chịu giá từ €60 trở lên", lp_med: "Giá trung vị: {v} US$ mỗi tấn",
+    lp_ktax: "Thuế carbon", lp_kets: "Thị trường carbon (ETS)", lp_kbench: "Mốc chuẩn OECD", lp_ksize: "Diện tích vòng tròn = tỷ trọng phát thải toàn cầu được phủ",
+    rg_eca: "Châu Âu & Trung Á", rg_na: "Bắc Mỹ", rg_eap: "Đông Á & Thái Bình Dương", rg_lac: "Mỹ Latinh", rg_ame: "Châu Phi & Trung Đông",
     lt_title: "Năm {y}, một nửa số giá carbon thấp hơn {m} US$ mỗi tấn; {n} mức giá từ 100 US$ trở lên",
     lt_title0: "Năm {y}, một nửa số giá carbon thấp hơn {m} US$ mỗi tấn; không mức giá nào từ 100 US$ trở lên",
     lt_titlet: "Năm {y}, một nửa số thuế carbon thấp hơn {m} US$ mỗi tấn; {n} mức thuế từ 100 US$ trở lên",
@@ -39,142 +51,187 @@
   function live(x) { return (x.t === "tax" || x.t === "ets") && !x.same; }
   function lastIdx(a, lo, hi) { for (var i = hi; i >= lo; i--) if (a[i] != null && a[i] > 0) return i; return -1; }
 
-  // ------------------------------------------------------------------ C0a. price lines
+  // ------------------------------------------------------------------ C0a. the carbon price landscape (v1.3)
+  // One circle per instrument with a price in the year shown: across = price (log, 2021 US$), row = world region,
+  // area = share of global greenhouse gases it covers, solid = tax, ring = trading. Dashed lines: the OECD benchmarks
+  // (EUR 30, 60, 120). A side panel follows the year: share of global emissions priced (with its history), counts and
+  // the share paying at least the EUR 60 benchmark. Play glides the circles year by year.
   C.mount("lines", ["instruments"], function (fig, W) {
-    var Y = W.years, Y0 = Y[0], f = C.meta.facts, B = f.bounds.cover;
+    var Y = W.years, Y0 = Y[0], B = C.meta.facts.bounds.cover, I = C.meta.facts ? null : null;
+    var D = W.raw || {};
+    var bench = (D.bench || W.bench || [35.48, 70.96, 141.93]), covT = D.cov_total || W.cov_total || {};
     var plot = C.plot(fig), w = plot.clientWidth, nar = C.narrow(w);
-    var st = fig._st || (fig._st = { f: C.hs.get("lf") || "all" });
-    // filter (bound once)
-    var fb = fig.querySelector(".cp-filter");
-    C.seg(fb, [["all", C.t("f_all")], ["tax", C.t("f_tax")], ["ets", C.t("f_ets")]], st.f, function (k) {
-      st.f = k; C.hs.set("lf", k === "all" ? null : k); paint(true);
-    });
+    var bar = fig.querySelector(".cp-filter"); if (bar && bar.parentNode) bar.parentNode.style.display = "none";
     var ins = W.ins.filter(function (x) { return live(x) && x.p.some(function (v) { return v > 0; }); });
-    // highlighted: per type the two largest by coverage and the highest price in the last year
-    var hi = {};
-    ["tax", "ets"].forEach(function (t) {
-      var s = ins.filter(function (x) { return x.t === t; });
-      s.slice().sort(function (a, b) { return d3.max(b.c || [0]) - d3.max(a.c || [0]); }).slice(0, 2).forEach(function (x) { hi[x.id] = 1; });
-      var top = s.filter(function (x) { return !hi[x.id] && x.p[Y.length - 1] > 0; }).sort(function (a, b) { return b.p[Y.length - 1] - a.p[Y.length - 1]; })[0];
-      if (top) hi[top.id] = 1;
+    var REG = [["Europe & Central Asia", "rg_eca"], ["North America", "rg_na"], ["East Asia & Pacific", "rg_eap"],
+      ["Latin America & Caribbean", "rg_lac"], ["Africa and Middle East", "rg_ame"]];
+    function rowOf(d) { var r = d.reg || ""; for (var k = 0; k < 4; k++) if (r === REG[k][0]) return k; return 4; }
+    ins.forEach(function (d) { d._row = rowOf(d); });
+    function cov(d, i) { return (d.c && d.c[i]) || 0; }
+    var maxC = d3.max(ins, function (d) { return d3.max(d.c || [0]); }) || 1;
+    // layout
+    var stat = !nar && w >= 860, sw = stat ? 230 : 0, pw = w - sw - (stat ? 28 : 0);
+    var rowH = nar ? 78 : 96, top = nar ? 40 : 34, lblW = nar ? 0 : 150, rowGap = nar ? 18 : 0;
+    var m = { l: lblW + 8, r: 14 };
+    var h = top + REG.length * (rowH + rowGap) + 34;
+    var LO = 0.5, HI = 220;
+    var x = d3.scaleLog().domain([LO, HI]).range([m.l, pw - m.r]).clamp(true);
+    var rMax = Math.min(rowH * 0.46, nar ? 26 : 40), rs = d3.scaleSqrt().domain([0, maxC]).range([0, rMax]);
+    function rad(d, i) { return Math.max(nar ? 2.5 : 3.2, rs(cov(d, i))); }
+    var svg = C.svg(plot, pw, h, C.t("lp_x"));
+    // rows
+    var gRows = svg.append("g");
+    REG.forEach(function (r, k) {
+      var y0 = top + k * (rowH + rowGap);
+      gRows.append("rect").attr("x", m.l).attr("y", y0).attr("width", pw - m.l - m.r).attr("height", rowH).attr("fill", k % 2 ? "transparent" : "#f3f1ea");
+      gRows.append("text").attr("class", "cp-rowlab").attr("data-k", k).attr("x", nar ? m.l + 2 : m.l - 10).attr("y", nar ? y0 - 5 : y0 + rowH / 2 - 2)
+        .attr("text-anchor", nar ? "start" : "end").style("font-size", "12px").style("font-weight", 500).attr("fill", C.INK);
+      if (!nar) gRows.append("text").attr("class", "cp-rowcnt").attr("data-k", k).attr("x", m.l - 10).attr("y", y0 + rowH / 2 + 13)
+        .attr("text-anchor", "end").style("font-size", "10.5px").attr("fill", C.MUTED);
     });
-    var all = []; ins.forEach(function (x) { x.p.forEach(function (v) { if (v > 0) all.push(v); }); });
-    var lo = Math.max(0.01, d3.min(all)), mx = d3.max(all);
-    var h = nar ? 360 : 460, m = { t: 30, r: nar ? 12 : 168, b: 34, l: 46 };
-    var x = d3.scaleLinear().range([m.l, w - m.r]), y = d3.scaleLog().domain([lo * 0.9, mx * 1.15]).range([h - m.b, m.t]);
-    var svg = C.svg(plot, w, h, C.t("lt_y"));
-    var gGrid = svg.append("g").attr("class", "grid"), gX = svg.append("g").attr("class", "ax").attr("transform", "translate(0," + (h - m.b) + ")");
-    gGrid.attr("transform", "translate(" + m.l + ",0)").call(d3.axisLeft(y).tickValues(C.logTicks(lo, mx * 1.15)).tickSize(-(w - m.l - m.r)).tickFormat("")).select(".domain").remove();
-    svg.append("g").attr("class", "ax").attr("transform", "translate(" + m.l + ",0)").call(d3.axisLeft(y).tickValues(C.logTicks(lo, mx * 1.15)).tickFormat(C.logFmt));
-    svg.append("text").attr("x", m.l).attr("y", 12).text(C.t("lt_y"));
-    svg.append("defs").append("clipPath").attr("id", "cp-lt-clip").append("rect").attr("x", m.l - 1).attr("y", 0).attr("width", w - m.l - m.r + 2).attr("height", h);
-    var body = svg.append("g").attr("clip-path", "url(#cp-lt-clip)");
-    var ln = d3.line().defined(function (v) { return v != null && v > 0; }).x(function (v, i) { return x(Y0 + i); }).y(function (v) { return y(v); });
-    var paths = body.append("g").selectAll("path").data(ins).join("path").attr("fill", "none").attr("stroke", function (d) { return C.KEY[d.t]; })
-      .attr("stroke-width", function (d) { return hi[d.id] ? 1.6 : 1; }).attr("stroke-opacity", function (d) { return hi[d.id] ? 0.85 : 0.22; });
-    // yearly medians, drawn where at least three instruments of the type had a price
-    var meds = ["tax", "ets"].map(function (t) { return { t: t, v: W.med[t].map(function (v, i) { return W.nmed[t][i] >= 3 ? v : null; }) }; });
-    var mpaths = body.append("g").selectAll("path").data(meds).join("path").attr("fill", "none").attr("stroke", function (d) { return C.KEY[d.t]; })
-      .attr("stroke-width", 3).attr("stroke-linejoin", "round");
-    mpaths.clone(true).lower().attr("stroke", C.PAPER).attr("stroke-width", 6).attr("class", "cp-mhalo");
-    var halo = body.selectAll(".cp-mhalo");
-    var gLab = svg.append("g"), gAnn = svg.append("g"), gCur = svg.append("g");
-    var curLine = gCur.append("line").attr("class", "cp-yline").attr("y1", m.t - 6).attr("y2", h - m.b);
-    var curTxt = gCur.append("text").attr("class", "cp-ylab").attr("y", m.t - 10).attr("text-anchor", "middle");
-    var curDots = gCur.append("g");
-    // annotations from the data: first instrument at or above US$ 100; lowest EU ETS price after its first year
-    var ann = [];
-    var f100 = null;
-    ins.forEach(function (d) { var i = d.p.findIndex(function (v) { return v >= 100; }); if (i >= 0 && (!f100 || i < f100.i)) f100 = { d: d, i: i }; });
-    if (f100) ann.push({ yr: Y0 + f100.i, v: f100.d.p[f100.i], txt: function () { return C.t("lt_first100", { n: C.iname(f100.d), y: Y0 + f100.i }); }, dy: -1 });
-    var eu = ins.filter(function (d) { return d.id === "ETS_EU"; })[0];
-    if (eu) {
-      var j0 = eu.p.findIndex(function (v) { return v > 0; }), jm = -1;
-      eu.p.forEach(function (v, i) { if (i > j0 && v > 0 && (jm < 0 || v < eu.p[jm])) jm = i; });
-      if (jm > 0) ann.push({ yr: Y0 + jm, v: eu.p[jm], txt: function () { return C.t("lt_eulow", { v: C.price(eu.p[jm]), y: Y0 + jm }); }, dy: 1 });
+    // x axis, grid, benchmarks
+    var ticks = nar ? [1, 10, 100] : [0.5, 1, 3, 10, 30, 100, 200];
+    svg.append("g").attr("class", "grid").attr("transform", "translate(0," + top + ")")
+      .call(d3.axisTop(x).tickValues(ticks).tickSize(-(REG.length * (rowH + rowGap) - rowGap)).tickFormat("")).select(".domain").remove();
+    svg.append("g").attr("class", "ax").attr("transform", "translate(0," + (top + REG.length * (rowH + rowGap) - rowGap) + ")")
+      .call(d3.axisBottom(x).tickValues(ticks).tickFormat(function (v) { return (nar ? "$" : "US$ ") + C.logFmt(v); }).tickSizeOuter(0));
+    svg.append("text").attr("x", pw - m.r).attr("y", h - 2).attr("text-anchor", "end").style("font-size", "11px").attr("fill", C.MUTED).text(C.t("lp_x"));
+    var gB = svg.append("g");
+    bench.forEach(function (b, k) {
+      var bx = x(b);
+      gB.append("line").attr("x1", bx).attr("x2", bx).attr("y1", top - 6).attr("y2", top + REG.length * (rowH + rowGap) - rowGap)
+        .attr("stroke", C.INK).attr("stroke-opacity", 0.45).attr("stroke-dasharray", "3 4");
+      gB.append("text").attr("x", bx).attr("y", top - 10).attr("text-anchor", "middle").style("font-size", "10.5px").attr("fill", C.INK)
+        .text(["€30", "€60", "€120"][k]);
+    });
+    if (!nar) gB.append("text").attr("x", x(bench[0]) - 14).attr("y", top - 10).attr("text-anchor", "end").style("font-size", "10.5px").attr("fill", C.MUTED).text(C.t("lp_bench"));
+    var gD = svg.append("g"), gL = svg.append("g");
+    // side panel
+    var side = C.el("div", "cp-lp-side");
+    function row(cls) { var e = C.el("div", cls); side.appendChild(e); return e; }
+    var sYear = row("cp-lp-year"), sCov = row("cp-lp-big"), sCovT = row("cp-lp-lab"), sSpark = row("cp-lp-spark"),
+      sN = row("cp-lp-line"), sHi = row("cp-lp-line"), sMed = row("cp-lp-line");
+    var spW = stat ? 220 : Math.min(w, 320), spH = stat ? 54 : 34;
+    var sp = d3.select(sSpark).append("svg").attr("width", spW).attr("height", spH + 14);
+    var spx = d3.scaleLinear().domain([Y0, Y[Y.length - 1]]).range([2, spW - 2]);
+    var cvals = Y.map(function (yr) { return covT[yr] || 0; });
+    var spy = d3.scaleLinear().domain([0, d3.max(cvals) || 1]).range([spH, 4]);
+    sp.append("path").attr("d", d3.area().x(function (v, i) { return spx(Y0 + i); }).y0(spH).y1(function (v) { return spy(v); })(cvals)).attr("fill", C.ACC || "#1f5f7a").attr("fill-opacity", 0.18);
+    sp.append("path").attr("d", d3.line().x(function (v, i) { return spx(Y0 + i); }).y(function (v) { return spy(v); })(cvals)).attr("fill", "none").attr("stroke", "#1f5f7a").attr("stroke-width", 1.5);
+    sp.append("text").attr("x", 2).attr("y", spH + 12).style("font-size", "10px").attr("fill", C.MUTED).text(Y0);
+    sp.append("text").attr("x", spW - 2).attr("y", spH + 12).attr("text-anchor", "end").style("font-size", "10px").attr("fill", C.MUTED).text(Y[Y.length - 1]);
+    var spCur = sp.append("g");
+    var wrap = C.el("div", "cp-lp-wrap" + (stat ? "" : " cp-lp-stack"));
+    if (stat) { wrap.appendChild(svg.node()); wrap.appendChild(side); } else { wrap.appendChild(side); wrap.appendChild(svg.node()); }
+    plot.appendChild(wrap);
+    // place the circles of one year: a beeswarm inside each row, largest first so big circles sit on the row's centre line
+    function layout(i) {
+      var pts = ins.filter(function (d) { return d.p[i] > 0; }).map(function (d) { return { d: d, x: x(d.p[i]), r: rad(d, i), k: d._row }; });
+      var byRow = d3.group(pts, function (p) { return p.k; });
+      byRow.forEach(function (arr, k) {
+        var cy = top + k * (rowH + rowGap) + rowH / 2, placed = [];
+        arr.sort(function (a, b) { return b.r - a.r; }).forEach(function (p) {
+          var best = 0;
+          for (var s = 0; s < 60; s++) {
+            var off = (s % 2 ? 1 : -1) * Math.ceil(s / 2) * 2.5, ok = true;
+            for (var q = 0; q < placed.length; q++) {
+              var o = placed[q], dx = o.x - p.x, dy = o.y - (cy + off);
+              if (dx * dx + dy * dy < (o.r + p.r + 1) * (o.r + p.r + 1)) { ok = false; break; }
+            }
+            if (ok) { best = off; break; }
+            best = off;
+          }
+          p.y = Math.max(cy - rowH / 2 + p.r * 0.6, Math.min(cy + rowH / 2 - p.r * 0.6, cy + best));
+          placed.push(p);
+        });
+      });
+      return pts;
     }
     var hovered = null;
-    function vis(d) { return st.f === "all" || d.t === st.f; }
-    function paint(anim) {
-      var s = fig._tb.lines.st, t = anim ? d3.transition().duration(C.dur(450)) : null;
-      function ap(q) { return t ? q.transition(t) : q; }
-      x.domain([s.a, s.b === s.a ? s.a + 1 : s.b]);
-      ap(gX).call(d3.axisBottom(x).ticks(nar ? 4 : Math.min(10, s.b - s.a)).tickFormat(d3.format("d")).tickSizeOuter(0));
-      ap(paths).attr("d", function (d) { return ln(d.p); });
-      // phones get a simpler chart: only the highlighted instruments besides the medians
-      paths.attr("display", function (d) { return vis(d) && (!nar || hi[d.id] || d === hovered) ? null : "none"; })
-        .attr("stroke-opacity", function (d) { return hovered ? (d === hovered ? 1 : 0.06) : (hi[d.id] ? 0.85 : 0.22); })
-        .attr("stroke-width", function (d) { return d === hovered ? 2.4 : hi[d.id] ? 1.6 : 1; });
-      if (hovered) paths.filter(function (d) { return d === hovered; }).raise();
-      ap(mpaths).attr("d", function (d) { return ln(d.v); });
-      ap(halo).attr("d", function (d) { return ln(d.v); });
-      mpaths.attr("display", function (d) { return vis(d) ? null : "none"; }).attr("stroke-opacity", hovered ? 0.35 : 1);
-      halo.attr("display", function (d) { return vis(d) ? null : "none"; });
-      // labels at the right ends: medians and the highlighted instruments (fewer on phones)
-      gLab.selectAll("*").remove();
-      var i0 = s.a - Y0, i1 = s.b - Y0, labs = [];
-      meds.forEach(function (q) {
-        if (!vis(q)) return; var i = lastIdx(q.v, i0, i1);
-        if (i >= 0) labs.push({ y: y(q.v[i]), px: x(Y0 + i), py: y(q.v[i]), t: C.t(q.t === "tax" ? "lt_medt" : "lt_mede") + (Y0 + i === s.y ? ": US$ " + C.price(q.v[i]) : ""), c: C.KEY[q.t], b: 1 });
-      });
-      if (!nar) ins.forEach(function (d) {
-        if (!hi[d.id] || !vis(d)) return; var i = lastIdx(d.p, i0, i1);
-        if (i >= 0) labs.push({ y: y(d.p[i]), px: x(Y0 + i), py: y(d.p[i]), t: C.iname(d), c: C.KEY[d.t] });
-      });
-      if (!nar) {
-        C.spread(labs, 13, m.t, h - m.b);
-        labs.forEach(function (l) {
-          gLab.append("line").attr("x1", l.px + 3).attr("x2", w - m.r + 6).attr("y1", l.py).attr("y2", l.ly).attr("stroke", l.c).attr("stroke-width", 0.6).attr("stroke-opacity", 0.7);
-          gLab.append("text").attr("x", w - m.r + 9).attr("y", l.ly + 4).attr("class", l.b ? "k" : null).style("font-size", "11px").style("font-weight", l.b ? 500 : null)
-            .attr("fill", l.c).text(l.t);
+    function paint(why) {
+      var s = fig._tb.lines.st, i = s.y - Y0, play = why === "play";
+      var t = d3.transition().duration(C.dur(play ? 650 : why === "init" ? 0 : 450)).ease(play ? d3.easeLinear : d3.easeCubicOut);
+      var pts = layout(i);
+      var sel = gD.selectAll("circle").data(pts, function (p) { return p.d.id; });
+      sel.exit().transition(t).attr("r", 0).remove();
+      var en = sel.enter().append("circle").attr("cx", function (p) { return p.x; }).attr("cy", function (p) { return p.y; }).attr("r", 0)
+        .attr("tabindex", 0).attr("aria-label", function (p) { return C.iname(p.d); })
+        .on("pointerenter pointermove focus", function (ev, p) { hovered = p.d.id; style(); C.tip.show(ev, C.insCard(p.d, fig._tb.lines.st.y - Y0, null, Y0)); })
+        .on("pointerleave blur", function () { hovered = null; style(); C.tip.hide(); });
+      var all = en.merge(sel);
+      all.transition(t).attr("cx", function (p) { return p.x; }).attr("cy", function (p) { return p.y; }).attr("r", function (p) { return p.r; });
+      function style() {
+        all.attr("fill", function (p) { return p.d.t === "tax" ? C.KEY.tax : "#e9f0f3"; })
+          .attr("fill-opacity", function (p) { return p.d.t === "tax" ? (hovered && hovered !== p.d.id ? 0.25 : 0.82) : (hovered && hovered !== p.d.id ? 0.2 : 0.55); })
+          .attr("stroke-opacity", function (p) { return hovered && hovered !== p.d.id ? 0.3 : 1; })
+          .attr("stroke-width", function (p) { return p.d.t === "ets" ? (hovered === p.d.id ? 3 : 2) : (hovered === p.d.id ? 2 : 0.8); })
+          .attr("stroke", function (p) { return p.d.t === "tax" ? C.PAPER : C.KEY.ets; });
+      }
+      style();
+      // labels: the six largest circles and the highest price, skipped where they would overlap
+      gL.selectAll("*").remove();
+      var cand = pts.slice().sort(function (a, b) { return b.r - a.r; }).slice(0, nar ? 3 : 6);
+      var top1 = pts.slice().sort(function (a, b) { return b.d.p[i] - a.d.p[i]; })[0];
+      if (top1 && cand.indexOf(top1) < 0) cand.push(top1);
+      var boxes = [];
+      cand.forEach(function (p) {
+        var txt = C.iname(p.d), tw = txt.length * 6.1 + 4, hh = 14;
+        if (p.r >= 20 && tw < p.r * 2.1) {   // big circle: the name sits inside it
+          boxes.push([p.x - tw / 2, p.y - hh / 2, tw]);
+          gL.append("text").attr("x", p.x).attr("y", p.y + 4).attr("text-anchor", "middle").style("font-size", "11px").style("font-weight", 600)
+            .attr("fill", C.KEY[p.d.t] === C.KEY.ets ? "#174a5f" : C.PAPER).attr("opacity", 0).text(txt).transition(t).attr("opacity", 1);
+          return;
+        }
+        // try above, below, right, left of the circle; keep the first spot free of other labels and circles
+        var spots = [[p.x - tw / 2, p.y - p.r - 4 - hh], [p.x - tw / 2, p.y + p.r + 4], [p.x + p.r + 5, p.y - hh / 2], [p.x - p.r - 5 - tw, p.y - hh / 2]];
+        var ok = null;
+        spots.some(function (sp) {
+          var bx = sp[0], by = sp[1];
+          if (bx < m.l || bx + tw > pw - m.r || by < top - 2) return false;
+          if (boxes.some(function (b) { return bx < b[0] + b[2] && bx + tw > b[0] && by < b[1] + hh && by + hh > b[1]; })) return false;
+          var hit = pts.some(function (q) { if (q === p) return false; var cx = Math.max(bx, Math.min(q.x, bx + tw)), cy = Math.max(by, Math.min(q.y, by + hh)), dx = q.x - cx, dy = q.y - cy; return dx * dx + dy * dy < q.r * q.r; });
+          if (hit) return false;
+          ok = sp; return true;
         });
-      }   // phones: the key names the medians; their values sit at the year line
-      // annotations inside the shown years
-      gAnn.selectAll("*").remove();
-      if (!nar) ann.forEach(function (a) {
-        if (a.yr < s.a || a.yr > s.b) return;
-        var ax = x(a.yr), ay = y(a.v), ty = ay + a.dy * 34;
-        ty = Math.max(m.t + 8, Math.min(h - m.b - 6, ty));
-        gAnn.append("line").attr("x1", ax).attr("x2", ax).attr("y1", ay + a.dy * 4).attr("y2", ty - a.dy * 10).attr("stroke", C.MUTED).attr("stroke-width", 0.7);
-        gAnn.append("circle").attr("cx", ax).attr("cy", ay).attr("r", 2.5).attr("fill", "none").attr("stroke", C.INK);
-        var anchor = ax > (w - m.r) * 0.8 ? "end" : ax < m.l + 80 ? "start" : "middle";
-        gAnn.append("text").attr("x", ax).attr("y", ty + (a.dy > 0 ? 4 : -2)).attr("text-anchor", anchor).attr("class", "k halo cp-ann").text(a.txt());
+        if (!ok && cand.indexOf(p) < 3) {   // the largest circles always get a name: above, else below, on a paper halo
+          ok = spots[0][1] >= top - 2 ? spots[0] : spots[1];
+          ok = [Math.max(m.l, Math.min(pw - m.r - tw, ok[0])), ok[1]];
+        }
+        if (!ok) return;
+        boxes.push([ok[0], ok[1], tw]);
+        gL.append("text").attr("x", ok[0] + 2).attr("y", ok[1] + 11).style("font-size", "11px").style("font-weight", 600)
+          .attr("fill", C.KEY[p.d.t]).attr("stroke", C.PAPER).attr("stroke-width", 3).attr("paint-order", "stroke").attr("stroke-linejoin", "round")
+          .attr("opacity", 0).text(txt).transition(t).attr("opacity", 1);
       });
-      // the year shown: a thin line, the medians' values
-      var cx = x(s.y);
-      ap(curLine).attr("x1", cx).attr("x2", cx);
-      curTxt.text(s.y).attr("text-anchor", cx > w - 24 ? "end" : "middle"); ap(curTxt).attr("x", cx);
-      curDots.selectAll("*").remove();
-      var yi = s.y - Y0, vs = [];
-      meds.forEach(function (q) { if (vis(q) && q.v[yi] > 0) vs.push({ y: y(q.v[yi]), py: y(q.v[yi]), v: q.v[yi], c: C.KEY[q.t] }); });
-      C.spread(vs, 14);
-      vs.forEach(function (q) {
-        curDots.append("circle").attr("cx", cx).attr("cy", q.py).attr("r", 3.5).attr("fill", q.c).attr("stroke", C.PAPER);
-        if (s.y === s.b && !nar) return;   // the value is in the label at the right end
-        var right = cx < w - m.r - 70;
-        curDots.append("text").attr("x", cx + (right ? 7 : -7)).attr("y", q.ly + 4).attr("text-anchor", right ? "start" : "end").attr("class", "halo").style("font-size", "11px")
-          .style("font-weight", 500).attr("fill", q.c).text("US$ " + C.price(q.v));
+      // row counts
+      gRows.selectAll(".cp-rowlab").text(function () {
+        var k = +this.getAttribute("data-k"), lab = C.t(REG[k][1]);
+        return nar ? lab + " · " + pts.filter(function (p) { return p.k === k; }).length : lab;
       });
-      // title from the data at the year shown
-      var arr = ins.filter(vis).map(function (d) { return d.p[yi]; }).filter(function (v) { return v > 0; });
-      var md = st.f === "all" ? W.med.all[yi] : W.med[st.f][yi], n100 = arr.filter(function (v) { return v >= 100; }).length;
-      var suf = st.f === "tax" ? "t" : st.f === "ets" ? "e" : "";
-      C.title(fig, md == null ? C.t("lt_n", { n: 0 }) : C.t("lt_title" + suf + (n100 ? "" : "0"), { y: s.y, m: C.price(md), n: n100 }));
+      gRows.selectAll(".cp-rowcnt").text(function () {
+        var k = +this.getAttribute("data-k"), n = pts.filter(function (p) { return p.k === k; }).length; return C.t("lp_rown", { n: n });
+      });
+      // side panel
+      var cv = covT[s.y] || 0, nT = pts.filter(function (p) { return p.d.t === "tax"; }).length, nE = pts.length - nT;
+      var hiC = d3.sum(pts, function (p) { return p.d.p[i] >= bench[1] ? cov(p.d, i) : 0; });
+      var md = W.med && W.med.all ? W.med.all[i] : null;
+      sYear.textContent = s.y;
+      sCov.textContent = C.nf(cv, 1) + "%";
+      sCovT.textContent = C.t("lp_cov");
+      sN.textContent = C.t("lp_n", { n: pts.length, t: nT, e: nE });
+      sMed.textContent = md != null ? C.t("lp_med", { v: C.price(md) }) : "";
+      sHi.textContent = C.t("lp_hi", { v: C.nf(Math.min(hiC, cv), 1) });
+      spCur.selectAll("*").remove();
+      spCur.append("line").attr("x1", spx(s.y)).attr("x2", spx(s.y)).attr("y1", 0).attr("y2", spH).attr("stroke", C.INK).attr("stroke-width", 1);
+      spCur.append("circle").attr("cx", spx(s.y)).attr("cy", spy(cv)).attr("r", 3.5).attr("fill", "#1f5f7a").attr("stroke", C.PAPER);
+      C.title(fig, C.t("lp_title", { y: s.y, c: C.nf(cv, 1), h: C.nf(Math.min(hiC, cv), 1) }));
     }
-    // hover: the line nearest to the pointer at the pointer's year
-    svg.append("rect").attr("x", m.l).attr("y", m.t).attr("width", w - m.l - m.r).attr("height", h - m.t - m.b).attr("fill", "transparent")
-      .on("pointermove", function (ev) {
-        var pt = d3.pointer(ev, svg.node()), yr = Math.round(x.invert(pt[0])), i = yr - Y0, best = null, bd = 28;
-        ins.forEach(function (d) { if (!vis(d) || !(d.p[i] > 0)) return; var dd = Math.abs(y(d.p[i]) - pt[1]); if (dd < bd) { bd = dd; best = d; } });
-        if (best !== hovered) { hovered = best; paint(false); }
-        if (best) C.tip.show(ev, C.insCard(best, i, null, Y0)); else C.tip.hide();
-      })
-      .on("pointerleave", function () { hovered = null; paint(false); C.tip.hide(); });
-    var key = C.key(null, [{ k: "line", c: C.KEY.tax, t: C.t("lt_one_t"), w: 1, o: 0.5 }, { k: "line", c: C.KEY.ets, t: C.t("lt_one_e"), w: 1, o: 0.5 },
-      { k: "line", c: C.KEY.tax, t: C.t("lt_medt"), w: 3 }, { k: "line", c: C.KEY.ets, t: C.t("lt_mede"), w: 3 }]);
+    var key = C.key(null, [
+      { k: "dot", c: C.KEY.tax, t: C.t("lp_ktax") }, { k: "ring", c: C.KEY.ets, t: C.t("lp_kets") },
+      { k: "dash", c: C.INK, t: C.t("lp_kbench") }, { k: "text", t: C.t("lp_ksize") }]);
     plot.insertBefore(key, plot.firstChild);
-    C.timebar(fig, { id: "lines", min: B[0], max: B[1], since: 2005, onChange: function (s, why) { paint(why !== "play" && why !== "y"); } });
-    paint(false);
+    C.timebar(fig, { id: "lines", min: B[0], max: B[1], since: 2005, onChange: function (s, why) { paint(why); } });
+    paint("init");
   });
 
   // ------------------------------------------------------------------ C0b. stable or volatile

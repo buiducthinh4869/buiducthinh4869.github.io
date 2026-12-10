@@ -1343,3 +1343,17 @@ html:not(.js) .housing-teaser > :not(figcaption), .housing-failed .housing-tease
   .cp-key-ramp { grid-template-columns: minmax(0, 8.5rem) repeat(6, minmax(0, 1fr)); max-width: 100%; }
   .cp-key-ramp .cp-ramp-n { white-space: normal; }
 }
+
+/* Carbon atlas v1.3: cover landscape (C0a) */
+.cp-lp-wrap { display: flex; align-items: flex-start; gap: 28px; }
+.cp-lp-wrap > svg { flex: 1 1 auto; min-width: 0; }
+.cp-lp-side { flex: 0 0 230px; font-family: var(--sans); padding-top: 30px; }
+.cp-lp-stack { flex-direction: column; gap: 10px; }
+.cp-lp-stack .cp-lp-side { flex: none; padding-top: 0; }
+.cp-lp-year { font-family: var(--serif); font-size: 3.6rem; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; }
+.cp-lp-big { font-family: var(--serif); font-size: 2rem; line-height: 1.1; color: var(--accent); margin-top: 0.8rem; font-variant-numeric: tabular-nums; }
+.cp-lp-lab { font-size: 0.78rem; color: var(--muted); margin-bottom: 0.3rem; }
+.cp-lp-spark { margin: 0.2rem 0 0.6rem; }
+.cp-lp-line { font-size: 0.8rem; color: var(--ink); line-height: 1.35; margin-top: 0.35rem; }
+.cp-lp-stack .cp-lp-year { font-size: 2.4rem; }
+.cp-lp-stack .cp-lp-big { font-size: 1.5rem; margin-top: 0.3rem; }

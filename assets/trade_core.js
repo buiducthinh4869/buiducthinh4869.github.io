@@ -238,7 +238,7 @@
   };
   T.lazy = function (e, fn) {
     if (!("IntersectionObserver" in window)) { fn(); return; }
-    var io = new IntersectionObserver(function (es) { if (es.some(function (x) { return x.isIntersecting; })) { io.disconnect(); fn(); } }, { rootMargin: "500px" });
+    var io = new IntersectionObserver(function (es) { if (es.some(function (x) { return x.isIntersecting; })) { io.disconnect(); fn(); } }, { rootMargin: "150px" });
     io.observe(e);
   };
   // mount(id, [json names], draw(fig, data...)): lazy; redraw on width and language change; one retry on failure

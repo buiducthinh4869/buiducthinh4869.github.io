@@ -53,7 +53,7 @@
     paint();
     T.on("cs", paint); T.on("c", paint); T.onLang(paint);
     if (T.fillTm) T.fillTm(tm);
-    var sp = +T.hs.get("sp"); sp = sp >= 0.5 && sp <= 10 ? sp : 1.5;   // seconds a year stays on screen during Play (hash sp=)
+    var sp = +T.hs.get("sp"); sp = sp >= 1 && sp <= 15 ? sp : 2;   // seconds a year stays on screen during Play, 1 to 15 (hash sp=)
     G = own(bar, { id: "y", min: T.Y[0], max: T.YL, onChange: fan, step: sp * 1000 });
     T.gtb = G;
     bar.classList.add("ta-gbar-on");

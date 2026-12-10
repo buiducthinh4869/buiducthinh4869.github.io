@@ -27,11 +27,11 @@
   T.DEPB = [0.2, 0.35, 0.5, 0.65, 0.8, 0.9];   // classes of the largest supplier's share (Thinh, 2026-12-10)
   T.depKey = function (ramp) { return T.rampKey(T.t("depk"), ramp, [""].concat(T.DEPB.map(function (v) { return T.nf(v * 100, 0) + "%"; })), ""); };
   T.ircaKey = function (ramp) { return T.rampKey(T.t("ircak"), ramp, [""].concat(T.RCAB.map(function (v) { return T.nf(v, v < 1 ? 1 : 0); })), ""); };
-  T.impCard = function (iso, k, y, r, sw) {
+  T.impCard = function (iso, k, y, r, sw, short) {
     var rows = [[T.t("ivalue"), T.usd(r.x)], [T.t("ishare"), T.pct(r.s, 1)], [T.t("ircam"), T.rca(r.rca)],
       [T.t("idep"), r.sup ? T.t("idep_v", { c: T.cname(r.sup), p: T.pct(r.dep, 0) }) : T.t("nodata")]];
     if (r.ns != null) rows.push([T.t("insup"), String(r.ns)]);
-    return T.card({ h: T.cname(iso) + " · " + T.pshort(k, 40) + " · " + y, sw: sw, rows: rows });
+    return T.card({ h: T.cname(iso) + (short ? "" : " · " + T.pshort(k, 40)) + " · " + y, sw: short ? T.ccol(iso) : sw, rows: rows });
   };
   // the switch: every .ta-tm on the page shows the same state; a click anywhere changes all three figures
   var bars = [];

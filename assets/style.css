@@ -1626,3 +1626,13 @@ html:not(.js) .housing-teaser > :not(figcaption), .housing-failed .housing-tease
 .cp-cins-d p { margin: 0.2rem 0 0; }
 .cp-cgaps { margin: 0; padding-top: 0.6rem; border-top: 1px solid var(--rule); }
 .cp-ctool .ta-head-s { max-width: 14rem; }
+.ta-sky .cp-sky-map { height: min(calc(100vh - 7.5rem), 760px); min-height: 460px; }   /* tall enough for the whole globe under the bar at the top */
+@media (max-width: 599px) { .ta-sky .cp-sky-map { height: 62vh; min-height: 340px; } }
+/* section 3: ten largest exports per chosen country (trade_race.js) */
+.ta-race-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 390px), 1fr)); gap: 1.6rem 2.6rem; }
+.ta-race-one { grid-template-columns: minmax(0, 40rem); }
+.ta-race-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 0.8rem; padding-left: 0.55rem; border-left: 4px solid var(--ink); margin-bottom: 0.3rem; }
+.ta-race-n { font-family: var(--serif); font-size: 1.25rem; }
+.ta-race-t { font-family: var(--sans); font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ta-race-p svg { display: block; width: 100%; height: auto; overflow: visible; }
+.ta-race-v { font-variant-numeric: tabular-nums; }

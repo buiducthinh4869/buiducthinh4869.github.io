@@ -35,6 +35,15 @@
     }
     return pts;
   }
+  // the flat map (2D, centred on the Pacific): a gentle curve in map space instead of a great circle, which would bow far
+  // toward the pole on a flat map; longitudes brought into the frame around 148 E
+  function qarc(a, b) {
+    function wrap(l) { while (l < -32) l += 360; while (l > 328) l -= 360; return l; }
+    a = [wrap(a[0]), a[1]]; b = [wrap(b[0]), b[1]];
+    var dx = b[0] - a[0], dy = b[1] - a[1], c = [(a[0] + b[0]) / 2 - dy * 0.18, (a[1] + b[1]) / 2 + dx * 0.18], pts = [];
+    for (var i = 0; i <= NP; i++) { var t = i / NP, u = 1 - t; pts.push([u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], Math.max(-80, Math.min(80, u * u * a[1] + 2 * u * t * c[1] + t * t * b[1]))]); }
+    return pts;
+  }
   var EMPTY = { type: "FeatureCollection", features: [] };
 
   T.skyFlows = function (S, fig, fid, TZ) {
@@ -84,7 +93,7 @@
       var mx = d3.max(rows, function (q) { return q[2]; }) || 1, out = [];
       var vs = rows.map(function (q) { return q[2]; }).sort(d3.ascending);
       edges = [0.2, 0.4, 0.6, 0.8].map(function (p) { return d3.quantile(vs, p); });
-      arcs = rows.map(function (q) { return arc(fid[q[0]].properties.c, fid[q[1]].properties.c); });
+      arcs = rows.map(function (q) { return (S.v === "2d" ? qarc : arc)(fid[q[0]].properties.c, fid[q[1]].properties.c); });
       rows.forEach(function (q, n) {
         var p = { n: n, q: cls(q[2]), w: 1.2 + 2.6 * Math.sqrt(q[2] / mx), col: colOf(q[2]) };
         out.push({ type: "Feature", properties: p, geometry: { type: "LineString", coordinates: arcs[n] } });
@@ -179,7 +188,7 @@
           if (k !== S.k || !map.getSource("fl")) return;
           F0 = F;
           sideOf(k).then(function (a) { if (k === S.k) sideV = { k: k, e: a[0], i: a[1] }; });
-          var tag = k + "|" + y + "|" + on + "|" + (TZ ? "" : T.st.cs.join());
+          var tag = k + "|" + y + "|" + on + "|" + S.v + "|" + (TZ ? "" : T.st.cs.join());
           if (tag === cur) { show(on); key(); return; }
           cur = tag; clearTimeout(tm);
           var fade = why === "init" || why === "lang" || why === "mode" ? 0 : T.dur(FADE);

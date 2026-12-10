@@ -251,7 +251,7 @@
     io.observe(e);
   };
   // mount(id, [json names], draw(fig, data...)): lazy; redraw on width and language change; one retry on failure
-  var FOCUS_FIGS = ["choke", "bump", "traj", "imports", "dumbbell", "scatter", "tool"];   // tool: the main suppliers of section 11 (imports)
+  var FOCUS_FIGS = ["race", "choke", "bump", "traj", "imports", "dumbbell", "scatter", "tool"];   // tool: the main suppliers of section 11 (imports)
   T.mount = function (id, files, draw) {
     doc.querySelectorAll('figure[data-ta="' + id + '"]').forEach(function (fig) {
       function get() { return Promise.all([T.ready].concat(files.map(T.load))); }
@@ -394,12 +394,13 @@
       .on("focus", function (ev, d) { T.tip.show(ev, card(d)); }).on("blur", T.tip.hide);
   };
   // a position card: exporter, product, year, value, share, RCA, SPP and its three components
-  T.posCard = function (iso, k, y, r) {
+  // short: on the opening map, which shows one product (no product name, no components line; Thinh, 2026-12-10)
+  T.posCard = function (iso, k, y, r, short) {
     var rows = [[T.t("value"), T.usd(r.x)], [T.t("share"), T.pct(r.s, 1)], [T.t("rca"), T.rca(r.rca)],
       [T.t("spp"), r.pct == null ? T.t("nodata") : T.nf(r.pct, 0)]], m = [];
-    m.push(T.t("comp") + " " + ["c_conc", "c_ind", "c_cap"].map(function (c) { return T.t(c) + " " + (r[c] == null ? T.t("nodata") : T.z(r[c])); }).join(" · "));
+    if (!short) m.push(T.t("comp") + " " + ["c_conc", "c_ind", "c_cap"].map(function (c) { return T.t(c) + " " + (r[c] == null ? T.t("nodata") : T.z(r[c])); }).join(" · "));
     if (T.C.reexport.indexOf(iso) >= 0) m.push(T.t("reex"));
-    return T.card({ h: T.cname(iso) + " · " + T.pshort(k, 40) + " · " + y, sw: T.sppCol(r.pct), rows: rows, m: m });
+    return T.card({ h: T.cname(iso) + (short ? "" : " · " + T.pshort(k, 40)) + " · " + y, sw: short ? T.ccol(iso) : T.sppCol(r.pct), rows: rows, m: m });
   };
 
   // ------------------------------------------------------------------ state in the hash: #k=851712&c=VNM (replaceState; defaults left out)

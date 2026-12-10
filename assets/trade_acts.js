@@ -110,8 +110,8 @@
   // ------------------------------------------------------------------ 2. RCA over time, small multiples
   T.mount("rcatime", [], function (fig) {
     onC(fig); T.ctabs(fig);
-    if (T.onYear) T.onYear(fig, function () { fig._redraw(); });
-    var iso = T.st.c, yc = T.year ? T.year() : T.YL;
+    // a whole-period figure: it does not follow the page year (Thinh, 2026-12-10); section 3 compares countries year by year
+    var iso = T.st.c, yc = T.YL;
     T.loadC(iso).then(function (cf) {
       if (iso !== T.st.c) return;
       var plot = T.plot(fig), W = plot.clientWidth, cols = W < 420 ? 2 : W < 760 ? 3 : 5, Y = T.Y;
@@ -142,8 +142,6 @@
         var dots = g.selectAll("circle").data(pts.filter(function (d) { return d.v > 0; })).join("circle").attr("cx", function (d) { return x(d.y); })
           .attr("cy", function (d) { return yS(Math.max(lo, d.v)); }).attr("r", 3).attr("fill", T.CH(s.k)).attr("stroke", T.PAPER).attr("stroke-width", 1);
         T.hover(dots, function (d) { return T.card({ h: T.pshort(s.k, 50) + " · " + d.y, rows: [[T.t("rca"), T.rca(d.v)]] }); });
-        var cy = pts.filter(function (d) { return d.y === yc && d.v > 0; })[0];   // the chosen year
-        if (cy) g.append("circle").attr("cx", x(cy.y)).attr("cy", yS(Math.max(lo, cy.v))).attr("r", 5.5).attr("fill", "none").attr("stroke", T.INK).attr("stroke-width", 1.5).attr("pointer-events", "none");
       });
     }).catch(function (e) { T.fail(fig, e); });
   });

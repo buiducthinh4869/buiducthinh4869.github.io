@@ -155,20 +155,19 @@
     var stack = d3.stack().keys(L.map(function (l) { return l.key; }))(rows);
     var h = nar ? 330 : 420, m = { t: 26, r: nar ? 14 : 210, b: 30, l: 40 };
     if (nar) plot.appendChild(C.key(null, L.slice().reverse().map(function (l) { return { k: "box", c: l.c, t: l.n }; })));
-    var x = d3.scaleLinear().domain([yrs[0], yrs[yrs.length - 1] + 1]).range([m.l, w - m.r]);   // each year is a step one year wide
+    var x = d3.scaleLinear().domain([yrs[0], yrs[yrs.length - 1]]).range([m.l, w - m.r]);
     var tot = function (y) { return W.cov_total[y] || 0; };
     var y = d3.scaleLinear().domain([0, Math.max(5, d3.max(yrs, tot) * 1.08)]).nice().range([h - m.b, m.t]);
     var svg = C.svg(plot, w, h, C.t("td_y"));
     svg.append("g").attr("class", "grid").attr("transform", "translate(" + m.l + ",0)").call(d3.axisLeft(y).ticks(5).tickSize(-(w - m.l - m.r)).tickFormat("")).select(".domain").remove();
     svg.append("g").attr("class", "ax").attr("transform", "translate(" + m.l + ",0)").call(d3.axisLeft(y).ticks(5).tickFormat(function (v) { return v + "%"; }));
-    svg.append("g").attr("class", "ax").attr("transform", "translate(0," + (h - m.b) + ")").call(d3.axisBottom(x).tickValues(yrs.filter(function (yy) { return yy % (nar ? 10 : 5) === 0; }).map(function (yy) { return yy + 0.5; })).tickFormat(function (v) { return String(v - 0.5); }).tickSizeOuter(0));
+    svg.append("g").attr("class", "ax").attr("transform", "translate(0," + (h - m.b) + ")").call(d3.axisBottom(x).tickValues(yrs.filter(function (yy) { return yy % (nar ? 10 : 5) === 0; })).tickFormat(d3.format("d")).tickSizeOuter(0));
     svg.append("text").attr("x", m.l).attr("y", 12).text(C.t("td_y"));
-    var area = d3.area().x(function (d) { return x(d.data.y); }).y0(function (d) { return y(d[0]); }).y1(function (d) { return y(d[1]); }).curve(d3.curveStepAfter);
-    var ext = function (s) { var e = s[s.length - 1], z = [e[0], e[1]]; z.data = { y: e.data.y + 1 }; return s.concat([z]); };
-    var lay = svg.append("g").selectAll("path").data(stack).join("path").attr("d", function (s) { return area(ext(s)); })
+    var area = d3.area().x(function (d) { return x(d.data.y); }).y0(function (d) { return y(d[0]); }).y1(function (d) { return y(d[1]); }).curve(d3.curveMonotoneX);   // smooth (Thinh, 2026-12-10)
+    var lay = svg.append("g").selectAll("path").data(stack).join("path").attr("d", area)
       .attr("fill", function (s) { return byKey[s.key].c; }).attr("stroke", C.PAPER).attr("stroke-width", 0.6);
     // the total on top
-    svg.append("path").attr("d", d3.line().x(function (yy) { return x(yy); }).y(function (yy) { return y(tot(Math.min(yy, yrs[yrs.length - 1]))); }).curve(d3.curveStepAfter)(yrs.concat([yrs[yrs.length - 1] + 1])))
+    svg.append("path").attr("d", d3.line().x(function (yy) { return x(yy); }).y(function (yy) { return y(tot(yy)); }).curve(d3.curveMonotoneX)(yrs))
       .attr("fill", "none").attr("stroke", C.INK).attr("stroke-width", 1.2);
     // labels: inside a layer where it is thick enough, else at the right edge with a leader
     var last = stack.map(function (s) { return s[s.length - 1]; }), yl = yrs[yrs.length - 1];
@@ -193,7 +192,7 @@
     big.forEach(function (d) {
       var i = d.c.findIndex(function (v) { return v > 0; }), yy = Y[0] + i; if (i < 0 || yy < yrs[0]) return;
       var sk = stack.find(function (s) { return s.key === d.id; }), e = sk[yy - yrs[0]]; if (!e || y(e[0]) - y(e[1]) < 3) return;
-      gL.append("circle").attr("cx", x(yy) + 1).attr("cy", y(e[1])).attr("r", 3).attr("fill", col[d.id]).attr("stroke", C.PAPER).attr("stroke-width", 1.2);
+      gL.append("circle").attr("cx", x(yy)).attr("cy", y(e[1])).attr("r", 3).attr("fill", col[d.id]).attr("stroke", C.PAPER).attr("stroke-width", 1.2);
     });
     // hover: one year, every layer
     var guide = svg.append("line").attr("stroke", C.INK).attr("stroke-width", 0.8).attr("y1", m.t).attr("y2", h - m.b).style("display", "none");
@@ -206,8 +205,8 @@
     }
     svg.append("rect").attr("x", m.l).attr("y", m.t).attr("width", w - m.l - m.r).attr("height", h - m.t - m.b).attr("fill", "transparent")
       .on("pointermove", function (ev) {
-        var p = d3.pointer(ev, svg.node()), yy = Math.max(yrs[0], Math.min(yl, Math.floor(x.invert(p[0])))), vy = y.invert(p[1]);
-        guide.style("display", null).attr("x1", x(yy + 0.5)).attr("x2", x(yy + 0.5));
+        var p = d3.pointer(ev, svg.node()), yy = Math.max(yrs[0], Math.min(yl, Math.round(x.invert(p[0])))), vy = y.invert(p[1]);
+        guide.style("display", null).attr("x1", x(yy)).attr("x2", x(yy));
         var hit = stack.find(function (s) { var e = s[yy - yrs[0]]; return vy >= e[0] && vy <= e[1] && e[1] > e[0]; });
         lay.attr("fill-opacity", function (s) { return !hit || s === hit ? 1 : 0.35; });
         C.tip.show(ev, card(yy));

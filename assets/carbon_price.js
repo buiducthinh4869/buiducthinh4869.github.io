@@ -100,17 +100,44 @@
     function strip() {   // every country's net rate for the sector and year
       var pts = cs.map(function (c) { var q = val(c, st.s, st.y); return q ? { c: c, v: q[4] } : null; }).filter(Boolean);
       if (!pts.length) return;
-      var h = 46, m = { t: 4, r: 12, b: 20, l: 12 };
-      var x = d3.scaleLinear().domain(d3.extent(pts.map(function (p) { return p.v; }).concat([0]))).nice().range([m.l, w - m.r]);
+      // v1.3 (Thinh, 2026-12-10): a beeswarm with larger dots, coloured by the rate, as the storm timeline
+      var r0 = nar ? 5 : 6.5, h = nar ? 140 : 160, m = { t: 16, r: 14, b: 26, l: 14 };
+      var x = d3.scaleLinear().domain(d3.extent(pts.map(function (p) { return p.v; }).concat([0]))).nice().range([m.l + r0, w - m.r - r0]);
+      var SC = [0, 30, 60, 120], RC = ["#e2cfa6", "#c49a62", "#9c6a3c", "#5f3522"], NEG = "#8496ad";
+      var colr = function (v) { if (v < 0) return NEG; var i = 0; while (i < SC.length - 1 && v >= SC[i + 1]) i++; return RC[i]; };
       plot.appendChild(C.el("p", "cp-src cp-strip-t", C.t("wf_strip", { s: C.t(st.s), y: st.y })));
+      plot.appendChild(C.key(null, [{ k: "filled", c: NEG, t: C.vi() ? "Âm (trợ giá lớn hơn thuế)" : "Below zero (subsidy above taxes)" }, { k: "filled", c: RC[0], t: "€ 0–30" },
+        { k: "filled", c: RC[1], t: "€ 30–60" }, { k: "filled", c: RC[2], t: "€ 60–120" }, { k: "filled", c: RC[3], t: C.vi() ? "Từ € 120" : "€ 120 or more" }], "cp-key-sm"));
       var svg = C.svg(plot, w, h, C.t("wf_strip", { s: C.t(st.s), y: st.y }));
-      svg.append("g").attr("class", "ax").attr("transform", "translate(0," + (h - m.b) + ")").call(d3.axisBottom(x).ticks(nar ? 4 : 8).tickSizeOuter(0));
-      var dots = svg.append("g").selectAll("circle").data(pts).join("circle").attr("cx", function (p) { return x(p.v); }).attr("cy", (h - m.b + m.t) / 2)
-        .attr("r", function (p) { return p.c === st.c ? 6 : 3.5; }).attr("fill", function (p) { return p.c === st.c ? C.INK : "#b7b2a6"; }).attr("fill-opacity", 0.8)
-        .attr("stroke", C.PAPER).attr("tabindex", 0).attr("aria-label", function (p) { return oname(O, p.c); }).style("cursor", "pointer");
-      dots.filter(function (p) { return p.c === st.c; }).raise();
-      C.hover(dots, function (p) { return C.card({ h: oname(O, p.c), rows: [[C.t("NETECR") + ":", C.t("eur", { v: C.nf(p.v, 1) })]] }); });
-      dots.on("click", function (ev, p) { st.c = p.c; draw(); }).on("keydown", function (ev, p) { if (ev.key === "Enter") { st.c = p.c; draw(); } });
+      var cy = m.t + (h - m.t - m.b) / 2;
+      svg.append("g").attr("class", "grid").attr("transform", "translate(0," + (h - m.b) + ")").call(d3.axisBottom(x).ticks(nar ? 4 : 8).tickSize(-(h - m.t - m.b)).tickFormat("")).select(".domain").remove();
+      svg.append("line").attr("x1", x(0)).attr("x2", x(0)).attr("y1", m.t - 4).attr("y2", h - m.b).attr("stroke", C.MUTED).attr("stroke-width", 1);
+      [60].forEach(function (b) { if (x.domain()[1] > b) {
+        svg.append("line").attr("x1", x(b)).attr("x2", x(b)).attr("y1", m.t - 4).attr("y2", h - m.b).attr("stroke", C.INK).attr("stroke-dasharray", "4 3").attr("stroke-opacity", 0.55);
+        svg.append("text").attr("x", x(b) + 4).attr("y", m.t + 4).attr("class", "k").style("font-size", "11px").text(C.vi() ? "Mốc OECD € 60" : "OECD € 60 benchmark"); } });
+      svg.append("g").attr("class", "ax").attr("transform", "translate(0," + (h - m.b) + ")").call(d3.axisBottom(x).ticks(nar ? 4 : 8).tickFormat(function (v) { return "€ " + v; }).tickSizeOuter(0));
+      var nodes = pts.map(function (p) { return { p: p, x: x(p.v), y: cy, r: p.c === st.c ? r0 + 2.5 : r0 }; });
+      var sim = d3.forceSimulation(nodes).force("x", d3.forceX(function (n) { return x(n.p.v); }).strength(1)).force("y", d3.forceY(cy).strength(0.06))
+        .force("c", d3.forceCollide(function (n) { return n.r + 0.8; })).stop();
+      for (var i = 0; i < 220; i++) sim.tick();
+      nodes.forEach(function (n) { n.y = Math.max(m.t + n.r, Math.min(h - m.b - n.r - 2, n.y)); });
+      var dots = svg.append("g").selectAll("circle").data(nodes).join("circle").attr("cx", function (n) { return n.x; }).attr("cy", function (n) { return n.y; })
+        .attr("r", function (n) { return n.r; }).attr("fill", function (n) { return colr(n.p.v); })
+        .attr("stroke", function (n) { return n.p.c === st.c ? C.INK : C.PAPER; }).attr("stroke-width", function (n) { return n.p.c === st.c ? 2.2 : 1.2; })
+        .attr("tabindex", 0).attr("aria-label", function (n) { return oname(O, n.p.c); }).style("cursor", "pointer");
+      dots.filter(function (n) { return n.p.c === st.c; }).raise();
+      // names: the chosen country, the lowest and the highest
+      var srt = nodes.slice().sort(function (a2, b2) { return a2.p.v - b2.p.v; }), lab = [nodes.find(function (n) { return n.p.c === st.c; })].concat(nar ? [] : [srt[0], srt[srt.length - 1]]);   // phones: the chosen country only
+      var seen = {};
+      lab.forEach(function (n, k) {
+        if (!n || seen[n.p.c]) return; seen[n.p.c] = 1;
+        var right = n.x < w * 0.75, t = oname(O, n.p.c) + " " + C.nf(n.p.v, 0);
+        svg.append("text").attr("x", n.x + (right ? n.r + 4 : -n.r - 4)).attr("y", n.y - n.r - 2).attr("text-anchor", right ? "start" : "end")
+          .attr("class", "k halo").style("font-size", "12px").style("font-weight", k ? 400 : 600).text(t);
+      });
+      C.hover(dots, function (n) { return C.card({ h: oname(O, n.p.c), sw: colr(n.p.v), rows: [[C.t("NETECR") + ":", C.t("eur", { v: C.nf(n.p.v, 1) })]] }); });
+      dots = dots.each(function (n) { n.c = n.p.c; });
+      dots.on("click", function (ev, n) { st.c = n.p.c; draw(); }).on("keydown", function (ev, n) { if (ev.key === "Enter") { st.c = n.p.c; draw(); } });
     }
     fig._draw = draw;
     draw();

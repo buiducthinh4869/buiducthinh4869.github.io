@@ -23,7 +23,7 @@
 
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var NARROW = 1180;          // below this, use the floating button
-  var MIN_GUTTER = 64;        // px of free space left of content needed for the rail
+  var MIN_GUTTER = 104;       // px of free space left of content needed for the contents card
 
   function el(tag, cls, attrs) {
     var e = document.createElement(tag);
@@ -55,6 +55,12 @@
   var rail = el("button", "atoc-rail", { type: "button", "aria-expanded": "false", "aria-controls": "atoc-panel" });
   var railSr = el("span", "atoc-sr"); railSr.appendChild(bilingual("Open contents", "Mở mục lục"));
   rail.appendChild(railSr);
+  // visible header chip above the ticks: "Contents 3/11"
+  var head = el("span", "atoc-head", { "aria-hidden": "true" });
+  var headLabel = el("span", "atoc-head-label"); headLabel.appendChild(bilingual("Contents", "Mục lục"));
+  var headCount = el("span", "atoc-head-count");
+  head.appendChild(headLabel); head.appendChild(headCount);
+  rail.appendChild(head);
   var track = el("span", "atoc-track", { "aria-hidden": "true" });
     rail.appendChild(track);
 
@@ -147,6 +153,7 @@
       if (on) it.a.setAttribute("aria-current", "true"); else it.a.removeAttribute("aria-current");
     });
     fabCount.textContent = i >= 0 ? (i + 1) + "/" + items.length : "";
+    headCount.textContent = i >= 0 ? (i + 1) + "/" + items.length : items.length + "";
   }
   function onScroll() {
     var y = window.scrollY, vh = window.innerHeight, probe = y + vh * 0.3, idx = -1;

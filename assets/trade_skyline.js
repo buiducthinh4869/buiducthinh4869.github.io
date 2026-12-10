@@ -25,8 +25,8 @@
     sk_isum: "{p} (HS {k}) · world imports {X} · buyer concentration (HHI) {h} · {n} countries with 1% or more · largest buyer {lead} ({s})",
     sk_ilist: "Largest shares of world imports in {y}", sk_ih: "Column height = share of world imports",
     sk_m_dep: "Largest supplier's share", sk_m_irca: "Import RCA",
-    sk_v2: "2D · Whole world", sk_v3: "3D · Globe", sk_b: "Circle area = share of world exports", sk_ib: "Circle area = share of world imports",
-    sk_hint2: "Drag to move; + and − zoom; click a country to zoom to it. Switch to 3D to turn the globe.",
+    sk_v2: "2D · Whole world", sk_v3: "3D · Globe", sk_b: "Ring area = share of world exports", sk_ib: "Ring area = share of world imports",
+    sk_hint2: "Drag to move within the map; + and − zoom; click a country to zoom to it. Switch to 3D for the globe.",
     sk_spin: "Turning", sk_spin0: "Turn the globe", sk_spd: "Speed", sk_sec: "Seconds per year", sk_s: "{v} s"
   }, {
     sk_ch: "Chương HS", sk_title: "Năm {y}, {lead} chiếm {s} xuất khẩu {p} của thế giới; {n} nước có từ 1% trở lên",
@@ -43,8 +43,8 @@
     sk_isum: "{p} (HS {k}) · nhập khẩu thế giới {X} · mức tập trung người mua (HHI) {h} · {n} nước có từ 1% trở lên · nước mua lớn nhất {lead} ({s})",
     sk_ilist: "Thị phần nhập khẩu thế giới lớn nhất năm {y}", sk_ih: "Chiều cao cột = thị phần nhập khẩu thế giới",
     sk_m_dep: "Tỷ trọng nhà cung cấp lớn nhất", sk_m_irca: "RCA nhập khẩu",
-    sk_v2: "2D · Toàn cảnh", sk_v3: "3D · Quả cầu", sk_b: "Diện tích hình tròn = thị phần xuất khẩu thế giới", sk_ib: "Diện tích hình tròn = thị phần nhập khẩu thế giới",
-    sk_hint2: "Kéo để di chuyển; + và − để phóng to, thu nhỏ; bấm vào một nước để phóng tới nước đó. Chuyển sang 3D để xoay quả địa cầu.",
+    sk_v2: "2D · Toàn cảnh", sk_v3: "3D · Quả cầu", sk_b: "Diện tích vòng tròn = thị phần xuất khẩu thế giới", sk_ib: "Diện tích vòng tròn = thị phần nhập khẩu thế giới",
+    sk_hint2: "Kéo để di chuyển trong bản đồ; + và − để phóng to, thu nhỏ; bấm vào một nước để phóng tới nước đó. Chuyển sang 3D để xem quả địa cầu.",
     sk_spin: "Đang quay", sk_spin0: "Quay quả cầu", sk_spd: "Tốc độ", sk_sec: "Số giây mỗi năm", sk_s: "{v} giây"
   });
   var ML = "5.24.1", CDN = ["https://cdn.jsdelivr.net/npm/maplibre-gl@" + ML + "/dist/", "https://unpkg.com/maplibre-gl@" + ML + "/dist/"], mlP = null;
@@ -80,9 +80,9 @@
     var S = fig._sky;
     if (S) { S.relabel(); if (S.map) { S.map.resize(); if (S.fit) S.fit(); } return; }
     var plot = T.plot(fig), TZ = fig.getAttribute("data-teaser");
-    // 2D "Whole world" (flat map centred on the Pacific, circles; the default) or 3D "Globe" (columns, turning): Thinh,
-    // 2026-12-10, as the 2D / 3D views of the housing atlas. The teaser stays on the globe.
-    S = fig._sky = { v: TZ ? "3d" : (T.hs.get("sv") === "3d" ? "3d" : "2d"), mode: TZ ? "spp" : (T.hs.get("sm") === "rca" ? "rca" : "spp"),
+    // 3D "Globe" (the default: columns, turning) or 2D "Whole world" (a bounded flat map coloured as the carbon atlas's
+    // 2D, rings for the share): Thinh, 2026-12-10. The teaser stays on the globe.
+    S = fig._sky = { v: TZ ? "3d" : (T.hs.get("sv") === "2d" ? "2d" : "3d"), mode: TZ ? "spp" : (T.hs.get("sm") === "rca" ? "rca" : "spp"),
       imode: !TZ && T.hs.get("im") === "rca" ? "rca" : "dep" };
     function IM() { return !TZ && S.side === "imp"; }   // the loaded product file is the importer file
     var nar = T.narrow(plot.clientWidth), Y = T.Y;
@@ -207,19 +207,40 @@
     var cur = {}, shown = {}, shownB = {}, anim = null, hov = null;
     // a globe (Thinh, 2026-12-10), turned to the active country; tilted so the columns show their height
     // with the tilt the globe sits low in the frame: a bottom padding lifts the focus point so the globe is centred
-    function pad() { return { top: 0, left: 0, right: 0, bottom: Math.round((box.clientHeight || 500) * 0.16) }; }
+    function pad() { return { top: 0, left: 0, right: 0, bottom: Math.round((box.clientHeight || 500) * 0.34) }; }
     // the whole globe fits the frame with room for the columns (Thinh, 2026-12-10: the globe was cut): globe radius at
     // zoom z is about 512 * 2^z / (2 pi) px; aim for a diameter of 72% of the shorter side
-    function globeZ() { var m = Math.min(box.clientWidth || 800, box.clientHeight || 600); return Math.log2(0.72 * m * Math.PI / 512); }
+    function globeZ() { var m = Math.min(box.clientWidth || 800, box.clientHeight || 600); return Math.log2(0.8 * m * Math.PI / 512); }
     function home() { var q = fid[T.st.c], c = q ? q.properties.c : [105, 16]; return [c[0] - 8, Math.max(-30, Math.min(40, c[1] - 4))]; }
-    var VIEW = nar ? { zoom: 1.0, pitch: 16, bearing: 0 } : { zoom: 1.85, pitch: 18, bearing: 0 };
-    // the flat view: Mercator centred on the Pacific (Asia left, the Americas right), framed to show about 290 degrees
-    function flatZ() { return Math.max(0, Math.log2((box.clientWidth || 800) * 360 / (512 * 290))); }
+    var VIEW = nar ? { zoom: 1.0, pitch: 12, bearing: 0 } : { zoom: 1.85, pitch: 14, bearing: 0 };
+    // the flat view, as the carbon atlas: one world, no copies, bounded so it cannot slide away; about 265 degrees framed
+    function flatZ() { return Math.max(0, Math.log2((box.clientWidth || 800) * 360 / (512 * 352))); }
+    var BOUNDS = [[-180, -84], [180, 85]];   // the whole world: the map cannot leave it (a tighter box broke the camera at low zoom)
     function view(k) {
       return k === "3d" ? { center: home(), zoom: globeZ(), pitch: VIEW.pitch, bearing: 0, padding: pad() }
-        : { center: [148, 22], zoom: flatZ(), pitch: 0, bearing: 0, padding: { top: 0, bottom: 0, left: 0, right: 0 } };
+        : { center: [10, 24], zoom: flatZ(), pitch: 0, bearing: 0, padding: { top: 0, bottom: 0, left: 0, right: 0 } };
     }
-    var RK = nar ? 26 : 44;   // circle radius in px for a share of 1 (area proportional to share)
+    // the flat map stays inside the one world: MapLibre 5's maxBounds broke the camera here, so the centre is clamped by
+    // hand after each move (no zooming out past the first view either)
+    function bound(k) { if (S.map) S.map.setMinZoom(k === "2d" ? flatZ() - 0.05 : 0); }
+    function clampFlat() {
+      if (!S.map || S.v !== "2d" || S._cl) return;
+      var z = S.map.getZoom(), ws = 512 * Math.pow(2, z), W0 = box.clientWidth, H0 = box.clientHeight, c = S.map.getCenter();
+      var half = Math.min(180, (W0 / 2) * 360 / ws), lng = Math.max(-180 + half, Math.min(180 - half, c.lng));
+      var y = function (lat) { return ws * (0.5 - Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) / (2 * Math.PI)); };
+      var yc = y(c.lat), top = y(BOUNDS[1][1]), bot = y(BOUNDS[0][1]), yy = Math.max(top + H0 / 2, Math.min(bot - H0 / 2, yc));
+      if (bot - top < H0) yy = (top + bot) / 2;
+      var lat = (2 * Math.atan(Math.exp((0.5 - yy / ws) * 2 * Math.PI)) - Math.PI / 2) * 180 / Math.PI;
+      if (Math.abs(lng - c.lng) > 1e-6 || Math.abs(lat - c.lat) > 1e-6) { S._cl = 1; S.map.jumpTo({ center: [lng, lat] }); S._cl = 0; }
+    }
+    // a light graticule on the globe, every 30 degrees (decoration, Thinh 2026-12-10: "make the globe beautiful")
+    function graticule() {
+      var f = [], i, j, l;
+      for (i = -150; i <= 180; i += 30) { l = []; for (j = -80; j <= 80; j += 4) l.push([i, j]); f.push({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: l } }); }
+      for (j = -60; j <= 60; j += 30) { l = []; for (i = -180; i <= 180; i += 4) l.push([i, j]); f.push({ type: "Feature", properties: { eq: j === 0 ? 1 : 0 }, geometry: { type: "LineString", coordinates: l } }); }
+      return { type: "FeatureCollection", features: f };
+    }
+    var RK = nar ? 26 : 44, SEA3 = "#c6dbe4", SEA2 = "#dce8ec";   // the globe's sea a little deeper   // circle radius in px for a share of 1 (area proportional to share)
     // the chosen countries of the bar at the top: outlined in their identity colours
     function chosenF() { return ["in", ["get", "k"], ["literal", TZ ? ["VNM"] : T.st.cs]]; }
     function chosenC() { var e = ["match", ["get", "k"]]; (TZ ? ["VNM"] : T.st.cs).forEach(function (c) { e.push(c, T.ccol(c)); }); e.push(T.INK); return e; }
@@ -227,8 +248,8 @@
       if (!S.map || !S.map.getLayer("vn")) return;
       ["vn", "vnt"].forEach(function (id) { S.map.setFilter(id, chosenF()); S.map.setPaintProperty(id, "line-color", chosenC()); });
       var inC = ["in", ["get", "k"], ["literal", T.st.cs]];
-      S.map.setPaintProperty("bub", "circle-stroke-color", ["case", inC, chosenC(), "#faf9f5"]);
-      S.map.setPaintProperty("bub", "circle-stroke-width", ["case", inC, 2, 1]);
+      S.map.setPaintProperty("bub", "circle-stroke-color", ["case", inC, chosenC(), "#3b4045"]);
+      S.map.setPaintProperty("bub", "circle-stroke-width", ["case", inC, 2, 1.1]);
     }
     if (!TZ) {
       T.on("cs", function () { outline(); if (S.F) paint("mode"); });
@@ -236,33 +257,37 @@
     }
     function build(ml) {
       S.ml = ml;
+      box.classList.toggle("ta-flat", S.v === "2d");
       var map = S.map = new ml.Map({
         container: box, attributionControl: false, dragRotate: !TZ, scrollZoom: false,
         cooperativeGestures: false, dragPan: !TZ, touchZoomRotate: !TZ, touchPitch: false, pitchWithRotate: false,
-        doubleClickZoom: !TZ, keyboard: false, boxZoom: !TZ, maxPitch: 70, minZoom: 0, maxZoom: 6, renderWorldCopies: true,
+        doubleClickZoom: !TZ, keyboard: false, boxZoom: !TZ, maxPitch: 70, minZoom: 0, maxZoom: 6, renderWorldCopies: false,
         center: view(S.v).center, zoom: view(S.v).zoom, padding: view(S.v).padding, pitch: view(S.v).pitch, bearing: 0,
-        style: { version: 8, projection: { type: S.v === "3d" ? "globe" : "mercator" }, sky: { "atmosphere-blend": ["interpolate", ["linear"], ["zoom"], 0, 0.55, 3, 0.25, 5, 0] }, sources: { g: { type: "geojson", data: fc, promoteId: "id" }, t: { type: "geojson", data: { type: "FeatureCollection", features: [] }, promoteId: "id" }, pt: { type: "geojson", data: pts, promoteId: "id" } }, layers: [
-          { id: "bg", type: "background", paint: { "background-color": "#e3ecef" } },   // sea, a light tint of the housing water colour
-          { id: "land", type: "fill", source: "g", paint: { "fill-color": ["coalesce", ["feature-state", "base"], "#f1eee6"], "fill-outline-color": ["coalesce", ["feature-state", "base"], "#f1eee6"] } },   // no borders between countries (Thinh, 2026-12-10)
+        style: { version: 8, projection: { type: S.v === "3d" ? "globe" : "mercator" }, sky: { "atmosphere-blend": 0 }, sources: { g: { type: "geojson", data: fc, promoteId: "id" }, t: { type: "geojson", data: { type: "FeatureCollection", features: [] }, promoteId: "id" }, pt: { type: "geojson", data: pts, promoteId: "id" }, gr: { type: "geojson", data: graticule() } }, layers: [
+          { id: "bg", type: "background", paint: { "background-color": S.v === "3d" ? SEA3 : SEA2 } },   // sea
+          { id: "grat", type: "line", source: "gr", layout: { visibility: S.v === "3d" ? "visible" : "none" },
+            paint: { "line-color": "#9fbccb", "line-width": ["case", ["==", ["get", "eq"], 1], 0.9, 0.5], "line-opacity": 0.5 } },
+          { id: "land", type: "fill", source: "g", paint: { "fill-color": ["coalesce", ["feature-state", "base"], "#ebe6da"], "fill-outline-color": "#c9c2b3" } },   // thin borders, as the carbon atlas (Thinh, 2026-12-10)
           { id: "vn", type: "line", source: "g", filter: chosenF(), paint: { "line-color": chosenC(), "line-width": 1.6 } },
           { id: "ext", type: "fill-extrusion", source: "t", paint: {
             "fill-extrusion-color": ["coalesce", ["feature-state", "col"], T.NONE],
             "fill-extrusion-height": ["interpolate", ["exponential", 2], ["zoom"], 1.5, ["coalesce", ["feature-state", "h"], 0],
               3, ["*", 0.36, ["coalesce", ["feature-state", "h"], 0]], 5, ["*", 0.12, ["coalesce", ["feature-state", "h"], 0]]],
-            "fill-extrusion-base": 0, "fill-extrusion-opacity": 0.94, "fill-extrusion-vertical-gradient": true } },
+            "fill-extrusion-base": 0, "fill-extrusion-opacity": 1, "fill-extrusion-vertical-gradient": false } },
           { id: "vnt", type: "line", source: "t", filter: chosenF(), paint: { "line-color": chosenC(), "line-width": 2 } },
           // 2D: one circle per seller at its centre, area = share; a chosen country's circle has a ring in its colour
-          { id: "bub", type: "circle", source: "pt", paint: {
+          { id: "bub", type: "circle", source: "pt", layout: { visibility: S.v === "2d" ? "visible" : "none" }, paint: {
             "circle-radius": ["interpolate", ["linear"], ["zoom"], 0, ["*", 0.8, ["coalesce", ["feature-state", "r"], 0]], 1.5, ["coalesce", ["feature-state", "r"], 0], 4, ["*", 1.8, ["coalesce", ["feature-state", "r"], 0]]],
-            "circle-color": ["coalesce", ["feature-state", "col"], T.NONE], "circle-opacity": 0.9,
-            "circle-stroke-color": ["case", ["in", ["get", "k"], ["literal", TZ ? ["VNM"] : T.st.cs]], chosenC(), "#faf9f5"],
-            "circle-stroke-width": ["case", ["in", ["get", "k"], ["literal", TZ ? ["VNM"] : T.st.cs]], 2, 1] } }] }
+            "circle-color": "rgba(250,249,245,0.18)", "circle-stroke-opacity": 0.85,
+            "circle-stroke-color": ["case", ["in", ["get", "k"], ["literal", TZ ? ["VNM"] : T.st.cs]], chosenC(), "#3b4045"],
+            "circle-stroke-width": ["case", ["in", ["get", "k"], ["literal", TZ ? ["VNM"] : T.st.cs]], 2, 1.1] } }] }
       });
       // pitch is fixed: right-drag and two fingers only turn (no pitch), no compass (it reset the tilt)
       if (TZ) { map.getCanvas().style.cursor = "pointer"; }
       else map.addControl(new ml.NavigationControl({ showCompass: false }), "top-right");
       map.on("load", function () {
-        map.setLight({ anchor: "map", position: [1.4, 210, 35], intensity: 0.45, color: "#ffffff" });
+        map.setLight({ anchor: "viewport", position: [1.15, 210, 30], intensity: 0.18, color: "#ffffff" });   // almost flat: columns keep an edge, colours stay even
+        bound(S.v);
         S.relabel(); if (T.skyFlows) S.fl = T.skyFlows(S, fig, fid, TZ); paint("init"); syncTurn(); spinLabel(); spinGo();
       });
       map.on("mousemove", function (ev) {
@@ -281,6 +306,7 @@
       map.on("dragend", function () { S.spin.hold = !!(window.matchMedia && matchMedia("(hover: hover)").matches); });
       map.on("rotate", syncTurn);
       var dq = false;
+      map.on("moveend", clampFlat);
       map.on("move", function () { if (dq) return; dq = true; requestAnimationFrame(function () { dq = false; declutter(); }); });
       map.on("click", function (ev) {
         if (TZ) { location.href = TZ; return; }
@@ -305,12 +331,12 @@
     function paint(why) {
       if (!S.tb || !S.F) return;
       var y = S.tb.st.y, rows = rowsOf(y), T2 = {}, flat = S.v === "2d";
-      feats.forEach(function (q) { T2[q.id] = { h: 0, b: 0, col: T.NONE, base: "#f1eee6" }; });
+      feats.forEach(function (q) { T2[q.id] = { h: 0, b: 0, col: T.NONE, base: "#ebe6da" }; });
       rows.forEach(function (r) {
         var q = fid[r.i]; if (!q) return;
         var col = colOf(r);
         // 3D: a column; 2D: a circle (area = share) on a lightly tinted country
-        T2[q.id] = { h: flat ? 0 : r.s * HM, b: flat && r.s > 0 ? Math.max(2.5, Math.sqrt(r.s) * RK) : 0, col: col, base: d3.interpolateRgb(col, T.PAPER)(flat ? 0.72 : 0.28), r: r };
+        T2[q.id] = { h: flat ? 0 : r.s * HM, b: flat && r.s > 0 ? Math.max(2.5, Math.sqrt(r.s) * RK) : 0, col: col, base: flat ? col : d3.interpolateRgb(col, T.PAPER)(0.15), r: r };
       });
       header(y, rows); rank(y, rows); keys();
       yearMark.textContent = y;
@@ -426,9 +452,15 @@
     S.fit = function () { if (S.map && !S.moved) S.map.jumpTo(S.v === "3d" ? { zoom: globeZ(), padding: pad() } : { zoom: flatZ() }); };   // after a resize, unless the reader zoomed
     function setView(k) {
       S.moved = false;
-      S.v = k; T.hs.set("sv", k === "3d" ? "3d" : null);
+      S.v = k; T.hs.set("sv", k === "2d" ? "2d" : null);
       if (S.map) {
         S.map.setProjection({ type: k === "3d" ? "globe" : "mercator" });
+        S.map.setLayoutProperty("grat", "visibility", k === "3d" ? "visible" : "none");
+        S.map.setLayoutProperty("bub", "visibility", k === "2d" ? "visible" : "none");
+        S.map.setPaintProperty("bg", "background-color", k === "3d" ? SEA3 : SEA2);
+        S.map.setMaxBounds(null); S.map.setMinZoom(0);
+        S.map.once("moveend", function () { bound(k); });
+        box.classList.toggle("ta-flat", k === "2d");
         var v = view(k); v.duration = T.dur(1100) || 0; v.essential = true; S.map.easeTo(v);
       }
       S.relabel(); paint("view"); spinLabel(); spinGo();

@@ -15,7 +15,7 @@
     sk_title2d: "In {y}, {n} countries, states and provinces had a carbon price; the highest was {name} at US$ {p} a tonne",
     sk_titlee: "In {y}, the highest economy-wide carbon price was {name}'s at US$ {p} a tonne of CO₂",
     sk_list: "Highest prices in {y}", sk_liste: "Highest effective prices in {y}",
-    sk_h: "Column height = price per tonne (2021 US$)", sk_turn: "Pause turning", sk_turn2: "Turn the map",
+    sk_h: "Column height = price per tonne (2021 US$)", sk_turn: "Turn",
     sk_v_world: "World", sk_v_eu: "Europe", sk_v_na: "North America", sk_v_ap: "Asia and Pacific", sk_v_la: "Latin America", sk_hint: "Drag to move; right-drag to tilt and turn; on a phone, one finger moves the map and two fingers zoom, turn and tilt.",
     sk_mode_wb: "Listed price", sk_mode_ecp: "Effective price, whole economy",
     sk_inst: "In force:", sk_price: "Price:", sk_peff: "Effective price over all CO₂:", sk_none: "No carbon price this year",
@@ -30,7 +30,7 @@
     sk_title2d: "Năm {y}, {n} quốc gia, bang và tỉnh có giá carbon; giá cao nhất là {name} với {p} US$ mỗi tấn",
     sk_titlee: "Năm {y}, giá carbon hiệu dụng của cả nền kinh tế cao nhất thuộc về {name}: {p} US$ mỗi tấn CO₂",
     sk_list: "Giá cao nhất năm {y}", sk_liste: "Giá hiệu dụng cao nhất năm {y}",
-    sk_h: "Chiều cao cột = giá mỗi tấn (USD năm 2021)", sk_turn: "Dừng xoay", sk_turn2: "Xoay bản đồ",
+    sk_h: "Chiều cao cột = giá mỗi tấn (USD năm 2021)", sk_turn: "Xoay",
     sk_v_world: "Thế giới", sk_v_eu: "Châu Âu", sk_v_na: "Bắc Mỹ", sk_v_ap: "Châu Á và Thái Bình Dương", sk_v_la: "Mỹ Latinh", sk_hint: "Kéo để di chuyển; kéo chuột phải để nghiêng và xoay; trên điện thoại, một ngón tay để di chuyển, hai ngón tay để phóng to, xoay và nghiêng.",
     sk_mode_wb: "Giá niêm yết", sk_mode_ecp: "Giá hiệu dụng, cả nền kinh tế",
     sk_inst: "Đang áp dụng:", sk_price: "Giá:", sk_peff: "Giá hiệu dụng trên toàn bộ CO₂:", sk_none: "Năm này chưa có giá carbon",
@@ -69,7 +69,7 @@
     var S = fig._sky;
     if (S) { S.relabel(); if (S.map) S.map.resize(); return; }   // redraws on width or language keep the map
     plot.textContent = "";
-    // teaser (research.html, data-teaser="carbon.html"): listed prices in 3D for the latest year, turning; no controls, no pan or zoom,
+    // teaser (research.html, data-teaser="carbon.html"): listed prices in 3D for the latest year; only the Turn slider, no pan or zoom,
     // hover card kept, a click opens the atlas; it never reads or writes the URL hash
     var TZ = fig.getAttribute("data-teaser");
     S = fig._sky = TZ ? { mode: "wb", v: "3d" } : { mode: C.hs.get("sm") === "ecp" ? "ecp" : "wb", v: C.hs.get("sv") === "2d" ? "2d" : "3d" };   // 3D by default
@@ -158,10 +158,13 @@
     var wrap = C.el("div", "cp-sky-wrap"), box = C.el("div", "cp-sky-map"), side = C.el("div", "cp-sky-side");
     wrap.appendChild(box); wrap.appendChild(side); plot.appendChild(wrap);
     var keyBox = C.el("div", "cp-key-col"); plot.insertBefore(keyBox, wrap);
-    var bar = C.el("p", "cp-sky-bar se-text"), views = C.el("span", "se-seg cp-sky-views"), turnBtn = C.el("button", "se-link"), hint = C.el("span", "cp-sky-hint");
-    turnBtn.type = "button";
+    var bar = C.el("p", "cp-sky-bar se-text"), views = C.el("span", "se-seg cp-sky-views"), angle = C.el("label", "hs-angle cp-sky-turn"), rng = document.createElement("input"), hint = C.el("span", "cp-sky-hint");
+    // Turn: a slider for the bearing, as on the housing atlas (no automatic turning; Thinh, 2026-12-10)
+    angle.appendChild(C.el("span")); rng.type = "range"; rng.min = -180; rng.max = 180; rng.step = 5; angle.appendChild(rng);
+    rng.addEventListener("input", function () { if (S.map && S.v === "3d") S.map.setBearing(+rng.value); });
     var lays = C.el("span", "cp-sky-lays");
-    bar.appendChild(views); bar.appendChild(lays); bar.appendChild(turnBtn); bar.appendChild(hint); plot.appendChild(bar);
+    bar.appendChild(views); bar.appendChild(lays); bar.appendChild(hint); plot.appendChild(bar);
+    (fig.querySelector(".cp-bar") || bar).appendChild(angle);   // next to 2D / 3D, as on the housing atlas
     function layers() {
       lays.textContent = "";
       lays.appendChild(C.el("span", "cp-sky-lt", C.t("sk_show")));
@@ -190,11 +193,11 @@
       if (LAY.plan) extra.push({ k: "dash", c: C.INK, t: C.t("sk_k_plan") });
       if (extra.length) keyBox.appendChild(C.key(null, extra));
     }
-    if (!glOK()) { box.appendChild(C.el("p", "cp-note", C.t("sk_nogl"))); S.relabel = function () {}; return; }
+    if (!glOK()) { angle.hidden = true; box.appendChild(C.el("p", "cp-note", C.t("sk_nogl"))); S.relabel = function () {}; return; }
     // ---------------------------------------------------------------- the map
-    var reduce = C.reduced(), cur = {}, shown = {}, anim = null, turning = !reduce, touched = false, hov = null;
+    var reduce = C.reduced(), cur = {}, shown = {}, anim = null, hov = null;
     S.relabel = function () {
-      turnBtn.textContent = C.t(turning ? "sk_turn" : "sk_turn2"); turnBtn.hidden = S.v === "2d" || reduce; hint.textContent = C.t("sk_hint");
+      angle.firstChild.textContent = C.t("sk_turn"); angle.hidden = S.v === "2d"; hint.textContent = C.t("sk_hint");
       C.seg(views, VIEWS.map(function (v) { return [v.k, C.t("sk_v_" + v.k)]; }), S.view || "world", function (k) { S.view = k; go(k); });
       layers(); keys(); if (S.modePills) S.modePills(); if (viewBar) C.seg(viewBar, [["2d", "2D"], ["3d", "3D"]], S.v, function (k) { setView(k); }); if (S.tb) paint("lang");
     };
@@ -232,14 +235,13 @@
       if (TZ) { map.dragRotate.disable(); map.getCanvas().style.cursor = "pointer"; }
       else {
         map.addControl(new ml.NavigationControl({ showCompass: true, visualizePitch: true }), "top-right");
-        ["mousedown", "touchstart", "wheel", "dragstart"].forEach(function (ev) { map.on(ev, function () { touched = true; }); });
       }
       map.on("load", function () {
         map.setLight({ anchor: "map", position: [1.4, 210, 35], intensity: 0.45, color: "#ffffff" });
         S.tb = C.timebar(fig, { id: "sky", min: Y0, max: Y[Y.length - 1], since: 2005, onChange: function (s, why) { paint(why); } });
         if (S.mode === "ecp") S.tb.setBounds(E.years[0], E.years[E.years.length - 1], C.t("sk_ecp_note"));
         if (S.v === "2d") setView("2d", true);
-        S.relabel(); paint("init"); spin();
+        S.relabel(); paint("init");
       });
       // hover card
       map.on("mousemove", function (ev) {
@@ -250,6 +252,7 @@
         if (!f) { C.tip.hide(); return; }
         C.tip.show(ev.originalEvent, card(feats[f.id - 1], S.tb.st.y));
       });
+      map.on("rotate", syncTurn); map.on("load", syncTurn);
       map.on("mouseout", function () { C.tip.hide(); hov = null; focus(null); });
       var dq = false;
       map.on("move", function () { if (dq) return; dq = true; requestAnimationFrame(function () { dq = false; declutter(); }); });
@@ -274,31 +277,15 @@
       return C.card({ h: pname(k) + " · " + y, sw: C.fill(s.t, s.p), rows: rows, m: [C.t("sk_inst")].concat(m) });
     }
     function fly(q) {
-      touched = true;
       var c = q.properties.c;
       S.map.flyTo({ center: c, zoom: q.properties.t === "s" ? 3.6 : 3, pitch: S.v === "2d" ? 0 : 58, bearing: S.v === "2d" ? 0 : S.map.getBearing() - 20, duration: C.dur(1800) || 0, essential: true });
     }
     function go(k) {
       var v = VIEWS.filter(function (q) { return q.k === k; })[0] || VIEWS[0];
-      touched = k !== "world";
       if (!S.map) return;
       S.map.flyTo({ center: v.c, zoom: v.z + (nar ? -0.8 : 0), pitch: S.v === "2d" ? 0 : v.p, bearing: S.v === "2d" ? 0 : v.b, duration: C.dur(1600) || 0, essential: true });
-      if (k === "world") S.map.once("moveend", spin);   // turning would cut the flight short
     }
-    turnBtn.addEventListener("click", function () { turning = !turning; S.paused = !turning; touched = false; S.relabel(); spin(); });
-    // slow turn while idle and on screen
-    var onScreen = true, spinning = false;
-    if (window.IntersectionObserver) new IntersectionObserver(function (es) { onScreen = es[0].isIntersecting; if (onScreen) spin(); }).observe(box);
-    function spin() {
-      if (spinning || !S.map) return;
-      spinning = true;
-      (function step() {
-        if (!turning || touched || !onScreen || document.hidden || reduce || S.v === "2d") { spinning = false; return; }
-        if (S.map.isMoving()) { requestAnimationFrame(step); return; }   // never cut a flight short
-        S.map.setBearing(S.map.getBearing() + 0.045);
-        requestAnimationFrame(step);
-      })();
-    }
+    function syncTurn() { if (S.map) rng.value = Math.round(S.map.getBearing() / 5) * 5; }
     // ---------------------------------------------------------------- paint a year (heights glide)
     // focus: one tower keeps its colour, the others fade toward the paper (null restores all)
     var foc = null;
@@ -313,7 +300,6 @@
     function paint(why) {
       if (!S.map || !S.tb) return;
       var y = S.tb.st.y, T = target(y), flat = S.v === "2d", dur = C.dur(why === "play" ? 650 : why === "init" || why === "lang" || why === "lay" ? 0 : 500);
-      if (why === "play") touched = touched || false;
       var from = {}, ids = Object.keys(T.by);
       ids.forEach(function (id) {
         from[id] = shown[id] || 0;   // the height on screen, also in the middle of a glide
@@ -409,8 +395,8 @@
     function setView(k, init) {
       S.v = k; C.hs.set("sv", k === "2d" ? "2d" : null);
       if (!S.map) return;
-      if (k === "2d") { turning = false; S.map.easeTo({ pitch: 0, bearing: 0, duration: init ? 0 : C.dur(900) || 0 }); }
-      else { turning = !reduce && !S.paused; touched = false; S.map.easeTo({ pitch: VIEW.pitch, bearing: VIEW.bearing, duration: init ? 0 : C.dur(900) || 0 }); S.map.once("moveend", spin); }
+      if (k === "2d") { S.map.easeTo({ pitch: 0, bearing: 0, duration: init ? 0 : C.dur(900) || 0 }); }
+      else S.map.easeTo({ pitch: VIEW.pitch, bearing: VIEW.bearing, duration: init ? 0 : C.dur(900) || 0 });
       S.relabel(); if (!init) paint("view");
     }
     S.setView = setView;

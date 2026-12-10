@@ -107,6 +107,7 @@
       }).catch(function (e) { if (window.console) console.warn("housing atlas:", e); }); // the map keeps its 2024-2026 view
     }, "600px");
   }
+  H.mapTime = mount;   // research.html mounts its full map later, then calls this
   function mountAll() {
     document.querySelectorAll('[data-hs="map"]').forEach(function (f) { if (!f.hasAttribute("data-teaser")) mount(f); });
   }

@@ -39,7 +39,7 @@
     </figcaption>
   </figure>
 
-  <figure class="hs-fig housing-teaser" data-hs="map" data-teaser="housing.html">
+  <figure class="hs-fig hs-map housing-teaser" data-hs="map" data-teaser="housing.html" data-full>
     <div class="hs-plot"></div>
     <figcaption>
       <p class="se-cap"><span data-l="en"><strong>Housing atlas.</strong> Where land is expensive in Hanoi and Ho Chi Minh City, what buyers pay for, and a tool to check whether an asking price is fair.</span><span data-l="vi" lang="vi"><strong>Bản đồ nhà đất.</strong> Đất đắt ở đâu tại Hà Nội và TP.HCM, người mua trả tiền cho những gì, và một công cụ kiểm tra giá rao có hợp lý không.</span></p>
@@ -80,7 +80,8 @@
 <script src="assets/housing_core.js" defer></script>
 <script src="assets/housing_mapbase.js" defer></script>
 <script src="assets/housing_map.js" defer></script>
-<script>document.addEventListener("DOMContentLoaded", function () { var f = document.querySelector(".housing-teaser"); if (window.Housing && Housing.map && f) Housing.lazy(f, function () { Housing.map(f, { teaser: true, href: "housing.html" }); }); else document.documentElement.classList.add("housing-failed"); });</script>
+<script src="assets/housing_maptime.js" defer></script>
+<script>document.addEventListener("DOMContentLoaded", function () { var f = document.querySelector(".housing-teaser"); if (window.Housing && Housing.map && f) { Housing.map(f, { href: "housing.html" }); if (Housing.mapTime) Housing.mapTime(f); } /* the full map of section 1 of the atlas, with its year player; it loads when near the screen */ else document.documentElement.classList.add("housing-failed"); });</script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js" defer></script>
 <script src="assets/carbon_core.js" defer></script>
 <script src="assets/carbon_time.js" defer></script>

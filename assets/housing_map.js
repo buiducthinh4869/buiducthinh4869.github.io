@@ -149,7 +149,12 @@
       selL = H.el("p", "hs-sel"); selL.hidden = true; zbar.parentNode.insertBefore(selL, zbar.nextSibling);
       selT = H.el("span"); selA = H.el("button", "se-link"); selA.type = "button";
       selL.appendChild(selT); selL.appendChild(document.createTextNode(" ")); selL.appendChild(selA);
-      selA.addEventListener("click", function () { if (selK) { H.set({ d: selK }); H.emit("pick-district", { key: selK }); } });
+      selA.addEventListener("click", function () {
+        if (!selK) return;
+        // the full map on research.html (opts.href) has no tool below it: open the atlas at this district
+        if (opts.href) { location.href = opts.href + "#c=" + st.c + "&d=" + encodeURIComponent(selK); return; }
+        H.set({ d: selK }); H.emit("pick-district", { key: selK });
+      });
     }
     function showSel(w) {
       if (!selL) return;

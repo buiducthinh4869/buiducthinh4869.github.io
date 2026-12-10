@@ -836,6 +836,11 @@ html:not(.js) .atlas-teaser > :not(figcaption), .atlas-failed .atlas-teaser > :n
 @media (min-width: 600px) { .housing-teaser .hs-plot { aspect-ratio: 2 / 1; } }
 html:not(.js) .housing-teaser > :not(figcaption), .housing-failed .housing-teaser > :not(figcaption) { display: none; }
 .housing-teaser figcaption { margin-top: 0.8rem; max-width: 40rem; }
+/* since 2026-12-10 the research page shows the full map of section 1 (3D by default, layers, year player); controls as on housing.html */
+.housing-teaser .hs-tbar { margin: 0 0 0.5rem; font-family: var(--sans); font-size: 0.8125rem; }
+.housing-teaser .ao-range { flex-wrap: wrap; }
+.housing-teaser .ao-range .sg-select { width: 6.2rem; }
+.housing-teaser .hs-tbar[hidden], .housing-teaser .hs-tcount[hidden], .housing-teaser .hs-thint[hidden], .housing-teaser .hs-tbar [hidden] { display: none; }
 .housing-teaser .se-cap strong { font-weight: 500; }
 .housing-teaser .hs-fail, .housing-teaser .hs-src, .housing-teaser .hs-note { display: none; }
 

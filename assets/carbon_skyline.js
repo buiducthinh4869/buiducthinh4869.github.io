@@ -16,7 +16,7 @@
     sk_titlee: "In {y}, the highest economy-wide carbon price was {name}'s at US$ {p} a tonne of CO₂",
     sk_list: "Highest prices in {y}", sk_liste: "Highest effective prices in {y}",
     sk_h: "Column height = price per tonne (2021 US$)", sk_turn: "Pause turning", sk_turn2: "Turn the map",
-    sk_v_world: "World", sk_v_eu: "Europe", sk_v_na: "North America", sk_v_ap: "Asia and Pacific", sk_v_la: "Latin America", sk_hint: "Drag to move; right-drag or two fingers to tilt and turn; + and − to zoom.",
+    sk_v_world: "World", sk_v_eu: "Europe", sk_v_na: "North America", sk_v_ap: "Asia and Pacific", sk_v_la: "Latin America", sk_hint: "Drag to move; right-drag to tilt and turn; on a phone, one finger moves the map and two fingers zoom, turn and tilt.",
     sk_mode_wb: "Listed price", sk_mode_ecp: "Effective price, whole economy",
     sk_inst: "In force:", sk_price: "Price:", sk_peff: "Effective price over all CO₂:", sk_none: "No carbon price this year",
     sk_show: "Show:", sk_l_lab: "Names and prices", sk_l_co2: "CO₂ emissions", sk_l_plan: "Planned carbon prices",
@@ -31,7 +31,7 @@
     sk_titlee: "Năm {y}, giá carbon hiệu dụng của cả nền kinh tế cao nhất thuộc về {name}: {p} US$ mỗi tấn CO₂",
     sk_list: "Giá cao nhất năm {y}", sk_liste: "Giá hiệu dụng cao nhất năm {y}",
     sk_h: "Chiều cao cột = giá mỗi tấn (USD năm 2021)", sk_turn: "Dừng xoay", sk_turn2: "Xoay bản đồ",
-    sk_v_world: "Thế giới", sk_v_eu: "Châu Âu", sk_v_na: "Bắc Mỹ", sk_v_ap: "Châu Á và Thái Bình Dương", sk_v_la: "Mỹ Latinh", sk_hint: "Kéo để di chuyển; kéo chuột phải hoặc hai ngón tay để nghiêng và xoay; + và − để phóng to, thu nhỏ.",
+    sk_v_world: "Thế giới", sk_v_eu: "Châu Âu", sk_v_na: "Bắc Mỹ", sk_v_ap: "Châu Á và Thái Bình Dương", sk_v_la: "Mỹ Latinh", sk_hint: "Kéo để di chuyển; kéo chuột phải để nghiêng và xoay; trên điện thoại, một ngón tay để di chuyển, hai ngón tay để phóng to, xoay và nghiêng.",
     sk_mode_wb: "Giá niêm yết", sk_mode_ecp: "Giá hiệu dụng, cả nền kinh tế",
     sk_inst: "Đang áp dụng:", sk_price: "Giá:", sk_peff: "Giá hiệu dụng trên toàn bộ CO₂:", sk_none: "Năm này chưa có giá carbon",
     sk_show: "Hiện:", sk_l_lab: "Tên và giá", sk_l_co2: "Phát thải CO₂", sk_l_plan: "Giá carbon đang chuẩn bị",
@@ -202,7 +202,9 @@
     loadML().then(function (ml) {
       S.ml = ml;
       var map = S.map = new ml.Map({
-        container: box, attributionControl: false, dragRotate: true, scrollZoom: false, cooperativeGestures: !!(window.matchMedia && matchMedia("(pointer: coarse)").matches),
+        container: box, attributionControl: false, dragRotate: true, scrollZoom: false,
+        // phones and tablets: one finger moves the map, two fingers zoom, turn and tilt; no dimmed "use two fingers" overlay (Thinh, 2026-12-10)
+        cooperativeGestures: false, dragPan: true, touchZoomRotate: true, touchPitch: true,
         renderWorldCopies: false, maxPitch: 70, minZoom: 0, maxZoom: 6,
         center: VIEW.center, zoom: VIEW.zoom, pitch: VIEW.pitch, bearing: VIEW.bearing,
         style: { version: 8, sources: { g: { type: "geojson", data: fc, promoteId: "id" }, t: { type: "geojson", data: { type: "FeatureCollection", features: [] }, promoteId: "id" },

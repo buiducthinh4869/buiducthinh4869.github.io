@@ -1375,7 +1375,7 @@ html:not(.js) .housing-teaser > :not(figcaption), .housing-failed .housing-tease
 .cp-sky .maplibregl-ctrl-group { background: var(--paper); box-shadow: none; border: 1px solid var(--rule); }
 @media (max-width: 760px) {
   .cp-sky-wrap { flex-direction: column; }
-  .cp-sky-map { height: 62vh; min-height: 340px; }
+  .cp-sky-map { height: 54vh; min-height: 320px; }   /* leaves room above and below to scroll the page with one finger */
   .cp-sky-side { flex: none; }
 }
 .cp-sky-lays { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.8rem; }

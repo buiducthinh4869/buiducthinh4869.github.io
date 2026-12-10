@@ -8,28 +8,28 @@
     l: "CO₂", lg: "Output (GDP)", le: "Energy per unit of GDP", lc: "CO₂ per unit of energy", ky_all: "All parts",
     ky_tax: "Tax first", ky_ets: "Trading first", ky_x: "Years since the first national instrument", ky_y: "Log change × 100 since year −1",
     ky_band: "Countries that never priced carbon, same calendar years: middle half", ky_bandm: "Countries that never priced carbon: mean",
-    ky_take: "Five years after the first national instrument, CO₂ in the tax-first group had changed by {tc} log points from the year before, against {tn} in countries without a price over the same years. In the trading-first group the figures were {ec} and {en}. The two kinds of country differ in many ways, so the gap is not an effect.",
-    ky_note: "Tax first: {nt} countries; trading first: {ne} countries; {nv} countries never priced carbon. Countries below {m} million tonnes of CO₂ a year are left out, as are {dr}, which have no data in the year before their first price. The number of countries with data falls at the ends of the window.",
-    ky_n: "Countries with data: {n}", ky_c: "Comparison: {v}% (middle half {a} to {b})",
-    ds_tax: "From taxes", ds_ets: "From trading", ds_x: "5-year change in effective price, 2021 US$", ds_y: "5-year change in CO₂ vs. never-priced (%)",
+    ky_take: "Five years after the first national instrument, CO₂ in the tax-first group had changed by {tc} log points from the year before, against {tn} in countries without a price over the same years. In the trading-first group the figures were {ec} and {en}. The two kinds of country differ in many ways, so the gap cannot be read as an effect.",
+    ky_note: "Tax first: {nt} countries; trading first: {ne} countries; {nv} countries never priced carbon. Countries below {m} million tonnes of CO₂ a year are left out, as are {dr}, which have no data in the year before their first national instrument. Where a tax and a trading system came into force in the same year, the country goes with the one that first had a positive price. The number of countries with data falls at the ends of the window.",
+    ky_n: "Countries with data: {n}", ky_c: "Comparison: {v} (middle half {a} to {b})",
+    ds_tax: "From taxes", ds_ets: "From trading", ds_x: "5-year change in effective price, 2021 US$", ds_y: "5-year change in CO₂ vs. never-priced (log × 100)",
     ds_slope: "Slope {b} (standard error {s}) · {n} observations, {c} countries",
-    ds_take: "Across country-years, one more dollar of effective price from taxes goes with a five-year change in CO₂ of {t} percentage points (standard error {ts}); for trading the figure is {e} ({es}). Both bands include zero.",
-    ds_take2: "Across country-years, one more dollar of effective price from taxes goes with a five-year change in CO₂ of {t} percentage points (standard error {ts}); for trading the figure is {e} ({es}).",
+    ds_take: "Across country-years, one more dollar of effective price from taxes goes with a five-year change in CO₂ of {t} log points (standard error {ts}); for trading the figure is {e} ({es}). Both bands include zero.",
+    ds_take2: "Across country-years, one more dollar of effective price from taxes goes with a five-year change in CO₂ of {t} log points (standard error {ts}); for trading the figure is {e} ({es}).",
     ds_note: "Countries below {m} million tonnes of CO₂ a year are left out. The comparison is the mean change in {n} countries that never priced carbon, in the same years. Bigger points hold more observations.",
-    ds_bin: "{n} observations", ds_px: "Price change: US$ {v}", ds_py: "CO₂ change: {v}%"
+    ds_bin: "{n} observations", ds_px: "Price change: US$ {v}", ds_py: "CO₂ change: {v} log points"
   }, {
     l: "CO₂", lg: "Sản lượng (GDP)", le: "Năng lượng trên mỗi đơn vị GDP", lc: "CO₂ trên mỗi đơn vị năng lượng", ky_all: "Mọi thành phần",
     ky_tax: "Thuế trước", ky_ets: "Thị trường carbon trước", ky_x: "Số năm kể từ khi có công cụ cấp quốc gia", ky_y: "Thay đổi log × 100 so với năm −1",
     ky_band: "Các nước chưa bao giờ định giá carbon, cùng năm dương lịch: nửa giữa", ky_bandm: "Các nước chưa bao giờ định giá carbon: trung bình",
-    ky_take: "Năm năm sau khi có công cụ cấp quốc gia đầu tiên, CO₂ của nhóm thuế trước thay đổi {tc} điểm log so với năm liền trước, so với {tn} ở các nước không có giá trong cùng các năm. Ở nhóm thị trường carbon trước, hai con số này là {ec} và {en}. Hai nhóm nước khác nhau ở nhiều mặt, nên khoảng cách này không phải là tác động.",
-    ky_note: "Thuế trước: {nt} nước; thị trường carbon trước: {ne} nước; {nv} nước chưa bao giờ định giá carbon. Bỏ ra các nước phát thải dưới {m} triệu tấn CO₂ mỗi năm, và {dr}, vì không có dữ liệu ở năm liền trước năm áp giá. Số nước có dữ liệu giảm dần ở hai đầu cửa sổ.",
-    ky_n: "Số nước có dữ liệu: {n}", ky_c: "Nhóm so sánh: {v}% (nửa giữa từ {a} đến {b})",
-    ds_tax: "Từ thuế", ds_ets: "Từ thị trường carbon", ds_x: "Thay đổi giá hiệu dụng trong 5 năm, USD năm 2021", ds_y: "Thay đổi CO₂ trong 5 năm so với nhóm chưa định giá (%)",
+    ky_take: "Năm năm sau khi có công cụ cấp quốc gia đầu tiên, CO₂ của nhóm thuế trước thay đổi {tc} điểm log so với năm liền trước, so với {tn} ở các nước không có giá trong cùng các năm. Ở nhóm thị trường carbon trước, hai con số này là {ec} và {en}. Hai nhóm nước khác nhau ở nhiều mặt, nên không thể đọc khoảng cách này là tác động.",
+    ky_note: "Thuế trước: {nt} nước; thị trường carbon trước: {ne} nước; {nv} nước chưa bao giờ định giá carbon. Bỏ ra các nước phát thải dưới {m} triệu tấn CO₂ mỗi năm, và {dr}, vì không có dữ liệu ở năm liền trước năm có công cụ cấp quốc gia đầu tiên. Nếu thuế và thị trường carbon có hiệu lực cùng năm, nước đó theo công cụ có giá dương trước. Số nước có dữ liệu giảm dần ở hai đầu cửa sổ.",
+    ky_n: "Số nước có dữ liệu: {n}", ky_c: "Nhóm so sánh: {v} (nửa giữa từ {a} đến {b})",
+    ds_tax: "Từ thuế", ds_ets: "Từ thị trường carbon", ds_x: "Thay đổi giá hiệu dụng trong 5 năm, USD năm 2021", ds_y: "Thay đổi CO₂ trong 5 năm so với nhóm chưa định giá (log × 100)",
     ds_slope: "Độ dốc {b} (sai số chuẩn {s}) · {n} quan sát, {c} nước",
-    ds_take: "Trên các cặp nước và năm, thêm một đô la giá hiệu dụng từ thuế đi cùng thay đổi CO₂ trong năm năm là {t} điểm phần trăm (sai số chuẩn {ts}); với thị trường carbon con số này là {e} ({es}). Cả hai dải tin cậy đều chứa 0.",
-    ds_take2: "Trên các cặp nước và năm, thêm một đô la giá hiệu dụng từ thuế đi cùng thay đổi CO₂ trong năm năm là {t} điểm phần trăm (sai số chuẩn {ts}); với thị trường carbon con số này là {e} ({es}).",
+    ds_take: "Trên các cặp nước và năm, thêm một đô la giá hiệu dụng từ thuế đi cùng thay đổi CO₂ trong năm năm là {t} điểm log (sai số chuẩn {ts}); với thị trường carbon con số này là {e} ({es}). Cả hai dải tin cậy đều chứa 0.",
+    ds_take2: "Trên các cặp nước và năm, thêm một đô la giá hiệu dụng từ thuế đi cùng thay đổi CO₂ trong năm năm là {t} điểm log (sai số chuẩn {ts}); với thị trường carbon con số này là {e} ({es}).",
     ds_note: "Bỏ ra các nước phát thải dưới {m} triệu tấn CO₂ mỗi năm. Nhóm so sánh là thay đổi trung bình của {n} nước chưa bao giờ định giá carbon trong cùng các năm. Điểm càng lớn càng gộp nhiều quan sát.",
-    ds_bin: "{n} quan sát", ds_px: "Thay đổi giá: {v} US$", ds_py: "Thay đổi CO₂: {v}%"
+    ds_bin: "{n} quan sát", ds_px: "Thay đổi giá: {v} US$", ds_py: "Thay đổi CO₂: {v} điểm log"
   });
   var MC = { l: C.INK, lg: "#9a968c", le: "#5a4ac4", lc: "#179a6c" }, MS = ["l", "lg", "le", "lc"];
   C.KAYA = MC;
@@ -85,8 +85,8 @@
           .attr("aria-label", function (t) { return C.t("ky_" + g) + ", t = " + t; });
         C.hover(cols, function (t, i) {
           i = T.indexOf(t);
-          return C.card({ h: C.t("ky_" + g) + " · t = " + (t > 0 ? "+" : "") + t, rows: ms.map(function (k) { return [C.t(k) + ":", G.mean[k][i] == null ? "–" : C.spct(G.mean[k][i], 1)]; }),
-            m: [C.t("ky_n", { n: G.n[i] }), G.ctrl[bm][i] ? C.t("ky_c", { v: C.nf(G.ctrl[bm][i][1], 1), a: C.nf(G.ctrl[bm][i][0], 1), b: C.nf(G.ctrl[bm][i][2], 1) }) : ""] });
+          return C.card({ h: C.t("ky_" + g) + " · t = " + (t > 0 ? "+" : "") + t, rows: ms.map(function (k) { return [C.t(k) + ":", G.mean[k][i] == null ? "–" : C.slog(G.mean[k][i])]; }),
+            m: [C.t("ky_n", { n: G.n[i] }), G.ctrl[bm][i] ? C.t("ky_c", { v: C.slog(G.ctrl[bm][i][1]), a: C.nf(G.ctrl[bm][i][0], 1), b: C.nf(G.ctrl[bm][i][2], 1) }) : ""] });
         });
       });
       var lg = C.el("div", "cp-legend");
@@ -126,7 +126,7 @@
       var svg = C.svg(box, pw, ph, C.t("ds_" + p));
       svg.append("text").attr("x", m.l).attr("y", 12).attr("class", "k").style("font-size", "13px").text(C.t("ds_" + p));
       svg.append("g").attr("class", "grid").attr("transform", "translate(" + m.l + ",0)").call(d3.axisLeft(y).ticks(5).tickSize(-(pw - m.l - m.r)).tickFormat("")).select(".domain").remove();
-      svg.append("g").attr("class", "ax").attr("transform", "translate(" + m.l + ",0)").call(d3.axisLeft(y).ticks(5).tickFormat(function (v) { return v + "%"; }));
+      svg.append("g").attr("class", "ax").attr("transform", "translate(" + m.l + ",0)").call(d3.axisLeft(y).ticks(5).tickFormat(function (v) { return v; }));
       svg.append("g").attr("class", "ax").attr("transform", "translate(0," + (ph - m.b) + ")").call(d3.axisBottom(x).ticks(nar ? 4 : 6).tickSizeOuter(0));
       svg.append("text").attr("x", pw - m.r).attr("y", ph - 4).attr("text-anchor", "end").text(C.t("ds_x"));
       if (y.domain()[0] < 0 && y.domain()[1] > 0) svg.append("line").attr("x1", m.l).attr("x2", pw - m.r).attr("y1", y(0)).attr("y2", y(0)).attr("stroke", C.MUTED).attr("stroke-width", 0.6);

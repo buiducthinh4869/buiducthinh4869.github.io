@@ -48,7 +48,7 @@
     var cols = svg.append("g").selectAll("rect").data(d3.range(years[0], years[years.length - 1] + 1)).join("rect").attr("x", function (yy) { return x(yy - 0.5); })
       .attr("width", x(1) - x(0)).attr("y", m.t).attr("height", h - m.t - m.b).attr("fill", "transparent");
     C.hover(cols, function (yy) {
-      return C.card({ h: String(yy), rows: series.map(function (s) { var v = s.v[yy - years[0]]; return [s.n + ":", v == null ? "–" : (o.pct ? C.spct(v, 1) : C.price(v))]; }) });
+      return C.card({ h: String(yy), rows: series.map(function (s) { var v = s.v[yy - years[0]]; return [s.n + ":", v == null ? "–" : (o.log ? C.slog(v) : C.price(v))]; }) });
     });
     var lg = C.el("div", "cp-legend");
     series.forEach(function (s) { var r = C.el("span", "cp-lg-row"), sw = C.el("span", "cp-lg-sw"); sw.style.background = s.c; sw.style.height = "3px"; r.appendChild(sw); r.appendChild(C.el("span", "cp-lg-name", s.n)); lg.appendChild(r); });
@@ -171,7 +171,7 @@
           comp.lc.push(ok ? 100 * ((lc - le) - (c0 - e0)) : null);
         }
         p6.firstChild.textContent = C.t("cc_k", { y: b });
-        lines(p6, yrs, ["l", "lg", "le", "lc"].map(function (k) { return { v: comp[k], c: (C.KAYA || {})[k] || C.INK, n: C.t(k), wd: k === "l" ? 2.2 : 1.4, dash: k === "lg" ? "5 3" : null }; }), { mark: ev ? ev[0] : null });
+        lines(p6, yrs, ["l", "lg", "le", "lc"].map(function (k) { return { v: comp[k], c: (C.KAYA || {})[k] || C.INK, n: C.t(k), wd: k === "l" ? 2.2 : 1.4, dash: k === "lg" ? "5 3" : null }; }), { log: true, mark: ev ? ev[0] : null });
         if (ev) p6.appendChild(C.el("p", null, C.t("cc_kev", { y: ev[0], t: C.t(ev[1]) })));
       }
       // ---- revenue

@@ -28,13 +28,13 @@
     return s;
   };
   C.add({
-    tax: "Carbon tax", ets: "Emissions trading (ETS)", both: "Tax and ETS", none: "No carbon price", und: "Undefined",
+    tax: "Carbon tax", ets: "Emissions trading (ETS)", both: "Tax and ETS", none: "No carbon price", und: "Undefined", same: "tax and trading in the same year",
     I: "in force", A: "abolished", D: "under development", C: "under consideration",
     usd: "US$ {v} a tonne", usd21: "US$ {v} a tonne (2021 dollars)", nodata: "No data for this year",
     fail: "The data for this figure could not be loaded.", src: "Source:", gghg: "{v}% of global greenhouse gases",
     juris: "{v}% of the jurisdiction's emissions", year: "Year", play: "Play", pause: "Pause", t_hint: "Tap or hover for details."
   }, {
-    tax: "Thuế carbon", ets: "Thị trường carbon (ETS)", both: "Cả thuế và ETS", none: "Chưa có giá carbon", und: "Chưa xác định",
+    tax: "Thuế carbon", ets: "Thị trường carbon (ETS)", both: "Cả thuế và ETS", none: "Chưa có giá carbon", und: "Chưa xác định", same: "thuế và thị trường carbon cùng năm",
     I: "đang áp dụng", A: "đã bãi bỏ", D: "đang xây dựng", C: "đang cân nhắc",
     usd: "{v} US$ mỗi tấn", usd21: "{v} US$ mỗi tấn (giá USD năm 2021)", nodata: "Không có dữ liệu cho năm này",
     fail: "Không tải được dữ liệu cho hình này.", src: "Nguồn:", gghg: "{v}% khí nhà kính toàn cầu",
@@ -53,6 +53,7 @@
   C.price = function (v) { return v == null ? "–" : C.nf(v, v < 10 ? 1 : 0); };
   C.pct = function (v, dp) { return C.nf(v, dp == null ? 1 : dp) + "%"; };
   C.spct = function (v, dp) { return (v > 0 ? "+" : "") + C.nf(v, dp == null ? 1 : dp) + "%"; };
+  C.slog = function (v) { return (v > 0 ? "+" : "") + C.nf(v, 1); };   // log change x 100, signed
 
   // ------------------------------------------------------------------ colours
   C.INK = "#23272b"; C.MUTED = "#6b6f72"; C.RULE = "#e4e1d8"; C.PAPER = "#faf9f5"; C.NONE = "#ebe8df";

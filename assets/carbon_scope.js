@@ -185,7 +185,7 @@
           [C.t("mp_taxp") + ":", C.price(q.tx || 0)], [C.t("mp_etsp") + ":", C.price(q.et || 0)]],
           spark: c ? { years: [E.years[0], E.years[E.years.length - 1]], series: [{ vals: c[0], color: C.INK }] } : null });
       }
-      var s = stateOf(k, st.y), all = byKey[k] || [];
+      var s = stateOf(k, st.y), all = [].concat.apply([], keysOf(k).map(function (q) { return byKey[q] || []; }));
       var rows = (s ? s.on : []).map(function (e) { return [C.iname(e.ins) + ":", C.price(e.ins.p[st.y - Y0]) + " US$" + (e.ins.c && e.ins.c[st.y - Y0] ? " · " + C.nf(e.ins.c[st.y - Y0], 2) + "% GHG" : "")]; });
       var m = s ? [] : [C.t("mp_none")];
       if (planned[k] && st.y === Y[Y.length - 1]) m.push(C.t("mp_planned", { n: planned[k].map(function (i) { return C.iname(i) + " (" + C.t(i.s) + ")"; }).join(", ") }));

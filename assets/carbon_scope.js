@@ -396,7 +396,7 @@
         guide.style("display", null).attr("x1", x(yy)).attr("x2", x(yy));
         var v = V[yy];
         C.tip.show(ev, C.card({ h: String(yy), rows: [4, 3, 2, 1, 0, 5].filter(function (i) { return v[i] > 0; }).map(function (i) { return [C.t("bd_b" + i) + ":", C.nf(v[i], 2) + "%"]; })
-          .concat([[C.t("bd_tot", { v: "" }).replace(/\s*$/, ""), C.nf(W.cov_total[yy], 2) + "%"]]) }));
+          .concat([[C.t("bd_tot", { v: "" }).replace(/\s*%?\s*$/, ""), C.nf(W.cov_total[yy], 2) + "%"]]) }));
       }).on("pointerleave", function () { guide.style("display", "none"); C.tip.hide(); });
     function draw(anim) {
       var s = tb.st, t = anim ? d3.transition().duration(C.dur(450)) : null;

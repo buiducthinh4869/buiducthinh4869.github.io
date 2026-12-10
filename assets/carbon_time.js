@@ -1,7 +1,9 @@
-/* Carbon atlas: the shared time bar (version 1.2). One per figure that moves in time.
-   [Play] [‹] 2015 [›]  ══●━━━━━━●══  From 2005 to 2022  [All] [2005–] [Last 10 yrs]
+/* Carbon atlas: the shared time bar (version 1.3). One per figure that moves in time.
+   [Play] [‹] 2015 [›]  ══●━━━━━━●══  From 2005 to 2022  Seconds per year ━●━ 2 s
+   (v1.3, Thinh 2026-12-10: the presets All / since / Last 10 are gone, the two handles set any range; the reader sets
+   the seconds per year, 1 to 15, also while Play runs)
    - the year shown (y) steps by exactly one year (‹ ›, or ← → while the bar has focus);
-   - a from-to range (a, b) with two handles; Play runs y from a to b, about 700 ms a year, then stops;
+   - a from-to range (a, b) with two handles; Play runs y from a to b at the seconds per year the reader sets (1 to 15, default 2), then stops;
    - the bar spans only the figure's own data years (min, max); setBounds() narrows or widens it and clamps y, a, b;
    - discrete years (OECD: 2018, 2021, 2023) give year buttons instead of a range;
    - state in the hash, only when not the default (#map=2015 or #map=2015,2000,2020).
@@ -13,13 +15,13 @@
   C.add({
     tb_play: "Play", tb_pause: "Pause", tb_back: "One year back", tb_on: "One year on", tb_year: "Year shown",
     tb_from: "From", tb_to: "to", tb_fromh: "First year of the range", tb_toh: "Last year of the range",
-    tb_all: "All years", tb_last10: "Last 10 years", tb_since: "{y}–", tb_range: "Years", tb_rangel: "From {a} to {b}"
+    tb_range: "Years", tb_rangel: "From {a} to {b}", tb_speed: "Seconds per year"
   }, {
     tb_play: "Chạy", tb_pause: "Dừng", tb_back: "Lùi một năm", tb_on: "Tiến một năm", tb_year: "Năm đang xem",
     tb_from: "Từ", tb_to: "đến", tb_fromh: "Năm đầu của khoảng", tb_toh: "Năm cuối của khoảng",
-    tb_all: "Mọi năm", tb_last10: "10 năm gần nhất", tb_since: "{y}–", tb_range: "Khoảng năm", tb_rangel: "Từ {a} đến {b}"
+    tb_range: "Khoảng năm", tb_rangel: "Từ {a} đến {b}", tb_speed: "Giây mỗi năm"
   });
-  var STEP_MS = 700;
+  var SEC0 = 2;   // seconds per year by default; the reader sets 1 to 15
 
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
@@ -46,7 +48,7 @@
     slot.appendChild(box);
     var row = C.el("div", "cp-t-row"); box.appendChild(row);
     var note = C.el("p", "cp-t-note"); box.appendChild(note);
-    var play = null, back, on, yout, track, hA, hB, cur, sel, rlab, pre, ticks, labs, seg;
+    var play = null, back, on, yout, track, hA, hB, cur, sel, rlab, ticks, labs, seg, spd = null, spdL, spdO;
 
     if (!api.years) {
       play = C.el("button", "se-btn cp-t-play"); play.type = "button";
@@ -79,7 +81,14 @@
       hB = C.el("div", "cp-t-h cp-t-hb"); hB.tabIndex = 0; hB.setAttribute("role", "slider"); track.appendChild(hB);
       row.appendChild(track);
       rlab = C.el("span", "cp-t-rlab"); row.appendChild(rlab);
-      pre = C.el("span", "se-seg cp-t-pre"); pre.setAttribute("role", "group"); row.appendChild(pre);
+      if (play) {
+        spd = C.el("span", "ao-speed cp-t-speed"); spdL = C.el("label"); var rng = C.el("input"); spdO = C.el("output");
+        rng.type = "range"; rng.min = 1; rng.max = 15; rng.step = 1; rng.value = SEC0; rng.id = "cp-t-sp-" + o.id; spdL.htmlFor = rng.id;
+        spd.appendChild(spdL); spd.appendChild(rng); spd.appendChild(spdO); row.appendChild(spd);
+        api.sec = SEC0;
+        rng.addEventListener("input", function () { api.sec = +rng.value; spdO.textContent = rng.value + " s"; });
+        rng.addEventListener("keydown", function (ev) { ev.stopPropagation(); });
+      }
     }
 
     // ------------------------------------------------------------------ state
@@ -119,17 +128,18 @@
 
     // ------------------------------------------------------------------ play
     var timer = null;
-    function stop() { if (timer) { clearInterval(timer); timer = null; } label(); }
+    function stop() { if (timer) { clearTimeout(timer); timer = null; } label(); }
     api.stop = stop;
+    function next() { timer = setTimeout(tick, 1000 * (api.sec || SEC0)); }   // read each year, so a change applies mid-run
     function tick() {
       if (st.y >= st.b) { stop(); return; }
       set({ y: st.y + 1 }, "play");
-      if (st.y >= st.b) stop();
+      if (st.y >= st.b) stop(); else next();
     }
     if (play) play.addEventListener("click", function () {
       if (timer) { stop(); return; }
       if (st.y >= st.b || st.y < st.a) set({ y: st.a }, "play");
-      timer = setInterval(tick, STEP_MS);
+      next();
       label();
     });
     function label() {
@@ -177,16 +187,6 @@
           labs.appendChild(l);
         }
       }
-      // presets: only those that fit the bounds
-      pre.textContent = "";
-      var P = [["all", C.t("tb_all"), st.min, st.max]];
-      if (o.since && o.since > st.min && o.since < st.max) P.push(["since", C.t("tb_since", { y: o.since }), o.since, st.max]);
-      if (st.max - 9 > st.min) P.push(["l10", C.t("tb_last10"), st.max - 9, st.max]);
-      P.forEach(function (p) {
-        var b = C.el("button", null, p[1]); b.type = "button"; b.setAttribute("data-a", p[2]); b.setAttribute("data-b", p[3]);
-        b.addEventListener("click", function () { stop(); set({ a: p[2], b: p[3], y: clamp(st.y, p[2], p[3]) }, "range"); });
-        pre.appendChild(b);
-      });
     }
     function drag(handle, which) {
       handle.addEventListener("pointerdown", function (ev) {
@@ -239,9 +239,7 @@
         q[0].setAttribute("aria-valuemin", q[3]); q[0].setAttribute("aria-valuemax", q[4]);
       });
       rlab.textContent = C.t("tb_rangel", { a: st.a, b: st.b });
-      pre.querySelectorAll("button").forEach(function (b) {
-        b.setAttribute("aria-pressed", String(+b.getAttribute("data-a") === st.a && +b.getAttribute("data-b") === st.b));
-      });
+      if (spd) { spdL.textContent = C.t("tb_speed"); spdO.textContent = api.sec + " s"; }
     }
     function relabel() { build(); paint(); label(); }
     C.onLang(relabel);

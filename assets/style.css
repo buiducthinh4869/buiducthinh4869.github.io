@@ -1257,8 +1257,7 @@ html:not(.js) .housing-teaser > :not(figcaption), .housing-failed .housing-tease
 .cp-flower:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .cp-fgroup { margin: 0 0 1rem; }
 .cp-fgroup h4 { margin: 0 0 0.3rem; font-family: var(--sans); font-size: 0.8125rem; font-weight: 500; }
-.cp-country-out { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.4rem 3rem; }
-@media (min-width: 1000px) { .cp-country-out { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.cp-country-out { display: block; }   /* v1.3: the panels sit in .ta-tool2 inside it */
 .cp-cpanel h4 { margin: 0 0 0.2rem; font-family: var(--sans); font-size: 0.8125rem; font-weight: 500; }
 .cp-cpanel p { margin: 0.1rem 0; font-family: var(--sans); font-size: 0.8125rem; color: var(--muted); }
 .cp-cpanel .cp-miss { font-style: italic; }
@@ -1313,6 +1312,7 @@ html:not(.js) .housing-teaser > :not(figcaption), .housing-failed .housing-tease
 .cp-t-cur::before { content: ""; position: absolute; inset: -6px -13px; }
 .cp-t-h:focus-visible, .cp-t-cur:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .cp-t-rlab { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cp-t-speed input { width: 7rem; }
 .cp-t-note { margin: 0.25rem 0 0; font-size: 0.75rem; color: var(--muted); }
 .cp-t-note:empty { display: none; }
 .se-btn.ao-step:disabled { opacity: 0.4; }
@@ -1323,7 +1323,7 @@ html:not(.js) .housing-teaser > :not(figcaption), .housing-failed .housing-tease
 @media (max-width: 599px) {
   .cp-t-track { order: 5; flex-basis: 100%; margin: 0 9px; }
   .cp-t-rlab { order: 4; }
-  .cp-t-pre { order: 6; }
+  .cp-t-speed { order: 6; }
   .cp-t-y { font-size: 1.35rem; }
 }
 .cp-ann { font-family: var(--sans); font-size: 11px; }
@@ -1605,3 +1605,24 @@ html:not(.js) .housing-teaser > :not(figcaption), .housing-failed .housing-tease
 .ta-rng { display: inline-flex; align-items: center; gap: 0.5rem; font-family: var(--sans); font-size: 0.8125rem; color: var(--ink); }
 .ta-rng input { width: 8rem; accent-color: var(--ink); }
 .ta-rng-o { min-width: 3.4em; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* ---------- Carbon atlas v1.3 (Thinh, 2026-12-10) ---------- */
+/* a square figure with its "What this means" beside it, so the page does not run long and empty */
+@media (min-width: 1000px) {
+  .cp-pair { display: grid; grid-template-columns: minmax(0, 30rem) minmax(0, 1fr); gap: 0 3rem; align-items: start; }
+  .cp-pair > .cp-means { margin: 4.2rem 0 0; max-width: 32rem; }
+}
+/* section 12, one country up close (carbon_country.js v1.3, laid out as section 11 of the trade atlas) */
+.cp-ctool { margin-top: 0.6rem; }
+.cp-cins { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.35rem 2.5rem; font-family: var(--sans); font-size: 0.85rem; }
+@media (min-width: 900px) { .cp-cins { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.cp-cins li { padding-left: 1.2rem; position: relative; line-height: 1.4; }
+.cp-cins-sw { position: absolute; left: 0; top: 0.3rem; width: 0.7rem; height: 0.7rem; border-radius: 50%; }
+.cp-cins-sw.cp-cins-ring { background: none !important; border: 2px solid #1f5f7a; box-sizing: border-box; }
+.cp-cins-n { font-weight: 500; color: var(--ink); margin-right: 0.4rem; }
+.cp-cins-m { color: var(--muted); }
+.cp-cins-d { margin-top: 0.15rem; font-size: 0.78rem; color: var(--muted); }
+.cp-cins-d summary { cursor: pointer; color: var(--accent); }
+.cp-cins-d p { margin: 0.2rem 0 0; }
+.cp-cgaps { margin: 0; padding-top: 0.6rem; border-top: 1px solid var(--rule); }
+.cp-ctool .ta-head-s { max-width: 14rem; }

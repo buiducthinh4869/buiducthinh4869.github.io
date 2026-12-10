@@ -106,19 +106,40 @@
       ap(mk).attr("x", function (e) { return x(e.t); }).attr("y", function (e) { return e.v > 0 ? ys(cap) - 2 : ys(-cap) + 9; });
       // annotations: the largest events inside the shown dates, on the price line
       gA.selectAll("*").remove();
-      var top = vev.slice().sort(function (a, b) { return Math.abs(b.v) - Math.abs(a.v); }).slice(0, nar ? 2 : 3), used = [];
-      var rowsR = [[], [], []];   // occupied x ranges per label row, so labels never overlap
+      // full text, wrapped in a box of at most maxW px; boxes never overlap (Thinh, 2026-12-10: no cut descriptions)
+      var top = vev.slice().sort(function (a, b) { return Math.abs(b.v) - Math.abs(a.v); }).slice(0, nar ? 2 : 3), used = [], boxes = [], legs = [];
+      var maxW = nar ? Math.min(210, w - m.l - m.r - 10) : 250, LH = 13;
       top.sort(function (a, b) { return a.t - b.t; }).forEach(function (e) {
         var i = Math.min(pts.length - 1, bisect(pts, e.t)), q = pts[i], ax = x(q.t), ay = y(q.p);
-        var dsc = e.s.length > 40 ? e.s.slice(0, 38).replace(/\s+\S*$/, "") + "…" : e.s;
-        var tx = gA.append("text").attr("class", "k halo cp-ann").text(C.t("eu_ann", { d: isoD(fmt(e.t)), v: (e.v > 0 ? "+" : "") + C.nf(e.v, 0) }) + (nar ? "" : " · " + dsc));
-        var tw = tx.node().getComputedTextLength(), x0 = Math.max(m.l, Math.min(w - m.r - tw, ax - (ax > w * 0.6 ? tw - 6 : 6)));
-        var k = rowsR.findIndex(function (r) { return r.every(function (z) { return x0 > z[1] + 8 || x0 + tw < z[0] - 8; }); });
-        if (k < 0) { tx.remove(); return; }
-        rowsR[k].push([x0, x0 + tw]);
-        var ty = m.t + 12 + k * 14;
-        tx.attr("x", x0).attr("y", ty);
-        gA.append("line").attr("x1", ax).attr("x2", ax).attr("y1", ty + 3).attr("y2", ay - 4).attr("stroke", C.MUTED).attr("stroke-width", 0.6);
+        var tx = gA.append("text").attr("class", "k halo cp-ann");
+        var hd = tx.append("tspan").style("font-weight", 600).text(C.t("eu_ann", { d: isoD(fmt(e.t)), v: (e.v > 0 ? "+" : "") + C.nf(e.v, 0) }));
+        var lines = [hd], cur = tx.append("tspan").attr("lang", "en"), words = String(e.s).split(/\s+/), ln = "";
+        lines.push(cur);
+        words.forEach(function (wd) {
+          var t2 = ln ? ln + " " + wd : wd; cur.text(t2);
+          if (cur.node().getComputedTextLength() > maxW && ln) { cur.text(ln); cur = tx.append("tspan").attr("lang", "en").text(wd); lines.push(cur); ln = wd; } else ln = t2;
+        });
+        var tw = d3.max(lines, function (t) { return t.node().getComputedTextLength(); }), th = lines.length * LH;
+        // the box must clear other boxes and the price line under it; try right of the event, then left of it
+        var ty = null, x0 = null, cands = [ax - 6, ax - tw + 6].map(function (v) { return Math.max(m.l + 2, Math.min(w - m.r - tw - 2, v)); });
+        if (ax > w * 0.6) cands.reverse();
+        cands.some(function (cx) {
+          var t0 = x.invert(cx - 4), t1 = x.invert(cx + tw + 4), pmax = d3.max(vis, function (q2) { return q2.t >= t0 && q2.t <= t1 ? q2.p : null; }), lineTop = pmax == null ? Infinity : y(pmax);
+          for (var yy = m.t + 4; yy + th <= m.t + h1 - 10; yy += 4) {
+            var bb = { x0: cx - 4, x1: cx + tw + 4, y0: yy, y1: yy + th + 2 };
+            if (bb.y1 + 4 > lineTop) break;
+            var free = boxes.every(function (z) { return bb.x1 < z.x0 || bb.x0 > z.x1 || bb.y1 < z.y0 || bb.y0 > z.y1; })
+              && legs.every(function (l) { return l.x < bb.x0 || l.x > bb.x1 || l.y1 < bb.y0 || l.y0 > bb.y1; })   // no leader through the box
+              && boxes.every(function (z) { return ax < z.x0 || ax > z.x1 || z.y1 < bb.y1 || z.y0 > ay; });         // its leader through no box
+            if (free && (ay > bb.y1 + 6 || ax < bb.x0 || ax > bb.x1)) { ty = yy; x0 = cx; boxes.push(bb); return true; }
+          }
+          return false;
+        });
+        if (ty == null) { tx.remove(); return; }
+        lines.forEach(function (t, k) { t.attr("x", x0).attr("y", ty + 10 + k * LH); });
+        var ly = ty + th + 1;
+        legs.push({ x: ax, y0: ax >= x0 && ax <= x0 + tw ? ly : ty + 6, y1: ay });
+        gA.append("line").attr("x1", ax).attr("x2", ax).attr("y1", ax >= x0 && ax <= x0 + tw ? ly : ty + 6).attr("y2", ay - 4).attr("stroke", C.MUTED).attr("stroke-width", 0.6);
         gA.append("circle").attr("cx", ax).attr("cy", ay).attr("r", 3).attr("fill", "none").attr("stroke", C.INK);
         used.push(e);
       });

@@ -1,6 +1,6 @@
 /* Carbon atlas, opening figure (version 1.3): the carbon price skyline. Every country, state or province with a carbon
    price rises as a column: height = price (2021 US$ a tonne), colour = type of instrument (tax, trading, both) and
-   price class, as on the flat map of section 1. MapLibre GL on a plain paper style (no base tiles): land drawn flat
+   price class (the flat map of section 1 was removed on 2026-12-10). MapLibre GL on a plain paper style (no base tiles): land drawn flat
    from data/carbon/geo.json, priced places extruded. Play glides the columns year by year; the map turns slowly while
    idle until the reader touches it. A list beside the map ranks the highest prices of the year; a click flies there.
    Two modes as on the map: listed price (World Bank, to 2026) and economy-wide effective price (ECP, to 2022).
@@ -22,7 +22,7 @@
     sk_show: "Show:", sk_l_lab: "Names and prices", sk_l_co2: "CO₂ emissions", sk_l_plan: "Planned carbon prices",
     sk_k_co2: "Grey ring: CO₂ emissions, the 20 largest emitters (area = tonnes)", sk_co2lab: "CO₂ {v} Mt", sk_k_plan: "Carbon price under development or consideration (2026)",
     sk_co2r: "CO₂ emissions, {y}:", sk_planned: "A carbon price is under development or consideration (2026).",
-    sk_nogl: "This view needs WebGL, which this browser does not offer. The flat map in section 1 shows the same prices.",
+    sk_nogl: "This view needs WebGL, which this browser does not offer. The figures below show the same prices by instrument.",
     sk_ecp_note: "Effective prices run to 2022."
   }, {
     sk_title: "Năm {y}, {n} quốc gia, bang và tỉnh có giá carbon; cột cao nhất là {name} với {p} US$ mỗi tấn",
@@ -37,7 +37,7 @@
     sk_show: "Hiện:", sk_l_lab: "Tên và giá", sk_l_co2: "Phát thải CO₂", sk_l_plan: "Giá carbon đang chuẩn bị",
     sk_k_co2: "Vòng xám: phát thải CO₂ của 20 nước phát thải lớn nhất (diện tích = số tấn)", sk_co2lab: "CO₂ {v} triệu tấn", sk_k_plan: "Giá carbon đang xây dựng hoặc đang cân nhắc (2026)",
     sk_co2r: "Phát thải CO₂ năm {y}:", sk_planned: "Đang xây dựng hoặc cân nhắc một mức giá carbon (2026).",
-    sk_nogl: "Hình này cần WebGL, trình duyệt này không hỗ trợ. Bản đồ phẳng ở mục 1 cho thấy cùng các mức giá.",
+    sk_nogl: "Hình này cần WebGL, trình duyệt này không hỗ trợ. Các hình bên dưới cho thấy cùng các mức giá theo từng công cụ.",
     sk_ecp_note: "Giá hiệu dụng có đến năm 2022."
   });
   var ML = "4.7.1", CDN = ["https://cdn.jsdelivr.net/npm/maplibre-gl@" + ML + "/dist/", "https://unpkg.com/maplibre-gl@" + ML + "/dist/"], mlP = null;

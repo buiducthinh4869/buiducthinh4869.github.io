@@ -35,7 +35,7 @@
     var tr = S.series.treated, un = S.series.untreated;
     T.title(fig, T.t("i_title", { y: Y[L], a: T.nf(tr.CHN.idx[L], 0), b: T.nf(tr.VNM.idx[L], 0) }));
     T.take(fig, T.t("i_take", { a: T.nf(un.CHN.idx[L], 0), b: T.nf(un.VNM.idx[L], 0), c: T.nf(un.all.idx[L], 0), y: Y[L] }));
-    var keys = SHOW.concat(["all"]), vals = [];
+    var keys = SHOW.concat(["all"]), vals = [], lit = T.lit(SHOW);
     [tr, un].forEach(function (g) { keys.forEach(function (k) { g[k].idx.forEach(function (v) { if (v != null) vals.push(v); }); }); });
     var yS = d3.scaleLog().domain([Math.min(40, d3.min(vals)), Math.max(200, d3.max(vals))]).nice();
     [["treated", T.t("i_tr")], ["untreated", T.t("i_un")]].forEach(function (P, pi) {
@@ -55,14 +55,17 @@
       var labs = [];
       keys.slice().reverse().forEach(function (k) {
         var pts = Y.map(function (y, j) { return { y: y, v: g[k].idx[j] }; });
-        svg.append("path").datum(pts).attr("fill", "none").attr("stroke", col(k)).attr("stroke-width", k === "VNM" || k === "CHN" ? 2.5 : 1.75)
-          .attr("stroke-dasharray", k === "all" ? "5 3" : null)
+        var on = k === "all" || lit(k);
+        svg.append("path").datum(pts).attr("fill", "none").attr("stroke", col(k)).attr("stroke-width", k === "all" ? 1.5 : on ? 2.75 : 1.25)
+          .attr("opacity", on ? 1 : 0.22).attr("stroke-dasharray", k === "all" ? "5 3" : null)
           .attr("d", d3.line().defined(function (d) { return d.v > 0; }).x(function (d) { return x(d.y); }).y(function (d) { return yS(d.v); }));
         labs.push({ k: k, y: yS(g[k].idx[L]) });
       });
       T.spread(labs, 13, m.t, H - m.b);
       svg.append("g").selectAll("text").data(labs).join("text").attr("x", pw - m.r + 6).attr("y", function (d) { return d.ly + 4; }).attr("font-size", 11)
-        .attr("fill", T.INK).text(function (d) { return nm(d.k) + " " + T.nf(g[d.k].idx[L], 0); });
+        .attr("fill", function (d) { return d.k === "all" ? T.MUTED : lit(d.k) ? T.ink(col(d.k)) : T.MUTED; }).attr("font-weight", function (d) { return d.k !== "all" && lit(d.k) ? 500 : 400; })
+        .attr("opacity", function (d) { return d.k === "all" || lit(d.k) ? 1 : 0.6; }).style("cursor", "pointer").on("click", function (ev, d) { T.toggleFocus(d.k); })
+        .text(function (d) { return nm(d.k) + " " + T.nf(g[d.k].idx[L], 0); });
       // hover: a band per year, the card lists every source
       var hl = svg.append("line").attr("y1", m.t).attr("y2", H - m.b).attr("stroke", T.INK).attr("visibility", "hidden");
       svg.append("g").selectAll("rect").data(Y).join("rect").attr("x", function (y) { return x(y) - (x(Y[1]) - x(Y[0])) / 2; }).attr("width", x(Y[1]) - x(Y[0]))
@@ -70,9 +73,14 @@
         .on("pointerenter pointermove", function (ev, y) {
           var j = Y.indexOf(y); hl.attr("x1", x(y)).attr("x2", x(y)).attr("visibility", "visible");
           T.tip.show(ev, T.card({ h: P[1] + " · " + y, rows: keys.map(function (k) { return [nm(k) + ":", T.nf(g[k].idx[j], 0) + " · " + T.usd(g[k].v[j])]; }), m: [T.t("i_idx")] }));
-        }).on("pointerleave", function () { hl.attr("visibility", "hidden"); T.tip.hide(); });
+        }).on("pointerleave", function () { hl.attr("visibility", "hidden"); T.tip.hide(); })
+        .on("click", function (ev, y) {   // the nearest line under the pointer goes in or out of focus
+          var j = Y.indexOf(y), py = d3.pointer(ev)[1], best = null, bd = 14;
+          SHOW.forEach(function (k) { var v = g[k].idx[j]; if (v > 0 && Math.abs(yS(v) - py) < bd) { bd = Math.abs(yS(v) - py); best = k; } });
+          if (best) T.toggleFocus(best);
+        });
     });
-    T.key(plot, keys.map(function (k) { return { k: k === "all" ? "dash" : "line", c: col(k), t: nm(k) }; }).concat([{ k: "dash", c: T.MUTED, w: 1, t: T.t("i_wave") }]));
+    T.key(plot, keys.map(function (k) { return { k: k === "all" ? "dash" : "line", c: col(k), t: nm(k) }; }).concat([{ k: "dash", c: T.MUTED, w: 1, t: T.t("i_wave") }, { k: "text", t: T.t("focus_h") }]));
   });
 
   // ------------------------------------------------------------------ 8. dumbbell: change in share of US imports
@@ -85,14 +93,15 @@
     var chn = rows.filter(function (q) { return q.c === "CHN"; })[0];
     T.title(fig, T.t("d_title", { c: T.cname(top[0].c), v: T.pp(top[0].dt, 1), y: yl }));
     if (chn) T.take(fig, T.t("d_take", { a: T.pp(chn.dt, 1), b: T.pp(chn.du, 1) }));
-    var m = { l: nar ? 104 : 130, r: 16, t: 8, b: 26 }, rh = 22, H = m.t + rh * top.length + m.b;
+    var m = { l: nar ? 104 : 130, r: 16, t: 8, b: 26 }, rh = 22, H = m.t + rh * top.length + m.b, lit = T.lit(top.map(function (d) { return d.c; }));
     var ext = d3.extent([].concat(top.map(function (d) { return d.dt; }), top.map(function (d) { return d.du; }), [0]));
     var x = d3.scaleLinear().domain(ext).nice().range([m.l, W - m.r]), svg = T.svg(plot, W, H, fig.querySelector(".cp-ftitle").textContent);
     svg.append("g").attr("transform", "translate(0," + (H - m.b) + ")").call(d3.axisBottom(x).ticks(nar ? 4 : 7).tickFormat(function (v) { return (v > 0 ? "+" : "") + T.nf(v * 100, 0); }).tickSize(-(H - m.t - m.b))).call(axisStyle).call(function (q) { q.select(".domain").remove(); });
     svg.append("line").attr("x1", x(0)).attr("x2", x(0)).attr("y1", m.t).attr("y2", H - m.b).attr("stroke", T.MUTED);
     plot.appendChild(T.el("p", "cp-note ta-axt", T.t("d_axis", { y: yl })));
-    var g = svg.append("g").selectAll("g").data(top).join("g").attr("transform", function (d, i) { return "translate(0," + (m.t + i * rh + rh / 2) + ")"; }).attr("tabindex", 0);
-    g.append("text").attr("x", m.l - 8).attr("y", 4).attr("text-anchor", "end").attr("font-size", 11.5).attr("fill", T.INK).attr("font-weight", function (d) { return d.c === "VNM" ? 500 : 400; }).text(function (d) { return T.cname(d.c); });
+    var g = svg.append("g").selectAll("g").data(top).join("g").attr("transform", function (d, i) { return "translate(0," + (m.t + i * rh + rh / 2) + ")"; }).attr("tabindex", 0)
+      .attr("opacity", function (d) { return lit(d.c) ? 1 : 0.35; }).style("cursor", "pointer").on("click", function (ev, d) { T.toggleFocus(d.c); });
+    g.append("text").attr("x", m.l - 8).attr("y", 4).attr("text-anchor", "end").attr("font-size", 11.5).attr("fill", function (d) { return lit(d.c) ? T.ink(T.ccol(d.c)) : T.INK; }).attr("font-weight", function (d) { return lit(d.c) ? 600 : 400; }).text(function (d) { return T.cname(d.c); });
     g.append("line").attr("x1", function (d) { return x(Math.min(d.dt, d.du)); }).attr("x2", function (d) { return x(Math.max(d.dt, d.du)); }).attr("stroke", T.RULE).attr("stroke-width", 2.5);
     g.append("circle").attr("cx", function (d) { return x(d.du); }).attr("r", 5).attr("fill", T.UNTREAT).attr("stroke", T.PAPER).attr("stroke-width", 2);
     g.append("circle").attr("cx", function (d) { return x(d.dt); }).attr("r", 5).attr("fill", T.TREAT).attr("stroke", T.PAPER).attr("stroke-width", 2);
@@ -101,6 +110,6 @@
       return T.card({ h: T.cname(d.c), rows: [[T.t("d_tr") + " · " + T.t("d_17"), T.pct(d.t17, 2)], [T.t("d_24", { y: yl }), T.pct(d.t24, 2)], [T.t("d_ch"), T.pp(d.dt, 2)],
         [T.t("d_un") + " · " + T.t("d_17"), T.pct(d.u17, 2)], [T.t("d_24", { y: yl }), T.pct(d.u24, 2)], [T.t("d_ch"), T.pp(d.du, 2)]] });
     });
-    T.key(plot, [{ k: "dot", c: T.TREAT, t: T.t("d_tr") }, { k: "dot", c: T.UNTREAT, t: T.t("d_un") }]);
+    T.key(plot, [{ k: "dot", c: T.TREAT, t: T.t("d_tr") }, { k: "dot", c: T.UNTREAT, t: T.t("d_un") }, { k: "text", t: T.t("focus_h") }]);
   });
 })();

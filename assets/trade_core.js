@@ -33,13 +33,13 @@
     fail: "The data for this figure could not be loaded.", nodata: "No data", year: "Year",
     share: "World share:", value: "Exports:", rca: "RCA:", spp: "SPP percentile:", c_conc: "Scarcity", c_ind: "Value-chain embeddedness",
     c_cap: "Capability", comp: "SPP components (z-scores):", reex: "Partly re-exports of goods made elsewhere.",
-    int: "Intermediate goods", cap: "Capital goods", cons: "Consumer goods", mix: "Mixed or not allocated",
+    focus_h: "Click a line, a bar or a name to bring a country forward; click again to let it fade. The chosen country is always in front.", int: "Intermediate goods", cap: "Capital goods", cons: "Consumer goods", mix: "Mixed or not allocated",
     bn: "US$ {v} bn", mn: "US$ {v} m", th: "US$ {v} thousand", tn: "US$ {v} trillion", rest: "Other exporters", s301: "US Section 301 tariff on China"
   }, {
     fail: "Không tải được dữ liệu cho hình này.", nodata: "Không có dữ liệu", year: "Năm",
     share: "Thị phần thế giới:", value: "Xuất khẩu:", rca: "RCA:", spp: "Phân vị SPP:", c_conc: "Độ khan hiếm", c_ind: "Gắn kết chuỗi giá trị",
     c_cap: "Năng lực", comp: "Ba thành phần SPP (điểm z):", reex: "Một phần là tái xuất hàng làm ở nơi khác.",
-    int: "Hàng trung gian", cap: "Tư liệu sản xuất", cons: "Hàng tiêu dùng", mix: "Hỗn hợp hoặc chưa phân loại",
+    focus_h: "Bấm vào một đường, một cột hoặc một tên để làm nổi một nước; bấm lại để làm mờ đi. Nước đang chọn luôn được làm nổi.", int: "Hàng trung gian", cap: "Tư liệu sản xuất", cons: "Hàng tiêu dùng", mix: "Hỗn hợp hoặc chưa phân loại",
     bn: "{v} tỷ US$", mn: "{v} triệu US$", th: "{v} nghìn US$", tn: "{v} nghìn tỷ US$", rest: "Các nước khác", s301: "Thuế Section 301 của Mỹ với Trung Quốc"
   });
 
@@ -242,6 +242,7 @@
     io.observe(e);
   };
   // mount(id, [json names], draw(fig, data...)): lazy; redraw on width and language change; one retry on failure
+  var FOCUS_FIGS = ["choke", "bump", "imports", "dumbbell"];
   T.mount = function (id, files, draw) {
     doc.querySelectorAll('figure[data-ta="' + id + '"]').forEach(function (fig) {
       function get() { return Promise.all([T.ready].concat(files.map(T.load))); }
@@ -259,6 +260,7 @@
           var to;
           window.addEventListener("resize", function () { clearTimeout(to); to = setTimeout(function () { go(false); }, 150); });
           T.onLang(function () { go(true); });
+          if (FOCUS_FIGS.indexOf(id) >= 0) { T.on("focus", function () { go(true); }); if (id === "imports" || id === "dumbbell") T.on("c", function () { go(true); }); }
         }, function (e) { T.fail(fig, e); });
       });
     });
@@ -410,7 +412,18 @@
   };
   T.st = { c: "VNM", k: null };
   (function () { var c = T.hs.get("c"), k = T.hs.get("k"); if (c && /^[A-Z]{3}$/.test(c)) T.st.c = c; if (k && /^\d{6}$/.test(k)) T.st.k = k; })();
-  var fns = { c: [], k: [] };
+  var fns = { c: [], k: [], focus: [] };
+  // focus: the countries drawn in full on the country charts (3, 5, 7, 8); the rest fade (Thinh, 2026-12-10). The chosen
+  // country is always in focus; a click on a line, a name or a bar adds a country or takes it out.
+  T.focus = [];
+  T.inFocus = function (iso) { return iso === T.st.c || T.focus.indexOf(iso) >= 0; };
+  T.toggleFocus = function (iso) {
+    if (!iso || iso === T.st.c || iso === "all" || iso === "rest" || iso === "_o") return;
+    var i = T.focus.indexOf(iso); if (i >= 0) T.focus.splice(i, 1); else T.focus.push(iso);
+    fns.focus.forEach(function (f) { try { f(); } catch (e) { warn(e); } });
+  };
+  // for one figure: is a country drawn in full? If no country of the figure is in focus, all are.
+  T.lit = function (isos) { var any = isos.some(T.inFocus); return function (c) { return !any || T.inFocus(c); }; };
   T.on = function (what, f) { fns[what].push(f); };
   T.setCountry = function (iso) {
     if (!iso || iso === T.st.c) return;

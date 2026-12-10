@@ -159,9 +159,9 @@
       var map = S.map = new ml.Map({
         container: box, attributionControl: false, dragRotate: !TZ, scrollZoom: false,
         cooperativeGestures: false, dragPan: !TZ, touchZoomRotate: !TZ, touchPitch: false, pitchWithRotate: false,
-        doubleClickZoom: !TZ, keyboard: false, boxZoom: !TZ, renderWorldCopies: false, maxPitch: 70, minZoom: 0, maxZoom: 6,
+        doubleClickZoom: !TZ, keyboard: false, boxZoom: !TZ, renderWorldCopies: true, maxPitch: 70, minZoom: VIEW.zoom, maxZoom: 6,   // no zooming out past the first view: the world would shrink inside the frame
         center: VIEW.center, zoom: VIEW.zoom, pitch: S.v === "2d" ? 0 : VIEW.pitch, bearing: S.v === "2d" ? 0 : VIEW.bearing,
-        style: { version: 8, sources: { g: { type: "geojson", data: fc, promoteId: "id" }, t: { type: "geojson", data: { type: "FeatureCollection", features: [] }, promoteId: "id" } }, layers: [
+        style: { version: 8, sky: { "sky-color": "#e3ecef", "horizon-color": "#e3ecef", "fog-color": "#e3ecef", "sky-horizon-blend": 1, "horizon-fog-blend": 1, "fog-ground-blend": 1 }, sources: { g: { type: "geojson", data: fc, promoteId: "id" }, t: { type: "geojson", data: { type: "FeatureCollection", features: [] }, promoteId: "id" } }, layers: [
           { id: "bg", type: "background", paint: { "background-color": "#e3ecef" } },   // sea, a light tint of the housing water colour
           { id: "land", type: "fill", source: "g", paint: { "fill-color": ["coalesce", ["feature-state", "base"], "#f1eee6"], "fill-outline-color": "#d6d1c5" } },
           { id: "vn", type: "line", source: "g", filter: ["==", ["get", "k"], "VNM"], paint: { "line-color": T.INK, "line-width": 1.6 } },
@@ -252,6 +252,7 @@
         var el = T.el("div", "cp-sky-lab"), a = T.cname(r.i), b = T.pct(r.s, 1);
         el.appendChild(T.el("span", null, a)); el.appendChild(T.el("b", null, b));
         if (r.i === "VNM") el.classList.add("ta-vn");
+        el.style.borderLeftColor = T.ccol(r.i);   // the country's identity colour
         var mk = new S.ml.Marker({ element: el, anchor: "bottom", offset: [0, -4] }).setLngLat(fid[r.i].properties.c).addTo(S.map);
         mk._w = Math.max(a.length, b.length) * 6.3 + 12; mk._ll = fid[r.i].properties.c; S.marks.push(mk);
       });
@@ -303,6 +304,7 @@
         var li = T.el("li"), b = T.el("button", "cp-sky-row" + (r.i === "VNM" ? " ta-vn" : "")); b.type = "button";
         if (r.i === "VNM" && rows.indexOf(r) >= top.length - 1 && rows.indexOf(r) > (nar ? 5 : 9)) li.setAttribute("value", rows.indexOf(r) + 1);
         var nm = T.el("span", "cp-sky-n", T.cname(r.i) + (fid[r.i] ? "" : " (" + T.t("sk_nopoly") + ")")), v = T.el("span", "cp-sky-v", T.pct(r.s, 1));
+        var cd = T.el("i", "ta-cdot"); cd.style.background = T.ccol(r.i); nm.insertBefore(cd, nm.firstChild);
         var trk = T.el("span", "cp-sky-trk"), fil = T.el("span", "cp-sky-fil");
         fil.style.width = (100 * r.s / mx).toFixed(1) + "%"; fil.style.background = colOf(r);
         trk.appendChild(fil); b.appendChild(nm); b.appendChild(v); b.appendChild(trk);

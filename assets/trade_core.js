@@ -33,13 +33,13 @@
     fail: "The data for this figure could not be loaded.", nodata: "No data", year: "Year",
     share: "World share:", value: "Exports:", rca: "RCA:", spp: "SPP percentile:", c_conc: "Scarcity", c_ind: "Value-chain embeddedness",
     c_cap: "Capability", comp: "SPP components (z-scores):", reex: "Partly re-exports of goods made elsewhere.",
-    int: "Intermediate goods", cap: "Capital goods", cons: "Consumer goods", mix: "Mixed or not allocated",
+    focus_h: "Click a line, a bar or a name to bring a country forward; click again to let it fade. The chosen country is always in front.", int: "Intermediate goods", cap: "Capital goods", cons: "Consumer goods", mix: "Mixed or not allocated",
     bn: "US$ {v} bn", mn: "US$ {v} m", th: "US$ {v} thousand", tn: "US$ {v} trillion", rest: "Other exporters", s301: "US Section 301 tariff on China"
   }, {
     fail: "Không tải được dữ liệu cho hình này.", nodata: "Không có dữ liệu", year: "Năm",
     share: "Thị phần thế giới:", value: "Xuất khẩu:", rca: "RCA:", spp: "Phân vị SPP:", c_conc: "Độ khan hiếm", c_ind: "Gắn kết chuỗi giá trị",
     c_cap: "Năng lực", comp: "Ba thành phần SPP (điểm z):", reex: "Một phần là tái xuất hàng làm ở nơi khác.",
-    int: "Hàng trung gian", cap: "Tư liệu sản xuất", cons: "Hàng tiêu dùng", mix: "Hỗn hợp hoặc chưa phân loại",
+    focus_h: "Bấm vào một đường, một cột hoặc một tên để làm nổi một nước; bấm lại để làm mờ đi. Nước đang chọn luôn được làm nổi.", int: "Hàng trung gian", cap: "Tư liệu sản xuất", cons: "Hàng tiêu dùng", mix: "Hỗn hợp hoặc chưa phân loại",
     bn: "{v} tỷ US$", mn: "{v} triệu US$", th: "{v} nghìn US$", tn: "{v} nghìn tỷ US$", rest: "Các nước khác", s301: "Thuế Section 301 của Mỹ với Trung Quốc"
   });
 
@@ -105,6 +105,18 @@
   });
   T.CH = function (k) { return CHC[+String(k).slice(0, 2)] || T.MUTED; };
   T.cls = cls;
+  // one identity colour per country, the same on every figure (Thinh, 2026-12-10): twelve countries that the atlas shows
+  // most often have their own; every other country takes a muted colour of its region
+  T.CCOL = { CHN: "#c23b2e", VNM: "#c98a00", USA: "#2b5fa8", MEX: "#2e8b57", KOR: "#7a4fa3", TWN: "#13868a",
+    IND: "#e0782f", DEU: "#555b61", JPN: "#c2185b", THA: "#8a6a3f", MYS: "#4f6bd0", IDN: "#8c9a1d" };
+  T.RCOL = { eap: "#8fa3b8", eca: "#9a8fb0", lac: "#8fb39a", mena: "#c4a27a", nam: "#7f95b5", sas: "#c79a7a", ssa: "#a89a6e" };
+  var REG = null;
+  T.creg = function (iso) {
+    if (!REG) { REG = {}; ((T.C && T.C.rows) || []).forEach(function (r) { REG[r[0]] = r[3]; }); }
+    return REG[iso];
+  };
+  T.ccol = function (iso) { return T.CCOL[iso] || T.RCOL[T.creg(iso)] || "#b9b5aa"; };
+  T.rname = function (iso) { var r = T.creg(iso), R = T.C && T.C.regions && T.C.regions[r]; return R ? R[T.vi() ? 1 : 0] : ""; };
   // a text tone of a colour, dark enough to read on paper
   T.ink = function (col) { var h = d3.hcl(col); return h.l <= 46 ? d3.rgb(col).formatHex() : d3.hcl(h.h, Math.min(h.c, 60), 46).formatHex(); };
   // a 7-step light-to-dark ramp in the hue of a product's industry (opening map: SPP and RCA classes)
@@ -230,6 +242,7 @@
     io.observe(e);
   };
   // mount(id, [json names], draw(fig, data...)): lazy; redraw on width and language change; one retry on failure
+  var FOCUS_FIGS = ["choke", "bump", "imports", "dumbbell"];
   T.mount = function (id, files, draw) {
     doc.querySelectorAll('figure[data-ta="' + id + '"]').forEach(function (fig) {
       function get() { return Promise.all([T.ready].concat(files.map(T.load))); }
@@ -247,6 +260,7 @@
           var to;
           window.addEventListener("resize", function () { clearTimeout(to); to = setTimeout(function () { go(false); }, 150); });
           T.onLang(function () { go(true); });
+          if (FOCUS_FIGS.indexOf(id) >= 0) { T.on("focus", function () { go(true); }); if (id === "imports" || id === "dumbbell") T.on("c", function () { go(true); }); }
         }, function (e) { T.fail(fig, e); });
       });
     });
@@ -399,7 +413,18 @@
   // tm: "exp" (default) or "imp", the Exports | Imports switch shared by the opening map, section 1 and section 11
   T.st = { c: "VNM", k: null, tm: "exp" };
   (function () { var c = T.hs.get("c"), k = T.hs.get("k"); if (c && /^[A-Z]{3}$/.test(c)) T.st.c = c; if (k && /^\d{6}$/.test(k)) T.st.k = k; if (T.hs.get("tm") === "imp") T.st.tm = "imp"; })();
-  var fns = { c: [], k: [], tm: [] };
+  var fns = { c: [], k: [], focus: [], tm: [] };
+  // focus: the countries drawn in full on the country charts (3, 5, 7, 8); the rest fade (Thinh, 2026-12-10). The chosen
+  // country is always in focus; a click on a line, a name or a bar adds a country or takes it out.
+  T.focus = [];
+  T.inFocus = function (iso) { return iso === T.st.c || T.focus.indexOf(iso) >= 0; };
+  T.toggleFocus = function (iso) {
+    if (!iso || iso === T.st.c || iso === "all" || iso === "rest" || iso === "_o") return;
+    var i = T.focus.indexOf(iso); if (i >= 0) T.focus.splice(i, 1); else T.focus.push(iso);
+    fns.focus.forEach(function (f) { try { f(); } catch (e) { warn(e); } });
+  };
+  // for one figure: is a country drawn in full? If no country of the figure is in focus, all are.
+  T.lit = function (isos) { var any = isos.some(T.inFocus); return function (c) { return !any || T.inFocus(c); }; };
   T.on = function (what, f) { fns[what].push(f); };
   T.setMode = function (m) {
     m = m === "imp" ? "imp" : "exp"; if (m === T.st.tm) return;

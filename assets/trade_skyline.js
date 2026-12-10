@@ -16,20 +16,20 @@
     sk_sum: "{p} (HS {k}) · world exports {X} · concentration (HHI) {h} · {n} countries with 1% or more · leader {lead} ({s})",
     sk_t1: "On the US Section 301 lists (from list {l}, up to {tau}% at end 2019).", sk_t0: "Not on the US Section 301 lists of 2018–2019.", sk_tn: "Section 301: no US tariff line matches this product code (no data).",
     sk_list: "Largest shares in {y}", sk_turn: "Turn", sk_h: "Column height = share of world exports",
-    sk_col: "Colour by:", sk_m_spp: "SPP", sk_m_rca: "RCA", sk_m_bec: "End use",
+    sk_col: "Colour by:", sk_m_spp: "SPP", sk_m_rca: "RCA",
     sk_find: "Find a product: HS code or name", sk_hint: "Drag to move; the Turn slider turns the map; on a phone, one finger moves the map and two fingers zoom and turn.",
     sk_nogl: "This view needs WebGL, which this browser does not offer. The ranking list beside it shows the same shares.",
-    sk_nopoly: "not on the map", sk_bec: "Colour: end use of the product ({g})", sk_vn: "Vietnam: ink outline"
+    sk_nopoly: "not on the map", sk_vn: "Vietnam: ink outline"
   }, {
     sk_ch: "Chương HS", sk_title: "Năm {y}, {lead} chiếm {s} xuất khẩu {p} của thế giới; {n} nước có từ 1% trở lên",
     sk_title1: "Năm {y}, không nước nào đạt 1% xuất khẩu {p} của thế giới",
     sk_sum: "{p} (HS {k}) · xuất khẩu thế giới {X} · mức tập trung (HHI) {h} · {n} nước có từ 1% trở lên · dẫn đầu {lead} ({s})",
     sk_t1: "Thuộc danh sách thuế Section 301 của Mỹ (từ danh sách {l}, tối đa {tau}% cuối 2019).", sk_t0: "Không thuộc danh sách thuế Section 301 của Mỹ 2018–2019.", sk_tn: "Section 301: không có dòng thuế nào của Mỹ khớp với mã sản phẩm này (không có dữ liệu).",
     sk_list: "Thị phần lớn nhất năm {y}", sk_turn: "Xoay", sk_h: "Chiều cao cột = thị phần xuất khẩu thế giới",
-    sk_col: "Màu theo:", sk_m_spp: "SPP", sk_m_rca: "RCA", sk_m_bec: "Mục đích sử dụng",
+    sk_col: "Màu theo:", sk_m_spp: "SPP", sk_m_rca: "RCA",
     sk_find: "Tìm sản phẩm: mã HS hoặc tên", sk_hint: "Kéo để di chuyển; thanh Xoay để xoay bản đồ; trên điện thoại, một ngón tay để di chuyển, hai ngón tay để phóng to và xoay.",
     sk_nogl: "Hình này cần WebGL, trình duyệt này không hỗ trợ. Danh sách xếp hạng bên cạnh cho thấy cùng các thị phần.",
-    sk_nopoly: "không có trên bản đồ", sk_bec: "Màu: mục đích sử dụng của sản phẩm ({g})", sk_vn: "Việt Nam: viền mực"
+    sk_nopoly: "không có trên bản đồ", sk_vn: "Việt Nam: viền mực"
   });
   var ML = "4.7.1", CDN = ["https://cdn.jsdelivr.net/npm/maplibre-gl@" + ML + "/dist/", "https://unpkg.com/maplibre-gl@" + ML + "/dist/"], mlP = null;
   function tag(t, a) {
@@ -56,7 +56,7 @@
     var S = fig._sky;
     if (S) { S.relabel(); if (S.map) S.map.resize(); return; }
     var plot = T.plot(fig), TZ = fig.getAttribute("data-teaser");
-    S = fig._sky = { v: TZ ? "3d" : (T.hs.get("sv") === "2d" ? "2d" : "3d"), mode: TZ ? "spp" : ({ rca: "rca", bec: "bec" }[T.hs.get("sm")] || "spp") };
+    S = fig._sky = { v: TZ ? "3d" : (T.hs.get("sv") === "2d" ? "2d" : "3d"), mode: TZ ? "spp" : (T.hs.get("sm") === "rca" ? "rca" : "spp") };
     var nar = T.narrow(plot.clientWidth), Y = T.Y;
     // ---------------------------------------------------------------- layout
     var keyBox = T.el("div", "cp-key-col"), wrap = T.el("div", "cp-sky-wrap"), box = T.el("div", "cp-sky-map"), side = T.el("div", "cp-sky-side");
@@ -82,7 +82,7 @@
       if (modeBar) {
         modeBar.textContent = ""; modeBar.appendChild(T.el("span", "cp-sky-lt", T.t("sk_col")));
         var seg = T.el("span", "se-seg"); modeBar.appendChild(seg);
-        T.seg(seg, [["spp", T.t("sk_m_spp")], ["rca", T.t("sk_m_rca")], ["bec", T.t("sk_m_bec")]], S.mode, function (m) { S.mode = m; T.hs.set("sm", m === "spp" ? null : m); paint("mode"); });
+        T.seg(seg, [["spp", T.t("sk_m_spp")], ["rca", T.t("sk_m_rca")]], S.mode, function (m) { S.mode = m; T.hs.set("sm", m === "spp" ? null : m); paint("mode"); });
       }
       if (srch) srch._relabel();
       if (S.F) paint("lang");
@@ -127,9 +127,10 @@
     }
     function rowsOf(y) { var r = S.F && S.F.y[String(y)]; return r ? r.map(T.row) : []; }
     function colOf(r) {
-      if (S.mode === "rca") return T.rcaCol(r.rca);
-      if (S.mode === "bec") { var p = T.prod(S.k); return T.BEC[p && p[3]] || T.MUTED; }
-      return T.sppCol(r.pct);
+      // the hue of the product's industry, lighter to darker by SPP or RCA class (Thinh, 2026-12-10: one tone per industry)
+      var ramp = T.sramp(S.k);
+      if (S.mode === "rca") return r.rca == null ? T.NONE : ramp[T.cls(r.rca, T.RCAB)];
+      return r.pct == null ? T.NONE : ramp[T.cls(r.pct, T.SPPB)];
     }
     // ---------------------------------------------------------------- the map
     var cur = {}, shown = {}, anim = null, hov = null;
@@ -258,11 +259,12 @@
       var sec = T.sect(S.k), h = fig.querySelector(".cp-ftitle"), tx = h ? h.textContent : "", ix = tx.indexOf(name);
       if (h && ix >= 0) {
         h.textContent = ""; h.appendChild(document.createTextNode(tx.slice(0, ix)));
-        var hl = T.el("span", "ta-hl", name); hl.style.color = T.onDark(sec[3]) ? sec[3] : d3.color(sec[3]).darker(0.9).formatHex(); h.appendChild(hl);
+        var hl = T.el("span", "ta-hl", name); hl.style.color = T.ink(sec[3]); h.appendChild(hl);
         h.appendChild(document.createTextNode(tx.slice(ix + name.length)));
       }
       prodMark.textContent = ""; prodMark.style.setProperty("--hl", sec[3]);
-      prodMark.appendChild(T.el("div", "ta-sky-sec", T.sname(sec) + " · " + T.t("sk_ch") + " " + S.k.slice(0, 2)));
+      var se = T.el("div", "ta-sky-sec", T.sname(sec) + " · " + T.t("sk_ch") + " " + S.k.slice(0, 2)); se.style.color = T.ink(sec[3]); prodMark.appendChild(se);
+      var bec = (p && p[3]) ? T.t(p[3]) : ""; if (bec) prodMark.appendChild(T.el("div", "ta-sky-hs", bec));
       prodMark.appendChild(T.el("div", "ta-sky-pn", T.pshort(S.k, 64)));
       prodMark.appendChild(T.el("div", "ta-sky-hs", "HS " + S.k + " · " + T.usd(st[0])));
       sum.textContent = T.t("sk_sum", { p: T.pname(S.k), k: S.k, X: T.usd(st[0]), h: T.nf(st[1], 3), n: st[2], lead: lead, s: T.pct(st[4], 1) });
@@ -290,8 +292,7 @@
     }
     function keys() {
       keyBox.textContent = "";
-      if (S.mode === "bec") { var p = T.prod(S.k); keyBox.appendChild(T.key(null, [{ k: "box", c: T.BEC[p && p[3]] || T.MUTED, t: T.t("sk_bec", { g: T.t((p && p[3]) || "mix") }) }])); }
-      else keyBox.appendChild(S.mode === "rca" ? T.rcaKey() : T.sppKey());
+      keyBox.appendChild(S.mode === "rca" ? T.rcaKey(T.sramp(S.k)) : T.sppKey(T.sramp(S.k)));
       var k2 = T.key(null, [{ k: "box", c: T.PAPER, s: T.INK, t: T.t("sk_vn") }]); keyBox.appendChild(k2);
       keyBox.appendChild(T.el("span", "cp-key ta-hkey", T.t("sk_h")));
     }

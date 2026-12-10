@@ -7,13 +7,13 @@
   if (!T || !window.d3) return;
   T.add({
     s_title: "In {y}, {a} of {c}'s products had RCA below 1 but an SPP percentile above 50; {b} had RCA of 1 or more and a percentile below 50",
-    s_take: "Across all positions of {y}, the rank correlation between RCA and SPP was {r}.", s_cloud: "Positions of all countries (sample)", s_mine: "{c}",
+    s_take: "Across all positions of {y}, the rank correlation between RCA and SPP was {r}.", s_cloud: "Positions of all countries (sample)", s_mine: "{c}", s_mine2: "{c}: dots in the colour of each product's chapter, as in section 1",
     s_x: "RCA (log scale)", s_y: "SPP percentile", s_q1: "Low RCA, strong position", s_q2: "High RCA, weak position",
     p_title: "{c} in {k}, {y}: SPP percentile {p}", p_title0: "{c} in {k}, {y}: no SPP (fewer than two parts)", p_spp: "SPP (average)", p_none: "no data",
     p_take: "Strongest part: {a}; weakest: {b}.", p_two: "This exporter is not in the OECD tables, so embeddedness is missing and the SPP rests on two parts."
   }, {
     s_title: "Năm {y}, {a} sản phẩm của {c} có RCA dưới 1 nhưng phân vị SPP trên 50; {b} sản phẩm có RCA từ 1 trở lên nhưng phân vị dưới 50",
-    s_take: "Trên mọi vị thế năm {y}, tương quan thứ hạng giữa RCA và SPP là {r}.", s_cloud: "Vị thế của mọi nước (mẫu)", s_mine: "{c}",
+    s_take: "Trên mọi vị thế năm {y}, tương quan thứ hạng giữa RCA và SPP là {r}.", s_cloud: "Vị thế của mọi nước (mẫu)", s_mine: "{c}", s_mine2: "{c}: chấm mang màu chương của từng sản phẩm, như ở mục 1",
     s_x: "RCA (thang logarit)", s_y: "Phân vị SPP", s_q1: "RCA thấp, vị thế mạnh", s_q2: "RCA cao, vị thế yếu",
     p_title: "{c} ở {k}, năm {y}: phân vị SPP {p}", p_title0: "{c} ở {k}, năm {y}: không có SPP (ít hơn hai thành phần)", p_spp: "SPP (trung bình)", p_none: "không có dữ liệu",
     p_take: "Thành phần mạnh nhất: {a}; yếu nhất: {b}.", p_two: "Nước xuất khẩu này không có trong bảng OECD, nên thành phần gắn kết chuỗi giá trị để trống và SPP dựa trên hai thành phần."
@@ -50,7 +50,7 @@
           .attr("r", 1.6).attr("fill", "#b9b5aa").attr("opacity", 0.5);
         mine.forEach(function (r) { r.cx = x(r.rca); r.cy = yS(r.pct); });
         svg.append("g").selectAll("circle").data(mine).join("circle").attr("cx", function (r) { return r.cx; }).attr("cy", function (r) { return r.cy; })
-          .attr("r", 2.6).attr("fill", T.sppCol(100)).attr("stroke", T.PAPER).attr("stroke-width", 0.6).attr("opacity", 0.85);
+          .attr("r", 2.8).attr("fill", function (r) { return T.CH(r.k); }).attr("stroke", T.PAPER).attr("stroke-width", 0.6).attr("opacity", 0.85);
         svg.append("text").attr("class", "halo").attr("x", x(1) - 6).attr("y", m.t + 24).attr("text-anchor", "end").attr("font-size", 11).attr("fill", T.INK).attr("font-weight", 500).text(T.t("s_q1"));
         svg.append("text").attr("class", "halo").attr("x", x(1) + 6).attr("y", H - m.b - 8).attr("font-size", 11).attr("fill", T.INK).attr("font-weight", 500).text(T.t("s_q2"));
         if (mine.length) {
@@ -61,7 +61,7 @@
             hl.attr("cx", r.cx).attr("cy", r.cy).attr("visibility", "visible"); T.tip.show(ev, T.posCard(iso, r.k, y, r));
           }).on("pointerleave", function () { hl.attr("visibility", "hidden"); T.tip.hide(); });
         }
-        T.key(plot, [{ k: "dot", c: "#b9b5aa", t: T.t("s_cloud") }, { k: "dot", c: T.sppCol(100), t: T.t("s_mine", { c: T.cname(iso) }) }]);
+        T.key(plot, [{ k: "dot", c: "#b9b5aa", t: T.t("s_cloud") }, { k: "dot", c: T.INK, t: T.t("s_mine2", { c: T.cname(iso) }) }]);
       }).catch(function (e) { T.fail(fig, e); });
     }
     draw();
@@ -87,6 +87,7 @@
         if (!r) { plot.appendChild(T.el("p", "cp-note", T.t("nodata"))); T.title(fig, T.cname(iso) + " · " + y); return; }
         var name = T.pshort(k, 50);
         T.title(fig, r.pct == null ? T.t("p_title0", { c: T.cname(iso), k: name, y: y }) : T.t("p_title", { c: T.cname(iso), k: name, y: y, p: T.nf(r.pct, 0) }));
+        T.hlTitle(fig, name, k);
         var parts = [["c_conc", T.t("c_conc")], ["c_ind", T.t("c_ind")], ["c_cap", T.t("c_cap")], ["spp", T.t("p_spp")]];
         var have = parts.slice(0, 3).filter(function (p) { return r[p[0]] != null; }).sort(function (a, b) { return r[b[0]] - r[a[0]]; });
         T.take(fig, have.length >= 2 ? T.t("p_take", { a: have[0][1], b: have[have.length - 1][1] }) : "");
@@ -100,7 +101,7 @@
           svg.append("text").attr("x", m.l - 8).attr("y", cy + 4).attr("text-anchor", "end").attr("font-size", nar ? 11 : 12).attr("fill", T.INK).attr("font-weight", isS ? 500 : 400).text(p[1]);
           if (v == null) { svg.append("text").attr("x", x(0) + 6).attr("y", cy + 4).attr("font-size", 11).attr("fill", T.MUTED).text(T.t("p_none")); return; }
           var bar = svg.append("rect").attr("x", Math.min(x(0), x(v))).attr("width", Math.max(1, Math.abs(x(v) - x(0)))).attr("y", cy - 9).attr("height", 18)
-            .attr("fill", isS ? T.INK : T.SPPR[4]).attr("rx", 2);
+            .attr("fill", isS ? T.INK : T.CH(k)).attr("rx", 2);
           svg.append("text").attr("class", "halo").attr("x", v >= 0 ? Math.min(x(v) + 5, W - 36) : x(0) + 5).attr("y", cy + 4).attr("text-anchor", "start").attr("font-size", 11).attr("fill", T.INK).text(T.z(v));
           T.hover(bar, function () { return T.posCard(iso, k, y, r); });
         });

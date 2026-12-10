@@ -101,7 +101,7 @@
           T.tip.show(ev, T.card({ h: cn + " · " + yy, rows: [[T.t("u_tot"), bn(tot)]].concat(order.slice(0, 8).map(function (s) {
             return [T.sname(s), bn(gx[yy][s[0]] || 0) + " (" + T.pct((gx[yy][s[0]] || 0) / tot, 0) + ")"]; })) }));
         }).on("pointerleave", function () { vl.attr("opacity", 0); T.tip.hide(); });
-        T.key(pa, order.map(function (s) { return { k: "box", c: s[3], t: T.sname(s) }; }));
+        T.key(pa, order.map(function (s) { return { k: "box", c: s[3], t: T.sname(s), tone: 1 }; }));
       }
 
       // ---- export mix (donut) and the ten largest exports (bars)
@@ -174,14 +174,14 @@
         if (dom) sb.append("line").attr("x1", xb(0.5)).attr("x2", xb(0.5)).attr("y1", 0).attr("y2", Hb).attr("stroke", T.MUTED).attr("stroke-dasharray", "3 3");
         var r = sb.append("g").selectAll("g").data(rs).join("g").attr("transform", function (d, i) { return "translate(0," + (i * rh + 4) + ")"; }).style("cursor", "pointer")
           .on("click", function (ev, d) { go(d.k); });
-        r.append("text").attr("x", 0).attr("y", 9).attr("dy", "0.35em").attr("font-size", 11.5).attr("fill", T.INK).text(function (d) { return trunc(T.pshort(d.k, 60), lw); });
+        r.append("text").attr("x", 0).attr("y", 9).attr("dy", "0.35em").attr("font-size", 11.5).attr("fill", function (d) { return T.ink(T.CH(d.k)); }).text(function (d) { return trunc(T.pshort(d.k, 60), lw); });
         r.append("rect").attr("x", xb.range()[0]).attr("y", 2).attr("height", 15).attr("rx", 2).attr("width", function (d) { return Math.max(2, xb(val(d)) - xb.range()[0]); })
-          .attr("fill", function (d) { return T.sect(d.k)[3]; }).attr("tabindex", 0);
+          .attr("fill", function (d) { return T.CH(d.k); }).attr("tabindex", 0);
         r.append("text").attr("x", function (d) { return xb(val(d)) + 5; }).attr("y", 9).attr("dy", "0.35em").attr("font-size", 11).attr("font-weight", 500).attr("fill", T.INK).text(a);
         r.append("text").attr("x", function (d) { return xb(val(d)) + 5; }).attr("y", 9).attr("dy", "1.55em").attr("font-size", 9.5).attr("fill", T.MUTED).text(b);
         T.hover(r, card || function (d) {
           var s = T.sect(d.k);
-          return T.card({ h: T.pshort(d.k, 60) + " (HS " + d.k + ")", sw: s[3], rows: [[a(d), b(d)]], m: [T.sname(s) + " · " + T.t("u_go")] });
+          return T.card({ h: T.pshort(d.k, 60) + " (HS " + d.k + ")", sw: T.CH(d.k), rows: [[a(d), b(d)]], m: [T.sname(s) + " · " + T.t("u_go")] });
         });
       }
       function trunc(t, px) { var n = Math.floor(px / 6.1); return t.length > n ? t.slice(0, n - 1) + "…" : t; }

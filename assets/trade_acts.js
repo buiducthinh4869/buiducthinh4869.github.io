@@ -9,14 +9,14 @@
   T.add({
     cfind: "Country: type a name or code", b_title: "In {y}, {c} exported {X}; products with RCA of 1 or more made up {p} of it",
     b_take: "Largest export in {y}: {k} ({p} of the country's exports, {s} of the world market).", b_rest: "Smaller products, chapter {h}",
-    b_n: "{n} products", b_sh: "Share of the country's exports:", b_spec: "RCA of 1 or more", b_nspec: "RCA below 1", b_restk: "Products below the threshold", b_shade: "Full colour: RCA of 1 or more; light: RCA below 1; pale: small products grouped by chapter",
+    b_n: "{n} products", b_sh: "Share of the country's exports:", b_spec: "RCA of 1 or more", b_nspec: "RCA below 1", b_restk: "Products below the threshold", b_shade: "Each chapter has its own shade of its industry's colour. Full colour: RCA of 1 or more; light: RCA below 1; pale: small products grouped by chapter",
     b_thr: "Products below US$ {v} m are grouped by chapter for this country.", ch: "Chapter",
     r_title: "{c}'s ten largest exports of {y}: RCA from {y0} to {y1}", r_take: "RCA of 1 or more: {a} of the {n0} with data in {y0}; {b} of {n1} in {y1}.",
     q_title: "In {y}, {n} products had one country selling at least half of world exports; {c} held {m} of them",
     q_take: "{c} held {m} chokepoint products in {y} ({m0} in {y0}).", q_take0: "{c} held no chokepoint product in {y}.", q_other: "Other countries",
     q_card: "{n} products with {s} or more of world exports", h_title: "In {y}, the median market for parts and materials had an HHI of {a}, against {b} for consumer goods",
     h_take: "{c} was the largest seller of {n} products in {y}; {m} of them parts and materials.", h_ring: "Largest seller: {c}",
-    h_med: "Median", h_lead: "Largest seller:", h_hhi: "HHI:", h_axis: "Market concentration (HHI), log scale: fewer sellers to the right",
+    h_med: "Median", h_dotcol: "Dot colour: the product's chapter, as in section 1.", h_lead: "Largest seller:", h_hhi: "HHI:", h_axis: "Market concentration (HHI), log scale: fewer sellers to the right",
     f_title: "Fitness ranks from {y0} to {y1}: the {n} highest of {y1}, and {c}", f_title0: "Fitness ranks from {y0} to {y1}: the {n} highest of {y1}", f_take: "{c} ranked {a} of {n} in {y0} and {b} of {m} in {y1}.",
     f_rank: "Fitness rank:", f_of: "{r} of {n}", f_none: "not ranked (exports below US$ 1 billion)",
     t_title: "{c}: Fitness rank {a} in {y0}, {b} in {y1}", t_add: "Add a country to compare", t_lf: "Fitness (log)", t_nr: "Products with RCA of 1 or more",
@@ -24,14 +24,14 @@
   }, {
     cfind: "Quốc gia: gõ tên hoặc mã", b_title: "Năm {y}, {c} xuất khẩu {X}; các sản phẩm có RCA từ 1 trở lên chiếm {p}",
     b_take: "Mặt hàng xuất khẩu lớn nhất năm {y}: {k} ({p} xuất khẩu của nước này, {s} thị trường thế giới).", b_rest: "Sản phẩm nhỏ, chương {h}",
-    b_n: "{n} sản phẩm", b_sh: "Tỷ trọng trong xuất khẩu của nước:", b_spec: "RCA từ 1 trở lên", b_nspec: "RCA dưới 1", b_restk: "Sản phẩm dưới ngưỡng", b_shade: "Màu đậm: RCA từ 1 trở lên; màu nhạt: RCA dưới 1; màu rất nhạt: sản phẩm nhỏ gộp theo chương",
+    b_n: "{n} sản phẩm", b_sh: "Tỷ trọng trong xuất khẩu của nước:", b_spec: "RCA từ 1 trở lên", b_nspec: "RCA dưới 1", b_restk: "Sản phẩm dưới ngưỡng", b_shade: "Mỗi chương có một sắc riêng trong tông màu của ngành. Màu đậm: RCA từ 1 trở lên; màu nhạt: RCA dưới 1; màu rất nhạt: sản phẩm nhỏ gộp theo chương",
     b_thr: "Với nước này, các sản phẩm dưới {v} triệu US$ được gộp theo chương.", ch: "Chương",
     r_title: "Mười mặt hàng xuất khẩu lớn nhất năm {y} của {c}: RCA từ {y0} đến {y1}", r_take: "RCA từ 1 trở lên: {a} trong {n0} mặt hàng có số liệu năm {y0}; {b} trong {n1} năm {y1}.",
     q_title: "Năm {y}, {n} sản phẩm có một nước bán từ một nửa xuất khẩu thế giới trở lên; {c} nắm {m} sản phẩm trong số đó",
     q_take: "{c} nắm {m} sản phẩm điểm nghẽn năm {y} ({m0} năm {y0}).", q_take0: "{c} không nắm sản phẩm điểm nghẽn nào năm {y}.", q_other: "Các nước khác",
     q_card: "{n} sản phẩm có từ {s} xuất khẩu thế giới", h_title: "Năm {y}, thị trường linh kiện và nguyên liệu ở mức trung vị có HHI {a}, so với {b} của hàng tiêu dùng",
     h_take: "{c} là nước bán lớn nhất của {n} sản phẩm năm {y}; {m} trong số đó là linh kiện và nguyên liệu.", h_ring: "Nước bán lớn nhất: {c}",
-    h_med: "Trung vị", h_lead: "Nước bán lớn nhất:", h_hhi: "HHI:", h_axis: "Mức tập trung thị trường (HHI), thang logarit: càng sang phải càng ít người bán",
+    h_med: "Trung vị", h_dotcol: "Màu chấm: chương của sản phẩm, như ở mục 1.", h_lead: "Nước bán lớn nhất:", h_hhi: "HHI:", h_axis: "Mức tập trung thị trường (HHI), thang logarit: càng sang phải càng ít người bán",
     f_title: "Thứ hạng Fitness từ {y0} đến {y1}: {n} nước cao nhất năm {y1}, và {c}", f_title0: "Thứ hạng Fitness từ {y0} đến {y1}: {n} nước cao nhất năm {y1}", f_take: "{c} xếp hạng {a} trên {n} năm {y0} và {b} trên {m} năm {y1}.",
     f_rank: "Hạng Fitness:", f_of: "{r} trên {n}", f_none: "không xếp hạng (xuất khẩu dưới 1 tỷ US$)",
     t_title: "{c}: hạng Fitness {a} năm {y0}, {b} năm {y1}", t_add: "Thêm một nước để so sánh", t_lf: "Fitness (logarit)", t_nr: "Số sản phẩm có RCA từ 1 trở lên",
@@ -64,7 +64,7 @@
         if (!rows.length || !tot) { plot.appendChild(T.el("p", "cp-note", T.t("nodata"))); T.title(fig, T.cname(iso) + " · " + y); T.take(fig, ""); return; }
         var spec = d3.sum(rows, function (r) { return r.rca >= 1 ? r.x : 0; });
         // colour = industry group; full colour for RCA of 1 or more, a light tint below 1, a pale tint for grouped small products
-        function fillOf(r) { var s = T.sect(r.rest ? r.h : r.k)[3]; return r.rest ? T.light(s, 0.78) : r.rca >= 1 ? s : T.light(s, 0.55); }
+        function fillOf(r) { var s = T.CH(r.rest ? r.h : r.k); return r.rest ? T.light(s, 0.78) : r.rca >= 1 ? s : T.light(s, 0.62); }
         T.title(fig, T.t("b_title", { y: y, c: T.cname(iso), X: T.usd(tot), p: T.pct(spec / tot, 0) }));
         T.take(fig, T.t("b_take", { y: y, k: T.pshort(rows[0].k, 50) + " (HS " + rows[0].k + ")", p: T.pct(rows[0].x / tot, 1), s: T.pct(rows[0].s, 1) }));
         var byCh = {};
@@ -96,7 +96,7 @@
         });
         // key: the industry groups present, largest first, then how the shade reads
         var gs = root.children.map(function (d) { return d.data.s; });
-        T.key(plot, gs.map(function (s) { return { k: "box", c: s[3], t: T.sname(s) }; }).concat([{ k: "text", t: T.t("b_shade") }]));
+        T.key(plot, gs.map(function (s) { return { k: "box", c: s[3], t: T.sname(s), tone: 1 }; }).concat([{ k: "text", t: T.t("b_shade") }]));
       }).catch(function (e) { T.fail(fig, e); });
     }
     draw();
@@ -125,16 +125,16 @@
       ser.forEach(function (s, i) {
         var g = svg.append("g").attr("transform", "translate(" + (i % cols) * cw + "," + Math.floor(i / cols) * ch + ")");
         var nm = T.pshort(s.k, Math.floor((cw - 8) / 6)), nmax = Math.floor((cw - 8) / 6.2);
-        g.append("text").attr("x", 4).attr("y", 13).attr("font-size", 11).attr("fill", T.INK).text(nm.length > nmax ? nm.slice(0, nmax - 1) + "…" : nm);
+        g.append("text").attr("x", 4).attr("y", 13).attr("font-size", 11).attr("fill", T.ink(T.CH(s.k))).attr("font-weight", 500).text(nm.length > nmax ? nm.slice(0, nmax - 1) + "…" : nm);
         g.append("text").attr("x", 4).attr("y", 26).attr("font-size", 10).attr("fill", T.MUTED).text("HS " + s.k);
         g.append("g").attr("transform", "translate(" + m.l + ",0)").call(d3.axisLeft(yS).tickValues([0.1, 1, 10, 100].filter(function (v) { return v >= yS.domain()[0] && v <= yS.domain()[1]; })).tickFormat(function (v) { return T.nf(v, v < 1 ? 1 : 0); }).tickSize(3)).call(axisStyle);
         g.append("g").attr("transform", "translate(0," + (ch - m.b) + ")").call(d3.axisBottom(x).tickValues([Y[0], T.YL]).tickFormat(String).tickSize(3)).call(axisStyle);
         g.append("line").attr("x1", m.l).attr("x2", cw - m.r).attr("y1", yS(1)).attr("y2", yS(1)).attr("stroke", T.MUTED).attr("stroke-dasharray", "3 3");
         var pts = Y.map(function (y, j) { return { y: y, v: s.v[j] }; });
-        g.append("path").datum(pts).attr("fill", "none").attr("stroke", T.RCAR[5]).attr("stroke-width", 2)
+        g.append("path").datum(pts).attr("fill", "none").attr("stroke", T.CH(s.k)).attr("stroke-width", 2)
           .attr("d", d3.line().defined(function (d) { return d.v > 0; }).x(function (d) { return x(d.y); }).y(function (d) { return yS(Math.max(lo, d.v)); }));
         var dots = g.selectAll("circle").data(pts.filter(function (d) { return d.v > 0; })).join("circle").attr("cx", function (d) { return x(d.y); })
-          .attr("cy", function (d) { return yS(Math.max(lo, d.v)); }).attr("r", 3).attr("fill", T.RCAR[5]).attr("stroke", T.PAPER).attr("stroke-width", 1);
+          .attr("cy", function (d) { return yS(Math.max(lo, d.v)); }).attr("r", 3).attr("fill", T.CH(s.k)).attr("stroke", T.PAPER).attr("stroke-width", 1);
         T.hover(dots, function (d) { return T.card({ h: T.pshort(s.k, 50) + " · " + d.y, rows: [[T.t("rca"), T.rca(d.v)]] }); });
       });
     }).catch(function (e) { T.fail(fig, e); });
@@ -205,7 +205,7 @@
       });
       pts.forEach(function (d) { d.cx = x(d.h); d.cy = m.t + G.indexOf(d.g) * band + 18 + d.u * (band - (nar ? 44 : 30)); });
       svg.append("g").selectAll("circle").data(pts).join("circle").attr("cx", function (d) { return d.cx; }).attr("cy", function (d) { return d.cy; })
-        .attr("r", 1.8).attr("fill", function (d) { return T.BEC[d.g]; }).attr("opacity", 0.38);
+        .attr("r", 1.9).attr("fill", function (d) { return T.CH(d.k); }).attr("opacity", 0.55);
       svg.append("g").selectAll("circle").data(mine).join("circle").attr("cx", function (d) { return d.cx; }).attr("cy", function (d) { return d.cy; })
         .attr("r", 4).attr("fill", "none").attr("stroke", T.INK).attr("stroke-width", 1.5);
       var del = d3.Delaunay.from(pts, function (d) { return d.cx; }, function (d) { return d.cy; }), hl = svg.append("circle").attr("r", 5).attr("fill", "none").attr("stroke", T.INK).attr("stroke-width", 2).attr("visibility", "hidden");
@@ -213,9 +213,9 @@
         var p = d3.pointer(ev), d = pts[del.find(p[0], p[1])];
         if (!d || Math.hypot(d.cx - p[0], d.cy - p[1]) > 14) { hl.attr("visibility", "hidden"); T.tip.hide(); return; }
         hl.attr("cx", d.cx).attr("cy", d.cy).attr("visibility", "visible");
-        T.tip.show(ev, T.card({ h: T.pshort(d.k, 56) + " (HS " + d.k + ")", sw: T.BEC[d.g], rows: [[T.t("h_hhi"), T.nf(d.h, 3)], [T.t("h_lead"), d.lead == null ? "–" : T.C.rows[d.lead][T.vi() ? 2 : 1] + " (" + T.pct(d.ls, 0) + ")"]], m: [T.t(d.g)] }));
+        T.tip.show(ev, T.card({ h: T.pshort(d.k, 56) + " (HS " + d.k + ")", sw: T.CH(d.k), rows: [[T.t("h_hhi"), T.nf(d.h, 3)], [T.t("h_lead"), d.lead == null ? "–" : T.C.rows[d.lead][T.vi() ? 2 : 1] + " (" + T.pct(d.ls, 0) + ")"]], m: [T.t(d.g)] }));
       }).on("pointerleave", function () { hl.attr("visibility", "hidden"); T.tip.hide(); });
-      T.key(plot, G.map(function (g) { return { k: "dot", c: T.BEC[g], t: T.t(g) }; }).concat([{ k: "ring", c: T.INK, t: T.t("h_ring", { c: T.cname(iso) }) }]));
+      T.key(plot, [{ k: "ring", c: T.INK, t: T.t("h_ring", { c: T.cname(iso) }) }, { k: "text", t: T.t("h_dotcol") }]);
     }
     draw();
   });

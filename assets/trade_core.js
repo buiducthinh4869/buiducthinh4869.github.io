@@ -93,6 +93,25 @@
   ];
   T.sect = function (hs2) { var n = +String(hs2).slice(0, 2); for (var i = 0; i < T.SECT.length; i++) if (n >= T.SECT[i][1] && n <= T.SECT[i][2]) return T.SECT[i]; return T.SECT[T.SECT.length - 1]; };
   T.sname = function (s) { return T.vi() ? s[5] : s[4]; };
+  // every HS2 chapter has one fixed colour: the hue of its industry, lighter or darker by its place in the industry
+  // (first chapter darkest); single-chapter industries (84, 85) keep the base colour. Used by every figure that shows products.
+  var CHC = {};
+  T.SECT.forEach(function (s) {
+    var n = s[2] - s[1] + 1, b = d3.hcl(s[3]), span = Math.min(b.l > 65 ? 12 : 22, 4 * (n - 1));   // shades stay well apart from the light RCA < 1 tint
+    for (var h = s[1]; h <= s[2]; h++) {
+      var t = n === 1 ? 0 : 0.5 - (h - s[1]) / (n - 1);   // +0.5 first chapter .. -0.5 last
+      CHC[h] = d3.hcl(b.h + t * 8, b.c * (1 - Math.abs(t) * 0.15), Math.min(b.l - t * span, b.l + 6)).formatHex();   // a slight hue turn helps tell chapters apart
+    }
+  });
+  T.CH = function (k) { return CHC[+String(k).slice(0, 2)] || T.MUTED; };
+  T.cls = cls;
+  // a text tone of a colour, dark enough to read on paper
+  T.ink = function (col) { var h = d3.hcl(col); return h.l <= 46 ? d3.rgb(col).formatHex() : d3.hcl(h.h, Math.min(h.c, 60), 46).formatHex(); };
+  // a 7-step light-to-dark ramp in the hue of a product's industry (opening map: SPP and RCA classes)
+  T.sramp = function (k) {
+    var b = T.sect(k)[3], lo = d3.hcl(b), i = d3.interpolateHcl(d3.hcl(lo.h, Math.max(lo.c * 0.5, 18), 88), d3.hcl(lo.h, Math.min(lo.c * 1.05, 70), 28));   // step 0 keeps colour so it never reads as no data
+    return [0, 1, 2, 3, 4, 5, 6].map(function (j) { return d3.rgb(i(j / 6)).formatHex(); });
+  };
   T.light = function (col, t) { return d3.interpolateRgb(col, T.PAPER)(t); };
   T.onDark = function (col) { var c = d3.rgb(col); return (0.299 * c.r + 0.587 * c.g + 0.114 * c.b) < 150; };
 
@@ -234,6 +253,14 @@
   };
   T.plot = function (fig) { var p = fig.querySelector(".cp-plot"); p.textContent = ""; return p; };
   T.title = function (fig, txt) { var h = fig.querySelector(".cp-ftitle"); if (h) h.textContent = txt; };
+  // mark a product name inside a figure title: italics in the tone of its industry
+  T.hlTitle = function (fig, name, k) {
+    var h = fig.querySelector(".cp-ftitle"), tx = h ? h.textContent : "", ix = name ? tx.indexOf(name) : -1;
+    if (ix < 0) return;
+    h.textContent = ""; h.appendChild(doc.createTextNode(tx.slice(0, ix)));
+    var s = T.el("span", "ta-hl", name); s.style.color = T.ink(T.sect(k)[3]); h.appendChild(s);
+    h.appendChild(doc.createTextNode(tx.slice(ix + name.length)));
+  };
   T.take = function (fig, txt) { var s = fig.closest("section"), p = s && s.querySelector(".cp-take"); if (p) p.textContent = txt; };
   T.key = function (parent, items) {
     var box = T.el("div", "cp-key");
@@ -244,7 +271,7 @@
       else if (it.k === "dot") sv.append("circle").attr("cx", 11).attr("cy", 6).attr("r", 4.5).attr("fill", it.c).attr("stroke", it.s || "none").attr("stroke-width", 1.5);
       else if (it.k === "ring") sv.append("circle").attr("cx", 11).attr("cy", 6).attr("r", 4.5).attr("fill", T.PAPER).attr("stroke", it.c).attr("stroke-width", 2);
       else sv.append("rect").attr("x", 3).attr("y", 1).attr("width", 16).attr("height", 10).attr("fill", it.c).attr("stroke", it.s || "none");
-      row.appendChild(T.el("span", "cp-key-t", it.t));
+      var kt = T.el("span", "cp-key-t", it.t); if (it.tone) kt.style.color = T.ink(it.c); row.appendChild(kt);
       box.appendChild(row);
     });
     if (parent) parent.appendChild(box);
@@ -259,8 +286,8 @@
     edges.forEach(function (e) { box.appendChild(T.el("span", "cp-ramp-e", e)); });
     return box;
   };
-  T.sppKey = function () { return T.rampKey(T.vi() ? "Phân vị SPP" : "SPP percentile", T.SPPR, [""].concat(T.SPPB.map(String)), ""); };
-  T.rcaKey = function () { return T.rampKey("RCA", T.RCAR, [""].concat(T.RCAB.map(function (v) { return T.nf(v, v < 1 ? 1 : 0); })), ""); };
+  T.sppKey = function (ramp) { return T.rampKey(T.vi() ? "Phân vị SPP" : "SPP percentile", ramp || T.SPPR, [""].concat(T.SPPB.map(String)), ""); };
+  T.rcaKey = function (ramp) { return T.rampKey("RCA", ramp || T.RCAR, [""].concat(T.RCAB.map(function (v) { return T.nf(v, v < 1 ? 1 : 0); })), ""); };
   T.seg = function (box, items, val, on) {
     box.textContent = "";
     items.forEach(function (it) {

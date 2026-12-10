@@ -131,13 +131,13 @@
     }
     // ---------------------------------------------------------------- the map
     var cur = {}, shown = {}, anim = null, hov = null;
-    var VIEW = nar ? { center: [60, 22], zoom: 0.35, pitch: 40, bearing: -10 } : { center: [40, 25], zoom: 1.1, pitch: 46, bearing: -10 };
+    var VIEW = nar ? { center: [75, 24], zoom: 0.62, pitch: 40, bearing: -10 } : { center: [40, 25], zoom: 1.1, pitch: 46, bearing: -10 };
     function build(ml) {
       S.ml = ml;
       var map = S.map = new ml.Map({
         container: box, attributionControl: false, dragRotate: !TZ, scrollZoom: false,
         cooperativeGestures: false, dragPan: !TZ, touchZoomRotate: !TZ, touchPitch: false, pitchWithRotate: false,
-        doubleClickZoom: !TZ, keyboard: !TZ, boxZoom: !TZ, renderWorldCopies: false, maxPitch: 70, minZoom: 0, maxZoom: 6,
+        doubleClickZoom: !TZ, keyboard: false, boxZoom: !TZ, renderWorldCopies: false, maxPitch: 70, minZoom: 0, maxZoom: 6,
         center: VIEW.center, zoom: VIEW.zoom, pitch: S.v === "2d" ? 0 : VIEW.pitch, bearing: S.v === "2d" ? 0 : VIEW.bearing,
         style: { version: 8, sources: { g: { type: "geojson", data: fc, promoteId: "id" }, t: { type: "geojson", data: { type: "FeatureCollection", features: [] }, promoteId: "id" } }, layers: [
           { id: "bg", type: "background", paint: { "background-color": T.PAPER } },
@@ -180,7 +180,7 @@
     }
     function fly(iso) {
       var q = fid[iso]; if (!q || !S.map) return;
-      S.map.flyTo({ center: q.properties.c, zoom: 3, pitch: S.v === "2d" ? 0 : 55, bearing: S.v === "2d" ? 0 : S.map.getBearing(), duration: T.dur(1800) || 0, essential: true });
+      S.map.flyTo({ center: q.properties.c, zoom: 3, pitch: S.v === "2d" ? 0 : VIEW.pitch, bearing: S.v === "2d" ? 0 : S.map.getBearing(), duration: T.dur(1800) || 0, essential: true });
     }
     function syncTurn() { if (S.map) rng.value = Math.round(S.map.getBearing() / 5) * 5; }
     var foc = null;
@@ -237,11 +237,14 @@
       if (!S.map || !S.marks) return;
       var placed = [], W0 = box.clientWidth, H0 = box.clientHeight;
       S.marks.forEach(function (mk) {
-        var p = S.map.project(mk._ll), b = [p.x - mk._w / 2, p.y - 34, mk._w, 30];
-        var ok = b[0] > 2 && b[0] + b[2] < W0 - 46 && b[1] > 2 && p.y < H0 - 4 &&
-          !placed.some(function (o) { return b[0] < o[0] + o[2] + 4 && b[0] + b[2] + 4 > o[0] && b[1] < o[1] + o[3] && b[1] + b[3] > o[1]; });
+        var p = S.map.project(mk._ll), ok = false, tries = [[0, 0], [mk._w / 2 + 6, 16], [-mk._w / 2 - 6, 16], [0, 40], [mk._w / 2 + 6, -24], [-mk._w / 2 - 6, -24]];
+        for (var i = 0; i < tries.length && !ok; i++) {
+          var dx = tries[i][0], dy = tries[i][1], b = [p.x + dx - mk._w / 2, p.y + dy - 34, mk._w, 30];
+          ok = b[0] > 2 && b[0] + b[2] < W0 - 46 && b[1] > 2 && b[1] + b[3] < H0 - 4 &&
+            !placed.some(function (o) { return b[0] < o[0] + o[2] + 4 && b[0] + b[2] + 4 > o[0] && b[1] < o[1] + o[3] && b[1] + b[3] > o[1]; });
+          if (ok) { mk.setOffset([dx, dy - 4]); placed.push(b); }
+        }
         mk.getElement().style.visibility = ok ? "visible" : "hidden";
-        if (ok) placed.push(b);
       });
     }
     function header(y, rows) {

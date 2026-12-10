@@ -15,7 +15,7 @@
     u_sum: "Summary, {y}", u_x: "Exports", u_xr: "Rank by exports", u_f: "Fitness rank", u_n: "Products with RCA of 1 or more", u_top: "Largest exports, {y}",
     u_pos: "Strongest positions, {y} (SPP percentile)", u_ch: "Chokepoint products held, {y} (share of world exports)", u_us: "Share of US imports, 2017 to {y}",
     u_none: "None.", u_not: "Not ranked (exports below US$ 1 billion).", u_trend: "Exports, {y0} to {y1}", u_reex: "Part of this country's exports are re-exports of goods made elsewhere.",
-    u_d: "Change (points)", u_prod: "Product", u_val: "Value", u_sh: "World share", u_pc: "SPP", u_go: "Show on the map"
+    u_d: "Change (points)", u_wx: "World exports", u_prod: "Product", u_val: "Value", u_sh: "World share", u_pc: "SPP", u_go: "Show on the map"
   }, {
     s_title: "Năm {y}, {a} sản phẩm của {c} có RCA dưới 1 nhưng phân vị SPP trên 50; {b} sản phẩm có RCA từ 1 trở lên nhưng phân vị dưới 50",
     s_take: "Trên mọi vị thế năm {y}, tương quan thứ hạng giữa RCA và SPP là {r}.", s_cloud: "Vị thế của mọi nước (mẫu)", s_mine: "{c}",
@@ -25,7 +25,7 @@
     u_sum: "Tóm tắt, năm {y}", u_x: "Xuất khẩu", u_xr: "Hạng theo xuất khẩu", u_f: "Hạng Fitness", u_n: "Số sản phẩm có RCA từ 1 trở lên", u_top: "Mặt hàng xuất khẩu lớn nhất, năm {y}",
     u_pos: "Các vị thế mạnh nhất, năm {y} (phân vị SPP)", u_ch: "Sản phẩm điểm nghẽn nắm giữ, năm {y} (thị phần thế giới)", u_us: "Thị phần nhập khẩu của Mỹ, 2017 đến {y}",
     u_none: "Không có.", u_not: "Không xếp hạng (xuất khẩu dưới 1 tỷ US$).", u_trend: "Xuất khẩu, {y0} đến {y1}", u_reex: "Một phần xuất khẩu của nước này là tái xuất hàng làm ở nơi khác.",
-    u_d: "Thay đổi (điểm)", u_prod: "Sản phẩm", u_val: "Giá trị", u_sh: "Thị phần thế giới", u_pc: "SPP", u_go: "Xem trên bản đồ"
+    u_d: "Thay đổi (điểm)", u_wx: "Xuất khẩu thế giới", u_prod: "Sản phẩm", u_val: "Giá trị", u_sh: "Thị phần thế giới", u_pc: "SPP", u_go: "Xem trên bản đồ"
   });
   function axisStyle(g) { g.selectAll("path").attr("stroke", T.RULE); g.selectAll("line").attr("stroke", T.RULE); g.selectAll("text").attr("fill", T.MUTED).attr("font-size", 11); }
   function onC(fig) { if (fig._onc) return; fig._onc = 1; T.on("c", function () { if (fig._redraw) fig._redraw(); }); }
@@ -42,7 +42,7 @@
         var sc = a[0], mine = (a[1].y[String(y)] || []).map(T.crow).filter(function (r) { return r.rca > 0 && r.pct != null; });
         var plot = T.plot(fig), W = plot.clientWidth, nar = T.narrow(W), H = nar ? 340 : 420, m = { l: 44, r: 14, t: 12, b: 40 };
         var n1 = mine.filter(function (r) { return r.rca < 1 && r.pct > 50; }).length, n2 = mine.filter(function (r) { return r.rca >= 1 && r.pct < 50; }).length;
-        T.title(fig, T.t("s_title", { y: y, a: n1, b: n2, c: T.cname(iso) }));
+        T.title(fig, T.t("s_title", { y: y, a: T.nf(n1, 0), b: T.nf(n2, 0), c: T.cname(iso) }));
         var cr = DV.corr.filter(function (q) { return q[0] === y; })[0];
         T.take(fig, cr ? T.t("s_take", { y: y, r: T.nf(cr[1], 2) }) : "");
         var cloud = sc.pts.filter(function (p) { return p[2] > 0 && p[3] != null; });
@@ -55,13 +55,13 @@
         svg.append("text").attr("x", m.l + 4).attr("y", m.t + 10).attr("font-size", 11).attr("fill", T.MUTED).text(T.t("s_y"));
         svg.append("line").attr("x1", x(1)).attr("x2", x(1)).attr("y1", m.t).attr("y2", H - m.b).attr("stroke", T.MUTED).attr("stroke-dasharray", "3 3");
         svg.append("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", yS(50)).attr("y2", yS(50)).attr("stroke", T.MUTED).attr("stroke-dasharray", "3 3");
-        svg.append("text").attr("class", "halo").attr("x", x(1) - 6).attr("y", m.t + 24).attr("text-anchor", "end").attr("font-size", 11).attr("fill", T.INK).text(T.t("s_q1"));
-        svg.append("text").attr("class", "halo").attr("x", x(1) + 6).attr("y", H - m.b - 8).attr("font-size", 11).attr("fill", T.INK).text(T.t("s_q2"));
         svg.append("g").selectAll("circle").data(cloud).join("circle").attr("cx", function (p) { return x(p[2]); }).attr("cy", function (p) { return yS(p[3]); })
           .attr("r", 1.6).attr("fill", "#b9b5aa").attr("opacity", 0.5);
         mine.forEach(function (r) { r.cx = x(r.rca); r.cy = yS(r.pct); });
         svg.append("g").selectAll("circle").data(mine).join("circle").attr("cx", function (r) { return r.cx; }).attr("cy", function (r) { return r.cy; })
           .attr("r", 2.6).attr("fill", T.sppCol(100)).attr("stroke", T.PAPER).attr("stroke-width", 0.6).attr("opacity", 0.85);
+        svg.append("text").attr("class", "halo").attr("x", x(1) - 6).attr("y", m.t + 24).attr("text-anchor", "end").attr("font-size", 11).attr("fill", T.INK).attr("font-weight", 500).text(T.t("s_q1"));
+        svg.append("text").attr("class", "halo").attr("x", x(1) + 6).attr("y", H - m.b - 8).attr("font-size", 11).attr("fill", T.INK).attr("font-weight", 500).text(T.t("s_q2"));
         if (mine.length) {
           var del = d3.Delaunay.from(mine, function (r) { return r.cx; }, function (r) { return r.cy; }), hl = svg.append("circle").attr("r", 5).attr("fill", "none").attr("stroke", T.INK).attr("stroke-width", 2).attr("visibility", "hidden");
           svg.on("pointermove", function (ev) {
@@ -99,18 +99,18 @@
         var parts = [["c_conc", T.t("c_conc")], ["c_ind", T.t("c_ind")], ["c_cap", T.t("c_cap")], ["spp", T.t("p_spp")]];
         var have = parts.slice(0, 3).filter(function (p) { return r[p[0]] != null; }).sort(function (a, b) { return r[b[0]] - r[a[0]]; });
         T.take(fig, have.length >= 2 ? T.t("p_take", { a: have[0][1], b: have[have.length - 1][1] }) : "");
-        var W = plot.clientWidth, nar = T.narrow(W), m = { l: nar ? 128 : 190, r: 50, t: 8, b: 30 }, rh = 38, H = m.t + rh * 4 + m.b;
+        var W = plot.clientWidth, nar = T.narrow(W), m = { l: nar ? 142 : 190, r: 40, t: 8, b: 30 }, rh = 38, H = m.t + rh * 4 + m.b;
         var vals = parts.map(function (p) { return r[p[0]]; }).filter(function (v) { return v != null; }), lim = Math.max(3, d3.max(vals.map(Math.abs)) * 1.1);
         var x = d3.scaleLinear().domain([-lim, lim]).range([m.l, W - m.r]), svg = T.svg(plot, W, H, fig.querySelector(".cp-ftitle").textContent);
-        svg.append("g").attr("transform", "translate(0," + (H - m.b) + ")").call(d3.axisBottom(x).ticks(nar ? 5 : 9).tickFormat(function (v) { return (v > 0 ? "+" : "") + T.nf(v, 0); }).tickSize(-(H - m.t - m.b))).call(axisStyle).call(function (q) { q.select(".domain").remove(); });
+        svg.append("g").attr("transform", "translate(0," + (H - m.b) + ")").call(d3.axisBottom(x).tickValues(d3.range(-Math.floor(lim), Math.floor(lim) + 1, nar && lim > 4 ? 2 : 1)).tickFormat(function (v) { return (v > 0 ? "+" : "") + T.nf(v, 0); }).tickSize(-(H - m.t - m.b))).call(axisStyle).call(function (q) { q.select(".domain").remove(); });
         svg.append("line").attr("x1", x(0)).attr("x2", x(0)).attr("y1", m.t).attr("y2", H - m.b).attr("stroke", T.MUTED);
         parts.forEach(function (p, i) {
           var v = r[p[0]], cy = m.t + i * rh + rh / 2, isS = p[0] === "spp";
-          svg.append("text").attr("x", m.l - 8).attr("y", cy + 4).attr("text-anchor", "end").attr("font-size", 12).attr("fill", T.INK).attr("font-weight", isS ? 500 : 400).text(p[1]);
+          svg.append("text").attr("x", m.l - 8).attr("y", cy + 4).attr("text-anchor", "end").attr("font-size", nar ? 11 : 12).attr("fill", T.INK).attr("font-weight", isS ? 500 : 400).text(p[1]);
           if (v == null) { svg.append("text").attr("x", x(0) + 6).attr("y", cy + 4).attr("font-size", 11).attr("fill", T.MUTED).text(T.t("p_none")); return; }
           var bar = svg.append("rect").attr("x", Math.min(x(0), x(v))).attr("width", Math.max(1, Math.abs(x(v) - x(0)))).attr("y", cy - 9).attr("height", 18)
             .attr("fill", isS ? T.INK : T.RAMP[4]).attr("rx", 2);
-          svg.append("text").attr("x", v >= 0 ? x(v) + 5 : x(v) - 5).attr("y", cy + 4).attr("text-anchor", v >= 0 ? "start" : "end").attr("font-size", 11).attr("fill", T.INK).text(T.z(v));
+          svg.append("text").attr("class", "halo").attr("x", v >= 0 ? Math.min(x(v) + 5, W - 36) : x(0) + 5).attr("y", cy + 4).attr("text-anchor", "start").attr("font-size", 11).attr("fill", T.INK).text(T.z(v));
           T.hover(bar, function () { return T.posCard(iso, k, y, r); });
         });
         if (r.c_ind == null && T.C.logF && iso) plot.appendChild(T.el("p", "cp-note", T.t("p_two")));
@@ -145,7 +145,7 @@
           var q = T.el("tr");
           r.forEach(function (c, i) {
             var td = T.el("td", i ? "num" : null);
-            if (i === 0 && c.k) { var b = T.el("button", "ta-link", c.t); b.type = "button"; b.title = T.t("u_go"); b.addEventListener("click", function () { T.setProduct(c.k); var s = document.querySelector('[data-ta="sky"]'); if (s) s.scrollIntoView({ behavior: T.reduced() ? "auto" : "smooth" }); }); td.appendChild(b); }
+            if (i === 0 && c.k) { var b = T.el("button", "ta-link", c.t); b.type = "button"; b.title = "HS " + c.k + " · " + T.pname(c.k) + " · " + T.t("u_go"); b.addEventListener("click", function () { T.setProduct(c.k); var s = document.querySelector('[data-ta="sky"]'); if (s) s.scrollIntoView({ behavior: T.reduced() ? "auto" : "smooth" }); }); td.appendChild(b); }
             else td.textContent = c;
             q.appendChild(td);
           });
@@ -170,7 +170,7 @@
       var best = rows.filter(function (r) { return r.pct != null; }).sort(function (a, b) { return b.pct - a.pct; }).slice(0, 10);
       table(panel(T.t("u_pos", { y: y })), [T.t("u_prod"), T.t("u_pc"), T.t("u_sh")], best.map(function (r) { return [{ k: r.k, t: T.pshort(r.k, 44) }, T.nf(r.pct, 1), T.pct(r.s, 1)]; }));
       var ch = (CH.y[String(y)] || []).filter(function (r) { return r[1] === iso; }).sort(function (a, b) { return b[4] - a[4]; });
-      table(panel(T.t("u_ch", { y: y }) + " · " + ch.length), [T.t("u_prod"), T.t("u_sh"), T.t("u_val")], ch.slice(0, 10).map(function (r) { return [{ k: r[0], t: T.pshort(r[0], 44) }, T.pct(r[2], 0), T.usd(r[4])]; }));
+      table(panel(T.t("u_ch", { y: y }) + " · " + ch.length), [T.t("u_prod"), T.t("u_sh"), T.t("u_wx")], ch.slice(0, 10).map(function (r) { return [{ k: r[0], t: T.pshort(r[0], 44) }, T.pct(r[2], 0), T.usd(r[4])]; }));
       var us = SH.share_change.rows.filter(function (r) { return r[0] === iso; })[0], p5 = panel(T.t("u_us", { y: y }));
       if (!us) p5.appendChild(T.el("p", "cp-note", T.t("nodata")));
       else table(p5, ["", "2017", String(y), T.t("u_d")], [[T.t("d_tr"), T.pct(us[1], 2), T.pct(us[2], 2), T.pp(us[2] - us[1], 2)], [T.t("d_un"), T.pct(us[3], 2), T.pct(us[4], 2), T.pp(us[4] - us[3], 2)]]);

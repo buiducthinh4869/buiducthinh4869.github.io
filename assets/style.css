@@ -1485,3 +1485,7 @@ html:not(.js) .housing-teaser > :not(figcaption), .housing-failed .housing-tease
 .ta-svg text.halo { paint-order: stroke; stroke: var(--paper); stroke-width: 3px; stroke-linejoin: round; }
 .ta-svg [tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 @media (min-width: 600px) { .ta-tt td.num { white-space: nowrap; } }
+.trade .cp-country-out { display: block; }
+.ta-axt { margin: 0.1rem 0 0.4rem; }
+.ta-skyfind { flex: 1 1 16rem; max-width: 24rem; }
+.ta-skyfind .ta-search { width: 100%; }

@@ -41,16 +41,16 @@
     [["treated", T.t("i_tr")], ["untreated", T.t("i_un")]].forEach(function (P, pi) {
       var box = T.el("div", "ta-panel"); box.style.display = two ? "inline-block" : "block"; box.style.width = pw + "px"; if (two && pi) box.style.marginLeft = "20px";
       plot.appendChild(box); box.appendChild(T.el("p", "ta-ptitle", P[1]));
-      var g = S.series[P[0]], m = { l: 40, r: 86, t: 10, b: 24 };
+      var g = S.series[P[0]], m = { l: 40, r: 116, t: 10, b: 24 };
       var svg = T.svg(box, pw, H, P[1]), x = d3.scaleLinear().domain([Y[0], Y[L]]).range([m.l, pw - m.r]);
       yS.range([H - m.b, m.t]);
       svg.append("g").attr("transform", "translate(" + m.l + ",0)").call(d3.axisLeft(yS).tickValues([25, 50, 100, 200, 400, 800].filter(function (v) { return v >= yS.domain()[0] && v <= yS.domain()[1]; })).tickFormat(function (v) { return T.nf(v, 0); }).tickSize(-(pw - m.l - m.r))).call(axisStyle).call(function (q) { q.select(".domain").remove(); });
-      svg.append("g").attr("transform", "translate(0," + (H - m.b) + ")").call(d3.axisBottom(x).ticks(two ? 5 : 4).tickFormat(String).tickSize(3)).call(axisStyle);
+      svg.append("g").attr("transform", "translate(0," + (H - m.b) + ")").call(d3.axisBottom(x).tickValues(pw < 480 ? [2012, 2016, 2020, 2024] : d3.range(Y[0], Y[L] + 1, 2)).tickFormat(String).tickSize(3)).call(axisStyle);
       svg.append("line").attr("x1", m.l).attr("x2", pw - m.r).attr("y1", yS(100)).attr("y2", yS(100)).attr("stroke", T.MUTED).attr("stroke-width", 1);
       // tariff waves: lists 1-3 in 2018, list 4A in 2019 (annual data: a band over each year)
-      [[2018, "1–3"], [2019, "4A"]].forEach(function (w) {
+      [[2018, "1–3", -1], [2019, "4A", 1]].forEach(function (w) {
         svg.append("line").attr("x1", x(w[0])).attr("x2", x(w[0])).attr("y1", m.t).attr("y2", H - m.b).attr("stroke", T.MUTED).attr("stroke-dasharray", "2 3");
-        svg.append("text").attr("x", x(w[0]) + 3).attr("y", m.t + 10).attr("font-size", 10).attr("fill", T.MUTED).text(w[1]);
+        svg.append("text").attr("x", x(w[0]) + 3 * w[2]).attr("text-anchor", w[2] < 0 ? "end" : "start").attr("y", m.t + 10).attr("font-size", 10).attr("fill", T.MUTED).text(w[1]);
       });
       var labs = [];
       keys.slice().reverse().forEach(function (k) {
@@ -85,12 +85,12 @@
     var chn = rows.filter(function (q) { return q.c === "CHN"; })[0];
     T.title(fig, T.t("d_title", { c: T.cname(top[0].c), v: T.pp(top[0].dt, 1), y: yl }));
     if (chn) T.take(fig, T.t("d_take", { a: T.pp(chn.dt, 1), b: T.pp(chn.du, 1) }));
-    var m = { l: nar ? 96 : 130, r: 16, t: 8, b: 40 }, rh = 22, H = m.t + rh * top.length + m.b;
+    var m = { l: nar ? 104 : 130, r: 16, t: 8, b: 26 }, rh = 22, H = m.t + rh * top.length + m.b;
     var ext = d3.extent([].concat(top.map(function (d) { return d.dt; }), top.map(function (d) { return d.du; }), [0]));
     var x = d3.scaleLinear().domain(ext).nice().range([m.l, W - m.r]), svg = T.svg(plot, W, H, fig.querySelector(".cp-ftitle").textContent);
     svg.append("g").attr("transform", "translate(0," + (H - m.b) + ")").call(d3.axisBottom(x).ticks(nar ? 4 : 7).tickFormat(function (v) { return (v > 0 ? "+" : "") + T.nf(v * 100, 0); }).tickSize(-(H - m.t - m.b))).call(axisStyle).call(function (q) { q.select(".domain").remove(); });
     svg.append("line").attr("x1", x(0)).attr("x2", x(0)).attr("y1", m.t).attr("y2", H - m.b).attr("stroke", T.MUTED);
-    svg.append("text").attr("x", W - m.r).attr("y", H - 6).attr("text-anchor", "end").attr("font-size", 11).attr("fill", T.MUTED).text(T.t("d_axis", { y: yl }));
+    plot.appendChild(T.el("p", "cp-note ta-axt", T.t("d_axis", { y: yl })));
     var g = svg.append("g").selectAll("g").data(top).join("g").attr("transform", function (d, i) { return "translate(0," + (m.t + i * rh + rh / 2) + ")"; }).attr("tabindex", 0);
     g.append("text").attr("x", m.l - 8).attr("y", 4).attr("text-anchor", "end").attr("font-size", 11.5).attr("fill", T.INK).attr("font-weight", function (d) { return d.c === "VNM" ? 500 : 400; }).text(function (d) { return T.cname(d.c); });
     g.append("line").attr("x1", function (d) { return x(Math.min(d.dt, d.du)); }).attr("x2", function (d) { return x(Math.max(d.dt, d.du)); }).attr("stroke", T.RULE).attr("stroke-width", 2.5);

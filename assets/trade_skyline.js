@@ -104,7 +104,7 @@
     secI.type = "range"; secI.min = 1; secI.max = 15; secI.step = 1;
     spd.appendChild(T.el("span")); spd.appendChild(spdI); sec.appendChild(T.el("span")); sec.appendChild(secI); sec.appendChild(secO);
     prow.appendChild(sbtn); prow.appendChild(spd); if (!TZ) prow.appendChild(sec);
-    if (TZ) prow.hidden = true;
+
     sbtn.addEventListener("click", function () { S.spin.on = !S.spin.on; T.hs.set("spin", S.spin.on ? null : "0"); spinLabel(); spinGo(); });
     spdI.addEventListener("input", function () { S.spin.v = +spdI.value; if (!S.spin.on) { S.spin.on = true; spinLabel(); spinGo(); } });
     secI.addEventListener("input", function () { var v = +secI.value; secO.textContent = T.t("sk_s", { v: T.nf(v, v % 1 ? 1 : 0) }); if (T.gtb) T.gtb.setStep(v * 1000); T.hs.set("sp", v === 2 ? null : String(v)); });
@@ -259,9 +259,10 @@
       S.ml = ml;
       box.classList.toggle("ta-flat", S.v === "2d");
       var map = S.map = new ml.Map({
-        container: box, attributionControl: false, dragRotate: !TZ, scrollZoom: false,
-        cooperativeGestures: false, dragPan: !TZ, touchZoomRotate: !TZ, touchPitch: false, pitchWithRotate: false,
-        doubleClickZoom: !TZ, keyboard: false, boxZoom: !TZ, maxPitch: 70, minZoom: 0, maxZoom: 6, renderWorldCopies: false,
+        // the research teaser is interactive too (Thinh, 2026-12-10): drag, zoom, hover, click to fly; it writes no hash
+        container: box, attributionControl: false, dragRotate: true, scrollZoom: false,
+        cooperativeGestures: false, dragPan: true, touchZoomRotate: true, touchPitch: false, pitchWithRotate: false,
+        doubleClickZoom: true, keyboard: false, boxZoom: !TZ, maxPitch: 70, minZoom: 0, maxZoom: 6, renderWorldCopies: false,
         center: view(S.v).center, zoom: view(S.v).zoom, padding: view(S.v).padding, pitch: view(S.v).pitch, bearing: 0,
         style: { version: 8, projection: { type: S.v === "3d" ? "globe" : "mercator" }, sky: { "atmosphere-blend": 0 }, sources: { g: { type: "geojson", data: fc, promoteId: "id" }, t: { type: "geojson", data: { type: "FeatureCollection", features: [] }, promoteId: "id" }, pt: { type: "geojson", data: pts, promoteId: "id" }, gr: { type: "geojson", data: graticule() } }, layers: [
           { id: "bg", type: "background", paint: { "background-color": S.v === "3d" ? SEA3 : SEA2 } },   // sea
@@ -283,8 +284,7 @@
             "circle-stroke-width": ["case", ["in", ["get", "k"], ["literal", TZ ? ["VNM"] : T.st.cs]], 2, 1.1] } }] }
       });
       // pitch is fixed: right-drag and two fingers only turn (no pitch), no compass (it reset the tilt)
-      if (TZ) { map.getCanvas().style.cursor = "pointer"; }
-      else map.addControl(new ml.NavigationControl({ showCompass: false }), "top-right");
+      map.addControl(new ml.NavigationControl({ showCompass: false }), "top-right");
       map.on("load", function () {
         map.setLight({ anchor: "viewport", position: [1.15, 210, 30], intensity: 0.18, color: "#ffffff" });   // almost flat: columns keep an edge, colours stay even
         bound(S.v);
@@ -309,7 +309,6 @@
       map.on("moveend", clampFlat);
       map.on("move", function () { if (dq) return; dq = true; requestAnimationFrame(function () { dq = false; declutter(); }); });
       map.on("click", function (ev) {
-        if (TZ) { location.href = TZ; return; }
         var f = map.queryRenderedFeatures(ev.point, { layers: ["bub", "ext", "land"] })[0]; if (f) fly(feats[f.id - 1].properties.k);
       });
     }
@@ -436,7 +435,7 @@
         var trk = T.el("span", "cp-sky-trk"), fil = T.el("span", "cp-sky-fil");
         fil.style.width = (100 * r.s / mx).toFixed(1) + "%"; fil.style.background = colOf(r);
         trk.appendChild(fil); b.appendChild(nm); b.appendChild(v); b.appendChild(trk);
-        b.addEventListener("click", function () { if (TZ) { location.href = TZ; return; } fly(r.i); });
+        b.addEventListener("click", function () { fly(r.i); });
         b.addEventListener("mouseenter", function (ev) { if (fid[r.i]) focus(fid[r.i].id); T.tip.show(ev, card(r.i)); });
         b.addEventListener("mouseleave", function () { focus(null); T.tip.hide(); });
         li.appendChild(b); list.appendChild(li);

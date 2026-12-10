@@ -1,3 +1,4 @@
+# Source: Trade atlas, Bui Duc Thinh, built from CEPII BACI HS12 V202601 (Gaulier, G. and Zignago, S. (2010) BACI: International Trade Database at the Product-Level. The 1994-2007 Version. CEPII Working Paper, N°2010-23), Etalab Open Licence 2.0.
 iso3,name_en,year,exports_thousand_usd,log_fitness,fitness_rank,n_products_rca_ge_1
 ABW,Aruba,2012,1696070,-2.211,129,65
 ABW,Aruba,2013,646409,,,146

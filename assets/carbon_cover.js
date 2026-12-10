@@ -16,7 +16,7 @@
     lt_one_t: "One carbon tax", lt_one_e: "One trading system", f_all: "All", f_tax: "Taxes", f_ets: "Trading",
     lt_first100: "{n} passes US$ 100 ({y})", lt_eulow: "EU ETS falls to US$ {v} ({y})", lt_n: "{n} instruments with a price",
     sc_title: "Trading prices swing about {r} times as much as tax rates from year to year",
-    sc_x: "Average price over its priced years, US$ a tonne (2021 dollars, log scale)", sc_y: "Typical yearly price change (%)",
+    sc_x: "Average price over its priced years, US$ a tonne (2021 dollars, log scale)", sc_xs: "Average price, US$ a tonne (2021 dollars, log scale)", sc_y: "Typical yearly price change (%)",
     sc_med: "Median, {t}: {v}%", sc_tax: "taxes", sc_ets: "trading", sc_avg: "Average price:", sc_sw: "Typical yearly change:", sc_ny: "Years with a price:",
     sc_take: "The typical yearly change is {e}% for {ne} trading systems and {t}% for {nt} taxes with at least five priced years. Among instruments with an average price between US$ 10 and US$ 100, it is {me}% against {mt}%.",
     sc_ann: "{n}: {v}% a year"
@@ -31,7 +31,7 @@
     lt_one_t: "Một thuế carbon", lt_one_e: "Một thị trường carbon", f_all: "Tất cả", f_tax: "Thuế", f_ets: "Thị trường carbon",
     lt_first100: "{n} vượt 100 US$ ({y})", lt_eulow: "EU ETS giảm còn {v} US$ ({y})", lt_n: "{n} công cụ có giá",
     sc_title: "Giá trên thị trường carbon dao động mỗi năm mạnh gấp khoảng {r} lần thuế suất carbon",
-    sc_x: "Giá trung bình qua các năm có giá, US$ mỗi tấn (USD năm 2021, thang log)", sc_y: "Mức thay đổi giá điển hình mỗi năm (%)",
+    sc_x: "Giá trung bình qua các năm có giá, US$ mỗi tấn (USD năm 2021, thang log)", sc_xs: "Giá trung bình, US$ mỗi tấn (USD 2021, thang log)", sc_y: "Mức thay đổi giá điển hình mỗi năm (%)",
     sc_med: "Trung vị, {t}: {v}%", sc_tax: "thuế", sc_ets: "thị trường carbon", sc_avg: "Giá trung bình:", sc_sw: "Thay đổi điển hình mỗi năm:", sc_ny: "Số năm có giá:",
     sc_take: "Mức thay đổi điển hình mỗi năm là {e}% với {ne} thị trường carbon và {t}% với {nt} thuế có ít nhất năm năm có giá. Trong các công cụ có giá trung bình từ 10 đến 100 US$, con số này là {me}% so với {mt}%.",
     sc_ann: "{n}: {v}% mỗi năm"
@@ -101,7 +101,8 @@
       x.domain([s.a, s.b === s.a ? s.a + 1 : s.b]);
       ap(gX).call(d3.axisBottom(x).ticks(nar ? 4 : Math.min(10, s.b - s.a)).tickFormat(d3.format("d")).tickSizeOuter(0));
       ap(paths).attr("d", function (d) { return ln(d.p); });
-      paths.attr("display", function (d) { return vis(d) ? null : "none"; })
+      // phones get a simpler chart: only the highlighted instruments besides the medians
+      paths.attr("display", function (d) { return vis(d) && (!nar || hi[d.id] || d === hovered) ? null : "none"; })
         .attr("stroke-opacity", function (d) { return hovered ? (d === hovered ? 1 : 0.06) : (hi[d.id] ? 0.85 : 0.22); })
         .attr("stroke-width", function (d) { return d === hovered ? 2.4 : hi[d.id] ? 1.6 : 1; });
       if (hovered) paths.filter(function (d) { return d === hovered; }).raise();
@@ -127,11 +128,7 @@
           gLab.append("text").attr("x", w - m.r + 9).attr("y", l.ly + 4).attr("class", l.b ? "k" : null).style("font-size", "11px").style("font-weight", l.b ? 500 : null)
             .attr("fill", l.c).text(l.t);
         });
-      } else {
-        // phones: the two medians labelled inside the plot, at the right end
-        C.spread(labs, 13, m.t, h - m.b);
-        labs.forEach(function (l) { gLab.append("text").attr("x", l.px - 4).attr("y", l.ly - 6).attr("text-anchor", "end").attr("class", "halo").style("font-size", "11px").style("font-weight", 500).attr("fill", l.c).text(l.t); });
-      }
+      }   // phones: the key names the medians; their values sit at the year line
       // annotations inside the shown years
       gAnn.selectAll("*").remove();
       if (!nar) ann.forEach(function (a) {
@@ -146,7 +143,7 @@
       // the year shown: a thin line, the medians' values
       var cx = x(s.y);
       ap(curLine).attr("x1", cx).attr("x2", cx);
-      curTxt.text(s.y); ap(curTxt).attr("x", cx);
+      curTxt.text(s.y).attr("text-anchor", cx > w - 24 ? "end" : "middle"); ap(curTxt).attr("x", cx);
       curDots.selectAll("*").remove();
       var yi = s.y - Y0, vs = [];
       meds.forEach(function (q) { if (vis(q) && q.v[yi] > 0) vs.push({ y: y(q.v[yi]), py: y(q.v[yi]), v: q.v[yi], c: C.KEY[q.t] }); });
@@ -191,12 +188,12 @@
     svg.append("g").attr("class", "grid").attr("transform", "translate(" + m.l + ",0)").call(d3.axisLeft(y).ticks(5).tickSize(-(w - m.l - m.r)).tickFormat("")).select(".domain").remove();
     svg.append("g").attr("class", "ax").attr("transform", "translate(" + m.l + ",0)").call(d3.axisLeft(y).ticks(5).tickFormat(function (v) { return v + "%"; }));
     svg.append("g").attr("class", "ax").attr("transform", "translate(0," + (h - m.b) + ")").call(d3.axisBottom(x).tickValues(C.logTicks(xd[0], xd[1])).tickFormat(C.logFmt).tickSizeOuter(0));
-    svg.append("text").attr("x", w - m.r).attr("y", h - 4).attr("text-anchor", "end").text(C.t("sc_x"));
+    svg.append("text").attr("x", nar ? 0 : w - m.r).attr("y", h - 4).attr("text-anchor", nar ? "start" : "end").style("font-size", nar ? "10.5px" : null).text(C.t(nar ? "sc_xs" : "sc_x"));
     svg.append("text").attr("x", m.l).attr("y", 12).text(C.t("sc_y"));
     // medians of each type: dashed lines with labels
     [["tax", f.v5_tax], ["ets", f.v5_ets]].forEach(function (q) {
       svg.append("line").attr("x1", m.l).attr("x2", w - m.r).attr("y1", y(q[1])).attr("y2", y(q[1])).attr("stroke", C.KEY[q[0]]).attr("stroke-dasharray", "5 4").attr("stroke-width", 1.2);
-      svg.append("text").attr("x", m.l + (nar ? 4 : 40)).attr("y", y(q[1]) - 5).attr("class", "halo").style("font-size", "11px").style("font-weight", 500)
+      if (!nar) svg.append("text").attr("x", m.l + 40).attr("y", y(q[1]) - 5).attr("class", "halo").style("font-size", "11px").style("font-weight", 500)
         .attr("fill", C.KEY[q[0]]).text(C.t("sc_med", { t: C.t(q[0] === "tax" ? "sc_tax" : "sc_ets"), v: C.nf(q[1], 0) }));
     });
     var dots = svg.append("g").selectAll("circle").data(pts).join("circle").attr("cx", function (p) { return x(p.x); }).attr("cy", function (p) { return y(p.y); })
@@ -211,10 +208,10 @@
       });
     });
     var placed = [];
-    Object.keys(lab).map(function (k) { return lab[k]; }).sort(function (a, b) { return a.y - b.y; }).forEach(function (p) {
-      var nm = C.iname(p.d), px = x(p.x), py = y(p.y), tw = nm.length * 6, right = px + 9 + tw < w - m.r;
+    Object.keys(lab).map(function (k) { return lab[k]; }).sort(function (a, b) { return b.y - a.y; }).forEach(function (p) {
+      var nm = C.iname(p.d), px = x(p.x), py = y(p.y), tw = nm.length * 6.4, right = px + 9 + tw < w - m.r;
       var x0 = right ? px + 8 : px - 8 - tw, bb = { x0: x0, x1: x0 + tw, y0: py - 9, y1: py + 4 };
-      if (nar && placed.length >= 3) return;
+      if (nar && placed.length >= 2) return;   // phones: the two highest only
       if (placed.some(function (q) { return bb.x0 < q.x1 && q.x0 < bb.x1 && bb.y0 < q.y1 && q.y0 < bb.y1; })) return;
       placed.push(bb);
       svg.append("text").attr("x", right ? px + 8 : px - 8).attr("y", py + 4).attr("text-anchor", right ? "start" : "end").attr("class", "k halo").style("font-size", "11px").text(nm);

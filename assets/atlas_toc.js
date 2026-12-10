@@ -23,7 +23,7 @@
 
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var NARROW = 1180;          // below this, use the floating button
-  var MIN_GUTTER = 104;       // px of free space left of content needed for the contents card
+  var MIN_GUTTER = 121;       // px left of content needed: the card ends at 105 px (measured, v1.2) + 16 px
 
   function el(tag, cls, attrs) {
     var e = document.createElement(tag);

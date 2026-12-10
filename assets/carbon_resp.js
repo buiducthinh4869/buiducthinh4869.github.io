@@ -145,7 +145,7 @@
       svg.append("g").attr("class", "ax").attr("transform", "translate(0," + (ph - m.b) + ")").call(d3.axisBottom(x).ticks(nar ? 4 : 6).tickSizeOuter(0));
       svg.append("text").attr("x", pw - m.r).attr("y", ph - 4).attr("text-anchor", "end").text(C.t("ds_x"));
       if (y.domain()[0] < 0 && y.domain()[1] > 0) svg.append("line").attr("x1", m.l).attr("x2", pw - m.r).attr("y1", y(0)).attr("y2", y(0)).attr("stroke", C.MUTED).attr("stroke-width", 0.6);
-      svg.append("text").attr("x", m.l).attr("y", m.t - 8).style("font-size", "11px").text(C.t("ds_y"));
+      svg.append("text").attr("x", nar ? 0 : m.l).attr("y", m.t - 8).style("font-size", nar ? "10.5px" : "11px").text(C.t("ds_y"));
       svg.append("path").attr("d", d3.area().x(function (q) { return x(q[0]); }).y0(function (q) { return y(q[1] - q[2]); }).y1(function (q) { return y(q[1] + q[2]); })(R.fit))
         .attr("fill", col).attr("fill-opacity", 0.14);
       svg.append("path").attr("d", d3.line().x(function (q) { return x(q[0]); }).y(function (q) { return y(q[1]); })(R.fit)).attr("fill", "none").attr("stroke", col).attr("stroke-width", 1.8);

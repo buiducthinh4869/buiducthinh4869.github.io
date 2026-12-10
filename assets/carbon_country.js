@@ -142,7 +142,7 @@
         var nop = d.s === "I" && !d.p.some(function (v) { return v > 0; });
         if (nop) bits[1] = C.t("cc_nop");
         li.appendChild(document.createTextNode(bits.join(" · "))); p1.appendChild(li);
-        if (nop && d.desc) p1.appendChild(C.el("p", "cp-desc", d.desc));
+        if (nop && d.desc) { var dp = C.el("p", "cp-desc", (C.vi() ? "Mô tả của World Bank (tiếng Anh): " : "World Bank: ") + d.desc); dp.lang = "en"; p1.appendChild(dp); }
       });
       // ---- listed prices
       var p2 = panel(out, C.t("cc_p")), priced = mine.filter(function (d) { return d.p.some(function (v) { return v > 0; }); });

@@ -260,8 +260,9 @@
         if (md == null) return;
         var mx = x(md), y0 = m.t + rowH * k + 22, y1 = m.t + rowH * (k + 1) - 4;
         gLab.append("line").attr("x1", mx).attr("x2", mx).attr("y1", y0).attr("y2", y1).attr("stroke", C.INK).attr("stroke-width", 1.5).attr("stroke-opacity", 0.7);
-        gLab.append("text").attr("x", mx + 4).attr("y", y0 + 9).attr("class", "k halo").style("font-size", "11px").text(C.t("in_med", { m: C.price(md) }));
-        placed.push({ x0: mx + 2, x1: mx + 90, y0: y0, y1: y0 + 12 });
+        var rgt = mx > w - 90;
+        gLab.append("text").attr("x", mx + (rgt ? -4 : 4)).attr("y", y0 + 9).attr("text-anchor", rgt ? "end" : "start").attr("class", "k halo").style("font-size", "11px").text(C.t("in_med", { m: C.price(md) }));
+        placed.push({ x0: rgt ? mx - 90 : mx + 2, x1: rgt ? mx - 2 : mx + 90, y0: y0 - 2, y1: y0 + 12 });
         // the most expensive and the largest of the row
         var cand = [s.slice().sort(function (a, b) { return b.p[yi] - a.p[yi]; })[0], s.slice().sort(function (a, b) { return (b.c[yi] || 0) - (a.c[yi] || 0); })[0]];
         if (nar) cand = cand.slice(0, 1);
@@ -343,7 +344,7 @@
       gCur.selectAll("*").remove();
       var cx = x(s.y), tot = W.cov_total[s.y] || 0, tx = W.cov_type[s.y] ? W.cov_type[s.y][0] : 0;
       gCur.append("line").attr("class", "cp-yline").attr("x1", cx).attr("x2", cx).attr("y1", m.t - 6).attr("y2", h - m.b);
-      gCur.append("text").attr("class", "cp-ylab").attr("x", cx).attr("y", m.t - 10).attr("text-anchor", "middle").text(s.y);
+      gCur.append("text").attr("class", "cp-ylab").attr("x", cx).attr("y", m.t - 10).attr("text-anchor", cx > w - 24 ? "end" : "middle").text(s.y);
       var right = cx < (w - m.r) - 90;
       [[tot, C.t("td_tot", { v: C.nf(tot, 1) }), C.INK], [tx, C.t("tax") + ": " + C.nf(tx, 1) + "%", C.KEY.tax]].forEach(function (q, k) {
         if (k && q[0] <= 0) return;
@@ -420,7 +421,7 @@
       gCur.selectAll("*").remove();
       var cx = x(s.y), tot = W.cov_total[s.y] || 0;
       gCur.append("line").attr("class", "cp-yline").attr("x1", cx).attr("x2", cx).attr("y1", m.t - 6).attr("y2", h - m.b);
-      gCur.append("text").attr("class", "cp-ylab").attr("x", cx).attr("y", m.t - 10).attr("text-anchor", "middle").text(s.y);
+      gCur.append("text").attr("class", "cp-ylab").attr("x", cx).attr("y", m.t - 10).attr("text-anchor", cx > w - 24 ? "end" : "middle").text(s.y);
       gCur.append("circle").attr("cx", cx).attr("cy", y(tot)).attr("r", 3).attr("fill", C.INK).attr("stroke", C.PAPER);
       var right = cx < (w - m.r) - 90;
       gCur.append("text").attr("x", cx + (right ? 6 : -6)).attr("y", y(tot) - 6).attr("text-anchor", right ? "start" : "end").attr("class", "halo").style("font-size", "11px")

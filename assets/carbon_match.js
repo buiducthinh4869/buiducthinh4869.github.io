@@ -12,7 +12,7 @@
     q0: "Power", q1: "Industry", q2: "Mining", q3: "Transport", q4: "Aviation", q5: "Buildings", q6: "Farm fuel", q7: "Farm emissions", q8: "Waste", q9: "Land use",
     d0: "Upstream", d1: "Auctioned", d2: "Price controls", d3: "Offsets",
     mx_k1: "Yes, covered", mx_k2: "No", mx_k3: "Partly (mixed)", mx_k4: "Not stated", mx_k5: "Click a row to see the country's sectors year by year (below)",
-    mx_d0: "Price collected from fuel suppliers (upstream)", mx_d1: "Permits mostly auctioned", mx_d2: "Price or supply controls", mx_d3: "Offsets allowed",
+    mx_k6: "Small bars on top: % of instruments of the type covering the sector", mx_d0: "Price collected from fuel suppliers (upstream)", mx_d1: "Permits mostly auctioned", mx_d2: "Price or supply controls", mx_d3: "Offsets allowed",
     ht_t2: "In {y}, {n} of {m} sector groups in {c} paid a carbon price",
     st_title: "In {y}, taxes and trading gave similar effective prices in {c} of {n} countries that used both",
     st_x: "Effective price over all CO₂, US$ a tonne (2021 dollars)", st_sim: "Similar: within a factor of two", st_tot: "Total",
@@ -25,7 +25,7 @@
     q0: "Điện", q1: "Công nghiệp", q2: "Khai khoáng", q3: "Giao thông", q4: "Hàng không", q5: "Tòa nhà", q6: "Nhiên liệu nông nghiệp", q7: "Phát thải nông nghiệp", q8: "Chất thải", q9: "Đất và rừng",
     d0: "Thượng nguồn", d1: "Đấu giá", d2: "Kiểm soát giá", d3: "Tín chỉ bù trừ",
     mx_k1: "Có, được phủ", mx_k2: "Không", mx_k3: "Một phần (hỗn hợp)", mx_k4: "Không nêu", mx_k5: "Bấm vào một hàng để xem các ngành của nước đó qua từng năm (bên dưới)",
-    mx_d0: "Giá thu ở nhà cung cấp nhiên liệu (thượng nguồn)", mx_d1: "Hạn ngạch phần lớn được đấu giá", mx_d2: "Có kiểm soát giá hoặc nguồn cung", mx_d3: "Cho dùng tín chỉ bù trừ",
+    mx_k6: "Cột nhỏ trên cùng: % số công cụ cùng loại phủ ngành đó", mx_d0: "Giá thu ở nhà cung cấp nhiên liệu (thượng nguồn)", mx_d1: "Hạn ngạch phần lớn được đấu giá", mx_d2: "Có kiểm soát giá hoặc nguồn cung", mx_d3: "Cho dùng tín chỉ bù trừ",
     ht_t2: "Năm {y}, {n} trong {m} nhóm ngành của {c} chịu giá carbon",
     st_title: "Năm {y}, thuế và thị trường carbon cho giá hiệu dụng tương đương ở {c} trong {n} nước dùng cả hai",
     st_x: "Giá hiệu dụng trên toàn bộ CO₂, US$ mỗi tấn (USD năm 2021)", st_sim: "Tương đương: chênh nhau không quá hai lần", st_tot: "Tổng",
@@ -77,10 +77,12 @@
     var nm = function (i) { return C.t("s" + i).toLowerCase(); };
     C.title(fig, C.t("mx_title", { a: nm(tl[0].i), b: nm(tl[1].i), c: nm(el[0].i), d: nm(el[1].i) }));
     plot.appendChild(C.key(null, [{ k: "filled", c: C.KEY.tax, t: C.t("mx_k1") + " (" + C.t("tax").toLowerCase() + ")" }, { k: "filled", c: C.KEY.ets, t: C.t("mx_k1") + " (ETS)" },
-      { k: "open", c: "#b9b3a6", t: C.t("mx_k2") }, { k: "text", t: "◐ " + C.t("mx_k3") }, { k: "text", t: "— " + C.t("mx_k4") }, { k: "text", t: C.t("mx_k5") }]));
+      { k: "open", c: "#b9b3a6", t: C.t("mx_k2") }, { k: "text", t: "◐ " + C.t("mx_k3") }, { k: "text", t: "— " + C.t("mx_k4") }]
+      .concat(nar ? [{ k: "text", t: C.t("mx_k6") }] : []).concat([{ k: "text", t: C.t("mx_k5") }])));
     var wrap = C.el("div", "cp-pair2 cp-mx"); plot.appendChild(wrap);
     var cur = fig._c || "SWE";
-    var pw = nar ? w : (w - 40) / 2, cw = nar ? 17 : Math.min(22, (pw - 130) / 15), lw = pw - cw * 15 - 6, rh = nar ? 15 : 16, R = nar ? 4.2 : 4.8;
+    // phones: narrower columns and room on the right for the turned headings
+    var pw = nar ? w : (w - 40) / 2, cw = nar ? Math.min(16, (w - 140) / 14) : Math.min(22, (pw - 130) / 15), lw = nar ? 90 : pw - cw * 15 - 6, rh = nar ? 15 : 16, R = Math.min(nar ? 4.2 : 4.8, cw * 0.3);
     var headH = nar ? 84 : 96, barH = 30;
     ["tax", "ets"].forEach(function (t) {
       var rows = ins.filter(function (d) { return d.t === t; }).sort(function (a, b) { return nsec(b) - nsec(a) || d3.ascending(C.jname(a), C.jname(b)); });
@@ -92,13 +94,13 @@
       var y0 = 22 + headH;
       // column heads, turned
       d3.range(14).forEach(function (j) {
-        svg.append("text").attr("transform", "translate(" + (cx(j) + 3) + "," + (y0 - 4) + ") rotate(-55)").style("font-size", "11px")
+        svg.append("text").attr("transform", "translate(" + (cx(j) + 3) + "," + (y0 - 4) + ") rotate(" + (nar ? -68 : -55) + ")").style("font-size", nar ? "10px" : "11px")
           .attr("class", j >= 10 ? null : "k").text(C.t(j < 10 ? "q" + j : "d" + (j - 10)));
       });
       svg.append("line").attr("x1", cx(10) - cw / 2 - 3).attr("x2", cx(10) - cw / 2 - 3).attr("y1", y0 - 6).attr("y2", h - 4).attr("stroke", C.RULE);
       // summary bars: share of instruments of this type
       var sb = svg.append("g").attr("transform", "translate(0," + y0 + ")");
-      sb.append("text").attr("x", lw - 6).attr("y", barH - 4).attr("text-anchor", "end").style("font-size", "10px").text(C.t(t === "tax" ? "mx_pt" : "mx_pe"));
+      if (!nar) sb.append("text").attr("x", lw - 6).attr("y", barH - 4).attr("text-anchor", "end").style("font-size", "10px").text(C.t(t === "tax" ? "mx_pt" : "mx_pe"));
       share[t].forEach(function (v, j) {
         if (v == null) return;
         var bh = (barH - 10) * v / 100;
@@ -149,7 +151,7 @@
       plot.textContent = ""; sel.value = st.c;
       var w = plot.clientWidth, s = tb.st, ny = s.b - s.a + 1;
       plot.appendChild(C.key(null, [1, 2, 3, 0].map(function (v) { return { k: "box", c: cf[v], t: C.t(cn[v]) }; })));
-      var m = { t: 6, r: 8, b: 24, l: nar ? 150 : 190 }, ch = nar ? 18 : 22, h = m.t + ch * P.groups.length + m.b;
+      var m = { t: 6, r: 16, b: 24, l: nar ? 150 : 190 }, ch = nar ? 18 : 22, h = m.t + ch * P.groups.length + m.b;
       var x = d3.scaleBand().domain(d3.range(s.a, s.b + 1)).range([m.l, w - m.r]).paddingInner(ny > 20 ? 0.08 : 0.12);
       var svg = C.svg(plot, w, h, C.t("ht_title", { c: C.name(st.c), a: s.a, b: s.b })), rows = P.c[st.c];
       var on = 0;
@@ -163,9 +165,10 @@
         C.hover(cc, function (d) { return C.card({ h: C.name(st.c) + " · " + d.y, sw: d.v ? cf[d.v] : null, rows: [[C.t(d.g) + ":", C.t(cn[d.v])]] }); });
       });
       svg.append("rect").attr("x", x(s.y) - 1.5).attr("y", m.t - 2).attr("width", x.bandwidth() + 3).attr("height", ch * P.groups.length + 3).attr("fill", "none").attr("stroke", C.INK).attr("stroke-width", 1.5);
-      var every = ny > 24 ? (nar ? 10 : 5) : ny > 10 ? (nar ? 5 : 2) : 1;
+      // year ticks: every 5 or 10 years plus the year shown, dropping a regular tick that would touch it
+      var every = ny > 24 ? (nar ? 10 : 5) : ny > 10 ? (nar ? 5 : 2) : 1, gapY = Math.ceil(34 / x.step());
       svg.append("g").attr("class", "ax").attr("transform", "translate(0," + (h - m.b) + ")")
-        .call(d3.axisBottom(x).tickValues(x.domain().filter(function (yy) { return yy % every === 0 || yy === s.y; })).tickSizeOuter(0));
+        .call(d3.axisBottom(x).tickValues(x.domain().filter(function (yy) { return yy === s.y || (yy % every === 0 && Math.abs(yy - s.y) >= gapY); })).tickSizeOuter(0));
       C.title(fig, C.t("ht_t2", { y: s.y, n: on, m: P.groups.length, c: C.name(st.c) }));
     }
     fig._set = function (iso, scroll) { st.c = iso; draw(); if (scroll) fig.scrollIntoView({ behavior: C.reduced() ? "auto" : "smooth", block: "center" }); };
@@ -186,7 +189,7 @@
     var svg = C.svg(plot, w, h, C.t("st_x"));
     svg.append("g").attr("class", "grid").attr("transform", "translate(0," + (h - m.b) + ")").call(d3.axisBottom(x).ticks(nar ? 4 : 6).tickSize(-(h - m.t - m.b)).tickFormat("")).select(".domain").remove();
     var gx = svg.append("g").attr("class", "ax").attr("transform", "translate(0," + (h - m.b) + ")").call(d3.axisBottom(x).ticks(nar ? 4 : 6).tickSizeOuter(0));
-    svg.append("text").attr("x", w - m.r).attr("y", h - 4).attr("text-anchor", "end").text(C.t("st_x"));
+    svg.append("text").attr("x", nar ? 0 : w - m.r).attr("y", h - 4).attr("text-anchor", nar ? "start" : "end").style("font-size", nar ? "10.5px" : null).text(C.t("st_x"));
     var gR = svg.append("g");
     function draw(anim) {
       var yy = tb.st.y, i = Y.indexOf(yy), t = anim ? d3.transition().duration(C.dur(500)) : null;
@@ -203,7 +206,8 @@
       en.append("text").attr("class", "v k").attr("y", rh / 2 + 4).style("font-size", "11px").style("font-variant-numeric", "tabular-nums").attr("x", m.l);
       var all = en.merge(row).attr("aria-label", function (d) { return C.name(d.k); });
       ap(all).attr("opacity", 1).attr("transform", function (d, j) { return "translate(0," + (m.t + rh * j) + ")"; });
-      all.select(".nm").text(function (d) { return (d.sim ? "≈ " : "") + C.name(d.k); }).style("font-weight", function (d) { return d.sim ? 600 : null; });
+      all.select(".nm").text(function (d) { return (d.sim ? "≈ " : "") + C.name(d.k); }).style("font-weight", function (d) { return d.sim ? 600 : null; })
+        .each(function () { var el = this, t = el.textContent; while (t.length > 4 && el.getComputedTextLength() > m.l - 10) { t = t.slice(0, -1); el.textContent = t + "…"; } });
       ap(all.select(".bt")).attr("x", x(0)).attr("width", function (d) { return x(d.t) - x(0); });
       ap(all.select(".be")).attr("x", function (d) { return x(d.t); }).attr("width", function (d) { return x(d.a) - x(d.t); });
       ap(all.select(".v")).attr("x", function (d) { return x(d.a) + 4; });

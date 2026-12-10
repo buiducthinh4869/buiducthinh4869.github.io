@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en" data-lang="en" data-title-en="Trade atlas | Bui Duc Thinh" data-title-vi="Bản đồ thương mại | Bùi Đức Thịnh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trade atlas | Bui Duc Thinh</title>
+<meta name="description" content="Which country holds which product in world trade, how scarce, embedded and demanding that position is, and how positions moved around the US tariffs on China of 2018 and 2019.">
+<script>(function(){var l="en";try{l=localStorage.getItem("lang")||l}catch(e){}if(l!=="vi")l="en";var r=document.documentElement;r.setAttribute("data-lang",l);r.lang=l;r.classList.add("js");})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/atlas_toc.css">
+</head>
+<body class="atlas-page trade-page">
+<header class="site-header">
+  <div class="wrap">
+    <a class="site-name" href="index.html"><span data-l="en">Bui Duc Thinh</span><span data-l="vi" lang="vi">Bùi Đức Thịnh</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="index.html"><span data-l="en">Home</span><span data-l="vi" lang="vi">Trang chủ</span></a><a href="research.html"><span data-l="en">Research</span><span data-l="vi" lang="vi">Nghiên cứu</span></a><a href="storms.html"><span data-l="en">Storm atlas</span><span data-l="vi" lang="vi">Bản đồ bão</span></a><a href="housing.html"><span data-l="en">Housing atlas</span><span data-l="vi" lang="vi">Bản đồ nhà đất</span></a><a href="carbon.html"><span data-l="en">Carbon atlas</span><span data-l="vi" lang="vi">Bản đồ giá carbon</span></a><a href="trade.html" aria-current="page"><span data-l="en">Trade atlas</span><span data-l="vi" lang="vi">Bản đồ thương mại</span></a><a href="writing.html"><span data-l="en">Writing</span><span data-l="vi" lang="vi">Bài viết</span></a><a href="cv.html"><span data-l="en">CV</span><span data-l="vi" lang="vi">CV</span></a>
+      <span class="lang-switch" role="group" aria-label="Language / Ngôn ngữ">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="vi" aria-pressed="false">VI</button>
+      </span>
+    </nav>
+  </div>
+</header>
+<main><div class="wrap atlas carbon trade">
+  <div class="at-head at-top">
+  <h1 class="page-title"><span data-l="en">Trade atlas</span><span data-l="vi" lang="vi">Bản đồ thương mại</span></h1>
+  <p class="page-lede"><span data-l="en">Every country sells some products to the world, but not every sale gives the same position. A large market share in a product that many others can make is easy to lose. A share in a product few can make, that factories abroad depend on and that takes deep know-how, is not. This atlas maps who holds which product, how strong each position is, and how positions moved when the United States put tariffs on goods from China.</span><span data-l="vi" lang="vi">Nước nào cũng bán một số sản phẩm ra thế giới, nhưng không phải lần bán nào cũng cho cùng một vị thế. Thị phần lớn ở một sản phẩm mà nhiều nước khác cũng làm được thì dễ mất. Thị phần ở một sản phẩm ít nước làm được, được các nhà máy ở nước khác cần đến và đòi hỏi năng lực sâu thì khó mất hơn. Atlas này cho thấy nước nào nắm sản phẩm nào, vị thế đó mạnh đến đâu, và vị thế đã thay đổi thế nào khi Mỹ đánh thuế hàng hóa từ Trung Quốc.</span></p>
+  </div>
+  <div class="cp-meta">
+    <p class="at-start"><a href="#ta-primer"><span data-l="en">New to trade data? Start with the guide in plain words ↓</span><span data-l="vi" lang="vi">Chưa quen với số liệu thương mại? Hãy đọc phần giải thích dễ hiểu trước ↓</span></a></p>
+    <p class="cp-facts"><span data-l="en"><span data-f="n_countries"></span> exporters · <span data-f="n_products"></span> products · <span data-f="y0"></span> to <span data-f="y1"></span> · world exports in <span data-f="y1"></span>: <span data-f="world_last"></span></span><span data-l="vi" lang="vi"><span data-f="n_countries"></span> nước xuất khẩu · <span data-f="n_products"></span> sản phẩm · <span data-f="y0"></span> đến <span data-f="y1"></span> · xuất khẩu thế giới năm <span data-f="y1"></span>: <span data-f="world_last"></span></span></p>
+    <p class="cp-version"><span data-l="en">Version <span data-meta="version"></span> · built <span data-meta="built"></span></span><span data-l="vi" lang="vi">Phiên bản <span data-meta="version"></span> · cập nhật <span data-meta="built"></span></span></p>
+  </div>
+
+  <figure class="cp-fig cp-sky ta-sky" data-ta="sky">
+    <h3 class="cp-ftitle"></h3>
+    <p class="cp-fsub"><span data-l="en">Each exporter of the product rises as a column on its own map shape: taller for a larger share of world exports. Colour shows the strength of the position (SPP). Find a product, press Play, or click a country.</span><span data-l="vi" lang="vi">Mỗi nước xuất khẩu sản phẩm mọc thành một cột trên chính hình dạng nước đó: thị phần xuất khẩu thế giới càng lớn, cột càng cao. Màu cho biết độ mạnh của vị thế (SPP). Tìm một sản phẩm, bấm Play, hoặc bấm vào một nước.</span></p>
+    <div class="cp-bar se-text"><span class="ta-skyfind"></span><span class="se-seg ta-skyview" role="group" aria-label="View"></span><span class="ta-skymode"></span></div>
+    <div data-time="sky"></div>
+    <div class="cp-plot"></div>
+    <figcaption>
+      <p class="cp-src" data-num-ok><span data-l="en">Source: CEPII BACI (HS12, version 202601), exports by product; boundaries from Natural Earth; author's calculations. The 25 largest exporters of each year are drawn, plus Vietnam. Countries without a shape on the map (some small territories) appear in the list only. Netherlands, Hong Kong, Singapore and Belgium re-export goods made elsewhere.</span><span data-l="vi" lang="vi">Nguồn: CEPII BACI (HS12, phiên bản 202601), xuất khẩu theo sản phẩm; ranh giới từ Natural Earth; tác giả tính toán. Hình vẽ 25 nước xuất khẩu lớn nhất mỗi năm, cùng Việt Nam. Nước không có hình trên bản đồ (một số vùng lãnh thổ nhỏ) chỉ có trong danh sách. Hà Lan, Hồng Kông, Singapore và Bỉ tái xuất hàng làm ở nơi khác.</span></p>
+      <p class="cp-fail"><span data-l="en">The data for this figure could not be loaded.</span><span data-l="vi" lang="vi">Không tải được dữ liệu cho hình này.</span></p>
+    </figcaption>
+  </figure>
+
+  <section class="at-sec at-primer" id="ta-primer" aria-labelledby="h-ta-primer">
+    <div class="at-head">
+    <h2 id="h-ta-primer"><span data-l="en">World trade in plain words</span><span data-l="vi" lang="vi">Thương mại thế giới, nói một cách dễ hiểu</span></h2>
+    <p class="at-how"><span data-l="en">Five short paragraphs for readers new to the topic. Readers who know it can go straight to Act I.</span><span data-l="vi" lang="vi">Năm đoạn ngắn cho người mới đọc về chủ đề này. Người đã quen có thể đi thẳng tới Hồi I.</span></p>
+    </div>
+    <div class="at-pbody">
+    <h3><span data-l="en">Trade product by product</span><span data-l="vi" lang="vi">Thương mại theo từng sản phẩm</span></h3>
+    <p data-num-ok><span data-l="en">Customs offices around the world sort every shipment into the same list of goods, the Harmonized System (HS). Its finest common level, HS6, has about five thousand products with a six-digit code: 851712 is mobile phones, 610910 is cotton T-shirts. The first two digits give the chapter (85: electrical machinery). This atlas follows each country's exports of each HS6 product from 2012 on.</span><span data-l="vi" lang="vi">Hải quan khắp thế giới xếp mọi lô hàng vào cùng một danh mục, Hệ thống hài hòa (HS). Cấp chi tiết chung nhất, HS6, có khoảng năm nghìn sản phẩm, mỗi sản phẩm một mã sáu chữ số: 851712 là điện thoại di động, 610910 là áo phông cotton. Hai chữ số đầu là chương (85: máy điện). Atlas này theo dõi xuất khẩu của từng nước ở từng sản phẩm HS6 từ năm 2012.</span></p>
+    <h3><span data-l="en">Share and comparative advantage</span><span data-l="vi" lang="vi">Thị phần và lợi thế so sánh</span></h3>
+    <p data-num-ok><span data-l="en">A country's world share in a product is its exports of that product divided by all countries' exports of it. Revealed comparative advantage (RCA) asks a different question: does the product weigh more in this country's exports than in the world's? An RCA above 1 says yes. A small country can have a high RCA and a tiny share; a giant can have a large share and an RCA below 1.</span><span data-l="vi" lang="vi">Thị phần thế giới của một nước ở một sản phẩm là xuất khẩu sản phẩm đó của nước ấy chia cho tổng xuất khẩu sản phẩm đó của mọi nước. Lợi thế so sánh hiện hữu (RCA) hỏi một câu khác: sản phẩm này có chiếm tỷ trọng lớn hơn trong xuất khẩu của nước này so với trong xuất khẩu của thế giới không? RCA lớn hơn 1 nghĩa là có. Một nước nhỏ có thể có RCA cao mà thị phần rất nhỏ; một nước lớn có thể có thị phần lớn mà RCA dưới 1.</span></p>
+    <h3><span data-l="en">Volume is not position</span><span data-l="vi" lang="vi">Khối lượng không phải là vị thế</span></h3>
+    <p><span data-l="en">Two countries can export the same amount and hold very different positions. The atlas measures a position, the Strategic Product Position (SPP), from three properties of the country's place in that product, each turned into a score and averaged.</span><span data-l="vi" lang="vi">Hai nước có thể xuất khẩu cùng một lượng hàng mà nắm vị thế rất khác nhau. Atlas đo vị thế, gọi là Vị thế sản phẩm chiến lược (SPP), từ ba tính chất của chỗ đứng của nước đó trong sản phẩm, mỗi tính chất được quy thành một điểm số rồi lấy trung bình.</span></p>
+    <table class="at-ptab">
+      <thead><tr><th></th><th><span data-l="en">What it asks</span><span data-l="vi" lang="vi">Câu hỏi</span></th><th><span data-l="en">How it is measured</span><span data-l="vi" lang="vi">Cách đo</span></th></tr></thead>
+      <tbody>
+        <tr><th><span data-l="en">Scarcity</span><span data-l="vi" lang="vi">Độ khan hiếm</span></th><td><span data-l="en">Could buyers easily go elsewhere?</span><span data-l="vi" lang="vi">Người mua có dễ chuyển sang nơi khác không?</span></td><td><span data-l="en">The country's world share times how concentrated the market is</span><span data-l="vi" lang="vi">Thị phần thế giới của nước đó nhân với mức tập trung của thị trường</span></td></tr>
+        <tr><th><span data-l="en">Value-chain embeddedness</span><span data-l="vi" lang="vi">Gắn kết chuỗi giá trị</span></th><td><span data-l="en">How much production abroad leans on it?</span><span data-l="vi" lang="vi">Sản xuất ở nước khác dựa vào nó đến đâu?</span></td><td><span data-l="en">The share times the value added in other countries that rests on the country's industry, weighted toward parts and materials</span><span data-l="vi" lang="vi">Thị phần nhân với giá trị gia tăng ở các nước khác dựa vào ngành đó của nước này, nghiêng về linh kiện và nguyên liệu</span></td></tr>
+        <tr><th><span data-l="en">Capability</span><span data-l="vi" lang="vi">Năng lực</span></th><td><span data-l="en">Is the product hard to make?</span><span data-l="vi" lang="vi">Sản phẩm có khó làm không?</span></td><td><span data-l="en">Product complexity: made mostly by countries that make many things</span><span data-l="vi" lang="vi">Độ phức tạp của sản phẩm: chủ yếu do các nước làm được nhiều thứ sản xuất</span></td></tr>
+      </tbody>
+    </table>
+    <h3><span data-l="en">The tariff shock of 2018 and 2019</span><span data-l="vi" lang="vi">Cú sốc thuế năm 2018 và 2019</span></h3>
+    <p data-num-ok><span data-l="en">Between July 2018 and September 2019 the United States put extra tariffs, under Section 301 of its Trade Act, on four lists of goods from China, covering most of what China sold to it. Some products were listed and others were not, so the atlas can set the two groups side by side: what happened to US imports from China and from others, and which countries gained shares. These are comparisons, not effects: many other things changed in those years.</span><span data-l="vi" lang="vi">Từ tháng 7/2018 đến tháng 9/2019, Mỹ áp thêm thuế, theo Mục 301 Luật Thương mại của Mỹ, lên bốn danh sách hàng hóa từ Trung Quốc, phủ phần lớn những gì Trung Quốc bán cho Mỹ. Có sản phẩm bị đưa vào danh sách, có sản phẩm không, nên atlas có thể đặt hai nhóm cạnh nhau: nhập khẩu của Mỹ từ Trung Quốc và từ các nước khác đã ra sao, và nước nào tăng thị phần. Đây là so sánh, không phải tác động: nhiều thứ khác cũng thay đổi trong những năm đó.</span></p>
+    <h3><span data-l="en">How to read the atlas</span><span data-l="vi" lang="vi">Cách đọc atlas</span></h3>
+    <p><span data-l="en">The opening map follows one product. Five acts follow: who sells what (I), which products are scarce (II), which countries have the capability (III), the tariff shock (IV), and where position and volume part ways (V). At the end, a lookup gathers every number for one country. Each section opens with a question and a short note on how to read the figure. Vietnam is the default country.</span><span data-l="vi" lang="vi">Bản đồ mở đầu theo dõi một sản phẩm. Tiếp theo là năm hồi: ai bán gì (I), sản phẩm nào khan hiếm (II), nước nào có năng lực (III), cú sốc thuế (IV), và nơi vị thế tách khỏi khối lượng (V). Cuối trang, một công cụ tra cứu gom mọi con số của một nước. Mỗi mục mở đầu bằng một câu hỏi và một ghi chú ngắn về cách đọc hình. Việt Nam là nước mặc định.</span></p>
+    <details class="at-gloss se-text">
+      <summary><span data-l="en">Words used in the atlas</span><span data-l="vi" lang="vi">Các thuật ngữ dùng trong atlas</span></summary>
+      <dl data-num-ok>
+        <dt><span data-l="en">HS6 product, HS2 chapter</span><span data-l="vi" lang="vi">Sản phẩm HS6, chương HS2</span></dt>
+        <dd><span data-l="en">A product at the six-digit level of the Harmonized System (2012 edition here); the chapter is its first two digits. Product names come from the data source and stay in English on both versions of the page.</span><span data-l="vi" lang="vi">Một sản phẩm ở cấp sáu chữ số của Hệ thống hài hòa (ở đây là bản 2012); chương là hai chữ số đầu. Tên sản phẩm lấy từ nguồn dữ liệu và giữ tiếng Anh ở cả hai phiên bản của trang.</span></dd>
+        <dt><span data-l="en">RCA</span><span data-l="vi" lang="vi">RCA</span></dt>
+        <dd><span data-l="en">Revealed comparative advantage (Balassa): the product's share in the country's exports divided by its share in world exports. Above 1 means the country specialises in it.</span><span data-l="vi" lang="vi">Lợi thế so sánh hiện hữu (Balassa): tỷ trọng sản phẩm trong xuất khẩu của nước đó chia cho tỷ trọng của nó trong xuất khẩu thế giới. Lớn hơn 1 nghĩa là nước đó chuyên môn hóa vào sản phẩm này.</span></dd>
+        <dt><span data-l="en">HHI</span><span data-l="vi" lang="vi">HHI</span></dt>
+        <dd><span data-l="en">Herfindahl–Hirschman index: the sum of all exporters' squared world shares. Near 0 when many countries share the market, 1 when one country sells it all.</span><span data-l="vi" lang="vi">Chỉ số Herfindahl–Hirschman: tổng bình phương thị phần của mọi nước xuất khẩu. Gần 0 khi nhiều nước chia nhau thị trường, bằng 1 khi một nước bán toàn bộ.</span></dd>
+        <dt><span data-l="en">Fitness and Complexity</span><span data-l="vi" lang="vi">Fitness và Complexity</span></dt>
+        <dd><span data-l="en">Two scores computed together from which countries export which products with RCA of at least 1: a country is fit when it exports many products, especially complex ones; a product is complex when the countries that export it are mostly fit ones (Tacchella and co-authors, 2012).</span><span data-l="vi" lang="vi">Hai điểm số tính cùng nhau từ việc nước nào xuất khẩu sản phẩm nào với RCA từ 1 trở lên: một nước có Fitness cao khi xuất khẩu nhiều sản phẩm, nhất là sản phẩm phức tạp; một sản phẩm phức tạp khi các nước xuất khẩu nó chủ yếu là nước có Fitness cao (Tacchella và cộng sự, 2012).</span></dd>
+        <dt><span data-l="en">Forward linkage abroad</span><span data-l="vi" lang="vi">Liên kết xuôi ra nước ngoài</span></dt>
+        <dd><span data-l="en">From the OECD inter-country input-output tables: the value added in other countries that depends on one dollar of output of an industry in a given country, through the chain of inputs.</span><span data-l="vi" lang="vi">Từ bảng đầu vào–đầu ra liên quốc gia của OECD: giá trị gia tăng ở các nước khác phụ thuộc vào một đô la sản lượng của một ngành ở một nước, qua chuỗi đầu vào.</span></dd>
+        <dt><span data-l="en">Intermediate, capital and consumer goods</span><span data-l="vi" lang="vi">Hàng trung gian, tư liệu sản xuất, hàng tiêu dùng</span></dt>
+        <dd><span data-l="en">The end use of a product (UN Broad Economic Categories): parts and materials used to make other goods, machines and equipment, and goods bought by households.</span><span data-l="vi" lang="vi">Mục đích sử dụng của sản phẩm (Phân loại theo nhóm kinh tế rộng của Liên Hợp Quốc): linh kiện và nguyên liệu để làm hàng khác, máy móc và thiết bị, và hàng hộ gia đình mua.</span></dd>
+        <dt><span data-l="en">SPP and its percentile</span><span data-l="vi" lang="vi">SPP và phân vị</span></dt>
+        <dd><span data-l="en">The average of the three scores above, each a z-score (0 is average, 1 is one standard deviation above). The percentile ranks a position among all positions of the same year: 90 means stronger than nine in ten.</span><span data-l="vi" lang="vi">Trung bình của ba điểm số trên, mỗi điểm là một điểm z (0 là mức trung bình, 1 là cao hơn một độ lệch chuẩn). Phân vị xếp một vị thế giữa mọi vị thế cùng năm: 90 nghĩa là mạnh hơn chín trên mười vị thế.</span></dd>
+        <dt><span data-l="en">Re-exports</span><span data-l="vi" lang="vi">Tái xuất</span></dt>
+        <dd><span data-l="en">Goods that pass through a trading hub and are shipped on. Hubs such as the Netherlands, Belgium, Hong Kong and Singapore look like large exporters of goods made elsewhere.</span><span data-l="vi" lang="vi">Hàng đi qua một trung tâm thương mại rồi được chuyển tiếp. Các trung tâm như Hà Lan, Bỉ, Hồng Kông và Singapore trông như nước xuất khẩu lớn của hàng làm ở nơi khác.</span></dd>
+        <dt><span data-l="en">Mirror data</span><span data-l="vi" lang="vi">Số liệu đối xứng</span></dt>
+        <dd><span data-l="en">Each flow is reported twice, by the exporter and by the importer. The source reconciles the two reports, so countries that report little still appear.</span><span data-l="vi" lang="vi">Mỗi dòng hàng được báo cáo hai lần, bởi nước xuất và nước nhập. Nguồn dữ liệu đối chiếu hai báo cáo, nên các nước ít báo cáo vẫn có mặt.</span></dd>
+        <dt><span data-l="en">Section 301</span><span data-l="vi" lang="vi">Section 301</span></dt>
+        <dd><span data-l="en">The part of the US Trade Act of 1974 under which the tariffs on goods from China were set in 2018 and 2019 (lists 1, 2, 3 and 4A).</span><span data-l="vi" lang="vi">Điều khoản của Luật Thương mại năm 1974 của Mỹ, theo đó thuế với hàng từ Trung Quốc được áp năm 2018 và 2019 (danh sách 1, 2, 3 và 4A).</span></dd>
+        <dt><span data-l="en">Nominal US dollars</span><span data-l="vi" lang="vi">Đô la Mỹ danh nghĩa</span></dt>
+        <dd><span data-l="en">Values are in current US dollars, not adjusted for prices, so part of any rise is inflation and exchange-rate moves.</span><span data-l="vi" lang="vi">Giá trị tính bằng đô la Mỹ hiện hành, chưa điều chỉnh theo giá, nên một phần mức tăng là lạm phát và biến động tỷ giá.</span></dd>
+      </dl>
+    </details>
+    </div>
+  </section>
+
+  <p class="at-act" data-toc-act><span data-l="en">I. Who sells what?</span><span data-l="vi" lang="vi">I. Ai bán gì?</span></p>
+  <p class="at-act-q"><span data-l="en">What does a country sell, and where does it specialise?</span><span data-l="vi" lang="vi">Một nước bán gì, và chuyên môn hóa vào đâu?</span></p>
+  <p class="at-act-intro"><span data-l="en">A country's exports are a basket of thousands of products. This part opens the basket and shows which products the country is specialised in, and how that changed.</span><span data-l="vi" lang="vi">Xuất khẩu của một nước là một giỏ hàng gồm hàng nghìn sản phẩm. Phần này mở giỏ hàng đó và cho thấy nước ấy chuyên môn hóa vào sản phẩm nào, và điều đó đã thay đổi ra sao.</span></p>
+
+  <section class="at-sec" id="ta-basket" aria-labelledby="h-ta-basket">
+    <div class="at-head">
+    <h2 id="h-ta-basket"><span data-l="en">1. What is in a country's export basket?</span><span data-l="vi" lang="vi">1. Giỏ xuất khẩu của một nước có gì?</span></h2>
+    <p class="at-how"><span data-l="en">Each box is one product, grouped by chapter; its area is the export value. Dark boxes are products the country specialises in (RCA of 1 or more). Choose a country and a year; hover a box for its numbers.</span><span data-l="vi" lang="vi">Mỗi ô là một sản phẩm, xếp theo chương; diện tích ô là giá trị xuất khẩu. Ô màu đậm là sản phẩm nước đó chuyên môn hóa (RCA từ 1 trở lên). Chọn một nước và một năm; rê chuột lên một ô để xem số liệu.</span></p>
+    </div>
+    <p class="cp-take" aria-live="polite"></p>
+    <figure class="cp-fig" data-ta="basket">
+      <h3 class="cp-ftitle"></h3>
+      <p class="cp-fsub"><span data-l="en">Area = export value; dark = RCA of 1 or more.</span><span data-l="vi" lang="vi">Diện tích = giá trị xuất khẩu; màu đậm = RCA từ 1 trở lên.</span></p>
+      <div class="cp-bar se-text"><span class="ta-cfind"></span></div>
+      <div data-time="basket"></div>
+      <div class="cp-plot"></div>
+      <figcaption>
+        <p class="cp-src"><span data-l="en">Source: CEPII BACI; author's calculations. Products below the country's threshold are grouped by chapter (grey boxes).</span><span data-l="vi" lang="vi">Nguồn: CEPII BACI; tác giả tính toán. Sản phẩm dưới ngưỡng của nước đó được gộp theo chương (ô xám).</span></p>
+        <p class="cp-note"></p>
+        <p class="cp-fail"><span data-l="en">The data for this figure could not be loaded.</span><span data-l="vi" lang="vi">Không tải được dữ liệu cho hình này.</span></p>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="at-sec" id="ta-rcatime" aria-labelledby="h-ta-rcatime">
+    <div class="at-head">
+    <h2 id="h-ta-rcatime"><span data-l="en">2. Has its specialisation deepened?</span><span data-l="vi" lang="vi">2. Mức chuyên môn hóa có sâu thêm không?</span></h2>
+    <p class="at-how"><span data-l="en">Each small chart is one of the country's ten largest exports of the latest year: its RCA from the first year to the last. Above the dashed line the country specialises in the product.</span><span data-l="vi" lang="vi">Mỗi hình nhỏ là một trong mười sản phẩm xuất khẩu lớn nhất của nước đó trong năm gần nhất: RCA của nó từ năm đầu đến năm cuối. Phía trên đường nét đứt, nước đó chuyên môn hóa vào sản phẩm.</span></p>
+    </div>
+    <p class="cp-take" aria-live="polite"></p>
+    <figure class="cp-fig" data-ta="rcatime">
+      <h3 class="cp-ftitle"></h3>
+      <p class="cp-fsub"><span data-l="en">Same vertical scale (log) in every chart; dashed line: RCA = 1.</span><span data-l="vi" lang="vi">Cùng thang dọc (logarit) ở mọi hình; đường nét đứt: RCA = 1.</span></p>
+      <div class="cp-plot"></div>
+      <figcaption>
+        <p class="cp-src"><span data-l="en">Source: CEPII BACI; author's calculations. A gap means the product was below the country's threshold that year.</span><span data-l="vi" lang="vi">Nguồn: CEPII BACI; tác giả tính toán. Khoảng trống nghĩa là sản phẩm dưới ngưỡng của nước đó trong năm ấy.</span></p>
+        <p class="cp-fail"><span data-l="en">The data for this figure could not be loaded.</span><span data-l="vi" lang="vi">Không tải được dữ liệu cho hình này.</span></p>
+      </figcaption>
+    </figure>
+  </section>
+
+  <p class="at-act" data-toc-act><span data-l="en">II. Scarcity</span><span data-l="vi" lang="vi">II. Độ khan hiếm</span></p>
+  <p class="at-act-q"><span data-l="en">Which products have few sellers?</span><span data-l="vi" lang="vi">Sản phẩm nào có ít người bán?</span></p>
+  <p class="at-act-intro"><span data-l="en">When one country sells most of a product, buyers have few places to turn. This part counts such products and shows how concentrated markets are for parts, machines and consumer goods.</span><span data-l="vi" lang="vi">Khi một nước bán phần lớn một sản phẩm, người mua có ít chỗ để chuyển sang. Phần này đếm những sản phẩm như vậy và cho thấy mức tập trung của thị trường linh kiện, máy móc và hàng tiêu dùng.</span></p>
+
+  <section class="at-sec" id="ta-choke" aria-labelledby="h-ta-choke">
+    <div class="at-head">
+    <h2 id="h-ta-choke"><span data-l="en">3. How many products does one country dominate?</span><span data-l="vi" lang="vi">3. Có bao nhiêu sản phẩm do một nước chiếm lĩnh?</span></h2>
+    <p class="at-how"><span data-l="en">A chokepoint product here is one where a single country sells at least half of world exports. Each column is a year, split by the country that holds those products.</span><span data-l="vi" lang="vi">Sản phẩm điểm nghẽn ở đây là sản phẩm mà một nước bán từ một nửa xuất khẩu thế giới trở lên. Mỗi cột là một năm, chia theo nước nắm giữ các sản phẩm đó.</span></p>
+    </div>
+    <p class="cp-take" aria-live="polite"></p>
+    <figure class="cp-fig" data-ta="choke">
+      <h3 class="cp-ftitle"></h3>
+      <p class="cp-fsub"><span data-l="en">Column height = number of products; colours = the holding country.</span><span data-l="vi" lang="vi">Chiều cao cột = số sản phẩm; màu = nước nắm giữ.</span></p>
+      <div class="cp-plot"></div>
+      <figcaption>
+        <p class="cp-src"><span data-l="en">Source: CEPII BACI; author's calculations. Re-export hubs count as holders.</span><span data-l="vi" lang="vi">Nguồn: CEPII BACI; tác giả tính toán. Các trung tâm tái xuất cũng được tính là nước nắm giữ.</span></p>
+        <p class="cp-fail"><span data-l="en">The data for this figure could not be loaded.</span><span data-l="vi" lang="vi">Không tải được dữ liệu cho hình này.</span></p>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="at-sec" id="ta-hhi" aria-labelledby="h-ta-hhi">
+    <div class="at-head">
+    <h2 id="h-ta-hhi"><span data-l="en">4. Are markets for parts more concentrated?</span><span data-l="vi" lang="vi">4. Thị trường linh kiện có tập trung hơn không?</span></h2>
+    <p class="at-how"><span data-l="en">Each dot is one product, placed by its market concentration (HHI): further right means fewer sellers. Rows split products by end use. Dots with an ink ring are products where the chosen country is the largest seller.</span><span data-l="vi" lang="vi">Mỗi chấm là một sản phẩm, đặt theo mức tập trung thị trường (HHI): càng sang phải càng ít người bán. Các hàng chia sản phẩm theo mục đích sử dụng. Chấm có viền mực là sản phẩm mà nước được chọn là người bán lớn nhất.</span></p>
+    </div>
+    <p class="cp-take" aria-live="polite"></p>
+    <figure class="cp-fig" data-ta="hhi">
+      <h3 class="cp-ftitle"></h3>
+      <p class="cp-fsub"><span data-l="en">Horizontal: HHI (log scale); a short vertical line marks each group's median.</span><span data-l="vi" lang="vi">Trục ngang: HHI (thang logarit); vạch đứng ngắn là trung vị của mỗi nhóm.</span></p>
+      <div data-time="hhi"></div>
+      <div class="cp-plot"></div>
+      <figcaption>
+        <p class="cp-src"><span data-l="en">Sources: CEPII BACI; end use from the WITS concordance of HS 2012 to the UN Broad Economic Categories (Rev. 4); author's calculations.</span><span data-l="vi" lang="vi">Nguồn: CEPII BACI; mục đích sử dụng từ bảng tương ứng HS 2012 sang Phân loại theo nhóm kinh tế rộng (bản 4) của WITS; tác giả tính toán.</span></p>
+        <p class="cp-fail"><span data-l="en">The data for this figure could not be loaded.</span><span data-l="vi" lang="vi">Không tải được dữ liệu cho hình này.</span></p>
+      </figcaption>
+    </figure>
+  </section>
+
+  <p class="at-act" data-toc-act><span data-l="en">III. Capability</span><span data-l="vi" lang="vi">III. Năng lực</span></p>
+  <p class="at-act-q"><span data-l="en">Which countries can make many and hard things?</span><span data-l="vi" lang="vi">Nước nào làm được nhiều thứ, và thứ khó?</span></p>
+  <p class="at-act-intro"><span data-l="en">Fitness rewards a country for exporting many products, especially those few others export. This part ranks countries by it and follows Vietnam's path.</span><span data-l="vi" lang="vi">Fitness cho điểm cao một nước khi nó xuất khẩu được nhiều sản phẩm, nhất là những sản phẩm ít nước khác xuất khẩu được. Phần này xếp hạng các nước theo chỉ số đó và theo dõi con đường của Việt Nam.</span></p>
+
+  <section class="at-sec" id="ta-bump" aria-labelledby="h-ta-bump">
+    <div class="at-head">
+    <h2 id="h-ta-bump"><span data-l="en">5. Who ranks highest in Fitness?</span><span data-l="vi" lang="vi">5. Nước nào xếp hạng Fitness cao nhất?</span></h2>
+    <p class="at-how"><span data-l="en">Each line is a country's Fitness rank year by year; the top thirty of the latest year are drawn, and Vietnam always. Hover a line to bring it forward.</span><span data-l="vi" lang="vi">Mỗi đường là thứ hạng Fitness của một nước qua từng năm; hình vẽ ba mươi nước đứng đầu năm gần nhất, và luôn có Việt Nam. Rê chuột lên một đường để làm nổi nó.</span></p>
+    </div>
+    <p class="cp-take" aria-live="polite"></p>
+    <figure class="cp-fig" data-ta="bump">
+      <h3 class="cp-ftitle"></h3>
+      <p class="cp-fsub"><span data-l="en">Rank 1 at the top.</span><span data-l="vi" lang="vi">Hạng 1 ở trên cùng.</span></p>
+      <div class="cp-plot"></div>
+      <figcaption>
+        <p class="cp-src"><span data-l="en">Source: CEPII BACI; Fitness as in Tacchella and co-authors (2012), in the stable form of Servedio and co-authors (2018); countries exporting at least US$ 1 billion; author's calculations.</span><span data-l="vi" lang="vi">Nguồn: CEPII BACI; Fitness theo Tacchella và cộng sự (2012), ở dạng ổn định của Servedio và cộng sự (2018); các nước xuất khẩu từ 1 tỷ US$ trở lên; tác giả tính toán.</span></p>
+        <p class="cp-fail"><span data-l="en">The data for this figure could not be loaded.</span><span data-l="vi" lang="vi">Không tải được dữ liệu cho hình này.</span></p>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="at-sec" id="ta-traj" aria-labelledby="h-ta-traj">
+    <div class="at-head">
+    <h2 id="h-ta-traj"><span data-l="en">6. How has Vietnam moved?</span><span data-l="vi" lang="vi">6. Việt Nam đã dịch chuyển thế nào?</span></h2>
+    <p class="at-how"><span data-l="en">Left: Fitness (log). Right: the number of products exported with RCA of 1 or more. Vietnam in ink; choose up to four countries to compare.</span><span data-l="vi" lang="vi">Trái: Fitness (logarit). Phải: số sản phẩm xuất khẩu với RCA từ 1 trở lên. Việt Nam màu mực; chọn tối đa bốn nước để so sánh.</span></p>
+    </div>
+    <p class="cp-take" aria-live="polite"></p>
+    <figure class="cp-fig" data-ta="traj">
+      <h3 class="cp-ftitle"></h3>
+      <p class="cp-fsub"><span data-l="en">Two panels, each with its own scale.</span><span data-l="vi" lang="vi">Hai hình, mỗi hình một thang riêng.</span></p>
+      <div class="cp-bar se-text"><span class="ta-cmp"></span></div>
+      <div class="cp-plot"></div>
+      <figcaption>
+        <p class="cp-src"><span data-l="en">Source: CEPII BACI; author's calculations.</span><span data-l="vi" lang="vi">Nguồn: CEPII BACI; tác giả tính toán.</span></p>
+        <p class="cp-fail"><span data-l="en">The data for this figure could not be loaded.</span><span data-l="vi" lang="vi">Không tải được dữ liệu cho hình này.</span></p>
+      </figcaption>
+    </figure>
+  </section>
+
+  <p class="at-act" data-toc-act><span data-l="en">IV. The tariff shock</span><span data-l="vi" lang="vi">IV. Cú sốc thuế</span></p>
+  <p class="at-act-q"><span data-l="en">What happened around the US tariffs on China?</span><span data-l="vi" lang="vi">Điều gì đã diễn ra quanh đợt thuế của Mỹ với Trung Quốc?</span></p>
+  <p class="at-act-intro"><span data-l="en">This part sets the products on the tariff lists beside those left off, and follows US imports from China and from other countries in each group.</span><span data-l="vi" lang="vi">Phần này đặt các sản phẩm trong danh sách thuế cạnh các sản phẩm không bị đánh thuế, và theo dõi nhập khẩu của Mỹ từ Trung Quốc và từ các nước khác trong từng nhóm.</span></p>
+  <div class="cp-caution" role="note"><strong><span data-l="en">A description, not an effect.</span><span data-l="vi" lang="vi">Đây là mô tả, không phải tác động.</span></strong> <span data-l="en">The two groups of products differ in many ways besides the tariff, and the same years saw other changes in costs, demand and supply chains. These figures show what happened around the tariffs, not what the tariffs did. The research behind this atlas addresses this with an identification design.</span><span data-l="vi" lang="vi">Hai nhóm sản phẩm khác nhau ở nhiều mặt ngoài thuế, và cùng những năm đó còn có các thay đổi khác về chi phí, nhu cầu và chuỗi cung ứng. Các hình này cho thấy điều đã diễn ra quanh đợt thuế, không phải điều mà thuế tạo ra. Nghiên cứu đứng sau atlas này xử lý vấn đề đó bằng một thiết kế nhận diện.</span></div>
+
+  <section class="at-sec" id="ta-imports" aria-labelledby="h-ta-imports">
+    <div class="at-head">
+    <h2 id="h-ta-imports"><span data-l="en">7. Where did US imports come from, before and after?</span><span data-l="vi" lang="vi">7. Nhập khẩu của Mỹ đến từ đâu, trước và sau?</span></h2>
+    <p class="at-how"><span data-l="en">Two panels: products on the tariff lists, and products left off. Each line is US imports from one source, set to 100 in the year before the tariffs. Vertical lines mark the tariff waves.</span><span data-l="vi" lang="vi">Hai hình: sản phẩm trong danh sách thuế và sản phẩm không bị đánh thuế. Mỗi đường là nhập khẩu của Mỹ từ một nguồn, quy về 100 ở năm trước đợt thuế. Các vạch đứng đánh dấu các đợt thuế.</span></p>
+    </div>
+    <p class="cp-take" aria-live="polite"></p>
+    <figure class="cp-fig" data-ta="imports">
+      <h3 class="cp-ftitle"></h3>
+      <p class="cp-fsub"><span data-l="en">Index, year before the tariffs = 100; same scale in both panels.</span><span data-l="vi" lang="vi">Chỉ số, năm trước đợt thuế = 100; cùng thang ở hai hình.</span></p>
+      <div class="cp-plot"></div>
+      <figcaption>
+        <p class="cp-src"><span data-l="en">Sources: CEPII BACI (US imports by exporter); USTR Section 301 lists in the Federal Register, matched from US tariff lines to HS6 products; author's calculations.</span><span data-l="vi" lang="vi">Nguồn: CEPII BACI (nhập khẩu của Mỹ theo nước xuất); danh sách Section 301 của USTR trên Công báo Liên bang, ghép từ dòng thuế của Mỹ sang sản phẩm HS6; tác giả tính toán.</span></p>
+        <p class="cp-fail"><span data-l="en">The data for this figure could not be loaded.</span><span data-l="vi" lang="vi">Không tải được dữ liệu cho hình này.</span></p>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="at-sec" id="ta-dumbbell" aria-labelledby="h-ta-dumbbell">
+    <div class="at-head">
+    <h2 id="h-ta-dumbbell"><span data-l="en">8. Which countries gained US market share?</span><span data-l="vi" lang="vi">8. Nước nào tăng thị phần tại Mỹ?</span></h2>
+    <p class="at-how"><span data-l="en">For the twenty countries with the largest gains in products on the tariff lists, the change in their share of US imports from the year before the tariffs to the latest year, beside the change in products left off.</span><span data-l="vi" lang="vi">Với hai mươi nước tăng nhiều nhất ở các sản phẩm trong danh sách thuế, thay đổi thị phần nhập khẩu của Mỹ từ năm trước đợt thuế đến năm gần nhất, đặt cạnh thay đổi ở các sản phẩm không bị đánh thuế.</span></p>
+    </div>
+    <p class="cp-take" aria-live="polite"></p>
+    <figure class="cp-fig" data-ta="dumbbell">
+      <h3 class="cp-ftitle"></h3>
+      <p class="cp-fsub"><span data-l="en">Change in percentage points; a line joins each country's two dots.</span><span data-l="vi" lang="vi">Thay đổi tính bằng điểm phần trăm; một đường nối hai chấm của mỗi nước.</span></p>
+      <div class="cp-plot"></div>
+      <figcaption>
+        <p class="cp-src"><span data-l="en">Sources: as in section 7.</span><span data-l="vi" lang="vi">Nguồn: như mục 7.</span></p>
+        <p class="cp-fail"><span data-l="en">The data for this figure could not be loaded.</span><span data-l="vi" lang="vi">Không tải được dữ liệu cho hình này.</span></p>
+      </figcaption>
+    </figure>
+  </section>
+
+  <p class="at-act" data-toc-act><span data-l="en">V. Position is not volume</span><span data-l="vi" lang="vi">V. Vị thế khác khối lượng</span></p>
+  <p class="at-act-q"><span data-l="en">Where does a strong export hide a weak position, or the reverse?</span><span data-l="vi" lang="vi">Ở đâu một mặt hàng xuất khẩu mạnh lại che một vị thế yếu, hay ngược lại?</span></p>
+  <p class="at-act-intro"><span data-l="en">RCA measures how much a country leans on a product. SPP measures how hard the country would be to replace in it. This part sets the two side by side.</span><span data-l="vi" lang="vi">RCA đo một nước dựa vào một sản phẩm đến đâu. SPP đo nước đó khó bị thay thế ở sản phẩm ấy đến đâu. Phần này đặt hai chỉ số cạnh nhau.</span></p>
+
+  <section class="at-sec" id="ta-scatter" aria-labelledby="h-ta-scatter">
+    <div class="at-head">
+    <h2 id="h-ta-scatter"><span data-l="en">9. Do specialisation and position go together?</span><span data-l="vi" lang="vi">9. Chuyên môn hóa và vị thế có đi cùng nhau không?</span></h2>
+    <p class="at-how"><span data-l="en">Each grey dot is one position (a country in a product), from a sample spread over the whole chart. The chosen country's positions are drawn in ink. Top left: low RCA but a strong position; bottom right: high RCA but a weak one.</span><span data-l="vi" lang="vi">Mỗi chấm xám là một vị thế (một nước ở một sản phẩm), lấy mẫu trải khắp hình. Các vị thế của nước được chọn vẽ màu mực. Góc trên trái: RCA thấp nhưng vị thế mạnh; góc dưới phải: RCA cao nhưng vị thế yếu.</span></p>
+    </div>
+    <p class="cp-take" aria-live="polite"></p>
+    <figure class="cp-fig" data-ta="scatter">
+      <h3 class="cp-ftitle"></h3>
+      <p class="cp-fsub"><span data-l="en">Horizontal: RCA (log); vertical: SPP percentile.</span><span data-l="vi" lang="vi">Trục ngang: RCA (logarit); trục dọc: phân vị SPP.</span></p>
+      <div data-time="scatter"></div>
+      <div class="cp-plot"></div>
+      <figcaption>
+        <p class="cp-src"><span data-l="en">Sources: CEPII BACI; OECD inter-country input-output tables; author's calculations. Grey dots: a sample with at most four positions per cell of a grid over the chart; the chosen country's dots: all its products above its threshold.</span><span data-l="vi" lang="vi">Nguồn: CEPII BACI; bảng đầu vào–đầu ra liên quốc gia của OECD; tác giả tính toán. Chấm xám: mẫu có tối đa bốn vị thế mỗi ô của một lưới phủ hình; chấm của nước được chọn: mọi sản phẩm trên ngưỡng của nước đó.</span></p>
+        <p class="cp-fail"><span data-l="en">The data for this figure could not be loaded.</span><span data-l="vi" lang="vi">Không tải được dữ liệu cho hình này.</span></p>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="at-sec" id="ta-comps" aria-labelledby="h-ta-comps">
+    <div class="at-head">
+    <h2 id="h-ta-comps"><span data-l="en">10. What makes up one position?</span><span data-l="vi" lang="vi">10. Một vị thế được tạo nên từ gì?</span></h2>
+    <p class="at-how"><span data-l="en">The three scores behind the SPP of one country in one product, as z-scores: 0 is the average position, bars to the right are stronger. Pick a product of the chosen country; the year follows the bar above.</span><span data-l="vi" lang="vi">Ba điểm số đứng sau SPP của một nước ở một sản phẩm, dưới dạng điểm z: 0 là vị thế trung bình, thanh sang phải là mạnh hơn. Chọn một sản phẩm của nước được chọn; năm theo thanh năm phía trên.</span></p>
+    </div>
+    <figure class="cp-fig" data-ta="comps">
+      <h3 class="cp-ftitle"></h3>
+      <p class="cp-fsub"><span data-l="en">Bars: z-scores; the SPP is their average.</span><span data-l="vi" lang="vi">Thanh: điểm z; SPP là trung bình của chúng.</span></p>
+      <div class="cp-bar se-text"><label class="ta-psel"><span><span data-l="en">Product</span><span data-l="vi" lang="vi">Sản phẩm</span></span><select></select></label></div>
+      <div data-time="comps"></div>
+      <div class="cp-plot"></div>
+      <figcaption>
+        <p class="cp-src"><span data-l="en">Sources: as in section 9.</span><span data-l="vi" lang="vi">Nguồn: như mục 9.</span></p>
+        <p class="cp-fail"><span data-l="en">The data for this figure could not be loaded.</span><span data-l="vi" lang="vi">Không tải được dữ liệu cho hình này.</span></p>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="at-sec" id="ta-tool" aria-labelledby="h-ta-tool">
+    <div class="at-head">
+    <h2 id="h-ta-tool"><span data-l="en">11. One country up close</span><span data-l="vi" lang="vi">11. Nhìn gần một quốc gia</span></h2>
+    <p class="at-how"><span data-l="en">Type a country in English or Vietnamese, with or without accents, or its three-letter code. The panels gather its exports, Fitness, strongest positions, chokepoint products and its change in US market share. Parts without data say so.</span><span data-l="vi" lang="vi">Gõ tên một nước bằng tiếng Anh hoặc tiếng Việt, có dấu hay không dấu, hoặc mã ba chữ cái. Các ô gom xuất khẩu, Fitness, các vị thế mạnh nhất, các sản phẩm điểm nghẽn và thay đổi thị phần tại Mỹ của nước đó. Phần nào không có dữ liệu sẽ ghi rõ.</span></p>
+    </div>
+    <figure class="cp-fig" data-ta="tool">
+      <div class="cp-bar se-text cp-cbar"><span class="ta-tfind"></span></div>
+      <div class="cp-plot cp-country-out"></div>
+      <figcaption>
+        <p class="cp-src"><span data-l="en">Sources: as in sections 1 to 10.</span><span data-l="vi" lang="vi">Nguồn: như các mục 1 đến 10.</span></p>
+        <p class="cp-fail"><span data-l="en">The data for this figure could not be loaded.</span><span data-l="vi" lang="vi">Không tải được dữ liệu cho hình này.</span></p>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="at-sec at-about" id="ta-about" aria-labelledby="h-ta-about">
+    <div class="at-head">
+    <h2 id="h-ta-about"><span data-l="en">About the data</span><span data-l="vi" lang="vi">Về dữ liệu</span></h2>
+    <div><details class="se-key se-text">
+      <summary><span data-l="en">Sources, methods, choices, limits and downloads</span><span data-l="vi" lang="vi">Nguồn, phương pháp, lựa chọn, giới hạn và tải dữ liệu</span></summary>
+      <div class="at-about-body" data-num-ok>
+        <h3><span data-l="en">Sources</span><span data-l="vi" lang="vi">Nguồn</span></h3>
+        <ul class="cp-refs">
+          <li>Gaulier, G. and Zignago, S. (2010). BACI: International Trade Database at the Product-Level. The 1994-2007 Version. CEPII Working Paper, N°2010-23. <span data-l="en">Data: CEPII BACI, HS12, version 202601 (released 22 January 2026), Etalab Open Licence 2.0.</span><span data-l="vi" lang="vi">Dữ liệu: CEPII BACI, HS12, phiên bản 202601 (phát hành 22/1/2026), giấy phép Etalab Open Licence 2.0.</span></li>
+          <li>OECD (2023). OECD Inter-Country Input-Output Database, <a href="http://oe.cd/icio">oe.cd/icio</a>. <span data-l="en">2023 edition, 76 economies and the rest of the world, 45 industries, 1995–2020.</span><span data-l="vi" lang="vi">Bản 2023, 76 nền kinh tế và phần còn lại của thế giới, 45 ngành, 1995–2020.</span></li>
+          <li>USTR, Section 301 notices: Federal Register 83 FR 28710 (20 June 2018), 83 FR 40823 (16 August 2018), 83 FR 47974 (21 September 2018), 84 FR 43304 (20 August 2019); USITC, Harmonized Tariff Schedule 2018, revision 8.1.</li>
+          <li>World Bank WITS, concordances HS 2012 to BEC (Rev. 4) and to ISIC Rev. 3; UN Statistics Division, correspondences HS 2017–HS 2012, CPC 2.1–HS 2017 and CPC 2.1–ISIC Rev. 4.</li>
+          <li>Tacchella, A., Cristelli, M., Caldarelli, G., Gabrielli, A. and Pietronero, L. (2012). A new metrics for countries' fitness and products' complexity. Scientific Reports 2, 723. Servedio, V. D. P., Buttà, P., Mazzilli, D., Tacchella, A. and Pietronero, L. (2018). A new and stable estimation method of country economic fitness and product complexity. Entropy 20, 783.</li>
+          <li><span data-l="en">Map shapes: Natural Earth, as on the carbon atlas (no shapes for the Paracel or Spratly islands).</span><span data-l="vi" lang="vi">Hình bản đồ: Natural Earth, như atlas giá carbon (không có hình cho quần đảo Hoàng Sa và Trường Sa).</span></li>
+        </ul>
+        <h3><span data-l="en">How each measure is built, in plain words</span><span data-l="vi" lang="vi">Cách tính từng chỉ số, bằng lời thường</span></h3>
+        <ul>
+          <li><span data-l="en">Exports are BACI's reconciled values in thousands of current US dollars, summed over importers, for each exporter, HS6 product and year. World share and RCA follow the textbook formulas. HHI counts every exporter.</span><span data-l="vi" lang="vi">Xuất khẩu là giá trị đã đối chiếu của BACI, đơn vị nghìn đô la Mỹ hiện hành, cộng qua các nước nhập, theo từng nước xuất, sản phẩm HS6 và năm. Thị phần thế giới và RCA theo công thức chuẩn. HHI tính mọi nước xuất khẩu.</span></li>
+          <li><span data-l="en">Fitness and Complexity use countries exporting at least US$ 1 billion and products traded for at least US$ 10 million a year. The original iteration did not settle in some years (the weakest values shrank without limit), so the atlas uses the stable form of Servedio and co-authors (2018), which ranks countries almost exactly as the original.</span><span data-l="vi" lang="vi">Fitness và Complexity dùng các nước xuất khẩu từ 1 tỷ US$ và các sản phẩm có giao dịch từ 10 triệu US$ mỗi năm. Vòng lặp gốc không ổn định ở một số năm (các giá trị yếu nhất co lại vô hạn), nên atlas dùng dạng ổn định của Servedio và cộng sự (2018), dạng này xếp hạng các nước gần như y hệt bản gốc.</span></li>
+          <li><span data-l="en">Value-chain embeddedness: each product is matched to one of the 45 industries of the OECD tables (through UN correspondences); for the exporting country's industry, the atlas sums the value added in all other countries that rests on one dollar of its output (Ghosh inverse). It is multiplied by the world share and by a weight for the end use: 1 for parts and materials, 0.5 for capital and mixed goods, 0.25 for consumer goods.</span><span data-l="vi" lang="vi">Gắn kết chuỗi giá trị: mỗi sản phẩm được ghép với một trong 45 ngành của bảng OECD (qua các bảng tương ứng của Liên Hợp Quốc); với ngành đó của nước xuất khẩu, atlas cộng giá trị gia tăng ở mọi nước khác dựa vào một đô la sản lượng của nó (nghịch đảo Ghosh). Kết quả nhân với thị phần thế giới và một trọng số theo mục đích sử dụng: 1 cho linh kiện và nguyên liệu, 0,5 cho tư liệu sản xuất và hàng hỗn hợp, 0,25 cho hàng tiêu dùng.</span></li>
+          <li><span data-l="en">SPP: positions worth at least US$ 100 thousand. Each part is logged and turned into a z-score over all years together, so a rise over time shows; SPP is the average of the parts available, and needs at least two.</span><span data-l="vi" lang="vi">SPP: các vị thế có giá trị từ 100 nghìn US$. Mỗi thành phần được lấy log rồi quy thành điểm z trên tất cả các năm gộp lại, để mức tăng theo thời gian hiện ra; SPP là trung bình của các thành phần có số liệu, cần ít nhất hai.</span></li>
+          <li><span data-l="en">Section 301: every US tariff line on lists 1, 2, 3 and 4A is matched to its HS6 product (HS 2017, then HS 2012 with the UN conversion table). A product counts as on the lists if any of its lines is; list 4B, suspended, is not counted. Matched this way, US imports from China in 2017 on listed products come close to the official totals of the lists.</span><span data-l="vi" lang="vi">Section 301: mỗi dòng thuế của Mỹ trong danh sách 1, 2, 3 và 4A được ghép với sản phẩm HS6 của nó (HS 2017, rồi HS 2012 theo bảng chuyển đổi của Liên Hợp Quốc). Một sản phẩm được tính là trong danh sách nếu có ít nhất một dòng của nó bị đánh thuế; danh sách 4B, đã bị hoãn, không được tính. Ghép như vậy, nhập khẩu của Mỹ từ Trung Quốc năm 2017 ở các sản phẩm trong danh sách gần với tổng chính thức của các danh sách.</span></li>
+        </ul>
+        <h3><span data-l="en">Main limits</span><span data-l="vi" lang="vi">Giới hạn chính</span></h3>
+        <ul>
+          <li><span data-l="en">Values are nominal US dollars; growth includes price and exchange-rate changes.</span><span data-l="vi" lang="vi">Giá trị là đô la Mỹ danh nghĩa; mức tăng bao gồm cả biến động giá và tỷ giá.</span></li>
+          <li><span data-l="en">Re-export hubs (Netherlands, Belgium, Hong Kong, Singapore) look like large producers of goods made elsewhere.</span><span data-l="vi" lang="vi">Các trung tâm tái xuất (Hà Lan, Bỉ, Hồng Kông, Singapore) trông như nhà sản xuất lớn của hàng làm ở nơi khác.</span></li>
+          <li><span data-l="en">Taiwan appears in BACI under code 490, "Other Asia, nes"; the atlas labels it Taiwan.</span><span data-l="vi" lang="vi">Đài Loan có trong BACI dưới mã 490, "Other Asia, nes"; atlas ghi là Đài Loan.</span></li>
+          <li><span data-l="en">Embeddedness exists only for the 76 economies of the OECD tables; for other exporters it is missing (not estimated), and their SPP rests on two parts. The OECD tables end in <span data-f="fl_last_year"></span>; later years reuse that year's linkages.</span><span data-l="vi" lang="vi">Gắn kết chuỗi giá trị chỉ có cho 76 nền kinh tế trong bảng OECD; với các nước xuất khẩu khác, thành phần này để trống (không ước lượng), và SPP của họ dựa trên hai thành phần. Bảng OECD kết thúc năm <span data-f="fl_last_year"></span>; các năm sau dùng lại liên kết của năm đó.</span></li>
+          <li><span data-l="en">End use comes from BEC Rev. 4 (the Rev. 5 correspondence was not available for download); a few products have no end use.</span><span data-l="vi" lang="vi">Mục đích sử dụng lấy từ BEC bản 4 (bảng tương ứng bản 5 không tải được); một số ít sản phẩm không có mục đích sử dụng.</span></li>
+          <li><span data-l="en">The opening map draws the 25 largest exporters of each product and year, plus Vietnam; country files list products worth at least US$ 1 million (more for the largest exporters, to keep files small).</span><span data-l="vi" lang="vi">Bản đồ mở đầu vẽ 25 nước xuất khẩu lớn nhất của mỗi sản phẩm và năm, cùng Việt Nam; tệp của mỗi nước liệt kê sản phẩm từ 1 triệu US$ (cao hơn với các nước xuất khẩu lớn nhất, để tệp gọn).</span></li>
+        </ul>
+        <h3><span data-l="en">Downloads</span><span data-l="vi" lang="vi">Tải dữ liệu</span></h3>
+        <ul>
+          <li><a href="data/trade/downloads/country_year.csv">country_year.csv</a>: <span data-l="en">exports, Fitness and rank, products with RCA of 1 or more, by country and year</span><span data-l="vi" lang="vi">xuất khẩu, Fitness và thứ hạng, số sản phẩm có RCA từ 1 trở lên, theo nước và năm</span></li>
+          <li><a href="data/trade/downloads/spp_top1000.csv">spp_top1000.csv</a>: <span data-l="en">the 1,000 strongest positions of each year with their three parts</span><span data-l="vi" lang="vi">1.000 vị thế mạnh nhất mỗi năm cùng ba thành phần</span></li>
+          <li><a href="data/trade/downloads/README.txt">README.txt</a>: <span data-l="en">citation and notes</span><span data-l="vi" lang="vi">trích dẫn và ghi chú</span></li>
+        </ul>
+        <p class="small"><span data-l="en">Bilateral trade rows from BACI are not published here; only totals by exporter and product, and the measures built from them.</span><span data-l="vi" lang="vi">Các dòng thương mại song phương của BACI không được đăng ở đây; chỉ có tổng theo nước xuất và sản phẩm, cùng các chỉ số tính từ đó.</span></p>
+      </div>
+    </details></div>
+    </div>
+  </section>
+</div></main>
+<footer class="site-footer">
+  <div class="wrap"><p class="small">© 2026 <span data-l="en">Bui Duc Thinh</span><span data-l="vi" lang="vi">Bùi Đức Thịnh</span></p></div>
+</footer>
+<script src="assets/site.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="assets/trade_core.js" defer></script>
+<script src="assets/trade_time.js" defer></script>
+<script src="assets/trade_skyline.js" defer></script>
+<script src="assets/trade_acts.js" defer></script>
+<script src="assets/trade_shock.js" defer></script>
+<script src="assets/trade_pos.js" defer></script>
+<script src="assets/atlas_toc.js" defer></script>
+</body>
+</html>

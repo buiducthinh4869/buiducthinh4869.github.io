@@ -1431,3 +1431,61 @@ html:not(.js) .housing-teaser > :not(figcaption), .housing-failed .housing-tease
 .carbon-teaser figcaption { margin-top: 0.8rem; max-width: 40rem; }
 .carbon-teaser.cp-failed .cp-plot, html:not(.js) .carbon-teaser .cp-plot { display: none; }
 @media (max-width: 599px) { .carbon-teaser .cp-plot { min-height: 340px; } .carbon-teaser .cp-sky-map { height: 52vh; min-height: 300px; } }
+
+/* ---------- Trade atlas (trade.html): reuses the carbon atlas figure blocks (wrapper has class "carbon trade") ---------- */
+.ta-search { position: relative; display: inline-block; width: min(22rem, 100%); vertical-align: middle; }
+.ta-search input { width: 100%; box-sizing: border-box; font: inherit; font-family: var(--sans); font-size: 0.875rem; padding: 0.45rem 0.65rem; border: 1px solid var(--rule); border-radius: 3px; background: #fff; color: var(--ink); }
+.ta-search input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.ta-sugg { position: absolute; z-index: 6; left: 0; right: 0; margin: 2px 0 0; padding: 0; list-style: none; background: #fff; border: 1px solid var(--rule); max-height: 18rem; overflow-y: auto; font-family: var(--sans); font-size: 0.82rem; }
+.ta-sugg[hidden] { display: none; }
+.ta-sugg li { padding: 0.4rem 0.65rem; cursor: pointer; line-height: 1.35; }
+.ta-sugg li:hover, .ta-sugg li.on { background: #f1efe8; }
+.trade .cp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+.ta-skymode { display: inline-flex; align-items: center; gap: 0.4rem; }
+.ta-sum { margin: 0.5rem 0 0; font-family: var(--sans); font-size: 0.8125rem; line-height: 1.5; color: var(--ink); max-width: 52rem; }
+.ta-s301 { margin-top: 0.1rem; color: var(--muted); }
+.ta-hkey { color: var(--muted); }
+.cp-sky-lab.ta-vn { border-left-width: 3px; font-weight: 600; }
+.cp-sky-row.ta-vn .cp-sky-n { font-weight: 600; }
+.ta-ramp .cp-ramp-e { font-size: 0.7rem; color: var(--muted); }
+.ta-panel { vertical-align: top; }
+.ta-ptitle { margin: 0.2rem 0 0.3rem; font-family: var(--sans); font-size: 0.8125rem; font-weight: 500; color: var(--ink); }
+.ta-chips { display: inline-flex; flex-wrap: wrap; gap: 0.35rem; }
+.ta-chip { display: inline-flex; align-items: center; gap: 0.35rem; font: inherit; font-family: var(--sans); font-size: 0.8rem; padding: 0.25rem 0.55rem; border: 1px solid var(--rule); border-radius: 999px; background: #fff; color: var(--ink); cursor: pointer; }
+.ta-chip:hover { border-color: var(--ink); }
+.ta-chip-sw { width: 10px; height: 10px; border-radius: 50%; }
+.ta-psel { display: inline-flex; align-items: center; gap: 0.5rem; font-family: var(--sans); font-size: 0.8125rem; max-width: 100%; }
+.ta-psel select { font: inherit; max-width: min(30rem, 70vw); padding: 0.35rem 0.4rem; border: 1px solid var(--rule); border-radius: 3px; background: #fff; color: var(--ink); }
+.ta-tool { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem 2.5rem; }
+@media (min-width: 900px) { .ta-tool { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.ta-tp h3 { margin: 0 0 0.4rem; font-family: var(--sans); font-size: 0.875rem; font-weight: 500; }
+.ta-dl { display: grid; grid-template-columns: auto 1fr; gap: 0.2rem 1rem; margin: 0 0 0.6rem; font-family: var(--sans); font-size: 0.82rem; }
+.ta-dl dt { color: var(--muted); }
+.ta-dl dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 500; }
+.ta-tt { width: 100%; border-collapse: collapse; font-family: var(--sans); font-size: 0.8rem; table-layout: fixed; }
+.ta-tt th, .ta-tt td { padding: 0.28rem 0.4rem 0.28rem 0; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.ta-tt th { font-weight: 500; color: var(--muted); }
+.ta-tt th:first-child, .ta-tt td:first-child { width: 58%; }
+.ta-tt .num { text-align: right; font-variant-numeric: tabular-nums; }
+.ta-link { border: 0; padding: 0; background: none; font: inherit; color: var(--accent); text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(31,95,122,0.35); text-underline-offset: 2px; }
+.ta-link:hover { text-decoration-color: currentColor; }
+@media (pointer: coarse) { .ta-search input, .ta-psel select, .ta-chip { min-height: 44px; } }
+
+/* ---------- Trade atlas teaser (research.html): trade_skyline.js in teaser mode (data-teaser), no controls ---------- */
+.trade-teaser { margin: 0 0 3.5rem; }
+.trade-teaser .cp-plot { min-height: 420px; }
+.trade-teaser [data-time], .trade-teaser .cp-sky-side, .trade-teaser .cp-sky-bar > :not(.cp-sky-turn), .trade-teaser .cp-fail, .trade-teaser .ta-sum { display: none; }
+.trade-teaser .cp-sky-bar { margin: 0.4rem 0 0; }
+.trade-teaser .cp-sky-map { height: min(60vh, 520px); min-height: 360px; }
+.trade-teaser figcaption { margin-top: 0.8rem; max-width: 40rem; }
+.trade-teaser.cp-failed .cp-plot, html:not(.js) .trade-teaser .cp-plot { display: none; }
+@media (max-width: 599px) { .trade-teaser .cp-plot { min-height: 340px; } .trade-teaser .cp-sky-map { height: 52vh; min-height: 300px; } }
+.ta-svg { display: block; max-width: 100%; height: auto; overflow: visible; }
+.ta-svg text { font-family: var(--sans); }
+.ta-svg text.halo { paint-order: stroke; stroke: var(--paper); stroke-width: 3px; stroke-linejoin: round; }
+.ta-svg [tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+@media (min-width: 600px) { .ta-tt td.num { white-space: nowrap; } }
+.trade .cp-country-out { display: block; }
+.ta-axt { margin: 0.1rem 0 0.4rem; }
+.ta-skyfind { flex: 1 1 16rem; max-width: 24rem; }
+.ta-skyfind .ta-search { width: 100%; }

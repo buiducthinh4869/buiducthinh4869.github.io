@@ -62,8 +62,10 @@
   <section class="at-sec at-primer" id="at-primer" aria-labelledby="h-at-primer">
     <div class="at-head">
     <h2 id="h-at-primer"><span data-l="en">Tropical storms in plain words</span><span data-l="vi" lang="vi">Bão nhiệt đới, nói một cách dễ hiểu</span></h2>
-    <p class="at-how"><span data-l="en">Five short paragraphs for readers new to the topic. Readers who know it can go straight to section 2.</span><span data-l="vi" lang="vi">Năm đoạn ngắn cho người mới đọc về chủ đề này. Người đã quen có thể đi thẳng tới mục 2.</span></p>
+    <p class="at-how"><span data-l="en">Five short paragraphs and a glossary for readers new to the topic, folded away until you open them.</span><span data-l="vi" lang="vi">Năm đoạn ngắn và bảng thuật ngữ cho người mới đọc về chủ đề này, được thu gọn cho đến khi bạn mở ra.</span></p>
     </div>
+    <details class="at-pfold" id="at-primer-fold">
+    <summary><span data-l="en">Open the guide: five short paragraphs and the glossary</span><span data-l="vi" lang="vi">Mở phần giải thích: năm đoạn ngắn và bảng thuật ngữ</span></summary>
     <div class="at-pbody">
     <h3><span data-l="en">What is a tropical storm?</span><span data-l="vi" lang="vi">Bão nhiệt đới là gì?</span></h3>
     <p><span data-l="en">A tropical storm is a large, spinning storm that forms over warm ocean water. Its wind blows in a circle around a calm centre, the eye. It counts as a tropical storm once its sustained wind reaches 17 metres per second, about 61 km/h. The same kind of storm has different names by region: a typhoon in the western Pacific, a hurricane in the Atlantic and the eastern Pacific, a cyclone in the Indian Ocean and the South Pacific. The atlas calls them all tropical storms.</span><span data-l="vi" lang="vi">Bão nhiệt đới là một cơn bão lớn, xoáy tròn, hình thành trên vùng biển nước ấm. Gió thổi vòng quanh một vùng tâm lặng gió gọi là mắt bão. Một cơn xoáy được tính là bão nhiệt đới khi sức gió duy trì đạt 17 mét mỗi giây, khoảng 61 km/giờ. Cùng một loại bão có tên gọi khác nhau theo vùng: typhoon ở tây Thái Bình Dương, hurricane ở Đại Tây Dương và đông Thái Bình Dương, cyclone ở Ấn Độ Dương và nam Thái Bình Dương. Atlas gọi chung tất cả là bão nhiệt đới.</span></p>
@@ -97,6 +99,7 @@
       </dl>
     </details>
     </div>
+    </details>
   </section>
 
   <div class="at-scope">
@@ -204,6 +207,7 @@
   <div class="wrap"><p class="small">© 2026 <span data-l="en">Bui Duc Thinh</span><span data-l="vi" lang="vi">Bùi Đức Thịnh</span></p></div>
 </footer>
 <script src="assets/site.js"></script>
+<script>/* the folded guide opens when a link points to it */(function(){function op(){var f=document.getElementById("at-primer-fold");if(f)f.open=true;}document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest('a[href="#at-primer"]'))op();});if(/at-primer/.test(location.hash))document.addEventListener("DOMContentLoaded",op);})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="assets/atlas_core.js"></script>
 <script src="assets/ntl_layer.js"></script>

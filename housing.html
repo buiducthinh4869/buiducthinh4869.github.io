@@ -56,8 +56,10 @@
   <section class="at-sec at-primer" id="hs-primer" aria-labelledby="h-hs-primer">
     <div class="at-head">
     <h2 id="h-hs-primer"><span data-l="en">Housing prices in plain words</span><span data-l="vi" lang="vi">Giá nhà đất, nói một cách dễ hiểu</span></h2>
-    <p class="at-how"><span data-l="en">Five short paragraphs for readers new to the data. Readers who know it can go straight to section 2.</span><span data-l="vi" lang="vi">Năm đoạn ngắn cho người mới đọc về bộ dữ liệu này. Người đã quen có thể đi thẳng tới mục 2.</span></p>
+    <p class="at-how"><span data-l="en">Five short paragraphs and a glossary for readers new to the data, folded away until you open them.</span><span data-l="vi" lang="vi">Năm đoạn ngắn và bảng thuật ngữ cho người mới đọc về bộ dữ liệu này, được thu gọn cho đến khi bạn mở ra.</span></p>
     </div>
+    <details class="at-pfold" id="hs-primer-fold">
+    <summary><span data-l="en">Open the guide: five short paragraphs and the glossary</span><span data-l="vi" lang="vi">Mở phần giải thích: năm đoạn ngắn và bảng thuật ngữ</span></summary>
     <div class="at-pbody">
     <h3><span data-l="en">What the prices are</span><span data-l="vi" lang="vi">Giá ở đây là giá gì</span></h3>
     <p><span data-l="en">Every price in the atlas is an asking price: what a seller wrote in an advertisement on mogi.vn or alonhadat.com.vn. It is not the price a buyer finally paid, which is often lower and is rarely published in Vietnam. Asking prices still show where sellers and buyers think value lies, and they move with the market. The listings cover houses on a street front, houses in an alley, land plots and apartments in Hanoi and Ho Chi Minh City.</span><span data-l="vi" lang="vi">Mọi mức giá trong atlas là giá chào bán: mức giá người bán ghi trong tin rao trên mogi.vn hoặc alonhadat.com.vn. Đây không phải giá người mua cuối cùng trả, vốn thường thấp hơn và hiếm khi được công bố ở Việt Nam. Dù vậy, giá chào bán vẫn cho thấy người bán và người mua nghĩ giá trị nằm ở đâu, và giá chào bán biến động theo thị trường. Tin rao gồm nhà mặt tiền, nhà trong hẻm hoặc ngõ, đất nền và căn hộ chung cư ở Hà Nội và Thành phố Hồ Chí Minh.</span></p>
@@ -91,6 +93,7 @@
       </dl>
     </details>
     </div>
+    </details>
   </section>
 
   <section class="at-sec" id="hs-gradient" aria-labelledby="h-hs-gradient">
@@ -303,6 +306,7 @@
   <div class="wrap"><p class="small">© 2026 <span data-l="en">Bui Duc Thinh</span><span data-l="vi" lang="vi">Bùi Đức Thịnh</span></p></div>
 </footer>
 <script src="assets/site.js"></script>
+<script>/* the folded guide opens when a link points to it */(function(){function op(){var f=document.getElementById("hs-primer-fold");if(f)f.open=true;}document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest('a[href="#hs-primer"]'))op();});if(/hs-primer/.test(location.hash))document.addEventListener("DOMContentLoaded",op);})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="assets/housing_core.js" defer></script>
 <script src="assets/housing_mapbase.js" defer></script>

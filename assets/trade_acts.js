@@ -19,6 +19,7 @@
     q_take: "{c} held {m} chokepoint products in {y} ({m0} in {y0}).", q_take0: "{c} held no chokepoint product in {y}.", q_other: "Other countries",
     q_card: "{n} products with {s} or more of world exports", h_title: "In {y}, the median market for parts and materials had an HHI of {a}, against {b} for consumer goods",
     h_take: "{c} was the largest seller of {n} products in {y}; {m} of them parts and materials.", h_ring: "Largest seller: {c}", h_world: "All world",
+    h_cx: "{c} exports:", h_cs: "{c}'s share of world exports:", h_hhiw: "World market HHI:", h_leadw: "Largest seller in the world:",
     h_takew: "In {y}, {n} products: each dot is a world market.", h_titlec: "In {y}, {c} specialised in {n} products; their median market HHI was {a} for parts and materials and {b} for consumer goods",
     h_none: "{c}: no product with RCA of 1 or more in {y}.", h_size: "Dot area: exports of the product by {c}; only products with RCA of 1 or more.",
     h_med: "Median", h_dotcol: "Dot colour: the product's chapter, as in section 1.", h_lead: "Largest seller:", h_hhi: "HHI:", h_axis: "Market concentration (HHI), log scale: fewer sellers to the right",
@@ -39,6 +40,7 @@
     q_take: "{c} nắm {m} sản phẩm điểm nghẽn năm {y} ({m0} năm {y0}).", q_take0: "{c} không nắm sản phẩm điểm nghẽn nào năm {y}.", q_other: "Các nước khác",
     q_card: "{n} sản phẩm có từ {s} xuất khẩu thế giới", h_title: "Năm {y}, thị trường linh kiện và nguyên liệu ở mức trung vị có HHI {a}, so với {b} của hàng tiêu dùng",
     h_take: "{c} là nước bán lớn nhất của {n} sản phẩm năm {y}; {m} trong số đó là linh kiện và nguyên liệu.", h_ring: "Nước bán lớn nhất: {c}", h_world: "Toàn thế giới",
+    h_cx: "Xuất khẩu của {c}:", h_cs: "Thị phần thế giới của {c}:", h_hhiw: "HHI của thị trường thế giới:", h_leadw: "Nước bán lớn nhất thế giới:",
     h_takew: "Năm {y}, {n} sản phẩm: mỗi chấm là một thị trường thế giới.", h_titlec: "Năm {y}, {c} chuyên môn hóa vào {n} sản phẩm; HHI trung vị của các thị trường đó là {a} với linh kiện và nguyên liệu, {b} với hàng tiêu dùng",
     h_none: "{c}: không có sản phẩm nào có RCA từ 1 trở lên năm {y}.", h_size: "Diện tích chấm: xuất khẩu sản phẩm đó của {c}; chỉ các sản phẩm có RCA từ 1 trở lên.",
     h_med: "Trung vị", h_dotcol: "Màu chấm: chương của sản phẩm, như ở mục 1.", h_lead: "Nước bán lớn nhất:", h_hhi: "HHI:", h_axis: "Mức tập trung thị trường (HHI), thang logarit: càng sang phải càng ít người bán",
@@ -230,7 +232,7 @@
         (cf.y[String(y)] || []).map(T.crow).forEach(function (r) {
           var n = T.kix[r.k], p = T.P.rows[n]; if (n == null || !(r.rca >= 1) || !p[3]) return;
           var h = HH.hhi[n][j]; if (h == null || !(h > 0)) return;
-          pts.push({ k: r.k, g: p[3], h: h, lead: HH.lead[n][j], ls: HH.lead_s[n][j], u: hash(r.k), x: r.x, rca: r.rca });
+          pts.push({ k: r.k, g: p[3], h: h, lead: HH.lead[n][j], ls: HH.lead_s[n][j], u: hash(r.k), x: r.x, rca: r.rca, s: r.s });
         });
       }
       var med = {}; G.forEach(function (g) { med[g] = d3.median(pts.filter(function (d) { return d.g === g; }), function (d) { return d.h; }); });
@@ -268,8 +270,11 @@
         var p = d3.pointer(ev), d = pts[del.find(p[0], p[1])];
         if (!d || Math.hypot(d.cx - p[0], d.cy - p[1]) > 14) { hl.attr("visibility", "hidden"); T.tip.hide(); return; }
         hl.attr("cx", d.cx).attr("cy", d.cy).attr("r", d.r + 3).attr("visibility", "visible");
-        var rows = [[T.t("h_hhi"), T.nf(d.h, 3)], [T.t("h_lead"), d.lead == null ? "–" : T.C.rows[d.lead][T.vi() ? 2 : 1] + " (" + T.pct(d.ls, 0) + ")"]];
-        if (iso) { rows.push([T.cname(iso) + ":", T.usd(d.x)]); rows.push([T.t("rca"), T.rca(d.rca)]); }
+        // a country tab: the country's own numbers first, then the world market they sit in (Thinh, 2026-12-11: the
+        // world's largest seller read as if it were the country's)
+        var lead = [T.t(iso ? "h_leadw" : "h_lead"), d.lead == null ? "–" : (d.lead === ci ? T.cname(iso) : T.C.rows[d.lead][T.vi() ? 2 : 1]) + " (" + T.pct(d.ls, 0) + ")"];
+        var rows = iso ? [[T.t("h_cx", { c: T.cname(iso) }), T.usd(d.x)], [T.t("h_cs", { c: T.cname(iso) }), T.pct(d.s, 1)], [T.t("rca"), T.rca(d.rca)], [T.t("h_hhiw"), T.nf(d.h, 3)], lead]
+          : [[T.t("h_hhi"), T.nf(d.h, 3)], lead];
         T.tip.show(ev, T.card({ h: T.pshort(d.k, 56) + " (HS " + d.k + ")", sw: T.CH(d.k), rows: rows, m: [T.t(d.g)] }));
       }).on("pointerleave", function () { hl.attr("visibility", "hidden"); T.tip.hide(); });
       T.key(plot, iso ? [{ k: "ring", c: T.ink(T.ccol(iso)), t: T.t("h_ring", { c: T.cname(iso) }) }, { k: "text", t: T.t("h_size", { c: T.cname(iso) }) }, { k: "text", t: T.t("h_dotcol") }]

@@ -7,7 +7,7 @@
 
   const KW = new Set(['if', 'elseif', 'else', 'end', 'for', 'parfor', 'while', 'switch', 'case', 'otherwise', 'try', 'catch',
     'function', 'return', 'break', 'continue', 'global', 'persistent']);
-  const CMDWORDS = new Set(['hold', 'grid', 'clc', 'clear', 'close', 'format', 'axis', 'figure', 'clearvars', 'box', 'warning',
+  const CMDWORDS = new Set(['yyaxis', 'hold', 'grid', 'clc', 'clear', 'close', 'format', 'axis', 'figure', 'clearvars', 'box', 'warning',
     'more', 'rng', 'legend', 'colorbar', 'drawnow', 'shg', 'pkg', 'clf', 'help', 'doc', 'who', 'whos', 'load', 'save', 'cd',
     'diary', 'echo', 'beep', 'lookfor', 'shading', 'colormap', 'view', 'disp', 'tic', 'toc', 'syms', 'cla', 'home', 'type', 'edit', 'which', 'addpath', 'rmpath', 'path', 'restoredefaultpath', 'dynare']);
   const VALUE_END_OPS = new Set([')', ']', '}', "'", ".'"]);
@@ -94,7 +94,13 @@
       if (isAlpha(c)) {
         const s = i;
         while (i < n && isAlnum(src[i])) i++;
-        const w = src.slice(s, i);
+        let w = src.slice(s, i);
+        if (src[i] === '@' && isAlpha(src[i + 1] || '')) {
+          let j = i + 1;
+          while (j < n && (isAlnum(src[j]) || (src[j] === '.' && isAlpha(src[j + 1] || '')))) j++;
+          w = w + '__AT__' + src.slice(i + 1, j).replace(/\./g, '_');
+          i = j;
+        }
         const prev = lastTok();
         if (KW.has(w) && !(prev && prev.k === 'op' && prev.v === '.' && !prev.sp)) push('kw', w, s, i);
         else push('id', w, s, i);
@@ -193,6 +199,7 @@
 
     parseFile() {
       this.skipSeps();
+      if (this.peek().k === 'id' && this.peek().v === 'classdef') return this.parseClass();
       const funcs = [];
       let body = [];
       let kind = 'script';
@@ -427,6 +434,114 @@
       if (!this.isKw('end')) this.err('At least one END is missing: the statement may begin here.', { line, col: 1 });
       this.next(); this.endTerm();
       return { t: 'try', body, id, cbody, line };
+    }
+    skipParenGroup() {
+      // skip a balanced ( ... ) group, return the raw token values
+      const vals = [];
+      let depth = 0;
+      do {
+        const t = this.next();
+        if (t.k === 'eof') this.err('Invalid class definition: unbalanced parentheses.', t);
+        if (t.k === 'op' && t.v === '(') depth++;
+        else if (t.k === 'op' && t.v === ')') depth--;
+        else vals.push(t);
+      } while (depth > 0);
+      return vals;
+    }
+    parseClass() {
+      const ct = this.next();
+      let attrs = [];
+      if (this.isOp('(')) attrs = this.skipParenGroup().filter(t => t.k === 'id').map(t => t.v);
+      const nt = this.next();
+      if (nt.k !== 'id') this.err('Invalid class name.', nt);
+      const supers = [];
+      if (this.isOp('<')) {
+        this.next();
+        for (;;) {
+          let nm = this.next();
+          if (nm.k !== 'id') this.err('Invalid superclass name.', nm);
+          let full = nm.v;
+          while (this.isOp('.') && this.peek(1).k === 'id') { this.next(); full += '.' + this.next().v; }
+          supers.push(full);
+          if (this.isOp('&')) { this.next(); continue; }
+          break;
+        }
+      }
+      const props = [], methods = [];
+      for (;;) {
+        this.skipSeps();
+        const t = this.peek();
+        if (t.k === 'eof') this.err("At least one END is missing: the classdef '" + nt.v + "' needs an END.", ct);
+        if (t.k === 'kw' && t.v === 'end') { this.next(); break; }
+        if (t.k === 'id' && ['properties', 'methods', 'events', 'enumeration'].includes(t.v)) {
+          this.next();
+          let battrs = [];
+          if (this.isOp('(')) {
+            const raw = this.skipParenGroup();
+            // Static, Dependent, Constant, Abstract, Access = private, Hidden, SetAccess = ...
+            for (let k = 0; k < raw.length; k++) {
+              const r = raw[k];
+              if (r.k !== 'id') continue;
+              const nx = raw[k + 1];
+              if (nx && nx.k === 'op' && nx.v === '=') {
+                const val = raw[k + 2];
+                if (val && val.k === 'id' && val.v === 'false') { k += 2; continue; }
+                battrs.push(r.v + '=' + (val ? val.v : '')); k += 2; continue;
+              }
+              if (nx && nx.k === 'op' && nx.v === '~') continue;
+              battrs.push(r.v);
+            }
+          }
+          if (t.v === 'properties') {
+            for (;;) {
+              this.skipSeps();
+              const q = this.peek();
+              if (q.k === 'kw' && q.v === 'end') { this.next(); break; }
+              if (q.k === 'eof') this.err('properties block is missing END.', t);
+              const pn = this.next();
+              if (pn.k !== 'id') this.err('Invalid property name.', pn);
+              // skip size/class/validators until '=' or end of line
+              let def = null;
+              for (;;) {
+                const z = this.peek();
+                if (z.k === 'nl' || z.k === 'eof' || (z.k === 'op' && (z.v === ';' || z.v === ','))) break;
+                if (z.k === 'op' && z.v === '=') { this.next(); def = this.parseExpr(); break; }
+                if (z.k === 'op' && (z.v === '(' || z.v === '{')) { this.next(); let d = 1; while (d > 0) { const y = this.next(); if (y.k === 'eof') break; if (y.k === 'op' && (y.v === '(' || y.v === '{')) d++; if (y.k === 'op' && (y.v === ')' || y.v === '}')) d--; } continue; }
+                this.next();
+              }
+              props.push({ name: pn.v, def, attrs: battrs, line: pn.line });
+            }
+          } else if (t.v === 'methods') {
+            for (;;) {
+              this.skipSeps();
+              const q = this.peek();
+              if (q.k === 'kw' && q.v === 'end') { this.next(); break; }
+              if (q.k === 'eof') this.err('methods block is missing END.', t);
+              if (q.k === 'kw' && q.v === 'function') { const f = this.parseFunction(); f.attrs = battrs; methods.push(f); continue; }
+              // method signature only (defined in a separate file): skip the line
+              while (!(this.peek().k === 'nl' || this.peek().k === 'eof')) this.next();
+            }
+          } else {
+            // events / enumeration: skipped
+            let depth = 0;
+            for (;;) {
+              const q = this.next();
+              if (q.k === 'eof') break;
+              if (q.k === 'kw' && q.v === 'end' && depth === 0) break;
+            }
+          }
+          continue;
+        }
+        this.err('Invalid class definition: expected properties, methods, events or end.', t);
+      }
+      this.skipSeps();
+      for (;;) {
+        this.skipSeps();
+        if (this.peek().k === 'eof') break;
+        if (this.isKw('function')) { const f = this.parseFunction(); f.attrs = ['Local']; methods.push(f); continue; }
+        this.err('Code after the classdef END is not allowed (only local functions).', this.peek());
+      }
+      return { kind: 'class', name: nt.v, attrs, supers, props, methods, body: [], funcs: [] };
     }
     parseFunction() {
       const ft = this.next();
@@ -800,7 +915,7 @@
         case 'range': return e.s ? `_rng3(${this.gx(e.a, ctx)}, ${this.gx(e.s, ctx)}, ${this.gx(e.b, ctx)})` : `_rng(${this.gx(e.a, ctx)}, ${this.gx(e.b, ctx)})`;
         case 'idx': return this.gIdx(e, ctx, nargout);
         case 'fld': {
-          const b = this.gx(e.base, ctx);
+          const b = this.gFldBase(e.base, ctx);
           return e.dyn ? `_fld(${b}, ${this.gx(e.dyn, ctx)})` : `_fld(${b}, ${pyStr(e.name)})`;
         }
         case 'mat': return this.gMat(e, ctx);
@@ -813,8 +928,18 @@
         default: throw new MSyntaxError('Unsupported expression.', 0, 0);
       }
     }
+    gFldBase(b, ctx) {
+      // base of a dot reference: an unknown identifier may be a class name (static method, constant)
+      if (b.t === 'id' && !this.varRef(b.name, ctx)) {
+        const k = pyStr(b.name);
+        if (ctx.kind === 'script' && ctx.assigned && ctx.assigned.has(b.name)) return `(V[${k}] if ${k} in V else _vrq(V, ${k}))`;
+        if (ctx.kind === 'anon') return this.gx(b, ctx);
+        return `_vrq(V, ${k})`;
+      }
+      return this.gx(b, ctx);
+    }
     gFcsl(x, ctx) {
-      const b = this.gx(x.base, ctx);
+      const b = this.gFldBase(x.base, ctx);
       return `*_fcsl(${b}, ${x.dyn ? this.gx(x.dyn, ctx) : pyStr(x.name)})`;
     }
     gElem(x, ctx) {
@@ -864,6 +989,13 @@
         args = args.slice(0, -1) + (e.args.length ? ', ' : '') + `_InNames(${JSON.stringify(nm)})]`;
       }
       if (e.br === '{}') return `_bix(${this.gx(e.base, ctx)}, ${args})`;
+      if (e.base.t === 'fld' && !e.base.dyn) {
+        return `_mcall(${this.gFldBase(e.base.base, ctx)}, ${pyStr(e.base.name)}, ${args}, ${nargout})`;
+      }
+      if (e.base.t === 'id' && e.base.name.includes('__AT__')) {
+        const [lhs, sup] = e.base.name.split('__AT__');
+        return `_atcall(V, ${pyStr(lhs)}, ${pyStr(sup)}, ${args}, ${nargout})`;
+      }
       if (e.base.t === 'id') {
         const name = e.base.name;
         const r = this.varRef(name, ctx);
@@ -1052,9 +1184,10 @@
       }
     }
 
-    gFunction(f, lineOffset) {
+    gFunction(f, lineOffset, fopts) {
+      fopts = fopts || {};
       const name = f.name;
-      const pyname = '_f_' + name;
+      const pyname = fopts.pyname || ('_f_' + name);
       const locals = new Set([...f.params, ...f.outs, 'nargin', 'nargout', 'varargin', 'varargout']);
       this.assignedNames(f.body, locals);
       const globals = this.collectDecl(f.body, 'global', new Set());
@@ -1064,12 +1197,13 @@
       const pname = '_P_' + name;
       const ctx = { kind: 'func', locals, globals, persist, pname, name, outs: f.outs, endStack: [], lineOffset: lineOffset || 0 };
       if (persist.size) this.emit(0, `${pname} = _NS.setdefault(${pyStr(pname)}, {})`);
-      this.emit(0, `def ${pyname}(*_a, nargout=1):`);
+      this.emit(0, `def ${pyname}(*_a, nargout=1${fopts.ctor ? ', _self=None' : ''}):`);
       this.emit(1, 'V = {}');
       this.emit(1, '_sv = _LN[:]');
-      this.emit(1, `_LN[0] = ${pyStr(name)}`);
+      this.emit(1, `_LN[0] = ${pyStr(fopts.label || name)}`);
       this.emit(1, 'try:');
       this.emit(2, `_bindargs(V, _a, ${JSON.stringify(f.params)}, ${pyStr(name)})`);
+      if (fopts.ctor && f.outs.length) this.emit(2, `V[${pyStr(f.outs[0])}] = _self`);
       this.emit(2, 'V["nargout"] = float(nargout)');
       this.gBlock(f.body, 2, ctx);
       this.emit(2, `return _outs(V, ${JSON.stringify(f.outs)}, nargout, ${pyStr(name)})`);
@@ -1078,7 +1212,23 @@
       this.emit(2, 'raise');
       this.emit(1, 'finally:');
       this.emit(2, '_LN[:] = _sv');
-      this.emit(0, `_reg(${pyStr(name)}, ${pyname}, ${pyStr(this.folder || '')})`);
+      if (!fopts.noReg) this.emit(0, `_reg(${pyStr(name)}, ${pyname}, ${pyStr(this.folder || '')})`);
+    }
+    containsAt(stmts) {
+      return JSON.stringify(stmts).includes('__AT__');
+    }
+    gClass(ast, lineOffset) {
+      const cn = ast.name;
+      const fns = [];
+      for (const f of ast.methods) {
+        const isCtor = f.name === cn;
+        const py = '_m_' + cn + '__' + f.name.replace(/\W/g, '_');
+        this.gFunction(f, lineOffset, { pyname: py, noReg: true, ctor: isCtor, label: cn + '.' + f.name });
+        fns.push(`(${pyStr(f.name)}, ${py}, ${JSON.stringify(f.attrs || [])}, ${isCtor && this.containsAt(f.body) ? 'True' : 'False'})`);
+      }
+      const pctx = { kind: 'script', locals: new Set(), globals: new Set(), endStack: [], assigned: new Set() };
+      const props = ast.props.map(p => `(${pyStr(p.name)}, ${p.def ? '(lambda V: ' + this.gx(p.def, pctx) + ')' : 'None'}, ${JSON.stringify(p.attrs)})`);
+      this.emit(0, `_classdef(${pyStr(cn)}, ${JSON.stringify(ast.supers)}, [${props.join(', ')}], [${fns.join(', ')}], ${JSON.stringify(ast.attrs)}, ${pyStr(this.folder || '')})`);
     }
   }
 
@@ -1098,6 +1248,12 @@
     const g = new Gen(name);
     g.folder = opts.folder || '';
     const lineOffset = opts.lineOffset || 0;
+    if (ast.kind === 'class') {
+      if (opts.name && ast.name !== opts.name && opts.mode !== 'command') throw new MSyntaxError(`The class name '${ast.name}' must match the file name '${opts.name}'.`, 1, 1);
+      g.gClass(ast, lineOffset);
+      if (!opts.asScriptFunction) { g.emit(0, 'def __main__(V):'); g.emit(1, 'pass'); }
+      return { kind: 'class', code: g.out.join('\n') + '\n', functions: [ast.name] };
+    }
     for (const f of ast.funcs) g.gFunction(f, lineOffset);
     if (ast.kind === 'function') {
       // function file: register main under the file name as well

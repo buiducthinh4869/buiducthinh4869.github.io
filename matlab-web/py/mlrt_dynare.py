@@ -63,6 +63,7 @@ def _dyn_parse(src, fname):
     M.estparams = []
     M.varobs = []
     M.commands = []      # (name, options text, varlist, line)
+    M.blocks = {}        # other blocks: optim_weights, osr_params_bounds
     src = _dyn_strip(src)
     if re.search(r'^\s*@#', src, flags=re.M):
         _dyn_err('macro-processor directives (@#) are not supported in this simulator.')
@@ -104,6 +105,8 @@ def _dyn_parse(src, fname):
                 M.shocks.append((t, line))
             elif block == 'estimated_params':
                 M.estparams.append((t, line))
+            else:
+                M.blocks.setdefault(block, []).append((t, line))
             continue
         m = re.match(r'^(var|varexo|parameters|varexo_det|predetermined_variables)\b(.*)$', t, flags=re.S)
         if m:
@@ -138,6 +141,9 @@ def _dyn_parse(src, fname):
             continue
         if re.match(r'^shocks\s*(\([^)]*\))?$', low):
             block = 'shocks'
+            continue
+        if re.match(r'^(optim_weights|osr_params_bounds)$', low):
+            block = low
             continue
         if re.match(r'^estimated_params\s*(\([^)]*\))?$', low):
             block = 'estimated_params'
@@ -240,7 +246,7 @@ def _dyn_build(M):
         for a, b in reversed(loc):
             ex = ex.subs(sp.Symbol(a), b)
         res.append(ex)
-    if len(res) != len(M.endo):
+    if len(res) != len(M.endo) and not getattr(M, 'fewer_eqs_ok', False):
         _dyn_err('the model has %d equations for %d endogenous variables' % (len(res), len(M.endo)))
     # leads and lags
     endo = list(M.endo)
@@ -958,6 +964,7 @@ def _b_dynare(name=None, *a, nargout=0):
     t0 = _time.time()
     _out('Starting Dynare-mini (MATLAB Web simulator: perturbation of order 1 or 2, perfect foresight, Bayesian estimation).\nStarting preprocessing of the model file ...\n')
     M = _dyn_parse(src, nm)
+    _dyn_policy_prepare(M)
     _dyn_build(M)
     _out('Found %d equation(s).\nEvaluating expressions...\nComputing static model derivatives (order 1).\nComputing dynamic model derivatives (order 1).\nPreprocessing completed.\n\n' % len(M.eqs))
     M.options = {}
@@ -1041,8 +1048,10 @@ def _b_dynare(name=None, *a, nargout=0):
             _dyn_calib_smoother(M, _dyn_opts(opts), varlist, line)
         elif kind == 'shock_decomposition':
             _dyn_shock_decomposition(M, _dyn_opts(opts), varlist, line)
-        elif kind in ('identification', 'osr', 'ramsey_model', 'ramsey_policy', 'discretionary_policy'):
-            _dyn_err("'%s' is not available in this simulator (only steady, check and stoch_simul with order=1)." % kind, line)
+        elif kind in ('osr', 'osr_params', 'ramsey_model', 'ramsey_policy', 'discretionary_policy', 'planner_objective', 'evaluate_planner_objective'):
+            _dyn_policy_cmd(M, kind, opts, varlist, line)
+        elif kind == 'identification':
+            _dyn_err("'identification' is not available in this simulator.", line)
         elif kind in ('write_latex_dynamic_model', 'write_latex_static_model', 'model_diagnostics', 'model_info', 'options_'):
             continue
         else:

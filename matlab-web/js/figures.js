@@ -108,7 +108,7 @@
       }
 
       for (const tr of ax.traces) {
-        const base = is3d ? { scene: sc } : { xaxis: xr, yaxis: yr };
+        const base = is3d ? { scene: sc } : { xaxis: xr, yaxis: (ax.yy && tr.y2) ? 'y' + (k + 50) : yr };
         const showLeg = anyLegend && tr.legendable && tr.showlegend !== false && !!tr.name;
         const common = Object.assign({ name: tr.name || '', showlegend: showLeg, legend: lg, hoverlabel: { namelength: -1 } }, base);
         switch (tr.t) {
@@ -276,6 +276,14 @@
         if (ax.xdate) layout[xa].type = 'date';
         layout[ya] = Object.assign(axisStyle(ax.ylabel, ax.ylim, null, ax.yscale === 'log', ax.yticks, ax.yticklabels, ax.grid), { domain: dom.y, anchor: xr });
         if (ax.ydir === 'reverse') layout[ya].autorange = 'reversed';
+        if (ax.yy) {
+          // yyaxis: left axis blue, right axis orange, as in MATLAB
+          const L = '#0072BD', R = '#D95319';
+          Object.assign(layout[ya], { color: L, linecolor: L, tickfont: Object.assign({}, layout[ya].tickfont || {}, { color: L }) });
+          if (layout[ya].mirror) layout[ya].mirror = false;
+          layout['yaxis' + (k + 50)] = Object.assign(axisStyle(ax.ylabel2 || '', ax.ylim2, null, false, null, null, false),
+            { overlaying: yr, side: 'right', anchor: xr, domain: dom.y, color: R, linecolor: R, showgrid: false, mirror: false });
+        }
         if (ax.equal) { layout[ya].scaleanchor = xr; layout[ya].scaleratio = 1; }
         if (ax.tight) { layout[xa].autorange = true; layout[ya].autorange = layout[ya].autorange || true; }
         // MATLAB pads y slightly for line plots? keep Plotly defaults

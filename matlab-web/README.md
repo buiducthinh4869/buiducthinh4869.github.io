@@ -19,6 +19,15 @@ Trình mô phỏng môi trường MATLAB **chạy hoàn toàn trong trình duy�
 - **7 mô hình mẫu có chú thích tiếng Việt:** làm quen; Solow–Ramsey (sơ đồ pha, đường yên ngựa); VFI tăng trưởng ngẫu nhiên (Tauchen); RBC giải bằng QZ theo Klein (2000); tối ưu hóa & cân bằng tổng quát tĩnh; Aiyagari (1994); Huggett thời gian liên tục theo Achdou–Han–Lasry–Lions–Moll (ma trận thưa).
 - Riêng tư: mã và dữ liệu không rời khỏi máy người dùng. Tệp được lưu trong trình duyệt (localStorage); trên Chrome/Edge có thể mở trực tiếp một thư mục trên máy.
 
+## Lập trình hướng đối tượng, chính sách tối ưu, kinh tế lượng và học máy (từ 2.0.0)
+
+- **classdef**: lớp giá trị và lớp `handle`; `properties` (giá trị mặc định, `Dependent` với `get.`/`set.`, `Constant`), `methods` (thường, `Static`), hàm tạo, kế thừa (`< LopCha`, `obj@LopCha(...)`, `phuongThuc@LopCha(obj)`), nạp chồng toán tử (`plus`, `mtimes`, `eq`, `disp`...), gọi phương thức kiểu `obj.f(x)` hoặc `f(obj, x)`; `isa`, `properties`, `methods`, `isprop`, `ismethod`; `inputParser`. Chưa có: mảng đối tượng, `events`, `enumeration`, kiểm soát truy cập.
+- **Dynare-mini**: `planner_objective` + `ramsey_model`/`ramsey_policy` (tự lập Lagrangian, nhân tử `MULT_i`), `discretionary_policy` (mô hình tuyến tính, tổn thất bậc hai), `osr` (`optim_weights`, `osr_params`, `osr_params_bounds`), `stoch_simul(conditional_variance_decomposition=[...], forecast=H)`.
+- **Kinh tế lượng**: `gjr`, `egarch`; `jcitest` (Johansen, mô hình H2/H1*/H1/H*), `egcitest`, `vecm` (estimate, summarize, forecast, simulate); `bkfilter`, `cffilter`, `hfilter`; `dtmc` (asymptotics, simulate, redistribute, isergodic, isreducible, mcmix). Giá trị tới hạn đồng liên kết lấy từ Monte Carlo với seed cố định.
+- **Học máy và dữ liệu**: `pca`, `kmeans`, `gscatter`, `lasso` (CV), `ridge`, `mvregress`, `fillmissing`, `smoothdata`, `perms`, `randsample`, `datasample`, `ecdf`, `mvncdf`, `issorted`, `jsonencode`/`jsondecode`, `readcell`/`writecell`, `timeit`, `yyaxis`.
+- Kiểm định `ttest`, `ztest`, `vartest`, `jbtest`, `lillietest` chạy theo từng cột khi đầu vào là ma trận; `lbqtest` nhận véc-tơ `Lags`.
+- Ví dụ mới: `lap_trinh_doi_tuong.m` (+ `MoHinhSolow.m`), `chinh_sach_toi_uu.m` (+ `nk_ramsey.mod`, `nk_discretion.mod`), `dong_lien_ket.m`, `hoc_may.m`.
+
 ## Kiểm định, GARCH, bộ làm trơn Kalman và publish (từ 1.9.0)
 
 - Kiểm định thống kê: `ttest`, `ttest2` (Welch), `ztest`, `vartest`, `vartest2`, `signrank`, `ranksum`, `anova1`, `kruskalwallis`, `kstest`, `kstest2`, `jbtest`, `lillietest`, `chi2gof`, `crosstab`, `grpstats`; `[rho, pval] = corr(x, y, 'Type', ...)`.
@@ -27,7 +36,7 @@ Trình mô phỏng môi trường MATLAB **chạy hoàn toàn trong trình duy�
 - Dynare-mini: `calib_smoother(datafile=...)` và sau `estimation` có `oo_.SmoothedVariables`, `oo_.SmoothedShocks` (bộ làm trơn RTS); `shock_decomposition` vẽ biểu đồ cột chồng, `oo_.shock_decomposition` (biến × (cú sốc + giá trị ban đầu + biến làm trơn) × thời gian).
 - `publish('script.m')`: chạy từng section `%%`, xuất `html/script.html` (mục lục, chú thích có định dạng `*đậm*`, `|code|`, danh sách, code, kết quả, hình).
 - Ví dụ mới: `kiem_dinh.m`.
-- Giới hạn: các kiểm định gộp ma trận thành một mẫu (MATLAB làm theo từng cột); `garch` chưa hỗ trợ cố định một phần tham số khi `estimate`; `bootci` chỉ có kiểu `bca`, `percentile`, `normal`; với `prefilter=1` biến làm trơn trả về dạng đã trừ trung bình.
+- Giới hạn: `garch` chưa hỗ trợ cố định một phần tham số khi `estimate`; `bootci` chỉ có kiểu `bca`, `percentile`, `normal`; với `prefilter=1` biến làm trơn trả về dạng đã trừ trung bình.
 
 ## Dynare bậc 2 và thêm toolbox (từ 1.8.0)
 
@@ -106,7 +115,7 @@ Phần cú pháp và ngữ nghĩa MATLAB do dự án tự viết. Mọi thuật 
 
 - `rand` cho cùng chuỗi số với MATLAB sau `rng(seed)`; `randn` thì khác (vd. `rng(0); randn` cho -0.7733, MATLAB cho 0.5377), nên kết quả mô phỏng Monte Carlo chỉ khớp về mặt thống kê.
 - Ma trận thưa: các hàm chưa hỗ trợ trực tiếp dạng thưa sẽ tự chuyển sang ma trận đầy đủ (chỉ khi ma trận không quá lớn); `sum`/`max` của ma trận thưa trả về kết quả hợp lệ nhưng có thể khác MATLAB về việc giữ dạng thưa.
-- Chưa hỗ trợ: `[s.f] = deal(...)` (gán nhiều phần tử struct một lúc), classdef/OOP, ma trận ký tự nhiều hàng, kiểu `string` (chuỗi trong nháy kép được coi là char), kiểu số nguyên thật (`int32(5)/int32(2)` cho 2.5 thay vì 3), Symbolic Toolbox, Simulink, Dynare.
+- Chưa hỗ trợ: `[s.f] = deal(...)` (gán nhiều phần tử struct một lúc), mảng đối tượng, ma trận ký tự nhiều hàng, kiểu `string` (chuỗi trong nháy kép được coi là char), kiểu số nguyên thật (`int32(5)/int32(2)` cho 2.5 thay vì 3), Simulink. Symbolic Math và Dynare chỉ có phần con (xem các mục ở trên).
 - `fminsearch` với `'Display','iter'` chưa in bảng từng vòng lặp.
 - Vòng lặp vô hướng chậm hơn MATLAB vì không có JIT: hãy vector hóa (xem `examples/vfi_growth.m`).
 - Nút **Stop** khởi động lại bộ máy, nên Workspace bị xóa.
@@ -123,6 +132,10 @@ python3 tests/runm.py tests/structarrays.m  # mảng struct: STRUCT ARRAYS OK
 python3 tests/runm.py tests/sparse.m        # ma trận thưa: SPARSE OK
 python3 tests/runm.py tests/htests.m        # kiểm định, GARCH: HTESTS OK
 python3 tests/smoother_test.py               # bộ làm trơn Kalman, shock_decomposition: SMOOTHER OK
+python3 tests/oop_test.py                    # classdef: OOP OK
+python3 tests/policy_test.py                 # Ramsey, discretion, osr: POLICY OK
+python3 tests/runm.py tests/econ2.m          # đồng liên kết, EGARCH/GJR, dtmc, bộ lọc: ECON2 OK
+python3 tests/runm.py tests/data2.m          # học máy, dữ liệu, inputParser: DATA2 OK
 python3 tests/runm.py examples/rbc_klein.m  # chạy một ví dụ
 python3 tests/runm.py file.m --py           # xem mã Python được sinh ra
 ```

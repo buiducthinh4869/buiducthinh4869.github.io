@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '1.9.0';
+  const APP_VERSION = '2.0.0';
   const DISCLAIMER_VERSION = '1';
   const VQ = '?v=' + APP_VERSION;
   const $ = (s, r) => (r || document).querySelector(s);
@@ -34,6 +34,13 @@
     { file: 'rbc_bac2.mod', title: 'Dynare-mini: RBC xấp xỉ bậc 2', desc: 'order=2: hiệu chỉnh rủi ro, hệ số bậc hai, IRF tổng quát, mô phỏng có pruning' },
     { file: 'kiem_dinh.m', title: 'Kiểm định thống kê, nghiệm đơn vị và GARCH', desc: 'ttest2, ranksum, anova1, fitnlm, jbtest, adftest, kpsstest, archtest, garch; thử publish(\'kiem_dinh.m\')' },
     { file: 'ramsey_bvp.m', title: 'Ramsey thời gian liên tục (bvp4c) và tối ưu toàn cục', desc: 'bvp4c/bvpinit/deval cho đường yên ngựa; MultiStart, particleswarm' },
+    { file: 'lap_trinh_doi_tuong.m', needs: ['MoHinhSolow.m'], title: 'Lập trình hướng đối tượng: lớp MoHinhSolow (classdef)', desc: 'properties, Dependent, methods, Static, lớp giá trị; lớp nằm trong MoHinhSolow.m' },
+    { file: 'MoHinhSolow.m', title: 'classdef MoHinhSolow', desc: 'Tệp định nghĩa lớp dùng trong ví dụ hướng đối tượng' },
+    { file: 'chinh_sach_toi_uu.m', needs: ['nk_ramsey.mod', 'nk_discretion.mod'], title: 'Chính sách tiền tệ tối ưu: cam kết và tùy nghi', desc: 'ramsey_policy, discretionary_policy, planner_objective; so sánh IRF' },
+    { file: 'nk_ramsey.mod', title: 'Dynare-mini: Ramsey (cam kết)', desc: 'planner_objective, ramsey_policy(planner_discount, instruments)' },
+    { file: 'nk_discretion.mod', title: 'Dynare-mini: chính sách tùy nghi', desc: 'discretionary_policy, conditional_variance_decomposition' },
+    { file: 'dong_lien_ket.m', title: 'Đồng liên kết, VECM, EGARCH, chuỗi Markov, bộ lọc chu kỳ', desc: 'jcitest, egcitest, vecm, egarch, dtmc, bkfilter, hfilter, yyaxis' },
+    { file: 'hoc_may.m', title: 'Học máy cho kinh tế: PCA, k-means, LASSO', desc: 'pca, kmeans, gscatter, lasso với CV, fillmissing, jsonencode' },
     { file: 'huggett_hact.m', title: 'Huggett thời gian liên tục (Achdou–Moll, HACT)', desc: 'Ma trận thưa: spdiags, speye, A\\b, phân phối dừng A\'g = 0, spy' },
   ];
 
@@ -1111,6 +1118,8 @@
     closeMenus(); closeModal();
     try {
       if (!state.files[file]) createFile(file, await fetchExample(file));
+      const ex = EXAMPLES.find(e => e.file === file);
+      for (const dep of (ex && ex.needs) || []) if (!state.files[dep]) createFile(dep, await fetchExample(dep));
       openFile(file);
       appendOut(`Đã mở ví dụ ${file}. Bấm Run (F5) để chạy cả tệp, hoặc Ctrl+Enter để chạy từng section.\n`, 'info');
     } catch (e) { printErr('Lỗi: ' + e.message + '\n'); }

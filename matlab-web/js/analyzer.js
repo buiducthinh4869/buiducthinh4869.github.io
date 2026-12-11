@@ -129,8 +129,8 @@
       return out;
     }
     const lines = src.split('\n');
-    if (ast.kind !== 'function') analyse(ast.body, { isFunc: false }, out, lines);
-    for (const f of ast.funcs || []) analyse(f.body, { isFunc: true, params: f.params, outs: f.outs, line: f.line, name: f.name }, out, lines);
+    if (ast.kind !== 'function' && ast.kind !== 'class') analyse(ast.body, { isFunc: false }, out, lines);
+    for (const f of (ast.kind === 'class' ? ast.methods : ast.funcs) || []) analyse(f.body, { isFunc: true, params: f.params, outs: f.outs, line: f.line, name: f.name }, out, lines);
     // locate the word on its line for underlining
     for (const m of out) {
       const text = lines[m.line - 1] || '';

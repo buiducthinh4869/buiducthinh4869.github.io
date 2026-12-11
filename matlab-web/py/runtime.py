@@ -9829,6 +9829,7 @@ def _dyn_parse(src, fname):
     M.estparams = []
     M.varobs = []
     M.commands = []      # (name, options text, varlist, line)
+    M.blocks = {}        # other blocks: optim_weights, osr_params_bounds
     src = _dyn_strip(src)
     if re.search(r'^\s*@#', src, flags=re.M):
         _dyn_err('macro-processor directives (@#) are not supported in this simulator.')
@@ -9870,6 +9871,8 @@ def _dyn_parse(src, fname):
                 M.shocks.append((t, line))
             elif block == 'estimated_params':
                 M.estparams.append((t, line))
+            else:
+                M.blocks.setdefault(block, []).append((t, line))
             continue
         m = re.match(r'^(var|varexo|parameters|varexo_det|predetermined_variables)\b(.*)$', t, flags=re.S)
         if m:
@@ -9904,6 +9907,9 @@ def _dyn_parse(src, fname):
             continue
         if re.match(r'^shocks\s*(\([^)]*\))?$', low):
             block = 'shocks'
+            continue
+        if re.match(r'^(optim_weights|osr_params_bounds)$', low):
+            block = low
             continue
         if re.match(r'^estimated_params\s*(\([^)]*\))?$', low):
             block = 'estimated_params'
@@ -10006,7 +10012,7 @@ def _dyn_build(M):
         for a, b in reversed(loc):
             ex = ex.subs(sp.Symbol(a), b)
         res.append(ex)
-    if len(res) != len(M.endo):
+    if len(res) != len(M.endo) and not getattr(M, 'fewer_eqs_ok', False):
         _dyn_err('the model has %d equations for %d endogenous variables' % (len(res), len(M.endo)))
     # leads and lags
     endo = list(M.endo)
@@ -10724,6 +10730,7 @@ def _b_dynare(name=None, *a, nargout=0):
     t0 = _time.time()
     _out('Starting Dynare-mini (MATLAB Web simulator: perturbation of order 1 or 2, perfect foresight, Bayesian estimation).\nStarting preprocessing of the model file ...\n')
     M = _dyn_parse(src, nm)
+    _dyn_policy_prepare(M)
     _dyn_build(M)
     _out('Found %d equation(s).\nEvaluating expressions...\nComputing static model derivatives (order 1).\nComputing dynamic model derivatives (order 1).\nPreprocessing completed.\n\n' % len(M.eqs))
     M.options = {}
@@ -10807,8 +10814,10 @@ def _b_dynare(name=None, *a, nargout=0):
             _dyn_calib_smoother(M, _dyn_opts(opts), varlist, line)
         elif kind == 'shock_decomposition':
             _dyn_shock_decomposition(M, _dyn_opts(opts), varlist, line)
-        elif kind in ('identification', 'osr', 'ramsey_model', 'ramsey_policy', 'discretionary_policy'):
-            _dyn_err("'%s' is not available in this simulator (only steady, check and stoch_simul with order=1)." % kind, line)
+        elif kind in ('osr', 'osr_params', 'ramsey_model', 'ramsey_policy', 'discretionary_policy', 'planner_objective', 'evaluate_planner_objective'):
+            _dyn_policy_cmd(M, kind, opts, varlist, line)
+        elif kind == 'identification':
+            _dyn_err("'identification' is not available in this simulator.", line)
         elif kind in ('write_latex_dynamic_model', 'write_latex_static_model', 'model_diagnostics', 'model_info', 'options_'):
             continue
         else:
@@ -16881,4 +16890,2437 @@ def _dyn_workspace(M):
     if getattr(M, 'shockdec', None) is not None:
         oo.f['shock_decomposition'] = _r(M.shockdec)
 
+_init_ns()
+
+
+# =====================================================================================
+# DYNARE-MINI: OPTIMAL POLICY (ramsey_model / ramsey_policy, discretionary_policy, osr),
+# conditional variance decomposition, forecast
+# =====================================================================================
+def _dyn_cmd_text(cmd):
+    opts, rest = cmd[1], cmd[2]
+    if isinstance(opts, str) and opts:
+        return ('(' + opts + ')' + rest).strip()
+    return (rest or '').strip()
+
+def _dyn_raw_res(M):
+    sp = _sy()
+    loc = []
+    for n, e in M.locals:
+        ex = _dyn_expr(e, M)
+        ex = ex.subs([(sp.Symbol(a), b) for a, b in reversed(loc)])
+        loc.append((n, ex))
+    res = []
+    for text, line in M.eqs:
+        if re.search(r'(?<![<>=~!])=(?!=)', text):
+            lhs, rhs = re.split(r'(?<![<>=~!])=(?!=)', text, maxsplit=1)
+            ex = _dyn_expr(lhs, M, line) - _dyn_expr(rhs, M, line)
+        else:
+            ex = _dyn_expr(text, M, line)
+        for a, b in reversed(loc):
+            ex = ex.subs(sp.Symbol(a), b)
+        res.append(ex)
+    return res, loc
+
+def _dyn_symoff(sym, names):
+    m = re.match(r'^(.*)__([pm])(\d+)$', str(sym))
+    if m and m.group(1) in names:
+        return m.group(1), int(m.group(3)) * (1 if m.group(2) == 'p' else -1)
+    if str(sym) in names:
+        return str(sym), 0
+    return None, None
+
+def _dyn_shift(expr, s, endo, exo):
+    sp = _sy()
+    if s == 0:
+        return expr
+    rep = {}
+    for sym in expr.free_symbols:
+        b, o = _dyn_symoff(sym, endo)
+        if b is not None:
+            rep[sym] = sp.Symbol(_dyn_symname(b, o + s))
+            continue
+        b, o = _dyn_symoff(sym, exo)
+        if b is not None:
+            rep[sym] = sp.Integer(0) if o + s > 0 else sp.Symbol(_dyn_symname(b, o + s))
+    return expr.xreplace(rep)
+
+def _dyn_policy_prepare(M):
+    """Rewrite the model for ramsey_model / ramsey_policy (Lagrangian first-order conditions) and allow
+    fewer equations than variables for discretionary_policy."""
+    kinds = [c[0] for c in M.commands]
+    M.planner = None
+    for c in M.commands:
+        if c[0] == 'planner_objective':
+            M.planner = (_dyn_cmd_text(c), c[3])
+    if 'discretionary_policy' in kinds:
+        if M.planner is None:
+            _dyn_err('discretionary_policy needs a planner_objective (a quadratic loss)')
+        M.fewer_eqs_ok = True
+        return
+    if not ('ramsey_model' in kinds or 'ramsey_policy' in kinds):
+        if 'osr' in kinds:
+            return
+        return
+    if M.planner is None:
+        _dyn_err('ramsey_model / ramsey_policy need a planner_objective')
+    sp = _sy()
+    ropts = {}
+    for c in M.commands:
+        if c[0] in ('ramsey_model', 'ramsey_policy'):
+            ropts = _dyn_opts(c[1])
+            break
+    beta_txt = ropts.get('planner_discount', '1')
+    res, loc = _dyn_raw_res(M)
+    m = len(res)
+    n = len(M.endo)
+    if m >= n:
+        _dyn_err('with ramsey_model the model must have fewer equations than endogenous variables (one less per policy instrument); found %d equations for %d variables' % (m, n))
+    if 'instruments' in ropts:
+        for v in _dyn_names(ropts['instruments'].strip('()')):
+            if v not in M.endo:
+                _dyn_err("instrument '%s' is not an endogenous variable" % v)
+    U = _dyn_expr(M.planner[0], M, M.planner[1])
+    for a, b in reversed(loc):
+        U = U.subs(sp.Symbol(a), b)
+    beta = _dyn_expr(beta_txt, M)
+    mults = ['MULT_%d' % (i + 1) for i in range(m)]
+    endo_all = list(M.endo) + mults
+    exo = list(M.exo)
+    lag_terms = [U] + [sp.Symbol(mults[i]) * res[i] for i in range(m)]
+    focs = []
+    for v in M.endo:
+        tot = sp.Integer(0)
+        for g in lag_terms:
+            for sym in g.free_symbols:
+                b, d = _dyn_symoff(sym, [v])
+                if b is None:
+                    continue
+                dg = sp.diff(g, sym)
+                tot += beta ** (-d) * _dyn_shift(dg, -d, endo_all, exo)
+        focs.append(tot)
+    M.ramsey = {'U': U, 'beta': beta, 'mults': mults, 'norig': n, 'neq': m, 'ss_guess_model': M.ssmodel}
+    M.ssmodel = None
+    eqs = [(e, ln) for e, ln in M.eqs]
+    M.locals = []
+    M.eqs = [(str(r) + ' = 0', ln) for r, (_, ln) in zip(res, eqs)] + [(str(f) + ' = 0', None) for f in focs]
+    M.endo = list(M.endo) + mults
+
+def _dyn_ramsey_steady(M):
+    sp = _sy()
+    R = M.ramsey
+    n = len(M.dyn_endo)
+    idx = {v: i for i, v in enumerate(M.dyn_endo)}
+    ys = np.zeros(n)
+    pv = dict(zip(M.params, _dyn_params_vector(M)))
+    vals = dict(pv)
+    for v, ex in M.initval:
+        if v in idx:
+            vals[v] = _dyn_num(ex, vals, M)
+            ys[idx[v]] = vals[v]
+    if R['ss_guess_model'] is not None:
+        vv = dict(vals)
+        for e in M.exo:
+            vv[e] = 0.0
+        for lhs, ex in R['ss_guess_model']:
+            try:
+                vv[lhs] = _dyn_num(ex, vv, M)
+            except MError:
+                pass
+            if lhs in idx:
+                ys[idx[lhs]] = vv[lhs]
+    ys = _dyn_fill_aux(M, ys)
+    # multipliers: least squares of the static first-order conditions at the guess
+    static = _dyn_static(M)
+    pars = {sp.Symbol(k): v for k, v in pv.items()}
+    f = sp.lambdify([M.sym_0], [e.xreplace(pars) for e in static], modules='numpy')
+    mi = [idx[mm] for mm in R['mults']]
+    def r_of(mu):
+        y = ys.copy(); y[mi] = mu
+        return np.asarray(f(list(y)), dtype=float)
+    with np.errstate(all='ignore'):
+        r0 = r_of(np.zeros(len(mi)))
+        J = np.column_stack([r_of(np.eye(len(mi))[k]) - r0 for k in range(len(mi))])
+        if np.all(np.isfinite(J)) and np.all(np.isfinite(r0)):
+            mu = np.linalg.lstsq(J, -r0, rcond=None)[0]
+            ys[mi] = mu
+    return _dyn_steady(M, guess=ys)
+
+def _dyn_planner_value(M):
+    sp = _sy()
+    R = M.ramsey
+    pv = {sp.Symbol(k): v for k, v in zip(M.params, _dyn_params_vector(M))}
+    sub = {}
+    for i, v in enumerate(M.dyn_endo):
+        for s_ in (M.sym_p[i], M.sym_0[i], M.sym_m[i]):
+            sub[s_] = M.ys[i]
+    for e in M.sym_e:
+        sub[e] = 0.0
+    u = float(sp.N(R['U'].xreplace(pv).xreplace(sub)))
+    b = float(sp.N(sp.sympify(R['beta']).xreplace(pv)))
+    return u / (1 - b) if b < 1 else np.nan
+
+def _dyn_discretion(M, opts, line):
+    sp = _sy()
+    if not M.linear:
+        _dyn_err('discretionary_policy requires a linear model: declare model(linear);', line)
+    n = len(M.dyn_endo)
+    M.ys = np.zeros(n)
+    pv = {sp.Symbol(k): v for k, v in zip(M.params, _dyn_params_vector(M))}
+    fp, f0, fm, fe = _dyn_jacobians(M)
+    m = fp.shape[0]
+    if m >= n:
+        _dyn_err('discretionary_policy: the model must have one equation less per policy instrument (found %d equations for %d variables)' % (m, n), line)
+    L = _dyn_expr(M.planner[0], M, M.planner[1]).xreplace(pv)
+    bad = [s_ for s_ in L.free_symbols if s_ not in M.sym_0]
+    if bad:
+        _dyn_err('discretionary_policy: the loss may only use current-period variables (found %s)' % ', '.join(str(b) for b in bad), line)
+    Hs = sp.hessian(L, M.sym_0)
+    W = np.asarray(sp.lambdify([M.sym_0], Hs, modules='numpy')([0.0] * n), dtype=float) / 2
+    beta = float(sp.N(_dyn_expr(opts.get('planner_discount', '1'), M).xreplace(pv)))
+    H = np.zeros((n, n)); P = np.zeros((n, n))
+    maxit = int(float(opts.get('maxit', 3000)))
+    tol = float(opts.get('discretionary_tol', 1e-10))
+    ok = False
+    for it in range(maxit):
+        D = fp @ H + f0
+        Q = W + beta * P
+        K = np.block([[Q, D.T], [D, np.zeros((m, m))]])
+        try:
+            Ki = np.linalg.solve(K, np.vstack([np.zeros((n, n + fe.shape[1])), np.hstack([-fm, -fe])]))
+        except np.linalg.LinAlgError:
+            _dyn_err('discretionary_policy: singular system (check the loss weights and the instruments)', line)
+        Hn, G = Ki[:n, :n], Ki[:n, n:]
+        Pn = Hn.T @ Q @ Hn
+        Pn = (Pn + Pn.T) / 2
+        dif = np.max(np.abs(Hn - H))
+        H, P = Hn, Pn
+        if dif < tol:
+            ok = True
+            break
+    if not ok or not np.all(np.isfinite(H)):
+        _dyn_err('discretionary_policy: the algorithm did not converge (%d iterations)' % maxit, line)
+    H[np.abs(H) < 1e-14] = 0; G[np.abs(G) < 1e-14] = 0
+    M.P, M.Q, M.bk = H, G, 'ok'
+    M.eig = np.linalg.eigvals(H)
+    M.nstate = int(np.sum(np.any(H != 0, axis=0)))
+    M.nfwd = int(np.sum(np.any(fp != 0, axis=0)))
+    M.nstatic = n - M.nstate
+    M.n_unstable = 0
+    if np.max(np.abs(M.eig)) >= 1:
+        _warn('discretionary_policy: the solution is not stable (largest root %.4g).' % np.max(np.abs(M.eig)))
+
+def _dyn_osr(M, opts, varlist, line):
+    from scipy.optimize import minimize
+    from scipy.linalg import solve_discrete_lyapunov
+    pnames = getattr(M, 'osr_params', None)
+    if not pnames:
+        _dyn_err('osr needs osr_params (the rule parameters to optimize)', line)
+    W = getattr(M, 'osr_weights', None)
+    if W is None:
+        _dyn_err('osr needs an optim_weights block', line)
+    bounds = getattr(M, 'osr_bounds', {})
+    pv0 = dict(M.pvals)
+    x0 = np.array([M.pvals[p] for p in pnames], dtype=float)
+    S = _dyn_sigma(M)
+    def loss(x, final=False):
+        for p, v in zip(pnames, x):
+            M.pvals[p] = float(v)
+        try:
+            if not M.linear:
+                _dyn_steady(M, quiet=True)
+            else:
+                M.ys = np.zeros(len(M.dyn_endo))
+            M.P = None
+            with np.errstate(all='ignore'):
+                _dyn_solve(M)
+            if M.bk != 'ok':
+                return 1e10
+            V = solve_discrete_lyapunov(M.P, M.Q @ S @ M.Q.T)
+        except Exception:
+            return 1e10
+        val = 0.0
+        for (i, j), w in W.items():
+            val += w * V[i, j] * (1 if i == j else 2)
+        return float(val) if np.isfinite(val) else 1e10
+    f0 = loss(x0)
+    if f0 >= 1e10:
+        _dyn_err('osr: the initial values of the rule parameters do not give a unique stable solution', line)
+    scale = f0 if f0 > 0 else 1.0
+    raw = loss
+    loss = lambda x: raw(x) / scale
+    bnds = [bounds.get(p, (None, None)) for p in pnames]
+    if any(b != (None, None) for b in bnds):
+        r = minimize(loss, x0, method='L-BFGS-B', bounds=bnds, options={'maxiter': 500, 'ftol': 1e-12, 'gtol': 1e-9})
+        x = r.x
+    else:
+        r = minimize(loss, x0, method='Nelder-Mead', options={'xatol': 1e-8, 'fatol': 1e-12, 'maxiter': 4000})
+        x = r.x
+    fval = raw(x)
+    if fval > f0:
+        x, fval = x0, f0
+    lines = ['', 'OPTIMAL VALUE OF THE PARAMETERS:', '']
+    for p, v in zip(pnames, x):
+        lines.append('%-12s %12.6f' % (p, v))
+    lines += ['', 'Objective function : %.6g' % fval, '']
+    _out('\n'.join(lines) + '\n')
+    M.osr_result = {'optim_params': MStruct({p: float(v) for p, v in zip(pnames, x)}), 'objective_function': fval}
+    M.P = None
+    o = _dyn_opts(opts)
+    o.setdefault('irf', '40')
+    if 'noprint' not in o:
+        o['noprint'] = True
+    M.quiet_header = True
+    _dyn_stoch_simul(M, o, varlist)
+    M.quiet_header = False
+
+def _dyn_policy_cmd(M, kind, opts, varlist, line):
+    if kind == 'planner_objective':
+        return
+    if kind == 'osr_params':
+        M.osr_params = _dyn_names((opts + ' ' + varlist).strip())
+        for p in M.osr_params:
+            if p not in M.params:
+                _dyn_err("osr_params: '%s' is not a parameter" % p, line)
+        # optim_weights and bounds
+        W = {}
+        for t, ln in M.blocks.get('optim_weights', []):
+            mm = re.match(r'^([A-Za-z_]\w*)\s*(,\s*([A-Za-z_]\w*))?\s+(.+)$', t.strip(), flags=re.S)
+            if not mm:
+                _dyn_err('optim_weights expects "var weight;" or "var1, var2 weight;"', ln)
+            a = mm.group(1); b = mm.group(3) or a
+            if a not in M.endo or b not in M.endo:
+                _dyn_err("optim_weights: unknown variable in '%s'" % t, ln)
+            W[(M.dyn_endo.index(a), M.dyn_endo.index(b))] = _dyn_num(mm.group(4), dict(M.pvals), M, ln)
+        M.osr_weights = W if W else None
+        B = {}
+        for t, ln in M.blocks.get('osr_params_bounds', []):
+            parts = [x.strip() for x in t.split(',')]
+            if len(parts) != 3:
+                _dyn_err('osr_params_bounds expects "param, lower, upper;"', ln)
+            B[parts[0]] = (_dyn_num(parts[1], dict(M.pvals), M, ln), _dyn_num(parts[2], dict(M.pvals), M, ln))
+        M.osr_bounds = B
+        return
+    if kind == 'osr':
+        if getattr(M, 'osr_params', None) is None:
+            _dyn_err('osr needs an osr_params statement before it', line)
+        return _dyn_osr(M, opts, varlist, line)
+    o = _dyn_opts(opts)
+    if kind in ('ramsey_model', 'ramsey_policy'):
+        ys = _dyn_ramsey_steady(M)
+        M.y_init = ys.copy()
+        M.P = None
+        v = _dyn_planner_value(M)
+        if kind == 'ramsey_policy' or 'noprint' not in o:
+            _out('\nRamsey problem: %d constraint(s), %d Lagrange multiplier(s) (MULT_1 ... MULT_%d), planner_discount = %s.\n' % (M.ramsey['neq'], M.ramsey['neq'], M.ramsey['neq'], o.get('planner_discount', '1')))
+        if kind == 'ramsey_policy':
+            _dyn_print_steady(M, ys)
+            _out('Approximated value of planner objective function (steady state): %.6g\n\n' % v)
+            so = {k: val for k, val in o.items() if k not in ('planner_discount', 'instruments')}
+            _dyn_stoch_simul(M, so, varlist)
+        M.planner_value = v
+        return
+    if kind == 'discretionary_policy':
+        _dyn_discretion(M, o, line)
+        _out('\nDiscretionary policy (linear-quadratic, Dennis 2007 iteration): converged.\n')
+        so = {k: val for k, val in o.items() if k not in ('planner_discount', 'instruments', 'discretionary_tol', 'maxit')}
+        _dyn_stoch_simul(M, so, varlist)
+        return
+    if kind == 'evaluate_planner_objective':
+        if getattr(M, 'ramsey', None) is None:
+            _dyn_err('evaluate_planner_objective needs ramsey_model', line)
+        _out('\nApproximated value of planner objective function (steady state): %.6g\n\n' % _dyn_planner_value(M))
+        return
+
+# ---- conditional variance decomposition and forecasts in stoch_simul
+_dyn_stoch_simul_po0 = _dyn_stoch_simul
+def _dyn_stoch_simul(M, opts, varlist):
+    cvd = opts.get('conditional_variance_decomposition')
+    fh = opts.get('forecast')
+    o2 = {k: v for k, v in opts.items() if k not in ('conditional_variance_decomposition', 'forecast')}
+    r = _dyn_stoch_simul_po0(M, o2, varlist)
+    if getattr(M, 'P', None) is None or M.bk != 'ok':
+        return r
+    vl = _dyn_names(varlist) if varlist.strip() else [v for v in M.endo if not v.startswith('MULT_')]
+    vi = [M.dyn_endo.index(v) for v in vl]
+    S = getattr(M, 'Sigma_e', None)
+    if S is None:
+        S = _dyn_sigma(M)
+    if cvd is not None:
+        hs = [int(float(x)) for x in re.findall(r'[\d.]+', str(cvd))]
+        if not hs:
+            _dyn_err('conditional_variance_decomposition expects horizons, e.g. conditional_variance_decomposition=[1 4 8]')
+        C = _dyn_chol(S) if S.size else S
+        P, Q = M.P, M.Q @ C
+        ne = Q.shape[1]
+        out = np.zeros((len(hs), len(vi), ne))
+        acc = np.zeros((len(M.dyn_endo), ne)); Pk = np.eye(len(M.dyn_endo))
+        hmax = max(hs)
+        for h in range(1, hmax + 1):
+            acc += (Pk @ Q) ** 2
+            Pk = P @ Pk
+            if h in hs:
+                tot = acc[vi].sum(axis=1, keepdims=True)
+                with np.errstate(invalid='ignore', divide='ignore'):
+                    out[hs.index(h)] = np.where(tot > 0, acc[vi] / tot, 0) * 100
+        if 'noprint' not in opts:
+            for k, h in enumerate(hs):
+                _out(_dyn_table('CONDITIONAL VARIANCE DECOMPOSITION (in percent), period %d' % h, vl, M.exo, out[k], '%12.2f'))
+        M.cvd = (hs, out)
+    if fh is not None:
+        H = int(float(fh))
+        n = len(M.dyn_endo)
+        y0 = np.zeros(n)
+        idx = {v: i for i, v in enumerate(M.dyn_endo)}
+        pv = dict(M.pvals)
+        for v, lag, ex in M.histval:
+            if v in idx and lag == 0:
+                y0[idx[v]] = _dyn_num(ex, pv, M) - M.ys[idx[v]]
+        mean = np.zeros((H, n)); var = np.zeros((H, n))
+        x = y0.copy(); V = np.zeros((n, n)); QSQ = M.Q @ S @ M.Q.T
+        for h in range(H):
+            x = M.P @ x
+            V = M.P @ V @ M.P.T + QSQ
+            mean[h] = x + M.ys; var[h] = np.diag(V)
+        z = 1.959963984540054
+        M.fcst = {'Mean': mean, 'inf': mean - z * np.sqrt(np.maximum(var, 0)), 'sup': mean + z * np.sqrt(np.maximum(var, 0))}
+        if 'nograph' not in opts and 'nodisplay' not in opts:
+            nr, nc = _pltorg(len(vi))
+            _BI['figure']('Name', 'Forecasts', nargout=0)
+            t = np.arange(1, H + 1, dtype=float).reshape(1, -1)
+            for k, i in enumerate(vi):
+                _BI['subplot'](float(nr), float(nc), float(k + 1), nargout=0)
+                _BI['plot'](t, _r(mean[:, i].reshape(1, -1)), '-k', 'LineWidth', 1.5, nargout=0)
+                _BI['hold']('on', nargout=0)
+                _BI['plot'](t, _r(M.fcst['inf'][:, i].reshape(1, -1)), '--r', nargout=0)
+                _BI['plot'](t, _r(M.fcst['sup'][:, i].reshape(1, -1)), '--r', nargout=0)
+                _BI['hold']('off', nargout=0)
+                _BI['title'](vl[k].replace('_', '\\_'), nargout=0)
+    return r
+
+_dyn_workspace_po0 = _dyn_workspace
+def _dyn_workspace(M):
+    _dyn_workspace_po0(M)
+    oo = _BASE.get('oo_')
+    if oo is None:
+        return
+    if getattr(M, 'cvd', None) is not None:
+        hs, out = M.cvd
+        oo.f['conditional_variance_decomposition'] = _r(out / 100)
+    if getattr(M, 'fcst', None) is not None:
+        fc = M.fcst
+        mk = lambda A: MStruct({v: _r(A[:, i].reshape(-1, 1)) for i, v in enumerate(M.dyn_endo) if i < len(M.endo)})
+        oo.f['forecast'] = MStruct({'Mean': mk(fc['Mean']), 'HPDinf': mk(fc['inf']), 'HPDsup': mk(fc['sup'])})
+    if getattr(M, 'osr_result', None) is not None:
+        oo.f['osr'] = MStruct(M.osr_result)
+    if getattr(M, 'planner_value', None) is not None:
+        oo.f['planner_objective_value'] = float(M.planner_value)
+
+_init_ns()
+
+
+# =====================================================================================
+# ECONOMETRICS II: gjr / egarch, Johansen (jcitest) and Engle-Granger (egcitest) tests,
+# vecm, business-cycle filters (bkfilter, cffilter, hfilter), Markov chains (dtmc)
+# =====================================================================================
+def _nv_opts(a):
+    o, pos = {}, []
+    i = 0
+    while i < len(a):
+        if type(a[i]) is str and i + 1 < len(a):
+            o[_s(a[i]).lower()] = a[i + 1]; i += 2
+        else:
+            pos.append(a[i]); i += 1
+    return pos, o
+
+def _cellrow_f(vals):
+    c = np.empty((1, len(vals)), dtype=object)
+    for i, x in enumerate(vals):
+        c[0, i] = float(x)
+    return MCell(c)
+
+def _vals_of(v):
+    if type(v) is MCell:
+        return np.array([float(_f(t)) for t in v.a.ravel(order='F')])
+    return np.asarray(_n(v), dtype=float).ravel(order='F')
+
+# ---------------------------------------------------------------- GJR and EGARCH
+_SQ2PI = math.sqrt(2 / math.pi)
+
+def _cv_model(kind, a):
+    if len(a) >= 2 and type(a[0]) is not str:
+        P, Q = int(_f(a[0])), int(_f(a[1])); rest = a[2:]
+    else:
+        P, Q, rest = 0, 0, a
+    _, o = _nv_opts(list(rest))
+    if 'garchlags' in o: P = int(max(_flat(o['garchlags'])))
+    if 'archlags' in o: Q = int(max(_flat(o['archlags'])))
+    if 'leveragelags' in o: Q = max(Q, int(max(_flat(o['leveragelags']))))
+    g = _vals_of(o['garch']) if 'garch' in o else None
+    al = _vals_of(o['arch']) if 'arch' in o else None
+    lv = _vals_of(o['leverage']) if 'leverage' in o else None
+    if g is not None and 'garchlags' not in o: P = len(g)
+    if al is not None and 'archlags' not in o: Q = max(Q, len(al))
+    if lv is not None: Q = max(Q, len(lv))
+    off = o.get('offset', 0.0)
+    est_off = type(off) is not str and np.isnan(float(_f(off)))
+    nanrow = lambda n: _cellrow_f([np.nan] * n)
+    name = 'GJR' if kind == 'gjr' else 'EGARCH'
+    f = {'Description': '%s(%d,%d) Conditional Variance Model%s (Gaussian Distribution)' % (name, P, Q, ' with Offset' if est_off else ''),
+         'Distribution': MStruct({'Name': 'Gaussian'}), 'P': float(P), 'Q': float(Q),
+         'Constant': float(_f(o['constant'])) if 'constant' in o else np.nan,
+         'GARCH': _cellrow_f(g) if g is not None else nanrow(P), 'ARCH': _cellrow_f(al) if al is not None else nanrow(Q),
+         'Leverage': _cellrow_f(lv) if lv is not None else nanrow(Q), 'Offset': np.nan if est_off else float(_f(off))}
+    return MStruct(f, {'model': kind, 'P': P, 'Q': Q, 'est_offset': est_off, 'offset': 0.0 if est_off else float(_f(off)), 'est': False})
+
+@bi('gjr')
+def _b_gjr(*a, nargout=1):
+    return _cv_model('gjr', a)
+
+@bi('egarch')
+def _b_egarch(*a, nargout=1):
+    return _cv_model('egarch', a)
+
+def _is_cv(x):
+    return type(x) is MStruct and type(x.h) is dict and x.h.get('model') in ('gjr', 'egarch')
+
+def _cv_params(M):
+    f = M.f
+    k = float(_f(f['Constant'])); g = _vals_of(f['GARCH']); al = _vals_of(f['ARCH']); lv = _vals_of(f['Leverage'])
+    mu = float(_f(f['Offset']))
+    if np.isnan(k) or np.any(np.isnan(g)) or np.any(np.isnan(al)) or np.any(np.isnan(lv)) or np.isnan(mu):
+        raise MError('The model has unknown (NaN) parameters: estimate it first or set all its properties.')
+    return k, g, al, lv, mu
+
+def _cv_filter(kind, e, k, g, al, lv):
+    T = e.size; P, Q = len(g), len(al)
+    v0 = float(np.mean(e * e)) if T else 1.0
+    s2 = np.zeros(T)
+    if kind == 'gjr':
+        for t in range(T):
+            s = k
+            for i in range(P):
+                s += g[i] * (s2[t - i - 1] if t - i - 1 >= 0 else v0)
+            for j in range(Q):
+                if t - j - 1 >= 0:
+                    ej = e[t - j - 1]
+                    s += (al[j] + (lv[j] if ej < 0 else 0.0)) * ej * ej
+                else:
+                    s += (al[j] + 0.5 * lv[j]) * v0
+            s2[t] = s
+    else:
+        ls = np.zeros(T); lv0 = math.log(v0)
+        for t in range(T):
+            s = k
+            for i in range(P):
+                s += g[i] * (ls[t - i - 1] if t - i - 1 >= 0 else lv0)
+            for j in range(Q):
+                if t - j - 1 >= 0:
+                    z = e[t - j - 1] / math.sqrt(math.exp(ls[t - j - 1]))
+                    s += al[j] * (abs(z) - _SQ2PI) + lv[j] * z
+            ls[t] = min(s, 700.0)
+        s2 = np.exp(ls)
+    return s2
+
+def _cv_nll(theta, kind, y, P, Q, est_off, off):
+    k = theta[0]; g = theta[1:1 + P]; al = theta[1 + P:1 + P + Q]; lv = theta[1 + P + Q:1 + P + 2 * Q]
+    mu = theta[1 + P + 2 * Q] if est_off else off
+    if kind == 'gjr':
+        if k <= 0 or np.any(g < 0) or np.any(al < 0) or np.any(al + lv < 0) or np.sum(g) + np.sum(al) + 0.5 * np.sum(lv) >= 1:
+            return 1e10
+    else:
+        if np.sum(np.abs(g)) >= 1:
+            return 1e10
+    e = y - mu
+    s2 = _cv_filter(kind, e, k, g, al, lv)
+    if not np.all(np.isfinite(s2)) or np.any(s2 <= 0):
+        return 1e10
+    return 0.5 * np.sum(np.log(2 * np.pi * s2) + e * e / s2)
+
+def _cv_estimate(Mdl, y, *a, nargout=1):
+    from scipy.optimize import minimize
+    h = Mdl.h; kind = h['model']; P, Q = h['P'], h['Q']
+    yv = _nonan(_col(y)); v = float(np.var(yv))
+    if kind == 'gjr':
+        th0 = np.concatenate([[v * 0.05], np.full(P, 0.85 / max(P, 1)) if P else [], np.full(Q, 0.05 / max(Q, 1)) if Q else [], np.full(Q, 0.05 / max(Q, 1)) if Q else []])
+    else:
+        th0 = np.concatenate([[math.log(v) * 0.05], np.full(P, 0.9 / max(P, 1)) if P else [], np.full(Q, 0.1 / max(Q, 1)) if Q else [], np.zeros(Q)])
+    if h['est_offset']:
+        th0 = np.concatenate([th0, [np.mean(yv)]])
+    f = lambda th: _cv_nll(th, kind, yv, P, Q, h['est_offset'], h['offset'])
+    r = minimize(f, th0, method='Nelder-Mead', options={'maxiter': 40000, 'xatol': 1e-10, 'fatol': 1e-10, 'adaptive': True})
+    r2 = minimize(f, r.x, method='Nelder-Mead', options={'maxiter': 40000, 'xatol': 1e-12, 'fatol': 1e-12, 'adaptive': True})
+    th = r2.x if r2.fun <= r.fun else r.x
+    kk = len(th); Hm = np.zeros((kk, kk)); hs = np.maximum(np.abs(th), 1e-3) * 1e-4
+    for i in range(kk):
+        for j in range(i, kk):
+            ei = np.zeros(kk); ej = np.zeros(kk); ei[i] = hs[i]; ej[j] = hs[j]
+            Hm[i, j] = Hm[j, i] = (f(th + ei + ej) - f(th + ei - ej) - f(th - ei + ej) + f(th - ei - ej)) / (4 * hs[i] * hs[j])
+    try:
+        se = np.sqrt(np.clip(np.diag(np.linalg.inv(Hm)), 0, None))
+    except np.linalg.LinAlgError:
+        se = np.full(kk, np.nan)
+    fo = dict(Mdl.f)
+    fo['Constant'] = float(th[0]); fo['GARCH'] = _cellrow_f(th[1:1 + P]); fo['ARCH'] = _cellrow_f(th[1 + P:1 + P + Q])
+    fo['Leverage'] = _cellrow_f(th[1 + P + Q:1 + P + 2 * Q])
+    if h['est_offset']:
+        fo['Offset'] = float(th[-1])
+    names = ['Constant'] + ['GARCH{%d}' % (i + 1) for i in range(P)] + ['ARCH{%d}' % (j + 1) for j in range(Q)] + \
+            ['Leverage{%d}' % (j + 1) for j in range(Q)] + (['Offset'] if h['est_offset'] else [])
+    hh = dict(h); hh.update({'est': True, 'theta': th, 'se': se, 'names': names, 'logL': -float(f(th)), 'n': yv.size, 'y': yv})
+    E = MStruct(fo, hh)
+    outs = [E, _r(np.diag(se ** 2)), -float(f(th))]
+    return tuple(outs[:nargout]) if nargout > 1 else E
+
+def _cv_summarize(M, nargout=1):
+    h = M.h
+    if not h.get('est'):
+        _out(_dispstr('Mdl', M)); return
+    tst = h['theta'] / h['se']; pv = 2 * _sp_stats().norm.sf(np.abs(tst)); k = len(h['theta'])
+    lines = ['', '   %s' % M.f['Description'], '', '    Effective Sample Size: %d' % h['n'], '    Number of Estimated Parameters: %d' % k,
+             '    LogLikelihood: %.6g' % h['logL'], '    AIC: %.6g' % (2 * k - 2 * h['logL']), '    BIC: %.6g' % (k * math.log(h['n']) - 2 * h['logL']), '',
+             '                   Value      StandardError    TStatistic      PValue  ', '                  ________    _____________    __________    __________', '']
+    for nm, v, s_, t_, p_ in zip(h['names'], h['theta'], h['se'], tst, pv):
+        lines.append('    ' + nm.ljust(12) + '%12.6g %14.6g %13.4g %13.4g' % (v, s_, t_, p_))
+    _out('\n'.join(lines) + '\n\n')
+
+def _cv_infer(M, y, *a, nargout=1):
+    k, g, al, lv, mu = _cv_params(M)
+    yv = _col(y)
+    s2 = _cv_filter(M.h['model'], yv - mu, k, g, al, lv)
+    nll = 0.5 * np.sum(np.log(2 * np.pi * s2) + (yv - mu) ** 2 / s2)
+    return (_r(s2.reshape(-1, 1)), -float(nll)) if nargout >= 2 else _r(s2.reshape(-1, 1))
+
+def _cv_forecast(M, H, y=None, *a, nargout=1):
+    k, g, al, lv, mu = _cv_params(M)
+    kind = M.h['model']; Hn = int(_f(H)); P, Q = len(g), len(al)
+    if y is not None and type(y) is not str:
+        yv = _col(y); _, o = _nv_opts(list(a))
+    else:
+        _, o = _nv_opts(([y] if y is not None else []) + list(a))
+        yv = _col(o['y0']) if 'y0' in o else None
+    out = []
+    if kind == 'gjr':
+        if yv is not None:
+            e = yv - mu; s2 = list(_cv_filter(kind, e, k, g, al, lv)); e2 = list(e * e); neg = list((e < 0).astype(float))
+        else:
+            u = k / max(1e-12, 1 - np.sum(g) - np.sum(al) - 0.5 * np.sum(lv)); s2 = [u] * max(P, 1); e2 = [u] * max(Q, 1); neg = [0.5] * max(Q, 1)
+        for t in range(Hn):
+            s = k + sum(g[i] * s2[-1 - i] for i in range(P)) + sum((al[j] + lv[j] * neg[-1 - j]) * e2[-1 - j] for j in range(Q))
+            out.append(s); s2.append(s); e2.append(s); neg.append(0.5)
+    else:
+        if yv is not None:
+            e = yv - mu; s2v = _cv_filter(kind, e, k, g, al, lv); ls = list(np.log(s2v)); z = list(e / np.sqrt(s2v))
+        else:
+            u = k / max(1e-12, 1 - np.sum(g)); ls = [u] * max(P, 1); z = [None] * max(Q, 1)
+        for t in range(Hn):
+            # future shocks: E(|z| - sqrt(2/pi)) = 0 and E(z) = 0 (log-variance forecast)
+            s = k + sum(g[i] * ls[-1 - i] for i in range(P)) + sum(al[j] * (abs(z[-1 - j]) - _SQ2PI) + lv[j] * z[-1 - j] for j in range(Q) if z[-1 - j] is not None)
+            out.append(math.exp(s)); ls.append(s); z.append(None)
+    return _r(np.array(out).reshape(-1, 1))
+
+def _cv_simulate(M, n, *a, nargout=1):
+    k, g, al, lv, mu = _cv_params(M)
+    kind = M.h['model']; T = int(_f(n)); burn = 500; P, Q = len(g), len(al)
+    if kind == 'gjr':
+        u = k / max(1e-12, 1 - np.sum(g) - np.sum(al) - 0.5 * np.sum(lv))
+        s2 = [u] * max(P, 1); e = [0.0] * max(Q, 1)
+    else:
+        u = k / max(1e-12, 1 - np.sum(g))
+        ls = [u] * max(P, 1); z = [0.0] * max(Q, 1)
+    V, Y = [], []
+    for t in range(T + burn):
+        if kind == 'gjr':
+            s = k + sum(g[i] * s2[-1 - i] for i in range(P)) + sum((al[j] + (lv[j] if e[-1 - j] < 0 else 0)) * e[-1 - j] ** 2 for j in range(Q))
+            et = math.sqrt(s) * _R.rs.standard_normal(); s2.append(s); e.append(et)
+        else:
+            l_ = k + sum(g[i] * ls[-1 - i] for i in range(P)) + sum(al[j] * (abs(z[-1 - j]) - _SQ2PI) + lv[j] * z[-1 - j] for j in range(Q))
+            s = math.exp(l_); zt = _R.rs.standard_normal(); et = math.sqrt(s) * zt; ls.append(l_); z.append(zt)
+        V.append(s); Y.append(et + mu)
+    V, Y = np.array(V[burn:]), np.array(Y[burn:])
+    return (_r(V.reshape(-1, 1)), _r(Y.reshape(-1, 1))) if nargout >= 2 else _r(V.reshape(-1, 1))
+
+# ---------------------------------------------------------------- dtmc (Markov chains)
+def _is_mc(x):
+    return type(x) is MStruct and type(x.h) is dict and x.h.get('model') == 'dtmc'
+
+@bi('dtmc')
+def _b_dtmc(P, *a, nargout=1):
+    Pm = np.asarray(_n(P), dtype=float)
+    if Pm.ndim != 2 or Pm.shape[0] != Pm.shape[1]:
+        raise MError('The transition matrix must be square.')
+    if np.any(Pm < 0):
+        raise MError('Transition matrix entries must be nonnegative.')
+    rs = Pm.sum(axis=1, keepdims=True)
+    if np.any(rs == 0):
+        raise MError('Each row of the transition matrix must have a positive sum.')
+    Pm = Pm / rs
+    _, o = _nv_opts(list(a))
+    n = Pm.shape[0]
+    if 'statenames' in o:
+        nm = o['statenames']
+        names = [str(x) for x in nm.a.ravel(order='F')] if type(nm) is MCell else [_s(nm)]
+    else:
+        names = [str(i + 1) for i in range(n)]
+    return MStruct({'P': _r(Pm), 'StateNames': MCell(np.array([names], dtype=object)), 'NumStates': float(n)}, {'model': 'dtmc'})
+
+def _mc_P(mc):
+    return np.asarray(_n(mc.f['P']), dtype=float)
+
+def _mc_reach(P):
+    n = P.shape[0]
+    R = (P > 0).astype(int) + np.eye(n, dtype=int)
+    for _ in range(int(math.ceil(math.log2(max(n, 2)))) + 1):
+        R = ((R @ R) > 0).astype(int)
+    return R > 0
+
+def _mc_irreducible(P):
+    return bool(np.all(_mc_reach(P)))
+
+def _mc_period(P):
+    n = P.shape[0]
+    # period of state 1 in an irreducible chain: gcd of return times up to 2n^2
+    A = (P > 0).astype(float); Ak = np.eye(n); g = 0
+    for k in range(1, 2 * n * n + 2):
+        Ak = ((Ak @ A) > 0).astype(float)
+        if Ak[0, 0] > 0:
+            g = math.gcd(g, k)
+            if g == 1:
+                break
+    return g
+
+@bi('asymptotics')
+def _b_asymptotics(mc, nargout=1):
+    P = _mc_P(mc)
+    w, V = np.linalg.eig(P.T)
+    i = int(np.argmin(np.abs(w - 1)))
+    x = np.real(V[:, i]); x = x / x.sum()
+    x[np.abs(x) < 1e-15] = 0
+    lam = np.sort(np.abs(w))[::-1]
+    tmix = -1 / math.log(lam[1]) if len(lam) > 1 and 0 < lam[1] < 1 else (np.inf if len(lam) > 1 and lam[1] >= 1 else 0.0)
+    if nargout >= 2:
+        return _r(x.reshape(1, -1)), float(tmix)
+    return _r(x.reshape(1, -1))
+
+@bi('isergodic')
+def _b_isergodic(mc, nargout=1):
+    P = _mc_P(mc)
+    return _mc_irreducible(P) and _mc_period(P) == 1
+
+@bi('isreducible')
+def _b_isreducible(mc, nargout=1):
+    return not _mc_irreducible(_mc_P(mc))
+
+@bi('mcmix')
+def _b_mcmix(n, *a, nargout=1):
+    nn = int(_f(n))
+    P = _R.rs.random_sample((nn, nn))
+    return _b_dtmc(_r(P / P.sum(axis=1, keepdims=True)))
+
+def _mc_simulate(mc, numSteps, *a, nargout=1):
+    P = _mc_P(mc); n = P.shape[0]; T = int(_f(numSteps))
+    _, o = _nv_opts(list(a))
+    if 'x0' in o:
+        x0 = _vals_of(o['x0']).astype(int)
+        starts = [i for i in range(n) for _ in range(x0[i])]
+    else:
+        starts = [int(_R.rs.randint(0, n))]
+    cum = np.cumsum(P, axis=1)
+    X = np.zeros((T + 1, len(starts)))
+    for k, s0 in enumerate(starts):
+        s = s0; X[0, k] = s + 1
+        for t in range(1, T + 1):
+            s = int(min(np.searchsorted(cum[s], _R.rs.random_sample(), side='right'), n - 1))
+            X[t, k] = s + 1
+    return _r(X)
+
+def _mc_redistribute(mc, numSteps, *a, nargout=1):
+    P = _mc_P(mc); n = P.shape[0]; T = int(_f(numSteps))
+    _, o = _nv_opts(list(a))
+    x = _vals_of(o['x0']) if 'x0' in o else np.full(n, 1.0 / n)
+    x = x / x.sum()
+    out = [x]
+    for t in range(T):
+        x = x @ P; out.append(x)
+    return _r(np.vstack(out))
+
+# ---------------------------------------------------------------- business-cycle filters
+def _filt_cols(Y):
+    A = np.asarray(_n(Y), dtype=float)
+    row = A.ndim == 2 and A.shape[0] == 1 and A.shape[1] > 1
+    if A.ndim == 1 or row:
+        A = A.reshape(-1, 1)
+    return A, row
+
+def _filt_out(T, C, row, nargout):
+    if row:
+        T, C = T.T, C.T
+    return (_r(T), _r(C)) if nargout >= 2 else _r(T)
+
+@bi('bkfilter')
+def _b_bkfilter(Y, *a, nargout=1):
+    _, o = _nv_opts(list(a))
+    K = int(_f(o.get('filterlength', 12)))
+    pl = float(_f(o.get('lowercutoff', 6))); pu = float(_f(o.get('uppercutoff', 32)))
+    A, row = _filt_cols(Y)
+    w1, w2 = 2 * math.pi / pu, 2 * math.pi / pl
+    j = np.arange(1, K + 1)
+    b = np.concatenate([[(w2 - w1) / math.pi], (np.sin(j * w2) - np.sin(j * w1)) / (math.pi * j)])
+    theta = -(b[0] + 2 * b[1:].sum()) / (2 * K + 1)
+    b = b + theta
+    w = np.concatenate([b[:0:-1], b])           # lags -K..K
+    T_, n = A.shape
+    C = np.full((T_, n), np.nan)
+    for c in range(n):
+        for t in range(K, T_ - K):
+            C[t, c] = w @ A[t - K:t + K + 1, c][::-1]
+    return _filt_out(A - C, C, row, nargout)
+
+@bi('cffilter')
+def _b_cffilter(Y, *a, nargout=1):
+    _, o = _nv_opts(list(a))
+    pl = float(_f(o.get('lowercutoff', 6))); pu = float(_f(o.get('uppercutoff', 32)))
+    A, row = _filt_cols(Y)
+    T_, n = A.shape
+    a_, b_ = 2 * math.pi / pu, 2 * math.pi / pl
+    jj = np.arange(1, T_ + 1)
+    B = np.concatenate([[(b_ - a_) / math.pi], (np.sin(jj * b_) - np.sin(jj * a_)) / (math.pi * jj)])   # B[0..T]
+    drift = o.get('drift', False)
+    C = np.zeros((T_, n))
+    for c in range(n):
+        y = A[:, c].copy()
+        if _t(drift) if type(drift) is not MCell else False:
+            dr = (y[-1] - y[0]) / (T_ - 1)
+            y = y - dr * np.arange(T_)
+        for t in range(T_):                     # 0-based t, CF random-walk asymmetric filter
+            fut = T_ - 1 - t; past = t
+            s = B[0] * y[t]
+            if fut >= 1:
+                s += np.sum(B[1:fut] * y[t + 1:T_ - 1]) if fut > 1 else 0.0
+                s += (-B[0] / 2 - np.sum(B[1:fut])) * y[T_ - 1]
+            if past >= 1:
+                s += np.sum(B[1:past] * y[t - 1:0:-1]) if past > 1 else 0.0
+                s += (-B[0] / 2 - np.sum(B[1:past])) * y[0]
+            C[t, c] = s
+    return _filt_out(A - C, C, row, nargout)
+
+@bi('hfilter')
+def _b_hfilter(Y, *a, nargout=1):
+    _, o = _nv_opts(list(a))
+    h = int(_f(o.get('leadlength', 8))); p = int(_f(o.get('laglength', 4)))
+    A, row = _filt_cols(Y)
+    T_, n = A.shape
+    Tr = np.full((T_, n), np.nan)
+    for c in range(n):
+        y = A[:, c]
+        rows = list(range(h + p - 1, T_))
+        X = np.column_stack([np.ones(len(rows))] + [y[[t - h - k for t in rows]] for k in range(p)])
+        beta, *_ = np.linalg.lstsq(X, y[rows], rcond=None)
+        Tr[rows, c] = X @ beta
+    return _filt_out(Tr, A - Tr, row, nargout)
+
+# ---------------------------------------------------------------- cointegration tests
+_COINT_MC = {}
+
+def _joh_core(Y, model, q):
+    """Johansen reduced-rank regression. Y: T x n levels, q short-run lags (VECM lags)."""
+    T0, n = Y.shape
+    dY = np.diff(Y, axis=0)
+    t0 = q            # first usable index in dY
+    Z0 = dY[t0:]
+    Teff = Z0.shape[0]
+    Z1 = Y[t0:T0 - 1]
+    lagged = [dY[t0 - i:dY.shape[0] - i] for i in range(1, q + 1)]
+    tt = np.arange(1, Teff + 1, dtype=float).reshape(-1, 1)
+    Z2 = list(lagged)
+    if model in ('H1', 'H*'):
+        Z2.append(np.ones((Teff, 1)))
+    if model == 'H1*':
+        Z1 = np.hstack([Z1, np.ones((Teff, 1))])
+    if model == 'H*':
+        Z1 = np.hstack([Z1, tt])
+    if Z2:
+        Z2 = np.hstack(Z2)
+        proj = lambda A: A - Z2 @ np.linalg.lstsq(Z2, A, rcond=None)[0]
+        R0, R1 = proj(Z0), proj(Z1)
+    else:
+        R0, R1 = Z0, Z1
+    S00 = R0.T @ R0 / Teff; S01 = R0.T @ R1 / Teff; S11 = R1.T @ R1 / Teff
+    L = np.linalg.cholesky(S11)
+    Li = np.linalg.inv(L)
+    Cm = Li @ S01.T @ np.linalg.solve(S00, S01) @ Li.T
+    lam, V = np.linalg.eigh((Cm + Cm.T) / 2)
+    order = np.argsort(lam)[::-1]
+    lam = np.clip(lam[order][:n], 0, 1 - 1e-15)
+    Bfull = Li.T @ V[:, order]
+    return lam, Bfull, Teff, (R0, R1, S00, S01, S11, Z0, Z1, Z2 if len(Z2) else None)
+
+def _joh_stats(lam, Teff, n):
+    tr = np.array([-Teff * np.sum(np.log(1 - lam[r:n])) for r in range(n)])
+    mx = np.array([-Teff * math.log(1 - lam[r]) for r in range(n)])
+    return tr, mx
+
+def _joh_mc(model, m, Tsim=400, reps=10000):
+    key = (model, m)
+    if key in _COINT_MC:
+        return _COINT_MC[key]
+    rs = np.random.RandomState(1234 + m)
+    tr_all, mx_all = [], []
+    drift = model in ('H1', 'H*')
+    chunk = 500
+    for c0 in range(0, reps, chunk):
+        k = min(chunk, reps - c0)
+        e = rs.standard_normal((k, Tsim, m))
+        if drift:
+            e = e + 1.0
+        Y = np.cumsum(e, axis=1)
+        Z0 = np.diff(Y, axis=1); Z1 = Y[:, :-1]; Te = Z0.shape[1]
+        if model == 'H1*':
+            Z1 = np.concatenate([Z1, np.ones((k, Te, 1))], axis=2)
+        if model == 'H*':
+            Z1 = np.concatenate([Z1, np.broadcast_to(np.arange(1, Te + 1, dtype=float).reshape(1, -1, 1), (k, Te, 1))], axis=2)
+        if model in ('H1', 'H*'):
+            Z0 = Z0 - Z0.mean(axis=1, keepdims=True); Z1 = Z1 - Z1.mean(axis=1, keepdims=True)
+        S00 = np.einsum('kti,ktj->kij', Z0, Z0) / Te; S01 = np.einsum('kti,ktj->kij', Z0, Z1) / Te; S11 = np.einsum('kti,ktj->kij', Z1, Z1) / Te
+        L = np.linalg.cholesky(S11); Li = np.linalg.inv(L)
+        C = Li @ np.swapaxes(S01, 1, 2) @ np.linalg.solve(S00, S01) @ np.swapaxes(Li, 1, 2)
+        lam = np.clip(np.sort(np.linalg.eigvalsh((C + np.swapaxes(C, 1, 2)) / 2), axis=1)[:, ::-1][:, :m], 0, 1 - 1e-15)
+        tr_all.append(-Te * np.sum(np.log(1 - lam), axis=1)); mx_all.append(-Te * np.log(1 - lam[:, 0]))
+    res = (np.sort(np.concatenate(tr_all)), np.sort(np.concatenate(mx_all)))
+    _COINT_MC[key] = res
+    return res
+
+@bi('jcitest')
+def _b_jcitest(Y, *a, nargout=1):
+    _, o = _nv_opts(list(a))
+    model = _s(o.get('model', 'H1')).upper()
+    if model not in ('H2', 'H1*', 'H1', 'H*'):
+        raise MError("jcitest: model '%s' is not supported in this simulator (use H2, H1*, H1 or H*)." % model)
+    q = int(_f(o.get('lags', 0)))
+    test = _s(o.get('test', 'trace')).lower()
+    alpha = float(_f(o.get('alpha', 0.05)))
+    disp = _s(o.get('display', 'summary')).lower()
+    A = np.asarray(_n(Y), dtype=float)
+    A = A[~np.any(np.isnan(A), axis=1)]
+    T0, n = A.shape
+    if n > 6:
+        raise MError('jcitest: at most 6 series in this simulator.')
+    lam, B, Teff, _ = _joh_core(A, model, q)
+    tr, mx = _joh_stats(lam, Teff, n)
+    stat = tr if test == 'trace' else mx
+    pv, cv = np.zeros(n), np.zeros(n)
+    for r in range(n):
+        sims = _joh_mc(model, n - r)[0 if test == 'trace' else 1]
+        pv[r] = max(0.001, float(np.mean(sims >= stat[r])))
+        cv[r] = float(np.quantile(sims, 1 - alpha))
+    h = (pv <= alpha).astype(float)
+    if disp != 'off':
+        lines = ['', '************************', 'Results Summary (Test 1)', '', 'Data: Y', 'Effective sample size: %d' % Teff, 'Model: %s' % model,
+                 'Lags: %d' % q, 'Statistic: %s' % ('trace' if test == 'trace' else 'maxeig'), 'Significance level: %.2f' % alpha, '',
+                 'r  h  stat      cValue   pValue   eigVal   ', '----------------------------------------']
+        for r in range(n):
+            lines.append('%-2d %-2d %-9.4f %-8.4f %-8.4f %-8.4f' % (r, int(h[r]), stat[r], cv[r], pv[r], lam[r]))
+        lines.append('')
+        lines.append('(Critical values and p-values from %d Monte Carlo replications of the asymptotic distribution, fixed seed.)' % 10000)
+        _out('\n'.join(lines) + '\n\n')
+    row = lambda v: _r(np.asarray(v, dtype=float).reshape(1, -1))
+    mles = MStruct({'eigVal': row(lam)})
+    outs = [row(h), row(pv), row(stat), row(cv), mles]
+    return tuple(outs[:nargout]) if nargout > 1 else outs[0]
+
+def _eg_tau(Y, creg, lags):
+    y1 = Y[:, 0]; X = Y[:, 1:]
+    T_ = Y.shape[0]
+    cols = [X]
+    if creg in ('c', 'ct', 'ctt'):
+        cols.insert(0, np.ones((T_, 1)))
+    if creg in ('ct', 'ctt'):
+        cols.insert(1, np.arange(1, T_ + 1, dtype=float).reshape(-1, 1))
+    if creg == 'ctt':
+        cols.insert(2, (np.arange(1, T_ + 1, dtype=float) ** 2).reshape(-1, 1))
+    Xr = np.hstack(cols)
+    b, *_ = np.linalg.lstsq(Xr, y1, rcond=None)
+    e = y1 - Xr @ b
+    bb, cov, ee, XX, YY = _df_regress(e, 'ar', lags)
+    tau = (bb[0] - 1) / math.sqrt(cov[0, 0])
+    zstat = YY.size * (bb[0] - 1) / (1 - np.sum(bb[1:1 + lags]))
+    return tau, zstat, b, e
+
+@bi('egcitest')
+def _b_egcitest(Y, *a, nargout=1):
+    _, o = _nv_opts(list(a))
+    creg = _s(o.get('creg', 'c')).lower()
+    lags = int(_f(o.get('lags', 0)))
+    test = _s(o.get('test', 't1')).lower()
+    alpha = float(_f(o.get('alpha', 0.05)))
+    A = np.asarray(_n(Y), dtype=float)
+    A = A[~np.any(np.isnan(A), axis=1)]
+    T_, n = A.shape
+    if n < 2:
+        raise MError('egcitest needs at least two series (columns).')
+    tau, zst, b, e = _eg_tau(A, creg, lags)
+    stat = tau if test == 't1' else zst
+    key = ('eg', creg, n, T_, lags, test)
+    if key not in _COINT_MC:
+        rs = np.random.RandomState(777 + n)
+        sims = []
+        for r_ in range(4000):
+            W = np.cumsum(rs.standard_normal((T_, n)), axis=0)
+            t_, z_, _, _ = _eg_tau(W, creg, lags)
+            sims.append(t_ if test == 't1' else z_)
+        _COINT_MC[key] = np.sort(sims)
+    sims = _COINT_MC[key]
+    p = float(np.mean(sims <= stat)); p = min(max(p, 0.001), 0.999)
+    cv = float(np.quantile(sims, alpha))
+    reg1 = MStruct({'coeff': _r(b.reshape(-1, 1)), 'res': _r(e.reshape(-1, 1)), 'num': float(T_)})
+    outs = [float(stat < cv), p, float(stat), cv, reg1]
+    return tuple(outs[:nargout]) if nargout > 1 else outs[0]
+
+# ---------------------------------------------------------------- vecm
+def _is_vecm(x):
+    return type(x) is MStruct and type(x.h) is dict and x.h.get('model') == 'vecm'
+
+@bi('vecm')
+def _b_vecm(n, r, q, *a, nargout=1):
+    nn, rr, qq = int(_f(n)), int(_f(r)), int(_f(q))
+    sr = np.empty((1, qq), dtype=object)
+    for i in range(qq):
+        sr[0, i] = np.full((nn, nn), np.nan)
+    f = {'Description': '%d-Dimensional Rank = %d VEC(%d) Model' % (nn, rr, qq), 'NumSeries': float(nn), 'Rank': float(rr), 'P': float(qq + 1),
+         'Constant': np.full((nn, 1), np.nan), 'Adjustment': np.full((nn, rr), np.nan), 'Cointegration': np.full((nn, rr), np.nan),
+         'Impact': np.full((nn, nn), np.nan), 'ShortRun': MCell(sr), 'Covariance': np.full((nn, nn), np.nan)}
+    return MStruct(f, {'model': 'vecm', 'n': nn, 'r': rr, 'q': qq, 'est': False})
+
+def _vecm_estimate(Mdl, Y, *a, nargout=1):
+    h = Mdl.h; n, r, q = h['n'], h['r'], h['q']
+    _, o = _nv_opts(list(a))
+    model = _s(o.get('model', 'H1')).upper()
+    if model not in ('H1', 'H2', 'H1*'):
+        raise MError("vecm estimate: model '%s' is not supported in this simulator (H1, H1*, H2)." % model)
+    A = np.asarray(_n(Y), dtype=float)
+    A = A[~np.any(np.isnan(A), axis=1)]
+    if A.shape[1] != n:
+        raise MError('The data must have %d columns.' % n)
+    lam, Bf, Teff, (R0, R1, S00, S01, S11, Z0, Z1, Z2) = _joh_core(A, model, q)
+    Bfull = Bf[:, :r]
+    B = Bfull[:n]
+    if r > 0:
+        Nrm = np.linalg.inv(B[:r, :r]) if abs(np.linalg.det(B[:r, :r])) > 1e-12 else np.eye(r)
+        B = B @ Nrm; Bfull = Bfull @ Nrm
+    alpha_ = (S01 @ Bfull) @ np.linalg.inv(Bfull.T @ S11 @ Bfull) if r > 0 else np.zeros((n, 0))
+    ECT = Z1 @ Bfull if r > 0 else np.zeros((Teff, 0))
+    resid0 = Z0 - ECT @ alpha_.T
+    Gam = [np.zeros((n, n)) for _ in range(q)]; c = np.zeros(n)
+    if Z2 is not None:
+        coef = np.linalg.lstsq(Z2, resid0, rcond=None)[0]
+        for i in range(q):
+            Gam[i] = coef[i * n:(i + 1) * n].T
+        if model == 'H1':
+            c = coef[q * n]
+    if model == 'H1*' and r > 0:
+        c = alpha_ @ Bfull[n]
+    E = resid0 - (Z2 @ np.linalg.lstsq(Z2, resid0, rcond=None)[0] if Z2 is not None else 0)
+    Sig = E.T @ E / Teff
+    sr = np.empty((1, q), dtype=object)
+    for i in range(q):
+        sr[0, i] = _r(Gam[i])
+    fo = dict(Mdl.f)
+    fo.update({'Constant': _r(c.reshape(-1, 1)), 'Adjustment': _r(alpha_), 'Cointegration': _r(B), 'Impact': _r(alpha_ @ B.T),
+               'ShortRun': MCell(sr), 'Covariance': _r(Sig)})
+    ll = -0.5 * Teff * (n * math.log(2 * math.pi) + math.log(np.linalg.det(Sig)) + n)
+    hh = dict(h); hh.update({'est': True, 'alpha': alpha_, 'B': B, 'c': c, 'G': Gam, 'Sig': Sig, 'T': Teff, 'logL': ll, 'Y': A, 'model': 'vecm', 'jmodel': model})
+    E_ = MStruct(fo, hh)
+    return (E_, MStruct({}), ll) if nargout >= 3 else ((E_, MStruct({})) if nargout == 2 else E_)
+
+def _vecm_var(M):
+    h = M.h; n, q = h['n'], h['q']
+    Pi = h['alpha'] @ h['B'].T if h['r'] > 0 else np.zeros((n, n))
+    G = h['G']
+    As = []
+    A1 = np.eye(n) + Pi + (G[0] if q >= 1 else 0)
+    As.append(A1)
+    for i in range(1, q):
+        As.append(G[i] - G[i - 1])
+    if q >= 1:
+        As.append(-G[q - 1])
+    return As, h['c']
+
+def _vecm_forecast(M, H, Y0, *a, nargout=1):
+    As, c = _vecm_var(M)
+    Hn = int(_f(H)); Yh = np.asarray(_n(Y0), dtype=float)
+    p = len(As)
+    if Yh.shape[0] < p:
+        raise MError('Y0 needs at least %d rows of presample data.' % p)
+    hist = list(Yh)
+    out = []
+    for t in range(Hn):
+        y = c.copy()
+        for i, Ai in enumerate(As):
+            y = y + Ai @ hist[-1 - i]
+        hist.append(y); out.append(y)
+    return _r(np.array(out))
+
+def _vecm_simulate(M, nobs, *a, nargout=1):
+    As, c = _vecm_var(M)
+    _, o = _nv_opts(list(a))
+    T_ = int(_f(nobs)); n = M.h['n']; p = len(As)
+    Y0 = np.asarray(_n(o['y0']), dtype=float) if 'y0' in o else M.h['Y'][-p:]
+    L = np.linalg.cholesky(M.h['Sig'] + 1e-14 * np.eye(n))
+    hist = list(Y0); out = []
+    for t in range(T_):
+        y = c + L @ _R.rs.standard_normal(n)
+        for i, Ai in enumerate(As):
+            y = y + Ai @ hist[-1 - i]
+        hist.append(y); out.append(y)
+    return _r(np.array(out))
+
+def _vecm_summarize(M, nargout=1):
+    h = M.h
+    if not h.get('est'):
+        _out(_dispstr('Mdl', M)); return
+    lines = ['', '   %s' % M.f['Description'], '', '    Effective Sample Size: %d' % h['T'], '    Model: %s' % h['jmodel'], '    LogLikelihood: %.6g' % h['logL'], '',
+             '    Cointegration B (normalized):']
+    for i in range(h['n']):
+        lines.append('      ' + ''.join('%12.5f' % v for v in h['B'][i]))
+    lines += ['', '    Adjustment A:']
+    for i in range(h['n']):
+        lines.append('      ' + ''.join('%12.5f' % v for v in h['alpha'][i]))
+    lines += ['', '    Constant: ' + ''.join('%12.5f' % v for v in h['c'])]
+    _out('\n'.join(lines) + '\n\n')
+
+# ---------------------------------------------------------------- dispatch and display
+def _econ2_dispatch(name, table):
+    base = _BI[name]
+    def w(*a, nargout=1):
+        if a:
+            for test, fn in table:
+                if test(a[0]):
+                    return fn(*a, nargout=nargout)
+        return base(*a, nargout=nargout)
+    _BI[name] = w
+
+_econ2_dispatch('estimate', [(_is_cv, _cv_estimate), (_is_vecm, _vecm_estimate)])
+_econ2_dispatch('summarize', [(_is_cv, _cv_summarize), (_is_vecm, _vecm_summarize)])
+_econ2_dispatch('infer', [(_is_cv, _cv_infer)])
+_econ2_dispatch('forecast', [(_is_cv, _cv_forecast), (_is_vecm, _vecm_forecast)])
+_econ2_dispatch('simulate', [(_is_cv, _cv_simulate), (_is_vecm, _vecm_simulate), (_is_mc, _mc_simulate)])
+_BI['redistribute'] = lambda mc, n, *a, nargout=1: _mc_redistribute(mc, n, *a, nargout=nargout)
+
+_dispstr_e2 = _dispstr
+def _dispstr(name, x):
+    if _is_cv(x):
+        f = x.f
+        cell = lambda c: '{' + ' '.join(_g(v, 5) for v in _vals_of(c)) + '}'
+        lines = ['%s = ' % name, '', '  %s with properties:' % x.h['model'], '', '     Description: "%s"' % f['Description'],
+                 '               P: %d' % x.h['P'], '               Q: %d' % x.h['Q'], '        Constant: %s' % _g(float(_f(f['Constant'])), 5),
+                 '           GARCH: %s' % cell(f['GARCH']), '            ARCH: %s' % cell(f['ARCH']), '        Leverage: %s' % cell(f['Leverage']),
+                 '          Offset: %s' % _g(float(_f(f['Offset'])), 5)]
+        return '\n'.join(lines) + '\n\n'
+    if _is_mc(x):
+        n = int(x.f['NumStates'])
+        names = '  '.join('"%s"' % s for s in x.f['StateNames'].a.ravel(order='F'))
+        return '%s = \n\n  dtmc with properties:\n\n             P: [%d×%d double]\n    StateNames: [%s]\n     NumStates: %d\n\n' % (name, n, n, names, n)
+    if _is_vecm(x):
+        f = x.f
+        return '%s = \n\n  vecm with properties:\n\n     Description: "%s"\n       NumSeries: %d\n            Rank: %d\n               P: %d\n%s\n' % (
+            name, f['Description'], int(f['NumSeries']), int(f['Rank']), int(f['P']),
+            '' if not x.h.get('est') else '        Constant: [%d×1 vector]\n      Adjustment: [%d×%d matrix]\n   Cointegration: [%d×%d matrix]\n      Covariance: [%d×%d matrix]\n' % (
+                x.h['n'], x.h['n'], x.h['r'], x.h['n'], x.h['r'], x.h['n'], x.h['n']))
+    return _dispstr_e2(name, x)
+
+_class_e2 = _class
+def _class(x):
+    if _is_cv(x):
+        return x.h['model']
+    if _is_mc(x):
+        return 'dtmc'
+    if _is_vecm(x):
+        return 'vecm'
+    return _class_e2(x)
+
+_init_ns()
+
+
+# =====================================================================================
+# CLASSDEF: value and handle classes, properties (defaults, Dependent, Constant),
+# methods (ordinary, Static, get./set. accessors, operator overloading), inheritance
+# =====================================================================================
+_CLS = {}
+
+class MClass(object):
+    def __init__(self, name, supers, props, methods, attrs, folder):
+        self.name, self.supers, self.attrs, self.folder = name, [s for s in supers], attrs, folder
+        self.own_props = props            # [(name, deflam, attrs)]
+        self.own_methods = methods        # {name: (fn, attrs)}
+        self.defaults = None
+        self.consts = None
+        self.at_super = {}
+
+    def parents(self):
+        return [_CLS[s] for s in self.supers if s in _CLS]
+
+    def ancestors(self):
+        out = [self.name]
+        for s in self.supers:
+            out.append(s)
+            if s in _CLS:
+                out.extend(a for a in _CLS[s].ancestors() if a not in out)
+        return out
+
+    def is_handle(self):
+        return any(a in ('handle', 'matlab.mixin.Copyable', 'dynamicprops') for a in self.ancestors())
+
+    def props(self):
+        d = {}
+        for p in self.parents():
+            d.update(p.props())
+        for n, lam, at in self.own_props:
+            d[n] = (lam, at)
+        return d
+
+    def method(self, name):
+        if name in self.own_methods:
+            return self.own_methods[name]
+        for p in self.parents():
+            m = p.method(name)
+            if m is not None:
+                return m
+        return None
+
+    def method_names(self):
+        out = []
+        for p in self.parents():
+            out.extend(n for n in p.method_names() if n not in out)
+        out.extend(n for n in self.own_methods if n not in out)
+        return out
+
+class MObj(object):
+    __slots__ = ('cls', 'p')
+    def __init__(self, cls, p):
+        self.cls, self.p = cls, p
+
+class MClassRef(object):
+    __slots__ = ('cls',)
+    def __init__(self, cls):
+        self.cls = cls
+
+def _prop_attrs(cls, name):
+    pr = cls.props().get(name)
+    return pr[1] if pr else []
+
+def _cls_defaults(cls):
+    if cls.defaults is None:
+        d, c = {}, {}
+        for n, (lam, at) in cls.props().items():
+            if 'Dependent' in at:
+                continue
+            v = lam({}) if lam is not None else np.zeros((0, 0))
+            (c if 'Constant' in at else d)[n] = v
+        cls.defaults, cls.consts = d, c
+    return cls.defaults
+
+def _new_obj(cls):
+    d = _cls_defaults(cls)
+    return MObj(cls, {k: _cp(v) for k, v in d.items()})
+
+def _classdef(name, supers, props, methods, attrs, folder=''):
+    md = {}
+    at_super = False
+    for (mn, fn, mat, has_at) in methods:
+        md[mn] = (fn, mat)
+        if mn == name:
+            at_super = has_at
+    cls = MClass(name, supers, props, md, attrs, folder)
+    cls.ctor_calls_super = at_super
+    _CLS[name] = cls
+    for s in supers:
+        if s not in _CLS and s not in ('handle', 'matlab.mixin.Copyable', 'dynamicprops', 'matlab.mixin.SetGet'):
+            pass        # superclass file loaded later (resolved lazily)
+    def ctor(*a, nargout=1):
+        return _construct(cls, list(a))
+    ctor.__name__ = name
+    _reg(name, ctor, folder)
+    # invalidate cached defaults of classes that may inherit from this one
+    for c in _CLS.values():
+        c.defaults = None
+    return None
+
+def _run_ctor(cls, obj, args):
+    m = cls.own_methods.get(cls.name)
+    if m is None:
+        # implicit constructor: superclass constructors with the same arguments only if none given
+        if args:
+            for p in cls.parents():
+                if p.method(p.name) is not None:
+                    return _run_ctor(p, obj, args)
+            raise MError("Too many input arguments: class '%s' has no constructor." % cls.name)
+        for p in cls.parents():
+            obj = _run_ctor(p, obj, [])
+        return obj
+    if not cls.ctor_calls_super:
+        for p in cls.parents():
+            obj = _run_ctor(p, obj, [])
+    r = m[0](*args, nargout=1, _self=obj)
+    return r if type(r) is MObj else obj
+
+def _construct(cls, args):
+    for s in cls.supers:
+        if s not in _CLS and s not in ('handle', 'matlab.mixin.Copyable', 'dynamicprops', 'matlab.mixin.SetGet'):
+            raise MError("The specified superclass '%s' contains a parse error, cannot be found on MATLAB's search path, or is shadowed by another file with the same name." % s)
+    obj = _new_obj(cls)
+    return _run_ctor(cls, obj, args)
+
+_ACC = set()
+def _obj_get(obj, name):
+    cls = obj.cls
+    pr = cls.props()
+    if name in pr:
+        g = cls.method('get_' + name)
+        key = (id(obj), name, 'g')
+        if g is not None and key not in _ACC:
+            _ACC.add(key)
+            try:
+                return g[0](obj, nargout=1)
+            finally:
+                _ACC.discard(key)
+        if 'Constant' in pr[name][1]:
+            _cls_defaults(cls)
+            return cls.consts[name]
+        if name not in obj.p:
+            if 'Dependent' in pr[name][1]:
+                raise MError("Get method for Dependent property '%s' of class '%s' is not defined." % (name, cls.name))
+            obj.p[name] = np.zeros((0, 0))
+        return obj.p[name]
+    m = cls.method(name)
+    if m is not None:
+        if 'Static' in m[1]:
+            return m[0](nargout=1)
+        return m[0](obj, nargout=1)
+    raise MError("Unrecognized method, property, or field '%s' for class '%s'." % (name, cls.name))
+
+def _obj_set(obj, own, name, rest, rhs):
+    cls = obj.cls
+    pr = cls.props()
+    if name not in pr:
+        if 'dynamicprops' in cls.ancestors():
+            pass
+        else:
+            raise MError("Unrecognized property '%s' for class '%s'." % (name, cls.name))
+    elif 'Constant' in pr[name][1]:
+        raise MError("Unable to set the '%s' property of class '%s' because it is a Constant property." % (name, cls.name))
+    O = obj if (own or cls.is_handle()) else MObj(cls, dict(obj.p))
+    if rest:
+        child = _obj_get(O, name)
+        rhs = _setv(child, False, rest, rhs)
+    s = cls.method('set_' + name)
+    key = (id(O), name, 's')
+    if s is not None and key not in _ACC:
+        _ACC.add(key)
+        try:
+            r = s[0](O, rhs, nargout=1)
+        finally:
+            _ACC.discard(key)
+        return r if type(r) is MObj else O
+    if name in pr and 'Dependent' in pr[name][1]:
+        raise MError("Set method for Dependent property '%s' of class '%s' is not defined." % (name, cls.name))
+    O.p[name] = rhs
+    return O
+
+_fld_oop0 = _fld
+def _fld(S, name):
+    t = type(S)
+    if t is MObj:
+        return _obj_get(S, name if type(name) is str else _s(name))
+    if t is MClassRef:
+        nm = name if type(name) is str else _s(name)
+        cls = S.cls
+        pr = cls.props()
+        if nm in pr and 'Constant' in pr[nm][1]:
+            _cls_defaults(cls)
+            return cls.consts[nm]
+        m = cls.method(nm)
+        if m is not None and 'Static' in m[1]:
+            return m[0](nargout=1)
+        raise MError("The class %s has no Constant property or Static method named '%s'." % (cls.name, nm))
+    return _fld_oop0(S, name)
+
+def _mcall(S, name, args, nargout=1):
+    t = type(S)
+    if t is MObj and not (callable(args) and type(args) is not list):
+        m = S.cls.method(name)
+        if m is not None and name not in S.cls.props():
+            if 'Static' in m[1]:
+                return m[0](*args, nargout=nargout)
+            return m[0](S, *args, nargout=nargout)
+    elif t is MClassRef:
+        m = S.cls.method(name)
+        if m is not None and 'Static' in m[1]:
+            if callable(args) and type(args) is not list:
+                raise MError("'end' cannot be used in a call to a Static method.")
+            return m[0](*args, nargout=nargout)
+    return _idx(_fld(S, name), args, nargout)
+
+def _vrq(V, name):
+    try:
+        return V[name]
+    except KeyError:
+        pass
+    c = _CLS.get(name)
+    if c is not None:
+        return MClassRef(c)
+    return _vr(V, name)
+
+def _atcall(V, lhs, sup, args, nargout=1):
+    if callable(args) and type(args) is not list:
+        args = args(np.zeros((0, 0)))
+    cls = _CLS.get(sup)
+    if lhs in V and type(V[lhs]) is MObj:
+        # superclass constructor call inside a constructor: obj = obj@Super(args)
+        if cls is None:
+            if sup in ('handle', 'matlab_mixin_Copyable', 'dynamicprops'):
+                return V[lhs]
+            raise MError("Superclass '%s' is not defined." % sup)
+        return _run_ctor(cls, V[lhs], list(args))
+    if cls is None:
+        raise MError("Superclass '%s' is not defined." % sup)
+    m = cls.method(lhs)
+    if m is None:
+        raise MError("Method '%s' is not defined for class '%s'." % (lhs, sup))
+    return m[0](*args, nargout=nargout)
+
+_setv_oop0 = _setv
+def _setv(cur, own, path, rhs):
+    t = type(cur)
+    if t is MObj:
+        kind, arg = path[0]
+        if kind == '.':
+            return _obj_set(cur, own, arg if type(arg) is str else _s(arg), path[1:], rhs)
+        if kind == '()' and not path[1:]:
+            args = arg(cur) if (callable(arg) and type(arg) is not list) else arg
+            m = cur.cls.method('subsasgn')
+            if m is not None:
+                return m[0](cur, MStruct({'type': '()', 'subs': MCell(np.array([list(args)], dtype=object))}), rhs, nargout=1)
+            if all((k is not COLON) and _f(k) == 1.0 for k in args):
+                return rhs
+        raise MError('Object arrays are not supported in this simulator (use a cell array of objects).')
+    if t is MClassRef:
+        raise MError('Unable to assign to a class.')
+    return _setv_oop0(cur, own, path, rhs)
+
+_idx_oop0 = _idx
+def _idx(A, args, nargout=1):
+    if type(A) is MObj:
+        if callable(args) and type(args) is not list:
+            args = args(A)
+        m = A.cls.method('subsref')
+        if m is not None:
+            return m[0](A, MStruct({'type': '()', 'subs': MCell(np.array([list(args)], dtype=object))}), nargout=nargout)
+        if all((k is COLON) or _f(k) == 1.0 for k in args):
+            return A
+        raise MError('Index exceeds the number of array elements. Object arrays are not supported in this simulator.')
+    return _idx_oop0(A, args, nargout)
+
+_cp_oop0 = _cp
+def _cp(x):
+    if type(x) is MObj:
+        return x if x.cls.is_handle() else MObj(x.cls, {k: _cp(v) for k, v in x.p.items()})
+    if type(x) is MClassRef:
+        return x
+    return _cp_oop0(x)
+
+def _obj_dispatch(name, args):
+    for a in args:
+        if type(a) is MObj:
+            m = a.cls.method(name)
+            if m is not None:
+                return m
+    return None
+
+_call_oop0 = _call
+def _call(name, args, nargout=1):
+    if _CLS and type(args) is list:
+        for a in args:
+            if type(a) is MObj:
+                m = a.cls.method(name)
+                if m is not None and 'Static' not in m[1]:
+                    return m[0](*args, nargout=nargout)
+                break
+    return _call_oop0(name, args, nargout)
+
+# operator overloading
+def _ovl(opname, mname, unary=False):
+    base = globals()[opname]
+    if unary:
+        def w(a):
+            if type(a) is MObj:
+                m = a.cls.method(mname)
+                if m is not None:
+                    return m[0](a, nargout=1)
+                raise MError("Operator '%s' is not supported for operands of type '%s'." % (mname, a.cls.name))
+            return base(a)
+    else:
+        def w(a, b):
+            if type(a) is MObj or type(b) is MObj:
+                o = a if type(a) is MObj else b
+                m = o.cls.method(mname)
+                if m is None and type(a) is MObj and type(b) is MObj:
+                    m = b.cls.method(mname)
+                if m is not None:
+                    return m[0](a, b, nargout=1)
+                if mname in ('eq', 'ne') and type(a) is MObj and type(b) is MObj and o.cls.is_handle():
+                    return (a is b) if mname == 'eq' else (a is not b)
+                raise MError("Operator '%s' is not supported for operands of type '%s'." % (mname, o.cls.name))
+            return base(a, b)
+    globals()[opname] = w
+
+for _opn, _mn in (('_plus', 'plus'), ('_minus', 'minus'), ('_mtimes', 'mtimes'), ('_times', 'times'), ('_mrdiv', 'mrdivide'),
+                  ('_rdiv', 'rdivide'), ('_mldiv', 'mldivide'), ('_ldiv', 'ldivide'), ('_mpow', 'mpower'), ('_pow', 'power'),
+                  ('_lt', 'lt'), ('_le', 'le'), ('_gt', 'gt'), ('_ge', 'ge'), ('_eq', 'eq'), ('_ne', 'ne'), ('_and', 'and'), ('_or', 'or')):
+    _ovl(_opn, _mn)
+for _opn, _mn in (('_neg', 'uminus'), ('_uplus', 'uplus'), ('_not', 'not'), ('_ctr', 'ctranspose'), ('_tr', 'transpose')):
+    _ovl(_opn, _mn, True)
+
+def _obj_propvals(o):
+    out = {}
+    for n, (lam, at) in o.cls.props().items():
+        if 'Constant' in at or 'Hidden' in at or any(x.startswith('Access=private') or x.startswith('Access=protected') or x.startswith('GetAccess=private') for x in at):
+            continue
+        try:
+            out[n] = _obj_get(o, n)
+        except MError:
+            out[n] = np.zeros((0, 0))
+    return out
+
+_dispstr_oop0 = _dispstr
+def _dispstr(name, x):
+    if type(x) is MObj:
+        m = x.cls.method('disp') or x.cls.method('display')
+        if m is not None:
+            _out('%s = \n\n' % name)
+            m[0](x, nargout=0)
+            return ''
+        pv = _obj_propvals(x)
+        if not pv:
+            return '%s = \n\n  %s with no properties.\n\n' % (name, x.cls.name)
+        body = _body(MStruct(pv))
+        return '%s = \n\n  %s with properties:\n\n%s\n' % (name, x.cls.name, body)
+    if type(x) is MClassRef:
+        return '%s = \n\n  class %s\n\n' % (name, x.cls.name)
+    return _dispstr_oop0(name, x)
+
+_disp_b0 = _BI['disp']
+@bi('disp')
+def _b_disp_obj(x, nargout=0):
+    if type(x) is MObj:
+        m = x.cls.method('disp')
+        if m is not None:
+            return m[0](x, nargout=0)
+        pv = _obj_propvals(x)
+        _out('  %s with properties:\n\n%s\n' % (x.cls.name, _body(MStruct(pv))))
+        return None
+    return _disp_b0(x, nargout=nargout)
+
+_class_oop0 = _class
+def _class(x):
+    if type(x) is MObj:
+        return x.cls.name
+    return _class_oop0(x)
+
+_shape_oop0 = _shape
+def _shape(x):
+    if type(x) is MObj or type(x) is MClassRef:
+        return (1, 1)
+    return _shape_oop0(x)
+
+_summ_oop0 = _summ
+def _summ(v, inner=False):
+    if type(v) is MObj:
+        return '1×1 %s' % v.cls.name
+    return _summ_oop0(v, inner)
+
+_ws_value_oop0 = _ws_value
+def _ws_value(v):
+    if type(v) is MObj:
+        return '1×1 %s' % v.cls.name
+    return _ws_value_oop0(v)
+
+_var_json_oop0 = var_json
+def var_json(name, maxr=1000, maxc=200):
+    v = _BASE.get(name)
+    if type(v) is MObj:
+        return json.dumps({'kind': 'struct', 'rows': [[k, _summ(x)] for k, x in _obj_propvals(v).items()]})
+    return _var_json_oop0(name, maxr, maxc)
+
+def _obj_only(name, fn):
+    base = _BI.get(name)
+    def w(*a, nargout=1):
+        if a and (type(a[0]) is MObj or type(a[0]) is MClassRef):
+            return fn(*a, nargout=nargout)
+        if base is None:
+            raise MError("Undefined function '%s' for input arguments of this type." % name)
+        return base(*a, nargout=nargout)
+    _BI[name] = w
+
+def _cellcol(names):
+    return MCell(np.array(names, dtype=object).reshape(-1, 1)) if names else MCell(np.empty((0, 1), dtype=object))
+
+def _cls_of(x):
+    if type(x) is MObj or type(x) is MClassRef:
+        return x.cls
+    if type(x) is str and x in _CLS:
+        return _CLS[x]
+    return None
+
+def _props_fn(x, nargout=0):
+    cls = _cls_of(x)
+    if cls is None:
+        raise MError("No properties for class '%s' or class not found." % _s(x))
+    names = [n for n, (l, at) in cls.props().items() if 'Hidden' not in at and not any(a.startswith('Access=private') or a.startswith('GetAccess=private') for a in at)]
+    if nargout >= 1:
+        return _cellcol(names)
+    _out('\nProperties for class %s:\n\n%s\n\n' % (cls.name, '\n'.join('    ' + n for n in names)))
+    return None
+
+def _methods_fn(x, nargout=0):
+    cls = _cls_of(x)
+    if cls is None:
+        raise MError("No methods for class '%s' or class not found." % _s(x))
+    names = sorted([n for n in cls.method_names() if not n.startswith('get_') and not n.startswith('set_')])
+    if nargout >= 1:
+        return _cellcol(names)
+    _out('\nMethods for class %s:\n\n%s\n\n' % (cls.name, '  '.join(names)))
+    return None
+
+_BI['properties'] = lambda x, nargout=0: _props_fn(x, nargout)
+_BI['methods'] = lambda x, *a, nargout=0: _methods_fn(x, nargout)
+_obj_only('fieldnames', lambda x, nargout=1: _cellcol(list(_obj_propvals(x).keys())))
+_obj_only('isprop', lambda x, n, nargout=1: _s(n) in x.cls.props())
+_obj_only('ismethod', lambda x, n, nargout=1: x.cls.method(_s(n)) is not None)
+_obj_only('isfield', lambda x, n, nargout=1: False)
+_obj_only('isstruct', lambda x, nargout=1: False)
+_obj_only('isobject', lambda x, nargout=1: True)
+_obj_only('isvalid', lambda x, nargout=1: True)
+_obj_only('delete', lambda x, nargout=0: None)
+_obj_only('struct', lambda x, nargout=1: MStruct({k: v for k, v in x.p.items()}))
+_obj_only('numel', lambda x, *a, nargout=1: 1.0)
+_obj_only('isempty', lambda x, nargout=1: False)
+_obj_only('length', lambda x, nargout=1: 1.0)
+_obj_only('size', lambda x, *a, nargout=1: (1.0, 1.0) if nargout >= 2 else (_r(np.array([[1.0, 1.0]])) if not a else 1.0))
+_obj_only('copy', lambda x, nargout=1: MObj(x.cls, {k: _cp(v) for k, v in x.p.items()}))
+_BI.setdefault('isobject', lambda x, nargout=1: False)
+
+_isa_oop0 = _BI['isa']
+@bi('isa')
+def _b_isa_obj(x, c, nargout=1):
+    if type(x) is MObj:
+        return _s(c) in x.cls.ancestors()
+    return _isa_oop0(x, c, nargout=nargout)
+
+_isequal_oop0 = _BI['isequal']
+def _obj_eq(a, b):
+    if type(a) is MObj and type(b) is MObj:
+        if a is b:
+            return True
+        if a.cls is not b.cls:
+            return False
+        if a.cls.is_handle():
+            return False
+        return a.p.keys() == b.p.keys() and all(_obj_eq(a.p[k], b.p[k]) for k in a.p)
+    if type(a) is MObj or type(b) is MObj:
+        return False
+    return bool(_isequal_oop0(a, b))
+@bi('isequal', 'isequaln')
+def _b_isequal_obj(*a, nargout=1):
+    if any(type(x) is MObj for x in a):
+        return all(_obj_eq(a[0], x) for x in a[1:])
+    return _isequal_oop0(*a, nargout=nargout)
+
+_exist_oop0 = _BI.get('exist')
+if _exist_oop0 is not None:
+    @bi('exist')
+    def _b_exist_cls(name, *a, nargout=1):
+        if _s(name) in _CLS and not (a and _s(a[0]) == 'var'):
+            return 8.0
+        return _exist_oop0(name, *a, nargout=nargout)
+
+_reset_defs_oop0 = reset_definitions if 'reset_definitions' in globals() else None
+if _reset_defs_oop0 is not None:
+    def reset_definitions():
+        _CLS.clear()
+        return _reset_defs_oop0()
+
+_init_ns()
+for _k in ('MObj', 'MClassRef', 'MClass'):
+    _NS[_k] = globals()[_k]
+
+_mat_oop0 = _mat
+def _mat(rows):
+    if _CLS:
+        for r in rows:
+            for x in r:
+                if type(x) is MObj:
+                    if len(rows) == 1 and len(r) == 1:
+                        return x
+                    raise MError('Object arrays are not supported in this simulator: use a cell array of objects, e.g. {obj1, obj2}.')
+    return _mat_oop0(rows)
+_init_ns()
+
+
+# =====================================================================================
+# DATA, MACHINE LEARNING AND UTILITIES: pca, kmeans, lasso, ridge, mvregress, fillmissing,
+# smoothdata, perms, randsample, datasample, ecdf, mvncdf, jsonencode/jsondecode,
+# readcell/writecell, timeit, inputParser, yyaxis; column-wise tests, lbqtest with vector lags
+# =====================================================================================
+def _mat2(x):
+    A = np.asarray(_n(x), dtype=float)
+    if A.ndim == 1:
+        A = A.reshape(-1, 1)
+    if A.shape[0] == 1 and A.shape[1] > 1:
+        A = A.T
+    return A
+
+@bi('pca')
+def _b_pca(X, *a, nargout=1):
+    _, o = _nv_opts(list(a))
+    A = np.asarray(_n(X), dtype=float)
+    if A.ndim == 1:
+        A = A.reshape(-1, 1)
+    ok = ~np.any(np.isnan(A), axis=1)
+    A = A[ok]
+    n, p = A.shape
+    center = _t(o.get('centered', True))
+    mu = A.mean(axis=0) if center else np.zeros(p)
+    Z = A - mu
+    U, s, Vt = np.linalg.svd(Z, full_matrices=False)
+    V = Vt.T
+    # MATLAB sign convention: the largest-magnitude element of each coefficient column is positive
+    for j in range(V.shape[1]):
+        k = int(np.argmax(np.abs(V[:, j])))
+        if V[k, j] < 0:
+            V[:, j] *= -1
+    nc = int(_f(o['numcomponents'])) if 'numcomponents' in o else V.shape[1]
+    V = V[:, :nc]
+    score = Z @ V
+    latent = (s ** 2) / max(n - 1, 1)
+    explained = 100 * latent / latent.sum() if latent.sum() > 0 else latent
+    latent_k = latent[:nc]
+    tsq = np.sum(score[:, :len(latent_k)] ** 2 / np.where(latent_k > 0, latent_k, np.inf), axis=1)
+    outs = [_r(V), _r(score), _r(latent.reshape(-1, 1)), _r(tsq.reshape(-1, 1)), _r(explained.reshape(-1, 1)), _r(mu.reshape(1, -1))]
+    return tuple(outs[:nargout]) if nargout > 1 else outs[0]
+
+@bi('kmeans')
+def _b_kmeans(X, k, *a, nargout=1):
+    _, o = _nv_opts(list(a))
+    A = np.asarray(_n(X), dtype=float)
+    if A.ndim == 1:
+        A = A.reshape(-1, 1)
+    K = int(_f(k)); n = A.shape[0]
+    reps = int(_f(o.get('replicates', 1)))
+    maxit = int(_f(o.get('maxiter', 100)))
+    best = None
+    for r_ in range(reps):
+        if 'start' in o and type(o['start']) is not str:
+            C = np.asarray(_n(o['start']), dtype=float).copy()
+        else:
+            # k-means++ seeding
+            C = np.empty((K, A.shape[1]))
+            C[0] = A[_R.rs.randint(n)]
+            d2 = np.sum((A - C[0]) ** 2, axis=1)
+            for j in range(1, K):
+                pr = d2 / d2.sum() if d2.sum() > 0 else np.full(n, 1.0 / n)
+                C[j] = A[min(int(np.searchsorted(np.cumsum(pr), _R.rs.random_sample())), n - 1)]
+                d2 = np.minimum(d2, np.sum((A - C[j]) ** 2, axis=1))
+        idx = None
+        for it in range(maxit):
+            D = np.sum((A[:, None, :] - C[None, :, :]) ** 2, axis=2)
+            new = np.argmin(D, axis=1)
+            if idx is not None and np.array_equal(new, idx):
+                break
+            idx = new
+            for j in range(K):
+                if np.any(idx == j):
+                    C[j] = A[idx == j].mean(axis=0)
+        D = np.sum((A[:, None, :] - C[None, :, :]) ** 2, axis=2)
+        idx = np.argmin(D, axis=1)
+        sumd = np.array([D[idx == j, j].sum() for j in range(K)])
+        if best is None or sumd.sum() < best[2].sum():
+            best = (idx, C.copy(), sumd, D)
+    idx, C, sumd, D = best
+    outs = [_r((idx + 1.0).reshape(-1, 1)), _r(C), _r(sumd.reshape(-1, 1)), _r(D)]
+    return tuple(outs[:nargout]) if nargout > 1 else outs[0]
+
+def _enet_path(Z, yc, lams, alpha, tol=1e-7, maxit=10000):
+    n, p = Z.shape
+    b = np.zeros(p)
+    out = np.zeros((p, len(lams)))
+    zz = (Z ** 2).sum(axis=0) / n
+    r = yc.copy()
+    for k, lam in enumerate(lams):
+        for it in range(maxit):
+            mx = 0.0
+            for j in range(p):
+                bj = b[j]
+                rho = Z[:, j] @ r / n + zz[j] * bj
+                nb = np.sign(rho) * max(abs(rho) - lam * alpha, 0) / (zz[j] + lam * (1 - alpha))
+                if nb != bj:
+                    r -= Z[:, j] * (nb - bj)
+                    b[j] = nb
+                    mx = max(mx, abs(nb - bj))
+            if mx < tol:
+                break
+        out[:, k] = b
+    return out
+
+@bi('lasso')
+def _b_lasso(X, y, *a, nargout=1):
+    _, o = _nv_opts(list(a))
+    A = np.asarray(_n(X), dtype=float); yv = _col(y)
+    if A.ndim == 1:
+        A = A.reshape(-1, 1)
+    n, p = A.shape
+    alpha = float(_f(o.get('alpha', 1.0)))
+    stdz = _t(o.get('standardize', True))
+    mu = A.mean(axis=0); sd = A.std(axis=0, ddof=0) if stdz else np.ones(p)
+    sd = np.where(sd > 0, sd, 1.0)
+    Z = (A - mu) / sd
+    ym = yv.mean(); yc = yv - ym
+    if 'lambda' in o:
+        lams = np.sort(_flat(o['lambda']).astype(float))[::-1]
+    else:
+        nl = int(_f(o.get('numlambda', 100)))
+        lmax = np.max(np.abs(Z.T @ yc)) / (n * max(alpha, 1e-3))
+        ratio = float(_f(o.get('lambdaratio', 1e-4)))
+        lams = lmax * np.logspace(0, math.log10(ratio), nl)
+    Bz = _enet_path(Z, yc, lams, alpha)
+    B = Bz / sd.reshape(-1, 1)
+    b0 = ym - mu @ B
+    fi = {'Intercept': _r(b0.reshape(1, -1)[:, ::-1]), 'Lambda': _r(lams.reshape(1, -1)[:, ::-1]), 'Alpha': alpha,
+          'DF': _r(np.sum(B != 0, axis=0).reshape(1, -1).astype(float)[:, ::-1])}
+    mse_fit = np.mean((yv.reshape(-1, 1) - (A @ B + b0)) ** 2, axis=0)
+    fi['MSE'] = _r(mse_fit.reshape(1, -1)[:, ::-1])
+    if 'cv' in o:
+        K = int(_f(o['cv']))
+        perm = _R.rs.permutation(n)
+        folds = np.array_split(perm, K)
+        errs = np.zeros((K, len(lams)))
+        for f_, te in enumerate(folds):
+            tr = np.setdiff1d(perm, te)
+            At, yt = A[tr], yv[tr]
+            m2 = At.mean(axis=0); s2 = At.std(axis=0) if stdz else np.ones(p); s2 = np.where(s2 > 0, s2, 1.0)
+            Bt = _enet_path((At - m2) / s2, yt - yt.mean(), lams, alpha) / s2.reshape(-1, 1)
+            b0t = yt.mean() - m2 @ Bt
+            errs[f_] = np.mean((yv[te].reshape(-1, 1) - (A[te] @ Bt + b0t)) ** 2, axis=0)
+        mse = errs.mean(axis=0); se = errs.std(axis=0, ddof=1) / math.sqrt(K)
+        imin = int(np.argmin(mse))
+        cand = [i for i in range(len(lams)) if mse[i] <= mse[imin] + se[imin]]
+        i1 = min(cand)          # largest lambda within one SE
+        L = len(lams)
+        fi['MSE'] = _r(mse.reshape(1, -1)[:, ::-1]); fi['SE'] = _r(se.reshape(1, -1)[:, ::-1])
+        fi['IndexMinMSE'] = float(L - imin); fi['Index1SE'] = float(L - i1)
+        fi['LambdaMinMSE'] = float(lams[imin]); fi['Lambda1SE'] = float(lams[i1])
+    Bout = _r(B[:, ::-1])
+    return (Bout, MStruct(fi)) if nargout >= 2 else Bout
+
+@bi('ridge')
+def _b_ridge(y, X, k, scaled=1.0, nargout=1):
+    A = np.asarray(_n(X), dtype=float); yv = _col(y)
+    if A.ndim == 1:
+        A = A.reshape(-1, 1)
+    n, p = A.shape
+    ks = _flat(k).astype(float)
+    mu = A.mean(axis=0); sd = A.std(axis=0, ddof=1); sd = np.where(sd > 0, sd, 1.0)
+    Z = (A - mu) / sd
+    out = []
+    for kk in ks:
+        b = np.linalg.solve(Z.T @ Z + kk * np.eye(p), Z.T @ (yv - yv.mean()))
+        if float(_f(scaled)) == 0:
+            bo = b / sd
+            out.append(np.concatenate([[yv.mean() - mu @ bo], bo]))
+        else:
+            out.append(b)
+    return _r(np.column_stack(out))
+
+@bi('mvregress')
+def _b_mvregress(X, Y, *a, nargout=1):
+    Xm = np.asarray(_n(X), dtype=float); Ym = np.asarray(_n(Y), dtype=float)
+    if type(X) is MCell:
+        raise MError('mvregress with a cell array design is not supported in this simulator; pass an n-by-p design matrix.')
+    if Ym.ndim == 1:
+        Ym = Ym.reshape(-1, 1)
+    B = np.linalg.lstsq(Xm, Ym, rcond=None)[0]
+    E = Ym - Xm @ B
+    S = E.T @ E / Ym.shape[0]
+    n, d = Ym.shape
+    sg, ld = np.linalg.slogdet(S)
+    ll = -0.5 * n * (d * math.log(2 * math.pi) + ld + d) if sg > 0 else -np.inf
+    covB = np.kron(S, np.linalg.inv(Xm.T @ Xm))
+    outs = [_r(B), _r(S), _r(E), _r(covB), ll]
+    return tuple(outs[:nargout]) if nargout > 1 else outs[0]
+
+# ---- missing data and smoothing
+def _cols_apply(A, fn):
+    X = np.asarray(_n(A), dtype=float)
+    row = X.ndim == 2 and X.shape[0] == 1 and X.shape[1] > 1
+    M = X.reshape(-1, 1) if X.ndim == 1 else (X.T if row else X)
+    out = np.column_stack([fn(M[:, j].copy()) for j in range(M.shape[1])]) if M.shape[1] else M
+    return _r(out.T if row else out.reshape(M.shape))
+
+@bi('fillmissing')
+def _b_fillmissing(A, method, *a, nargout=1):
+    m = _s(method).lower()
+    rest = list(a)
+    def fill(v):
+        nan = np.isnan(v)
+        if not nan.any():
+            return v
+        idx = np.arange(v.size); ok = ~nan
+        if m == 'constant':
+            v[nan] = float(_f(rest[0])); return v
+        if not ok.any():
+            return v
+        if m == 'previous':
+            last = np.nan
+            for i in range(v.size):
+                if nan[i]: v[i] = last
+                else: last = v[i]
+            return v
+        if m == 'next':
+            nxt = np.nan
+            for i in range(v.size - 1, -1, -1):
+                if nan[i]: v[i] = nxt
+                else: nxt = v[i]
+            return v
+        if m == 'nearest':
+            oi = idx[ok]
+            for i in idx[nan]:
+                j = oi[np.argmin(np.abs(oi - i))]; v[i] = v[j]
+            return v
+        if m == 'linear':
+            v[nan] = np.interp(idx[nan], idx[ok], v[ok])
+            # MATLAB extrapolates linearly
+            if ok.sum() >= 2:
+                i0, i1 = idx[ok][:2]; j0, j1 = idx[ok][-2:]
+                for i in idx[nan]:
+                    if i < i0: v[i] = v[i0] + (v[i1] - v[i0]) * (i - i0) / (i1 - i0)
+                    elif i > j1: v[i] = v[j1] + (v[j1] - v[j0]) * (i - j1) / (j1 - j0)
+            return v
+        if m in ('spline', 'pchip', 'makima'):
+            from scipy.interpolate import CubicSpline, PchipInterpolator, Akima1DInterpolator
+            f = CubicSpline(idx[ok], v[ok]) if m == 'spline' else (PchipInterpolator(idx[ok], v[ok], extrapolate=True) if m == 'pchip' else Akima1DInterpolator(idx[ok], v[ok]))
+            v[nan] = f(idx[nan]); return v
+        if m in ('movmean', 'movmedian'):
+            w = int(_f(rest[0])); h0 = (w - 1) // 2; h1 = w - 1 - h0
+            src = v.copy()
+            for i in idx[nan]:
+                seg = src[max(0, i - h0):i + h1 + 1]; seg = seg[~np.isnan(seg)]
+                if seg.size: v[i] = seg.mean() if m == 'movmean' else np.median(seg)
+            return v
+        raise MError("fillmissing: method '%s' is not supported in this simulator." % m)
+    return _cols_apply(A, fill)
+
+@bi('smoothdata')
+def _b_smoothdata(A, *a, nargout=1):
+    method = _s(a[0]).lower() if a and type(a[0]) is str else 'movmean'
+    rest = list(a[1:]) if a and type(a[0]) is str else list(a)
+    w = int(round(float(_f(rest[0])))) if rest and type(rest[0]) is not str else None
+    def sm(v):
+        n = v.size
+        win = w if w is not None else max(3, int(round(n * 0.05)) | 1)
+        h0 = (win - 1) // 2; h1 = win - 1 - h0
+        out = np.empty(n)
+        if method in ('movmean', 'movmedian'):
+            for i in range(n):
+                seg = v[max(0, i - h0):i + h1 + 1]; seg = seg[~np.isnan(seg)]
+                out[i] = (seg.mean() if method == 'movmean' else np.median(seg)) if seg.size else np.nan
+            return out
+        if method == 'gaussian':
+            sig = win / 5.0
+            for i in range(n):
+                j = np.arange(max(0, i - h0), min(n, i + h1 + 1))
+                wt = np.exp(-0.5 * ((j - i) / sig) ** 2); ok = ~np.isnan(v[j])
+                out[i] = np.sum(wt[ok] * v[j][ok]) / np.sum(wt[ok]) if ok.any() else np.nan
+            return out
+        if method in ('lowess', 'loess', 'rlowess', 'rloess'):
+            deg = 1 if 'lowess' in method else 2
+            for i in range(n):
+                j = np.arange(max(0, i - h0), min(n, i + h1 + 1)); ok = ~np.isnan(v[j]); j = j[ok]
+                d = np.abs(j - i); dm = max(d.max(), 1) * 1.0001
+                wt = (1 - (d / dm) ** 3) ** 3
+                Xd = np.vander(j - i, deg + 1, increasing=True)
+                Wd = np.sqrt(wt)
+                coef = np.linalg.lstsq(Xd * Wd[:, None], v[j] * Wd, rcond=None)[0]
+                out[i] = coef[0]
+            return out
+        if method == 'sgolay':
+            from scipy.signal import savgol_filter
+            ww = win if win % 2 == 1 else win + 1
+            return savgol_filter(v, ww, min(2, ww - 1), mode='interp')
+        raise MError("smoothdata: method '%s' is not supported in this simulator." % method)
+    return _cols_apply(A, sm)
+
+# ---- sampling and combinatorics
+@bi('perms')
+def _b_perms(v, nargout=1):
+    import itertools
+    x = _flat(v)
+    n = x.size
+    if n > 10:
+        raise MError('perms: too many elements (at most 10 in this simulator).')
+    rows = [list(p) for p in itertools.permutations(range(n))][::-1]
+    out = x[np.array(rows, dtype=int)] if n else np.zeros((1, 0))
+    return _r(out)
+
+@bi('randsample')
+def _b_randsample(pop, k, *a, nargout=1):
+    kk = int(_f(k))
+    P = _flat(pop)
+    if P.size == 1 and float(P[0]) == int(P[0]) and float(P[0]) >= 1 and not (a and False):
+        P = np.arange(1, int(P[0]) + 1, dtype=float)
+    repl = _t(a[0]) if a and type(a[0]) is not str else False
+    w = _flat(a[1]).astype(float) if len(a) > 1 else None
+    if w is not None:
+        repl = True if not a or (a and type(a[0]) is not str and _t(a[0])) else repl
+        idx = _R.rs.choice(P.size, kk, replace=repl, p=w / w.sum())
+    elif repl:
+        idx = _R.rs.randint(0, P.size, kk)
+    else:
+        if kk > P.size:
+            raise MError('K must be less than or equal to N for sampling without replacement.')
+        idx = _R.rs.permutation(P.size)[:kk]
+    return _r(P[idx].reshape(-1, 1))
+
+@bi('datasample')
+def _b_datasample(data, k, *a, nargout=1):
+    pos, o = _nv_opts(list(a))
+    kk = int(_f(k))
+    repl = _t(o.get('replace', True))
+    w = _flat(o['weights']).astype(float) if 'weights' in o else None
+    A = np.asarray(_n(data))
+    vec = A.ndim == 1 or 1 in A.shape
+    n = A.size if vec else A.shape[0]
+    if w is not None:
+        idx = _R.rs.choice(n, kk, replace=repl, p=w / w.sum())
+    elif repl:
+        idx = _R.rs.randint(0, n, kk)
+    else:
+        idx = _R.rs.permutation(n)[:kk]
+    if vec:
+        flat = A.ravel(order='F')[idx]
+        out = flat.reshape(1, -1) if (A.ndim == 2 and A.shape[0] == 1) else flat.reshape(-1, 1)
+    else:
+        out = A[idx]
+    return (_r(out), _r((idx + 1.0).reshape(1, -1))) if nargout >= 2 else _r(out)
+
+@bi('ecdf')
+def _b_ecdf(y, *a, nargout=1):
+    v = np.sort(_nonan(_col(y)))
+    u, c = np.unique(v, return_counts=True)
+    F = np.concatenate([[0.0], np.cumsum(c) / v.size])
+    x = np.concatenate([[u[0]], u])
+    if nargout == 0:
+        _BI['stairs'](_r(x.reshape(-1, 1)), _r(F.reshape(-1, 1)), nargout=0)
+        _BI['xlabel']('x', nargout=0); _BI['ylabel']('F(x)', nargout=0)
+        return None
+    return (_r(F.reshape(-1, 1)), _r(x.reshape(-1, 1))) if nargout >= 2 else _r(F.reshape(-1, 1))
+
+@bi('mvncdf')
+def _b_mvncdf(X, mu=None, Sigma=None, nargout=1):
+    from scipy.stats import multivariate_normal
+    A = np.asarray(_n(X), dtype=float)
+    if A.ndim == 1:
+        A = A.reshape(1, -1)
+    d = A.shape[1]
+    m = np.zeros(d) if mu is None or (type(mu) is np.ndarray and mu.size == 0) else _flat(mu).astype(float)
+    S = np.eye(d) if Sigma is None else np.asarray(_n(Sigma), dtype=float)
+    if d == 1:
+        return _r(_sp_stats().norm.cdf(A[:, 0], m[0], math.sqrt(S.ravel()[0])).reshape(-1, 1))
+    mvn = multivariate_normal(mean=m, cov=S)
+    return _r(np.array([mvn.cdf(row) for row in A]).reshape(-1, 1))
+
+@bi('issorted')
+def _b_issorted(x, *a, nargout=1):
+    if type(x) is MCell:
+        v = [str(t) for t in x.a.ravel(order='F')]
+        return all(v[i] <= v[i + 1] for i in range(len(v) - 1))
+    v = _flat(x)
+    desc = any(type(t) is str and _s(t).lower() == 'descend' for t in a)
+    d = np.diff(v.astype(float))
+    return bool(np.all(d <= 0)) if desc else bool(np.all(d >= 0))
+
+@bi('gscatter')
+def _b_gscatter(x, y, g, clr=None, sym=None, siz=None, *a, nargout=1):
+    groups, names = _groups(x, g)
+    gy, _ = _groups(y, g)
+    syms = _s(sym) if type(sym) is str else '.'
+    cols = _s(clr) if type(clr) is str and clr else None
+    _BI['hold']('on', nargout=0)
+    for k, (xg, yg) in enumerate(zip(groups, gy)):
+        mk = syms[k % len(syms)] if syms else '.'
+        args = [_r(xg.reshape(1, -1)), _r(yg.reshape(1, -1)), (cols[k % len(cols)] if cols else '') + mk]
+        _BI['plot'](*args, 'MarkerSize', float(_f(siz)) if siz is not None and type(siz) is not str else (15.0 if mk == '.' else 6.0), nargout=0)
+    _BI['hold']('off', nargout=0)
+    _BI['legend'](MCell(np.array([names], dtype=object)), nargout=0)
+    return None
+
+# ---- JSON
+def _to_json(x):
+    t = type(x)
+    if t in (float, int):
+        return None if np.isnan(x) else (int(x) if float(x).is_integer() and abs(x) < 2 ** 53 else float(x))
+    if t is bool:
+        return x
+    if t is str:
+        return x
+    if t is MStruct:
+        return {k: _to_json(v) for k, v in x.f.items()}
+    if t is MCell:
+        return [_to_json(v) for v in x.a.ravel(order='F')]
+    if type(x).__name__ == 'MStructArr':
+        return [_to_json(e) for e in x.a.ravel(order='F')]
+    if t is np.ndarray:
+        if x.dtype.kind in 'US':
+            return str(x)
+        if x.size == 0:
+            return []
+        if x.size == 1:
+            return _to_json(x.ravel()[0].item())
+        if x.ndim == 2 and 1 in x.shape:
+            return [_to_json(v.item()) for v in x.ravel(order='F')]
+        return [[_to_json(v.item()) for v in row] for row in x]
+    if isinstance(x, (np.floating, np.integer, np.bool_)):
+        return _to_json(x.item())
+    if type(x).__name__ == 'MObj':
+        return {k: _to_json(v) for k, v in x.p.items()}
+    raise MError('jsonencode: unsupported data type %s.' % _class(x))
+
+@bi('jsonencode')
+def _b_jsonencode(x, *a, nargout=1):
+    _, o = _nv_opts(list(a))
+    pretty = _t(o.get('prettyprint', False))
+    return json.dumps(_to_json(x), indent=2 if pretty else None, separators=None if pretty else (',', ':'), ensure_ascii=False)
+
+def _from_json(v):
+    if v is None:
+        return np.zeros((0, 0))
+    if type(v) is bool:
+        return v
+    if type(v) in (int, float):
+        return float(v)
+    if type(v) is str:
+        return v
+    if type(v) is dict:
+        return MStruct({re.sub(r'\W', '_', k) if not re.match(r'^[A-Za-z]', k) else re.sub(r'\W', '_', k): _from_json(x) for k, x in v.items()})
+    if type(v) is list:
+        if not v:
+            return np.zeros((0, 0))
+        if all(type(e) in (int, float) or e is None for e in v):
+            return _r(np.array([np.nan if e is None else float(e) for e in v]).reshape(-1, 1))
+        if all(type(e) is bool for e in v):
+            return _r(np.array(v, dtype=bool).reshape(-1, 1))
+        if all(type(e) is list and e and all(type(z) in (int, float) for z in e) for e in v) and len(set(len(e) for e in v)) == 1:
+            return _r(np.array(v, dtype=float))
+        if all(type(e) is dict for e in v) and len(set(tuple(e.keys()) for e in v)) == 1:
+            try:
+                return _BI['struct2array_from_list'](v) if 'struct2array_from_list' in _BI else _cellv_col([_from_json(e) for e in v])
+            except Exception:
+                pass
+        return _cellv_col([_from_json(e) for e in v])
+    raise MError('jsondecode: unsupported JSON value.')
+
+def _cellv_col(items):
+    c = np.empty((len(items), 1), dtype=object)
+    for i, x in enumerate(items):
+        c[i, 0] = x
+    return MCell(c)
+
+@bi('jsondecode')
+def _b_jsondecode(txt, *a, nargout=1):
+    try:
+        v = json.loads(_s(txt))
+    except ValueError as ex:
+        raise MError('JSON syntax error: %s' % ex)
+    return _from_json(v)
+
+# ---- cell files
+@bi('readcell')
+def _b_readcell(name, *a, nargout=1):
+    import csv, io
+    txt = _fs_read_text(name)
+    rows = list(csv.reader(io.StringIO(txt)))
+    rows = [r for r in rows if r]
+    w = max(len(r) for r in rows) if rows else 0
+    C = np.empty((len(rows), w), dtype=object)
+    for i, r in enumerate(rows):
+        for j in range(w):
+            s_ = r[j].strip() if j < len(r) else ''
+            if s_ == '':
+                C[i, j] = float('nan')
+                continue
+            try:
+                C[i, j] = float(s_)
+            except ValueError:
+                C[i, j] = s_
+    return MCell(C)
+
+@bi('writecell')
+def _b_writecell(C, name, *a, nargout=0):
+    if type(C) is not MCell:
+        raise MError('writecell: the first input must be a cell array.')
+    lines = []
+    for row in C.a:
+        cells = []
+        for v in row:
+            if type(v) is str:
+                cells.append('"%s"' % v.replace('"', '""') if (',' in v or '"' in v) else v)
+            else:
+                x = np.asarray(_n(v), dtype=float).ravel()
+                cells.append('' if x.size == 0 or np.isnan(x[0]) else _g(float(x[0]), 15))
+        lines.append(','.join(cells))
+    _fs_write(_s(name), '\n'.join(lines) + '\n')
+    return None
+
+# ---- timing
+@bi('timeit')
+def _b_timeit(f, nout=None, nargout=1):
+    import time as _tm
+    k = 0 if nout is None else int(_f(nout))
+    ts = []
+    t_total = 0.0
+    for i in range(11):
+        t0 = _tm.perf_counter()
+        if k == 0 and hasattr(f, 'fn'):
+            f.fn(nargout=0)
+        else:
+            _callf(f)
+        dt = _tm.perf_counter() - t0
+        ts.append(dt); t_total += dt
+        if t_total > 2.0 and i >= 2:
+            break
+    return float(np.median(ts))
+
+# ---- column-wise tests on matrices, lbqtest with vector lags
+def _colwise(name):
+    base = _BI[name]
+    def w(x, *a, nargout=1):
+        X = np.asarray(_n(x)) if type(x) is not MCell else None
+        paired = a and type(a[0]) is not str and np.asarray(_n(a[0])).size > 1
+        if X is not None and X.ndim == 2 and X.shape[0] > 1 and X.shape[1] > 1 and X.dtype != object:
+            Y = np.asarray(_n(a[0]), dtype=float) if paired else None
+            res = []
+            for j in range(X.shape[1]):
+                aj = ((_r(Y[:, j].reshape(-1, 1)),) + tuple(a[1:])) if paired else a
+                r = base(_r(X[:, j].reshape(-1, 1)), *aj, nargout=max(nargout, 1))
+                res.append(r if type(r) is tuple else (r,))
+            outs = []
+            for k in range(len(res[0])):
+                vals = [r[k] for r in res]
+                if type(vals[0]) is MStruct:
+                    outs.append(MStruct({f: _r(np.hstack([np.asarray(_n(v.f[f]), dtype=float).reshape(-1, 1) for v in vals]))
+                                         if np.asarray(_n(vals[0].f[f])).size == 1 else vals[0].f[f] for f in vals[0].f}))
+                else:
+                    outs.append(_r(np.hstack([np.asarray(_n(v), dtype=float).reshape(-1, 1) for v in vals])))
+            return tuple(outs[:nargout]) if nargout > 1 else outs[0]
+        return base(x, *a, nargout=nargout)
+    _BI[name] = w
+
+for _cw in ('ttest', 'ztest', 'vartest', 'jbtest', 'lillietest'):
+    _colwise(_cw)
+
+_lbq0 = _BI['lbqtest']
+@bi('lbqtest')
+def _b_lbq_vec(res, *a, nargout=1):
+    _, o = _nv_opts(list(a))
+    if 'lags' in o and np.asarray(_n(o['lags'])).size > 1:
+        Ls = _flat(o['lags'])
+        dofs = _flat(o['dof']) if 'dof' in o else Ls
+        outs = []
+        for L, d in zip(Ls, dofs):
+            rest = []
+            for k_, v in o.items():
+                if k_ not in ('lags', 'dof'):
+                    rest += [k_, v]
+            r = _lbq0(res, 'Lags', float(L), 'Dof', float(d), *rest, nargout=4)
+            outs.append(r)
+        cols = [_r(np.array([[float(r[k]) for r in outs]])) for k in range(4)]
+        return tuple(cols[:nargout]) if nargout > 1 else cols[0]
+    return _lbq0(res, *a, nargout=nargout)
+
+# ---- inputParser (a handle class built on the classdef runtime)
+def _ip_ctor(obj, nargout=1):
+    obj.p.update({'Results': MStruct({}), 'Unmatched': MStruct({}), 'UsingDefaults': MCell(np.empty((1, 0), dtype=object)),
+                  'KeepUnmatched': False, 'FunctionName': '', 'CaseSensitive': False, 'PartialMatching': True, 'StructExpand': True,
+                  'Parameters': MCell(np.empty((1, 0), dtype=object))})
+    obj.p['_spec'] = []
+    return obj
+
+def _ip_add(kind):
+    def f(obj, name, *a, nargout=0):
+        nm = _s(name)
+        default = None; validator = None
+        if kind == 'required':
+            validator = a[0] if a else None
+        else:
+            default = a[0] if a else np.zeros((0, 0))
+            validator = a[1] if len(a) > 1 and type(a[1]) is not str else None
+        obj.p['_spec'].append((kind, nm, default, validator))
+        names = [s_[1] for s_ in obj.p['_spec']]
+        obj.p['Parameters'] = MCell(np.array([sorted(names)], dtype=object))
+        return None
+    return f
+
+def _ip_validate(fn, v, nm, pos=None):
+    if fn is None:
+        return
+    try:
+        r = _callf(fn, v)
+    except MError as ex:
+        raise MError("The value of '%s' is invalid. %s" % (nm, ex))
+    if r is not None and not (type(r) is np.ndarray and r.size == 0) and not _t(r):
+        raise MError("The value of '%s' is invalid. It must satisfy the function: %s." % (nm, getattr(fn, 'src', 'validator')))
+
+def _ip_parse(obj, *args, nargout=0):
+    spec = obj.p['_spec']
+    res = {}
+    used_default = []
+    args = list(args)
+    i = 0
+    req = [s_ for s_ in spec if s_[0] == 'required']
+    opt = [s_ for s_ in spec if s_[0] == 'optional']
+    par = {s_[1].lower(): s_ for s_ in spec if s_[0] == 'parameter'}
+    if len(args) < len(req):
+        raise MError('Not enough input arguments.')
+    for s_ in req:
+        _ip_validate(s_[3], args[i], s_[1]); res[s_[1]] = args[i]; i += 1
+    for s_ in opt:
+        if i < len(args) and not (type(args[i]) is str and args[i].lower() in par):
+            _ip_validate(s_[3], args[i], s_[1]); res[s_[1]] = args[i]; i += 1
+        else:
+            res[s_[1]] = s_[2]; used_default.append(s_[1])
+    unmatched = {}
+    if i < len(args) and type(args[i]) is MStruct and _t(obj.p['StructExpand']):
+        st = args[i]; i += 1
+        flat = []
+        for k_, v in st.f.items():
+            flat += [k_, v]
+        args = args[:i] + flat + args[i:]
+    while i < len(args):
+        k_ = args[i]
+        if type(k_) is not str:
+            raise MError('Expected a parameter name, followed by a value.')
+        if i + 1 >= len(args):
+            raise MError("No value was given for '%s'. Name-value pair arguments require a name followed by a value." % k_)
+        key = k_.lower()
+        match = [n for n in par if n == key] or ([n for n in par if n.startswith(key)] if _t(obj.p['PartialMatching']) else [])
+        if len(match) == 1:
+            s_ = par[match[0]]
+            _ip_validate(s_[3], args[i + 1], s_[1]); res[s_[1]] = args[i + 1]
+        elif _t(obj.p['KeepUnmatched']):
+            unmatched[k_] = args[i + 1]
+        else:
+            raise MError("'%s' is not a recognized parameter. For a list of valid name-value pair arguments, see the documentation for this function." % k_)
+        i += 2
+    for n, s_ in par.items():
+        if s_[1] not in res:
+            res[s_[1]] = s_[2]; used_default.append(s_[1])
+    obj.p['Results'] = MStruct({k_: res[k_] for k_ in sorted(res)})
+    obj.p['Unmatched'] = MStruct(unmatched)
+    obj.p['UsingDefaults'] = MCell(np.array([used_default], dtype=object)) if used_default else MCell(np.empty((1, 0), dtype=object))
+    return None
+
+_classdef('inputParser', ['handle'], [(n, None, []) for n in ('Results', 'Unmatched', 'UsingDefaults', 'KeepUnmatched', 'FunctionName',
+                                                                'CaseSensitive', 'PartialMatching', 'StructExpand', 'Parameters')],
+          [('inputParser', lambda *a, nargout=1, _self=None: _ip_ctor(_self), [], False),
+           ('addRequired', _ip_add('required'), [], False), ('addOptional', _ip_add('optional'), [], False),
+           ('addParameter', _ip_add('parameter'), [], False), ('addParamValue', _ip_add('parameter'), [], False),
+           ('parse', _ip_parse, [], False)], [], '')
+_BUILTIN_CLASSES = {'inputParser': _CLS['inputParser']}
+_UF.pop('inputParser', None); _UFP.pop('inputParser', None)
+_BI['inputParser'] = lambda *a, nargout=1: _construct(_BUILTIN_CLASSES['inputParser'], list(a))
+
+_reset_defs_d2 = reset_definitions
+def reset_definitions():
+    r = _reset_defs_d2()
+    _CLS.update(_BUILTIN_CLASSES)
+    return r
+
+_obj_propvals_d2 = _obj_propvals
+def _obj_propvals(o):
+    pv = _obj_propvals_d2(o)
+    pv.pop('_spec', None)
+    return pv
+
+# ---- yyaxis (two y axes)
+class _YYList(list):
+    def __init__(self, ax, items):
+        list.__init__(self, items)
+        self.ax = ax
+    def append(self, tr):
+        if type(tr) is dict and 'y2' not in tr:
+            tr['y2'] = self.ax.get('yyside') == 'right'
+        list.append(self, tr)
+
+@bi('yyaxis')
+def _b_yyaxis(*a, nargout=0):
+    args = [x for x in a if type(x) is str]
+    side = _s(args[-1]).lower() if args else 'left'
+    if side not in ('left', 'right'):
+        raise MError("yyaxis: side must be 'left' or 'right'.")
+    ax = _gca()
+    if not ax.get('yy'):
+        ax['yy'] = True
+        for tr in ax['traces']:
+            tr.setdefault('y2', False)
+        ax['traces'] = _YYList(ax, ax['traces'])
+        ax['ylabel2'] = ''; ax['ylim2'] = None
+    ax['yyside'] = side
+    _touch()
+    return None
+
+_prep_ax_yy0 = _prep_ax
+def _prep_ax():
+    ax = _gca()
+    if ax.get('yy'):
+        if not ax['hold']:
+            right = ax.get('yyside') == 'right'
+            keep = [t for t in ax['traces'] if bool(t.get('y2')) != right]
+            ax['traces'] = _YYList(ax, keep)
+        _touch()
+        return ax
+    return _prep_ax_yy0()
+
+def _yy_wrap(name, key):
+    base = _BI[name]
+    def w(*a, nargout=0 if name == 'ylabel' else 1):
+        ax = _gca()
+        if ax.get('yy') and ax.get('yyside') == 'right':
+            old = ax[key]
+            r = base(*a, nargout=nargout)
+            new = ax[key]
+            if a:
+                ax[key + '2'] = new; ax[key] = old
+            elif key == 'ylim':
+                return _r(np.array([ax['ylim2'] or [0.0, 1.0]], dtype=float))
+            return r
+        return base(*a, nargout=nargout)
+    _BI[name] = w
+_yy_wrap('ylabel', 'ylabel')
+_yy_wrap('ylim', 'ylim')
+
+_fig_json_yy0 = _fig_json
+def _fig_json(fig):
+    d = _fig_json_yy0(fig)
+    for axd, key in zip(d['axes'], [k for k in fig['axorder'] if k in fig['axes']]):
+        ax = fig['axes'][key]
+        if ax.get('yy'):
+            axd['ylabel2'] = _tex_html(ax.get('ylabel2', ''))
+            axd['traces'] = [dict(t) for t in axd['traces']]
+    return d
+
+_init_ns()
+
+_ws_value_d2 = _ws_value
+def _ws_value(v):
+    if type(v) is MStruct and type(v.h) is dict and v.h.get('model') in ('garch', 'gjr', 'egarch', 'vecm', 'dtmc', 'varm', 'arima'):
+        return '1×1 %s' % _class(v)
+    return _ws_value_d2(v)
 _init_ns()

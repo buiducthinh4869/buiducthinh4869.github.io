@@ -63,8 +63,8 @@
     subs.forEach(function (s) {
       if (s.fig && !s.fig.isConnected) return;
       var f = function () { try { s.fn(st, why); } catch (e) { T.warn(e); } };
-      if (why === "play" && s.fig && !T.near(s.fig)) { T.whenSeen(s.fig, function () { s.fn(st, "y"); }); return; }
-      if (s.fig) T.whenSeen(s.fig, f); else f();
+      if (why === "play" && s.fig && !T.near(s.fig)) { T.whenSeen(s.fig, function () { s.fn(st, "y"); }, "y"); return; }
+      if (s.fig) T.whenSeen(s.fig, f, "y"); else f();
     });
   }
   // the page year for any figure: TA.timebar(fig, {id, onChange}) returns {st, set, stop, setBounds}

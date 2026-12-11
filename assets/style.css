@@ -1630,8 +1630,8 @@ html:not(.js) .housing-teaser > :not(figcaption), .housing-failed .housing-tease
 .ta-sky .cp-sky-map { height: min(calc(100vh - 7.5rem), 760px); min-height: 460px; }   /* tall enough for the whole globe under the bar at the top */
 @media (max-width: 599px) { .ta-sky .cp-sky-map { height: 62vh; min-height: 340px; } }
 /* section 3: ten largest exports per chosen country (trade_race.js) */
-.ta-race-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 390px), 1fr)); gap: 1.6rem 2.6rem; }
-.ta-race-one { grid-template-columns: minmax(0, 40rem); }
+.ta-race-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.8rem 2.6rem; }
+@media (min-width: 760px) { .ta-race-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }   /* two side by side, more countries in rows below (Thinh, 2026-12-11) */
 .ta-race-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 0.8rem; padding-left: 0.55rem; border-left: 4px solid var(--ink); margin-bottom: 0.3rem; }
 .ta-race-n { font-family: var(--serif); font-size: 1.25rem; }
 .ta-race-t { font-family: var(--sans); font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }

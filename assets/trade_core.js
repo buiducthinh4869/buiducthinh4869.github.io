@@ -243,11 +243,20 @@
   };
   // run fn now if the figure is on or near the screen, else once it comes near (keeps Play and country changes light)
   T.near = function (e) { var r = e.getBoundingClientRect(), h = window.innerHeight || 800; return r.bottom > -400 && r.top < h + 400; };
-  T.whenSeen = function (e, fn) {
-    if (!("IntersectionObserver" in window) || T.near(e)) { e._pend = null; fn(); return; }
-    var had = !!e._pend; e._pend = fn;
+  // one pending job per kind ("draw": a full redraw after a change of countries, focus or language; "y": a year
+  // update): a later year change no longer wipes out a pending redraw (bug of 2026-12-11: section 3 kept one country)
+  T.whenSeen = function (e, fn, kind) {
+    kind = kind || "draw";
+    if (!("IntersectionObserver" in window) || T.near(e)) { if (e._pend) delete e._pend[kind]; fn(); return; }
+    var had = !!e._pend && Object.keys(e._pend).length > 0;
+    e._pend = e._pend || {}; e._pend[kind] = fn;
     if (had) return;
-    var io = new IntersectionObserver(function (es) { if (es.some(function (x) { return x.isIntersecting; })) { io.disconnect(); var f = e._pend; e._pend = null; if (f) f(); } }, { rootMargin: "400px" });
+    var io = new IntersectionObserver(function (es) {
+      if (!es.some(function (x) { return x.isIntersecting; })) return;
+      io.disconnect(); var p = e._pend || {}; e._pend = {};
+      if (p.draw) p.draw();
+      Object.keys(p).forEach(function (k) { if (k !== "draw") p[k](); });
+    }, { rootMargin: "400px" });
     io.observe(e);
   };
   // mount(id, [json names], draw(fig, data...)): lazy; redraw on width and language change; one retry on failure

@@ -19,7 +19,10 @@
     q_take: "{c} held {m} chokepoint products in {y} ({m0} in {y0}).", q_take0: "{c} held no chokepoint product in {y}.", q_other: "Other countries",
     q_card: "{n} products with {s} or more of world exports", h_title: "In {y}, the median market for parts and materials had an HHI of {a}, against {b} for consumer goods",
     h_take: "{c} was the largest seller of {n} products in {y}; {m} of them parts and materials.", h_ring: "Largest seller: {c}", h_world: "All world",
-    h_cx: "{c} exports:", h_cs: "{c}'s share of world exports:", h_hhiw: "World market HHI:", h_leadw: "Largest seller in the world:",
+    h_vx: "{c} exports:", h_vi: "{c} imports:", h_rcax: "{c} RCA:", h_rcai: "{c} import RCA:", h_ofw: "{p} of the world", h_hhiw: "World market HHI:",
+    h_1x: "Largest exporter, {c}:", h_2x: "Second largest exporter, {c}:", h_1i: "Largest buyer, {c}:", h_2i: "Second largest buyer, {c}:", h_wait: "Loading the largest exporter…", h_waiti: "Loading the largest buyer…",
+    h_from: "{c} buys {p} of it from {s}.", h_titlei: "In {y}, {c} bought a large share (import RCA of 1 or more) of {n} products; the median HHI of their sellers' markets was {a} for parts and materials and {b} for consumer goods",
+    h_takei: "In {y}, one supplier gave {c} half or more of its purchases of {n} of these products; {m} of them parts and materials.", h_ringi: "One supplier gives {c} half or more", h_sizei: "Dot area: imports of the product by {c}; only products with import RCA of 1 or more.",
     h_takew: "In {y}, {n} products: each dot is a world market.", h_titlec: "In {y}, {c} specialised in {n} products; their median market HHI was {a} for parts and materials and {b} for consumer goods",
     h_none: "{c}: no product with RCA of 1 or more in {y}.", h_size: "Dot area: exports of the product by {c}; only products with RCA of 1 or more.",
     h_med: "Median", h_dotcol: "Dot colour: the product's chapter, as in section 1.", h_lead: "Largest seller:", h_hhi: "HHI:", h_axis: "Market concentration (HHI), log scale: fewer sellers to the right",
@@ -40,7 +43,10 @@
     q_take: "{c} nắm {m} sản phẩm điểm nghẽn năm {y} ({m0} năm {y0}).", q_take0: "{c} không nắm sản phẩm điểm nghẽn nào năm {y}.", q_other: "Các nước khác",
     q_card: "{n} sản phẩm có từ {s} xuất khẩu thế giới", h_title: "Năm {y}, thị trường linh kiện và nguyên liệu ở mức trung vị có HHI {a}, so với {b} của hàng tiêu dùng",
     h_take: "{c} là nước bán lớn nhất của {n} sản phẩm năm {y}; {m} trong số đó là linh kiện và nguyên liệu.", h_ring: "Nước bán lớn nhất: {c}", h_world: "Toàn thế giới",
-    h_cx: "Xuất khẩu của {c}:", h_cs: "Thị phần thế giới của {c}:", h_hhiw: "HHI của thị trường thế giới:", h_leadw: "Nước bán lớn nhất thế giới:",
+    h_vx: "Xuất khẩu của {c}:", h_vi: "Nhập khẩu của {c}:", h_rcax: "RCA của {c}:", h_rcai: "RCA nhập khẩu của {c}:", h_ofw: "{p} của thế giới", h_hhiw: "HHI của thị trường thế giới:",
+    h_1x: "Nước xuất khẩu lớn nhất, {c}:", h_2x: "Nước xuất khẩu lớn thứ hai, {c}:", h_1i: "Nước mua lớn nhất, {c}:", h_2i: "Nước mua lớn thứ hai, {c}:", h_wait: "Đang tải nước xuất khẩu lớn nhất…", h_waiti: "Đang tải nước mua lớn nhất…",
+    h_from: "{c} mua {p} mặt hàng này từ {s}.", h_titlei: "Năm {y}, {c} mua tỷ trọng lớn (RCA nhập khẩu từ 1 trở lên) ở {n} sản phẩm; HHI trung vị của thị trường người bán các sản phẩm đó là {a} với linh kiện và nguyên liệu, {b} với hàng tiêu dùng",
+    h_takei: "Năm {y}, một nhà cung cấp chiếm từ một nửa lượng mua của {c} ở {n} sản phẩm trong số này; {m} trong số đó là linh kiện và nguyên liệu.", h_ringi: "Một nhà cung cấp chiếm từ một nửa lượng mua của {c}", h_sizei: "Diện tích chấm: nhập khẩu sản phẩm đó của {c}; chỉ các sản phẩm có RCA nhập khẩu từ 1 trở lên.",
     h_takew: "Năm {y}, {n} sản phẩm: mỗi chấm là một thị trường thế giới.", h_titlec: "Năm {y}, {c} chuyên môn hóa vào {n} sản phẩm; HHI trung vị của các thị trường đó là {a} với linh kiện và nguyên liệu, {b} với hàng tiêu dùng",
     h_none: "{c}: không có sản phẩm nào có RCA từ 1 trở lên năm {y}.", h_size: "Diện tích chấm: xuất khẩu sản phẩm đó của {c}; chỉ các sản phẩm có RCA từ 1 trở lên.",
     h_med: "Trung vị", h_dotcol: "Màu chấm: chương của sản phẩm, như ở mục 1.", h_lead: "Nước bán lớn nhất:", h_hhi: "HHI:", h_axis: "Mức tập trung thị trường (HHI), thang logarit: càng sang phải càng ít người bán",
@@ -222,27 +228,50 @@
     function draw() {
       var v = fig._hv, y = tb.st.y;
       if (v === "world") { paint(y, null, null); return; }
-      T.loadC(v).then(function (cf) { if (fig._hv === v && tb.st.y === y) paint(y, v, cf); }).catch(function (e) { T.fail(fig, e); });
+      var im = T.imp && T.imp();   // Imports: the country's purchases (Thinh, 2026-12-11: "the same for imports")
+      (im ? T.loadCI(v) : T.loadC(v)).then(function (cf) { if (fig._hv === v && tb.st.y === y && im === (T.imp && T.imp())) paint(y, v, cf, im); }).catch(function (e) { T.fail(fig, e); });
     }
-    function paint(y, iso, cf) {
+    // the hover card (Thinh, 2026-12-11): the country's value (share of the world) and RCA, the same for the largest
+    // exporter (buyer, with Imports) of the product, or for the second largest when the country itself is first; then
+    // the world market's HHI. Peer numbers come from p/<hs4>.json or pi/<hs4>.json, loaded on first hover.
+    var peer = {}, cur = null;
+    function key(k, im) { return (im ? "i" : "e") + k; }
+    function peers(k, im) { return (im ? T.loadKI(k) : T.loadK(k)).then(function (f) { peer[key(k, im)] = f || { y: {} }; }, function () { peer[key(k, im)] = { y: {} }; }); }
+    function vs(x, s) { return T.usd(x) + " (" + T.t("h_ofw", { p: T.pct(s, 1) }) + ")"; }
+    function card(d, iso, y, im) {
+      if (!iso) return T.card({ h: T.pshort(d.k, 56) + " (HS " + d.k + ")", sw: T.CH(d.k), rows: [[T.t("h_hhi"), T.nf(d.h, 3)], [T.t("h_lead"), d.lead == null ? "–" : T.C.rows[d.lead][T.vi() ? 2 : 1] + " (" + T.pct(d.ls, 0) + ")"]], m: [T.t(d.g)] });
+      var c = T.cname(iso), rows = [[T.t(im ? "h_vi" : "h_vx", { c: c }), vs(d.x, d.s)], [T.t(im ? "h_rcai" : "h_rcax", { c: c }), T.rca(d.rca)]];
+      var f = peer[key(d.k, im)], m = [];
+      if (f) {
+        var list = ((f.y || {})[String(y)] || []).map(im ? T.irow : T.prow || function (r) { return { i: r[0], x: r[1], s: r[2], rca: r[3] }; });
+        var first = list[0], o = first && first.i === iso ? list[1] : first, lab = first && first.i === iso ? (im ? "h_2i" : "h_2x") : (im ? "h_1i" : "h_1x");
+        if (o) { var n = T.cname(o.i); rows.push([T.t(lab, { c: n }), vs(o.x, o.s)]); rows.push([T.t(im ? "h_rcai" : "h_rcax", { c: n }), T.rca(o.rca)]); }
+      } else m.push(T.t(im ? "h_waiti" : "h_wait"));
+      rows.push([T.t("h_hhiw"), T.nf(d.h, 3)]);
+      if (im && d.sup) m.unshift(T.t("h_from", { s: T.cname(d.sup), p: T.pct(d.dep, 0), c: c }));
+      m.push(T.t(d.g));
+      return T.card({ h: T.pshort(d.k, 56) + " (HS " + d.k + ")", sw: T.CH(d.k), rows: rows, m: m });
+    }
+    function paint(y, iso, cf, im) {
       var j = yi(y), plot = T.plot(fig), W = plot.clientWidth, nar = T.narrow(W), ci = iso ? T.cix[iso] : -1, pts = [], mine;
       if (!iso) {
         T.P.rows.forEach(function (p, n) { var h = HH.hhi[n][j]; if (h != null && h > 0 && p[3]) pts.push({ k: p[0], g: p[3], h: h, lead: HH.lead[n][j], ls: HH.lead_s[n][j], u: hash(p[0]) }); });
       } else {
-        (cf.y[String(y)] || []).map(T.crow).forEach(function (r) {
+        (cf.y[String(y)] || []).map(im ? T.icrow : T.crow).forEach(function (r) {
           var n = T.kix[r.k], p = T.P.rows[n]; if (n == null || !(r.rca >= 1) || !p[3]) return;
           var h = HH.hhi[n][j]; if (h == null || !(h > 0)) return;
-          pts.push({ k: r.k, g: p[3], h: h, lead: HH.lead[n][j], ls: HH.lead_s[n][j], u: hash(r.k), x: r.x, rca: r.rca, s: r.s });
+          pts.push({ k: r.k, g: p[3], h: h, lead: HH.lead[n][j], ls: HH.lead_s[n][j], u: hash(r.k), x: r.x, rca: r.rca, s: r.s, dep: r.dep, sup: r.sup });
         });
       }
       var med = {}; G.forEach(function (g) { med[g] = d3.median(pts.filter(function (d) { return d.g === g; }), function (d) { return d.h; }); });
-      mine = iso ? pts.filter(function (d) { return d.lead === ci; }) : [];
+      // rings: exports, the country is the world's largest seller; imports, one supplier gives half or more of its purchases
+      mine = iso ? pts.filter(function (d) { return im ? d.dep >= 0.5 : d.lead === ci; }) : [];
       if (!iso) {
         T.title(fig, T.t("h_title", { y: y, a: T.nf(med.int, 3), b: T.nf(med.cons, 3) }));
         T.take(fig, T.t("h_takew", { y: y, n: pts.length }));
       } else {
-        T.title(fig, pts.length ? T.t("h_titlec", { c: T.cname(iso), y: y, n: pts.length, a: med.int == null ? "–" : T.nf(med.int, 3), b: med.cons == null ? "–" : T.nf(med.cons, 3) }) : T.t("h_none", { c: T.cname(iso), y: y }));
-        T.take(fig, T.t("h_take", { c: T.cname(iso), n: mine.length, y: y, m: mine.filter(function (d) { return d.g === "int"; }).length }));
+        T.title(fig, pts.length ? T.t(im ? "h_titlei" : "h_titlec", { c: T.cname(iso), y: y, n: pts.length, a: med.int == null ? "–" : T.nf(med.int, 3), b: med.cons == null ? "–" : T.nf(med.cons, 3) }) : T.t("h_none", { c: T.cname(iso), y: y }));
+        T.take(fig, T.t(im ? "h_takei" : "h_take", { c: T.cname(iso), n: mine.length, y: y, m: mine.filter(function (d) { return d.g === "int"; }).length }));
       }
       if (!pts.length) return;
       var m = { l: nar ? 8 : 150, r: 12, t: nar ? 22 : 8, b: 24 }, band = nar ? 112 : 86, H = m.t + band * G.length + m.b;
@@ -270,17 +299,18 @@
         var p = d3.pointer(ev), d = pts[del.find(p[0], p[1])];
         if (!d || Math.hypot(d.cx - p[0], d.cy - p[1]) > 14) { hl.attr("visibility", "hidden"); T.tip.hide(); return; }
         hl.attr("cx", d.cx).attr("cy", d.cy).attr("r", d.r + 3).attr("visibility", "visible");
-        // a country tab: the country's own numbers first, then the world market they sit in (Thinh, 2026-12-11: the
-        // world's largest seller read as if it were the country's)
-        var lead = [T.t(iso ? "h_leadw" : "h_lead"), d.lead == null ? "–" : (d.lead === ci ? T.cname(iso) : T.C.rows[d.lead][T.vi() ? 2 : 1]) + " (" + T.pct(d.ls, 0) + ")"];
-        var rows = iso ? [[T.t("h_cx", { c: T.cname(iso) }), T.usd(d.x)], [T.t("h_cs", { c: T.cname(iso) }), T.pct(d.s, 1)], [T.t("rca"), T.rca(d.rca)], [T.t("h_hhiw"), T.nf(d.h, 3)], lead]
-          : [[T.t("h_hhi"), T.nf(d.h, 3)], lead];
-        T.tip.show(ev, T.card({ h: T.pshort(d.k, 56) + " (HS " + d.k + ")", sw: T.CH(d.k), rows: rows, m: [T.t(d.g)] }));
-      }).on("pointerleave", function () { hl.attr("visibility", "hidden"); T.tip.hide(); });
-      T.key(plot, iso ? [{ k: "ring", c: T.ink(T.ccol(iso)), t: T.t("h_ring", { c: T.cname(iso) }) }, { k: "text", t: T.t("h_size", { c: T.cname(iso) }) }, { k: "text", t: T.t("h_dotcol") }]
+        T.tip.show(ev, card(d, iso, y, im));
+        if (iso && !peer[key(d.k, im)]) peers(d.k, im).then(function () { if (cur === d) T.tip.show(ev, card(d, iso, y, im)); });
+        cur = d;
+      }).on("pointerleave", function () { cur = null; hl.attr("visibility", "hidden"); T.tip.hide(); });
+      T.key(plot, iso ? [{ k: "ring", c: T.ink(T.ccol(iso)), t: T.t(im ? "h_ringi" : "h_ring", { c: T.cname(iso) }) }, { k: "text", t: T.t(im ? "h_sizei" : "h_size", { c: T.cname(iso) }) }, { k: "text", t: T.t("h_dotcol") }]
         : [{ k: "text", t: T.t("h_dotcol") }]);
     }
-    if (!fig._ht) { fig._ht = 1; T.on("cs", function () { if (fig._hv !== "world" && !T.chosen(fig._hv)) fig._hv = "world"; tabs(); draw(); }); }
+    if (!fig._ht) {
+      fig._ht = 1;
+      T.on("cs", function () { if (fig._hv !== "world" && !T.chosen(fig._hv)) fig._hv = "world"; tabs(); draw(); });
+      if (T.on && T.imp) T.on("tm", function () { if (fig._hv !== "world") T.whenSeen(fig, draw); });
+    }
     draw();
   });
 

@@ -15,7 +15,7 @@
     en: {
       lvl: "Level", lv_p: "Provinces", lv_d: "Districts", yr: "Year", allY: "All years",
       lgN: "Median asking price per m², adjusted (million VND)", lgNS: "Price per m² (million VND)", few: "Fewer than 5 listings", core: "Hanoi and Ho Chi Minh City: see sections 1 to 5",
-      hgtN: "Column height: price per m². Ground colour: the same value.", rankT: "Highest, {y}", rankP: "provinces with 30+ listings",
+      hgtN: "Column height: price per m². Ground colour: the same value.", rankT: "Highest, {y}", rankP: "provinces with 30+ listings", rankU: "million VND per m² · listings",
       nL: "Listings", vL: "Adjusted median per m²", rk: "Rank", of: "of {k}", prov: "Province", none: "No listings", mvn: " million VND",
       lgW: "Ward price index (city = 1.00), houses and land 2024–2026", lgR: "Distance to the nearest station", r1: "1 km", r2: "2 km", r4: "4 km",
       rNote: "The chart above compares listings within 1 km and 1–2 km of a station with listings 2–4 km away.",
@@ -31,7 +31,7 @@
     vi: {
       lvl: "Cấp", lv_p: "Tỉnh", lv_d: "Huyện", yr: "Năm", allY: "Mọi năm",
       lgN: "Giá rao trung vị mỗi m², đã điều chỉnh (triệu đồng)", lgNS: "Giá mỗi m² (triệu đồng)", few: "Dưới 5 tin", core: "Hà Nội và TP.HCM: xem các mục 1 đến 5",
-      hgtN: "Chiều cao cột: giá mỗi m². Màu nền: cùng giá trị.", rankT: "Cao nhất, {y}", rankP: "tỉnh có từ 30 tin",
+      hgtN: "Chiều cao cột: giá mỗi m². Màu nền: cùng giá trị.", rankT: "Cao nhất, {y}", rankP: "tỉnh có từ 30 tin", rankU: "triệu đồng mỗi m² · số tin",
       nL: "Số tin", vL: "Trung vị điều chỉnh mỗi m²", rk: "Thứ hạng", of: "trên {k}", prov: "Tỉnh", none: "Không có tin", mvn: " triệu đồng",
       lgW: "Chỉ số giá phường (thành phố = 1,00), nhà và đất 2024–2026", lgR: "Khoảng cách tới ga gần nhất", r1: "1 km", r2: "2 km", r4: "4 km",
       rNote: "Biểu đồ phía trên so sánh các tin trong 1 km và 1–2 km quanh ga với các tin cách ga 2–4 km.",
@@ -188,10 +188,11 @@
     function drawRank(arr) {
       rank.textContent = "";
       rank.appendChild(H.el("div", "hs-mrank-t", tx("rankT", { y: st.y === "all" ? "2019–2026" : st.y })));
+      rank.appendChild(H.el("div", "hs-mrank-u", tx("rankU")));
       var ol = rank.appendChild(H.el("ol")), k = plot.clientWidth < 600 ? 5 : 8;
       arr.slice(0, k).forEach(function (r, j) {
         var li = ol.appendChild(H.el("li")), b = li.appendChild(H.el("button", null));
-        b.type = "button"; b.appendChild(H.el("span", "hs-mrank-n", pv(N.prov[r[0]].name))); b.appendChild(H.el("span", "hs-mrank-v", H.nf(r[1][0], 1)));
+        b.type = "button"; b.appendChild(H.el("span", "hs-mrank-n", pv(N.prov[r[0]].name))); b.appendChild(H.el("span", "hs-mrank-v", H.nf(r[1][0], 1))); b.appendChild(H.el("span", "hs-mrank-c", H.nf(r[1][1])));
         var sw = H.el("span", "hs-mrank-sw"); sw.style.background = H.RAMP[Math.min(H.RAMP.length - 1, d3.bisectRight(breaks(), r[1][0]))]; b.insertBefore(sw, b.firstChild);
         b.addEventListener("click", function () { fly(r[0]); });
         b.addEventListener("mouseenter", function () { hl(r[0]); }); b.addEventListener("mouseleave", function () { hl(null); });

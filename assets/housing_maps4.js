@@ -25,7 +25,7 @@
       b_near: "0–1 km (compared)", b_mid: "1–2 km (compared)", b_ctrl: "2–4 km (comparison)", b_out: "beyond 4 km (not used)",
       est: "After opening vs 2–4 km", fewW: "fewer than 5 listings: no figure",
       srcM: "Source: stations and lines from OpenStreetMap; ward price index as section 1 (listings 2024–2026); ward boundaries after July 2025 (vietnamese-provinces-database, MIT); author's calculations.",
-      noteM: "Rings: distance to the nearest station of the chosen line, the groups compared in the chart above. Ground colour and column height: the ward's median asking price per m² of houses and land against the city, as in section 1. Hover or tap a ward or a station for its numbers. Drag to move; + and − or two fingers to zoom.",
+      noteM: "Rings: distance to the nearest station of the chosen line. Colour and height: ward price index, as in section 1. Hover or tap a ward or station for its numbers.",
       cbd: "City centre"
     },
     vi: {
@@ -41,7 +41,7 @@
       b_near: "0–1 km (được so sánh)", b_mid: "1–2 km (được so sánh)", b_ctrl: "2–4 km (nhóm so sánh)", b_out: "xa hơn 4 km (không dùng)",
       est: "Sau khai trương so với 2–4 km", fewW: "dưới 5 tin: không có số",
       srcM: "Nguồn: ga và tuyến từ OpenStreetMap; chỉ số giá phường như mục 1 (tin 2024–2026); ranh giới phường sau tháng 7/2025 (vietnamese-provinces-database, giấy phép MIT); tác giả tính toán.",
-      noteM: "Vành: khoảng cách tới ga gần nhất của tuyến đã chọn, chính là các nhóm được so sánh ở biểu đồ phía trên. Màu nền và chiều cao cột: giá rao trung vị mỗi m² của nhà và đất trong phường so với cả thành phố, như mục 1. Di chuột hoặc chạm vào một phường hay một ga để xem số. Kéo để di chuyển; nút + và − hoặc hai ngón tay để thu phóng.",
+      noteM: "Vành: khoảng cách tới ga gần nhất của tuyến đã chọn. Màu và chiều cao: chỉ số giá phường, như mục 1. Di chuột hoặc chạm vào phường hay ga để xem số.",
       cbd: "Trung tâm thành phố"
     }
   };

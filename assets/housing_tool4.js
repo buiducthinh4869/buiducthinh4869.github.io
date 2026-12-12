@@ -57,7 +57,7 @@
       tM: "A listing close to this home in place and size.", tNear: "Another listing of this type nearby.", tKm: "Distance from the chosen place",
       take: "A home like this is valued at about {v} billion VND (90% range {a} to {b}).",
       srcT: "Source: valuation model 4.0 (gradient-boosted trees on 2019–2026 listings from batdongsan.com.vn, mogi.vn and alonhadat.com.vn; OpenStreetMap distances); similar listings from the mogi.vn scan of 15 October 2026; author's calculations.",
-      noteT: "The model reads the type, area, rooms, floors, frontage, the road in front, legal papers, facing, the ward and former district, the street if known, distances to places, and the quarter; the value is for early 2026, as a listing on mogi.vn would ask. A guide to asking prices, not an appraisal."
+      noteT: "Model value for early 2026 at mogi.vn asking levels, from the fields above. A guide to asking prices, not an appraisal."
     },
     vi: {
       loading: "Đang tải mô hình…", city: "Thành phố", district: "Quận, huyện cũ", anyDist: "Mọi quận, huyện cũ", ward: "Phường, xã (mới)",
@@ -93,7 +93,7 @@
       tM: "Một tin gần căn nhà này về vị trí và diện tích.", tNear: "Một tin cùng loại khác ở gần.", tKm: "Khoảng cách tới nơi đã chọn",
       take: "Một căn như thế này có giá trị khoảng {v} tỷ đồng (khoảng 90%: {a} đến {b}).",
       srcT: "Nguồn: mô hình định giá 4.0 (gradient boosting trên tin rao 2019–2026 từ batdongsan.com.vn, mogi.vn và alonhadat.com.vn; khoảng cách từ OpenStreetMap); tin tương tự từ đợt quét mogi.vn ngày 15/10/2026; tác giả tính toán.",
-      noteT: "Mô hình đọc loại nhà, diện tích, số phòng, số tầng, mặt tiền, đường trước nhà, giấy tờ, hướng nhà, phường và quận cũ, con đường nếu biết, khoảng cách tới các tiện ích và quý; giá trị tính cho đầu năm 2026, theo mức một tin trên mogi.vn sẽ rao. Đây là tham khảo về giá rao, không phải thẩm định giá."
+      noteT: "Giá trị mô hình cho đầu năm 2026 theo mức giá rao trên mogi.vn, từ các trường bên trên. Tham khảo về giá rao, không phải thẩm định giá."
     }
   };
   function tx(k, o) { var s = TX[H.lang()][k]; if (s == null) s = TX.en[k] != null ? TX.en[k] : k; return o && typeof s === "string" ? V.fill(s, o) : s; }

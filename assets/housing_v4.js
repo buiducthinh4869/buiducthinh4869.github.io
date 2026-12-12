@@ -19,8 +19,8 @@
       takeA: "In {c}, listings twice as far from {am} ask about {p} {dir} per m² in the same ward and year (95% interval {lo} to {hi}).",
       more: "more", less: "less",
       srcH: "Source: listings on batdongsan.com.vn, mogi.vn and alonhadat.com.vn, 2019 to 2026; OpenStreetMap; author's calculations.",
-      noteH: "Linear regression of the log asking price per m² with fixed effects for new ward × year, source × year and type; area class, distances to places and the other recorded features (with an unknown level where a listing does not record them) held fixed; standard errors clustered by ward. Each feature uses only the listings that record it ({n} of {s}, {cov}). The figures are conditional differences between listings, consistent with what buyers pay for, but not the value of the feature itself.",
-      noteAm: "Distances to places differ within a ward only between listings placed on a street, so this panel uses those {n} listings; each figure compares listings twice as far from the place.",
+      noteH: "Gap in asking price per m² between listings with and without the feature, in the same ward, year, source and type; {n} of {s} listings record it ({cov}). A conditional difference, not the value of the feature. Method: About the data.",
+      noteAm: "This panel uses the {n} listings placed on a street; each figure compares listings twice as far from the place.",
       // tool
       ward: "Ward or commune (new)", street: "Street (optional)", anyStreet: "Not sure: use the ward centre", type: "Type of home",
       area: "Area (m²)", beds: "Bedrooms", baths: "Bathrooms", floors: "Floors", front: "Frontage (m)", road: "Road in front (m)", legal: "Legal papers",
@@ -33,11 +33,11 @@
       bad: "For this type, enter an area between {a} and {b} m² (the range of the listings the model learned from).", loading: "Loading the model…",
       lgFv: "Fair value", lgAsk: "Asking price", lgRng: "90% range",
       srcT: "Source: valuation model 4.0 (gradient boosting on 2019–2026 listings); author's calculations.",
-      noteT: "The model reads type, area, the features you give, the ward and former district, the street if known, distances to places, the source and the quarter; it values the home as of early 2026. The range is calibrated by city and type on 2025–26 listings the model had not seen: in those tests it holds the asking price of nine in ten listings. With a model trained only on earlier years (the third tab of the table below), the share falls to about three in four, so the range is a guide, not a guarantee. Earlier versions also showed the risk of sitting unsold; that measure does not fit this model and will return when repeated scans give time-on-market data.",
+      noteT: "The 90% range holds the asking price of 9 in 10 unseen 2025–26 listings, about 3 in 4 when the model sees only earlier years. A guide, not a guarantee. Method: About the data.",
       // accuracy
       sch: "Test", s_cluster: "Unseen listings", s_ward: "Unseen wards", s_time: "Later years (2025–26)",
       acT: "Accuracy on listings the model had not seen", acType: "Type", acN: "Listings", acMd: "Median error", acCov: "In 90% range", all: "All types",
-      srcA: "Source: as above.", noteA: "Unseen listings: five folds; repeated listings, including reposts with the same ward, type, area and price per m², kept in one fold. Unseen wards: five folds by ward. Later years: trained on 2019–2024, tested on 2025–26. Median error: median absolute difference between the model value and the asking price, in % of the asking price. In 90% range: share of test listings whose asking price falls in the range (target 90%)."
+      srcA: "Source: as above.", noteA: "Median error: typical gap between model value and asking price, in %. In 90% range: share of test listings whose asking price falls in the range (target 90%)."
     },
     vi: {
       city: "Thành phố", attr: "Đặc điểm", fail: "Không tải được dữ liệu cho hình này.", nums: "Số liệu của biểu đồ",
@@ -50,8 +50,8 @@
       takeA: "Ở {c}, tin xa {am} gấp đôi rao giá mỗi m² {dir} khoảng {p}, so trong cùng phường và cùng năm (khoảng 95%: {lo} đến {hi}).",
       more: "cao hơn", less: "thấp hơn",
       srcH: "Nguồn: tin rao trên batdongsan.com.vn, mogi.vn và alonhadat.com.vn, 2019 đến 2026; OpenStreetMap; tác giả tính toán.",
-      noteH: "Hồi quy tuyến tính log giá rao mỗi m² với hiệu ứng cố định phường mới × năm, nguồn × năm và loại nhà; giữ cố định nhóm diện tích, khoảng cách tới các tiện ích và các đặc điểm khác có ghi (thêm mức không rõ khi tin không ghi); sai số chuẩn gộp theo phường. Mỗi đặc điểm chỉ dùng các tin có ghi đặc điểm đó ({n} trên {s}, {cov}). Đây là chênh lệch có điều kiện giữa các tin, phù hợp với việc người mua trả tiền cho đặc điểm đó, nhưng không phải giá trị của chính đặc điểm.",
-      noteAm: "Trong một phường, khoảng cách tới tiện ích chỉ khác nhau giữa các tin gắn với một con đường, nên ô này dùng {n} tin đó; mỗi con số so sánh các tin xa tiện ích gấp đôi.",
+      noteH: "Chênh lệch giá rao mỗi m² giữa tin có và không có đặc điểm, cùng phường, năm, nguồn và loại nhà; {n} trên {s} tin có ghi ({cov}). Đây là chênh lệch có điều kiện, không phải giá trị của đặc điểm. Phương pháp: mục Về dữ liệu.",
+      noteAm: "Ô này dùng {n} tin gắn với một con đường; mỗi con số so sánh các tin xa tiện ích gấp đôi.",
       ward: "Phường, xã (mới)", street: "Đường (không bắt buộc)", anyStreet: "Không rõ: dùng tâm phường", type: "Loại nhà",
       area: "Diện tích (m²)", beds: "Phòng ngủ", baths: "Phòng tắm", floors: "Số tầng", front: "Mặt tiền (m)", road: "Đường trước nhà (m)", legal: "Giấy tờ",
       legalNa: "Không ghi", ask: "Giá rao (tỷ đồng, không bắt buộc)", opt: "Thông tin thêm", go: "Định giá",
@@ -63,10 +63,10 @@
       bad: "Với loại nhà này, nhập diện tích từ {a} đến {b} m² (khoảng của các tin mô hình đã học).", loading: "Đang tải mô hình…",
       lgFv: "Giá trị hợp lý", lgAsk: "Giá rao", lgRng: "Khoảng 90%",
       srcT: "Nguồn: mô hình định giá 4.0 (gradient boosting trên tin rao 2019–2026); tác giả tính toán.",
-      noteT: "Mô hình dùng loại nhà, diện tích, các đặc điểm bạn nhập, phường và quận cũ, con đường nếu biết, khoảng cách tới các tiện ích, nguồn tin và quý; giá trị tính cho đầu năm 2026. Khoảng giá được hiệu chỉnh theo thành phố và loại nhà trên các tin 2025–26 mà mô hình chưa thấy: trong các phép thử đó, khoảng chứa giá rao của chín trên mười tin. Với mô hình chỉ huấn luyện trên các năm trước (thẻ thứ ba của bảng dưới), tỷ lệ này giảm còn khoảng ba trên bốn, nên khoảng giá chỉ để tham khảo, không phải bảo đảm. Các phiên bản trước có thêm nguy cơ nằm lâu không bán; thước đo đó không hợp với mô hình này và sẽ quay lại khi các lần quét lặp lại cho dữ liệu thời gian treo tin.",
+      noteT: "Khoảng 90% chứa giá rao của 9 trên 10 tin 2025–26 mà mô hình chưa thấy, khoảng 3 trên 4 khi mô hình chỉ học các năm trước. Để tham khảo, không phải bảo đảm. Phương pháp: mục Về dữ liệu.",
       sch: "Kiểm tra", s_cluster: "Tin chưa thấy", s_ward: "Phường chưa thấy", s_time: "Các năm sau (2025–26)",
       acT: "Độ chính xác trên các tin mô hình chưa thấy", acType: "Loại", acN: "Số tin", acMd: "Sai số trung vị", acCov: "Nằm trong khoảng 90%", all: "Mọi loại",
-      srcA: "Nguồn: như trên.", noteA: "Tin chưa thấy: năm phần; các tin lặp lại, kể cả tin đăng lại cùng phường, loại nhà, diện tích và giá mỗi m², nằm trong cùng một phần. Phường chưa thấy: năm phần theo phường. Các năm sau: huấn luyện trên 2019–2024, kiểm tra trên 2025–26. Sai số trung vị: trung vị chênh lệch tuyệt đối giữa giá trị mô hình và giá rao, tính theo % giá rao. Nằm trong khoảng 90%: tỷ lệ tin kiểm tra có giá rao nằm trong khoảng (mục tiêu 90%)."
+      srcA: "Nguồn: như trên.", noteA: "Sai số trung vị: chênh lệch điển hình giữa giá trị mô hình và giá rao, theo %. Nằm trong khoảng 90%: tỷ lệ tin kiểm tra có giá rao trong khoảng (mục tiêu 90%)."
     }
   };
   function tx(k) { return TX[H.lang()][k] != null ? TX[H.lang()][k] : k; }

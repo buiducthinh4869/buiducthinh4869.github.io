@@ -13,13 +13,14 @@
       idx: "Price index", rng: "90% range", n: "Listings", per: "Period", first: "first period = 100",
       takeIdx: "From {a} to {b}, asking prices per m² for {g} in {c} rose about {p} (90% range {lo} to {hi}).",
       takeFall: "From {a} to {b}, asking prices per m² for {g} in {c} changed about {p} (90% range {lo} to {hi}).",
-      srcIdx: "Source: listings on batdongsan.com.vn (archived pages), mogi.vn (live and archived pages) and alonhadat.com.vn (archived pages), 2019 to 2026; author's calculations.",
-      noteIdx: "Asking prices per m², nominal (not adjusted for inflation). Each period is two years. Listings are compared with others in the same ward, of the same type, size class and source. The band holds the true index with 90% probability. If adding the listings collected live from mogi.vn in November and December 2026 moves a period outside the band, the line leaves them out.",
-      noLive: "",
+      srcIdx: "Source: listings on batdongsan.com.vn, mogi.vn and alonhadat.com.vn (archived pages; the live mogi.vn scans are left out, see the note), 2019 to 2026; author's calculations.",
+      noteIdx: "Asking prices per m², nominal (not adjusted for inflation). Each period is two years. Listings are compared with others in the same ward, of the same type, size class and source. The band holds the true index with 90% probability.",
+      noLive: "{c}, every line: the listings collected live from mogi.vn are left out, because without them at least one line moves outside the band of the estimate that includes them. The whole line then rests on archived pages, which thin out after 2022: {n} listings in the last period ({b}), against {n1} in {a}.",
+      allSrc: "{c}, every line: all sources, because dropping the listings collected live from mogi.vn keeps every line inside its band. Last period ({b}): {n} listings. Archived pages from 2023 are far fewer than in 2019–22, and most listings of 2025–26 come from the live mogi.vn scans.",
       dLine: "{d} (former district)", clear: "Show the city only",
       play: "Play", pause: "Pause", from: "From", to: "to", frame: "Period",
       lgMap: "Asking price per m² vs the city in the same period", lgFew: "Fewer than 10 listings",
-      srcMap: "Source: as above; ward boundaries after July 2025 (vietnamese-provinces-database, MIT).",
+      srcMap: "Source: as above, with the live mogi.vn scans included; ward boundaries after July 2025 (vietnamese-provinces-database, MIT).",
       noteMap: "Each ward takes the figure of its former district; a ward with at least 10 listings in the period shows its own figure. Adjusted for type, size class and source; 1 = the city in that period. Hatched: fewer than 10 listings.",
       tWard: "Ward figure", tDist: "Former district figure", tNone: "Fewer than 10 listings in this period",
       place: "Ward, commune or street (new or old name)", hint: "Type at least two letters, then pick a place from the list.",
@@ -27,11 +28,11 @@
       kCity: "city", ppm: "About {v}", ppmNote: "2024 to 2026, {n} listings; for a home of the city's usual mix of type and size.",
       few: "Not enough data yet: {n} listings in 2024 to 2026 (at least {m} needed).", vsD: "{x} times the former district ({v})", vsC: "{x} times the city ({v})",
       trend: "Price per m² by period (million VND)", fewP: "fewer than 10 listings",
-      srcPlace: "Source: as in section 7; asking prices, nominal; streets as written in the listings.",
+      srcPlace: "Source: listings as in section 7, with the live mogi.vn scans included; asking prices, nominal; streets as written in the listings.",
       notePlace: "A place shows a figure only with at least 10 listings; each period of the trend needs 10 listings of its own.",
       rise: "Change from {a} to 2025–26", noRise: "Not enough former districts with 30 listings in both periods yet.",
       takeRise: "In {c}, asking prices per m² rose most in {top} (about {p}) and least in {bot} ({q}).",
-      srcRise: "Source: as in section 7.", noteRise: "Change in the price index of section 7 within each former district with at least 30 listings in the first and the last period; bars show the 90% range. Click a district to see it in sections 7 and 8.",
+      srcRise: "Source: as the price index of section 7 (live mogi.vn scans left out).", noteRise: "Change in the price index of section 7 within each former district with at least 30 listings in the first and the last period; bars show the 90% range. Click a district to see it in sections 7 and 8.",
       clickD: "Click to see this district in sections 7 and 8.", tapD: "Tap again to see this district in sections 7 and 8.",
       nFirst: "Listings, first period", nLast: "Listings, 2025–26", nums: "Numbers behind the chart", fail: "The data for this figure could not be loaded."
     },
@@ -40,13 +41,14 @@
       idx: "Chỉ số giá", rng: "Khoảng 90%", n: "Số tin", per: "Kỳ", first: "kỳ đầu = 100",
       takeIdx: "Từ {a} đến {b}, giá rao mỗi m² của {g} ở {c} tăng khoảng {p} (khoảng 90% từ {lo} đến {hi}).",
       takeFall: "Từ {a} đến {b}, giá rao mỗi m² của {g} ở {c} thay đổi khoảng {p} (khoảng 90% từ {lo} đến {hi}).",
-      srcIdx: "Nguồn: tin rao trên batdongsan.com.vn (trang lưu trữ), mogi.vn (trang trực tiếp và trang lưu trữ) và alonhadat.com.vn (trang lưu trữ), 2019 đến 2026; tác giả tính toán.",
-      noteIdx: "Giá rao mỗi m², danh nghĩa (chưa trừ lạm phát). Mỗi kỳ là hai năm. Mỗi tin được so với các tin khác cùng phường, cùng loại nhà, cùng nhóm diện tích và cùng nguồn. Dải mờ chứa chỉ số thật với xác suất 90%. Nếu gộp các tin thu trực tiếp từ mogi.vn vào tháng 11 và 12/2026 làm một kỳ lệch ra ngoài dải mờ, đường chỉ số bỏ các tin đó.",
-      noLive: "",
+      srcIdx: "Nguồn: tin rao trên batdongsan.com.vn, mogi.vn và alonhadat.com.vn (trang lưu trữ; không dùng các lần đọc trực tiếp mogi.vn, xem ghi chú), 2019 đến 2026; tác giả tính toán.",
+      noteIdx: "Giá rao mỗi m², danh nghĩa (chưa trừ lạm phát). Mỗi kỳ là hai năm. Mỗi tin được so với các tin khác cùng phường, cùng loại nhà, cùng nhóm diện tích và cùng nguồn. Dải mờ chứa chỉ số thật với xác suất 90%.",
+      noLive: "{c}, mọi đường: bỏ các tin thu trực tiếp từ mogi.vn, vì khi bỏ chúng ít nhất một đường lệch ra ngoài dải mờ của ước lượng có chúng. Khi đó cả đường chỉ dựa trên các trang lưu trữ, vốn thưa dần sau 2022: {n} tin ở kỳ cuối ({b}), so với {n1} tin ở kỳ {a}.",
+      allSrc: "{c}, mọi đường: dùng mọi nguồn, vì bỏ các tin thu trực tiếp từ mogi.vn không làm đường nào lệch ra ngoài dải mờ. Kỳ cuối ({b}): {n} tin. Các trang lưu trữ từ 2023 ít hơn nhiều so với 2019–22, và phần lớn tin 2025–26 đến từ các lần quét trực tiếp mogi.vn.",
       dLine: "{d} (quận cũ)", clear: "Chỉ xem cả thành phố",
       play: "Chạy", pause: "Dừng", from: "Từ", to: "đến", frame: "Kỳ",
       lgMap: "Giá rao mỗi m² so với cả thành phố cùng kỳ", lgFew: "Dưới 10 tin",
-      srcMap: "Nguồn: như trên; ranh giới phường sau tháng 7/2025 (vietnamese-provinces-database, giấy phép MIT).",
+      srcMap: "Nguồn: như trên, có cả các lần đọc trực tiếp mogi.vn; ranh giới phường sau tháng 7/2025 (vietnamese-provinces-database, giấy phép MIT).",
       noteMap: "Mỗi phường lấy số của quận cũ chứa nó; phường có từ 10 tin trở lên trong kỳ dùng số của chính phường. Đã điều chỉnh theo loại nhà, nhóm diện tích và nguồn; 1 = cả thành phố trong kỳ đó. Gạch chéo: dưới 10 tin.",
       tWard: "Số của phường", tDist: "Số của quận cũ", tNone: "Dưới 10 tin trong kỳ này",
       place: "Phường, xã hoặc đường (tên mới hay tên cũ)", hint: "Gõ ít nhất hai chữ cái rồi chọn một nơi trong danh sách.",
@@ -54,11 +56,11 @@
       kCity: "thành phố", ppm: "Khoảng {v}", ppmNote: "2024 đến 2026, {n} tin; quy về cơ cấu loại nhà và diện tích thông thường của thành phố.",
       few: "Chưa đủ dữ liệu: {n} tin trong 2024 đến 2026 (cần ít nhất {m}).", vsD: "gấp {x} quận cũ ({v})", vsC: "gấp {x} cả thành phố ({v})",
       trend: "Giá mỗi m² theo kỳ (triệu đồng)", fewP: "dưới 10 tin",
-      srcPlace: "Nguồn: như mục 7; giá rao, danh nghĩa; tên đường theo tin rao.",
+      srcPlace: "Nguồn: tin rao như mục 7, có cả các lần đọc trực tiếp mogi.vn; giá rao, danh nghĩa; tên đường theo tin rao.",
       notePlace: "Một nơi chỉ hiện số khi có từ 10 tin trở lên; mỗi kỳ của đường xu hướng cũng cần 10 tin.",
       rise: "Thay đổi từ {a} đến 2025–26", noRise: "Chưa đủ quận cũ có 30 tin ở cả hai kỳ.",
       takeRise: "Ở {c}, giá rao mỗi m² tăng mạnh nhất ở {top} (khoảng {p}) và ít nhất ở {bot} ({q}).",
-      srcRise: "Nguồn: như mục 7.", noteRise: "Thay đổi của chỉ số giá ở mục 7 trong từng quận cũ có từ 30 tin ở kỳ đầu và kỳ cuối; vạch ngang là khoảng 90%. Bấm vào một quận để xem quận đó ở mục 7 và 8.",
+      srcRise: "Nguồn: như chỉ số giá ở mục 7 (không dùng các lần đọc trực tiếp mogi.vn).", noteRise: "Thay đổi của chỉ số giá ở mục 7 trong từng quận cũ có từ 30 tin ở kỳ đầu và kỳ cuối; vạch ngang là khoảng 90%. Bấm vào một quận để xem quận đó ở mục 7 và 8.",
       clickD: "Bấm để xem quận này ở mục 7 và 8.", tapD: "Chạm lần nữa để xem quận này ở mục 7 và 8.",
       nFirst: "Số tin, kỳ đầu", nLast: "Số tin, 2025–26", nums: "Số liệu của biểu đồ", fail: "Không tải được dữ liệu cho hình này."
     }
@@ -147,7 +149,8 @@
       };
       var a = pts[0], b = pts[pts.length - 1], ch = b.idx / 100 - 1;
       take(fig, fill(tx(ch >= 0 ? "takeIdx" : "takeFall"), { a: a.lab, b: b.lab, g: tx(st.g).toLowerCase(), c: cityTxt(sel.c), p: H.spct(ch, 0), lo: H.spct(b.lo / 100 - 1, 0), hi: H.spct(b.hi / 100 - 1, 0) }));
-      caption(fig, tx("srcIdx"), tx("noteIdx") + (IX.cities.hn.groups.all && IX.cities.hn.groups.all.version === "without_mogi_live" && sel.c === "hn" ? " " + tx("noLive") : ""));
+      var gv = IX.cities[sel.c].groups[st.g] || IX.cities[sel.c].groups.all, gr = gv.rows;
+      caption(fig, tx("srcIdx"), tx("noteIdx") + " " + fill(tx(gv.version === "without_mogi_live" ? "noLive" : "allSrc"), { c: cityTxt(sel.c), a: perLab(sel.c, gr[0].p), b: perLab(sel.c, gr[gr.length - 1].p), n: nf(gr[gr.length - 1].n), n1: nf(gr[0].n) }));
       sum.textContent = tx("nums");
       tbl.textContent = "";
       var hd = tbl.appendChild(H.el("tr"));

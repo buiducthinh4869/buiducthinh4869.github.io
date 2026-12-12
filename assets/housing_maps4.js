@@ -338,7 +338,7 @@
       function posts(pts, hp) {   // 3D: a post at each station above the tallest column, and a low wall along the line
         var out = [], k = 1 / 111320;
         pts.forEach(function (p) {
-          var r = 70 * k, c = Math.cos(p[1] * Math.PI / 180), ring = [];
+          var r = 95 * k, c = Math.cos(p[1] * Math.PI / 180), ring = [];
           for (var a = 0; a <= 12; a++) { var t = a / 12 * 2 * Math.PI; ring.push([p[0] + r * Math.cos(t) / c, p[1] + r * Math.sin(t)]); }
           out.push({ type: "Feature", properties: { h: hp }, geometry: { type: "Polygon", coordinates: [ring] } });
         });
@@ -368,7 +368,7 @@
           map.getSource("mw").setData({ type: "FeatureCollection", features: mw });
           map.getSource("mwT").setData({ type: "FeatureCollection", features: mt });
           var top3 = d3.max(d.F, function (f) { return f.band !== "out" && f.ok ? f.vi : 0; }) || 1.7;
-          map.getSource("m3").setData({ type: "FeatureCollection", features: posts(pts, top3 * HM * 1.25) });
+          map.getSource("m3").setData({ type: "FeatureCollection", features: posts(pts, top3 * HM * 1.05) });
           vis(M3.st.v);
         });
         var rl = [];

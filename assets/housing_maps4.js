@@ -253,6 +253,8 @@
     }
     M3.ready.then(function (m) {
       map = m; H.mapBase.hatch(map);
+      // whole-country view: base place and sea names off (they name foreign cities and seas); the provinces carry our own labels
+      map.getStyle().layers.forEach(function (l) { if (l["source-layer"] === "place" || l["source-layer"] === "water_name") map.setLayoutProperty(l.id, "visibility", "none"); });
       map.addSource("nat", { type: "geojson", data: { type: "FeatureCollection", features: FE.map(function (f) { return { type: "Feature", id: f.i, geometry: f.g, properties: { id: f.id, kind: f.kind, core: f.core } }; }) } });
       map.addSource("natT", { type: "geojson", data: { type: "FeatureCollection", features: FE.filter(function (f) { return !f.core; }).map(function (f) { return { type: "Feature", id: f.i, geometry: f.t, properties: { id: f.id, kind: f.kind } }; }) } });
       map.addSource("natL", { type: "geojson", data: { type: "FeatureCollection", features: [] } });

@@ -4,24 +4,25 @@
    three-car train per line that runs station to station (dwells at each, turns back at the ends). The train moves only
    while the map is in 3D, on screen and the tab is visible, never under reduced motion (it then waits at a middle station).
    The first stretch of HCMC line 1 (Ben Thanh to past Ba Son) runs underground, so it has no deck and the train hides there.
-   Sizes are far larger than life and follow the zoom (scale()), so the deck reads at city zoom. Used by the section 1 map (housing_map.js) and the
+   Sizes are set in screen pixels (far larger than life at city zoom), so the deck and the train always read clearly. Used by the section 1 map (housing_map.js) and the
    section 9 metro map (housing_maps4.js). Needs housing_core.js. */
 (function () {
   "use strict";
   var H = window.Housing;
   if (!H) return;
-  // sizes at zoom 11.3 (deck base and top, track, car length, gap, train height; widths below), scaled with the zoom so the
-  // railway reads at city zoom and does not swamp a street view: factor 2^(11.3 - zoom), kept between 0.25 and 1.4
-  var D = { b0: 380, b1: 470, trk: 10, car: 520, gap: 50, th: 150, wd: 190, wt: 60, wp: 290, lp: 820, pil: 120, sp: 900, wc: 110 }, NCAR = 3, Z0 = 11.3;
+  // sizes in screen pixels, turned into metres at the current zoom (scale()), so the railway always stands out clearly:
+  // deck 26 px above the ground, train cars 40 px long; rebuilt when a zoom changes the scale by more than 15%
+  var D = { b0: 26, b1: 33, trk: 1.5, car: 40, gap: 4, th: 13, wd: 14, wt: 4.5, wp: 22, lp: 56, pil: 6, sp: 46, wc: 11 }, NCAR = 3;
   var B0, B1, TRK, CAR, GAP, TH, SC = 1;
-  function scale(z) {
-    SC = Math.max(0.25, Math.min(1.4, Math.pow(2, Z0 - z)));
+  function scale(map) {   // metres per screen pixel at the centre of the view
+    var c = map.getCenter(), p0 = map.project(c), p1 = map.project([c.lng + 1000 / (K * Math.cos(c.lat * Math.PI / 180)), c.lat]);
+    SC = 1000 / Math.max(1, Math.hypot(p1.x - p0.x, p1.y - p0.y));
     B0 = D.b0 * SC; B1 = D.b1 * SC; TRK = D.trk * SC; CAR = D.car * SC; GAP = D.gap * SC; TH = D.th * SC;
   }
-  scale(Z0);
   var COL = { pil: "#b9b3a6", deck: "#dcd7cc", plat: "#f3f1ea", trk: "#3a3f44", tr: "#1f5f7a", nose: "#23272b" };
   var K = 111320;
 
+  function scale0(o) { SC = o; B0 = D.b0 * SC; B1 = D.b1 * SC; TRK = D.trk * SC; CAR = D.car * SC; GAP = D.gap * SC; TH = D.th * SC; }
   function geo(path) {   // local metres around the first point, cumulative distance
     var lat0 = path[0][1], c = Math.cos(lat0 * Math.PI / 180), P = path.map(function (p) { return [(p[0] - path[0][0]) * K * c, (p[1] - lat0) * K]; }), S = [0];
     for (var i = 1; i < P.length; i++) S.push(S[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
@@ -109,7 +110,7 @@
       map.getSource("rail-tr").setData({ type: "FeatureCollection", features: F });
     }
     var lastMs = 0;
-    map.on("zoomend", function () { var z = Math.max(0.25, Math.min(1.4, Math.pow(2, Z0 - map.getZoom()))); if (Math.abs(z - SC) / SC > 0.15 && lines.length) { scale(map.getZoom()); build(); train(lastMs); } });
+    map.on("zoomend", function () { var o = SC; scale(map); if (Math.abs(SC - o) / o > 0.15 && lines.length) { build(); train(lastMs); } else SC = o, scale0(o); });
     function loop(ts) {
       raf = 0;
       if (!on || !seen || document.hidden || H.reduced()) return;
@@ -133,7 +134,7 @@
           }
           plan(o); return o;
         });
-        scale(map.getZoom()); build(); train(lastMs); kick();
+        scale(map); build(); train(lastMs); kick();
       },
       show: function (v) {
         on = !!v;

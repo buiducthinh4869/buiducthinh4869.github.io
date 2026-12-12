@@ -78,6 +78,7 @@
   var items = []; // {h, target, li, a, dot}
   var groupOpen = null;
   nodes.forEach(function (n) {
+    if (n.hasAttribute("data-toc-end")) { groupOpen = null; return; }
     if (n.hasAttribute("data-toc-act")) {
       var g = el("li", "atoc-act");
       Array.prototype.slice.call(n.cloneNode(true).childNodes).forEach(function (c) { g.appendChild(c); });

@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use the housing atlas data, please cite it as below. Files derived from FABDEM are CC BY-NC-SA 4.0; the other files are CC BY 4.0."
+title: "Vietnam housing atlas, version 4.0: asking prices in Hanoi, Ho Chi Minh City and across Vietnam, 2019-2026"
+type: dataset
+authors:
+  - family-names: "Bùi"
+    given-names: "Đức Thịnh"
+version: "4.0"
+date-released: "2026-12-12"
+url: "https://buiducthinh4869.github.io/housing.html"
+repository-code: "https://github.com/buiducthinh4869/buiducthinh4869.github.io"
+license:
+  - CC-BY-4.0
+  - CC-BY-NC-SA-4.0
+keywords: [housing, asking prices, Vietnam, Hanoi, Ho Chi Minh City, hedonic, event study, flood exposure]

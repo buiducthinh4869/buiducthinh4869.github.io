@@ -1,62 +1,62 @@
 province,district,year,n_listings,adj_median_ppm2_mil
-An Giang,Tân Ch âu,2019,2,
-An Giang,Tân Ch âu,2022,1,
-An Giang,Long Xuy ên,2019,16,15.749
-An Giang,Long Xuy ên,2020,7,18.516
-An Giang,Long Xuy ên,2021,87,21.195
-An Giang,Long Xuy ên,2022,124,32.086
-An Giang,Long Xuy ên,2023,15,28.546
-An Giang,Long Xuy ên,2024,5,15.148
-An Giang,Ch âu Đ ốc,2019,2,
-An Giang,Ch âu Đ ốc,2021,7,14.688
-An Giang,Ch âu Đ ốc,2022,95,10.228
-An Giang,Ch âu Đ ốc,2023,10,9.917
-An Giang,Ch âu Đ ốc,2024,15,10.228
-An Giang,Ch âu Đ ốc,2025,1,
-An Giang,Ch âu Th ành,2021,8,18.723
-An Giang,Ch âu Th ành,2022,20,24.415
-An Giang,Ch âu Th ành,2024,1,
-An Giang,Tịnh Bi ên,2019,5,4.155
-An Giang,Tịnh Bi ên,2021,4,
-An Giang,Tịnh Bi ên,2022,15,10.287
-An Giang,Tịnh Bi ên,2023,2,
-An Giang,Tho ại Sơn,2019,1,
-An Giang,Tho ại Sơn,2021,47,15.801
-An Giang,Tho ại Sơn,2022,50,17.948
-An Giang,Tho ại Sơn,2023,5,7.881
-An Giang,Tho ại Sơn,2024,4,
-An Giang,Ph ú Tân,2021,1,
-An Giang,Ph ú Tân,2023,1,
-An Giang,Ph ú Tân,2024,2,
-An Giang,Tri Tôn,2021,1,
+An Giang,Tân Châu,2019,,
+An Giang,Tân Châu,2022,,
+An Giang,Long Xuyên,2019,16,15.749
+An Giang,Long Xuyên,2020,7,18.516
+An Giang,Long Xuyên,2021,87,21.195
+An Giang,Long Xuyên,2022,124,32.086
+An Giang,Long Xuyên,2023,15,28.546
+An Giang,Long Xuyên,2024,5,15.148
+An Giang,Châu Đốc,2019,,
+An Giang,Châu Đốc,2021,7,14.688
+An Giang,Châu Đốc,2022,95,10.228
+An Giang,Châu Đốc,2023,10,9.917
+An Giang,Châu Đốc,2024,15,10.228
+An Giang,Châu Đốc,2025,,
+An Giang,Châu Thành,2021,8,18.723
+An Giang,Châu Thành,2022,20,24.415
+An Giang,Châu Thành,2024,,
+An Giang,Tịnh Biên,2019,5,4.155
+An Giang,Tịnh Biên,2021,,
+An Giang,Tịnh Biên,2022,15,10.287
+An Giang,Tịnh Biên,2023,,
+An Giang,Thoại Sơn,2019,,
+An Giang,Thoại Sơn,2021,47,15.801
+An Giang,Thoại Sơn,2022,50,17.948
+An Giang,Thoại Sơn,2023,5,7.881
+An Giang,Thoại Sơn,2024,,
+An Giang,Phú Tân,2021,,
+An Giang,Phú Tân,2023,,
+An Giang,Phú Tân,2024,,
+An Giang,Tri Tôn,2021,,
 An Giang,Tri Tôn,2022,17,17.865
-An Giang,Tri Tôn,2023,1,
-An Giang,Tri Tôn,2024,1,
-An Giang,Ch âu Ph ú,2019,1,
-An Giang,Ch âu Ph ú,2020,1,
-An Giang,Ch âu Ph ú,2021,3,
-An Giang,Ch âu Ph ú,2022,1,
-An Giang,Ch âu Ph ú,2024,2,
-An Giang,Ch ợ Mới,2019,1,
-An Giang,Ch ợ Mới,2020,1,
-An Giang,Ch ợ Mới,2021,10,13.399
-An Giang,Ch ợ Mới,2022,17,13.48
-An Giang,Ch ợ Mới,2023,1,
-An Giang,Ch ợ Mới,2024,2,
-Bà Rịa–Vũng Tàu,Đ ất Đ ỏ,2019,8,10.495
-Bà Rịa–Vũng Tàu,Đ ất Đ ỏ,2020,16,8.551
-Bà Rịa–Vũng Tàu,Đ ất Đ ỏ,2021,204,14.911
-Bà Rịa–Vũng Tàu,Đ ất Đ ỏ,2022,47,13.998
-Bà Rịa–Vũng Tàu,Đ ất Đ ỏ,2023,5,24.394
-Bà Rịa–Vũng Tàu,Đ ất Đ ỏ,2024,16,9.292
-Bà Rịa–Vũng Tàu,Xuy ên Mộc,2019,4,
-Bà Rịa–Vũng Tàu,Xuy ên Mộc,2020,18,17.746
-Bà Rịa–Vũng Tàu,Xuy ên Mộc,2021,211,25.456
-Bà Rịa–Vũng Tàu,Xuy ên Mộc,2022,300,31.109
-Bà Rịa–Vũng Tàu,Xuy ên Mộc,2023,38,29.86
-Bà Rịa–Vũng Tàu,Xuy ên Mộc,2024,22,44.715
-Bà Rịa–Vũng Tàu,Xuy ên Mộc,2025,2,
-Bà Rịa–Vũng Tàu,Xuy ên Mộc,2026,7,34.699
+An Giang,Tri Tôn,2023,,
+An Giang,Tri Tôn,2024,,
+An Giang,Châu Phú,2019,,
+An Giang,Châu Phú,2020,,
+An Giang,Châu Phú,2021,,
+An Giang,Châu Phú,2022,,
+An Giang,Châu Phú,2024,,
+An Giang,Chợ Mới,2019,,
+An Giang,Chợ Mới,2020,,
+An Giang,Chợ Mới,2021,10,13.399
+An Giang,Chợ Mới,2022,17,13.48
+An Giang,Chợ Mới,2023,,
+An Giang,Chợ Mới,2024,,
+Bà Rịa–Vũng Tàu,Đất Đỏ,2019,8,10.495
+Bà Rịa–Vũng Tàu,Đất Đỏ,2020,16,8.551
+Bà Rịa–Vũng Tàu,Đất Đỏ,2021,204,14.911
+Bà Rịa–Vũng Tàu,Đất Đỏ,2022,47,13.998
+Bà Rịa–Vũng Tàu,Đất Đỏ,2023,5,24.394
+Bà Rịa–Vũng Tàu,Đất Đỏ,2024,16,9.292
+Bà Rịa–Vũng Tàu,Xuyên Mộc,2019,,
+Bà Rịa–Vũng Tàu,Xuyên Mộc,2020,18,17.746
+Bà Rịa–Vũng Tàu,Xuyên Mộc,2021,211,25.456
+Bà Rịa–Vũng Tàu,Xuyên Mộc,2022,300,31.109
+Bà Rịa–Vũng Tàu,Xuyên Mộc,2023,38,29.86
+Bà Rịa–Vũng Tàu,Xuyên Mộc,2024,22,44.715
+Bà Rịa–Vũng Tàu,Xuyên Mộc,2025,,
+Bà Rịa–Vũng Tàu,Xuyên Mộc,2026,7,34.699
 Bà Rịa–Vũng Tàu,Vũng Tàu,2019,80,33.945
 Bà Rịa–Vũng Tàu,Vũng Tàu,2020,221,51.515
 Bà Rịa–Vũng Tàu,Vũng Tàu,2021,185,33.985
@@ -65,157 +65,157 @@ Bà Rịa–Vũng Tàu,Vũng Tàu,2023,13,36.094
 Bà Rịa–Vũng Tàu,Vũng Tàu,2024,11,39.224
 Bà Rịa–Vũng Tàu,Vũng Tàu,2025,6,26.644
 Bà Rịa–Vũng Tàu,Vũng Tàu,2026,9,27.235
-Bà Rịa–Vũng Tàu,Tân Th ành,2019,16,11.072
-Bà Rịa–Vũng Tàu,Tân Th ành,2020,435,10.658
-Bà Rịa–Vũng Tàu,Tân Th ành,2021,252,13.129
-Bà Rịa–Vũng Tàu,Tân Th ành,2022,107,17.701
-Bà Rịa–Vũng Tàu,Tân Th ành,2023,4,
-Bà Rịa–Vũng Tàu,Tân Th ành,2024,1,
-Bà Rịa–Vũng Tàu,Tân Th ành,2025,4,
+Bà Rịa–Vũng Tàu,Tân Thành,2019,16,11.072
+Bà Rịa–Vũng Tàu,Tân Thành,2020,435,10.658
+Bà Rịa–Vũng Tàu,Tân Thành,2021,252,13.129
+Bà Rịa–Vũng Tàu,Tân Thành,2022,107,17.701
+Bà Rịa–Vũng Tàu,Tân Thành,2023,,
+Bà Rịa–Vũng Tàu,Tân Thành,2024,,
+Bà Rịa–Vũng Tàu,Tân Thành,2025,,
 Bà Rịa–Vũng Tàu,Bà Rịa,2019,47,12.344
 Bà Rịa–Vũng Tàu,Bà Rịa,2020,109,15.916
 Bà Rịa–Vũng Tàu,Bà Rịa,2021,51,12.688
 Bà Rịa–Vũng Tàu,Bà Rịa,2022,42,17.333
-Bà Rịa–Vũng Tàu,Bà Rịa,2023,1,
-Bà Rịa–Vũng Tàu,Bà Rịa,2024,3,
-Bà Rịa–Vũng Tàu,Bà Rịa,2025,2,
-Bà Rịa–Vũng Tàu,Ch âu Đ ức,2019,3,
-Bà Rịa–Vũng Tàu,Ch âu Đ ức,2020,2,
-Bà Rịa–Vũng Tàu,Ch âu Đ ức,2021,34,11.267
-Bà Rịa–Vũng Tàu,Ch âu Đ ức,2022,6,18.628
-Bà Rịa–Vũng Tàu,Ch âu Đ ức,2025,1,
-Bà Rịa–Vũng Tàu,Con Dao,2019,1,
-Bà Rịa–Vũng Tàu,Con Dao,2021,1,
-Bà Rịa–Vũng Tàu,Long Đi ền,2019,12,17.282
-Bà Rịa–Vũng Tàu,Long Đi ền,2020,374,15.087
-Bà Rịa–Vũng Tàu,Long Đi ền,2021,296,16.047
-Bà Rịa–Vũng Tàu,Long Đi ền,2022,113,20.985
-Bà Rịa–Vũng Tàu,Long Đi ền,2023,15,14.402
-Bắc Giang,Sơn Đ ộng,2022,3,
+Bà Rịa–Vũng Tàu,Bà Rịa,2023,,
+Bà Rịa–Vũng Tàu,Bà Rịa,2024,,
+Bà Rịa–Vũng Tàu,Bà Rịa,2025,,
+Bà Rịa–Vũng Tàu,Châu Đức,2019,,
+Bà Rịa–Vũng Tàu,Châu Đức,2020,,
+Bà Rịa–Vũng Tàu,Châu Đức,2021,34,11.267
+Bà Rịa–Vũng Tàu,Châu Đức,2022,6,18.628
+Bà Rịa–Vũng Tàu,Châu Đức,2025,,
+Bà Rịa–Vũng Tàu,Con Dao,2019,,
+Bà Rịa–Vũng Tàu,Con Dao,2021,,
+Bà Rịa–Vũng Tàu,Long Điền,2019,12,17.282
+Bà Rịa–Vũng Tàu,Long Điền,2020,374,15.087
+Bà Rịa–Vũng Tàu,Long Điền,2021,296,16.047
+Bà Rịa–Vũng Tàu,Long Điền,2022,113,20.985
+Bà Rịa–Vũng Tàu,Long Điền,2023,15,14.402
+Bắc Giang,Sơn Động,2022,,
 Bắc Giang,Lục Nam,2021,11,17.083
 Bắc Giang,Lục Nam,2022,24,4.968
-Bắc Giang,Lục Nam,2023,4,
-Bắc Giang,Lục Nam,2024,3,
-Bắc Giang,Yên Th ế,2021,7,12.344
-Bắc Giang,Yên Th ế,2022,10,14.721
-Bắc Giang,Vi ệt Yên,2019,3,
-Bắc Giang,Vi ệt Yên,2020,4,
-Bắc Giang,Vi ệt Yên,2021,7,18.723
-Bắc Giang,Vi ệt Yên,2022,22,29.6
-Bắc Giang,Vi ệt Yên,2023,2,
-Bắc Giang,Vi ệt Yên,2024,14,25.897
-Bắc Giang,Lục Ng ạn,2019,1,
-Bắc Giang,Lục Ng ạn,2021,1,
-Bắc Giang,Lục Ng ạn,2022,9,7.886
-Bắc Giang,Lục Ng ạn,2024,9,28.392
-Bắc Giang,Hi ệp Hòa,2019,5,9.121
-Bắc Giang,Hi ệp Hòa,2020,2,
-Bắc Giang,Hi ệp Hòa,2021,2,
-Bắc Giang,Hi ệp Hòa,2022,38,19.599
-Bắc Giang,Hi ệp Hòa,2023,1,
-Bắc Giang,Hi ệp Hòa,2024,3,
+Bắc Giang,Lục Nam,2023,,
+Bắc Giang,Lục Nam,2024,,
+Bắc Giang,Yên Thế,2021,7,12.344
+Bắc Giang,Yên Thế,2022,10,14.721
+Bắc Giang,Việt Yên,2019,,
+Bắc Giang,Việt Yên,2020,,
+Bắc Giang,Việt Yên,2021,7,18.723
+Bắc Giang,Việt Yên,2022,22,29.6
+Bắc Giang,Việt Yên,2023,,
+Bắc Giang,Việt Yên,2024,14,25.897
+Bắc Giang,Lục Ngạn,2019,,
+Bắc Giang,Lục Ngạn,2021,,
+Bắc Giang,Lục Ngạn,2022,9,7.886
+Bắc Giang,Lục Ngạn,2024,9,28.392
+Bắc Giang,Hiệp Hòa,2019,5,9.121
+Bắc Giang,Hiệp Hòa,2020,,
+Bắc Giang,Hiệp Hòa,2021,,
+Bắc Giang,Hiệp Hòa,2022,38,19.599
+Bắc Giang,Hiệp Hòa,2023,,
+Bắc Giang,Hiệp Hòa,2024,,
 Bắc Giang,Tân Yên,2022,21,17.282
 Bắc Giang,Bắc Giang,2019,25,11.543
-Bắc Giang,Bắc Giang,2020,2,
+Bắc Giang,Bắc Giang,2020,,
 Bắc Giang,Bắc Giang,2021,27,21.352
 Bắc Giang,Bắc Giang,2022,39,33.402
 Bắc Giang,Bắc Giang,2023,14,29.955
-Bắc Giang,Bắc Giang,2024,1,
-Bắc Giang,Bắc Giang,2025,2,
+Bắc Giang,Bắc Giang,2024,,
+Bắc Giang,Bắc Giang,2025,,
 Bắc Giang,Lạng Giang,2021,14,16.048
 Bắc Giang,Lạng Giang,2022,23,12.151
 Bắc Giang,Lạng Giang,2023,11,5.611
 Bắc Giang,Lạng Giang,2024,9,27.157
-Bắc Giang,Yên Dũng,2020,1,
+Bắc Giang,Yên Dũng,2020,,
 Bắc Giang,Yên Dũng,2021,5,25.068
-Bắc Giang,Yên Dũng,2022,4,
+Bắc Giang,Yên Dũng,2022,,
 Bắc Giang,Yên Dũng,2023,6,10.496
 Bắc Giang,Yên Dũng,2024,16,22.974
-Bắc Kạn,Bac Kan,2022,2,
-Bắc Kạn,Ch ợ Mới,2021,1,
-Bắc Kạn,Ba Bể,2019,1,
-Bắc Kạn,Ch ợ Đ ồn,2021,1,
-Bắc Kạn,Ch ợ Đ ồn,2022,6,15.357
-Bạc Liêu,Đ ông Hải,2021,1,
-Bạc Liêu,Đ ông Hải,2022,22,19.751
-Bạc Liêu,Đ ông Hải,2023,3,
-Bạc Liêu,Ho à Bình,2023,3,
-Bạc Liêu,Bạc Li êu,2019,2,
-Bạc Liêu,Bạc Li êu,2020,7,17.633
-Bạc Liêu,Bạc Li êu,2021,4,
-Bạc Liêu,Bạc Li êu,2023,1,
-Bạc Liêu,Gi á Rai,2020,1,
-Bạc Liêu,Gi á Rai,2023,2,
-Bạc Liêu,Hồng Dân,2020,1,
-Bạc Liêu,Vĩnh Lợi,2019,1,
-Bắc Ninh,Qu ế Võ,2021,1,
-Bắc Ninh,Qu ế Võ,2022,1,
-Bắc Ninh,Qu ế Võ,2024,11,23.169
-Bắc Ninh,Ti ên Du,2020,1,
-Bắc Ninh,Ti ên Du,2021,5,10.405
-Bắc Ninh,Ti ên Du,2022,2,
-Bắc Ninh,Ti ên Du,2024,2,
-Bắc Ninh,Yên Phong,2019,1,
-Bắc Ninh,Yên Phong,2020,1,
+Bắc Kạn,Bắc Kạn,2022,,
+Bắc Kạn,Chợ Mới,2021,,
+Bắc Kạn,Ba Bể,2019,,
+Bắc Kạn,Chợ Đồn,2021,,
+Bắc Kạn,Chợ Đồn,2022,6,15.357
+Bạc Liêu,Đông Hải,2021,,
+Bạc Liêu,Đông Hải,2022,22,19.751
+Bạc Liêu,Đông Hải,2023,,
+Bạc Liêu,Hoà Bình,2023,,
+Bạc Liêu,Bạc Liêu,2019,,
+Bạc Liêu,Bạc Liêu,2020,7,17.633
+Bạc Liêu,Bạc Liêu,2021,,
+Bạc Liêu,Bạc Liêu,2023,,
+Bạc Liêu,Giá Rai,2020,,
+Bạc Liêu,Giá Rai,2023,,
+Bạc Liêu,Hồng Dân,2020,,
+Bạc Liêu,Vĩnh Lợi,2019,,
+Bắc Ninh,Quế Võ,2021,,
+Bắc Ninh,Quế Võ,2022,,
+Bắc Ninh,Quế Võ,2024,11,23.169
+Bắc Ninh,Tiên Du,2020,,
+Bắc Ninh,Tiên Du,2021,5,10.405
+Bắc Ninh,Tiên Du,2022,,
+Bắc Ninh,Tiên Du,2024,,
+Bắc Ninh,Yên Phong,2019,,
+Bắc Ninh,Yên Phong,2020,,
 Bắc Ninh,Yên Phong,2021,11,15.734
-Bắc Ninh,Lư ơng Tài,2020,2,
+Bắc Ninh,Lương Tài,2020,,
 Bắc Ninh,Bắc Ninh,2019,7,12.873
 Bắc Ninh,Bắc Ninh,2020,11,11.251
 Bắc Ninh,Bắc Ninh,2021,48,29.296
 Bắc Ninh,Bắc Ninh,2022,85,62.492
-Bắc Ninh,Bắc Ninh,2023,2,
+Bắc Ninh,Bắc Ninh,2023,,
 Bắc Ninh,Bắc Ninh,2024,6,29.377
-Bắc Ninh,Bắc Ninh,2025,1,
-Bắc Ninh,Bắc Ninh,2026,2,
-Bắc Ninh,Thu ận Th ành,2019,1,
-Bắc Ninh,Thu ận Th ành,2020,1,
-Bắc Ninh,Thu ận Th ành,2021,4,
-Bắc Ninh,Thu ận Th ành,2023,2,
+Bắc Ninh,Bắc Ninh,2025,,
+Bắc Ninh,Bắc Ninh,2026,,
+Bắc Ninh,Thuận Thành,2019,,
+Bắc Ninh,Thuận Thành,2020,,
+Bắc Ninh,Thuận Thành,2021,,
+Bắc Ninh,Thuận Thành,2023,,
 Bắc Ninh,Từ Sơn,2019,11,27.157
 Bắc Ninh,Từ Sơn,2020,32,12.815
 Bắc Ninh,Từ Sơn,2021,42,15.249
 Bắc Ninh,Từ Sơn,2022,9,17.083
 Bắc Ninh,Từ Sơn,2024,13,19.688
-Bắc Ninh,Từ Sơn,2025,2,
+Bắc Ninh,Từ Sơn,2025,,
 Bắc Ninh,Từ Sơn,2026,11,34.844
-Bến Tre,Ch ợ Lách,2020,1,
-Bến Tre,Ch ợ Lách,2024,1,
-Bến Tre,Bến Tre,2019,1,
+Bến Tre,Chợ Lách,2020,,
+Bến Tre,Chợ Lách,2024,,
+Bến Tre,Bến Tre,2019,,
 Bến Tre,Bến Tre,2020,27,7.777
 Bến Tre,Bến Tre,2021,11,8.258
-Bến Tre,Bến Tre,2022,4,
-Bến Tre,Bến Tre,2024,2,
-Bến Tre,Mỏ Cày Nam,2020,2,
-Bến Tre,Ch âu Th ành,2020,5,10.509
-Bến Tre,Ch âu Th ành,2021,35,5.981
-Bến Tre,Ch âu Th ành,2022,19,9.984
-Bến Tre,Ch âu Th ành,2023,5,7.04
-Bến Tre,Ch âu Th ành,2024,16,15.711
-Bến Tre,Bình Đ ại,2020,2,
-Bến Tre,Bình Đ ại,2021,3,
-Bến Tre,Bình Đ ại,2023,1,
-Bến Tre,Bình Đ ại,2024,5,7.354
-Bến Tre,Th ạnh Ph ú,2021,14,20.08
-Bến Tre,Th ạnh Ph ú,2022,1,
-Bến Tre,Ba Tri,2020,1,
-Bến Tre,Gi ồng Tr ôm,2020,13,10.455
-Bến Tre,Gi ồng Tr ôm,2021,4,
-Bến Tre,Gi ồng Tr ôm,2022,2,
-Bến Tre,Gi ồng Tr ôm,2024,2,
-Bến Tre,Mỏ Cày Bắc,2020,2,
-Bến Tre,Mỏ Cày Bắc,2021,1,
-Bến Tre,Mỏ Cày Bắc,2022,1,
-Bến Tre,Mỏ Cày Bắc,2024,1,
-Bình Định,An Nh ơn,2019,1,
-Bình Định,An Nh ơn,2021,6,9.208
-Bình Định,An Nh ơn,2022,14,13.473
-Bình Định,An Nh ơn,2023,1,
-Bình Định,An Nh ơn,2024,6,17.052
-Bình Định,An Nh ơn,2025,5,17.529
-Bình Định,Vân Canh,2021,1,
-Bình Định,Vân Canh,2022,1,
-Bình Định,Vân Canh,2023,1,
-Bình Định,Tây Sơn,2023,2,
+Bến Tre,Bến Tre,2022,,
+Bến Tre,Bến Tre,2024,,
+Bến Tre,Mỏ Cày Nam,2020,,
+Bến Tre,Châu Thành,2020,5,10.509
+Bến Tre,Châu Thành,2021,35,5.981
+Bến Tre,Châu Thành,2022,19,9.984
+Bến Tre,Châu Thành,2023,5,7.04
+Bến Tre,Châu Thành,2024,16,15.711
+Bến Tre,Bình Đại,2020,,
+Bến Tre,Bình Đại,2021,,
+Bến Tre,Bình Đại,2023,,
+Bến Tre,Bình Đại,2024,5,7.354
+Bến Tre,Thạnh Phú,2021,14,20.08
+Bến Tre,Thạnh Phú,2022,,
+Bến Tre,Ba Tri,2020,,
+Bến Tre,Giồng Trôm,2020,13,10.455
+Bến Tre,Giồng Trôm,2021,,
+Bến Tre,Giồng Trôm,2022,,
+Bến Tre,Giồng Trôm,2024,,
+Bến Tre,Mỏ Cày Bắc,2020,,
+Bến Tre,Mỏ Cày Bắc,2021,,
+Bến Tre,Mỏ Cày Bắc,2022,,
+Bến Tre,Mỏ Cày Bắc,2024,,
+Bình Định,An Nhơn,2019,,
+Bình Định,An Nhơn,2021,6,9.208
+Bình Định,An Nhơn,2022,14,13.473
+Bình Định,An Nhơn,2023,,
+Bình Định,An Nhơn,2024,6,17.052
+Bình Định,An Nhơn,2025,5,17.529
+Bình Định,Vân Canh,2021,,
+Bình Định,Vân Canh,2022,,
+Bình Định,Vân Canh,2023,,
+Bình Định,Tây Sơn,2023,,
 Bình Định,Quy Nhon,2019,30,18.469
 Bình Định,Quy Nhon,2020,230,20.148
 Bình Định,Quy Nhon,2021,325,19.588
@@ -223,33 +223,33 @@ Bình Định,Quy Nhon,2022,764,23.917
 Bình Định,Quy Nhon,2023,80,19.604
 Bình Định,Quy Nhon,2024,75,20.059
 Bình Định,Quy Nhon,2025,8,23.392
-Bình Định,Quy Nhon,2026,1,
-Bình Định,Tuy Ph ư ớc,2021,13,12.982
-Bình Định,Tuy Ph ư ớc,2022,11,9.393
-Bình Định,Tuy Ph ư ớc,2023,3,
-Bình Định,Tuy Ph ư ớc,2024,5,22.221
-Bình Định,Ph ù Mỹ,2022,3,
-Bình Định,Ho ài Nh ơn,2021,1,
-Bình Định,Ho ài Nh ơn,2022,29,11.11
-Bình Định,Ho ài Nh ơn,2023,1,
-Bình Định,Ph ù Cát,2021,48,12.832
-Bình Định,Ph ù Cát,2022,110,17.767
-Bình Định,Ph ù Cát,2023,17,14.806
-Bình Định,Ph ù Cát,2024,26,14.898
-Bình Định,Ph ù Cát,2025,16,13.113
-Bình Dương,Ph ú Gi áo,2020,57,5.516
-Bình Dương,Ph ú Gi áo,2021,34,8.149
-Bình Dương,Ph ú Gi áo,2022,149,8.629
-Bình Dương,Ph ú Gi áo,2023,7,9.314
-Bình Dương,Ph ú Gi áo,2024,3,
-Bình Dương,Ph ú Gi áo,2025,1,
-Bình Dương,Th ủ Dầu Một,2019,126,15.327
-Bình Dương,Th ủ Dầu Một,2020,181,14.105
-Bình Dương,Th ủ Dầu Một,2021,812,22.765
-Bình Dương,Th ủ Dầu Một,2022,660,25.176
-Bình Dương,Th ủ Dầu Một,2023,126,23.523
-Bình Dương,Th ủ Dầu Một,2024,115,20.782
-Bình Dương,Th ủ Dầu Một,2025,43,17.834
+Bình Định,Quy Nhon,2026,,
+Bình Định,Tuy Phước,2021,13,12.982
+Bình Định,Tuy Phước,2022,11,9.393
+Bình Định,Tuy Phước,2023,,
+Bình Định,Tuy Phước,2024,5,22.221
+Bình Định,Phù Mỹ,2022,,
+Bình Định,Hoài Nhơn,2021,,
+Bình Định,Hoài Nhơn,2022,29,11.11
+Bình Định,Hoài Nhơn,2023,,
+Bình Định,Phù Cát,2021,48,12.832
+Bình Định,Phù Cát,2022,110,17.767
+Bình Định,Phù Cát,2023,17,14.806
+Bình Định,Phù Cát,2024,26,14.898
+Bình Định,Phù Cát,2025,16,13.113
+Bình Dương,Phú Giáo,2020,57,5.516
+Bình Dương,Phú Giáo,2021,34,8.149
+Bình Dương,Phú Giáo,2022,149,8.629
+Bình Dương,Phú Giáo,2023,7,9.314
+Bình Dương,Phú Giáo,2024,,
+Bình Dương,Phú Giáo,2025,,
+Bình Dương,Thủ Dầu Một,2019,126,15.327
+Bình Dương,Thủ Dầu Một,2020,181,14.105
+Bình Dương,Thủ Dầu Một,2021,812,22.765
+Bình Dương,Thủ Dầu Một,2022,660,25.176
+Bình Dương,Thủ Dầu Một,2023,126,23.523
+Bình Dương,Thủ Dầu Một,2024,115,20.782
+Bình Dương,Thủ Dầu Một,2025,43,17.834
 Bình Dương,Dĩ An,2019,219,20.061
 Bình Dương,Dĩ An,2020,993,17.838
 Bình Dương,Dĩ An,2021,639,18.588
@@ -258,13 +258,13 @@ Bình Dương,Dĩ An,2023,194,18.474
 Bình Dương,Dĩ An,2024,143,19.363
 Bình Dương,Dĩ An,2025,119,18.489
 Bình Dương,Dĩ An,2026,73,28.215
-Bình Dương,Tân Uy ên,2019,59,8.395
-Bình Dương,Tân Uy ên,2020,154,10.627
-Bình Dương,Tân Uy ên,2021,282,10.48
-Bình Dương,Tân Uy ên,2022,600,14.915
-Bình Dương,Tân Uy ên,2023,89,10.747
-Bình Dương,Tân Uy ên,2024,62,14.33
-Bình Dương,Tân Uy ên,2025,24,10.076
+Bình Dương,Tân Uyên,2019,59,8.395
+Bình Dương,Tân Uyên,2020,154,10.627
+Bình Dương,Tân Uyên,2021,282,10.48
+Bình Dương,Tân Uyên,2022,600,14.915
+Bình Dương,Tân Uyên,2023,89,10.747
+Bình Dương,Tân Uyên,2024,62,14.33
+Bình Dương,Tân Uyên,2025,24,10.076
 Bình Dương,Bến Cát,2019,223,7.877
 Bình Dương,Bến Cát,2020,194,9.263
 Bình Dương,Bến Cát,2021,675,11.44
@@ -278,141 +278,141 @@ Bình Dương,Bàu Bàng,2021,136,8.492
 Bình Dương,Bàu Bàng,2022,232,11.636
 Bình Dương,Bàu Bàng,2023,40,15.515
 Bình Dương,Bàu Bàng,2024,36,11.693
-Bình Dương,Bàu Bàng,2025,1,
+Bình Dương,Bàu Bàng,2025,,
 Bình Dương,Bàu Bàng,2026,13,7.967
-Bình Dương,Dầu Ti ếng,2019,13,3.629
-Bình Dương,Dầu Ti ếng,2020,1,
-Bình Dương,Dầu Ti ếng,2021,15,11.813
-Bình Dương,Dầu Ti ếng,2022,77,11.695
-Bình Dương,Dầu Ti ếng,2023,18,8.757
-Bình Dương,Dầu Ti ếng,2024,1,
-Bình Dương,Thu ận An,2019,448,17.16
-Bình Dương,Thu ận An,2020,551,19.59
-Bình Dương,Thu ận An,2021,777,17.909
-Bình Dương,Thu ận An,2022,810,21.353
-Bình Dương,Thu ận An,2023,214,16.761
-Bình Dương,Thu ận An,2024,268,18.163
-Bình Dương,Thu ận An,2025,75,19.765
-Bình Dương,Thu ận An,2026,19,15.928
-Bình Dương,Bắc Tân Uy ên,2019,9,6.419
-Bình Dương,Bắc Tân Uy ên,2020,42,9.809
-Bình Dương,Bắc Tân Uy ên,2021,71,11.463
-Bình Dương,Bắc Tân Uy ên,2022,175,13.183
-Bình Dương,Bắc Tân Uy ên,2023,21,17.263
-Bình Dương,Bắc Tân Uy ên,2024,6,26.396
-Bình Phước,Đ ồng Xo ài,2019,19,9.281
-Bình Phước,Đ ồng Xo ài,2020,11,4.681
-Bình Phước,Đ ồng Xo ài,2021,68,16.644
-Bình Phước,Đ ồng Xo ài,2022,34,8.845
-Bình Phước,Đ ồng Xo ài,2023,15,7.008
-Bình Phước,Đ ồng Xo ài,2024,18,9.007
-Bình Phước,Đ ồng Xo ài,2025,1,
-Bình Phước,Hớn Qu ản,2020,36,3.089
-Bình Phước,Hớn Qu ản,2021,12,3.336
-Bình Phước,Hớn Qu ản,2022,1,
-Bình Phước,Hớn Qu ản,2023,3,
-Bình Phước,Hớn Qu ản,2024,9,1.278
-Bình Phước,Hớn Qu ản,2025,1,
-Bình Phước,Hớn Qu ản,2026,1,
-Bình Phước,Bù Đ ăng,2022,4,
-Bình Phước,Bù Đ ăng,2023,2,
-Bình Phước,Bù Đ ăng,2024,1,
-Bình Phước,Ch ơn Th ành,2019,72,3.891
-Bình Phước,Ch ơn Th ành,2020,238,4.755
-Bình Phước,Ch ơn Th ành,2021,55,7.231
-Bình Phước,Ch ơn Th ành,2022,121,7.614
-Bình Phước,Ch ơn Th ành,2023,29,4.939
-Bình Phước,Ch ơn Th ành,2024,33,2.627
-Bình Phước,Ch ơn Th ành,2025,5,1.314
-Bình Phước,Ch ơn Th ành,2026,4,
-Bình Phước,Đ ồng Ph ú,2019,9,5.054
-Bình Phước,Đ ồng Ph ú,2020,85,4.475
-Bình Phước,Đ ồng Ph ú,2021,31,5.668
-Bình Phước,Đ ồng Ph ú,2022,14,4.958
-Bình Phước,Đ ồng Ph ú,2024,4,
-Bình Phước,Đ ồng Ph ú,2025,2,
-Bình Phước,Bình Long,2019,1,
-Bình Phước,Bình Long,2020,1,
-Bình Phước,Bình Long,2021,2,
-Bình Phước,Bình Long,2022,3,
-Bình Phước,Bình Long,2023,1,
+Bình Dương,Dầu Tiếng,2019,13,3.629
+Bình Dương,Dầu Tiếng,2020,,
+Bình Dương,Dầu Tiếng,2021,15,11.813
+Bình Dương,Dầu Tiếng,2022,77,11.695
+Bình Dương,Dầu Tiếng,2023,18,8.757
+Bình Dương,Dầu Tiếng,2024,,
+Bình Dương,Thuận An,2019,448,17.16
+Bình Dương,Thuận An,2020,551,19.59
+Bình Dương,Thuận An,2021,777,17.909
+Bình Dương,Thuận An,2022,810,21.353
+Bình Dương,Thuận An,2023,214,16.761
+Bình Dương,Thuận An,2024,268,18.163
+Bình Dương,Thuận An,2025,75,19.765
+Bình Dương,Thuận An,2026,19,15.928
+Bình Dương,Bắc Tân Uyên,2019,9,6.419
+Bình Dương,Bắc Tân Uyên,2020,42,9.809
+Bình Dương,Bắc Tân Uyên,2021,71,11.463
+Bình Dương,Bắc Tân Uyên,2022,175,13.183
+Bình Dương,Bắc Tân Uyên,2023,21,17.263
+Bình Dương,Bắc Tân Uyên,2024,6,26.396
+Bình Phước,Đồng Xoài,2019,19,9.281
+Bình Phước,Đồng Xoài,2020,11,4.681
+Bình Phước,Đồng Xoài,2021,68,16.644
+Bình Phước,Đồng Xoài,2022,34,8.845
+Bình Phước,Đồng Xoài,2023,15,7.008
+Bình Phước,Đồng Xoài,2024,18,9.007
+Bình Phước,Đồng Xoài,2025,,
+Bình Phước,Hớn Quản,2020,36,3.089
+Bình Phước,Hớn Quản,2021,12,3.336
+Bình Phước,Hớn Quản,2022,,
+Bình Phước,Hớn Quản,2023,,
+Bình Phước,Hớn Quản,2024,9,1.278
+Bình Phước,Hớn Quản,2025,,
+Bình Phước,Hớn Quản,2026,,
+Bình Phước,Bù Đăng,2022,,
+Bình Phước,Bù Đăng,2023,,
+Bình Phước,Bù Đăng,2024,,
+Bình Phước,Chơn Thành,2019,72,3.891
+Bình Phước,Chơn Thành,2020,238,4.755
+Bình Phước,Chơn Thành,2021,55,7.231
+Bình Phước,Chơn Thành,2022,121,7.614
+Bình Phước,Chơn Thành,2023,29,4.939
+Bình Phước,Chơn Thành,2024,33,2.627
+Bình Phước,Chơn Thành,2025,5,1.314
+Bình Phước,Chơn Thành,2026,,
+Bình Phước,Đồng Phú,2019,9,5.054
+Bình Phước,Đồng Phú,2020,85,4.475
+Bình Phước,Đồng Phú,2021,31,5.668
+Bình Phước,Đồng Phú,2022,14,4.958
+Bình Phước,Đồng Phú,2024,,
+Bình Phước,Đồng Phú,2025,,
+Bình Phước,Bình Long,2019,,
+Bình Phước,Bình Long,2020,,
+Bình Phước,Bình Long,2021,,
+Bình Phước,Bình Long,2022,,
+Bình Phước,Bình Long,2023,,
 Bình Phước,Bình Long,2024,7,1.324
-Bình Phước,Bình Long,2026,1,
-Bình Phước,Ph ư ớc Long,2022,2,
-Bình Phước,Bù Đ ốp,2020,1,
-Bình Phước,Lộc Ninh,2022,1,
-Bình Thuận,Đ ức Linh,2019,1,
-Bình Thuận,Đ ức Linh,2022,3,
-Bình Thuận,Đ ức Linh,2023,1,
-Bình Thuận,Đ ức Linh,2024,5,9.375
-Bình Thuận,Hàm Tân,2019,1,
-Bình Thuận,Hàm Tân,2020,4,
+Bình Phước,Bình Long,2026,,
+Bình Phước,Phước Long,2022,,
+Bình Phước,Bù Đốp,2020,,
+Bình Phước,Lộc Ninh,2022,,
+Bình Thuận,Đức Linh,2019,,
+Bình Thuận,Đức Linh,2022,,
+Bình Thuận,Đức Linh,2023,,
+Bình Thuận,Đức Linh,2024,5,9.375
+Bình Thuận,Hàm Tân,2019,,
+Bình Thuận,Hàm Tân,2020,,
 Bình Thuận,Hàm Tân,2021,31,32.363
 Bình Thuận,Hàm Tân,2022,26,39.995
-Bình Thuận,Phan Thi ết,2019,43,11.842
-Bình Thuận,Phan Thi ết,2020,531,26.136
-Bình Thuận,Phan Thi ết,2021,482,20.065
-Bình Thuận,Phan Thi ết,2022,120,19.199
-Bình Thuận,Phan Thi ết,2023,32,23.731
-Bình Thuận,Phan Thi ết,2024,15,28.002
-Bình Thuận,Phan Thi ết,2026,1,
-Bình Thuận,Hàm Thu ận Bắc,2019,2,
-Bình Thuận,Hàm Thu ận Bắc,2020,2,
-Bình Thuận,Hàm Thu ận Bắc,2021,18,8.149
-Bình Thuận,Hàm Thu ận Bắc,2022,6,2.949
-Bình Thuận,Hàm Thu ận Bắc,2023,3,
-Bình Thuận,Hàm Thu ận Nam,2019,4,
-Bình Thuận,Hàm Thu ận Nam,2020,4,
-Bình Thuận,Hàm Thu ận Nam,2021,45,18.939
-Bình Thuận,Hàm Thu ận Nam,2022,10,19.557
-Bình Thuận,Hàm Thu ận Nam,2023,9,19.707
-Bình Thuận,Tuy Phong,2021,1,
-Bình Thuận,Tuy Phong,2022,2,
+Bình Thuận,Phan Thiết,2019,43,11.842
+Bình Thuận,Phan Thiết,2020,531,26.136
+Bình Thuận,Phan Thiết,2021,482,20.065
+Bình Thuận,Phan Thiết,2022,120,19.199
+Bình Thuận,Phan Thiết,2023,32,23.731
+Bình Thuận,Phan Thiết,2024,15,28.002
+Bình Thuận,Phan Thiết,2026,,
+Bình Thuận,Hàm Thuận Bắc,2019,,
+Bình Thuận,Hàm Thuận Bắc,2020,,
+Bình Thuận,Hàm Thuận Bắc,2021,18,8.149
+Bình Thuận,Hàm Thuận Bắc,2022,6,2.949
+Bình Thuận,Hàm Thuận Bắc,2023,,
+Bình Thuận,Hàm Thuận Nam,2019,,
+Bình Thuận,Hàm Thuận Nam,2020,,
+Bình Thuận,Hàm Thuận Nam,2021,45,18.939
+Bình Thuận,Hàm Thuận Nam,2022,10,19.557
+Bình Thuận,Hàm Thuận Nam,2023,9,19.707
+Bình Thuận,Tuy Phong,2021,,
+Bình Thuận,Tuy Phong,2022,,
 Bình Thuận,Tuy Phong,2024,9,15.446
 Bình Thuận,Bắc Bình,2020,11,0.341
 Bình Thuận,Bắc Bình,2021,86,0.644
 Bình Thuận,Bắc Bình,2022,76,4.853
 Bình Thuận,Bắc Bình,2023,16,1.99
-Bình Thuận,La Gi,2019,2,
+Bình Thuận,La Gi,2019,,
 Bình Thuận,La Gi,2020,9,28.392
 Bình Thuận,La Gi,2021,23,18.66
 Bình Thuận,La Gi,2022,71,25.344
 Bình Thuận,La Gi,2023,5,25.743
 Bình Thuận,La Gi,2024,30,13.887
-Cà Mau,Ng ọc Hi ển,2022,1,
-Cà Mau,Cái Nư ớc,2020,3,
-Cà Mau,Cái Nư ớc,2023,2,
-Cà Mau,Tr ần Văn Th ời,2024,1,
-Cà Mau,Ph ú Tân,2024,1,
+Cà Mau,Ngọc Hiển,2022,,
+Cà Mau,Cái Nước,2020,,
+Cà Mau,Cái Nước,2023,,
+Cà Mau,Trần Văn Thời,2024,,
+Cà Mau,Phú Tân,2024,,
 Cà Mau,Cà Mau,2019,10,13.547
 Cà Mau,Cà Mau,2020,42,10.576
 Cà Mau,Cà Mau,2021,13,15.99
 Cà Mau,Cà Mau,2022,16,13.513
 Cà Mau,Cà Mau,2023,7,15.246
-Cà Mau,Cà Mau,2024,4,
-Cà Mau,Th ới Bình,2021,2,
-Cà Mau,Th ới Bình,2024,1,
-Cà Mau,UMinh,2019,1,
-Cà Mau,UMinh,2020,3,
-Cà Mau,UMinh,2024,1,
-Cần Thơ,ÔMôn,2019,1,
+Cà Mau,Cà Mau,2024,,
+Cà Mau,Thới Bình,2021,,
+Cà Mau,Thới Bình,2024,,
+Cà Mau,UMinh,2019,,
+Cà Mau,UMinh,2020,,
+Cà Mau,UMinh,2024,,
+Cần Thơ,ÔMôn,2019,,
 Cần Thơ,ÔMôn,2021,34,7.391
 Cần Thơ,ÔMôn,2022,34,13.803
-Cần Thơ,ÔMôn,2023,1,
-Cần Thơ,Th ốt Nốt,2020,1,
-Cần Thơ,Th ốt Nốt,2021,1,
-Cần Thơ,Bình Thu ỷ,2019,21,22.22
-Cần Thơ,Bình Thu ỷ,2020,158,15.532
-Cần Thơ,Bình Thu ỷ,2021,108,25.522
-Cần Thơ,Bình Thu ỷ,2022,89,26.949
-Cần Thơ,Bình Thu ỷ,2023,31,29.601
-Cần Thơ,Bình Thu ỷ,2024,41,24.192
-Cần Thơ,Bình Thu ỷ,2025,8,20.455
-Cần Thơ,Bình Thu ỷ,2026,1,
-Cần Thơ,Th ới Lai,2020,1,
-Cần Thơ,Th ới Lai,2021,4,
-Cần Thơ,Th ới Lai,2022,10,9.579
-Cần Thơ,Th ới Lai,2023,1,
+Cần Thơ,ÔMôn,2023,,
+Cần Thơ,Thốt Nốt,2020,,
+Cần Thơ,Thốt Nốt,2021,,
+Cần Thơ,Bình Thuỷ,2019,21,22.22
+Cần Thơ,Bình Thuỷ,2020,158,15.532
+Cần Thơ,Bình Thuỷ,2021,108,25.522
+Cần Thơ,Bình Thuỷ,2022,89,26.949
+Cần Thơ,Bình Thuỷ,2023,31,29.601
+Cần Thơ,Bình Thuỷ,2024,41,24.192
+Cần Thơ,Bình Thuỷ,2025,8,20.455
+Cần Thơ,Bình Thuỷ,2026,,
+Cần Thơ,Thới Lai,2020,,
+Cần Thơ,Thới Lai,2021,,
+Cần Thơ,Thới Lai,2022,10,9.579
+Cần Thơ,Thới Lai,2023,,
 Cần Thơ,Cái Răng,2019,10,20.126
 Cần Thơ,Cái Răng,2020,60,8.534
 Cần Thơ,Cái Răng,2021,217,30.567
@@ -420,43 +420,43 @@ Cần Thơ,Cái Răng,2022,124,42.091
 Cần Thơ,Cái Răng,2023,27,42.433
 Cần Thơ,Cái Răng,2024,84,30.479
 Cần Thơ,Cái Răng,2026,6,40.017
-Cần Thơ,Ninh Ki ều,2019,70,31.078
-Cần Thơ,Ninh Ki ều,2020,190,25.252
-Cần Thơ,Ninh Ki ều,2021,348,35.496
-Cần Thơ,Ninh Ki ều,2022,553,39.089
-Cần Thơ,Ninh Ki ều,2023,49,39.53
-Cần Thơ,Ninh Ki ều,2024,43,34.638
-Cần Thơ,Ninh Ki ều,2025,5,44.763
-Cần Thơ,Ninh Ki ều,2026,5,27.958
-Cần Thơ,Phong Đi ền,2021,36,10.027
-Cần Thơ,Phong Đi ền,2022,12,12.414
-Cần Thơ,Phong Đi ền,2024,1,
-Cần Thơ,Vĩnh Th ạnh,2021,3,
-Cần Thơ,Vĩnh Th ạnh,2022,7,27.298
-Cao Bằng,Cao Bằng,2019,1,
-Cao Bằng,Cao Bằng,2020,4,
-Cao Bằng,Cao Bằng,2021,3,
+Cần Thơ,Ninh Kiều,2019,70,31.078
+Cần Thơ,Ninh Kiều,2020,190,25.252
+Cần Thơ,Ninh Kiều,2021,348,35.496
+Cần Thơ,Ninh Kiều,2022,553,39.089
+Cần Thơ,Ninh Kiều,2023,49,39.53
+Cần Thơ,Ninh Kiều,2024,43,34.638
+Cần Thơ,Ninh Kiều,2025,5,44.763
+Cần Thơ,Ninh Kiều,2026,5,27.958
+Cần Thơ,Phong Điền,2021,36,10.027
+Cần Thơ,Phong Điền,2022,12,12.414
+Cần Thơ,Phong Điền,2024,,
+Cần Thơ,Vĩnh Thạnh,2021,,
+Cần Thơ,Vĩnh Thạnh,2022,7,27.298
+Cao Bằng,Cao Bằng,2019,,
+Cao Bằng,Cao Bằng,2020,,
+Cao Bằng,Cao Bằng,2021,,
 Cao Bằng,Cao Bằng,2022,7,23.683
 Cao Bằng,Cao Bằng,2024,10,29.093
-Cao Bằng,Cao Bằng,2025,1,
-Cao Bằng,Ho à An,2021,1,
-Cao Bằng,Ho à An,2024,2,
-Đà Nẵng,Hải Ch âu,2019,38,38.542
-Đà Nẵng,Hải Ch âu,2020,137,26.603
-Đà Nẵng,Hải Ch âu,2021,345,34.837
-Đà Nẵng,Hải Ch âu,2022,212,38.002
-Đà Nẵng,Hải Ch âu,2023,28,38.43
-Đà Nẵng,Hải Ch âu,2024,18,55.991
-Đà Nẵng,Hải Ch âu,2025,20,45.01
-Đà Nẵng,Hải Ch âu,2026,17,36.947
-Đà Nẵng,Thanh Kh ê,2019,61,27.766
-Đà Nẵng,Thanh Kh ê,2020,284,25.072
-Đà Nẵng,Thanh Kh ê,2021,174,28.867
-Đà Nẵng,Thanh Kh ê,2022,38,31.52
-Đà Nẵng,Thanh Kh ê,2023,4,
-Đà Nẵng,Thanh Kh ê,2024,11,32.077
-Đà Nẵng,Thanh Kh ê,2025,6,31.279
-Đà Nẵng,Thanh Kh ê,2026,2,
+Cao Bằng,Cao Bằng,2025,,
+Cao Bằng,Hoà An,2021,,
+Cao Bằng,Hoà An,2024,,
+Đà Nẵng,Hải Châu,2019,38,38.542
+Đà Nẵng,Hải Châu,2020,137,26.603
+Đà Nẵng,Hải Châu,2021,345,34.837
+Đà Nẵng,Hải Châu,2022,212,38.002
+Đà Nẵng,Hải Châu,2023,28,38.43
+Đà Nẵng,Hải Châu,2024,18,55.991
+Đà Nẵng,Hải Châu,2025,20,45.01
+Đà Nẵng,Hải Châu,2026,17,36.947
+Đà Nẵng,Thanh Khê,2019,61,27.766
+Đà Nẵng,Thanh Khê,2020,284,25.072
+Đà Nẵng,Thanh Khê,2021,174,28.867
+Đà Nẵng,Thanh Khê,2022,38,31.52
+Đà Nẵng,Thanh Khê,2023,,
+Đà Nẵng,Thanh Khê,2024,11,32.077
+Đà Nẵng,Thanh Khê,2025,6,31.279
+Đà Nẵng,Thanh Khê,2026,,
 Đà Nẵng,Cẩm Lệ,2019,101,42.587
 Đà Nẵng,Cẩm Lệ,2020,175,23.935
 Đà Nẵng,Cẩm Lệ,2021,339,37.165
@@ -464,350 +464,350 @@ Cao Bằng,Ho à An,2024,2,
 Đà Nẵng,Cẩm Lệ,2023,26,23.822
 Đà Nẵng,Cẩm Lệ,2024,31,18.984
 Đà Nẵng,Cẩm Lệ,2025,24,59.13
-Đà Nẵng,Cẩm Lệ,2026,4,
-Đà Nẵng,Sơn Tr à,2019,128,32.086
-Đà Nẵng,Sơn Tr à,2020,124,27.933
-Đà Nẵng,Sơn Tr à,2021,340,40.865
-Đà Nẵng,Sơn Tr à,2022,132,34.91
-Đà Nẵng,Sơn Tr à,2023,17,44.287
-Đà Nẵng,Sơn Tr à,2024,18,25.015
-Đà Nẵng,Sơn Tr à,2025,43,178.991
-Đà Nẵng,Sơn Tr à,2026,12,53.061
-Đà Nẵng,Li ên Chi ểu,2019,48,22.22
-Đà Nẵng,Li ên Chi ểu,2020,432,16.678
-Đà Nẵng,Li ên Chi ểu,2021,361,24.688
-Đà Nẵng,Li ên Chi ểu,2022,119,30.274
-Đà Nẵng,Li ên Chi ểu,2023,29,25.291
-Đà Nẵng,Li ên Chi ểu,2024,101,27.082
-Đà Nẵng,Li ên Chi ểu,2025,13,56.166
-Đà Nẵng,Li ên Chi ểu,2026,6,51.486
+Đà Nẵng,Cẩm Lệ,2026,,
+Đà Nẵng,Sơn Trà,2019,128,32.086
+Đà Nẵng,Sơn Trà,2020,124,27.933
+Đà Nẵng,Sơn Trà,2021,340,40.865
+Đà Nẵng,Sơn Trà,2022,132,34.91
+Đà Nẵng,Sơn Trà,2023,17,44.287
+Đà Nẵng,Sơn Trà,2024,18,25.015
+Đà Nẵng,Sơn Trà,2025,43,178.991
+Đà Nẵng,Sơn Trà,2026,12,53.061
+Đà Nẵng,Liên Chiểu,2019,48,22.22
+Đà Nẵng,Liên Chiểu,2020,432,16.678
+Đà Nẵng,Liên Chiểu,2021,361,24.688
+Đà Nẵng,Liên Chiểu,2022,119,30.274
+Đà Nẵng,Liên Chiểu,2023,29,25.291
+Đà Nẵng,Liên Chiểu,2024,101,27.082
+Đà Nẵng,Liên Chiểu,2025,13,56.166
+Đà Nẵng,Liên Chiểu,2026,6,51.486
 Đà Nẵng,Hòa Vang,2019,9,22.22
 Đà Nẵng,Hòa Vang,2020,53,16.476
 Đà Nẵng,Hòa Vang,2021,44,15.708
 Đà Nẵng,Hòa Vang,2022,13,15.795
-Đà Nẵng,Hòa Vang,2023,2,
+Đà Nẵng,Hòa Vang,2023,,
 Đà Nẵng,Hòa Vang,2024,26,13.228
 Đà Nẵng,Hòa Vang,2026,7,13.386
-Đà Nẵng,Ng ũ Hành Sơn,2019,80,39.909
-Đà Nẵng,Ng ũ Hành Sơn,2020,83,35.139
-Đà Nẵng,Ng ũ Hành Sơn,2021,197,41.457
-Đà Nẵng,Ng ũ Hành Sơn,2022,126,53.833
-Đà Nẵng,Ng ũ Hành Sơn,2023,29,67.175
-Đà Nẵng,Ng ũ Hành Sơn,2024,71,48.191
-Đà Nẵng,Ng ũ Hành Sơn,2025,30,69.538
-Đà Nẵng,Ng ũ Hành Sơn,2026,10,80.002
-Đắk Lắk,Kr ông Búk,2022,26,3.027
-Đắk Lắk,Kr ông Búk,2024,1,
-Đắk Lắk,Kr ông Bông,2023,2,
-Đắk Lắk,Bu ôn Ma Thu ột,2019,9,11.958
-Đắk Lắk,Bu ôn Ma Thu ột,2020,9,29.881
-Đắk Lắk,Bu ôn Ma Thu ột,2021,246,13.569
-Đắk Lắk,Bu ôn Ma Thu ột,2022,455,16.499
-Đắk Lắk,Bu ôn Ma Thu ột,2023,37,12.96
-Đắk Lắk,Bu ôn Ma Thu ột,2024,55,18.786
-Đắk Lắk,Bu ôn Ma Thu ột,2025,1,
-Đắk Lắk,Bu ôn Ma Thu ột,2026,3,
-Đắk Lắk,Kr ông ANa,2021,8,1.525
-Đắk Lắk,Kr ông ANa,2022,21,4.208
-Đắk Lắk,Kr ông ANa,2023,6,4.26
-Đắk Lắk,Kr ông ANa,2024,4,
-Đắk Lắk,Bu ôn Đ ôn,2019,1,
-Đắk Lắk,Bu ôn Đ ôn,2021,1,
-Đắk Lắk,Kr ông Năng,2021,4,
-Đắk Lắk,Kr ông Năng,2022,46,2.729
-Đắk Lắk,Kr ông Năng,2023,7,3.153
-Đắk Lắk,Kr ông Năng,2024,2,
+Đà Nẵng,Ngũ Hành Sơn,2019,80,39.909
+Đà Nẵng,Ngũ Hành Sơn,2020,83,35.139
+Đà Nẵng,Ngũ Hành Sơn,2021,197,41.457
+Đà Nẵng,Ngũ Hành Sơn,2022,126,53.833
+Đà Nẵng,Ngũ Hành Sơn,2023,29,67.175
+Đà Nẵng,Ngũ Hành Sơn,2024,71,48.191
+Đà Nẵng,Ngũ Hành Sơn,2025,30,69.538
+Đà Nẵng,Ngũ Hành Sơn,2026,10,80.002
+Đắk Lắk,Krông Búk,2022,26,3.027
+Đắk Lắk,Krông Búk,2024,,
+Đắk Lắk,Krông Bông,2023,,
+Đắk Lắk,Buôn Ma Thuột,2019,9,11.958
+Đắk Lắk,Buôn Ma Thuột,2020,9,29.881
+Đắk Lắk,Buôn Ma Thuột,2021,246,13.569
+Đắk Lắk,Buôn Ma Thuột,2022,455,16.499
+Đắk Lắk,Buôn Ma Thuột,2023,37,12.96
+Đắk Lắk,Buôn Ma Thuột,2024,55,18.786
+Đắk Lắk,Buôn Ma Thuột,2025,,
+Đắk Lắk,Buôn Ma Thuột,2026,,
+Đắk Lắk,Krông ANa,2021,8,1.525
+Đắk Lắk,Krông ANa,2022,21,4.208
+Đắk Lắk,Krông ANa,2023,6,4.26
+Đắk Lắk,Krông ANa,2024,,
+Đắk Lắk,Buôn Đôn,2019,,
+Đắk Lắk,Buôn Đôn,2021,,
+Đắk Lắk,Krông Năng,2021,,
+Đắk Lắk,Krông Năng,2022,46,2.729
+Đắk Lắk,Krông Năng,2023,7,3.153
+Đắk Lắk,Krông Năng,2024,,
 Đắk Lắk,Cư M'gar,2021,21,3.398
 Đắk Lắk,Cư M'gar,2022,74,5.437
 Đắk Lắk,Cư M'gar,2023,10,1.312
 Đắk Lắk,Cư M'gar,2024,26,2.823
 Đắk Lắk,Cư M'gar,2025,7,8.625
-Đắk Lắk,Buon Ho,2019,1,
-Đắk Lắk,Buon Ho,2020,1,
-Đắk Lắk,Buon Ho,2021,17,9.257
-Đắk Lắk,Buon Ho,2022,60,14.31
-Đắk Lắk,Buon Ho,2023,6,2.007
+Đắk Lắk,Thị Xã Buôn Hồ,2019,,
+Đắk Lắk,Thị Xã Buôn Hồ,2020,,
+Đắk Lắk,Thị Xã Buôn Hồ,2021,17,9.257
+Đắk Lắk,Thị Xã Buôn Hồ,2022,60,14.31
+Đắk Lắk,Thị Xã Buôn Hồ,2023,6,2.007
 Đắk Lắk,Cư Kuin,2021,17,2.842
 Đắk Lắk,Cư Kuin,2022,58,4.188
-Đắk Lắk,Cư Kuin,2024,2,
-Đắk Lắk,Lắk,2022,2,
-Đắk Lắk,Kr ông Pắc,2021,1,
-Đắk Lắk,Kr ông Pắc,2022,41,9.474
-Đắk Lắk,Kr ông Pắc,2023,4,
-Đắk Lắk,Kr ông Pắc,2024,1,
-Đắk Lắk,Ea Súp,2022,1,
-Đắk Lắk,Ea H'leo,2022,1,
-Đắk Lắk,Ea H'leo,2023,1,
-Đắk Lắk,Ea Kar,2021,1,
+Đắk Lắk,Cư Kuin,2024,,
+Đắk Lắk,Lắk,2022,,
+Đắk Lắk,Krông Pắc,2021,,
+Đắk Lắk,Krông Pắc,2022,41,9.474
+Đắk Lắk,Krông Pắc,2023,,
+Đắk Lắk,Krông Pắc,2024,,
+Đắk Lắk,Ea Súp,2022,,
+Đắk Lắk,Ea H'leo,2022,,
+Đắk Lắk,Ea H'leo,2023,,
+Đắk Lắk,Ea Kar,2021,,
 Đắk Lắk,Ea Kar,2022,45,2.365
 Đắk Lắk,Ea Kar,2023,7,1.751
-Đắk Lắk,Ea Kar,2024,1,
-Đắk Nông,Đ ắk R'Lấp,2021,5,1.672
-Đắk Nông,Đ ắk R'Lấp,2022,6,2.7
-Đắk Nông,Đ ắk R'Lấp,2023,1,
-Đắk Nông,Đ ắk R'Lấp,2024,1,
-Đắk Nông,Cư Jút,2021,3,
-Đắk Nông,Đ ăk Glong,2021,4,
-Đắk Nông,Đ ăk Glong,2022,9,6.742
-Đắk Nông,Đ ăk Glong,2023,8,26.008
-Đắk Nông,Đ ăk Glong,2024,1,
-Đắk Nông,Đ ắk Song,2022,1,
-Đắk Nông,Gia Ngh ĩa,2019,1,
-Đắk Nông,Gia Ngh ĩa,2021,5,7.93
-Đắk Nông,Gia Ngh ĩa,2022,2,
-Đắk Nông,Gia Ngh ĩa,2023,1,
-Đắk Nông,Gia Ngh ĩa,2024,7,2.079
-Đắk Nông,Đ ắk Mil,2020,1,
-Đắk Nông,Đ ắk Mil,2021,6,7.299
-Đắk Nông,Đ ắk Mil,2022,2,
-Đắk Nông,Đ ắk Mil,2023,2,
-Đắk Nông,Kr ông Nô,2023,2,
-Điện Biên,Đi ện Bi ên,2022,2,
-Điện Biên,Đi ện Bi ên Ph ủ,2022,4,
-Điện Biên,Đi ện Bi ên Ph ủ,2023,3,
-Đồng Nai,Vĩnh Cửu,2019,4,
+Đắk Lắk,Ea Kar,2024,,
+Đắk Nông,Đắk R'Lấp,2021,5,1.672
+Đắk Nông,Đắk R'Lấp,2022,6,2.7
+Đắk Nông,Đắk R'Lấp,2023,,
+Đắk Nông,Đắk R'Lấp,2024,,
+Đắk Nông,Cư Jút,2021,,
+Đắk Nông,Đăk Glong,2021,,
+Đắk Nông,Đăk Glong,2022,9,6.742
+Đắk Nông,Đăk Glong,2023,8,26.008
+Đắk Nông,Đăk Glong,2024,,
+Đắk Nông,Đắk Song,2022,,
+Đắk Nông,Gia Nghĩa,2019,,
+Đắk Nông,Gia Nghĩa,2021,5,7.93
+Đắk Nông,Gia Nghĩa,2022,,
+Đắk Nông,Gia Nghĩa,2023,,
+Đắk Nông,Gia Nghĩa,2024,7,2.079
+Đắk Nông,Đắk Mil,2020,,
+Đắk Nông,Đắk Mil,2021,6,7.299
+Đắk Nông,Đắk Mil,2022,,
+Đắk Nông,Đắk Mil,2023,,
+Đắk Nông,Krông Nô,2023,,
+Điện Biên,Điện Biên,2022,,
+Điện Biên,Điện Biên Phủ,2022,,
+Điện Biên,Điện Biên Phủ,2023,,
+Đồng Nai,Vĩnh Cửu,2019,,
 Đồng Nai,Vĩnh Cửu,2020,32,11.658
 Đồng Nai,Vĩnh Cửu,2021,74,15.037
 Đồng Nai,Vĩnh Cửu,2022,41,15.711
 Đồng Nai,Vĩnh Cửu,2023,5,14.898
 Đồng Nai,Vĩnh Cửu,2024,33,13.297
-Đồng Nai,Vĩnh Cửu,2025,1,
+Đồng Nai,Vĩnh Cửu,2025,,
 Đồng Nai,Cẩm Mỹ,2021,19,6.31
 Đồng Nai,Cẩm Mỹ,2022,26,6.831
-Đồng Nai,Cẩm Mỹ,2023,2,
-Đồng Nai,Cẩm Mỹ,2024,4,
-Đồng Nai,Long Th ành,2019,59,12.197
-Đồng Nai,Long Th ành,2020,129,16.5
-Đồng Nai,Long Th ành,2021,292,20.985
-Đồng Nai,Long Th ành,2022,146,24.688
-Đồng Nai,Long Th ành,2023,13,22.96
-Đồng Nai,Long Th ành,2024,17,17.232
-Đồng Nai,Long Th ành,2025,7,29.612
-Đồng Nai,Tr ảng Bom,2019,28,14.21
-Đồng Nai,Tr ảng Bom,2020,290,12.126
-Đồng Nai,Tr ảng Bom,2021,230,11.241
-Đồng Nai,Tr ảng Bom,2022,100,16.88
-Đồng Nai,Tr ảng Bom,2023,33,17.432
-Đồng Nai,Tr ảng Bom,2024,11,16.073
-Đồng Nai,Tr ảng Bom,2025,3,
-Đồng Nai,Đ ịnh Qu án,2020,2,
-Đồng Nai,Đ ịnh Qu án,2021,64,2.814
-Đồng Nai,Đ ịnh Qu án,2022,14,3.552
-Đồng Nai,Đ ịnh Qu án,2023,1,
-Đồng Nai,Đ ịnh Qu án,2024,8,4.962
-Đồng Nai,Đ ịnh Qu án,2025,1,
-Đồng Nai,Long Kh ánh,2019,1,
-Đồng Nai,Long Kh ánh,2020,2,
-Đồng Nai,Long Kh ánh,2021,112,10.907
-Đồng Nai,Long Kh ánh,2022,56,14.696
-Đồng Nai,Long Kh ánh,2023,12,13.245
-Đồng Nai,Long Kh ánh,2024,27,8.359
-Đồng Nai,Long Kh ánh,2025,4,
-Đồng Nai,Long Kh ánh,2026,1,
-Đồng Nai,Bi ên Hòa,2019,115,13.579
-Đồng Nai,Bi ên Hòa,2020,315,17.106
-Đồng Nai,Bi ên Hòa,2021,1112,20.121
-Đồng Nai,Bi ên Hòa,2022,682,22.789
-Đồng Nai,Bi ên Hòa,2023,72,27.917
-Đồng Nai,Bi ên Hòa,2024,20,27.295
-Đồng Nai,Bi ên Hòa,2025,8,21.435
-Đồng Nai,Bi ên Hòa,2026,11,20.309
-Đồng Nai,Nh ơn Tr ạch,2019,109,9.875
-Đồng Nai,Nh ơn Tr ạch,2020,355,10.812
-Đồng Nai,Nh ơn Tr ạch,2021,878,17.345
-Đồng Nai,Nh ơn Tr ạch,2022,404,19.167
-Đồng Nai,Nh ơn Tr ạch,2023,32,16.519
-Đồng Nai,Nh ơn Tr ạch,2024,36,35.428
-Đồng Nai,Nh ơn Tr ạch,2025,3,
-Đồng Nai,Th ống Nh ất,2019,4,
-Đồng Nai,Th ống Nh ất,2020,2,
-Đồng Nai,Th ống Nh ất,2021,24,9.015
-Đồng Nai,Th ống Nh ất,2022,14,37.038
-Đồng Nai,Th ống Nh ất,2023,6,10.814
-Đồng Nai,Th ống Nh ất,2024,12,7.626
-Đồng Nai,Xu ân Lộc,2019,15,6.589
-Đồng Nai,Xu ân Lộc,2020,22,10.369
-Đồng Nai,Xu ân Lộc,2021,32,4.753
-Đồng Nai,Xu ân Lộc,2022,5,15.151
-Đồng Nai,Xu ân Lộc,2023,3,
-Đồng Nai,Xu ân Lộc,2024,23,4.809
-Đồng Tháp,Thanh Bình,2021,3,
-Đồng Tháp,Thanh Bình,2022,2,
-Đồng Tháp,Ch âu Th ành,2021,4,
-Đồng Tháp,Ch âu Th ành,2022,2,
-Đồng Tháp,Tân Hồng,2021,3,
-Đồng Tháp,Tân Hồng,2022,1,
-Đồng Tháp,Th áp Mư ời,2019,5,12.22
-Đồng Tháp,Th áp Mư ời,2020,1,
-Đồng Tháp,Th áp Mư ời,2021,14,6.009
-Đồng Tháp,Th áp Mư ời,2022,10,7.554
-Đồng Tháp,Th áp Mư ời,2023,1,
-Đồng Tháp,Thi xa Hong Ngu,2020,1,
-Đồng Tháp,Thi xa Hong Ngu,2021,1,
-Đồng Tháp,Thi xa Hong Ngu,2022,1,
-Đồng Tháp,Sa Đ éc,2019,2,
-Đồng Tháp,Sa Đ éc,2020,4,
-Đồng Tháp,Sa Đ éc,2021,21,9.206
-Đồng Tháp,Sa Đ éc,2022,3,
-Đồng Tháp,Sa Đ éc,2023,1,
-Đồng Tháp,Thi xa Cao Lanh,2019,1,
-Đồng Tháp,Thi xa Cao Lanh,2020,9,13.507
-Đồng Tháp,Thi xa Cao Lanh,2021,99,8.317
-Đồng Tháp,Thi xa Cao Lanh,2022,54,13.992
-Đồng Tháp,Thi xa Cao Lanh,2023,15,10.818
-Đồng Tháp,Thi xa Cao Lanh,2024,13,12.197
-Đồng Tháp,Thi xa Cao Lanh,2025,2,
+Đồng Nai,Cẩm Mỹ,2023,,
+Đồng Nai,Cẩm Mỹ,2024,,
+Đồng Nai,Long Thành,2019,59,12.197
+Đồng Nai,Long Thành,2020,129,16.5
+Đồng Nai,Long Thành,2021,292,20.985
+Đồng Nai,Long Thành,2022,146,24.688
+Đồng Nai,Long Thành,2023,13,22.96
+Đồng Nai,Long Thành,2024,17,17.232
+Đồng Nai,Long Thành,2025,7,29.612
+Đồng Nai,Trảng Bom,2019,28,14.21
+Đồng Nai,Trảng Bom,2020,290,12.126
+Đồng Nai,Trảng Bom,2021,230,11.241
+Đồng Nai,Trảng Bom,2022,100,16.88
+Đồng Nai,Trảng Bom,2023,33,17.432
+Đồng Nai,Trảng Bom,2024,11,16.073
+Đồng Nai,Trảng Bom,2025,,
+Đồng Nai,Định Quán,2020,,
+Đồng Nai,Định Quán,2021,64,2.814
+Đồng Nai,Định Quán,2022,14,3.552
+Đồng Nai,Định Quán,2023,,
+Đồng Nai,Định Quán,2024,8,4.962
+Đồng Nai,Định Quán,2025,,
+Đồng Nai,Long Khánh,2019,,
+Đồng Nai,Long Khánh,2020,,
+Đồng Nai,Long Khánh,2021,112,10.907
+Đồng Nai,Long Khánh,2022,56,14.696
+Đồng Nai,Long Khánh,2023,12,13.245
+Đồng Nai,Long Khánh,2024,27,8.359
+Đồng Nai,Long Khánh,2025,,
+Đồng Nai,Long Khánh,2026,,
+Đồng Nai,Biên Hòa,2019,115,13.579
+Đồng Nai,Biên Hòa,2020,315,17.106
+Đồng Nai,Biên Hòa,2021,1112,20.121
+Đồng Nai,Biên Hòa,2022,682,22.789
+Đồng Nai,Biên Hòa,2023,72,27.917
+Đồng Nai,Biên Hòa,2024,20,27.295
+Đồng Nai,Biên Hòa,2025,8,21.435
+Đồng Nai,Biên Hòa,2026,11,20.309
+Đồng Nai,Nhơn Trạch,2019,109,9.875
+Đồng Nai,Nhơn Trạch,2020,355,10.812
+Đồng Nai,Nhơn Trạch,2021,878,17.345
+Đồng Nai,Nhơn Trạch,2022,404,19.167
+Đồng Nai,Nhơn Trạch,2023,32,16.519
+Đồng Nai,Nhơn Trạch,2024,36,35.428
+Đồng Nai,Nhơn Trạch,2025,,
+Đồng Nai,Thống Nhất,2019,,
+Đồng Nai,Thống Nhất,2020,,
+Đồng Nai,Thống Nhất,2021,24,9.015
+Đồng Nai,Thống Nhất,2022,14,37.038
+Đồng Nai,Thống Nhất,2023,6,10.814
+Đồng Nai,Thống Nhất,2024,12,7.626
+Đồng Nai,Xuân Lộc,2019,15,6.589
+Đồng Nai,Xuân Lộc,2020,22,10.369
+Đồng Nai,Xuân Lộc,2021,32,4.753
+Đồng Nai,Xuân Lộc,2022,5,15.151
+Đồng Nai,Xuân Lộc,2023,,
+Đồng Nai,Xuân Lộc,2024,23,4.809
+Đồng Tháp,Thanh Bình,2021,,
+Đồng Tháp,Thanh Bình,2022,,
+Đồng Tháp,Châu Thành,2021,,
+Đồng Tháp,Châu Thành,2022,,
+Đồng Tháp,Tân Hồng,2021,,
+Đồng Tháp,Tân Hồng,2022,,
+Đồng Tháp,Tháp Mười,2019,5,12.22
+Đồng Tháp,Tháp Mười,2020,,
+Đồng Tháp,Tháp Mười,2021,14,6.009
+Đồng Tháp,Tháp Mười,2022,10,7.554
+Đồng Tháp,Tháp Mười,2023,,
+Đồng Tháp,Hồng Ngự (town),2020,,
+Đồng Tháp,Hồng Ngự (town),2021,,
+Đồng Tháp,Hồng Ngự (town),2022,,
+Đồng Tháp,Sa Đéc,2019,,
+Đồng Tháp,Sa Đéc,2020,,
+Đồng Tháp,Sa Đéc,2021,21,9.206
+Đồng Tháp,Sa Đéc,2022,,
+Đồng Tháp,Sa Đéc,2023,,
+Đồng Tháp,Cao Lãnh (town),2019,,
+Đồng Tháp,Cao Lãnh (town),2020,9,13.507
+Đồng Tháp,Cao Lãnh (town),2021,99,8.317
+Đồng Tháp,Cao Lãnh (town),2022,54,13.992
+Đồng Tháp,Cao Lãnh (town),2023,15,10.818
+Đồng Tháp,Cao Lãnh (town),2024,13,12.197
+Đồng Tháp,Cao Lãnh (town),2025,,
 Đồng Tháp,Lấp Vò,2021,11,39.409
-Đồng Tháp,Lấp Vò,2022,3,
-Đồng Tháp,Tam Nông,2021,1,
-Đồng Tháp,Lai Vung,2019,1,
+Đồng Tháp,Lấp Vò,2022,,
+Đồng Tháp,Tam Nông,2021,,
+Đồng Tháp,Lai Vung,2019,,
 Đồng Tháp,Lai Vung,2021,8,7.845
-Đồng Tháp,Lai Vung,2022,2,
-Gia Lai,Ch ư Sê,2020,3,
-Gia Lai,Ch ư Sê,2021,9,8.959
-Gia Lai,Ch ư Sê,2022,2,
-Gia Lai,Ch ư Sê,2023,2,
-Gia Lai,Ch ư Sê,2024,3,
-Gia Lai,Ch ư Păh,2021,2,
-Gia Lai,Pleiku,2019,4,
+Đồng Tháp,Lai Vung,2022,,
+Gia Lai,Chư Sê,2020,,
+Gia Lai,Chư Sê,2021,9,8.959
+Gia Lai,Chư Sê,2022,,
+Gia Lai,Chư Sê,2023,,
+Gia Lai,Chư Sê,2024,,
+Gia Lai,Chư Păh,2021,,
+Gia Lai,Pleiku,2019,,
 Gia Lai,Pleiku,2020,65,8.445
 Gia Lai,Pleiku,2021,87,9.712
 Gia Lai,Pleiku,2022,17,7.448
 Gia Lai,Pleiku,2023,5,13.431
 Gia Lai,Pleiku,2024,17,9.751
-Gia Lai,Pleiku,2026,1,
-Gia Lai,KBang,2021,1,
-Gia Lai,KBang,2024,3,
-Gia Lai,KBang,2026,1,
-Gia Lai,Đ ăk Đoa,2020,2,
-Gia Lai,Đ ăk Đoa,2021,28,11.903
-Gia Lai,Đ ăk Đoa,2022,1,
-Gia Lai,Đ ăk Đoa,2024,2,
-Gia Lai,Đ ăk Pơ,2021,1,
-Gia Lai,Ch ư Pr ông,2020,1,
-Gia Lai,Ch ư Pr ông,2024,2,
-Gia Lai,Kr ông Pa,2024,1,
-Gia Lai,Ch ư Pưh,2024,2,
-Gia Lai,Ia Grai,2021,1,
-Gia Lai,Ia Grai,2024,1,
-Gia Lai,Đ ức Cơ,2024,1,
+Gia Lai,Pleiku,2026,,
+Gia Lai,KBang,2021,,
+Gia Lai,KBang,2024,,
+Gia Lai,KBang,2026,,
+Gia Lai,Đăk Đoa,2020,,
+Gia Lai,Đăk Đoa,2021,28,11.903
+Gia Lai,Đăk Đoa,2022,,
+Gia Lai,Đăk Đoa,2024,,
+Gia Lai,Đăk Pơ,2021,,
+Gia Lai,Chư Prông,2020,,
+Gia Lai,Chư Prông,2024,,
+Gia Lai,Krông Pa,2024,,
+Gia Lai,Chư Pưh,2024,,
+Gia Lai,Ia Grai,2021,,
+Gia Lai,Ia Grai,2024,,
+Gia Lai,Đức Cơ,2024,,
 Gia Lai,Mang Yang,2021,5,5.924
-Gia Lai,Mang Yang,2022,3,
-Gia Lai,Mang Yang,2024,2,
-Gia Lai,An Kh ê,2022,3,
-Gia Lai,An Kh ê,2023,2,
-Gia Lai,An Kh ê,2024,1,
-Hà Giang,Quan Ba,2022,5,4.726
-Hà Giang,Quan Ba,2023,1,
-Hà Giang,Đ ồng Văn,2024,1,
-Hà Giang,Hà Giang,2021,2,
-Hà Giang,Hà Giang,2022,1,
+Gia Lai,Mang Yang,2022,,
+Gia Lai,Mang Yang,2024,,
+Gia Lai,An Khê,2022,,
+Gia Lai,An Khê,2023,,
+Gia Lai,An Khê,2024,,
+Hà Giang,Quản Bạ,2022,5,4.726
+Hà Giang,Quản Bạ,2023,,
+Hà Giang,Đồng Văn,2024,,
+Hà Giang,Hà Giang,2021,,
+Hà Giang,Hà Giang,2022,,
 Hà Giang,Hà Giang,2023,6,18.47
-Hà Giang,Hà Giang,2024,1,
-Hà Giang,Vị Xuy ên,2023,1,
-Hà Giang,Vị Xuy ên,2024,1,
-Hà Giang,Yên Minh,2023,1,
-Hà Nam,Lý Nh ân,2022,5,13.579
-Hà Nam,Lý Nh ân,2023,1,
-Hà Nam,Duy Ti ên,2021,8,15.578
-Hà Nam,Duy Ti ên,2022,2,
-Hà Nam,Duy Ti ên,2023,1,
-Hà Nam,Kim Bảng,2020,1,
-Hà Nam,Kim Bảng,2022,1,
-Hà Nam,Kim Bảng,2023,2,
-Hà Nam,Thanh Li êm,2019,1,
-Hà Nam,Thanh Li êm,2022,2,
-Hà Nam,Thanh Li êm,2025,2,
-Hà Nam,Ph ủ Lý,2021,1,
-Hà Nam,Ph ủ Lý,2022,35,32.235
-Hà Nam,Ph ủ Lý,2023,5,23.207
-Hà Nam,Ph ủ Lý,2025,4,
+Hà Giang,Hà Giang,2024,,
+Hà Giang,Vị Xuyên,2023,,
+Hà Giang,Vị Xuyên,2024,,
+Hà Giang,Yên Minh,2023,,
+Hà Nam,Lý Nhân,2022,5,13.579
+Hà Nam,Lý Nhân,2023,,
+Hà Nam,Duy Tiên,2021,8,15.578
+Hà Nam,Duy Tiên,2022,,
+Hà Nam,Duy Tiên,2023,,
+Hà Nam,Kim Bảng,2020,,
+Hà Nam,Kim Bảng,2022,,
+Hà Nam,Kim Bảng,2023,,
+Hà Nam,Thanh Liêm,2019,,
+Hà Nam,Thanh Liêm,2022,,
+Hà Nam,Thanh Liêm,2025,,
+Hà Nam,Phủ Lý,2021,,
+Hà Nam,Phủ Lý,2022,35,32.235
+Hà Nam,Phủ Lý,2023,5,23.207
+Hà Nam,Phủ Lý,2025,,
 Hà Tĩnh,Hồng Lĩnh,2020,14,4.874
 Hà Tĩnh,Hồng Lĩnh,2021,11,8.238
 Hà Tĩnh,Kỳ Anh,2020,9,6.178
 Hà Tĩnh,Kỳ Anh,2021,29,8.641
 Hà Tĩnh,Kỳ Anh,2022,24,9.603
-Hà Tĩnh,Kỳ Anh,2023,3,
+Hà Tĩnh,Kỳ Anh,2023,,
 Hà Tĩnh,Kỳ Anh,2024,13,12.87
-Hà Tĩnh,Đ ức Th ọ,2020,5,4.033
-Hà Tĩnh,Đ ức Th ọ,2023,1,
-Hà Tĩnh,Đ ức Th ọ,2026,1,
-Hà Tĩnh,Can Lộc,2021,1,
+Hà Tĩnh,Đức Thọ,2020,5,4.033
+Hà Tĩnh,Đức Thọ,2023,,
+Hà Tĩnh,Đức Thọ,2026,,
+Hà Tĩnh,Can Lộc,2021,,
 Hà Tĩnh,Hà Tĩnh,2019,9,8.809
 Hà Tĩnh,Hà Tĩnh,2020,8,14.671
-Hà Tĩnh,Hà Tĩnh,2021,3,
+Hà Tĩnh,Hà Tĩnh,2021,,
 Hà Tĩnh,Hà Tĩnh,2024,7,17.624
-Hà Tĩnh,Hư ơng Kh ê,2020,3,
-Hà Tĩnh,Hư ơng Kh ê,2021,1,
-Hà Tĩnh,Lộc Hà,2020,3,
-Hà Tĩnh,Lộc Hà,2021,1,
-Hà Tĩnh,Nghi Xu ân,2020,28,16.682
-Hà Tĩnh,Nghi Xu ân,2021,8,16.376
-Hà Tĩnh,Nghi Xu ân,2022,1,
-Hà Tĩnh,Nghi Xu ân,2023,2,
-Hà Tĩnh,Nghi Xu ân,2024,5,8.496
-Hà Tĩnh,Th ạch Hà,2020,6,10.455
-Hà Tĩnh,Th ạch Hà,2021,3,
-Hà Tĩnh,Th ạch Hà,2022,1,
-Hà Tĩnh,Th ạch Hà,2024,1,
-Hà Tĩnh,Cẩm Xuy ên,2022,1,
-Hải Dương,Gia Lộc,2019,1,
-Hải Dương,Gia Lộc,2020,3,
-Hải Dương,Gia Lộc,2024,4,
-Hải Dương,Ch í Linh,2019,4,
-Hải Dương,Ch í Linh,2020,4,
-Hải Dương,Ch í Linh,2021,11,18.516
-Hải Dương,Ch í Linh,2022,2,
-Hải Dương,Ch í Linh,2024,2,
-Hải Dương,Kim Th ành,2019,1,
-Hải Dương,Kim Th ành,2021,1,
-Hải Dương,Kim Th ành,2024,2,
-Hải Dương,Tứ Kỳ,2020,2,
-Hải Dương,Nam Sách,2019,1,
-Hải Dương,Nam Sách,2021,2,
-Hải Dương,Nam Sách,2024,3,
-Hải Dương,Nam Sách,2026,1,
-Hải Dương,Bình Giang,2020,3,
+Hà Tĩnh,Hương Khê,2020,,
+Hà Tĩnh,Hương Khê,2021,,
+Hà Tĩnh,Lộc Hà,2020,,
+Hà Tĩnh,Lộc Hà,2021,,
+Hà Tĩnh,Nghi Xuân,2020,28,16.682
+Hà Tĩnh,Nghi Xuân,2021,8,16.376
+Hà Tĩnh,Nghi Xuân,2022,,
+Hà Tĩnh,Nghi Xuân,2023,,
+Hà Tĩnh,Nghi Xuân,2024,5,8.496
+Hà Tĩnh,Thạch Hà,2020,6,10.455
+Hà Tĩnh,Thạch Hà,2021,,
+Hà Tĩnh,Thạch Hà,2022,,
+Hà Tĩnh,Thạch Hà,2024,,
+Hà Tĩnh,Cẩm Xuyên,2022,,
+Hải Dương,Gia Lộc,2019,,
+Hải Dương,Gia Lộc,2020,,
+Hải Dương,Gia Lộc,2024,,
+Hải Dương,Chí Linh,2019,,
+Hải Dương,Chí Linh,2020,,
+Hải Dương,Chí Linh,2021,11,18.516
+Hải Dương,Chí Linh,2022,,
+Hải Dương,Chí Linh,2024,,
+Hải Dương,Kim Thành,2019,,
+Hải Dương,Kim Thành,2021,,
+Hải Dương,Kim Thành,2024,,
+Hải Dương,Tứ Kỳ,2020,,
+Hải Dương,Nam Sách,2019,,
+Hải Dương,Nam Sách,2021,,
+Hải Dương,Nam Sách,2024,,
+Hải Dương,Nam Sách,2026,,
+Hải Dương,Bình Giang,2020,,
 Hải Dương,Bình Giang,2021,5,21.576
-Hải Dương,Bình Giang,2022,3,
-Hải Dương,Bình Giang,2024,3,
-Hải Dương,Bình Giang,2026,1,
-Hải Dương,Thanh Mi ện,2019,1,
-Hải Dương,Thanh Mi ện,2021,3,
-Hải Dương,Thanh Mi ện,2024,1,
-Hải Dương,Hải Dư ơng,2019,34,12.96
-Hải Dương,Hải Dư ơng,2020,157,18.787
-Hải Dương,Hải Dư ơng,2021,105,28.085
-Hải Dương,Hải Dư ơng,2022,52,45.497
-Hải Dương,Hải Dư ơng,2023,6,15.995
-Hải Dương,Hải Dư ơng,2024,24,39.478
-Hải Dương,Hải Dư ơng,2025,2,
-Hải Dương,Hải Dư ơng,2026,2,
-Hải Dương,Ninh Giang,2021,2,
-Hải Dương,Thanh Hà,2020,1,
-Hải Dương,Thanh Hà,2024,1,
-Hải Dương,Thanh Hà,2025,1,
-Hải Dương,Thanh Hà,2026,1,
-Hải Dương,Cẩm Gi àng,2021,1,
-Hải Dương,Cẩm Gi àng,2022,2,
-Hải Dương,Cẩm Gi àng,2024,1,
-Hải Dương,Cẩm Gi àng,2026,1,
+Hải Dương,Bình Giang,2022,,
+Hải Dương,Bình Giang,2024,,
+Hải Dương,Bình Giang,2026,,
+Hải Dương,Thanh Miện,2019,,
+Hải Dương,Thanh Miện,2021,,
+Hải Dương,Thanh Miện,2024,,
+Hải Dương,Hải Dương,2019,34,12.96
+Hải Dương,Hải Dương,2020,157,18.787
+Hải Dương,Hải Dương,2021,105,28.085
+Hải Dương,Hải Dương,2022,52,45.497
+Hải Dương,Hải Dương,2023,6,15.995
+Hải Dương,Hải Dương,2024,24,39.478
+Hải Dương,Hải Dương,2025,,
+Hải Dương,Hải Dương,2026,,
+Hải Dương,Ninh Giang,2021,,
+Hải Dương,Thanh Hà,2020,,
+Hải Dương,Thanh Hà,2024,,
+Hải Dương,Thanh Hà,2025,,
+Hải Dương,Thanh Hà,2026,,
+Hải Dương,Cẩm Giàng,2021,,
+Hải Dương,Cẩm Giàng,2022,,
+Hải Dương,Cẩm Giàng,2024,,
+Hải Dương,Cẩm Giàng,2026,,
 Hải Dương,Kinh Môn,2021,10,13.751
-Hải Dương,Kinh Môn,2022,2,
-Hải Dương,Kinh Môn,2024,1,
-Hải Phòng,Ki ến An,2019,25,15.43
-Hải Phòng,Ki ến An,2020,30,14.839
-Hải Phòng,Ki ến An,2021,4,
-Hải Phòng,Ki ến An,2022,23,36.591
-Hải Phòng,Ki ến An,2023,3,
-Hải Phòng,Ki ến An,2024,1,
-Hải Phòng,Ng ô Quy ền,2019,29,17.636
-Hải Phòng,Ng ô Quy ền,2020,77,24.01
-Hải Phòng,Ng ô Quy ền,2021,95,36.849
-Hải Phòng,Ng ô Quy ền,2022,47,45.219
-Hải Phòng,Ng ô Quy ền,2023,12,39.741
-Hải Phòng,Ng ô Quy ền,2024,7,24.644
-Hải Phòng,Ng ô Quy ền,2025,4,
+Hải Dương,Kinh Môn,2022,,
+Hải Dương,Kinh Môn,2024,,
+Hải Phòng,Kiến An,2019,25,15.43
+Hải Phòng,Kiến An,2020,30,14.839
+Hải Phòng,Kiến An,2021,,
+Hải Phòng,Kiến An,2022,23,36.591
+Hải Phòng,Kiến An,2023,,
+Hải Phòng,Kiến An,2024,,
+Hải Phòng,Ngô Quyền,2019,29,17.636
+Hải Phòng,Ngô Quyền,2020,77,24.01
+Hải Phòng,Ngô Quyền,2021,95,36.849
+Hải Phòng,Ngô Quyền,2022,47,45.219
+Hải Phòng,Ngô Quyền,2023,12,39.741
+Hải Phòng,Ngô Quyền,2024,7,24.644
+Hải Phòng,Ngô Quyền,2025,,
 Hải Phòng,Hải An,2019,87,16.969
 Hải Phòng,Hải An,2020,140,17.374
 Hải Phòng,Hải An,2021,133,25.125
@@ -815,36 +815,36 @@ Hải Phòng,Hải An,2022,43,33.674
 Hải Phòng,Hải An,2023,9,36.109
 Hải Phòng,Hải An,2024,36,38.954
 Hải Phòng,Hải An,2025,9,53.845
-Hải Phòng,Hải An,2026,3,
-Hải Phòng,Ki ến Thu ỵ,2020,1,
-Hải Phòng,Ki ến Thu ỵ,2021,1,
-Hải Phòng,Ki ến Thu ỵ,2022,1,
-Hải Phòng,An Dư ơng,2019,26,11.897
-Hải Phòng,An Dư ơng,2020,179,11.205
-Hải Phòng,An Dư ơng,2021,25,13.471
-Hải Phòng,An Dư ơng,2022,119,16.812
-Hải Phòng,An Dư ơng,2023,14,15.27
-Hải Phòng,An Dư ơng,2024,4,
-Hải Phòng,An Dư ơng,2025,16,26.331
-Hải Phòng,Thu ỷ Nguy ên,2019,5,11.48
-Hải Phòng,Thu ỷ Nguy ên,2020,4,
-Hải Phòng,Thu ỷ Nguy ên,2022,3,
-Hải Phòng,Thu ỷ Nguy ên,2023,4,
-Hải Phòng,Thu ỷ Nguy ên,2024,13,14.932
-Hải Phòng,Thu ỷ Nguy ên,2025,30,31.602
-Hải Phòng,Thu ỷ Nguy ên,2026,6,27.342
-Hải Phòng,Vĩnh Bảo,2021,1,
-Hải Phòng,Cát Hải,2021,2,
-Hải Phòng,Cát Hải,2022,1,
+Hải Phòng,Hải An,2026,,
+Hải Phòng,Kiến Thuỵ,2020,,
+Hải Phòng,Kiến Thuỵ,2021,,
+Hải Phòng,Kiến Thuỵ,2022,,
+Hải Phòng,An Dương,2019,26,11.897
+Hải Phòng,An Dương,2020,179,11.205
+Hải Phòng,An Dương,2021,25,13.471
+Hải Phòng,An Dương,2022,119,16.812
+Hải Phòng,An Dương,2023,14,15.27
+Hải Phòng,An Dương,2024,,
+Hải Phòng,An Dương,2025,16,26.331
+Hải Phòng,Thuỷ Nguyên,2019,5,11.48
+Hải Phòng,Thuỷ Nguyên,2020,,
+Hải Phòng,Thuỷ Nguyên,2022,,
+Hải Phòng,Thuỷ Nguyên,2023,,
+Hải Phòng,Thuỷ Nguyên,2024,13,14.932
+Hải Phòng,Thuỷ Nguyên,2025,30,31.602
+Hải Phòng,Thuỷ Nguyên,2026,6,27.342
+Hải Phòng,Vĩnh Bảo,2021,,
+Hải Phòng,Cát Hải,2021,,
+Hải Phòng,Cát Hải,2022,,
 Hải Phòng,Cát Hải,2024,8,33.342
-Hải Phòng,Dư ơng Kinh,2019,7,10.493
-Hải Phòng,Dư ơng Kinh,2020,46,14.813
-Hải Phòng,Dư ơng Kinh,2021,27,19.751
-Hải Phòng,Dư ơng Kinh,2022,16,29.428
-Hải Phòng,Dư ơng Kinh,2023,3,
-Hải Phòng,Dư ơng Kinh,2024,10,21.532
-Hải Phòng,Dư ơng Kinh,2025,10,21.515
-Hải Phòng,Dư ơng Kinh,2026,2,
+Hải Phòng,Dương Kinh,2019,7,10.493
+Hải Phòng,Dương Kinh,2020,46,14.813
+Hải Phòng,Dương Kinh,2021,27,19.751
+Hải Phòng,Dương Kinh,2022,16,29.428
+Hải Phòng,Dương Kinh,2023,,
+Hải Phòng,Dương Kinh,2024,10,21.532
+Hải Phòng,Dương Kinh,2025,10,21.515
+Hải Phòng,Dương Kinh,2026,,
 Hải Phòng,Hồng Bàng,2019,54,22.834
 Hải Phòng,Hồng Bàng,2020,11,21.994
 Hải Phòng,Hồng Bàng,2021,225,25.927
@@ -853,74 +853,74 @@ Hải Phòng,Hồng Bàng,2023,6,18.995
 Hải Phòng,Hồng Bàng,2024,7,48.158
 Hải Phòng,Hồng Bàng,2025,15,26.92
 Hải Phòng,Hồng Bàng,2026,6,33.291
-Hải Phòng,An Lão,2019,1,
-Hải Phòng,An Lão,2021,3,
+Hải Phòng,An Lão,2019,,
+Hải Phòng,An Lão,2021,,
 Hải Phòng,An Lão,2022,5,10.148
-Hải Phòng,An Lão,2024,1,
-Hải Phòng,An Lão,2025,2,
-Hải Phòng,An Lão,2026,2,
-Hải Phòng,Lê Ch ân,2019,69,24.513
-Hải Phòng,Lê Ch ân,2020,163,49.148
-Hải Phòng,Lê Ch ân,2021,172,26.503
-Hải Phòng,Lê Ch ân,2022,41,27.412
-Hải Phòng,Lê Ch ân,2023,9,34.177
-Hải Phòng,Lê Ch ân,2024,6,35.356
-Hải Phòng,Lê Ch ân,2025,6,40.268
-Hải Phòng,Đ ồ Sơn,2020,1,
-Hải Phòng,Đ ồ Sơn,2021,4,
-Hải Phòng,Đ ồ Sơn,2022,11,36.307
-Hải Phòng,Đ ồ Sơn,2023,3,
-Hải Phòng,Đ ồ Sơn,2024,7,18.656
-Hải Phòng,Đ ồ Sơn,2025,1,
+Hải Phòng,An Lão,2024,,
+Hải Phòng,An Lão,2025,,
+Hải Phòng,An Lão,2026,,
+Hải Phòng,Lê Chân,2019,69,24.513
+Hải Phòng,Lê Chân,2020,163,49.148
+Hải Phòng,Lê Chân,2021,172,26.503
+Hải Phòng,Lê Chân,2022,41,27.412
+Hải Phòng,Lê Chân,2023,9,34.177
+Hải Phòng,Lê Chân,2024,6,35.356
+Hải Phòng,Lê Chân,2025,6,40.268
+Hải Phòng,Đồ Sơn,2020,,
+Hải Phòng,Đồ Sơn,2021,,
+Hải Phòng,Đồ Sơn,2022,11,36.307
+Hải Phòng,Đồ Sơn,2023,,
+Hải Phòng,Đồ Sơn,2024,7,18.656
+Hải Phòng,Đồ Sơn,2025,,
 Hậu Giang,Vị Thanh,2020,6,7.51
 Hậu Giang,Vị Thanh,2021,40,17.291
 Hậu Giang,Vị Thanh,2022,47,17.282
-Hậu Giang,Vị Thanh,2023,3,
+Hậu Giang,Vị Thanh,2023,,
 Hậu Giang,Vị Thanh,2024,21,11.473
-Hậu Giang,Ph ụng Hi ệp,2020,8,8.641
-Hậu Giang,Ph ụng Hi ệp,2021,2,
-Hậu Giang,Ph ụng Hi ệp,2022,4,
-Hậu Giang,Vị Thu ỷ,2019,1,
-Hậu Giang,Ch âu Th ành,2020,4,
-Hậu Giang,Ch âu Th ành,2021,17,11.573
-Hậu Giang,Ch âu Th ành,2022,2,
-Hậu Giang,Ch âu Th ành,2023,2,
-Hậu Giang,Ng ã Bảy,2020,1,
-Hậu Giang,Ng ã Bảy,2021,2,
-Hậu Giang,Ng ã Bảy,2022,4,
-Hậu Giang,Ng ã Bảy,2023,2,
-Hậu Giang,Ch âu Th ành A,2019,1,
-Hậu Giang,Ch âu Th ành A,2020,14,8.746
-Hậu Giang,Ch âu Th ành A,2021,37,10.194
-Hậu Giang,Ch âu Th ành A,2022,2,
-Hậu Giang,Ch âu Th ành A,2023,7,9.752
-Hậu Giang,Ch âu Th ành A,2024,3,
+Hậu Giang,Phụng Hiệp,2020,8,8.641
+Hậu Giang,Phụng Hiệp,2021,,
+Hậu Giang,Phụng Hiệp,2022,,
+Hậu Giang,Vị Thuỷ,2019,,
+Hậu Giang,Châu Thành,2020,,
+Hậu Giang,Châu Thành,2021,17,11.573
+Hậu Giang,Châu Thành,2022,,
+Hậu Giang,Châu Thành,2023,,
+Hậu Giang,Ngã Bảy,2020,,
+Hậu Giang,Ngã Bảy,2021,,
+Hậu Giang,Ngã Bảy,2022,,
+Hậu Giang,Ngã Bảy,2023,,
+Hậu Giang,Châu Thành A,2019,,
+Hậu Giang,Châu Thành A,2020,14,8.746
+Hậu Giang,Châu Thành A,2021,37,10.194
+Hậu Giang,Châu Thành A,2022,,
+Hậu Giang,Châu Thành A,2023,7,9.752
+Hậu Giang,Châu Thành A,2024,,
 Hòa Bình,Tân Lạc,2021,6,1.556
 Hòa Bình,Tân Lạc,2022,12,3.488
 Hòa Bình,Tân Lạc,2023,9,1.757
-Hòa Bình,Lạc Th ủy,2021,4,
+Hòa Bình,Lạc Thủy,2021,,
 Hòa Bình,Hòa Bình,2021,13,6.563
-Hòa Bình,Hòa Bình,2022,1,
-Hòa Bình,Hòa Bình,2026,1,
+Hòa Bình,Hòa Bình,2022,,
+Hòa Bình,Hòa Bình,2026,,
 Hòa Bình,Cao Phong,2020,13,1.892
 Hòa Bình,Cao Phong,2021,7,1.87
-Hòa Bình,Cao Phong,2022,2,
-Hòa Bình,Mai Ch âu,2022,1,
-Hòa Bình,Yên Th ủy,2020,4,
-Hòa Bình,Yên Th ủy,2022,1,
-Hòa Bình,Kỳ Sơn,2019,3,
-Hòa Bình,Kỳ Sơn,2020,2,
-Hòa Bình,Kỳ Sơn,2021,2,
-Hòa Bình,Kim Bôi,2020,1,
+Hòa Bình,Cao Phong,2022,,
+Hòa Bình,Mai Châu,2022,,
+Hòa Bình,Yên Thủy,2020,,
+Hòa Bình,Yên Thủy,2022,,
+Hòa Bình,Kỳ Sơn,2019,,
+Hòa Bình,Kỳ Sơn,2020,,
+Hòa Bình,Kỳ Sơn,2021,,
+Hòa Bình,Kim Bôi,2020,,
 Hòa Bình,Kim Bôi,2021,11,15.603
-Hòa Bình,Lư ơng Sơn,2019,10,3.777
-Hòa Bình,Lư ơng Sơn,2020,163,4.254
-Hòa Bình,Lư ơng Sơn,2021,54,7.259
-Hòa Bình,Lư ơng Sơn,2022,18,21.553
-Hòa Bình,Lư ơng Sơn,2023,2,
-Hòa Bình,Lư ơng Sơn,2024,1,
-Hưng Yên,Ân Thi,2021,2,
-Hưng Yên,Kim Đ ộng,2022,1,
+Hòa Bình,Lương Sơn,2019,10,3.777
+Hòa Bình,Lương Sơn,2020,163,4.254
+Hòa Bình,Lương Sơn,2021,54,7.259
+Hòa Bình,Lương Sơn,2022,18,21.553
+Hòa Bình,Lương Sơn,2023,,
+Hòa Bình,Lương Sơn,2024,,
+Hưng Yên,Ân Thi,2021,,
+Hưng Yên,Kim Động,2022,,
 Hưng Yên,Văn Giang,2019,56,23.779
 Hưng Yên,Văn Giang,2020,30,30.538
 Hưng Yên,Văn Giang,2021,75,21.335
@@ -929,58 +929,58 @@ Hưng Yên,Văn Giang,2023,16,41.525
 Hưng Yên,Văn Giang,2024,30,47.423
 Hưng Yên,Văn Giang,2025,15,47.951
 Hưng Yên,Văn Giang,2026,8,50.807
-Hưng Yên,Kho ái Ch âu,2020,1,
-Hưng Yên,Kho ái Ch âu,2021,1,
-Hưng Yên,Kho ái Ch âu,2022,12,17.836
-Hưng Yên,Kho ái Ch âu,2023,7,13.765
-Hưng Yên,Yên Mỹ,2019,1,
+Hưng Yên,Khoái Châu,2020,,
+Hưng Yên,Khoái Châu,2021,,
+Hưng Yên,Khoái Châu,2022,12,17.836
+Hưng Yên,Khoái Châu,2023,7,13.765
+Hưng Yên,Yên Mỹ,2019,,
 Hưng Yên,Yên Mỹ,2020,9,10.04
 Hưng Yên,Yên Mỹ,2022,20,20.918
-Hưng Yên,Yên Mỹ,2023,1,
-Hưng Yên,Yên Mỹ,2024,4,
-Hưng Yên,Mỹ Hào,2019,1,
-Hưng Yên,Mỹ Hào,2020,2,
+Hưng Yên,Yên Mỹ,2023,,
+Hưng Yên,Yên Mỹ,2024,,
+Hưng Yên,Mỹ Hào,2019,,
+Hưng Yên,Mỹ Hào,2020,,
 Hưng Yên,Mỹ Hào,2021,7,18.722
 Hưng Yên,Mỹ Hào,2022,11,13.653
 Hưng Yên,Mỹ Hào,2023,6,10.647
-Hưng Yên,Mỹ Hào,2024,2,
-Hưng Yên,Văn Lâm,2019,4,
-Hưng Yên,Văn Lâm,2020,1,
-Hưng Yên,Văn Lâm,2021,3,
-Hưng Yên,Văn Lâm,2022,1,
-Hưng Yên,Văn Lâm,2025,1,
-Hưng Yên,Hưng Yên,2019,2,
-Hưng Yên,Hưng Yên,2020,2,
-Hưng Yên,Hưng Yên,2021,1,
+Hưng Yên,Mỹ Hào,2024,,
+Hưng Yên,Văn Lâm,2019,,
+Hưng Yên,Văn Lâm,2020,,
+Hưng Yên,Văn Lâm,2021,,
+Hưng Yên,Văn Lâm,2022,,
+Hưng Yên,Văn Lâm,2025,,
+Hưng Yên,Hưng Yên,2019,,
+Hưng Yên,Hưng Yên,2020,,
+Hưng Yên,Hưng Yên,2021,,
 Hưng Yên,Hưng Yên,2022,22,35.176
-Hưng Yên,Hưng Yên,2023,1,
+Hưng Yên,Hưng Yên,2023,,
 Hưng Yên,Hưng Yên,2025,7,53.777
-Hưng Yên,Ti ên Lữ,2021,2,
+Hưng Yên,Tiên Lữ,2021,,
 Khánh Hòa,Cam Lâm,2019,27,23.795
 Khánh Hòa,Cam Lâm,2020,103,17.582
 Khánh Hòa,Cam Lâm,2021,184,19.751
 Khánh Hòa,Cam Lâm,2022,228,35.798
-Khánh Hòa,Cam Lâm,2023,2,
-Khánh Hòa,Cam Lâm,2025,2,
-Khánh Hòa,Kh ánh Sơn,2021,4,
-Khánh Hòa,Vạn Ninh,2019,2,
+Khánh Hòa,Cam Lâm,2023,,
+Khánh Hòa,Cam Lâm,2025,,
+Khánh Hòa,Khánh Sơn,2021,,
+Khánh Hòa,Vạn Ninh,2019,,
 Khánh Hòa,Vạn Ninh,2021,9,15.763
 Khánh Hòa,Vạn Ninh,2022,11,20.934
-Khánh Hòa,Vạn Ninh,2023,4,
-Khánh Hòa,Di ên Kh ánh,2019,2,
-Khánh Hòa,Di ên Kh ánh,2020,31,6.97
-Khánh Hòa,Di ên Kh ánh,2021,42,6.761
-Khánh Hòa,Di ên Kh ánh,2022,20,14.959
-Khánh Hòa,Di ên Kh ánh,2023,6,19.293
-Khánh Hòa,Di ên Kh ánh,2024,3,
-Khánh Hòa,Di ên Kh ánh,2025,2,
-Khánh Hòa,Ninh Hòa,2020,1,
+Khánh Hòa,Vạn Ninh,2023,,
+Khánh Hòa,Diên Khánh,2019,,
+Khánh Hòa,Diên Khánh,2020,31,6.97
+Khánh Hòa,Diên Khánh,2021,42,6.761
+Khánh Hòa,Diên Khánh,2022,20,14.959
+Khánh Hòa,Diên Khánh,2023,6,19.293
+Khánh Hòa,Diên Khánh,2024,,
+Khánh Hòa,Diên Khánh,2025,,
+Khánh Hòa,Ninh Hòa,2020,,
 Khánh Hòa,Ninh Hòa,2021,50,5.285
 Khánh Hòa,Ninh Hòa,2022,30,6.729
 Khánh Hòa,Ninh Hòa,2023,16,7.705
-Khánh Hòa,Ninh Hòa,2024,4,
-Khánh Hòa,Ninh Hòa,2025,1,
-Khánh Hòa,Ninh Hòa,2026,1,
+Khánh Hòa,Ninh Hòa,2024,,
+Khánh Hòa,Ninh Hòa,2025,,
+Khánh Hòa,Ninh Hòa,2026,,
 Khánh Hòa,Nha Trang,2019,139,34.131
 Khánh Hòa,Nha Trang,2020,286,26.392
 Khánh Hòa,Nha Trang,2021,571,27.646
@@ -989,316 +989,316 @@ Khánh Hòa,Nha Trang,2023,66,44.439
 Khánh Hòa,Nha Trang,2024,78,23.115
 Khánh Hòa,Nha Trang,2025,32,30.672
 Khánh Hòa,Nha Trang,2026,27,62.955
-Khánh Hòa,Kh ánh Vĩnh,2020,3,
-Khánh Hòa,Kh ánh Vĩnh,2021,4,
-Khánh Hòa,Kh ánh Vĩnh,2024,2,
+Khánh Hòa,Khánh Vĩnh,2020,,
+Khánh Hòa,Khánh Vĩnh,2021,,
+Khánh Hòa,Khánh Vĩnh,2024,,
 Khánh Hòa,Cam Ranh,2019,19,20.305
 Khánh Hòa,Cam Ranh,2020,39,16.353
 Khánh Hòa,Cam Ranh,2021,17,18.125
 Khánh Hòa,Cam Ranh,2022,70,29.118
 Khánh Hòa,Cam Ranh,2024,8,12.769
-Khánh Hòa,Cam Ranh,2025,2,
-Khánh Hòa,Cam Ranh,2026,1,
-Kiên Giang,Hòn Đ ất,2021,1,
-Kiên Giang,Hà Ti ên,2020,9,16.665
-Kiên Giang,Hà Ti ên,2021,5,20.08
-Kiên Giang,Hà Ti ên,2022,3,
-Kiên Giang,Ki ên Lư ơng,2021,3,
-Kiên Giang,Rạch Gi á,2020,42,7.884
-Kiên Giang,Rạch Gi á,2021,27,9.615
-Kiên Giang,Rạch Gi á,2022,15,15.769
-Kiên Giang,Rạch Gi á,2023,5,12.411
-Kiên Giang,Rạch Gi á,2025,2,
-Kiên Giang,Ph ú Qu ốc,2019,63,27.463
-Kiên Giang,Ph ú Qu ốc,2020,273,21.584
-Kiên Giang,Ph ú Qu ốc,2021,523,34.092
-Kiên Giang,Ph ú Qu ốc,2022,313,32.148
-Kiên Giang,Ph ú Qu ốc,2023,63,21.717
-Kiên Giang,Ph ú Qu ốc,2024,16,33.548
-Kiên Giang,Ch âu Th ành,2020,1,
-Kiên Giang,Ch âu Th ành,2021,5,5.201
-Kiên Giang,Ch âu Th ành,2022,7,13.592
-Kiên Giang,Ch âu Th ành,2023,1,
-Kon Tum,Ng ọc Hồi,2020,1,
-Kon Tum,Ng ọc Hồi,2021,1,
-Kon Tum,Ng ọc Hồi,2022,3,
-Kon Tum,Đ ắk Glei,2022,1,
-Kon Tum,Kon Pl ông,2019,2,
-Kon Tum,Kon Pl ông,2020,6,11.213
-Kon Tum,Kon Pl ông,2022,12,22.224
-Kon Tum,Kon Pl ông,2023,2,
-Kon Tum,Đ ắk Hà,2019,4,
-Kon Tum,Đ ắk Hà,2020,11,4.119
-Kon Tum,Đ ắk Hà,2021,13,5.835
-Kon Tum,Đ ắk Hà,2022,61,4.961
-Kon Tum,Đ ắk Hà,2023,4,
+Khánh Hòa,Cam Ranh,2025,,
+Khánh Hòa,Cam Ranh,2026,,
+Kiên Giang,Hòn Đất,2021,,
+Kiên Giang,Hà Tiên,2020,9,16.665
+Kiên Giang,Hà Tiên,2021,5,20.08
+Kiên Giang,Hà Tiên,2022,,
+Kiên Giang,Kiên Lương,2021,,
+Kiên Giang,Rạch Giá,2020,42,7.884
+Kiên Giang,Rạch Giá,2021,27,9.615
+Kiên Giang,Rạch Giá,2022,15,15.769
+Kiên Giang,Rạch Giá,2023,5,12.411
+Kiên Giang,Rạch Giá,2025,,
+Kiên Giang,Phú Quốc,2019,63,27.463
+Kiên Giang,Phú Quốc,2020,273,21.584
+Kiên Giang,Phú Quốc,2021,523,34.092
+Kiên Giang,Phú Quốc,2022,313,32.148
+Kiên Giang,Phú Quốc,2023,63,21.717
+Kiên Giang,Phú Quốc,2024,16,33.548
+Kiên Giang,Châu Thành,2020,,
+Kiên Giang,Châu Thành,2021,5,5.201
+Kiên Giang,Châu Thành,2022,7,13.592
+Kiên Giang,Châu Thành,2023,,
+Kon Tum,Ngọc Hồi,2020,,
+Kon Tum,Ngọc Hồi,2021,,
+Kon Tum,Ngọc Hồi,2022,,
+Kon Tum,Đắk Glei,2022,,
+Kon Tum,Kon Plông,2019,,
+Kon Tum,Kon Plông,2020,6,11.213
+Kon Tum,Kon Plông,2022,12,22.224
+Kon Tum,Kon Plông,2023,,
+Kon Tum,Đắk Hà,2019,,
+Kon Tum,Đắk Hà,2020,11,4.119
+Kon Tum,Đắk Hà,2021,13,5.835
+Kon Tum,Đắk Hà,2022,61,4.961
+Kon Tum,Đắk Hà,2023,,
 Kon Tum,Kon Tum,2019,11,5.287
 Kon Tum,Kon Tum,2020,21,4.347
 Kon Tum,Kon Tum,2021,22,6.408
 Kon Tum,Kon Tum,2022,5,8.675
-Kon Tum,Kon Tum,2025,1,
-Kon Tum,Sa Th ầy,2020,12,5.05
-Kon Tum,Sa Th ầy,2022,5,8.712
+Kon Tum,Kon Tum,2025,,
+Kon Tum,Sa Thầy,2020,12,5.05
+Kon Tum,Sa Thầy,2022,5,8.712
 Lâm Đồng,Bảo Lộc,2019,27,6.721
 Lâm Đồng,Bảo Lộc,2020,419,6.172
 Lâm Đồng,Bảo Lộc,2021,237,9.184
 Lâm Đồng,Bảo Lộc,2022,124,12.862
 Lâm Đồng,Bảo Lộc,2023,10,11.562
-Lâm Đồng,Bảo Lộc,2024,1,
-Lâm Đồng,Đ ạ Huoai,2022,2,
-Lâm Đồng,Đ ức Tr ọng,2019,19,8.561
-Lâm Đồng,Đ ức Tr ọng,2020,29,12.479
-Lâm Đồng,Đ ức Tr ọng,2021,11,15.978
-Lâm Đồng,Đ ức Tr ọng,2022,10,12.961
-Lâm Đồng,Đ ức Tr ọng,2023,1,
-Lâm Đồng,Cát Ti ên,2021,1,
+Lâm Đồng,Bảo Lộc,2024,,
+Lâm Đồng,Đạ Huoai,2022,,
+Lâm Đồng,Đức Trọng,2019,19,8.561
+Lâm Đồng,Đức Trọng,2020,29,12.479
+Lâm Đồng,Đức Trọng,2021,11,15.978
+Lâm Đồng,Đức Trọng,2022,10,12.961
+Lâm Đồng,Đức Trọng,2023,,
+Lâm Đồng,Cát Tiên,2021,,
 Lâm Đồng,Lâm Hà,2020,30,4.166
 Lâm Đồng,Lâm Hà,2021,18,6.554
 Lâm Đồng,Lâm Hà,2022,122,11.618
-Lâm Đồng,Lâm Hà,2023,1,
-Lâm Đồng,Lâm Hà,2026,1,
-Lâm Đồng,Đ ơn Dư ơng,2021,1,
-Lâm Đồng,Đ ơn Dư ơng,2022,1,
-Lâm Đồng,Di Linh,2021,2,
+Lâm Đồng,Lâm Hà,2023,,
+Lâm Đồng,Lâm Hà,2026,,
+Lâm Đồng,Đơn Dương,2021,,
+Lâm Đồng,Đơn Dương,2022,,
+Lâm Đồng,Di Linh,2021,,
 Lâm Đồng,Di Linh,2022,13,7.251
-Lâm Đồng,Di Linh,2023,1,
-Lâm Đồng,Đ à Lạt,2019,165,51.068
-Lâm Đồng,Đ à Lạt,2020,334,33.965
-Lâm Đồng,Đ à Lạt,2021,141,36.645
-Lâm Đồng,Đ à Lạt,2022,65,72.943
-Lâm Đồng,Đ à Lạt,2023,15,69.576
-Lâm Đồng,Đ à Lạt,2024,12,51.373
-Lâm Đồng,Bảo Lâm,2019,2,
+Lâm Đồng,Di Linh,2023,,
+Lâm Đồng,Đà Lạt,2019,165,51.068
+Lâm Đồng,Đà Lạt,2020,334,33.965
+Lâm Đồng,Đà Lạt,2021,141,36.645
+Lâm Đồng,Đà Lạt,2022,65,72.943
+Lâm Đồng,Đà Lạt,2023,15,69.576
+Lâm Đồng,Đà Lạt,2024,12,51.373
+Lâm Đồng,Bảo Lâm,2019,,
 Lâm Đồng,Bảo Lâm,2020,33,6.714
 Lâm Đồng,Bảo Lâm,2021,91,7.773
 Lâm Đồng,Bảo Lâm,2022,69,8.978
 Lâm Đồng,Bảo Lâm,2023,13,8.67
 Lâm Đồng,Bảo Lâm,2024,37,7.882
 Lâm Đồng,Bảo Lâm,2025,15,9.128
-Lâm Đồng,Lạc Dư ơng,2019,9,19.985
-Lâm Đồng,Lạc Dư ơng,2020,14,5.647
-Lâm Đồng,Lạc Dư ơng,2021,27,18.391
-Lạng Sơn,Lạng Sơn,2019,2,
+Lâm Đồng,Lạc Dương,2019,9,19.985
+Lâm Đồng,Lạc Dương,2020,14,5.647
+Lâm Đồng,Lạc Dương,2021,27,18.391
+Lạng Sơn,Lạng Sơn,2019,,
 Lạng Sơn,Lạng Sơn,2020,10,16.327
 Lạng Sơn,Lạng Sơn,2021,9,21.879
-Lạng Sơn,Lạng Sơn,2022,1,
-Lạng Sơn,Lạng Sơn,2023,1,
-Lạng Sơn,Hữu Lũng,2020,2,
-Lạng Sơn,Bắc Sơn,2020,1,
-Lạng Sơn,Cao Lộc,2020,2,
-Lạng Sơn,Cao Lộc,2021,4,
+Lạng Sơn,Lạng Sơn,2022,,
+Lạng Sơn,Lạng Sơn,2023,,
+Lạng Sơn,Hữu Lũng,2020,,
+Lạng Sơn,Bắc Sơn,2020,,
+Lạng Sơn,Cao Lộc,2020,,
+Lạng Sơn,Cao Lộc,2021,,
 Lào Cai,Bát Xát,2021,11,6.066
 Lào Cai,Bát Xát,2022,7,8.712
 Lào Cai,Sa Pa,2019,6,86.663
-Lào Cai,Sa Pa,2020,4,
+Lào Cai,Sa Pa,2020,,
 Lào Cai,Sa Pa,2021,27,37.823
 Lào Cai,Sa Pa,2022,13,9.378
-Lào Cai,Sa Pa,2023,4,
-Lào Cai,Sa Pa,2024,2,
-Lào Cai,Sa Pa,2026,1,
-Lào Cai,Bảo Th ắng,2022,2,
-Lào Cai,Lào Cai,2020,3,
+Lào Cai,Sa Pa,2023,,
+Lào Cai,Sa Pa,2024,,
+Lào Cai,Sa Pa,2026,,
+Lào Cai,Bảo Thắng,2022,,
+Lào Cai,Lào Cai,2020,,
 Lào Cai,Lào Cai,2021,14,12.668
 Lào Cai,Lào Cai,2022,14,13.266
-Lào Cai,Lào Cai,2023,1,
-Lào Cai,Lào Cai,2024,1,
-Lào Cai,Bắc Hà,2022,2,
-Long An,Ki ến Tư ờng,2022,1,
-Long An,Đ ức Hòa,2019,138,10.498
-Long An,Đ ức Hòa,2020,275,8.402
-Long An,Đ ức Hòa,2021,484,15.231
-Long An,Đ ức Hòa,2022,270,18.516
-Long An,Đ ức Hòa,2023,21,16.04
-Long An,Đ ức Hòa,2024,48,17.076
-Long An,Đ ức Hòa,2025,5,15.322
-Long An,Đ ức Hòa,2026,8,19.216
-Long An,Đ ức Hu ệ,2020,14,3.24
-Long An,Đ ức Hu ệ,2021,2,
-Long An,Đ ức Hu ệ,2022,1,
+Lào Cai,Lào Cai,2023,,
+Lào Cai,Lào Cai,2024,,
+Lào Cai,Bắc Hà,2022,,
+Long An,Kiến Tường,2022,,
+Long An,Đức Hòa,2019,138,10.498
+Long An,Đức Hòa,2020,275,8.402
+Long An,Đức Hòa,2021,484,15.231
+Long An,Đức Hòa,2022,270,18.516
+Long An,Đức Hòa,2023,21,16.04
+Long An,Đức Hòa,2024,48,17.076
+Long An,Đức Hòa,2025,5,15.322
+Long An,Đức Hòa,2026,8,19.216
+Long An,Đức Huệ,2020,14,3.24
+Long An,Đức Huệ,2021,,
+Long An,Đức Huệ,2022,,
 Long An,Tân An,2019,5,15.045
 Long An,Tân An,2020,5,11.202
 Long An,Tân An,2021,66,10.384
 Long An,Tân An,2022,13,12.273
-Long An,Tân An,2023,4,
-Long An,Cần Đ ư ớc,2019,5,7.638
-Long An,Cần Đ ư ớc,2020,79,11.264
-Long An,Cần Đ ư ớc,2021,38,10.368
-Long An,Cần Đ ư ớc,2022,33,14.325
-Long An,Cần Đ ư ớc,2023,5,13.664
-Long An,Cần Giu ộc,2019,11,14.247
-Long An,Cần Giu ộc,2020,59,10.301
-Long An,Cần Giu ộc,2021,308,18.491
-Long An,Cần Giu ộc,2022,60,27.03
-Long An,Cần Giu ộc,2023,15,26.136
-Long An,Cần Giu ộc,2024,3,
-Long An,Cần Giu ộc,2026,30,22.342
+Long An,Tân An,2023,,
+Long An,Cần Đước,2019,5,7.638
+Long An,Cần Đước,2020,79,11.264
+Long An,Cần Đước,2021,38,10.368
+Long An,Cần Đước,2022,33,14.325
+Long An,Cần Đước,2023,5,13.664
+Long An,Cần Giuộc,2019,11,14.247
+Long An,Cần Giuộc,2020,59,10.301
+Long An,Cần Giuộc,2021,308,18.491
+Long An,Cần Giuộc,2022,60,27.03
+Long An,Cần Giuộc,2023,15,26.136
+Long An,Cần Giuộc,2024,,
+Long An,Cần Giuộc,2026,30,22.342
 Long An,Bến Lức,2019,32,10.294
 Long An,Bến Lức,2020,277,13.921
 Long An,Bến Lức,2021,128,13.125
 Long An,Bến Lức,2022,148,16.373
 Long An,Bến Lức,2023,17,20.728
 Long An,Bến Lức,2024,7,14.003
-Long An,Bến Lức,2025,4,
+Long An,Bến Lức,2025,,
 Long An,Bến Lức,2026,5,14.709
-Long An,Th ủ Th ừa,2020,9,14.813
-Long An,Th ủ Th ừa,2021,1,
-Long An,Th ủ Th ừa,2022,15,18.516
-Long An,Th ủ Th ừa,2023,1,
-Long An,Th ủ Th ừa,2024,2,
-Long An,Th ạnh Hóa,2021,1,
-Long An,Mộc Hóa,2021,2,
-Long An,Mộc Hóa,2022,1,
-Long An,Tân Tr ụ,2021,6,4.124
-Long An,Tân Tr ụ,2022,15,12.816
-Long An,Tân Tr ụ,2024,4,
-Long An,Ch âu Th ành,2022,1,
-Long An,Ch âu Th ành,2024,1,
-Nam Định,Hải Hậu,2022,1,
+Long An,Thủ Thừa,2020,9,14.813
+Long An,Thủ Thừa,2021,,
+Long An,Thủ Thừa,2022,15,18.516
+Long An,Thủ Thừa,2023,,
+Long An,Thủ Thừa,2024,,
+Long An,Thạnh Hóa,2021,,
+Long An,Mộc Hóa,2021,,
+Long An,Mộc Hóa,2022,,
+Long An,Tân Trụ,2021,6,4.124
+Long An,Tân Trụ,2022,15,12.816
+Long An,Tân Trụ,2024,,
+Long An,Châu Thành,2022,,
+Long An,Châu Thành,2024,,
+Nam Định,Hải Hậu,2022,,
 Nam Định,Hải Hậu,2026,6,13.617
-Nam Định,Ngh ĩa Hưng,2020,1,
-Nam Định,Ngh ĩa Hưng,2021,2,
-Nam Định,Giao Th ủy,2021,2,
-Nam Định,Giao Th ủy,2023,4,
-Nam Định,Giao Th ủy,2024,1,
-Nam Định,Giao Th ủy,2026,3,
-Nam Định,Nam Đ ịnh,2019,1,
-Nam Định,Nam Đ ịnh,2021,83,13.002
-Nam Định,Nam Đ ịnh,2022,12,16.467
-Nam Định,Nam Đ ịnh,2023,13,14.936
-Nam Định,Nam Đ ịnh,2024,1,
-Nam Định,Nam Đ ịnh,2026,1,
-Nam Định,Nam Tr ực,2021,1,
-Nam Định,Xu ân Tr ư ờng,2021,1,
-Nghệ An,Cửa Lò,2019,1,
+Nam Định,Nghĩa Hưng,2020,,
+Nam Định,Nghĩa Hưng,2021,,
+Nam Định,Giao Thủy,2021,,
+Nam Định,Giao Thủy,2023,,
+Nam Định,Giao Thủy,2024,,
+Nam Định,Giao Thủy,2026,,
+Nam Định,Nam Định,2019,,
+Nam Định,Nam Định,2021,83,13.002
+Nam Định,Nam Định,2022,12,16.467
+Nam Định,Nam Định,2023,13,14.936
+Nam Định,Nam Định,2024,,
+Nam Định,Nam Định,2026,,
+Nam Định,Nam Trực,2021,,
+Nam Định,Xuân Trường,2021,,
+Nghệ An,Cửa Lò,2019,,
 Nghệ An,Cửa Lò,2021,12,30.291
-Nghệ An,Cửa Lò,2022,2,
-Nghệ An,Hưng Nguy ên,2021,1,
-Nghệ An,Hưng Nguy ên,2022,1,
-Nghệ An,Đ ô Lư ơng,2021,1,
-Nghệ An,Th ái Ho à,2020,1,
-Nghệ An,Th ái Ho à,2021,19,11.667
-Nghệ An,Qu ỳnh Lưu,2021,1,
-Nghệ An,Nghi Lộc,2019,1,
+Nghệ An,Cửa Lò,2022,,
+Nghệ An,Hưng Nguyên,2021,,
+Nghệ An,Hưng Nguyên,2022,,
+Nghệ An,Đô Lương,2021,,
+Nghệ An,Thái Hoà,2020,,
+Nghệ An,Thái Hoà,2021,19,11.667
+Nghệ An,Quỳnh Lưu,2021,,
+Nghệ An,Nghi Lộc,2019,,
 Nghệ An,Nghi Lộc,2021,20,9.885
-Nghệ An,Di ễn Ch âu,2019,3,
-Nghệ An,Di ễn Ch âu,2020,1,
-Nghệ An,Di ễn Ch âu,2021,8,17.631
-Nghệ An,Di ễn Ch âu,2022,2,
-Nghệ An,Ngh ĩa Đ àn,2021,1,
+Nghệ An,Diễn Châu,2019,,
+Nghệ An,Diễn Châu,2020,,
+Nghệ An,Diễn Châu,2021,8,17.631
+Nghệ An,Diễn Châu,2022,,
+Nghệ An,Nghĩa Đàn,2021,,
 Nghệ An,Vinh,2019,12,14.082
 Nghệ An,Vinh,2020,5,27.803
 Nghệ An,Vinh,2021,124,16.436
 Nghệ An,Vinh,2022,74,35.352
 Nghệ An,Vinh,2023,20,33.206
-Nghệ An,Vinh,2024,1,
-Ninh Bình,Ninh Bình,2019,4,
-Ninh Bình,Ninh Bình,2020,1,
+Nghệ An,Vinh,2024,,
+Ninh Bình,Ninh Bình,2019,,
+Ninh Bình,Ninh Bình,2020,,
 Ninh Bình,Ninh Bình,2021,18,28.522
-Ninh Bình,Ninh Bình,2022,2,
-Ninh Bình,Hoa Lư,2019,1,
-Ninh Bình,Hoa Lư,2021,4,
-Ninh Bình,Hoa Lư,2022,1,
-Ninh Bình,Nho Quan,2021,2,
-Ninh Bình,Tam Đi ệp,2019,1,
-Ninh Bình,Tam Đi ệp,2021,4,
-Ninh Bình,Tam Đi ệp,2022,3,
-Ninh Bình,Kim Sơn,2021,1,
-Ninh Bình,Yên Kh ánh,2019,1,
-Ninh Bình,Yên Kh ánh,2021,2,
-Ninh Bình,Yên Kh ánh,2022,3,
-Ninh Bình,Gia Vi ễn,2021,15,9.876
-Ninh Bình,Gia Vi ễn,2022,3,
-Ninh Thuận,Ninh Ph ư ớc,2020,1,
-Ninh Thuận,Ninh Ph ư ớc,2021,10,4.552
-Ninh Thuận,Ninh Ph ư ớc,2022,1,
-Ninh Thuận,Phan Rang-Th áp Ch àm,2019,1,
-Ninh Thuận,Phan Rang-Th áp Ch àm,2020,4,
-Ninh Thuận,Phan Rang-Th áp Ch àm,2021,44,20.466
-Ninh Thuận,Phan Rang-Th áp Ch àm,2022,7,19.175
-Ninh Thuận,Phan Rang-Th áp Ch àm,2023,1,
-Ninh Thuận,Bác Ái,2021,3,
-Ninh Thuận,Ninh Hải,2020,3,
+Ninh Bình,Ninh Bình,2022,,
+Ninh Bình,Hoa Lư,2019,,
+Ninh Bình,Hoa Lư,2021,,
+Ninh Bình,Hoa Lư,2022,,
+Ninh Bình,Nho Quan,2021,,
+Ninh Bình,Tam Điệp,2019,,
+Ninh Bình,Tam Điệp,2021,,
+Ninh Bình,Tam Điệp,2022,,
+Ninh Bình,Kim Sơn,2021,,
+Ninh Bình,Yên Khánh,2019,,
+Ninh Bình,Yên Khánh,2021,,
+Ninh Bình,Yên Khánh,2022,,
+Ninh Bình,Gia Viễn,2021,15,9.876
+Ninh Bình,Gia Viễn,2022,,
+Ninh Thuận,Ninh Phước,2020,,
+Ninh Thuận,Ninh Phước,2021,10,4.552
+Ninh Thuận,Ninh Phước,2022,,
+Ninh Thuận,Phan Rang-Tháp Chàm,2019,,
+Ninh Thuận,Phan Rang-Tháp Chàm,2020,,
+Ninh Thuận,Phan Rang-Tháp Chàm,2021,44,20.466
+Ninh Thuận,Phan Rang-Tháp Chàm,2022,7,19.175
+Ninh Thuận,Phan Rang-Tháp Chàm,2023,,
+Ninh Thuận,Bác Ái,2021,,
+Ninh Thuận,Ninh Hải,2020,,
 Ninh Thuận,Ninh Hải,2021,9,21.128
-Ninh Thuận,Ninh Hải,2022,2,
-Ninh Thuận,Ninh Hải,2023,1,
-Ninh Thuận,Ninh Hải,2026,2,
-Ninh Thuận,Ninh Sơn,2021,2,
-Ninh Thuận,Thu ận Bắc,2021,1,
-Ninh Thuận,Thu ận Nam,2021,3,
-Ninh Thuận,Thu ận Nam,2022,1,
+Ninh Thuận,Ninh Hải,2022,,
+Ninh Thuận,Ninh Hải,2023,,
+Ninh Thuận,Ninh Hải,2026,,
+Ninh Thuận,Ninh Sơn,2021,,
+Ninh Thuận,Thuận Bắc,2021,,
+Ninh Thuận,Thuận Nam,2021,,
+Ninh Thuận,Thuận Nam,2022,,
 Phú Thọ,Thanh Sơn,2021,6,8.331
-Phú Thọ,Thanh Sơn,2022,1,
-Phú Thọ,Ph ù Ninh,2021,1,
-Phú Thọ,Tam Nông,2021,1,
-Phú Thọ,Tam Nông,2022,1,
-Phú Thọ,Thanh Thu ỷ,2019,2,
-Phú Thọ,Thanh Thu ỷ,2021,91,7.424
-Phú Thọ,Thanh Thu ỷ,2022,1,
-Phú Thọ,Thanh Thu ỷ,2024,4,
-Phú Thọ,Thanh Thu ỷ,2026,5,28.894
-Phú Thọ,Vi ệt Tr ì,2020,2,
-Phú Thọ,Vi ệt Tr ì,2021,22,26.506
-Phú Thọ,Vi ệt Tr ì,2022,2,
-Phú Thọ,Vi ệt Tr ì,2025,6,29.515
-Phú Thọ,Vi ệt Tr ì,2026,2,
-Phú Thọ,Ph ú Th ọ,2021,1,
-Phú Thọ,Ph ú Th ọ,2022,4,
-Phú Thọ,Ph ú Th ọ,2023,10,14.105
-Phú Thọ,Ph ú Th ọ,2025,1,
-Phú Thọ,Đoan Hùng,2021,3,
-Phú Yên,Sông Hinh,2020,1,
-Phú Yên,Sông Hinh,2025,1,
-Phú Yên,Tuy Ho à,2019,4,
-Phú Yên,Tuy Ho à,2020,83,21.025
-Phú Yên,Tuy Ho à,2021,96,24.395
-Phú Yên,Tuy Ho à,2022,12,19.641
-Phú Yên,Tuy Ho à,2023,10,37.154
-Phú Yên,Đ ông Hòa,2019,1,
-Phú Yên,Đ ông Hòa,2020,9,10.803
-Phú Yên,Đ ông Hòa,2021,5,11.679
-Phú Yên,Đ ông Hòa,2022,8,12.4
-Phú Yên,Đ ông Hòa,2023,4,
-Phú Yên,Đ ông Hòa,2024,3,
-Phú Yên,Đ ông Hòa,2025,3,
-Phú Yên,Đ ông Hòa,2026,1,
+Phú Thọ,Thanh Sơn,2022,,
+Phú Thọ,Phù Ninh,2021,,
+Phú Thọ,Tam Nông,2021,,
+Phú Thọ,Tam Nông,2022,,
+Phú Thọ,Thanh Thuỷ,2019,,
+Phú Thọ,Thanh Thuỷ,2021,91,7.424
+Phú Thọ,Thanh Thuỷ,2022,,
+Phú Thọ,Thanh Thuỷ,2024,,
+Phú Thọ,Thanh Thuỷ,2026,5,28.894
+Phú Thọ,Việt Trì,2020,,
+Phú Thọ,Việt Trì,2021,22,26.506
+Phú Thọ,Việt Trì,2022,,
+Phú Thọ,Việt Trì,2025,6,29.515
+Phú Thọ,Việt Trì,2026,,
+Phú Thọ,Phú Thọ,2021,,
+Phú Thọ,Phú Thọ,2022,,
+Phú Thọ,Phú Thọ,2023,10,14.105
+Phú Thọ,Phú Thọ,2025,,
+Phú Thọ,Đoan Hùng,2021,,
+Phú Yên,Sông Hinh,2020,,
+Phú Yên,Sông Hinh,2025,,
+Phú Yên,Tuy Hoà,2019,,
+Phú Yên,Tuy Hoà,2020,83,21.025
+Phú Yên,Tuy Hoà,2021,96,24.395
+Phú Yên,Tuy Hoà,2022,12,19.641
+Phú Yên,Tuy Hoà,2023,10,37.154
+Phú Yên,Đông Hòa,2019,,
+Phú Yên,Đông Hòa,2020,9,10.803
+Phú Yên,Đông Hòa,2021,5,11.679
+Phú Yên,Đông Hòa,2022,8,12.4
+Phú Yên,Đông Hòa,2023,,
+Phú Yên,Đông Hòa,2024,,
+Phú Yên,Đông Hòa,2025,,
+Phú Yên,Đông Hòa,2026,,
 Phú Yên,Tuy An,2020,11,8.866
-Phú Yên,Tuy An,2021,1,
-Phú Yên,Tuy An,2022,1,
-Phú Yên,Sông Cầu,2019,4,
+Phú Yên,Tuy An,2021,,
+Phú Yên,Tuy An,2022,,
+Phú Yên,Sông Cầu,2019,,
 Phú Yên,Sông Cầu,2020,23,12.357
 Phú Yên,Sông Cầu,2021,6,16.188
-Phú Yên,Sông Cầu,2025,1,
-Phú Yên,Sông Cầu,2026,1,
-Phú Yên,Đ ồng Xu ân,2021,1,
-Phú Yên,Ph ú Ho à,2020,1,
-Phú Yên,Ph ú Ho à,2021,2,
-Quảng Bình,Qu ảng Ninh,2022,2,
-Quảng Bình,Qu ảng Ninh,2023,1,
-Quảng Bình,Lệ Th ủy,2021,4,
-Quảng Bình,Ba Đ ồn,2021,1,
-Quảng Bình,Dong Hoi,2019,14,18.203
-Quảng Bình,Dong Hoi,2020,17,33.098
-Quảng Bình,Dong Hoi,2021,134,35.623
-Quảng Bình,Dong Hoi,2022,3,
-Quảng Bình,Dong Hoi,2023,7,36.415
-Quảng Bình,Dong Hoi,2025,8,24.509
-Quảng Bình,Dong Hoi,2026,2,
-Quảng Bình,Qu ảng Tr ạch,2020,3,
-Quảng Bình,Qu ảng Tr ạch,2021,3,
-Quảng Bình,Bố Tr ạch,2019,1,
-Quảng Bình,Bố Tr ạch,2020,5,26.258
-Quảng Bình,Bố Tr ạch,2021,11,15.505
-Quảng Bình,Bố Tr ạch,2022,1,
-Quảng Bình,Bố Tr ạch,2026,1,
-Quảng Nam,Ph ú Ninh,2022,1,
-Quảng Nam,Duy Xuy ên,2019,1,
-Quảng Nam,Duy Xuy ên,2020,11,20.761
-Quảng Nam,Duy Xuy ên,2021,9,11.643
-Quảng Nam,Duy Xuy ên,2022,7,14.843
-Quảng Nam,Núi Th ành,2019,1,
-Quảng Nam,Núi Th ành,2020,20,12.357
-Quảng Nam,Núi Th ành,2021,20,13.901
-Quảng Nam,Núi Th ành,2022,42,16.672
+Phú Yên,Sông Cầu,2025,,
+Phú Yên,Sông Cầu,2026,,
+Phú Yên,Đồng Xuân,2021,,
+Phú Yên,Phú Hoà,2020,,
+Phú Yên,Phú Hoà,2021,,
+Quảng Bình,Quảng Ninh,2022,,
+Quảng Bình,Quảng Ninh,2023,,
+Quảng Bình,Lệ Thủy,2021,,
+Quảng Bình,Ba Đồn,2021,,
+Quảng Bình,Đồng Hới,2019,14,18.203
+Quảng Bình,Đồng Hới,2020,17,33.098
+Quảng Bình,Đồng Hới,2021,134,35.623
+Quảng Bình,Đồng Hới,2022,,
+Quảng Bình,Đồng Hới,2023,7,36.415
+Quảng Bình,Đồng Hới,2025,8,24.509
+Quảng Bình,Đồng Hới,2026,,
+Quảng Bình,Quảng Trạch,2020,,
+Quảng Bình,Quảng Trạch,2021,,
+Quảng Bình,Bố Trạch,2019,,
+Quảng Bình,Bố Trạch,2020,5,26.258
+Quảng Bình,Bố Trạch,2021,11,15.505
+Quảng Bình,Bố Trạch,2022,,
+Quảng Bình,Bố Trạch,2026,,
+Quảng Nam,Phú Ninh,2022,,
+Quảng Nam,Duy Xuyên,2019,,
+Quảng Nam,Duy Xuyên,2020,11,20.761
+Quảng Nam,Duy Xuyên,2021,9,11.643
+Quảng Nam,Duy Xuyên,2022,7,14.843
+Quảng Nam,Núi Thành,2019,,
+Quảng Nam,Núi Thành,2020,20,12.357
+Quảng Nam,Núi Thành,2021,20,13.901
+Quảng Nam,Núi Thành,2022,42,16.672
 Quảng Nam,Tam Kỳ,2020,41,23.676
 Quảng Nam,Tam Kỳ,2021,16,22.811
 Quảng Nam,Tam Kỳ,2022,78,26.912
@@ -1309,906 +1309,906 @@ Quảng Nam,Hội An,2020,66,21.664
 Quảng Nam,Hội An,2021,108,21.085
 Quảng Nam,Hội An,2022,29,27.468
 Quảng Nam,Hội An,2023,9,41.581
-Quảng Nam,Hội An,2025,1,
-Quảng Nam,Hội An,2026,1,
-Quảng Nam,Đi ện Bàn,2019,22,22.177
-Quảng Nam,Đi ện Bàn,2020,118,20.195
-Quảng Nam,Đi ện Bàn,2021,385,21.161
-Quảng Nam,Đi ện Bàn,2022,92,25.636
-Quảng Nam,Đi ện Bàn,2023,12,25.54
-Quảng Nam,Đi ện Bàn,2024,3,
-Quảng Nam,Đi ện Bàn,2026,3,
-Quảng Nam,Th ăng Bình,2022,17,18.391
-Quảng Nam,Nam Giang,2022,3,
-Quảng Nam,Qu ế Sơn,2020,1,
-Quảng Nam,Qu ế Sơn,2021,1,
-Quảng Nam,Đ ông Giang,2022,1,
-Quảng Nam,Đ ại Lộc,2020,1,
-Quảng Nam,Đ ại Lộc,2022,1,
-Quảng Ngãi,Qu ảng Ng ãi,2019,34,8.139
-Quảng Ngãi,Qu ảng Ng ãi,2020,165,14.813
-Quảng Ngãi,Qu ảng Ng ãi,2021,84,16.002
-Quảng Ngãi,Qu ảng Ng ãi,2022,9,10.922
-Quảng Ngãi,Qu ảng Ng ãi,2023,4,
-Quảng Ngãi,Qu ảng Ng ãi,2025,2,
+Quảng Nam,Hội An,2025,,
+Quảng Nam,Hội An,2026,,
+Quảng Nam,Điện Bàn,2019,22,22.177
+Quảng Nam,Điện Bàn,2020,118,20.195
+Quảng Nam,Điện Bàn,2021,385,21.161
+Quảng Nam,Điện Bàn,2022,92,25.636
+Quảng Nam,Điện Bàn,2023,12,25.54
+Quảng Nam,Điện Bàn,2024,,
+Quảng Nam,Điện Bàn,2026,,
+Quảng Nam,Thăng Bình,2022,17,18.391
+Quảng Nam,Nam Giang,2022,,
+Quảng Nam,Quế Sơn,2020,,
+Quảng Nam,Quế Sơn,2021,,
+Quảng Nam,Đông Giang,2022,,
+Quảng Nam,Đại Lộc,2020,,
+Quảng Nam,Đại Lộc,2022,,
+Quảng Ngãi,Quảng Ngãi,2019,34,8.139
+Quảng Ngãi,Quảng Ngãi,2020,165,14.813
+Quảng Ngãi,Quảng Ngãi,2021,84,16.002
+Quảng Ngãi,Quảng Ngãi,2022,9,10.922
+Quảng Ngãi,Quảng Ngãi,2023,,
+Quảng Ngãi,Quảng Ngãi,2025,,
 Quảng Ngãi,Sơn Tịnh,2020,9,5.561
 Quảng Ngãi,Sơn Tịnh,2021,8,8.619
-Quảng Ngãi,Sơn Tịnh,2022,1,
-Quảng Ngãi,Sơn Tịnh,2026,1,
-Quảng Ngãi,Mộ Đ ức,2019,1,
-Quảng Ngãi,Mộ Đ ức,2020,1,
-Quảng Ngãi,Mộ Đ ức,2021,7,8.641
-Quảng Ngãi,Tư Ngh ĩa,2019,2,
-Quảng Ngãi,Tư Ngh ĩa,2020,4,
-Quảng Ngãi,Tư Ngh ĩa,2021,19,12.344
-Quảng Ngãi,Lý Sơn,2021,1,
-Quảng Ngãi,Bình Sơn,2021,2,
-Quảng Ngãi,Minh Long,2025,1,
-Quảng Ngãi,Ngh ĩa Hành,2020,1,
-Quảng Ngãi,Ngh ĩa Hành,2021,1,
-Quảng Ngãi,Ngh ĩa Hành,2022,1,
-Quảng Ninh,Vân Đ ồn,2019,8,34.358
-Quảng Ninh,Vân Đ ồn,2020,5,52.545
-Quảng Ninh,Vân Đ ồn,2021,25,22.969
-Quảng Ninh,Vân Đ ồn,2022,82,32.427
-Quảng Ninh,Vân Đ ồn,2023,4,
-Quảng Ninh,Vân Đ ồn,2025,1,
-Quảng Ninh,Vân Đ ồn,2026,3,
-Quảng Ninh,Đ ông Tri ều,2021,2,
-Quảng Ninh,Đ ông Tri ều,2022,1,
-Quảng Ninh,Đ ông Tri ều,2024,1,
-Quảng Ninh,Qu ảng Yên,2020,1,
-Quảng Ninh,Qu ảng Yên,2021,1,
-Quảng Ninh,Qu ảng Yên,2022,1,
-Quảng Ninh,Qu ảng Yên,2023,2,
-Quảng Ninh,Qu ảng Yên,2026,10,33.278
-Quảng Ninh,Uông Bí,2019,2,
+Quảng Ngãi,Sơn Tịnh,2022,,
+Quảng Ngãi,Sơn Tịnh,2026,,
+Quảng Ngãi,Mộ Đức,2019,,
+Quảng Ngãi,Mộ Đức,2020,,
+Quảng Ngãi,Mộ Đức,2021,7,8.641
+Quảng Ngãi,Tư Nghĩa,2019,,
+Quảng Ngãi,Tư Nghĩa,2020,,
+Quảng Ngãi,Tư Nghĩa,2021,19,12.344
+Quảng Ngãi,Lý Sơn,2021,,
+Quảng Ngãi,Bình Sơn,2021,,
+Quảng Ngãi,Minh Long,2025,,
+Quảng Ngãi,Nghĩa Hành,2020,,
+Quảng Ngãi,Nghĩa Hành,2021,,
+Quảng Ngãi,Nghĩa Hành,2022,,
+Quảng Ninh,Vân Đồn,2019,8,34.358
+Quảng Ninh,Vân Đồn,2020,5,52.545
+Quảng Ninh,Vân Đồn,2021,25,22.969
+Quảng Ninh,Vân Đồn,2022,82,32.427
+Quảng Ninh,Vân Đồn,2023,,
+Quảng Ninh,Vân Đồn,2025,,
+Quảng Ninh,Vân Đồn,2026,,
+Quảng Ninh,Đông Triều,2021,,
+Quảng Ninh,Đông Triều,2022,,
+Quảng Ninh,Đông Triều,2024,,
+Quảng Ninh,Quảng Yên,2020,,
+Quảng Ninh,Quảng Yên,2021,,
+Quảng Ninh,Quảng Yên,2022,,
+Quảng Ninh,Quảng Yên,2023,,
+Quảng Ninh,Quảng Yên,2026,10,33.278
+Quảng Ninh,Uông Bí,2019,,
 Quảng Ninh,Uông Bí,2021,5,17.424
 Quảng Ninh,Uông Bí,2022,26,22.558
 Quảng Ninh,Uông Bí,2023,7,15.446
-Quảng Ninh,Uông Bí,2026,1,
-Quảng Ninh,Hải Hà,2021,1,
+Quảng Ninh,Uông Bí,2026,,
+Quảng Ninh,Hải Hà,2021,,
 Quảng Ninh,Hạ Long,2019,151,26.651
 Quảng Ninh,Hạ Long,2020,386,24.206
 Quảng Ninh,Hạ Long,2021,470,30.307
 Quảng Ninh,Hạ Long,2022,271,30.86
 Quảng Ninh,Hạ Long,2023,43,40.722
 Quảng Ninh,Hạ Long,2024,25,35.221
-Quảng Ninh,Hạ Long,2025,4,
+Quảng Ninh,Hạ Long,2025,,
 Quảng Ninh,Hạ Long,2026,11,31.763
-Quảng Ninh,Móng Cái,2019,2,
-Quảng Ninh,Móng Cái,2021,2,
-Quảng Ninh,Móng Cái,2022,1,
-Quảng Ninh,Cẩm Ph ả,2019,21,22.22
-Quảng Ninh,Cẩm Ph ả,2020,12,21.215
-Quảng Ninh,Cẩm Ph ả,2021,10,33.21
-Quảng Ninh,Cẩm Ph ả,2022,3,
-Quảng Ninh,Cẩm Ph ả,2023,1,
-Quảng Ninh,Cô Tô,2020,2,
-Quảng Ninh,Cô Tô,2022,2,
-Quảng Ninh,Ho ành Bồ,2019,1,
-Quảng Trị,Tri ệu Phong,2021,1,
-Quảng Trị,Tri ệu Phong,2026,1,
-Quảng Trị,Hư ớng Hóa,2019,1,
+Quảng Ninh,Móng Cái,2019,,
+Quảng Ninh,Móng Cái,2021,,
+Quảng Ninh,Móng Cái,2022,,
+Quảng Ninh,Cẩm Phả,2019,21,22.22
+Quảng Ninh,Cẩm Phả,2020,12,21.215
+Quảng Ninh,Cẩm Phả,2021,10,33.21
+Quảng Ninh,Cẩm Phả,2022,,
+Quảng Ninh,Cẩm Phả,2023,,
+Quảng Ninh,Cô Tô,2020,,
+Quảng Ninh,Cô Tô,2022,,
+Quảng Ninh,Hoành Bồ,2019,,
+Quảng Trị,Triệu Phong,2021,,
+Quảng Trị,Triệu Phong,2026,,
+Quảng Trị,Hướng Hóa,2019,,
 Quảng Trị,Gio Linh,2021,5,36.457
-Quảng Trị,Hải Lăng,2019,1,
-Quảng Trị,Đ ông Hà,2019,26,13.377
-Quảng Trị,Đ ông Hà,2020,12,9.362
-Quảng Trị,Đ ông Hà,2021,34,14.315
-Quảng Trị,Đ ông Hà,2022,12,22.61
-Quảng Trị,Đ ông Hà,2024,2,
-Quảng Trị,Cam Lộ,2019,1,
+Quảng Trị,Hải Lăng,2019,,
+Quảng Trị,Đông Hà,2019,26,13.377
+Quảng Trị,Đông Hà,2020,12,9.362
+Quảng Trị,Đông Hà,2021,34,14.315
+Quảng Trị,Đông Hà,2022,12,22.61
+Quảng Trị,Đông Hà,2024,,
+Quảng Trị,Cam Lộ,2019,,
 Quảng Trị,Cam Lộ,2021,9,5.866
 Quảng Trị,Cam Lộ,2022,5,11.11
 Quảng Trị,Vĩnh Linh,2019,5,9.772
-Quảng Trị,Vĩnh Linh,2021,2,
-Sóc Trăng,Mỹ Xuy ên,2021,3,
-Sóc Trăng,Mỹ Xuy ên,2022,6,3.626
-Sóc Trăng,Mỹ Xuy ên,2023,1,
-Sóc Trăng,Sóc Tr ăng,2019,14,6.253
-Sóc Trăng,Sóc Tr ăng,2020,8,9.216
-Sóc Trăng,Sóc Tr ăng,2021,23,9.522
-Sóc Trăng,Sóc Tr ăng,2022,16,14.315
-Sóc Trăng,Sóc Tr ăng,2023,1,
-Sóc Trăng,Sóc Tr ăng,2024,5,21.029
-Sóc Trăng,Tr ần Đ ề,2021,1,
-Sóc Trăng,Tr ần Đ ề,2022,4,
-Sóc Trăng,Tr ần Đ ề,2023,1,
-Sóc Trăng,Tr ần Đ ề,2024,1,
-Sóc Trăng,Vĩnh Ch âu,2022,2,
-Sóc Trăng,Vĩnh Ch âu,2023,1,
-Sóc Trăng,Long Ph ú,2022,2,
-Sóc Trăng,Long Ph ú,2023,1,
-Sóc Trăng,Ch âu Th ành,2022,1,
+Quảng Trị,Vĩnh Linh,2021,,
+Sóc Trăng,Mỹ Xuyên,2021,,
+Sóc Trăng,Mỹ Xuyên,2022,6,3.626
+Sóc Trăng,Mỹ Xuyên,2023,,
+Sóc Trăng,Sóc Trăng,2019,14,6.253
+Sóc Trăng,Sóc Trăng,2020,8,9.216
+Sóc Trăng,Sóc Trăng,2021,23,9.522
+Sóc Trăng,Sóc Trăng,2022,16,14.315
+Sóc Trăng,Sóc Trăng,2023,,
+Sóc Trăng,Sóc Trăng,2024,5,21.029
+Sóc Trăng,Trần Đề,2021,,
+Sóc Trăng,Trần Đề,2022,,
+Sóc Trăng,Trần Đề,2023,,
+Sóc Trăng,Trần Đề,2024,,
+Sóc Trăng,Vĩnh Châu,2022,,
+Sóc Trăng,Vĩnh Châu,2023,,
+Sóc Trăng,Long Phú,2022,,
+Sóc Trăng,Long Phú,2023,,
+Sóc Trăng,Châu Thành,2022,,
 Sóc Trăng,Kế Sách,2021,5,5.61
 Sóc Trăng,Kế Sách,2022,8,13.975
-Sóc Trăng,Mỹ Tú,2022,1,
-Sóc Trăng,Mỹ Tú,2023,1,
-Sóc Trăng,Mỹ Tú,2024,1,
-Sóc Trăng,Ng ã Năm,2021,2,
-Sơn La,Mộc Ch âu,2020,3,
-Sơn La,Mộc Ch âu,2021,24,5.344
-Sơn La,Mộc Ch âu,2022,7,18.098
-Sơn La,Mộc Ch âu,2024,35,13.828
-Sơn La,Mộc Ch âu,2026,1,
-Sơn La,Bắc Yên,2022,2,
-Sơn La,Bắc Yên,2024,1,
-Sơn La,Sơn La,2020,1,
-Sơn La,Sơn La,2021,3,
-Sơn La,Sơn La,2022,1,
+Sóc Trăng,Mỹ Tú,2022,,
+Sóc Trăng,Mỹ Tú,2023,,
+Sóc Trăng,Mỹ Tú,2024,,
+Sóc Trăng,Ngã Năm,2021,,
+Sơn La,Mộc Châu,2020,,
+Sơn La,Mộc Châu,2021,24,5.344
+Sơn La,Mộc Châu,2022,7,18.098
+Sơn La,Mộc Châu,2024,35,13.828
+Sơn La,Mộc Châu,2026,,
+Sơn La,Bắc Yên,2022,,
+Sơn La,Bắc Yên,2024,,
+Sơn La,Sơn La,2020,,
+Sơn La,Sơn La,2021,,
+Sơn La,Sơn La,2022,,
 Sơn La,Sơn La,2024,5,22.652
-Sơn La,Vân Hồ,2021,1,
-Sơn La,Vân Hồ,2024,3,
-Sơn La,Vân Hồ,2026,1,
-Tây Ninh,Hòa Th ành,2020,2,
-Tây Ninh,Hòa Th ành,2021,12,7.419
-Tây Ninh,Hòa Th ành,2022,4,
-Tây Ninh,Ch âu Th ành,2020,1,
-Tây Ninh,Ch âu Th ành,2021,4,
-Tây Ninh,Ch âu Th ành,2022,3,
-Tây Ninh,Ch âu Th ành,2023,3,
-Tây Ninh,Tr ảng Bàng,2020,7,6.067
-Tây Ninh,Tr ảng Bàng,2021,3,
-Tây Ninh,Tr ảng Bàng,2022,3,
-Tây Ninh,Tr ảng Bàng,2023,8,10.577
-Tây Ninh,Tr ảng Bàng,2024,1,
-Tây Ninh,Tr ảng Bàng,2025,4,
-Tây Ninh,Tân Bi ên,2021,5,6.035
-Tây Ninh,Tân Bi ên,2022,1,
-Tây Ninh,Tân Bi ên,2023,8,2.391
-Tây Ninh,Tân Bi ên,2026,1,
+Sơn La,Vân Hồ,2021,,
+Sơn La,Vân Hồ,2024,,
+Sơn La,Vân Hồ,2026,,
+Tây Ninh,Hòa Thành,2020,,
+Tây Ninh,Hòa Thành,2021,12,7.419
+Tây Ninh,Hòa Thành,2022,,
+Tây Ninh,Châu Thành,2020,,
+Tây Ninh,Châu Thành,2021,,
+Tây Ninh,Châu Thành,2022,,
+Tây Ninh,Châu Thành,2023,,
+Tây Ninh,Trảng Bàng,2020,7,6.067
+Tây Ninh,Trảng Bàng,2021,,
+Tây Ninh,Trảng Bàng,2022,,
+Tây Ninh,Trảng Bàng,2023,8,10.577
+Tây Ninh,Trảng Bàng,2024,,
+Tây Ninh,Trảng Bàng,2025,,
+Tây Ninh,Tân Biên,2021,5,6.035
+Tây Ninh,Tân Biên,2022,,
+Tây Ninh,Tân Biên,2023,8,2.391
+Tây Ninh,Tân Biên,2026,,
 Tây Ninh,Gò Dầu,2020,6,5.03
 Tây Ninh,Gò Dầu,2021,16,4.236
 Tây Ninh,Gò Dầu,2022,24,6.657
 Tây Ninh,Gò Dầu,2023,6,5.024
-Tây Ninh,Gò Dầu,2025,1,
-Tây Ninh,Gò Dầu,2026,1,
-Tây Ninh,Tây Ninh,2019,3,
-Tây Ninh,Tây Ninh,2020,3,
+Tây Ninh,Gò Dầu,2025,,
+Tây Ninh,Gò Dầu,2026,,
+Tây Ninh,Tây Ninh,2019,,
+Tây Ninh,Tây Ninh,2020,,
 Tây Ninh,Tây Ninh,2021,6,11.485
 Tây Ninh,Tây Ninh,2022,38,15.003
-Tây Ninh,Tây Ninh,2024,2,
-Tây Ninh,Tây Ninh,2025,1,
-Tây Ninh,Bến Cầu,2020,1,
+Tây Ninh,Tây Ninh,2024,,
+Tây Ninh,Tây Ninh,2025,,
+Tây Ninh,Bến Cầu,2020,,
 Tây Ninh,Bến Cầu,2021,6,5.974
 Tây Ninh,Bến Cầu,2022,67,5.924
-Tây Ninh,Bến Cầu,2023,3,
-Tây Ninh,Tân Ch âu,2021,3,
-Tây Ninh,Tân Ch âu,2022,9,5.664
-Tây Ninh,Dư ơng Minh Ch âu,2021,1,
-Tây Ninh,Dư ơng Minh Ch âu,2022,5,5.078
-Thái Bình,Ti ền Hải,2021,31,20.985
-Thái Bình,Ti ền Hải,2022,28,20.985
-Thái Bình,Ti ền Hải,2024,2,
-Thái Bình,Đ ông Hưng,2024,1,
-Thái Bình,Hưng Hà,2019,1,
-Thái Bình,Qu ỳnh Ph ụ,2020,1,
-Thái Bình,Qu ỳnh Ph ụ,2021,5,24.688
-Thái Bình,Qu ỳnh Ph ụ,2024,2,
-Thái Bình,Ki ến Xư ơng,2021,1,
-Thái Bình,Ki ến Xư ơng,2024,1,
-Thái Bình,Th ái Bình,2019,15,8.29
-Thái Bình,Th ái Bình,2020,12,18.003
-Thái Bình,Th ái Bình,2021,37,17.553
-Thái Bình,Th ái Bình,2022,29,9.395
-Thái Bình,Th ái Bình,2023,2,
-Thái Bình,Th ái Bình,2024,7,31.094
-Thái Bình,Th ái Bình,2025,7,36.238
-Thái Bình,Th ái Th ụy,2021,1,
-Thái Bình,Th ái Th ụy,2024,5,45.303
-Thái Bình,Vũ Th ư,2022,3,
-Thái Bình,Vũ Th ư,2024,1,
-Thái Nguyên,Ph ú Bình,2020,2,
-Thái Nguyên,Ph ú Bình,2021,1,
-Thái Nguyên,Ph ú Bình,2022,3,
-Thái Nguyên,Ph ú Bình,2026,1,
-Thái Nguyên,Đ ại Từ,2022,1,
-Thái Nguyên,Đ ại Từ,2024,6,18.516
-Thái Nguyên,Ph ổ Yên,2019,3,
-Thái Nguyên,Ph ổ Yên,2020,53,14.842
-Thái Nguyên,Ph ổ Yên,2021,8,13.167
-Thái Nguyên,Ph ổ Yên,2022,7,24.688
-Thái Nguyên,Ph ổ Yên,2023,8,21.594
-Thái Nguyên,Ph ổ Yên,2025,1,
-Thái Nguyên,Ph ổ Yên,2026,3,
-Thái Nguyên,Th ái Nguy ên,2019,4,
-Thái Nguyên,Th ái Nguy ên,2020,106,12.345
-Thái Nguyên,Th ái Nguy ên,2021,21,14.569
-Thái Nguyên,Th ái Nguy ên,2022,5,32.703
-Thái Nguyên,Th ái Nguy ên,2026,5,18.575
-Thái Nguyên,Sông Công,2019,1,
+Tây Ninh,Bến Cầu,2023,,
+Tây Ninh,Tân Châu,2021,,
+Tây Ninh,Tân Châu,2022,9,5.664
+Tây Ninh,Dương Minh Châu,2021,,
+Tây Ninh,Dương Minh Châu,2022,5,5.078
+Thái Bình,Tiền Hải,2021,31,20.985
+Thái Bình,Tiền Hải,2022,28,20.985
+Thái Bình,Tiền Hải,2024,,
+Thái Bình,Đông Hưng,2024,,
+Thái Bình,Hưng Hà,2019,,
+Thái Bình,Quỳnh Phụ,2020,,
+Thái Bình,Quỳnh Phụ,2021,5,24.688
+Thái Bình,Quỳnh Phụ,2024,,
+Thái Bình,Kiến Xương,2021,,
+Thái Bình,Kiến Xương,2024,,
+Thái Bình,Thái Bình,2019,15,8.29
+Thái Bình,Thái Bình,2020,12,18.003
+Thái Bình,Thái Bình,2021,37,17.553
+Thái Bình,Thái Bình,2022,29,9.395
+Thái Bình,Thái Bình,2023,,
+Thái Bình,Thái Bình,2024,7,31.094
+Thái Bình,Thái Bình,2025,7,36.238
+Thái Bình,Thái Thụy,2021,,
+Thái Bình,Thái Thụy,2024,5,45.303
+Thái Bình,Vũ Thư,2022,,
+Thái Bình,Vũ Thư,2024,,
+Thái Nguyên,Phú Bình,2020,,
+Thái Nguyên,Phú Bình,2021,,
+Thái Nguyên,Phú Bình,2022,,
+Thái Nguyên,Phú Bình,2026,,
+Thái Nguyên,Đại Từ,2022,,
+Thái Nguyên,Đại Từ,2024,6,18.516
+Thái Nguyên,Phổ Yên,2019,,
+Thái Nguyên,Phổ Yên,2020,53,14.842
+Thái Nguyên,Phổ Yên,2021,8,13.167
+Thái Nguyên,Phổ Yên,2022,7,24.688
+Thái Nguyên,Phổ Yên,2023,8,21.594
+Thái Nguyên,Phổ Yên,2025,,
+Thái Nguyên,Phổ Yên,2026,,
+Thái Nguyên,Thái Nguyên,2019,,
+Thái Nguyên,Thái Nguyên,2020,106,12.345
+Thái Nguyên,Thái Nguyên,2021,21,14.569
+Thái Nguyên,Thái Nguyên,2022,5,32.703
+Thái Nguyên,Thái Nguyên,2026,5,18.575
+Thái Nguyên,Sông Công,2019,,
 Thái Nguyên,Sông Công,2020,15,10.287
 Thái Nguyên,Sông Công,2021,15,9.001
-Thái Nguyên,Sông Công,2022,3,
-Thái Nguyên,Sông Công,2023,1,
-Thái Nguyên,Đ ồng Hỷ,2020,2,
-Thanh Hóa,Bá Th ư ớc,2021,4,
-Thanh Hóa,Bá Th ư ớc,2022,9,16.814
-Thanh Hóa,Vĩnh Lộc,2023,1,
-Thanh Hóa,Sầm Sơn,2020,1,
+Thái Nguyên,Sông Công,2022,,
+Thái Nguyên,Sông Công,2023,,
+Thái Nguyên,Đồng Hỷ,2020,,
+Thanh Hóa,Bá Thước,2021,,
+Thanh Hóa,Bá Thước,2022,9,16.814
+Thanh Hóa,Vĩnh Lộc,2023,,
+Thanh Hóa,Sầm Sơn,2020,,
 Thanh Hóa,Sầm Sơn,2021,64,25.923
 Thanh Hóa,Sầm Sơn,2022,16,25.923
 Thanh Hóa,Sầm Sơn,2023,19,49.659
 Thanh Hóa,Sầm Sơn,2024,7,22.22
-Thanh Hóa,Thi ệu Hóa,2021,3,
-Thanh Hóa,Thi ệu Hóa,2022,2,
-Thanh Hóa,Qu ảng Xư ơng,2019,1,
-Thanh Hóa,Qu ảng Xư ơng,2021,16,16.353
-Thanh Hóa,Qu ảng Xư ơng,2022,5,15.801
-Thanh Hóa,Qu ảng Xư ơng,2023,6,12.357
-Thanh Hóa,Qu ảng Xư ơng,2024,17,13.939
-Thanh Hóa,Hậu Lộc,2022,2,
-Thanh Hóa,Nga Sơn,2021,4,
-Thanh Hóa,Nga Sơn,2022,1,
-Thanh Hóa,Nga Sơn,2023,1,
+Thanh Hóa,Thiệu Hóa,2021,,
+Thanh Hóa,Thiệu Hóa,2022,,
+Thanh Hóa,Quảng Xương,2019,,
+Thanh Hóa,Quảng Xương,2021,16,16.353
+Thanh Hóa,Quảng Xương,2022,5,15.801
+Thanh Hóa,Quảng Xương,2023,6,12.357
+Thanh Hóa,Quảng Xương,2024,17,13.939
+Thanh Hóa,Hậu Lộc,2022,,
+Thanh Hóa,Nga Sơn,2021,,
+Thanh Hóa,Nga Sơn,2022,,
+Thanh Hóa,Nga Sơn,2023,,
 Thanh Hóa,Nga Sơn,2024,6,10.66
-Thanh Hóa,Thanh Hóa,2019,1,
+Thanh Hóa,Thanh Hóa,2019,,
 Thanh Hóa,Thanh Hóa,2020,8,14.043
 Thanh Hóa,Thanh Hóa,2021,42,20.76
 Thanh Hóa,Thanh Hóa,2022,61,18.535
-Thanh Hóa,Thanh Hóa,2023,4,
+Thanh Hóa,Thanh Hóa,2023,,
 Thanh Hóa,Thanh Hóa,2024,16,17.197
-Thanh Hóa,Th ọ Xu ân,2021,2,
-Thanh Hóa,Th ọ Xu ân,2022,9,14.813
+Thanh Hóa,Thọ Xuân,2021,,
+Thanh Hóa,Thọ Xuân,2022,9,14.813
 Thanh Hóa,Nông Cống,2021,9,8.495
 Thanh Hóa,Nông Cống,2022,5,9.85
 Thanh Hóa,Nông Cống,2024,6,3.174
-Thanh Hóa,Hà Trung,2021,2,
-Thanh Hóa,Hà Trung,2022,3,
-Thanh Hóa,Hà Trung,2023,1,
-Thanh Hóa,Cẩm Th ủy,2022,3,
-Thanh Hóa,Th ạch Th ành,2021,2,
-Thanh Hóa,Th ạch Th ành,2022,8,3.14
-Thanh Hóa,Th ạch Th ành,2023,26,2.367
-Thanh Hóa,Th ạch Th ành,2024,39,2.38
-Thanh Hóa,Th ạch Th ành,2025,10,2.588
-Thanh Hóa,Ng ọc Lặc,2022,9,3.429
-Thanh Hóa,Ng ọc Lặc,2024,1,
-Thanh Hóa,Nh ư Thanh,2022,2,
+Thanh Hóa,Hà Trung,2021,,
+Thanh Hóa,Hà Trung,2022,,
+Thanh Hóa,Hà Trung,2023,,
+Thanh Hóa,Cẩm Thủy,2022,,
+Thanh Hóa,Thạch Thành,2021,,
+Thanh Hóa,Thạch Thành,2022,8,3.14
+Thanh Hóa,Thạch Thành,2023,26,2.367
+Thanh Hóa,Thạch Thành,2024,39,2.38
+Thanh Hóa,Thạch Thành,2025,10,2.588
+Thanh Hóa,Ngọc Lặc,2022,9,3.429
+Thanh Hóa,Ngọc Lặc,2024,,
+Thanh Hóa,Như Thanh,2022,,
 Thanh Hóa,Bỉm Sơn,2021,8,9.88
 Thanh Hóa,Bỉm Sơn,2022,11,19.917
-Thanh Hóa,Ho ằng Hóa,2019,1,
-Thanh Hóa,Ho ằng Hóa,2020,1,
-Thanh Hóa,Ho ằng Hóa,2021,8,15.791
-Thanh Hóa,Ho ằng Hóa,2022,1,
-Thanh Hóa,Ho ằng Hóa,2023,1,
-Thanh Hóa,Yên Đ ịnh,2021,8,10.719
-Thanh Hóa,Yên Đ ịnh,2022,2,
-Thanh Hóa,Yên Đ ịnh,2023,1,
-Thanh Hóa,Tri ệu Sơn,2021,21,12.357
-Thanh Hóa,Tri ệu Sơn,2022,5,8.946
-Thanh Hóa,Tri ệu Sơn,2023,1,
-Thanh Hóa,Tri ệu Sơn,2024,13,4.409
-Thanh Hóa,Đ ông Sơn,2021,4,
-Thanh Hóa,Đ ông Sơn,2022,25,14.813
-Thanh Hóa,Đ ông Sơn,2023,11,13.901
-Thừa Thiên Huế,Qu ảng Đi ền,2020,1,
-Thừa Thiên Huế,Qu ảng Đi ền,2021,2,
-Thừa Thiên Huế,Qu ảng Đi ền,2022,8,10.125
-Thừa Thiên Huế,Hư ơng Th ủy,2019,1,
-Thừa Thiên Huế,Hư ơng Th ủy,2020,128,11.709
-Thừa Thiên Huế,Hư ơng Th ủy,2021,35,11.582
-Thừa Thiên Huế,Hư ơng Th ủy,2022,52,26.46
-Thừa Thiên Huế,Hư ơng Th ủy,2023,16,31.99
-Thừa Thiên Huế,Ph ú Vang,2020,5,16.839
-Thừa Thiên Huế,Ph ú Vang,2021,16,11.312
-Thừa Thiên Huế,Ph ú Vang,2022,2,
-Thừa Thiên Huế,Phong Đi ền,2021,3,
-Thừa Thiên Huế,Phong Đi ền,2022,1,
-Thừa Thiên Huế,Ph ú Lộc,2020,1,
-Thừa Thiên Huế,Ph ú Lộc,2021,10,8.357
-Thừa Thiên Huế,Ph ú Lộc,2022,1,
-Thừa Thiên Huế,Ph ú Lộc,2023,1,
-Thừa Thiên Huế,Hư ơng Tr à,2020,2,
-Thừa Thiên Huế,Hư ơng Tr à,2021,23,10.803
-Thừa Thiên Huế,Hư ơng Tr à,2022,15,15.287
-Thừa Thiên Huế,Hư ơng Tr à,2023,1,
-Thừa Thiên Huế,Hu ế,2019,1,
-Thừa Thiên Huế,Hu ế,2020,53,14.126
-Thừa Thiên Huế,Hu ế,2021,52,16.705
-Thừa Thiên Huế,Hu ế,2022,29,24.632
-Thừa Thiên Huế,Hu ế,2023,4,
-Thừa Thiên Huế,Hu ế,2026,1,
-Tiền Giang,Thi xa Cai Lay,2020,3,
-Tiền Giang,Thi xa Cai Lay,2021,2,
-Tiền Giang,Thi xa Cai Lay,2022,2,
-Tiền Giang,Thi xa Cai Lay,2024,1,
-Tiền Giang,Ch âu Th ành,2020,32,6.824
-Tiền Giang,Ch âu Th ành,2021,10,5.086
-Tiền Giang,Ch âu Th ành,2022,1,
-Tiền Giang,Ch âu Th ành,2023,6,8.308
-Tiền Giang,Ch âu Th ành,2024,17,8.293
-Tiền Giang,Tân Ph ú Đ ông,2020,8,2.823
-Tiền Giang,Tân Ph ú Đ ông,2021,2,
-Tiền Giang,Tân Ph ú Đ ông,2024,4,
-Tiền Giang,Cái Bè,2021,2,
-Tiền Giang,Cái Bè,2022,2,
+Thanh Hóa,Hoằng Hóa,2019,,
+Thanh Hóa,Hoằng Hóa,2020,,
+Thanh Hóa,Hoằng Hóa,2021,8,15.791
+Thanh Hóa,Hoằng Hóa,2022,,
+Thanh Hóa,Hoằng Hóa,2023,,
+Thanh Hóa,Yên Định,2021,8,10.719
+Thanh Hóa,Yên Định,2022,,
+Thanh Hóa,Yên Định,2023,,
+Thanh Hóa,Triệu Sơn,2021,21,12.357
+Thanh Hóa,Triệu Sơn,2022,5,8.946
+Thanh Hóa,Triệu Sơn,2023,,
+Thanh Hóa,Triệu Sơn,2024,13,4.409
+Thanh Hóa,Đông Sơn,2021,,
+Thanh Hóa,Đông Sơn,2022,25,14.813
+Thanh Hóa,Đông Sơn,2023,11,13.901
+Thừa Thiên Huế,Quảng Điền,2020,,
+Thừa Thiên Huế,Quảng Điền,2021,,
+Thừa Thiên Huế,Quảng Điền,2022,8,10.125
+Thừa Thiên Huế,Hương Thủy,2019,,
+Thừa Thiên Huế,Hương Thủy,2020,128,11.709
+Thừa Thiên Huế,Hương Thủy,2021,35,11.582
+Thừa Thiên Huế,Hương Thủy,2022,52,26.46
+Thừa Thiên Huế,Hương Thủy,2023,16,31.99
+Thừa Thiên Huế,Phú Vang,2020,5,16.839
+Thừa Thiên Huế,Phú Vang,2021,16,11.312
+Thừa Thiên Huế,Phú Vang,2022,,
+Thừa Thiên Huế,Phong Điền,2021,,
+Thừa Thiên Huế,Phong Điền,2022,,
+Thừa Thiên Huế,Phú Lộc,2020,,
+Thừa Thiên Huế,Phú Lộc,2021,10,8.357
+Thừa Thiên Huế,Phú Lộc,2022,,
+Thừa Thiên Huế,Phú Lộc,2023,,
+Thừa Thiên Huế,Hương Trà,2020,,
+Thừa Thiên Huế,Hương Trà,2021,23,10.803
+Thừa Thiên Huế,Hương Trà,2022,15,15.287
+Thừa Thiên Huế,Hương Trà,2023,,
+Thừa Thiên Huế,Huế,2019,,
+Thừa Thiên Huế,Huế,2020,53,14.126
+Thừa Thiên Huế,Huế,2021,52,16.705
+Thừa Thiên Huế,Huế,2022,29,24.632
+Thừa Thiên Huế,Huế,2023,,
+Thừa Thiên Huế,Huế,2026,,
+Tiền Giang,Cai Lậy (town),2020,,
+Tiền Giang,Cai Lậy (town),2021,,
+Tiền Giang,Cai Lậy (town),2022,,
+Tiền Giang,Cai Lậy (town),2024,,
+Tiền Giang,Châu Thành,2020,32,6.824
+Tiền Giang,Châu Thành,2021,10,5.086
+Tiền Giang,Châu Thành,2022,,
+Tiền Giang,Châu Thành,2023,6,8.308
+Tiền Giang,Châu Thành,2024,17,8.293
+Tiền Giang,Tân Phú Đông,2020,8,2.823
+Tiền Giang,Tân Phú Đông,2021,,
+Tiền Giang,Tân Phú Đông,2024,,
+Tiền Giang,Cái Bè,2021,,
+Tiền Giang,Cái Bè,2022,,
 Tiền Giang,Cái Bè,2023,9,4.186
 Tiền Giang,Cái Bè,2024,7,9.224
-Tiền Giang,Gò Công Đ ông,2020,9,5.971
-Tiền Giang,Gò Công Đ ông,2021,2,
-Tiền Giang,Gò Công Đ ông,2022,5,10.182
-Tiền Giang,Gò Công Đ ông,2023,1,
-Tiền Giang,Gò Công Đ ông,2024,20,6.054
-Tiền Giang,Gò Công Đ ông,2026,1,
-Tiền Giang,Tân Ph ư ớc,2020,3,
-Tiền Giang,Tân Ph ư ớc,2021,1,
-Tiền Giang,Tân Ph ư ớc,2024,2,
-Tiền Giang,Tân Ph ư ớc,2026,2,
-Tiền Giang,Ch ợ Gạo,2020,6,8.765
-Tiền Giang,Ch ợ Gạo,2021,2,
-Tiền Giang,Ch ợ Gạo,2022,2,
-Tiền Giang,Ch ợ Gạo,2024,2,
+Tiền Giang,Gò Công Đông,2020,9,5.971
+Tiền Giang,Gò Công Đông,2021,,
+Tiền Giang,Gò Công Đông,2022,5,10.182
+Tiền Giang,Gò Công Đông,2023,,
+Tiền Giang,Gò Công Đông,2024,20,6.054
+Tiền Giang,Gò Công Đông,2026,,
+Tiền Giang,Tân Phước,2020,,
+Tiền Giang,Tân Phước,2021,,
+Tiền Giang,Tân Phước,2024,,
+Tiền Giang,Tân Phước,2026,,
+Tiền Giang,Chợ Gạo,2020,6,8.765
+Tiền Giang,Chợ Gạo,2021,,
+Tiền Giang,Chợ Gạo,2022,,
+Tiền Giang,Chợ Gạo,2024,,
 Tiền Giang,Gò Công Tây,2020,7,4.827
-Tiền Giang,Gò Công Tây,2021,4,
-Tiền Giang,Gò Công Tây,2022,1,
-Tiền Giang,Gò Công Tây,2024,3,
+Tiền Giang,Gò Công Tây,2021,,
+Tiền Giang,Gò Công Tây,2022,,
+Tiền Giang,Gò Công Tây,2024,,
 Tiền Giang,Gò Công,2020,14,13.699
 Tiền Giang,Gò Công,2021,9,6.994
 Tiền Giang,Gò Công,2022,22,13.818
-Tiền Giang,Gò Công,2023,1,
-Tiền Giang,Gò Công,2024,2,
-Tiền Giang,Gò Công,2026,1,
-Tiền Giang,Mỹ Tho,2019,1,
+Tiền Giang,Gò Công,2023,,
+Tiền Giang,Gò Công,2024,,
+Tiền Giang,Gò Công,2026,,
+Tiền Giang,Mỹ Tho,2019,,
 Tiền Giang,Mỹ Tho,2020,55,8.128
 Tiền Giang,Mỹ Tho,2021,44,9.41
 Tiền Giang,Mỹ Tho,2022,16,13.209
 Tiền Giang,Mỹ Tho,2023,5,8.152
 Tiền Giang,Mỹ Tho,2024,15,11.253
-Tiền Giang,Mỹ Tho,2025,1,
-Tiền Giang,Mỹ Tho,2026,1,
-Trà Vinh,Càng Long,2026,2,
-Trà Vinh,Tr à Vinh,2019,6,10.6
-Trà Vinh,Tr à Vinh,2020,32,7.882
-Trà Vinh,Tr à Vinh,2021,31,9.875
-Trà Vinh,Tr à Vinh,2022,13,7.562
-Trà Vinh,Tr à Vinh,2025,1,
-Trà Vinh,Tr à Vinh,2026,9,11.858
-Trà Vinh,Ch âu Th ành,2020,5,3.4
-Trà Vinh,Ch âu Th ành,2021,6,6.107
-Trà Vinh,Ch âu Th ành,2022,5,8.407
-Trà Vinh,Ch âu Th ành,2026,1,
-Trà Vinh,Cầu Kè,2020,1,
-Trà Vinh,Cầu Kè,2022,4,
-Trà Vinh,Cầu Kè,2026,4,
-Trà Vinh,Ti ểu Cần,2021,1,
-Trà Vinh,Ti ểu Cần,2022,2,
-Trà Vinh,Tr à Cú,2021,4,
-Trà Vinh,Tr à Cú,2022,1,
-Trà Vinh,Cầu Ngang,2022,1,
-Tuyên Quang,Chi êm Hóa,2022,1,
-Tuyên Quang,Tuy ên Quang,2021,2,
-Tuyên Quang,Tuy ên Quang,2022,7,11.742
-Tuyên Quang,Tuy ên Quang,2023,1,
-Tuyên Quang,Tuy ên Quang,2026,1,
-Tuyên Quang,Yên Sơn,2022,1,
-Tuyên Quang,Yên Sơn,2024,1,
-Tuyên Quang,Hàm Yên,2021,1,
-Tuyên Quang,Sơn Dư ơng,2021,1,
-Tuyên Quang,Sơn Dư ơng,2022,1,
-Vĩnh Long,Vũng Li êm,2021,1,
-Vĩnh Long,Tam Bình,2021,2,
-Vĩnh Long,Tam Bình,2022,1,
-Vĩnh Long,Vĩnh Long,2019,4,
+Tiền Giang,Mỹ Tho,2025,,
+Tiền Giang,Mỹ Tho,2026,,
+Trà Vinh,Càng Long,2026,,
+Trà Vinh,Trà Vinh,2019,6,10.6
+Trà Vinh,Trà Vinh,2020,32,7.882
+Trà Vinh,Trà Vinh,2021,31,9.875
+Trà Vinh,Trà Vinh,2022,13,7.562
+Trà Vinh,Trà Vinh,2025,,
+Trà Vinh,Trà Vinh,2026,9,11.858
+Trà Vinh,Châu Thành,2020,5,3.4
+Trà Vinh,Châu Thành,2021,6,6.107
+Trà Vinh,Châu Thành,2022,5,8.407
+Trà Vinh,Châu Thành,2026,,
+Trà Vinh,Cầu Kè,2020,,
+Trà Vinh,Cầu Kè,2022,,
+Trà Vinh,Cầu Kè,2026,,
+Trà Vinh,Tiểu Cần,2021,,
+Trà Vinh,Tiểu Cần,2022,,
+Trà Vinh,Trà Cú,2021,,
+Trà Vinh,Trà Cú,2022,,
+Trà Vinh,Cầu Ngang,2022,,
+Tuyên Quang,Chiêm Hóa,2022,,
+Tuyên Quang,Tuyên Quang,2021,,
+Tuyên Quang,Tuyên Quang,2022,7,11.742
+Tuyên Quang,Tuyên Quang,2023,,
+Tuyên Quang,Tuyên Quang,2026,,
+Tuyên Quang,Yên Sơn,2022,,
+Tuyên Quang,Yên Sơn,2024,,
+Tuyên Quang,Hàm Yên,2021,,
+Tuyên Quang,Sơn Dương,2021,,
+Tuyên Quang,Sơn Dương,2022,,
+Vĩnh Long,Vũng Liêm,2021,,
+Vĩnh Long,Tam Bình,2021,,
+Vĩnh Long,Tam Bình,2022,,
+Vĩnh Long,Vĩnh Long,2019,,
 Vĩnh Long,Vĩnh Long,2021,6,16.582
 Vĩnh Long,Vĩnh Long,2022,29,16.459
-Vĩnh Long,Vĩnh Long,2023,1,
-Vĩnh Long,Long Hồ,2019,1,
+Vĩnh Long,Vĩnh Long,2023,,
+Vĩnh Long,Long Hồ,2019,,
 Vĩnh Long,Long Hồ,2021,5,4.601
-Vĩnh Long,Tr à Ôn,2020,5,12.288
-Vĩnh Long,Tr à Ôn,2021,1,
+Vĩnh Long,Trà Ôn,2020,5,12.288
+Vĩnh Long,Trà Ôn,2021,,
 Vĩnh Long,Bình Minh,2019,7,8.712
-Vĩnh Long,Bình Minh,2021,4,
-Vĩnh Long,Bình Minh,2023,1,
-Vĩnh Phúc,Tam Dư ơng,2020,4,
-Vĩnh Phúc,Tam Dư ơng,2021,10,15.926
-Vĩnh Phúc,Tam Dư ơng,2022,4,
-Vĩnh Phúc,Bình Xuy ên,2020,10,19.42
-Vĩnh Phúc,Bình Xuy ên,2021,6,24.186
-Vĩnh Phúc,Bình Xuy ên,2022,1,
-Vĩnh Phúc,Tam Đ ảo,2020,42,18.625
-Vĩnh Phúc,Tam Đ ảo,2021,11,26.272
-Vĩnh Phúc,Tam Đ ảo,2023,1,
-Vĩnh Phúc,Lập Th ạch,2022,3,
+Vĩnh Long,Bình Minh,2021,,
+Vĩnh Long,Bình Minh,2023,,
+Vĩnh Phúc,Tam Dương,2020,,
+Vĩnh Phúc,Tam Dương,2021,10,15.926
+Vĩnh Phúc,Tam Dương,2022,,
+Vĩnh Phúc,Bình Xuyên,2020,10,19.42
+Vĩnh Phúc,Bình Xuyên,2021,6,24.186
+Vĩnh Phúc,Bình Xuyên,2022,,
+Vĩnh Phúc,Tam Đảo,2020,42,18.625
+Vĩnh Phúc,Tam Đảo,2021,11,26.272
+Vĩnh Phúc,Tam Đảo,2023,,
+Vĩnh Phúc,Lập Thạch,2022,,
 Vĩnh Phúc,Vĩnh Yên,2019,20,10.66
 Vĩnh Phúc,Vĩnh Yên,2020,431,20.973
 Vĩnh Phúc,Vĩnh Yên,2021,75,21.713
 Vĩnh Phúc,Vĩnh Yên,2022,69,35.798
-Vĩnh Phúc,Vĩnh Yên,2023,3,
-Vĩnh Phúc,Yên Lạc,2021,1,
-Vĩnh Phúc,Sông Lô,2021,4,
-Vĩnh Phúc,Vĩnh Tư ờng,2021,12,23.685
-Vĩnh Phúc,Vĩnh Tư ờng,2022,4,
-Vĩnh Phúc,Ph úc Yên,2019,6,11.091
-Vĩnh Phúc,Ph úc Yên,2020,206,19.751
-Vĩnh Phúc,Ph úc Yên,2021,123,17.045
-Vĩnh Phúc,Ph úc Yên,2022,38,24.174
-Vĩnh Phúc,Ph úc Yên,2026,8,28.163
-Yên Bái,Văn Ch ấn,2022,1,
-Yên Bái,Ngh ĩa Lộ,2021,8,13.351
-Yên Bái,Ngh ĩa Lộ,2022,5,28.575
-Yên Bái,Ngh ĩa Lộ,2023,1,
-Yên Bái,Yên Bình,2022,1,
-Yên Bái,Yên Bái,2020,1,
+Vĩnh Phúc,Vĩnh Yên,2023,,
+Vĩnh Phúc,Yên Lạc,2021,,
+Vĩnh Phúc,Sông Lô,2021,,
+Vĩnh Phúc,Vĩnh Tường,2021,12,23.685
+Vĩnh Phúc,Vĩnh Tường,2022,,
+Vĩnh Phúc,Phúc Yên,2019,6,11.091
+Vĩnh Phúc,Phúc Yên,2020,206,19.751
+Vĩnh Phúc,Phúc Yên,2021,123,17.045
+Vĩnh Phúc,Phúc Yên,2022,38,24.174
+Vĩnh Phúc,Phúc Yên,2026,8,28.163
+Yên Bái,Văn Chấn,2022,,
+Yên Bái,Nghĩa Lộ,2021,8,13.351
+Yên Bái,Nghĩa Lộ,2022,5,28.575
+Yên Bái,Nghĩa Lộ,2023,,
+Yên Bái,Yên Bình,2022,,
+Yên Bái,Yên Bái,2020,,
 Yên Bái,Yên Bái,2021,7,10.493
 Yên Bái,Yên Bái,2022,20,10.855
 Yên Bái,Lục Yên,2021,31,12.344
 Yên Bái,Lục Yên,2022,18,16.561
-An Giang,Tân Ch âu,all,3,
-An Giang,Long Xuy ên,all,254,25.127
-An Giang,Ch âu Đ ốc,all,130,10.228
-An Giang,Ch âu Th ành,all,29,23.448
-An Giang,Tịnh Bi ên,all,26,7.358
-An Giang,Tho ại Sơn,all,107,17.386
-An Giang,Ph ú Tân,all,4,
+An Giang,Tân Châu,all,,
+An Giang,Long Xuyên,all,254,25.127
+An Giang,Châu Đốc,all,130,10.228
+An Giang,Châu Thành,all,29,23.448
+An Giang,Tịnh Biên,all,26,7.358
+An Giang,Thoại Sơn,all,107,17.386
+An Giang,Phú Tân,all,,
 An Giang,Tri Tôn,all,20,17.467
-An Giang,Ch âu Ph ú,all,8,5.894
-An Giang,Ch ợ Mới,all,32,13.38
-Bà Rịa–Vũng Tàu,Đ ất Đ ỏ,all,296,13.901
-Bà Rịa–Vũng Tàu,Xuy ên Mộc,all,602,28.25
+An Giang,Châu Phú,all,8,5.894
+An Giang,Chợ Mới,all,32,13.38
+Bà Rịa–Vũng Tàu,Đất Đỏ,all,296,13.901
+Bà Rịa–Vũng Tàu,Xuyên Mộc,all,602,28.25
 Bà Rịa–Vũng Tàu,Vũng Tàu,all,638,36.78
-Bà Rịa–Vũng Tàu,Tân Th ành,all,819,12.344
+Bà Rịa–Vũng Tàu,Tân Thành,all,819,12.344
 Bà Rịa–Vũng Tàu,Bà Rịa,all,255,14.52
-Bà Rịa–Vũng Tàu,Ch âu Đ ức,all,46,11.699
-Bà Rịa–Vũng Tàu,Con Dao,all,2,
-Bà Rịa–Vũng Tàu,Long Đi ền,all,810,16.047
-Bắc Giang,Sơn Đ ộng,all,3,
+Bà Rịa–Vũng Tàu,Châu Đức,all,46,11.699
+Bà Rịa–Vũng Tàu,Con Dao,all,,
+Bà Rịa–Vũng Tàu,Long Điền,all,810,16.047
+Bắc Giang,Sơn Động,all,,
 Bắc Giang,Lục Nam,all,42,5.728
-Bắc Giang,Yên Th ế,all,17,12.344
-Bắc Giang,Vi ệt Yên,all,52,24.063
-Bắc Giang,Lục Ng ạn,all,20,16.036
-Bắc Giang,Hi ệp Hòa,all,51,18.748
+Bắc Giang,Yên Thế,all,17,12.344
+Bắc Giang,Việt Yên,all,52,24.063
+Bắc Giang,Lục Ngạn,all,20,16.036
+Bắc Giang,Hiệp Hòa,all,51,18.748
 Bắc Giang,Tân Yên,all,21,17.282
 Bắc Giang,Bắc Giang,all,110,21.538
 Bắc Giang,Lạng Giang,all,57,15.353
 Bắc Giang,Yên Dũng,all,32,21.198
-Bắc Kạn,Bac Kan,all,2,
-Bắc Kạn,Ch ợ Mới,all,1,
-Bắc Kạn,Ba Bể,all,1,
-Bắc Kạn,Ch ợ Đ ồn,all,7,13.716
-Bạc Liêu,Đ ông Hải,all,26,19.751
-Bạc Liêu,Ho à Bình,all,3,
-Bạc Liêu,Bạc Li êu,all,14,13.522
-Bạc Liêu,Gi á Rai,all,3,
-Bạc Liêu,Hồng Dân,all,1,
-Bạc Liêu,Vĩnh Lợi,all,1,
-Bắc Ninh,Qu ế Võ,all,13,37.033
-Bắc Ninh,Ti ên Du,all,10,13.143
+Bắc Kạn,Bắc Kạn,all,,
+Bắc Kạn,Chợ Mới,all,,
+Bắc Kạn,Ba Bể,all,,
+Bắc Kạn,Chợ Đồn,all,7,13.716
+Bạc Liêu,Đông Hải,all,26,19.751
+Bạc Liêu,Hoà Bình,all,,
+Bạc Liêu,Bạc Liêu,all,14,13.522
+Bạc Liêu,Giá Rai,all,,
+Bạc Liêu,Hồng Dân,all,,
+Bạc Liêu,Vĩnh Lợi,all,,
+Bắc Ninh,Quế Võ,all,13,37.033
+Bắc Ninh,Tiên Du,all,10,13.143
 Bắc Ninh,Yên Phong,all,13,15.734
-Bắc Ninh,Lư ơng Tài,all,2,
+Bắc Ninh,Lương Tài,all,,
 Bắc Ninh,Bắc Ninh,all,162,44.556
-Bắc Ninh,Thu ận Th ành,all,8,28.55
+Bắc Ninh,Thuận Thành,all,8,28.55
 Bắc Ninh,Từ Sơn,all,120,15.605
-Bến Tre,Ch ợ Lách,all,2,
+Bến Tre,Chợ Lách,all,,
 Bến Tre,Bến Tre,all,45,7.882
-Bến Tre,Mỏ Cày Nam,all,2,
-Bến Tre,Ch âu Th ành,all,80,8.433
-Bến Tre,Bình Đ ại,all,11,8.407
-Bến Tre,Th ạnh Ph ú,all,15,20.08
-Bến Tre,Ba Tri,all,1,
-Bến Tre,Gi ồng Tr ôm,all,21,9.094
+Bến Tre,Mỏ Cày Nam,all,,
+Bến Tre,Châu Thành,all,80,8.433
+Bến Tre,Bình Đại,all,11,8.407
+Bến Tre,Thạnh Phú,all,15,20.08
+Bến Tre,Ba Tri,all,,
+Bến Tre,Giồng Trôm,all,21,9.094
 Bến Tre,Mỏ Cày Bắc,all,5,9.458
-Bình Định,An Nh ơn,all,33,14.416
-Bình Định,Vân Canh,all,3,
-Bình Định,Tây Sơn,all,2,
+Bình Định,An Nhơn,all,33,14.416
+Bình Định,Vân Canh,all,,
+Bình Định,Tây Sơn,all,,
 Bình Định,Quy Nhon,all,1513,20.799
-Bình Định,Tuy Ph ư ớc,all,32,13.678
-Bình Định,Ph ù Mỹ,all,3,
-Bình Định,Ho ài Nh ơn,all,31,11.11
-Bình Định,Ph ù Cát,all,217,15.361
-Bình Dương,Ph ú Gi áo,all,251,7.881
-Bình Dương,Th ủ Dầu Một,all,2063,22.51
+Bình Định,Tuy Phước,all,32,13.678
+Bình Định,Phù Mỹ,all,,
+Bình Định,Hoài Nhơn,all,31,11.11
+Bình Định,Phù Cát,all,217,15.361
+Bình Dương,Phú Giáo,all,251,7.881
+Bình Dương,Thủ Dầu Một,all,2063,22.51
 Bình Dương,Dĩ An,all,3398,19.699
-Bình Dương,Tân Uy ên,all,1270,12.017
+Bình Dương,Tân Uyên,all,1270,12.017
 Bình Dương,Bến Cát,all,1961,11.447
 Bình Dương,Bàu Bàng,all,703,9.228
-Bình Dương,Dầu Ti ếng,all,125,10.446
-Bình Dương,Thu ận An,all,3162,18.781
-Bình Dương,Bắc Tân Uy ên,all,324,11.722
-Bình Phước,Đ ồng Xo ài,all,166,10.359
-Bình Phước,Hớn Qu ản,all,63,2.627
-Bình Phước,Bù Đ ăng,all,7,3.276
-Bình Phước,Ch ơn Th ành,all,557,4.879
-Bình Phước,Đ ồng Ph ú,all,145,4.744
+Bình Dương,Dầu Tiếng,all,125,10.446
+Bình Dương,Thuận An,all,3162,18.781
+Bình Dương,Bắc Tân Uyên,all,324,11.722
+Bình Phước,Đồng Xoài,all,166,10.359
+Bình Phước,Hớn Quản,all,63,2.627
+Bình Phước,Bù Đăng,all,7,3.276
+Bình Phước,Chơn Thành,all,557,4.879
+Bình Phước,Đồng Phú,all,145,4.744
 Bình Phước,Bình Long,all,16,2.45
-Bình Phước,Ph ư ớc Long,all,2,
-Bình Phước,Bù Đ ốp,all,1,
-Bình Phước,Lộc Ninh,all,1,
-Bình Thuận,Đ ức Linh,all,10,10.143
+Bình Phước,Phước Long,all,,
+Bình Phước,Bù Đốp,all,,
+Bình Phước,Lộc Ninh,all,,
+Bình Thuận,Đức Linh,all,10,10.143
 Bình Thuận,Hàm Tân,all,62,34.375
-Bình Thuận,Phan Thi ết,all,1224,22.067
-Bình Thuận,Hàm Thu ận Bắc,all,31,7.395
-Bình Thuận,Hàm Thu ận Nam,all,72,18.402
+Bình Thuận,Phan Thiết,all,1224,22.067
+Bình Thuận,Hàm Thuận Bắc,all,31,7.395
+Bình Thuận,Hàm Thuận Nam,all,72,18.402
 Bình Thuận,Tuy Phong,all,12,15.283
 Bình Thuận,Bắc Bình,all,189,0.788
 Bình Thuận,La Gi,all,140,21.018
-Cà Mau,Ng ọc Hi ển,all,1,
-Cà Mau,Cái Nư ớc,all,5,9.075
-Cà Mau,Tr ần Văn Th ời,all,1,
-Cà Mau,Ph ú Tân,all,1,
+Cà Mau,Ngọc Hiển,all,,
+Cà Mau,Cái Nước,all,5,9.075
+Cà Mau,Trần Văn Thời,all,,
+Cà Mau,Phú Tân,all,,
 Cà Mau,Cà Mau,all,92,14.167
-Cà Mau,Th ới Bình,all,3,
+Cà Mau,Thới Bình,all,,
 Cà Mau,UMinh,all,5,6.141
 Cần Thơ,ÔMôn,all,70,8.091
-Cần Thơ,Th ốt Nốt,all,2,
-Cần Thơ,Bình Thu ỷ,all,457,21.397
-Cần Thơ,Th ới Lai,all,16,9.345
+Cần Thơ,Thốt Nốt,all,,
+Cần Thơ,Bình Thuỷ,all,457,21.397
+Cần Thơ,Thới Lai,all,16,9.345
 Cần Thơ,Cái Răng,all,528,32.182
-Cần Thơ,Ninh Ki ều,all,1263,35.375
-Cần Thơ,Phong Đi ền,all,49,10.509
-Cần Thơ,Vĩnh Th ạnh,all,10,25.974
+Cần Thơ,Ninh Kiều,all,1263,35.375
+Cần Thơ,Phong Điền,all,49,10.509
+Cần Thơ,Vĩnh Thạnh,all,10,25.974
 Cao Bằng,Cao Bằng,all,26,21.116
-Cao Bằng,Ho à An,all,3,
-Đà Nẵng,Hải Ch âu,all,815,35.471
-Đà Nẵng,Thanh Kh ê,all,580,27.75
+Cao Bằng,Hoà An,all,,
+Đà Nẵng,Hải Châu,all,815,35.471
+Đà Nẵng,Thanh Khê,all,580,27.75
 Đà Nẵng,Cẩm Lệ,all,907,35.181
-Đà Nẵng,Sơn Tr à,all,814,37.198
-Đà Nẵng,Li ên Chi ểu,all,1109,22.22
+Đà Nẵng,Sơn Trà,all,814,37.198
+Đà Nẵng,Liên Chiểu,all,1109,22.22
 Đà Nẵng,Hòa Vang,all,154,15.549
-Đà Nẵng,Ng ũ Hành Sơn,all,626,44.489
-Đắk Lắk,Kr ông Búk,all,27,3.037
-Đắk Lắk,Kr ông Bông,all,2,
-Đắk Lắk,Bu ôn Ma Thu ột,all,815,15.927
-Đắk Lắk,Kr ông ANa,all,39,3.623
-Đắk Lắk,Bu ôn Đ ôn,all,2,
-Đắk Lắk,Kr ông Năng,all,59,2.75
+Đà Nẵng,Ngũ Hành Sơn,all,626,44.489
+Đắk Lắk,Krông Búk,all,27,3.037
+Đắk Lắk,Krông Bông,all,,
+Đắk Lắk,Buôn Ma Thuột,all,815,15.927
+Đắk Lắk,Krông ANa,all,39,3.623
+Đắk Lắk,Buôn Đôn,all,,
+Đắk Lắk,Krông Năng,all,59,2.75
 Đắk Lắk,Cư M'gar,all,138,4.34
-Đắk Lắk,Buon Ho,all,85,14.179
+Đắk Lắk,Thị Xã Buôn Hồ,all,85,14.179
 Đắk Lắk,Cư Kuin,all,77,3.63
-Đắk Lắk,Lắk,all,2,
-Đắk Lắk,Kr ông Pắc,all,47,9.326
-Đắk Lắk,Ea Súp,all,1,
-Đắk Lắk,Ea H'leo,all,2,
+Đắk Lắk,Lắk,all,,
+Đắk Lắk,Krông Pắc,all,47,9.326
+Đắk Lắk,Ea Súp,all,,
+Đắk Lắk,Ea H'leo,all,,
 Đắk Lắk,Ea Kar,all,54,2.103
-Đắk Nông,Đ ắk R'Lấp,all,13,2.355
-Đắk Nông,Cư Jút,all,3,
-Đắk Nông,Đ ăk Glong,all,22,9.647
-Đắk Nông,Đ ắk Song,all,1,
-Đắk Nông,Gia Ngh ĩa,all,16,4.33
-Đắk Nông,Đ ắk Mil,all,11,7.345
-Đắk Nông,Kr ông Nô,all,2,
-Điện Biên,Đi ện Bi ên,all,2,
-Điện Biên,Đi ện Bi ên Ph ủ,all,7,24.643
+Đắk Nông,Đắk R'Lấp,all,13,2.355
+Đắk Nông,Cư Jút,all,,
+Đắk Nông,Đăk Glong,all,22,9.647
+Đắk Nông,Đắk Song,all,,
+Đắk Nông,Gia Nghĩa,all,16,4.33
+Đắk Nông,Đắk Mil,all,11,7.345
+Đắk Nông,Krông Nô,all,,
+Điện Biên,Điện Biên,all,,
+Điện Biên,Điện Biên Phủ,all,7,24.643
 Đồng Nai,Vĩnh Cửu,all,190,13.305
 Đồng Nai,Cẩm Mỹ,all,51,6.568
-Đồng Nai,Long Th ành,all,663,20.985
-Đồng Nai,Tr ảng Bom,all,695,13.052
-Đồng Nai,Đ ịnh Qu án,all,90,2.956
-Đồng Nai,Long Kh ánh,all,215,12.136
-Đồng Nai,Bi ên Hòa,all,2335,20.478
-Đồng Nai,Nh ơn Tr ạch,all,1817,16.615
-Đồng Nai,Th ống Nh ất,all,62,9.587
-Đồng Nai,Xu ân Lộc,all,100,7.718
+Đồng Nai,Long Thành,all,663,20.985
+Đồng Nai,Trảng Bom,all,695,13.052
+Đồng Nai,Định Quán,all,90,2.956
+Đồng Nai,Long Khánh,all,215,12.136
+Đồng Nai,Biên Hòa,all,2335,20.478
+Đồng Nai,Nhơn Trạch,all,1817,16.615
+Đồng Nai,Thống Nhất,all,62,9.587
+Đồng Nai,Xuân Lộc,all,100,7.718
 Đồng Tháp,Thanh Bình,all,5,10.321
-Đồng Tháp,Ch âu Th ành,all,6,5.715
-Đồng Tháp,Tân Hồng,all,4,
-Đồng Tháp,Th áp Mư ời,all,31,7.467
-Đồng Tháp,Thi xa Hong Ngu,all,3,
-Đồng Tháp,Sa Đ éc,all,31,11.033
-Đồng Tháp,Thi xa Cao Lanh,all,193,10.818
+Đồng Tháp,Châu Thành,all,6,5.715
+Đồng Tháp,Tân Hồng,all,,
+Đồng Tháp,Tháp Mười,all,31,7.467
+Đồng Tháp,Hồng Ngự (town),all,,
+Đồng Tháp,Sa Đéc,all,31,11.033
+Đồng Tháp,Cao Lãnh (town),all,193,10.818
 Đồng Tháp,Lấp Vò,all,14,27.558
-Đồng Tháp,Tam Nông,all,1,
+Đồng Tháp,Tam Nông,all,,
 Đồng Tháp,Lai Vung,all,11,6.305
-Gia Lai,Ch ư Sê,all,19,6.97
-Gia Lai,Ch ư Păh,all,2,
+Gia Lai,Chư Sê,all,19,6.97
+Gia Lai,Chư Păh,all,,
 Gia Lai,Pleiku,all,196,8.987
 Gia Lai,KBang,all,5,2.827
-Gia Lai,Đ ăk Đoa,all,33,12.197
-Gia Lai,Đ ăk Pơ,all,1,
-Gia Lai,Ch ư Pr ông,all,3,
-Gia Lai,Kr ông Pa,all,1,
-Gia Lai,Ch ư Pưh,all,2,
-Gia Lai,Ia Grai,all,2,
-Gia Lai,Đ ức Cơ,all,1,
+Gia Lai,Đăk Đoa,all,33,12.197
+Gia Lai,Đăk Pơ,all,,
+Gia Lai,Chư Prông,all,,
+Gia Lai,Krông Pa,all,,
+Gia Lai,Chư Pưh,all,,
+Gia Lai,Ia Grai,all,,
+Gia Lai,Đức Cơ,all,,
 Gia Lai,Mang Yang,all,10,5.924
-Gia Lai,An Kh ê,all,6,8.833
-Hà Giang,Quan Ba,all,6,5.187
-Hà Giang,Đ ồng Văn,all,1,
+Gia Lai,An Khê,all,6,8.833
+Hà Giang,Quản Bạ,all,6,5.187
+Hà Giang,Đồng Văn,all,,
 Hà Giang,Hà Giang,all,10,22.201
-Hà Giang,Vị Xuy ên,all,2,
-Hà Giang,Yên Minh,all,1,
-Hà Nam,Lý Nh ân,all,6,14.182
-Hà Nam,Duy Ti ên,all,11,17.282
-Hà Nam,Kim Bảng,all,4,
-Hà Nam,Thanh Li êm,all,5,16.171
-Hà Nam,Ph ủ Lý,all,45,30.86
+Hà Giang,Vị Xuyên,all,,
+Hà Giang,Yên Minh,all,,
+Hà Nam,Lý Nhân,all,6,14.182
+Hà Nam,Duy Tiên,all,11,17.282
+Hà Nam,Kim Bảng,all,,
+Hà Nam,Thanh Liêm,all,5,16.171
+Hà Nam,Phủ Lý,all,45,30.86
 Hà Tĩnh,Hồng Lĩnh,all,25,6.597
 Hà Tĩnh,Kỳ Anh,all,78,9.2
-Hà Tĩnh,Đ ức Th ọ,all,7,4.033
-Hà Tĩnh,Can Lộc,all,1,
+Hà Tĩnh,Đức Thọ,all,7,4.033
+Hà Tĩnh,Can Lộc,all,,
 Hà Tĩnh,Hà Tĩnh,all,27,11.25
-Hà Tĩnh,Hư ơng Kh ê,all,4,
-Hà Tĩnh,Lộc Hà,all,4,
-Hà Tĩnh,Nghi Xu ân,all,44,16.224
-Hà Tĩnh,Th ạch Hà,all,11,8.712
-Hà Tĩnh,Cẩm Xuy ên,all,1,
+Hà Tĩnh,Hương Khê,all,,
+Hà Tĩnh,Lộc Hà,all,,
+Hà Tĩnh,Nghi Xuân,all,44,16.224
+Hà Tĩnh,Thạch Hà,all,11,8.712
+Hà Tĩnh,Cẩm Xuyên,all,,
 Hải Dương,Gia Lộc,all,8,15.922
-Hải Dương,Ch í Linh,all,23,18.295
-Hải Dương,Kim Th ành,all,4,
-Hải Dương,Tứ Kỳ,all,2,
+Hải Dương,Chí Linh,all,23,18.295
+Hải Dương,Kim Thành,all,,
+Hải Dương,Tứ Kỳ,all,,
 Hải Dương,Nam Sách,all,7,21.232
 Hải Dương,Bình Giang,all,15,18.516
-Hải Dương,Thanh Mi ện,all,5,19.88
-Hải Dương,Hải Dư ơng,all,382,22.791
-Hải Dương,Ninh Giang,all,2,
-Hải Dương,Thanh Hà,all,4,
-Hải Dương,Cẩm Gi àng,all,5,16.929
+Hải Dương,Thanh Miện,all,5,19.88
+Hải Dương,Hải Dương,all,382,22.791
+Hải Dương,Ninh Giang,all,,
+Hải Dương,Thanh Hà,all,,
+Hải Dương,Cẩm Giàng,all,5,16.929
 Hải Dương,Kinh Môn,all,13,14.589
-Hải Phòng,Ki ến An,all,86,17.17
-Hải Phòng,Ng ô Quy ền,all,271,30.269
+Hải Phòng,Kiến An,all,86,17.17
+Hải Phòng,Ngô Quyền,all,271,30.269
 Hải Phòng,Hải An,all,460,22.896
-Hải Phòng,Ki ến Thu ỵ,all,3,
-Hải Phòng,An Dư ơng,all,383,14.012
-Hải Phòng,Thu ỷ Nguy ên,all,65,27.272
-Hải Phòng,Vĩnh Bảo,all,1,
+Hải Phòng,Kiến Thuỵ,all,,
+Hải Phòng,An Dương,all,383,14.012
+Hải Phòng,Thuỷ Nguyên,all,65,27.272
+Hải Phòng,Vĩnh Bảo,all,,
 Hải Phòng,Cát Hải,all,11,33.653
-Hải Phòng,Dư ơng Kinh,all,121,17.282
+Hải Phòng,Dương Kinh,all,121,17.282
 Hải Phòng,Hồng Bàng,all,362,26.411
 Hải Phòng,An Lão,all,14,9.98
-Hải Phòng,Lê Ch ân,all,466,30.064
-Hải Phòng,Đ ồ Sơn,all,27,19.288
+Hải Phòng,Lê Chân,all,466,30.064
+Hải Phòng,Đồ Sơn,all,27,19.288
 Hậu Giang,Vị Thanh,all,117,16.459
-Hậu Giang,Ph ụng Hi ệp,all,14,8.641
-Hậu Giang,Vị Thu ỷ,all,1,
-Hậu Giang,Ch âu Th ành,all,25,11.573
-Hậu Giang,Ng ã Bảy,all,9,27.157
-Hậu Giang,Ch âu Th ành A,all,64,9.935
+Hậu Giang,Phụng Hiệp,all,14,8.641
+Hậu Giang,Vị Thuỷ,all,,
+Hậu Giang,Châu Thành,all,25,11.573
+Hậu Giang,Ngã Bảy,all,9,27.157
+Hậu Giang,Châu Thành A,all,64,9.935
 Hòa Bình,Tân Lạc,all,27,2.047
-Hòa Bình,Lạc Th ủy,all,4,
+Hòa Bình,Lạc Thủy,all,,
 Hòa Bình,Hòa Bình,all,15,6.723
 Hòa Bình,Cao Phong,all,22,1.931
-Hòa Bình,Mai Ch âu,all,1,
-Hòa Bình,Yên Th ủy,all,5,6.568
+Hòa Bình,Mai Châu,all,,
+Hòa Bình,Yên Thủy,all,5,6.568
 Hòa Bình,Kỳ Sơn,all,7,4.896
 Hòa Bình,Kim Bôi,all,12,15.496
-Hòa Bình,Lư ơng Sơn,all,248,5.254
-Hưng Yên,Ân Thi,all,2,
-Hưng Yên,Kim Đ ộng,all,1,
+Hòa Bình,Lương Sơn,all,248,5.254
+Hưng Yên,Ân Thi,all,,
+Hưng Yên,Kim Động,all,,
 Hưng Yên,Văn Giang,all,370,29.24
-Hưng Yên,Kho ái Ch âu,all,21,17.773
+Hưng Yên,Khoái Châu,all,21,17.773
 Hưng Yên,Yên Mỹ,all,35,20.852
 Hưng Yên,Mỹ Hào,all,29,13.653
 Hưng Yên,Văn Lâm,all,10,9.692
 Hưng Yên,Hưng Yên,all,35,35.798
-Hưng Yên,Ti ên Lữ,all,2,
+Hưng Yên,Tiên Lữ,all,,
 Khánh Hòa,Cam Lâm,all,546,21.667
-Khánh Hòa,Kh ánh Sơn,all,4,
+Khánh Hòa,Khánh Sơn,all,,
 Khánh Hòa,Vạn Ninh,all,26,19.698
-Khánh Hòa,Di ên Kh ánh,all,106,7.732
+Khánh Hòa,Diên Khánh,all,106,7.732
 Khánh Hòa,Ninh Hòa,all,103,6.062
 Khánh Hòa,Nha Trang,all,1674,28.251
-Khánh Hòa,Kh ánh Vĩnh,all,9,5.195
+Khánh Hòa,Khánh Vĩnh,all,9,5.195
 Khánh Hòa,Cam Ranh,all,156,21.599
-Kiên Giang,Hòn Đ ất,all,1,
-Kiên Giang,Hà Ti ên,all,17,17.424
-Kiên Giang,Ki ên Lư ơng,all,3,
-Kiên Giang,Rạch Gi á,all,91,8.964
-Kiên Giang,Ph ú Qu ốc,all,1251,30.67
-Kiên Giang,Ch âu Th ành,all,14,11.85
-Kon Tum,Ng ọc Hồi,all,5,4.563
-Kon Tum,Đ ắk Glei,all,1,
-Kon Tum,Kon Pl ông,all,22,11.83
-Kon Tum,Đ ắk Hà,all,93,4.862
+Kiên Giang,Hòn Đất,all,,
+Kiên Giang,Hà Tiên,all,17,17.424
+Kiên Giang,Kiên Lương,all,,
+Kiên Giang,Rạch Giá,all,91,8.964
+Kiên Giang,Phú Quốc,all,1251,30.67
+Kiên Giang,Châu Thành,all,14,11.85
+Kon Tum,Ngọc Hồi,all,5,4.563
+Kon Tum,Đắk Glei,all,,
+Kon Tum,Kon Plông,all,22,11.83
+Kon Tum,Đắk Hà,all,93,4.862
 Kon Tum,Kon Tum,all,60,5.164
-Kon Tum,Sa Th ầy,all,17,5.05
+Kon Tum,Sa Thầy,all,17,5.05
 Lâm Đồng,Bảo Lộc,all,818,7.598
-Lâm Đồng,Đ ạ Huoai,all,2,
-Lâm Đồng,Đ ức Tr ọng,all,70,12.306
-Lâm Đồng,Cát Ti ên,all,1,
+Lâm Đồng,Đạ Huoai,all,,
+Lâm Đồng,Đức Trọng,all,70,12.306
+Lâm Đồng,Cát Tiên,all,,
 Lâm Đồng,Lâm Hà,all,172,8.896
-Lâm Đồng,Đ ơn Dư ơng,all,2,
+Lâm Đồng,Đơn Dương,all,,
 Lâm Đồng,Di Linh,all,16,7.223
-Lâm Đồng,Đ à Lạt,all,732,39.763
+Lâm Đồng,Đà Lạt,all,732,39.763
 Lâm Đồng,Bảo Lâm,all,260,7.841
-Lâm Đồng,Lạc Dư ơng,all,50,15.654
+Lâm Đồng,Lạc Dương,all,50,15.654
 Lạng Sơn,Lạng Sơn,all,23,18.272
-Lạng Sơn,Hữu Lũng,all,2,
-Lạng Sơn,Bắc Sơn,all,1,
+Lạng Sơn,Hữu Lũng,all,,
+Lạng Sơn,Bắc Sơn,all,,
 Lạng Sơn,Cao Lộc,all,6,15.427
 Lào Cai,Bát Xát,all,18,6.58
 Lào Cai,Sa Pa,all,57,32.468
-Lào Cai,Bảo Th ắng,all,2,
+Lào Cai,Bảo Thắng,all,,
 Lào Cai,Lào Cai,all,33,13.443
-Lào Cai,Bắc Hà,all,2,
-Long An,Ki ến Tư ờng,all,1,
-Long An,Đ ức Hòa,all,1249,13.239
-Long An,Đ ức Hu ệ,all,17,3.57
+Lào Cai,Bắc Hà,all,,
+Long An,Kiến Tường,all,,
+Long An,Đức Hòa,all,1249,13.239
+Long An,Đức Huệ,all,17,3.57
 Long An,Tân An,all,93,10.699
-Long An,Cần Đ ư ớc,all,160,11.449
-Long An,Cần Giu ộc,all,486,18.262
+Long An,Cần Đước,all,160,11.449
+Long An,Cần Giuộc,all,486,18.262
 Long An,Bến Lức,all,618,14.042
-Long An,Th ủ Th ừa,all,28,18.516
-Long An,Th ạnh Hóa,all,1,
-Long An,Mộc Hóa,all,3,
-Long An,Tân Tr ụ,all,25,7.443
-Long An,Ch âu Th ành,all,2,
+Long An,Thủ Thừa,all,28,18.516
+Long An,Thạnh Hóa,all,,
+Long An,Mộc Hóa,all,,
+Long An,Tân Trụ,all,25,7.443
+Long An,Châu Thành,all,,
 Nam Định,Hải Hậu,all,7,13.716
-Nam Định,Ngh ĩa Hưng,all,3,
-Nam Định,Giao Th ủy,all,10,12.254
-Nam Định,Nam Đ ịnh,all,111,14.155
-Nam Định,Nam Tr ực,all,1,
-Nam Định,Xu ân Tr ư ờng,all,1,
+Nam Định,Nghĩa Hưng,all,,
+Nam Định,Giao Thủy,all,10,12.254
+Nam Định,Nam Định,all,111,14.155
+Nam Định,Nam Trực,all,,
+Nam Định,Xuân Trường,all,,
 Nghệ An,Cửa Lò,all,15,26.563
-Nghệ An,Hưng Nguy ên,all,2,
-Nghệ An,Đ ô Lư ơng,all,1,
-Nghệ An,Th ái Ho à,all,20,11.629
-Nghệ An,Qu ỳnh Lưu,all,1,
+Nghệ An,Hưng Nguyên,all,,
+Nghệ An,Đô Lương,all,,
+Nghệ An,Thái Hoà,all,20,11.629
+Nghệ An,Quỳnh Lưu,all,,
 Nghệ An,Nghi Lộc,all,21,9.832
-Nghệ An,Di ễn Ch âu,all,14,12.156
-Nghệ An,Ngh ĩa Đ àn,all,1,
+Nghệ An,Diễn Châu,all,14,12.156
+Nghệ An,Nghĩa Đàn,all,,
 Nghệ An,Vinh,all,236,21.92
 Ninh Bình,Ninh Bình,all,25,25.851
 Ninh Bình,Hoa Lư,all,6,20.348
-Ninh Bình,Nho Quan,all,2,
-Ninh Bình,Tam Đi ệp,all,8,18.82
-Ninh Bình,Kim Sơn,all,1,
-Ninh Bình,Yên Kh ánh,all,6,22.434
-Ninh Bình,Gia Vi ễn,all,18,10.188
-Ninh Thuận,Ninh Ph ư ớc,all,12,4.858
-Ninh Thuận,Phan Rang-Th áp Ch àm,all,57,18.069
-Ninh Thuận,Bác Ái,all,3,
+Ninh Bình,Nho Quan,all,,
+Ninh Bình,Tam Điệp,all,8,18.82
+Ninh Bình,Kim Sơn,all,,
+Ninh Bình,Yên Khánh,all,6,22.434
+Ninh Bình,Gia Viễn,all,18,10.188
+Ninh Thuận,Ninh Phước,all,12,4.858
+Ninh Thuận,Phan Rang-Tháp Chàm,all,57,18.069
+Ninh Thuận,Bác Ái,all,,
 Ninh Thuận,Ninh Hải,all,17,17.325
-Ninh Thuận,Ninh Sơn,all,2,
-Ninh Thuận,Thu ận Bắc,all,1,
-Ninh Thuận,Thu ận Nam,all,4,
+Ninh Thuận,Ninh Sơn,all,,
+Ninh Thuận,Thuận Bắc,all,,
+Ninh Thuận,Thuận Nam,all,,
 Phú Thọ,Thanh Sơn,all,7,9.268
-Phú Thọ,Ph ù Ninh,all,1,
-Phú Thọ,Tam Nông,all,2,
-Phú Thọ,Thanh Thu ỷ,all,103,7.847
-Phú Thọ,Vi ệt Tr ì,all,34,28.576
-Phú Thọ,Ph ú Th ọ,all,16,15.016
-Phú Thọ,Đoan Hùng,all,3,
-Phú Yên,Sông Hinh,all,2,
-Phú Yên,Tuy Ho à,all,205,22.618
-Phú Yên,Đ ông Hòa,all,34,13.088
+Phú Thọ,Phù Ninh,all,,
+Phú Thọ,Tam Nông,all,,
+Phú Thọ,Thanh Thuỷ,all,103,7.847
+Phú Thọ,Việt Trì,all,34,28.576
+Phú Thọ,Phú Thọ,all,16,15.016
+Phú Thọ,Đoan Hùng,all,,
+Phú Yên,Sông Hinh,all,,
+Phú Yên,Tuy Hoà,all,205,22.618
+Phú Yên,Đông Hòa,all,34,13.088
 Phú Yên,Tuy An,all,13,8.866
 Phú Yên,Sông Cầu,all,35,13.03
-Phú Yên,Đ ồng Xu ân,all,1,
-Phú Yên,Ph ú Ho à,all,3,
-Quảng Bình,Qu ảng Ninh,all,3,
-Quảng Bình,Lệ Th ủy,all,4,
-Quảng Bình,Ba Đ ồn,all,1,
-Quảng Bình,Dong Hoi,all,185,33.591
-Quảng Bình,Qu ảng Tr ạch,all,6,7.16
-Quảng Bình,Bố Tr ạch,all,19,17.967
-Quảng Nam,Ph ú Ninh,all,1,
-Quảng Nam,Duy Xuy ên,all,28,11.665
-Quảng Nam,Núi Th ành,all,83,14.438
+Phú Yên,Đồng Xuân,all,,
+Phú Yên,Phú Hoà,all,,
+Quảng Bình,Quảng Ninh,all,,
+Quảng Bình,Lệ Thủy,all,,
+Quảng Bình,Ba Đồn,all,,
+Quảng Bình,Đồng Hới,all,185,33.591
+Quảng Bình,Quảng Trạch,all,6,7.16
+Quảng Bình,Bố Trạch,all,19,17.967
+Quảng Nam,Phú Ninh,all,,
+Quảng Nam,Duy Xuyên,all,28,11.665
+Quảng Nam,Núi Thành,all,83,14.438
 Quảng Nam,Tam Kỳ,all,154,24.102
 Quảng Nam,Hội An,all,232,23.634
-Quảng Nam,Đi ện Bàn,all,635,21.634
-Quảng Nam,Th ăng Bình,all,17,18.391
-Quảng Nam,Nam Giang,all,3,
-Quảng Nam,Qu ế Sơn,all,2,
-Quảng Nam,Đ ông Giang,all,1,
-Quảng Nam,Đ ại Lộc,all,2,
-Quảng Ngãi,Qu ảng Ng ãi,all,298,13.754
+Quảng Nam,Điện Bàn,all,635,21.634
+Quảng Nam,Thăng Bình,all,17,18.391
+Quảng Nam,Nam Giang,all,,
+Quảng Nam,Quế Sơn,all,,
+Quảng Nam,Đông Giang,all,,
+Quảng Nam,Đại Lộc,all,,
+Quảng Ngãi,Quảng Ngãi,all,298,13.754
 Quảng Ngãi,Sơn Tịnh,all,19,6.727
-Quảng Ngãi,Mộ Đ ức,all,9,8.364
-Quảng Ngãi,Tư Ngh ĩa,all,25,11.11
-Quảng Ngãi,Lý Sơn,all,1,
-Quảng Ngãi,Bình Sơn,all,2,
-Quảng Ngãi,Minh Long,all,1,
-Quảng Ngãi,Ngh ĩa Hành,all,3,
-Quảng Ninh,Vân Đ ồn,all,128,31.966
-Quảng Ninh,Đ ông Tri ều,all,4,
-Quảng Ninh,Qu ảng Yên,all,15,30.625
+Quảng Ngãi,Mộ Đức,all,9,8.364
+Quảng Ngãi,Tư Nghĩa,all,25,11.11
+Quảng Ngãi,Lý Sơn,all,,
+Quảng Ngãi,Bình Sơn,all,,
+Quảng Ngãi,Minh Long,all,,
+Quảng Ngãi,Nghĩa Hành,all,,
+Quảng Ninh,Vân Đồn,all,128,31.966
+Quảng Ninh,Đông Triều,all,,
+Quảng Ninh,Quảng Yên,all,15,30.625
 Quảng Ninh,Uông Bí,all,41,19.134
-Quảng Ninh,Hải Hà,all,1,
+Quảng Ninh,Hải Hà,all,,
 Quảng Ninh,Hạ Long,all,1361,28.327
 Quảng Ninh,Móng Cái,all,5,22.22
-Quảng Ninh,Cẩm Ph ả,all,47,22.22
-Quảng Ninh,Cô Tô,all,4,
-Quảng Ninh,Ho ành Bồ,all,1,
-Quảng Trị,Tri ệu Phong,all,2,
-Quảng Trị,Hư ớng Hóa,all,1,
+Quảng Ninh,Cẩm Phả,all,47,22.22
+Quảng Ninh,Cô Tô,all,,
+Quảng Ninh,Hoành Bồ,all,,
+Quảng Trị,Triệu Phong,all,,
+Quảng Trị,Hướng Hóa,all,,
 Quảng Trị,Gio Linh,all,5,36.457
-Quảng Trị,Hải Lăng,all,1,
-Quảng Trị,Đ ông Hà,all,86,15.125
+Quảng Trị,Hải Lăng,all,,
+Quảng Trị,Đông Hà,all,86,15.125
 Quảng Trị,Cam Lộ,all,15,6.204
 Quảng Trị,Vĩnh Linh,all,7,9.772
-Sóc Trăng,Mỹ Xuy ên,all,10,5.957
-Sóc Trăng,Sóc Tr ăng,all,67,9.85
-Sóc Trăng,Tr ần Đ ề,all,7,7.707
-Sóc Trăng,Vĩnh Ch âu,all,3,
-Sóc Trăng,Long Ph ú,all,3,
-Sóc Trăng,Ch âu Th ành,all,1,
+Sóc Trăng,Mỹ Xuyên,all,10,5.957
+Sóc Trăng,Sóc Trăng,all,67,9.85
+Sóc Trăng,Trần Đề,all,7,7.707
+Sóc Trăng,Vĩnh Châu,all,,
+Sóc Trăng,Long Phú,all,,
+Sóc Trăng,Châu Thành,all,,
 Sóc Trăng,Kế Sách,all,13,9.686
-Sóc Trăng,Mỹ Tú,all,3,
-Sóc Trăng,Ng ã Năm,all,2,
-Sơn La,Mộc Ch âu,all,70,10.417
-Sơn La,Bắc Yên,all,3,
+Sóc Trăng,Mỹ Tú,all,,
+Sóc Trăng,Ngã Năm,all,,
+Sơn La,Mộc Châu,all,70,10.417
+Sơn La,Bắc Yên,all,,
 Sơn La,Sơn La,all,10,15.657
 Sơn La,Vân Hồ,all,5,6.656
-Tây Ninh,Hòa Th ành,all,18,8.881
-Tây Ninh,Ch âu Th ành,all,11,5.004
-Tây Ninh,Tr ảng Bàng,all,26,6.016
-Tây Ninh,Tân Bi ên,all,15,2.67
+Tây Ninh,Hòa Thành,all,18,8.881
+Tây Ninh,Châu Thành,all,11,5.004
+Tây Ninh,Trảng Bàng,all,26,6.016
+Tây Ninh,Tân Biên,all,15,2.67
 Tây Ninh,Gò Dầu,all,54,5.953
 Tây Ninh,Tây Ninh,all,53,14.423
 Tây Ninh,Bến Cầu,all,77,6.04
-Tây Ninh,Tân Ch âu,all,12,4.772
-Tây Ninh,Dư ơng Minh Ch âu,all,6,5.257
-Thái Bình,Ti ền Hải,all,61,20.985
-Thái Bình,Đ ông Hưng,all,1,
-Thái Bình,Hưng Hà,all,1,
-Thái Bình,Qu ỳnh Ph ụ,all,8,26.762
-Thái Bình,Ki ến Xư ơng,all,2,
-Thái Bình,Th ái Bình,all,109,15.27
-Thái Bình,Th ái Th ụy,all,6,33.443
-Thái Bình,Vũ Th ư,all,4,
-Thái Nguyên,Ph ú Bình,all,7,13.579
-Thái Nguyên,Đ ại Từ,all,7,18.516
-Thái Nguyên,Ph ổ Yên,all,83,16.317
-Thái Nguyên,Th ái Nguy ên,all,141,13.636
+Tây Ninh,Tân Châu,all,12,4.772
+Tây Ninh,Dương Minh Châu,all,6,5.257
+Thái Bình,Tiền Hải,all,61,20.985
+Thái Bình,Đông Hưng,all,,
+Thái Bình,Hưng Hà,all,,
+Thái Bình,Quỳnh Phụ,all,8,26.762
+Thái Bình,Kiến Xương,all,,
+Thái Bình,Thái Bình,all,109,15.27
+Thái Bình,Thái Thụy,all,6,33.443
+Thái Bình,Vũ Thư,all,,
+Thái Nguyên,Phú Bình,all,7,13.579
+Thái Nguyên,Đại Từ,all,7,18.516
+Thái Nguyên,Phổ Yên,all,83,16.317
+Thái Nguyên,Thái Nguyên,all,141,13.636
 Thái Nguyên,Sông Công,all,35,9.875
-Thái Nguyên,Đ ồng Hỷ,all,2,
-Thanh Hóa,Bá Th ư ớc,all,13,13.136
-Thanh Hóa,Vĩnh Lộc,all,1,
+Thái Nguyên,Đồng Hỷ,all,,
+Thanh Hóa,Bá Thước,all,13,13.136
+Thanh Hóa,Vĩnh Lộc,all,,
 Thanh Hóa,Sầm Sơn,all,107,25.923
-Thanh Hóa,Thi ệu Hóa,all,5,10.04
-Thanh Hóa,Qu ảng Xư ơng,all,45,14.828
-Thanh Hóa,Hậu Lộc,all,2,
+Thanh Hóa,Thiệu Hóa,all,5,10.04
+Thanh Hóa,Quảng Xương,all,45,14.828
+Thanh Hóa,Hậu Lộc,all,,
 Thanh Hóa,Nga Sơn,all,12,8.59
 Thanh Hóa,Thanh Hóa,all,132,18.531
-Thanh Hóa,Th ọ Xu ân,all,11,14.813
+Thanh Hóa,Thọ Xuân,all,11,14.813
 Thanh Hóa,Nông Cống,all,20,7.991
 Thanh Hóa,Hà Trung,all,6,8.889
-Thanh Hóa,Cẩm Th ủy,all,3,
-Thanh Hóa,Th ạch Th ành,all,85,2.471
-Thanh Hóa,Ng ọc Lặc,all,10,3.176
-Thanh Hóa,Nh ư Thanh,all,2,
+Thanh Hóa,Cẩm Thủy,all,,
+Thanh Hóa,Thạch Thành,all,85,2.471
+Thanh Hóa,Ngọc Lặc,all,10,3.176
+Thanh Hóa,Như Thanh,all,,
 Thanh Hóa,Bỉm Sơn,all,19,19.065
-Thanh Hóa,Ho ằng Hóa,all,12,18.232
-Thanh Hóa,Yên Đ ịnh,all,11,9.638
-Thanh Hóa,Tri ệu Sơn,all,40,11.11
-Thanh Hóa,Đ ông Sơn,all,40,14.808
-Thừa Thiên Huế,Qu ảng Đi ền,all,11,7.098
-Thừa Thiên Huế,Hư ơng Th ủy,all,232,13.869
-Thừa Thiên Huế,Ph ú Vang,all,23,11.386
-Thừa Thiên Huế,Phong Đi ền,all,4,
-Thừa Thiên Huế,Ph ú Lộc,all,13,8.445
-Thừa Thiên Huế,Hư ơng Tr à,all,41,14.196
-Thừa Thiên Huế,Hu ế,all,140,16.705
-Tiền Giang,Thi xa Cai Lay,all,8,36.621
-Tiền Giang,Ch âu Th ành,all,66,6.996
-Tiền Giang,Tân Ph ú Đ ông,all,14,2.079
+Thanh Hóa,Hoằng Hóa,all,12,18.232
+Thanh Hóa,Yên Định,all,11,9.638
+Thanh Hóa,Triệu Sơn,all,40,11.11
+Thanh Hóa,Đông Sơn,all,40,14.808
+Thừa Thiên Huế,Quảng Điền,all,11,7.098
+Thừa Thiên Huế,Hương Thủy,all,232,13.869
+Thừa Thiên Huế,Phú Vang,all,23,11.386
+Thừa Thiên Huế,Phong Điền,all,,
+Thừa Thiên Huế,Phú Lộc,all,13,8.445
+Thừa Thiên Huế,Hương Trà,all,41,14.196
+Thừa Thiên Huế,Huế,all,140,16.705
+Tiền Giang,Cai Lậy (town),all,8,36.621
+Tiền Giang,Châu Thành,all,66,6.996
+Tiền Giang,Tân Phú Đông,all,14,2.079
 Tiền Giang,Cái Bè,all,20,8.018
-Tiền Giang,Gò Công Đ ông,all,38,7.099
-Tiền Giang,Tân Ph ư ớc,all,8,6.998
-Tiền Giang,Ch ợ Gạo,all,12,6.913
+Tiền Giang,Gò Công Đông,all,38,7.099
+Tiền Giang,Tân Phước,all,8,6.998
+Tiền Giang,Chợ Gạo,all,12,6.913
 Tiền Giang,Gò Công Tây,all,15,4.827
 Tiền Giang,Gò Công,all,49,11.421
 Tiền Giang,Mỹ Tho,all,138,10.276
-Trà Vinh,Càng Long,all,2,
-Trà Vinh,Tr à Vinh,all,92,9.103
-Trà Vinh,Ch âu Th ành,all,17,5.909
+Trà Vinh,Càng Long,all,,
+Trà Vinh,Trà Vinh,all,92,9.103
+Trà Vinh,Châu Thành,all,17,5.909
 Trà Vinh,Cầu Kè,all,9,8.052
-Trà Vinh,Ti ểu Cần,all,3,
-Trà Vinh,Tr à Cú,all,5,5.355
-Trà Vinh,Cầu Ngang,all,1,
-Tuyên Quang,Chi êm Hóa,all,1,
-Tuyên Quang,Tuy ên Quang,all,11,13.74
-Tuyên Quang,Yên Sơn,all,2,
-Tuyên Quang,Hàm Yên,all,1,
-Tuyên Quang,Sơn Dư ơng,all,2,
-Vĩnh Long,Vũng Li êm,all,1,
-Vĩnh Long,Tam Bình,all,3,
+Trà Vinh,Tiểu Cần,all,,
+Trà Vinh,Trà Cú,all,5,5.355
+Trà Vinh,Cầu Ngang,all,,
+Tuyên Quang,Chiêm Hóa,all,,
+Tuyên Quang,Tuyên Quang,all,11,13.74
+Tuyên Quang,Yên Sơn,all,,
+Tuyên Quang,Hàm Yên,all,,
+Tuyên Quang,Sơn Dương,all,,
+Vĩnh Long,Vũng Liêm,all,,
+Vĩnh Long,Tam Bình,all,,
 Vĩnh Long,Vĩnh Long,all,40,16.798
 Vĩnh Long,Long Hồ,all,6,4.578
-Vĩnh Long,Tr à Ôn,all,6,12.317
+Vĩnh Long,Trà Ôn,all,6,12.317
 Vĩnh Long,Bình Minh,all,12,11.986
-Vĩnh Phúc,Tam Dư ơng,all,18,14.489
-Vĩnh Phúc,Bình Xuy ên,all,17,22.22
-Vĩnh Phúc,Tam Đ ảo,all,54,21.018
-Vĩnh Phúc,Lập Th ạch,all,3,
+Vĩnh Phúc,Tam Dương,all,18,14.489
+Vĩnh Phúc,Bình Xuyên,all,17,22.22
+Vĩnh Phúc,Tam Đảo,all,54,21.018
+Vĩnh Phúc,Lập Thạch,all,,
 Vĩnh Phúc,Vĩnh Yên,all,598,22.22
-Vĩnh Phúc,Yên Lạc,all,1,
-Vĩnh Phúc,Sông Lô,all,4,
-Vĩnh Phúc,Vĩnh Tư ờng,all,16,23.685
-Vĩnh Phúc,Ph úc Yên,all,381,19.751
-Yên Bái,Văn Ch ấn,all,1,
-Yên Bái,Ngh ĩa Lộ,all,14,14.919
-Yên Bái,Yên Bình,all,1,
+Vĩnh Phúc,Yên Lạc,all,,
+Vĩnh Phúc,Sông Lô,all,,
+Vĩnh Phúc,Vĩnh Tường,all,16,23.685
+Vĩnh Phúc,Phúc Yên,all,381,19.751
+Yên Bái,Văn Chấn,all,,
+Yên Bái,Nghĩa Lộ,all,14,14.919
+Yên Bái,Yên Bình,all,,
 Yên Bái,Yên Bái,all,28,10.554
 Yên Bái,Lục Yên,all,49,12.344

@@ -355,7 +355,8 @@
       set("hs-paper", timeOn && on("price"));
       if (st.v === "3d" && grown) map.setPaintProperty("hs-3d", "fill-extrusion-height", hExpr());
       set("hs-line", on("price") || teaser); set("hs-line2", on("wards") && !teaser);
-      ["hs-metro-case", "hs-metro-line", "hs-metro-st", "hs-metro-lbl"].forEach(function (id) { set(id, on("metro")); });
+      ["hs-metro-case", "hs-metro-line", "hs-metro-st"].forEach(function (id) { set(id, on("metro") && !(rail && d3v)); }); set("hs-metro-lbl", on("metro"));
+      if (rail) rail.show(d3v && on("metro"));
       Object.keys(POI).forEach(function (k) { set("hs-poi-" + k, on(k)); set("hs-poil-" + k, on(k)); });
       ["hs-cbd-pt", "hs-cbd-in", "hs-cbd-lbl"].forEach(function (id) { set(id, on("cbd")); });
     }
@@ -379,6 +380,7 @@
         mt.lines.forEach(function (l) { fs.push({ type: "Feature", properties: { name: l.name }, geometry: { type: "LineString", coordinates: l.coords } }); });
         mt.stations.forEach(function (s) { fs.push({ type: "Feature", properties: { name: s.name, line: nearLine(mt, s) }, geometry: { type: "Point", coordinates: [s.lon, s.lat] } }); });
         metroFC = { type: "FeatureCollection", features: fs };
+        if (H.rail && !teaser) { rail = rail || H.rail(map); rail.set(H.rail.fromMetro(mt)); vis(); }   // 3D: elevated railway and trains
         labels();
         map.setMaxBounds(null); map.setMinZoom(0);
         fitCity(false);
@@ -441,7 +443,7 @@
       }
       tween(C, y.ms == null ? 900 : y.ms);
     }
-    var metroFC = { type: "FeatureCollection", features: [] };
+    var metroFC = { type: "FeatureCollection", features: [] }; var rail = null;
     function nearLine(mt, st0) { // the line whose vertices pass closest to the station
       var best = "", bd = 1e9;
       mt.lines.forEach(function (l) { l.coords.forEach(function (q) { var d = Math.abs(q[0] - st0.lon) + Math.abs(q[1] - st0.lat); if (d < bd) { bd = d; best = l.name; } }); });

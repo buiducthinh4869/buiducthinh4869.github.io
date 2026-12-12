@@ -19,7 +19,7 @@
       nL: "Listings", vL: "Adjusted median per m²", rk: "Rank", of: "of {k}", prov: "Province", none: "No listings", mvn: " million VND",
       lgW: "Ward price index (city = 1.00), houses and land 2024–2026", lgR: "Distance to the nearest station", r1: "1 km", r2: "2 km", r4: "4 km",
       rNote: "The chart above compares listings within 1 km and 1–2 km of a station with listings 2–4 km away.",
-      hgtW: "Column height: ward price index, kept low so the line stays in view; dark posts mark the stations. Faded: wards more than 4 km from the line, outside the study.", lgL: "Metro line and stations", cov: "Shaded: within 1 km and 2 km of a station",
+      hgtW: "Column height: ward price index, kept low so the line stays in view. In 3D the line runs as an elevated railway with its stations and a train (shown larger than life). Faded: wards more than 4 km from the line, outside the study.", lgL: "Metro line and stations", cov: "Shaded: within 1 km and 2 km of a station",
       oth: "Other metro lines", st: "Station", stS: "Listings within 1 km, street-located", stA: "Listings within 1 km, all", few5: "fewer than 5",
       wIdx: "Price index (city = 1.00)", wPm: "Median price per m²", wN: "Listings, 2024–2026", wD: "Distance to the nearest station", band: "Ring",
       b_near: "0–1 km (compared)", b_mid: "1–2 km (compared)", b_ctrl: "2–4 km (comparison)", b_out: "beyond 4 km (not used)",
@@ -35,7 +35,7 @@
       nL: "Số tin", vL: "Trung vị điều chỉnh mỗi m²", rk: "Thứ hạng", of: "trên {k}", prov: "Tỉnh", none: "Không có tin", mvn: " triệu đồng",
       lgW: "Chỉ số giá phường (thành phố = 1,00), nhà và đất 2024–2026", lgR: "Khoảng cách tới ga gần nhất", r1: "1 km", r2: "2 km", r4: "4 km",
       rNote: "Biểu đồ phía trên so sánh các tin trong 1 km và 1–2 km quanh ga với các tin cách ga 2–4 km.",
-      hgtW: "Chiều cao cột: chỉ số giá phường, để thấp cho tuyến luôn hiện rõ; cột sẫm mảnh đánh dấu nhà ga. Mờ: các phường cách tuyến hơn 4 km, ngoài phạm vi nghiên cứu.", lgL: "Tuyến metro và nhà ga", cov: "Tô màu: vùng trong 1 km và 2 km quanh ga",
+      hgtW: "Chiều cao cột: chỉ số giá phường, để thấp cho tuyến luôn hiện rõ. Ở bản 3D, tuyến là đường ray trên cao, có nhà ga và đoàn tàu (vẽ to hơn thực tế). Mờ: các phường cách tuyến hơn 4 km, ngoài phạm vi nghiên cứu.", lgL: "Tuyến metro và nhà ga", cov: "Tô màu: vùng trong 1 km và 2 km quanh ga",
       oth: "Các tuyến metro khác", st: "Ga", stS: "Số tin trong 1 km, định vị theo đường", stA: "Số tin trong 1 km, mọi tin", few5: "dưới 5",
       wIdx: "Chỉ số giá (thành phố = 1,00)", wPm: "Giá trung vị mỗi m²", wN: "Số tin, 2024–2026", wD: "Khoảng cách tới ga gần nhất", band: "Vành",
       b_near: "0–1 km (được so sánh)", b_mid: "1–2 km (được so sánh)", b_ctrl: "2–4 km (nhóm so sánh)", b_out: "xa hơn 4 km (không dùng)",
@@ -299,7 +299,7 @@
     M3.ready.then(function (map) {
       H.mapBase.hatch(map);
       var ctx = M4.ctx(map, {}), top = H.mapBase.firstSymbol(map);
-      ["mw", "mwT", "mr", "mrF", "ml", "ms", "m3"].forEach(function (id) { map.addSource(id, { type: "geojson", data: { type: "FeatureCollection", features: [] } }); });
+      ["mw", "mwT", "mr", "mrF", "ml", "ms"].forEach(function (id) { map.addSource(id, { type: "geojson", data: { type: "FeatureCollection", features: [] } }); });
       var below = H.mapBase.firstOf(map, ["water"]), colW = rampExpr(["get", "vi"], IDX);
       map.addLayer({ id: "mw-fill", type: "fill", source: "mw", filter: ["==", ["get", "ok"], 1], paint: { "fill-color": colW, "fill-opacity": ["case", ["==", ["get", "in"], 1], 0.46, 0.16] } }, below);
       map.addLayer({ id: "mw-few", type: "fill", source: "mw", filter: ["==", ["get", "ok"], 0], paint: { "fill-pattern": "hs-hatch", "fill-opacity": 0.6 } }, below);
@@ -318,7 +318,6 @@
       map.addLayer({ id: "mw-hl", type: "line", source: "mw", paint: { "line-color": INK, "line-width": 2.4, "line-opacity": ["case", ["boolean", ["feature-state", "hov"], false], 1, 0] } }, "mw-3d");
       map.addLayer({ id: "mr-lbl", type: "symbol", source: "mr", layout: { "symbol-placement": "line", "symbol-spacing": 380, "text-field": ["get", "t"], "text-font": ["Noto Sans Bold"], "text-size": 11.5, "text-keep-upright": true },
         paint: { "text-color": ["match", ["get", "band"], "ctrl", "#4a4f53", ACC], "text-halo-color": PAPER, "text-halo-width": 2 } });
-      map.addLayer({ id: "m3-x", type: "fill-extrusion", source: "m3", paint: { "fill-extrusion-color": INK, "fill-extrusion-height": 0, "fill-extrusion-opacity": 0.95, "fill-extrusion-vertical-gradient": false } }, top);
       map.addLayer({ id: "ml-glow", type: "line", source: "ml", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#c9dbe2", "line-opacity": 0.9, "line-width": ["interpolate", ["linear"], ["zoom"], 10, 16, 15, 28] } });
       map.addLayer({ id: "ml-case", type: "line", source: "ml", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": PAPER, "line-width": ["interpolate", ["linear"], ["zoom"], 10, 8, 15, 13] } });
       map.addLayer({ id: "ml-line", type: "line", source: "ml", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": INK, "line-width": ["interpolate", ["linear"], ["zoom"], 10, 4.6, 15, 7.5] } });
@@ -326,29 +325,18 @@
       map.addLayer({ id: "ms-lbl", type: "symbol", source: "ms", minzoom: 10.8, layout: { "text-field": ["get", "t"], "text-font": ["Noto Sans Bold"], "text-size": ["interpolate", ["linear"], ["zoom"], 10.8, 11, 14, 13],
         "text-offset": [0, 1.15], "text-anchor": "top", "text-optional": true }, paint: { "text-color": INK, "text-halo-color": "rgba(250,249,245,0.95)", "text-halo-width": 1.8 } });
       map.setLight({ anchor: "viewport", position: [1.4, 200, 35], color: "#ffffff", intensity: 0.38 });
+      var rail = H.rail ? H.rail(map) : null;   // 3D: the studied line as an elevated railway with a train (housing_rail.js)
       var data = null, hov = null, line = null;
       var HM = H3D * 0.5;   // columns at half the section 1 height, so the line and its posts stay in view
       function hE() { return ["*", ["get", "vi"], HM]; }
       function vis(v) {
-        ["mw-3d", "mw-3d-out", "m3-x"].forEach(function (id) { map.setLayoutProperty(id, "visibility", v === "3d" ? "visible" : "none"); });
+        ["mw-3d", "mw-3d-out"].forEach(function (id) { map.setLayoutProperty(id, "visibility", v === "3d" ? "visible" : "none"); });
+        ["ml-glow", "ml-case", "ml-line", "ms-pt"].forEach(function (id) { map.setLayoutProperty(id, "visibility", v === "3d" && rail ? "none" : "visible"); });
+        if (rail) rail.show(v === "3d");
         map.setPaintProperty("mw-fill", "fill-opacity", ["case", ["==", ["get", "in"], 1], v === "3d" ? 0.3 : 0.46, v === "3d" ? 0.08 : 0.16]);
-        if (v === "3d") { grow(map, "mw-3d", hE()); grow(map, "mw-3d-out", hE()); grow(map, "m3-x", ["get", "h"]); }
+        if (v === "3d") { grow(map, "mw-3d", hE()); grow(map, "mw-3d-out", hE()); }
       }
       M3.onView = vis;
-      function posts(pts, hp) {   // 3D: a post at each station above the tallest column, and a low wall along the line
-        var out = [], k = 1 / 111320;
-        pts.forEach(function (p) {
-          var r = 95 * k, c = Math.cos(p[1] * Math.PI / 180), ring = [];
-          for (var a = 0; a <= 12; a++) { var t = a / 12 * 2 * Math.PI; ring.push([p[0] + r * Math.cos(t) / c, p[1] + r * Math.sin(t)]); }
-          out.push({ type: "Feature", properties: { h: hp }, geometry: { type: "Polygon", coordinates: [ring] } });
-        });
-        for (var i = 1; i < pts.length; i++) {
-          var a0 = pts[i - 1], a1 = pts[i], c = Math.cos(a0[1] * Math.PI / 180), dx = (a1[0] - a0[0]) * c, dy = a1[1] - a0[1], len = Math.sqrt(dx * dx + dy * dy) || 1, w = 28 * k;
-          var ox = -dy / len * w / c, oy = dx / len * w;
-          out.push({ type: "Feature", properties: { h: 160 }, geometry: { type: "Polygon", coordinates: [[[a0[0] + ox, a0[1] + oy], [a1[0] + ox, a1[1] + oy], [a1[0] - ox, a1[1] - oy], [a0[0] - ox, a0[1] - oy], [a0[0] + ox, a0[1] + oy]]] } });
-        }
-        return out;
-      }
       function draw(fit) {
         var L = cur(), pts = L.stations.map(function (s) { return [s[2], s[1]]; }), mine = {};
         L.stations.forEach(function (s) { mine[s[0]] = 1; });
@@ -367,8 +355,6 @@
           });
           map.getSource("mw").setData({ type: "FeatureCollection", features: mw });
           map.getSource("mwT").setData({ type: "FeatureCollection", features: mt });
-          var top3 = d3.max(d.F, function (f) { return f.band !== "out" && f.ok ? f.vi : 0; }) || 1.7;
-          map.getSource("m3").setData({ type: "FeatureCollection", features: posts(pts, top3 * HM * 1.05) });
           vis(M3.st.v);
         });
         var rl = [];
@@ -379,6 +365,13 @@
         });
         map.getSource("mr").setData({ type: "FeatureCollection", features: rl });
         map.getSource("ml").setData({ type: "Feature", geometry: { type: "LineString", coordinates: pts }, properties: {} });
+        if (rail) H.load("metro").then(function (m) {   // the metro.json line whose path passes both end stations
+          if (cur() !== L) return;
+          var ls = H.rail.fromMetro(m[L.city]), a = pts[0], b = pts[pts.length - 1];
+          function near(l, p) { return d3.min(l.path, function (q) { return Math.abs(q[0] - p[0]) * 108000 + Math.abs(q[1] - p[1]) * 111000; }); }
+          var best = ls.filter(function (l) { return near(l, a) < 900 && near(l, b) < 900; })[0];
+          rail.set([best || { path: pts, st: pts }]);
+        }, function () { rail.set([{ path: pts, st: pts }]); });
         map.getSource("ms").setData({ type: "FeatureCollection", features: L.stations.map(function (s) { return { type: "Feature", geometry: { type: "Point", coordinates: [s[2], s[1]] }, properties: { name: s[0], t: H.pn(s[0]) } }; }) });
         if (fit) map.fitBounds(boxOf(L), { padding: 24, duration: H.reduced() ? 0 : 700, pitch: M3.st.v === "3d" ? 55 : 0, bearing: M3.st.v === "3d" ? M3.st.th : 0 });
       }

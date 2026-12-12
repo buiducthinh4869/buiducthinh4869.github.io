@@ -1,7 +1,7 @@
 /* Housing atlas 4.0, the 3D maps of sections 6 (data-hs="nat_map") and 9 (data-hs="metro_map"), drawn as the map of
    section 1: towers shrunk around their own centre (main part only), columns that rise from the ground, an oblique
-   light, a tinted ground, borders and names in the reader's language. Also H.m4.ctx(map), the context layers shared
-   with the flood map (ward borders, former-district and ward names, metro lines and stations, city centre).
+   light, a tinted ground, borders and names in the reader's language. H.m4.ctx(map), the context layers shared with
+   the flood map, is in housing_mapctx.js (loaded right after this file).
    Loaded after housing_research.js's helpers (H.map3d) are defined and before its mount runs: housing_research.js
    picks H.m4.natMap and H.m4.metroMap when they exist. Needs housing_core.js, housing_mapbase.js, housing_v4.js, d3.
    All text EN and VI; tooltips with textContent (H.card). */
@@ -19,7 +19,7 @@
       nL: "Listings", vL: "Adjusted median per m²", rk: "Rank", of: "of {k}", prov: "Province", none: "No listings", mvn: " million VND",
       lgW: "Ward price index (city = 1.00), houses and land 2024–2026", lgR: "Distance to the nearest station", r1: "1 km", r2: "2 km", r4: "4 km",
       rNote: "The chart above compares listings within 1 km and 1–2 km of a station with listings 2–4 km away.",
-      hgtW: "Column height: ward price index. Faded: wards more than 4 km from the line, outside the study.",
+      hgtW: "Column height: ward price index, kept low so the line stays in view; dark posts mark the stations. Faded: wards more than 4 km from the line, outside the study.", lgL: "Metro line and stations", cov: "Shaded: within 1 km and 2 km of a station",
       oth: "Other metro lines", st: "Station", stS: "Listings within 1 km, street-located", stA: "Listings within 1 km, all", few5: "fewer than 5",
       wIdx: "Price index (city = 1.00)", wPm: "Median price per m²", wN: "Listings, 2024–2026", wD: "Distance to the nearest station", band: "Ring",
       b_near: "0–1 km (compared)", b_mid: "1–2 km (compared)", b_ctrl: "2–4 km (comparison)", b_out: "beyond 4 km (not used)",
@@ -35,7 +35,7 @@
       nL: "Số tin", vL: "Trung vị điều chỉnh mỗi m²", rk: "Thứ hạng", of: "trên {k}", prov: "Tỉnh", none: "Không có tin", mvn: " triệu đồng",
       lgW: "Chỉ số giá phường (thành phố = 1,00), nhà và đất 2024–2026", lgR: "Khoảng cách tới ga gần nhất", r1: "1 km", r2: "2 km", r4: "4 km",
       rNote: "Biểu đồ phía trên so sánh các tin trong 1 km và 1–2 km quanh ga với các tin cách ga 2–4 km.",
-      hgtW: "Chiều cao cột: chỉ số giá phường. Mờ: các phường cách tuyến hơn 4 km, ngoài phạm vi nghiên cứu.",
+      hgtW: "Chiều cao cột: chỉ số giá phường, để thấp cho tuyến luôn hiện rõ; cột sẫm mảnh đánh dấu nhà ga. Mờ: các phường cách tuyến hơn 4 km, ngoài phạm vi nghiên cứu.", lgL: "Tuyến metro và nhà ga", cov: "Tô màu: vùng trong 1 km và 2 km quanh ga",
       oth: "Các tuyến metro khác", st: "Ga", stS: "Số tin trong 1 km, định vị theo đường", stA: "Số tin trong 1 km, mọi tin", few5: "dưới 5",
       wIdx: "Chỉ số giá (thành phố = 1,00)", wPm: "Giá trung vị mỗi m²", wN: "Số tin, 2024–2026", wD: "Khoảng cách tới ga gần nhất", band: "Vành",
       b_near: "0–1 km (được so sánh)", b_mid: "1–2 km (được so sánh)", b_ctrl: "2–4 km (nhóm so sánh)", b_out: "xa hơn 4 km (không dùng)",
@@ -89,57 +89,7 @@
   // ---------------------------------------------------------------- context layers (also used by the flood map)
   var M4 = H.m4 = {};
   M4.tower = tower;
-  M4.ctx = function (map, o) {
-    o = o || {};
-    var top = H.mapBase.firstSymbol(map), under = o.under && map.getLayer(o.under) ? o.under : top, metro = null, cur = null;
-    ["cx-w", "cx-wl", "cx-dl", "cx-m", "cx-cbd"].forEach(function (id) { map.addSource(id, { type: "geojson", data: { type: "FeatureCollection", features: [] } }); });
-    map.addLayer({ id: "cx-wline-w", type: "line", source: "cx-w", paint: { "line-color": "#ffffff", "line-opacity": 0.9, "line-width": ["interpolate", ["linear"], ["zoom"], 9, 1.2, 14, 2.6] } }, under);
-    map.addLayer({ id: "cx-wline", type: "line", source: "cx-w", paint: { "line-color": INK, "line-opacity": ["interpolate", ["linear"], ["zoom"], 9, 0.38, 13, 0.6], "line-width": ["interpolate", ["linear"], ["zoom"], 9, 0.45, 14, 1.1] } }, under);
-    if (o.metro !== false) {
-      map.addLayer({ id: "cx-m-case", type: "line", source: "cx-m", filter: ["==", ["geometry-type"], "LineString"], layout: { "line-cap": "round", "line-join": "round" },
-        paint: { "line-color": PAPER, "line-width": ["interpolate", ["linear"], ["zoom"], 10, 3.5, 15, 7] } });
-      map.addLayer({ id: "cx-m-line", type: "line", source: "cx-m", filter: ["==", ["geometry-type"], "LineString"], layout: { "line-cap": "round", "line-join": "round" },
-        paint: { "line-color": "#6b6f72", "line-width": ["interpolate", ["linear"], ["zoom"], 10, 1.6, 15, 3.2] } });
-      map.addLayer({ id: "cx-m-st", type: "circle", source: "cx-m", filter: ["==", ["geometry-type"], "Point"],
-        paint: { "circle-color": PAPER, "circle-stroke-color": "#6b6f72", "circle-stroke-width": 1.4, "circle-radius": ["interpolate", ["linear"], ["zoom"], 10, 2.2, 15, 4.5] } });
-    }
-    map.addLayer({ id: "cx-wlbl", type: "symbol", source: "cx-wl", minzoom: 11.4,
-      layout: { "text-field": ["get", "t"], "text-font": ["Noto Sans Regular"], "text-size": ["interpolate", ["linear"], ["zoom"], 11.4, 10, 14, 12.5], "symbol-sort-key": ["-", 0, ["get", "n"]], "text-padding": 3, "text-max-width": 7 },
-      paint: { "text-color": "#2b2f33", "text-halo-color": "rgba(250,249,245,0.92)", "text-halo-width": 1.5 } });
-    map.addLayer({ id: "cx-dlbl", type: "symbol", source: "cx-dl", maxzoom: 11.4,
-      layout: { "text-field": ["get", "t"], "text-font": ["Noto Sans Bold"], "text-size": ["interpolate", ["linear"], ["zoom"], 9, 10.5, 11.4, 12.5], "symbol-sort-key": ["-", 0, ["get", "n"]], "text-padding": 4, "text-max-width": 7 },
-      paint: { "text-color": "#33373b", "text-halo-color": "rgba(250,249,245,0.95)", "text-halo-width": 1.7 } });
-    map.addLayer({ id: "cx-cbd-pt", type: "circle", source: "cx-cbd", paint: { "circle-color": PAPER, "circle-radius": 6, "circle-stroke-color": INK, "circle-stroke-width": 2 } });
-    map.addLayer({ id: "cx-cbd-in", type: "circle", source: "cx-cbd", paint: { "circle-color": INK, "circle-radius": 1.8 } });
-    map.addLayer({ id: "cx-cbd-lbl", type: "symbol", source: "cx-cbd", layout: { "text-field": ["get", "t"], "text-font": ["Noto Sans Bold"], "text-size": 12, "text-anchor": "left", "text-offset": [0.9, 0] },
-      paint: { "text-color": INK, "text-halo-color": PAPER, "text-halo-width": 1.6 } });
-    function names() {
-      if (!cur) return;
-      var g = cur.g, byD = {};
-      g.features.forEach(function (f) {
-        var p = f.properties; if (!p.c || !p.d_old) return;
-        var d = byD[p.d_old] = byD[p.d_old] || { x: 0, y: 0, k: 0, n: 0 }; d.x += p.c[0]; d.y += p.c[1]; d.k++; d.n += p.n || 0;
-      });
-      map.getSource("cx-wl").setData({ type: "FeatureCollection", features: g.features.filter(function (f) { return f.properties.c; }).map(function (f) {
-        return { type: "Feature", properties: { t: H.pn(f.properties.name, true), n: f.properties.n || 0 }, geometry: { type: "Point", coordinates: f.properties.c } };
-      }) });
-      map.getSource("cx-dl").setData({ type: "FeatureCollection", features: Object.keys(byD).map(function (d) {
-        var q = byD[d]; return { type: "Feature", properties: { t: H.pn(d, true), n: q.n }, geometry: { type: "Point", coordinates: [q.x / q.k, q.y / q.k] } };
-      }) });
-      map.getSource("cx-cbd").setData({ type: "FeatureCollection", features: [{ type: "Feature", properties: { t: tx("cbd") }, geometry: { type: "Point", coordinates: CB[cur.c] } }] });
-      if (metro && metro[cur.c]) {
-        var m = metro[cur.c], F = m.lines.map(function (l) { return { type: "Feature", properties: { t: H.line(l.name) }, geometry: { type: "LineString", coordinates: l.coords } }; });
-        m.stations.forEach(function (s) { F.push({ type: "Feature", properties: { t: H.pn(s.name) }, geometry: { type: "Point", coordinates: [s.lon, s.lat] } }); });
-        map.getSource("cx-m").setData({ type: "FeatureCollection", features: o.metro === false ? [] : F });
-      }
-    }
-    H.load("metro").then(function (m) { metro = m; names(); }, function () {});
-    H.onLang(names);
-    return {
-      set: function (c, g) { cur = { c: c, g: g }; map.getSource("cx-w").setData(g); names(); },
-      vis: function (on) { ["cx-wline-w", "cx-wline", "cx-wlbl", "cx-dlbl", "cx-cbd-pt", "cx-cbd-in", "cx-cbd-lbl", "cx-m-case", "cx-m-line", "cx-m-st"].forEach(function (id) { if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", on ? "visible" : "none"); }); }
-    };
-  };
+  // M4.ctx (context layers shared with the flood map) lives in housing_mapctx.js
 
   // ---------------------------------------------------------------- section 6: provinces and districts across Vietnam
   M4.natMap = function (fig, N, G) {
@@ -318,15 +268,18 @@
     function caps() { V.caption(fig, tx("srcM"), tx("noteM")); var f = fig.querySelector(".hs-fail"); if (f) f.textContent = R.tx("fail"); }
     function drawLegend() {
       legend.textContent = "";
-      legRamp(legend, tx("lgW"), IDX, function (t) { return H.nf(t, 2); });
-      var fw = H.el("div", "hs-lg-few"); fw.appendChild(H.el("span", "hs-lg-hatch")); fw.appendChild(H.el("span", null, tx("few"))); legend.appendChild(fw);
+      var ml = legend.appendChild(H.el("div", "hs-lg-t hs-lg-mt")), mk = ml.appendChild(H.el("span", "hs-lg-msw")); ml.appendChild(H.el("span", null, tx("lgL")));
       legend.appendChild(H.el("div", "hs-lg-t hs-lg-t2", tx("lgR")));
       var rk = legend.appendChild(H.el("div", "hs-lg-rings"));
       [["r1", "solid", ACC], ["r2", "dashed", ACC], ["r4", "dotted", "#6b6f72"]].forEach(function (r) {
         var it = rk.appendChild(H.el("span", "hs-lg-ring")), sw = it.appendChild(H.el("span", "hs-lg-rsw")); sw.style.borderTop = "2.5px " + r[1] + " " + r[2]; it.appendChild(H.el("span", null, tx(r[0])));
       });
+      var cv = legend.appendChild(H.el("div", "hs-lg-few")), cs = cv.appendChild(H.el("span", "hs-lg-cov")); cv.appendChild(H.el("span", null, tx("cov")));
       legend.appendChild(H.el("div", "hs-lg-few", tx("rNote")));
-      legend.appendChild(H.el("div", "hs-lg-few", tx("hgtW")));
+      var pr = legend.appendChild(H.el("div", "hs-lg-sub"));
+      legRamp(pr, tx("lgW"), IDX, function (t) { return H.nf(t, 2); });
+      var fw = H.el("div", "hs-lg-few"); fw.appendChild(H.el("span", "hs-lg-hatch")); fw.appendChild(H.el("span", null, tx("few"))); pr.appendChild(fw);
+      pr.appendChild(H.el("div", "hs-lg-few", tx("hgtW")));
       var om = legend.appendChild(H.el("div", "hs-lg-few")), ow = om.appendChild(H.el("span", "hs-lg-rsw")); ow.style.borderTop = "2px solid #6b6f72"; om.appendChild(H.el("span", null, tx("oth")));
     }
     caps(); drawLegend(); H.onLang(function () { caps(); drawLegend(); });
@@ -346,36 +299,56 @@
     M3.ready.then(function (map) {
       H.mapBase.hatch(map);
       var ctx = M4.ctx(map, {}), top = H.mapBase.firstSymbol(map);
-      ["mw", "mwT", "mr", "ml", "ms"].forEach(function (id) { map.addSource(id, { type: "geojson", data: { type: "FeatureCollection", features: [] } }); });
+      ["mw", "mwT", "mr", "mrF", "ml", "ms", "m3"].forEach(function (id) { map.addSource(id, { type: "geojson", data: { type: "FeatureCollection", features: [] } }); });
       var below = H.mapBase.firstOf(map, ["water"]), colW = rampExpr(["get", "vi"], IDX);
-      map.addLayer({ id: "mw-fill", type: "fill", source: "mw", filter: ["==", ["get", "ok"], 1], paint: { "fill-color": colW, "fill-opacity": ["case", ["==", ["get", "in"], 1], 0.62, 0.22] } }, below);
+      map.addLayer({ id: "mw-fill", type: "fill", source: "mw", filter: ["==", ["get", "ok"], 1], paint: { "fill-color": colW, "fill-opacity": ["case", ["==", ["get", "in"], 1], 0.46, 0.16] } }, below);
       map.addLayer({ id: "mw-few", type: "fill", source: "mw", filter: ["==", ["get", "ok"], 0], paint: { "fill-pattern": "hs-hatch", "fill-opacity": 0.6 } }, below);
       map.addLayer({ id: "mw-hit", type: "fill", source: "mw", paint: { "fill-color": "#000", "fill-opacity": 0 } }, below);
-      [["near", [1, 0], ACC, 3.4], ["mid", [3, 2], ACC, 2.8], ["ctrl", [1, 1.6], "#4a4f53", 2.6]].forEach(function (b) {
+      // the line's reach comes first: 1 km and 2 km shaded in the line colour over the price fill (the price stays readable through it)
+      map.addLayer({ id: "mr-fill-mid", type: "fill", source: "mrF", filter: ["==", ["get", "band"], "mid"], paint: { "fill-color": ACC, "fill-opacity": 0.1 } }, top);
+      map.addLayer({ id: "mr-fill-near", type: "fill", source: "mrF", filter: ["==", ["get", "band"], "near"], paint: { "fill-color": ACC, "fill-opacity": 0.16 } }, top);
+      [["near", [1, 0], ACC, 3.8], ["mid", [3, 2], ACC, 3], ["ctrl", [1, 1.6], "#4a4f53", 2.4]].forEach(function (b) {
         map.addLayer({ id: "mr-line-" + b[0], type: "line", source: "mr", filter: ["==", ["get", "band"], b[0]], layout: { "line-join": "round" },
           paint: { "line-color": b[2], "line-width": b[3], "line-dasharray": b[1], "line-opacity": 0.95 } }, top);
       });
       map.addLayer({ id: "mw-3d", type: "fill-extrusion", source: "mwT", filter: ["==", ["get", "in"], 1], paint: { "fill-extrusion-color": colW, "fill-extrusion-height": 0,
-        "fill-extrusion-opacity": 0.93, "fill-extrusion-vertical-gradient": true } }, top);
+        "fill-extrusion-opacity": 0.82, "fill-extrusion-vertical-gradient": true } }, top);
       map.addLayer({ id: "mw-3d-out", type: "fill-extrusion", source: "mwT", filter: ["==", ["get", "in"], 0], paint: { "fill-extrusion-color": colW, "fill-extrusion-height": 0,
         "fill-extrusion-opacity": 0.2, "fill-extrusion-vertical-gradient": true } }, top);
       map.addLayer({ id: "mw-hl", type: "line", source: "mw", paint: { "line-color": INK, "line-width": 2.4, "line-opacity": ["case", ["boolean", ["feature-state", "hov"], false], 1, 0] } }, "mw-3d");
       map.addLayer({ id: "mr-lbl", type: "symbol", source: "mr", layout: { "symbol-placement": "line", "symbol-spacing": 380, "text-field": ["get", "t"], "text-font": ["Noto Sans Bold"], "text-size": 11.5, "text-keep-upright": true },
         paint: { "text-color": ["match", ["get", "band"], "ctrl", "#4a4f53", ACC], "text-halo-color": PAPER, "text-halo-width": 2 } });
-      map.addLayer({ id: "ml-case", type: "line", source: "ml", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": PAPER, "line-width": ["interpolate", ["linear"], ["zoom"], 10, 6, 15, 11] } });
-      map.addLayer({ id: "ml-line", type: "line", source: "ml", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": INK, "line-width": ["interpolate", ["linear"], ["zoom"], 10, 3.4, 15, 6] } });
-      map.addLayer({ id: "ms-pt", type: "circle", source: "ms", paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 10, 5, 15, 8], "circle-color": "#fff", "circle-stroke-color": INK, "circle-stroke-width": 2.4 } });
+      map.addLayer({ id: "m3-x", type: "fill-extrusion", source: "m3", paint: { "fill-extrusion-color": INK, "fill-extrusion-height": 0, "fill-extrusion-opacity": 0.95, "fill-extrusion-vertical-gradient": false } }, top);
+      map.addLayer({ id: "ml-glow", type: "line", source: "ml", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#c9dbe2", "line-opacity": 0.9, "line-width": ["interpolate", ["linear"], ["zoom"], 10, 16, 15, 28] } });
+      map.addLayer({ id: "ml-case", type: "line", source: "ml", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": PAPER, "line-width": ["interpolate", ["linear"], ["zoom"], 10, 8, 15, 13] } });
+      map.addLayer({ id: "ml-line", type: "line", source: "ml", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": INK, "line-width": ["interpolate", ["linear"], ["zoom"], 10, 4.6, 15, 7.5] } });
+      map.addLayer({ id: "ms-pt", type: "circle", source: "ms", paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 10, 6, 15, 9.5], "circle-color": "#fff", "circle-stroke-color": INK, "circle-stroke-width": 2.8 } });
       map.addLayer({ id: "ms-lbl", type: "symbol", source: "ms", minzoom: 10.8, layout: { "text-field": ["get", "t"], "text-font": ["Noto Sans Bold"], "text-size": ["interpolate", ["linear"], ["zoom"], 10.8, 11, 14, 13],
         "text-offset": [0, 1.15], "text-anchor": "top", "text-optional": true }, paint: { "text-color": INK, "text-halo-color": "rgba(250,249,245,0.95)", "text-halo-width": 1.8 } });
       map.setLight({ anchor: "viewport", position: [1.4, 200, 35], color: "#ffffff", intensity: 0.38 });
       var data = null, hov = null, line = null;
-      function hE() { return ["*", ["get", "vi"], H3D]; }
+      var HM = H3D * 0.5;   // columns at half the section 1 height, so the line and its posts stay in view
+      function hE() { return ["*", ["get", "vi"], HM]; }
       function vis(v) {
-        ["mw-3d", "mw-3d-out"].forEach(function (id) { map.setLayoutProperty(id, "visibility", v === "3d" ? "visible" : "none"); });
-        map.setPaintProperty("mw-fill", "fill-opacity", ["case", ["==", ["get", "in"], 1], v === "3d" ? 0.42 : 0.62, v === "3d" ? 0.1 : 0.2]);
-        if (v === "3d") { grow(map, "mw-3d", hE()); grow(map, "mw-3d-out", hE()); }
+        ["mw-3d", "mw-3d-out", "m3-x"].forEach(function (id) { map.setLayoutProperty(id, "visibility", v === "3d" ? "visible" : "none"); });
+        map.setPaintProperty("mw-fill", "fill-opacity", ["case", ["==", ["get", "in"], 1], v === "3d" ? 0.3 : 0.46, v === "3d" ? 0.08 : 0.16]);
+        if (v === "3d") { grow(map, "mw-3d", hE()); grow(map, "mw-3d-out", hE()); grow(map, "m3-x", ["get", "h"]); }
       }
       M3.onView = vis;
+      function posts(pts, hp) {   // 3D: a post at each station above the tallest column, and a low wall along the line
+        var out = [], k = 1 / 111320;
+        pts.forEach(function (p) {
+          var r = 70 * k, c = Math.cos(p[1] * Math.PI / 180), ring = [];
+          for (var a = 0; a <= 12; a++) { var t = a / 12 * 2 * Math.PI; ring.push([p[0] + r * Math.cos(t) / c, p[1] + r * Math.sin(t)]); }
+          out.push({ type: "Feature", properties: { h: hp }, geometry: { type: "Polygon", coordinates: [ring] } });
+        });
+        for (var i = 1; i < pts.length; i++) {
+          var a0 = pts[i - 1], a1 = pts[i], c = Math.cos(a0[1] * Math.PI / 180), dx = (a1[0] - a0[0]) * c, dy = a1[1] - a0[1], len = Math.sqrt(dx * dx + dy * dy) || 1, w = 28 * k;
+          var ox = -dy / len * w / c, oy = dx / len * w;
+          out.push({ type: "Feature", properties: { h: 160 }, geometry: { type: "Polygon", coordinates: [[[a0[0] + ox, a0[1] + oy], [a1[0] + ox, a1[1] + oy], [a1[0] - ox, a1[1] - oy], [a0[0] - ox, a0[1] - oy], [a0[0] + ox, a0[1] + oy]]] } });
+        }
+        return out;
+      }
       function draw(fit) {
         var L = cur(), pts = L.stations.map(function (s) { return [s[2], s[1]]; }), mine = {};
         L.stations.forEach(function (s) { mine[s[0]] = 1; });
@@ -394,9 +367,12 @@
           });
           map.getSource("mw").setData({ type: "FeatureCollection", features: mw });
           map.getSource("mwT").setData({ type: "FeatureCollection", features: mt });
+          var top3 = d3.max(d.F, function (f) { return f.band !== "out" && f.ok ? f.vi : 0; }) || 1.7;
+          map.getSource("m3").setData({ type: "FeatureCollection", features: posts(pts, top3 * HM * 1.25) });
           vis(M3.st.v);
         });
         var rl = [];
+        map.getSource("mrF").setData({ type: "FeatureCollection", features: L.rings.features.filter(function (f) { return f.properties.band !== "ctrl"; }) });
         L.rings.features.forEach(function (f) {
           var P = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates, b = f.properties.band, t = tx(b === "near" ? "r1" : b === "mid" ? "r2" : "r4");
           P.forEach(function (poly) { rl.push({ type: "Feature", properties: { band: b, t: t }, geometry: { type: "LineString", coordinates: poly[0] } }); });

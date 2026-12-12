@@ -9,7 +9,7 @@
     en: {
       fail: "The data for this figure could not be loaded.", load: "Loading the map…", nogl: "This browser cannot draw the 3D map (WebGL is off).",
       view: "View", turn: "Turn", line: "Line", spec: "Sample",
-      sp_main: "Street-located", sp_all: "All listings", sp_no_live: "Without live scans", sp_alt_bands: "Bands 0–0.5 / 0.5–1.5 km",
+      sp_main: "Main sample", sp_all: "Check: all listings", sp_no_live: "Check: archived listings only", sp_alt_bands: "Check: narrower rings", sd_main: "Main sample: listings whose address names a street, so their distance to a station is measured from that street. {n} listings in {w} wards near the line.", sd_all: "Check: adds listings whose address gives only a ward; they sit at the ward centre, so their distances are rougher. {n} listings in {w} wards.", sd_no_live: "Check: leaves out the listings read live from mogi.vn in October 2026 and keeps the archived ones, so no single source drives the pattern. {n} listings in {w} wards.", sd_alt_bands: "Check: compares 0–0.5 km and 0.5–1.5 km from a station with 2–4 km, in place of 0–1 km and 1–2 km. {n} listings in {w} wards.", sdHow: "Each dot: how far asking prices per m² near the line sat above or below those 2–4 km away in that half-year, relative to the half-year before opening (the hollow dot, 0 by design). Bars: 90% range.",
       near: "0–1 km", mid: "1–2 km", ctrl: "2–4 km (comparison)", near_alt: "0–0.5 km", mid_alt: "0.5–1.5 km",
       ylab: "Difference from the 2–4 km band (%)", xlab: "Years since opening (half-year steps)", open: "opening", base: "base: half-year before opening",
       half: "Half-year", diff: "Difference", ci: "95% interval", n: "Listings in the cell",
@@ -41,7 +41,7 @@
     vi: {
       fail: "Không tải được dữ liệu cho hình này.", load: "Đang tải bản đồ…", nogl: "Trình duyệt này không vẽ được bản đồ 3D (WebGL đang tắt).",
       view: "Kiểu xem", turn: "Xoay", line: "Tuyến", spec: "Mẫu",
-      sp_main: "Định vị theo đường", sp_all: "Mọi tin", sp_no_live: "Không có tin đọc trực tiếp", sp_alt_bands: "Vành 0–0,5 / 0,5–1,5 km",
+      sp_main: "Mẫu chính", sp_all: "Kiểm tra: mọi tin", sp_no_live: "Kiểm tra: chỉ tin lưu trữ", sp_alt_bands: "Kiểm tra: vành hẹp hơn", sd_main: "Mẫu chính: các tin có tên đường trong địa chỉ, nên khoảng cách tới ga được đo từ con đường đó. {n} tin ở {w} phường gần tuyến.", sd_all: "Kiểm tra: thêm các tin chỉ ghi phường trong địa chỉ; các tin này đặt ở tâm phường, nên khoảng cách kém chính xác hơn. {n} tin ở {w} phường.", sd_no_live: "Kiểm tra: bỏ các tin đọc trực tiếp từ mogi.vn vào tháng 10/2026, chỉ giữ tin lưu trữ, để không nguồn nào một mình quyết định hình dạng biểu đồ. {n} tin ở {w} phường.", sd_alt_bands: "Kiểm tra: so vành 0–0,5 km và 0,5–1,5 km quanh ga với vành 2–4 km, thay cho vành 0–1 km và 1–2 km. {n} tin ở {w} phường.", sdHow: "Mỗi chấm: giá rao mỗi m² gần tuyến cao hơn hay thấp hơn bao nhiêu so với các tin cách 2–4 km trong nửa năm đó, so với nửa năm trước khai trương (chấm rỗng, bằng 0 theo cách tính). Thanh dọc: khoảng 90%.",
       near: "0–1 km", mid: "1–2 km", ctrl: "2–4 km (nhóm so sánh)", near_alt: "0–0,5 km", mid_alt: "0,5–1,5 km",
       ylab: "Chênh lệch so với vành 2–4 km (%)", xlab: "Số năm kể từ khi khai trương (bước nửa năm)", open: "khai trương", base: "mốc: nửa năm trước khai trương",
       half: "Nửa năm", diff: "Chênh lệch", ci: "Khoảng 95%", n: "Số tin trong ô",
@@ -132,7 +132,7 @@
     var bar = H.el("div", "hs-bar"), gL = H.el("div", "se-seg"), gS = H.el("div", "se-seg");
     bar.appendChild(gL); bar.appendChild(gS);
     var plot = fig.querySelector(".hs-plot"); fig.insertBefore(bar, plot);
-    var nb = V.numsBox(plot), msg = H.el("p", "hs-metro-msg"); plot.parentNode.insertBefore(msg, plot);
+    var nb = V.numsBox(plot), msg = H.el("p", "hs-metro-msg"), sd = H.el("p", "hs-spec"); plot.parentNode.insertBefore(sd, plot); plot.parentNode.insertBefore(msg, plot);
     if (!MS.line) MS.line = D.lines[0].id;
     var hit = null, w = 0;
     function render() {
@@ -140,6 +140,9 @@
       pills(gL, D.lines.map(function (l) { return l.id; }), MS.line, function (id) { return lineName(D.lines.filter(function (l) { return l.id === id; })[0]); }, function (v) { mset({ line: v }); });
       pills(gS, ["main", "all", "no_live", "alt_bands"], MS.spec, function (s) { return tx("sp_" + s); }, function (v) { mset({ spec: v }); });
       gL.setAttribute("aria-label", tx("line")); gS.setAttribute("aria-label", tx("spec"));
+      sd.textContent = "";   // what the chosen sample is, in plain words, then how to read a dot
+      sd.appendChild(H.el("span", "hs-spec-s", fill(tx("sd_" + MS.spec), { n: S ? H.nf(S.n) : "–", w: S ? H.nf(S.n_wards) : "–" })));
+      sd.appendChild(document.createTextNode(" ")); sd.appendChild(H.el("span", null, tx("sdHow")));
       cap(fig, tx("srcE"), tx("noteE"));
       nb.sum.textContent = tx("nums"); nb.tbl.textContent = "";
       if (!S || S.status) {

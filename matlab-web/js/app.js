@@ -142,8 +142,14 @@
   function toggleBp(line) {
     const t = activeTab();
     if (!t || t.kind !== 'file' || !t.name.endsWith('.m')) return;
-    const info = cm.lineInfo(line);
-    const has = info.gutterMarkers && info.gutterMarkers['ml-bp'];
+    let info = cm.lineInfo(line);
+    let has = info.gutterMarkers && info.gutterMarkers['ml-bp'];
+    if (!has) {
+      // like MATLAB: a breakpoint on a line without a statement moves to the next executable line
+      let l = line;
+      while (l < cm.lineCount() && /^\s*(end|else|otherwise|catch|function\b.*|%.*|\.\.\..*)?\s*[;,]?\s*$/.test(cm.getLine(l)) && !/^\s*$/.test(cm.getLine(line))) l++;
+      if (l < cm.lineCount() && l !== line) { line = l; info = cm.lineInfo(line); has = info.gutterMarkers && info.gutterMarkers['ml-bp']; }
+    }
     if (!has && !cm.getLine(line).trim()) { appendOut('Không đặt được breakpoint ở dòng trống.\n', 'info'); return; }
     cm.setGutterMarker(line, 'ml-bp', has ? null : bpMarker());
     saveBps();

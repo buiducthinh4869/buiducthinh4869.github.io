@@ -82,6 +82,11 @@
             <button class="small" data-act="fontbig" title="Tăng cỡ chữ"><svg viewBox="0 0 16 16"><use href="#i-font"/></svg>Cỡ chữ +</button>
             <button class="small" data-act="fontsmall" title="Giảm cỡ chữ"><svg viewBox="0 0 16 16"><use href="#i-font"/></svg>Cỡ chữ −</button>
           </div>
+          <div class="ts-col">
+            <button class="small" data-act="darkmode" title="Bật/tắt giao diện tối"><svg viewBox="0 0 16 16"><use href="#i-layout"/></svg>Giao diện tối</button>
+            <button class="small" data-act="opengithub" title="Mở các tệp .m/.mod/.csv từ một kho GitHub công khai"><svg viewBox="0 0 16 16"><use href="#i-folder"/></svg>Mở từ GitHub…</button>
+            <button class="small" data-act="openzip" title="Mở một tệp .zip (gói nhân rộng kết quả, replication package) vào Current Folder"><svg viewBox="0 0 16 16"><use href="#i-folder"/></svg>Mở tệp .zip…</button>
+          </div>
         </div>
         <div class="ts-label">ENVIRONMENT</div>
       </div>
@@ -163,6 +168,8 @@
         <div class="ts-row">
           <button class="big run" data-act="run" title="Chạy (F5)"><svg viewBox="0 0 32 32"><use href="#i-run"/></svg><span>Run</span></button>
           <button class="big" data-act="stop" title="Dừng" disabled><svg viewBox="0 0 32 32"><use href="#i-stop"/></svg><span>Stop</span></button>
+          <button class="big" data-act="liveview" title="Live View: chạy script và hiển thị lời giải thích, kết quả, đồ thị và công thức LaTeX ($...$) xen kẽ code, như Live Editor"><svg viewBox="0 0 32 32"><use href="#i-section"/></svg><span>Live<br>View</span></button>
+          <button class="big" data-act="sharelink" title="Tạo đường link chứa code của tệp đang mở để gửi cho người khác"><svg viewBox="0 0 32 32"><use href="#i-open"/></svg><span>Chia sẻ<br>link</span></button>
         </div>
         <div class="ts-label">RUN</div>
       </div>
@@ -222,6 +229,7 @@
           <div id="editor-host">
             <div id="cm-wrap"></div>
             <div id="var-view" class="hidden"></div>
+            <div id="live-view" class="hidden"></div>
             <div id="editor-empty" class="hidden">
               <div class="empty-inner">
                 <h3>Chưa mở tệp nào</h3>
@@ -253,7 +261,8 @@
 
     <div class="splitter v" data-split="right"></div>
     <section id="pane-ws" class="pane">
-      <div class="pane-head"><span>Workspace</span><div class="pane-tools"><button title="Xóa toàn bộ biến" data-act="clearworkspace">⌫</button></div></div>
+      <div class="pane-head"><span class="ws-tabs"><span class="ws-tab active" data-wstab="ws">Workspace</span><span class="ws-tab" data-wstab="hist">Command History</span></span><div class="pane-tools"><button title="Xóa toàn bộ biến" data-act="clearworkspace">⌫</button></div></div>
+      <div id="hist-wrap" class="pane-body hidden"><div id="hist-list" tabindex="0"></div><div class="hist-foot">Nhấp để đưa vào Command Window · nhấp đúp để chạy lại · <a href="#" data-act="clearhist">xóa lịch sử</a></div></div>
       <div class="ws-table-wrap pane-body">
         <table id="ws-table"><thead><tr><th>Name ▲</th><th>Value</th><th>Size</th><th>Class</th></tr></thead><tbody></tbody></table>
         <div id="ws-empty">Workspace trống.<br><span>Biến tạo ra khi chạy code sẽ xuất hiện ở đây. Nhấp đúp để xem dạng bảng.</span></div>

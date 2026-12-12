@@ -7,7 +7,7 @@
 
   const KW = new Set(['if', 'elseif', 'else', 'end', 'for', 'parfor', 'while', 'switch', 'case', 'otherwise', 'try', 'catch',
     'function', 'return', 'break', 'continue', 'global', 'persistent']);
-  const CMDWORDS = new Set(['yyaxis', 'hold', 'grid', 'clc', 'clear', 'close', 'format', 'axis', 'figure', 'clearvars', 'box', 'warning',
+  const CMDWORDS = new Set(['yyaxis', 'cd', 'profile', 'enumeration', 'hold', 'grid', 'clc', 'clear', 'close', 'format', 'axis', 'figure', 'clearvars', 'box', 'warning',
     'more', 'rng', 'legend', 'colorbar', 'drawnow', 'shg', 'pkg', 'clf', 'help', 'doc', 'who', 'whos', 'load', 'save', 'cd',
     'diary', 'echo', 'beep', 'lookfor', 'shading', 'colormap', 'view', 'disp', 'tic', 'toc', 'syms', 'cla', 'home', 'type', 'edit', 'which', 'addpath', 'rmpath', 'path', 'restoredefaultpath', 'dynare']);
   const VALUE_END_OPS = new Set([')', ']', '}', "'", ".'"]);
@@ -278,7 +278,7 @@
       // command syntax
       if (t.k === 'id' && CMDWORDS.has(t.v)) {
         const n1 = this.peek(1);
-        if (n1.sp && n1.line === t.line && (n1.k === 'id' || n1.k === 'kw' || (n1.k === 'num' && ['format', 'figure', 'close', 'rng', 'help', 'doc'].includes(t.v)) || (n1.k === 'op' && n1.v === '-' && (t.v === 'clear' || t.v === 'save' || t.v === 'load')))
+        if (n1.sp && n1.line === t.line && (n1.k === 'id' || n1.k === 'kw' || (n1.k === 'num' && ['format', 'figure', 'close', 'rng', 'help', 'doc'].includes(t.v)) || (n1.k === 'op' && n1.v === '-' && (t.v === 'clear' || t.v === 'save' || t.v === 'load')) || (t.v === 'cd' && n1.k === 'op' && /^[.\/]/.test(n1.v)))
           && !(this.peek(2).k === 'op' && ['=', '('].includes(this.peek(2).v) && !this.peek(2).sp && !(t.v === 'syms' && this.peek(2).v === '(')) && !(n1.k === 'op' && n1.v === '=')) {
           this.next();
           let j = this.p;
@@ -467,7 +467,7 @@
           break;
         }
       }
-      const props = [], methods = [];
+      const props = [], methods = [], enums = [];
       for (;;) {
         this.skipSeps();
         const t = this.peek();
@@ -521,8 +521,24 @@
               // method signature only (defined in a separate file): skip the line
               while (!(this.peek().k === 'nl' || this.peek().k === 'eof')) this.next();
             }
+          } else if (t.v === 'enumeration') {
+            for (;;) {
+              this.skipSeps();
+              const q = this.peek();
+              if (q.k === 'kw' && q.v === 'end') { this.next(); break; }
+              if (q.k === 'eof') this.err('enumeration block is missing END.', t);
+              const en = this.next();
+              if (en.k !== 'id') this.err('Invalid enumeration member name.', en);
+              const eargs = [];
+              if (this.isOp('(')) {
+                this.next(); this.ctx.push('(');
+                while (!this.isOp(')')) { if (this.isOp(',')) { this.next(); continue; } eargs.push(this.parseExpr()); }
+                this.ctx.pop(); this.next();
+              }
+              enums.push({ name: en.v, args: eargs });
+            }
           } else {
-            // events / enumeration: skipped
+            // events: skipped
             let depth = 0;
             for (;;) {
               const q = this.next();
@@ -541,7 +557,7 @@
         if (this.isKw('function')) { const f = this.parseFunction(); f.attrs = ['Local']; methods.push(f); continue; }
         this.err('Code after the classdef END is not allowed (only local functions).', this.peek());
       }
-      return { kind: 'class', name: nt.v, attrs, supers, props, methods, body: [], funcs: [] };
+      return { kind: 'class', name: nt.v, attrs, supers, props, methods, enums, body: [], funcs: [] };
     }
     parseFunction() {
       const ft = this.next();
@@ -580,9 +596,82 @@
         }
         this.next();
       }
-      const body = this.parseBlock(new Set(['end', 'function']));
-      if (this.isKw('end')) { this.next(); this.endTerm(); }
-      return { name: fname, outs, params, body, line };
+      const args = this.parseArgBlocks();
+      let body = this.parseBlock(new Set(['end', 'function']));
+      const nested = [];
+      let hasEnd = false;
+      for (;;) {
+        if (this.isKw('end')) { this.next(); this.endTerm(); hasEnd = true; break; }
+        if (this.isKw('function')) {
+          // a function inside this one is nested if it ends with "end" and this function goes on to its own "end"
+          const save = this.p;
+          const g = this.parseFunction();
+          if (g.hasEnd) {
+            const more = this.parseBlock(new Set(['end', 'function']));
+            if (this.isKw('end') || this.isKw('function')) { nested.push(g); body = body.concat(more); continue; }
+          }
+          this.p = save;
+        }
+        break;
+      }
+      return { name: fname, outs, params, body, line, args, nested, hasEnd };
+    }
+
+    // arguments ... end blocks at the top of a function body
+    parseArgBlocks() {
+      const specs = [];
+      for (;;) {
+        this.skipSeps();
+        const t = this.peek();
+        if (!(t.k === 'id' && t.v === 'arguments' && (this.peek(1).k === 'nl' || this.isOp('(', 1) || this.isOp(';', 1)))) break;
+        this.next();
+        let output = false;
+        if (this.isOp('(')) {
+          this.next();
+          while (!this.isOp(')')) {
+            const q = this.next();
+            if (q.k === 'eof') this.err('Invalid arguments block.', q);
+            if (q.k === 'id' && q.v === 'Output') output = true;
+            if (q.k === 'id' && q.v === 'Repeating') this.err('Repeating arguments blocks are not supported in MATLAB Web.', q);
+          }
+          this.next();
+        }
+        for (;;) {
+          this.skipSeps();
+          if (this.isKw('end')) { this.next(); break; }
+          const nt = this.next();
+          if (nt.k !== 'id') this.err('Invalid argument declaration in arguments block.', nt);
+          const sp = { name: nt.v, field: null, dims: null, cls: null, vals: [], def: null, line: nt.line };
+          if (this.isOp('.') && this.peek(1).k === 'id') { this.next(); sp.field = this.next().v; }
+          if (this.isOp('(')) {
+            this.next(); sp.dims = [];
+            while (!this.isOp(')')) {
+              const q = this.next();
+              if (q.k === 'num') sp.dims.push(Number(q.v));
+              else if (q.k === 'op' && q.v === ':') sp.dims.push(-1);
+              else if (q.k === 'op' && q.v === ',') continue;
+              else this.err('Invalid size in arguments block.', q);
+            }
+            this.next();
+          }
+          if (this.peek().k === 'id' && this.peek().line === nt.line) {
+            sp.cls = this.next().v;
+            while (this.isOp('.') && this.peek(1).k === 'id') { this.next(); sp.cls += '.' + this.next().v; }
+          }
+          if (this.isOp('{')) {
+            this.next(); this.ctx.push('(');
+            while (!this.isOp('}')) {
+              if (this.isOp(',')) { this.next(); continue; }
+              sp.vals.push(this.parseExpr());
+            }
+            this.ctx.pop(); this.next();
+          }
+          if (this.isOp('=')) { this.next(); sp.def = this.parseExpr(); }
+          if (!output) specs.push(sp);
+          this.endTerm();
+        }
+      }
+      return specs;
     }
 
     // ---------------- expressions
@@ -1217,14 +1306,52 @@
       for (const g of globals) locals.delete(g);
       for (const p of persist) locals.delete(p);
       const pname = '_P_' + name;
+      if (fopts.nested) for (const x of fopts.nested.sharedLocals) locals.add(x);
       const ctx = { kind: 'func', locals, globals, persist, pname, name, outs: f.outs, endStack: [], lineOffset: lineOffset || 0 };
       if (persist.size) this.emit(0, `${pname} = _NS.setdefault(${pyStr(pname)}, {})`);
       this.emit(0, `def ${pyname}(*_a, nargout=1${fopts.ctor ? ', _self=None' : ''}):`);
-      this.emit(1, 'V = {}');
+      if (fopts.nested) this.emit(1, `V = _NestV(${fopts.nested.pv}, ${JSON.stringify(fopts.nested.own)})`);
+      else this.emit(1, 'V = {}');
+      const hasNested = f.nested && f.nested.length;
+      if (hasNested) {
+        this.nestDepth = (this.nestDepth || 0) + 1;
+        const pv = '_pv' + this.nestDepth;
+        this.emit(1, `${pv} = V`);
+        // names the parent uses (shared with nested functions)
+        const js = JSON.stringify(f.body);
+        const used = new Set([...f.params, ...f.outs]);
+        for (const m of js.matchAll(/"(?:name|root)":"(\w+)"/g)) used.add(m[1]);
+        const pAssigned = new Set([...f.params, ...f.outs]);
+        this.assignedNames(f.body, pAssigned);
+        if (fopts.nested) for (const x of fopts.nested.sharedLocals) pAssigned.add(x);
+        const entries = [];
+        for (const nf of f.nested) {
+          const own = new Set([...nf.params, ...nf.outs, 'nargin', 'nargout', 'varargin', 'varargout']);
+          const nAssigned = new Set();
+          this.assignedNames(nf.body, nAssigned);
+          for (const x of nAssigned) if (!used.has(x)) own.add(x);
+          const shared = [...pAssigned].filter(x => !own.has(x));
+          const saveOut = this.out; this.out = [];
+          this.gFunction(nf, lineOffset, { pyname: '_n_' + nf.name, noReg: true, label: (fopts.label || name) + '/' + nf.name, nested: { pv, own: [...own], sharedLocals: shared } });
+          const lines = this.out; this.out = saveOut;
+          for (const ln of lines) this.out.push('    ' + ln);
+          entries.push(`${pyStr(nf.name)}: _n_${nf.name}`);
+        }
+        this.emit(1, `_NSTK.append({${entries.join(', ')}})`);
+        this.nestDepth--;
+      }
       this.emit(1, '_sv = _LN[:]');
       this.emit(1, `_LN[0] = ${pyStr(fopts.label || name)}`);
       this.emit(1, 'try:');
-      this.emit(2, `_bindargs(V, _a, ${JSON.stringify(f.params)}, ${pyStr(name)})`);
+      const nv = (f.args || []).filter(a => a.field);
+      const nvName = nv.length ? nv[0].name : null;
+      const fixedParams = nvName ? f.params.filter(p => p !== nvName) : f.params;
+      if (nvName) {
+        this.emit(2, `_bindargs(V, _a[:${fixedParams.length}], ${JSON.stringify(fixedParams)}, ${pyStr(name)})`);
+      } else {
+        this.emit(2, `_bindargs(V, _a, ${JSON.stringify(f.params)}, ${pyStr(name)})`);
+      }
+      if (f.args && f.args.length) this.gArgBlock(f, fixedParams, nvName, ctx);
       if (fopts.ctor && f.outs.length) this.emit(2, `V[${pyStr(f.outs[0])}] = _self`);
       this.emit(2, 'V["nargout"] = float(nargout)');
       this.gBlock(f.body, 2, ctx);
@@ -1234,7 +1361,23 @@
       this.emit(2, 'raise');
       this.emit(1, 'finally:');
       this.emit(2, '_LN[:] = _sv');
+      if (hasNested) this.emit(2, '_NSTK.pop()');
       if (!fopts.noReg) this.emit(0, `_reg(${pyStr(name)}, ${pyname}, ${pyStr(this.folder || '')})`);
+    }
+    gArgBlock(f, fixedParams, nvName, ctx) {
+      const lam = e => '(lambda V: ' + this.gx(e, ctx) + ')';
+      const valList = sp => '[' + sp.vals.map(v => (v.t === 'id' ? pyStr(v.name) : lam(v))).join(', ') + ']';
+      const dims = sp => sp.dims ? JSON.stringify(sp.dims) : 'None';
+      for (const sp of f.args) {
+        if (sp.field) continue;
+        const pos = fixedParams.indexOf(sp.name);
+        if (pos < 0) continue;
+        this.emit(2, `_argcheck(V, ${pyStr(sp.name)}, ${pos + 1}, ${dims(sp)}, ${pyStr(sp.cls || '')}, ${valList(sp)}, ${sp.def ? lam(sp.def) : 'None'})`);
+      }
+      if (nvName) {
+        const items = f.args.filter(a => a.name === nvName && a.field).map(sp => `(${pyStr(sp.field)}, ${dims(sp)}, ${pyStr(sp.cls || '')}, ${valList(sp)}, ${sp.def ? lam(sp.def) : 'None'})`);
+        this.emit(2, `_argnv(V, ${pyStr(nvName)}, _a[${fixedParams.length}:], [${items.join(', ')}])`);
+      }
     }
     containsAt(stmts) {
       return JSON.stringify(stmts).includes('__AT__');
@@ -1250,7 +1393,8 @@
       }
       const pctx = { kind: 'script', locals: new Set(), globals: new Set(), endStack: [], assigned: new Set() };
       const props = ast.props.map(p => `(${pyStr(p.name)}, ${p.def ? '(lambda V: ' + this.gx(p.def, pctx) + ')' : 'None'}, ${JSON.stringify(p.attrs)})`);
-      this.emit(0, `_classdef(${pyStr(cn)}, ${JSON.stringify(ast.supers)}, [${props.join(', ')}], [${fns.join(', ')}], ${JSON.stringify(ast.attrs)}, ${pyStr(this.folder || '')})`);
+      const enums = (ast.enums || []).map(e => `(${pyStr(e.name)}, (lambda V: [${e.args.map(x => this.gx(x, pctx)).join(', ')}]))`);
+      this.emit(0, `_classdef(${pyStr(cn)}, ${JSON.stringify(ast.supers)}, [${props.join(', ')}], [${fns.join(', ')}], ${JSON.stringify(ast.attrs)}, ${pyStr(this.folder || '')}${enums.length ? ', enums=[' + enums.join(', ') + ']' : ''})`);
     }
   }
 

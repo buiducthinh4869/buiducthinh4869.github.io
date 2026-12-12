@@ -4,7 +4,7 @@
 
 const PYODIDE_VERSION = '0.26.4';
 const PYODIDE_URL = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
-const RUNTIME_PARTS = ['../py/mlrt.py', '../py/mlrt_lib.py', '../py/mlrt_plot.py', '../py/mlrt_ext.py', '../py/mlrt_sym.py', '../py/mlrt_stats.py', '../py/mlrt_dynare.py', '../py/mlrt_table.py', '../py/mlrt_ts.py', '../py/mlrt_dynest.py', '../py/mlrt_dyn2.py', '../py/mlrt_opt2.py', '../py/mlrt_htest.py', '../py/mlrt_dynsd.py', '../py/mlrt_dynopt.py', '../py/mlrt_econ2.py', '../py/mlrt_oop.py', '../py/mlrt_data2.py', '../py/mlrt_dbg.py', '../py/mlrt_str.py', '../py/mlrt_int.py', '../py/mlrt_ctrl.py', '../py/mlrt_tb3.py'];
+const RUNTIME_PARTS = ['../py/mlrt.py', '../py/mlrt_lib.py', '../py/mlrt_plot.py', '../py/mlrt_ext.py', '../py/mlrt_sym.py', '../py/mlrt_stats.py', '../py/mlrt_dynare.py', '../py/mlrt_table.py', '../py/mlrt_ts.py', '../py/mlrt_dynest.py', '../py/mlrt_dyn2.py', '../py/mlrt_opt2.py', '../py/mlrt_htest.py', '../py/mlrt_dynsd.py', '../py/mlrt_dynopt.py', '../py/mlrt_occbin.py', '../py/mlrt_econ2.py', '../py/mlrt_oop.py', '../py/mlrt_data2.py', '../py/mlrt_dbg.py', '../py/mlrt_str.py', '../py/mlrt_int.py', '../py/mlrt_ctrl.py', '../py/mlrt_tb3.py', '../py/mlrt_ha.py', '../py/mlrt_lang.py', '../py/mlrt_fast.py'];
 const VERSION_TAG = self.location.search || '';
 
 importScripts(PYODIDE_URL + 'pyodide.js');
@@ -165,6 +165,10 @@ function doRun(msg) {
     syncFS(msg.fsFiles);
     const bps = msg.bps || {};
     DEBUG = syncOK && Object.keys(bps).some(k => bps[k].length);
+    // profiler: per-line timing needs the line hooks, so turn them on when profiling is on or about to be
+    let prof = false;
+    try { prof = !!M.profiling(); } catch (e) {}
+    if (prof || /\bprofile\s*(\(\s*['"])?\s*(on|resume)\b/.test(msg.code || '')) DEBUG = true;
     if (syncOK) { syncXHR('GET', 'flag?id=intr'); syncXHR('GET', 'flag?id=bps'); }
     if (syncOK) M.dbg_set_json(JSON.stringify(bps));
     const files = msg.files || {};

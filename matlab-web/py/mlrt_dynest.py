@@ -91,8 +91,9 @@ def _dyn_parse_estparams(M):
             kind, name = 'stderr', m.group(1)
             if name not in M.exo:
                 if name in M.endo:
-                    _dyn_err('measurement errors (stderr on observed variables) are not supported in this simulator', line)
-                _dyn_err("stderr: '%s' is not an exogenous variable" % name, line)
+                    kind = 'meas'
+                else:
+                    _dyn_err("stderr: '%s' is not an exogenous variable" % name, line)
         elif re.match(r'^corr\b', head):
             _dyn_err('estimating correlations of shocks is not supported in this simulator', line)
         else:
@@ -252,7 +253,7 @@ class _DynLik(object):
             return None
         return ys, P, Q
 
-def _kalman_loglik(P, Q, S, ys, obs_idx, Y, presample=0, prefilter=False):
+def _kalman_loglik(P, Q, S, ys, obs_idx, Y, presample=0, prefilter=False, Hm=None):
     from scipy.linalg import solve_discrete_lyapunov
     n = P.shape[0]
     QSQ = Q @ S @ Q.T
@@ -289,6 +290,8 @@ def _kalman_loglik(P, Q, S, ys, obs_idx, Y, presample=0, prefilter=False):
             idx = oi[ok]
             v = y[ok] - mu[ok] - a[idx]
             F = Pt[np.ix_(idx, idx)]
+            if Hm is not None:
+                F = F + np.diag(Hm[ok] ** 2)
             try:
                 L = np.linalg.cholesky(F)
             except np.linalg.LinAlgError:
@@ -307,6 +310,8 @@ def _kalman_loglik(P, Q, S, ys, obs_idx, Y, presample=0, prefilter=False):
         if ok.all() and K is not None and np.max(np.abs(Pnext - Pt)) < 1e-11 * max(1.0, np.max(np.abs(Pt))):
             steady = True
             Fs = Pnext[np.ix_(oi, oi)]
+            if Hm is not None:
+                Fs = Fs + np.diag(Hm ** 2)
             Ls = np.linalg.cholesky(Fs)
             Linv = np.linalg.inv(Ls)
             const_ss = -0.5 * (nobs * math.log(2 * math.pi) + 2 * np.sum(np.log(np.diag(Ls))))
@@ -336,7 +341,9 @@ def _dyn_estimation(M, opts, varlist, line):
     if getattr(M, 'exo_lead', False):
         _dyn_err('models with leads of exogenous variables cannot be estimated')
     items = _dyn_parse_estparams(M)
-    if len(M.varobs) > len(M.exo):
+    _dyn_sigma(M)
+    nme = len(set(getattr(M, 'meas_err', {}).keys()) | {it['name'] for it in items if it['kind'] == 'meas'})
+    if len(M.varobs) > len(M.exo) + nme:
         _dyn_err('there are %d observed variables but only %d shocks (stochastic singularity). Observe at most as many variables as there are shocks.' % (len(M.varobs), len(M.exo)), line)
     Y = _dyn_load_data(M, opts)
     prefilter = int(float(opts.get('prefilter', 0))) == 1
@@ -361,6 +368,11 @@ def _dyn_estimation(M, opts, varlist, line):
     base_p = np.array(_dyn_params_vector(M), dtype=float)
     pidx = {p: i for i, p in enumerate(M.params)}
     base_S = _dyn_sigma(M).copy()
+    me = getattr(M, 'meas_err', {})
+    for it in items:
+        if it['kind'] == 'meas' and it['name'] not in M.varobs:
+            _dyn_err("measurement error on '%s', which is not in varobs" % it['name'], line)
+    base_H = np.array([float(me.get(v, 0.0)) for v in M.varobs])
     k = len(items)
 
     def unpack(theta):
@@ -369,7 +381,7 @@ def _dyn_estimation(M, opts, varlist, line):
         for it, v in zip(items, theta):
             if it['kind'] == 'param':
                 pv[pidx[it['name']]] = v
-            else:
+            elif it['kind'] == 'stderr':
                 sds[M.exo.index(it['name'])] = v
         old = np.sqrt(np.diag(base_S))
         with np.errstate(invalid='ignore', divide='ignore'):
@@ -378,6 +390,11 @@ def _dyn_estimation(M, opts, varlist, line):
         sd = old.copy()
         for i, v in sds.items():
             sd[i] = v
+        Hm = base_H.copy()
+        for it, v in zip(items, theta):
+            if it['kind'] == 'meas':
+                Hm[M.varobs.index(it['name'])] = v
+        unpack.H = Hm if np.any(Hm != 0) else None
         return pv, C * np.outer(sd, sd)
 
     def logprior(theta):
@@ -397,7 +414,7 @@ def _dyn_estimation(M, opts, varlist, line):
         if sol is None:
             return -np.inf, -np.inf
         ys, P, Q = sol
-        ll = _kalman_loglik(P, Q, S, ys, obs_idx, Y, presample, prefilter)
+        ll = _kalman_loglik(P, Q, S, ys, obs_idx, Y, presample, prefilter, unpack.H)
         if not np.isfinite(ll):
             return -np.inf, -np.inf
         return ll + lp, ll
@@ -459,7 +476,7 @@ def _dyn_estimation(M, opts, varlist, line):
         m_ = it['prior'].mean
         return '%.3f' % m_ if m_ is not None else 'NaN'
     lines = ['', 'RESULTS FROM POSTERIOR ESTIMATION']
-    for kind, title in (('param', 'parameters'), ('stderr', 'standard deviation of shocks')):
+    for kind, title in (('param', 'parameters'), ('stderr', 'standard deviation of shocks'), ('meas', 'standard deviation of measurement errors')):
         rows = []
         for i, it in enumerate(items):
             if it['kind'] != kind:
@@ -476,6 +493,8 @@ def _dyn_estimation(M, opts, varlist, line):
     def mkstruct(vals):
         d = {'parameters': MStruct({it['name']: float(vals[i]) for i, it in names_by_kind('param')}),
              'shocks_std': MStruct({it['name']: float(vals[i]) for i, it in names_by_kind('stderr')})}
+        if names_by_kind('meas'):
+            d['measurement_errors_std'] = MStruct({it['name']: float(vals[i]) for i, it in names_by_kind('meas')})
         return MStruct(d)
     res = {'posterior_mode': mkstruct(mode), 'posterior_std_at_mode': mkstruct(sd_mode),
            'MarginalDensity': {'LaplaceApproximation': float(laplace)}}
@@ -537,7 +556,7 @@ def _dyn_estimation(M, opts, varlist, line):
         except Exception:
             pass
         lines = ['', 'ESTIMATION RESULTS', '', 'Log data density is %.6f.' % mhm, '']
-        for kind, title in (('param', 'parameters'), ('stderr', 'standard deviation of shocks')):
+        for kind, title in (('param', 'parameters'), ('stderr', 'standard deviation of shocks'), ('meas', 'standard deviation of measurement errors')):
             rows = []
             for i, it in enumerate(items):
                 if it['kind'] != kind:
@@ -585,6 +604,8 @@ def _dyn_estimation(M, opts, varlist, line):
     for it, v in zip(items, final):
         if it['kind'] == 'param':
             M.pvals[it['name']] = float(v)
+        elif it['kind'] == 'meas':
+            M.meas_err = getattr(M, 'meas_err', {}); M.meas_err[it['name']] = float(v)
         else:
             if not hasattr(M, 'sd_override'):
                 M.sd_override = {}

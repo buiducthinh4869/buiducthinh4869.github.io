@@ -14,7 +14,23 @@ class MInt(object):
         self.a = a          # 2-D numpy integer array
         self.cls = cls      # 'int32', ...
 
+def _to_single(x):
+    if type(x) is MInt:
+        X = x.a
+    else:
+        X = np.asarray(_n(x) if type(x) is not np.ndarray or x.dtype.kind not in 'fiub' else x)
+        if X.dtype.kind == 'c':
+            X = X.real
+    if X.ndim == 0:
+        X = X.reshape(1, 1)
+    elif X.ndim == 1:
+        X = X.reshape(1, -1)
+    with np.errstate(over='ignore'):
+        return MInt(X.astype(np.float32), 'single')
+
 def _to_int(x, cls):
+    if cls == 'single':
+        return _to_single(x)
     lo, hi, dt = _INTR[cls]
     if type(x) is MInt:
         X = x.a.astype(float) if x.cls != cls else x.a
@@ -69,7 +85,7 @@ def _b_intmin(cls='int32', nargout=1):
 
 @bi('isinteger')
 def _b_isinteger(x, nargout=1):
-    return type(x) is MInt
+    return type(x) is MInt and x.cls != 'single'
 
 @bi('idivide')
 def _b_idivide(a, b, opt='fix', nargout=1):
@@ -134,6 +150,8 @@ def _b_typecast(x, cls, nargout=1):
     src = x.a if type(x) is MInt else np.asarray(_n(x), dtype=float)
     dt = _INTR[c][2] if c in _INTR else (np.float64 if c == 'double' else np.float32)
     r = np.frombuffer(np.ascontiguousarray(src.ravel(order='F')).tobytes(), dtype=dt).reshape(1, -1)
+    if c == 'single':
+        return MInt(r.copy(), 'single')
     return MInt(r.copy(), c) if c in _INTR else _r(r.astype(float))
 
 # ---- type hooks
@@ -190,6 +208,10 @@ def _t(x):
 def _int_cls2(a, b):
     ca = a.cls if type(a) is MInt else None
     cb = b.cls if type(b) is MInt else None
+    if ca == 'single' and cb:
+        return cb
+    if cb == 'single' and ca:
+        return ca
     if ca and cb and ca != cb:
         raise MError('Integers can only be combined with integers of the same class, or scalar doubles.')
     return ca or cb
@@ -201,7 +223,7 @@ def _int_binop(opname, scalar_only=False):
             cls = _int_cls2(a, b)
             if type(a) not in (MInt, float, int, bool) and not (type(a) is np.ndarray and a.dtype.kind in 'fb'):
                 return base(_n(a) if type(a) is MInt else a, _n(b) if type(b) is MInt else b)
-            if scalar_only and type(a) is MInt and type(b) is MInt and a.a.size > 1 and b.a.size > 1:
+            if scalar_only and cls != 'single' and type(a) is MInt and type(b) is MInt and a.a.size > 1 and b.a.size > 1:
                 raise MError('MTIMES (*) is not fully supported for integer classes. At least one argument must be scalar.')
             A = _n(a) if type(a) is MInt else a
             B = _n(b) if type(b) is MInt else b
@@ -297,6 +319,16 @@ def _int_str(x):
 
 _dispstr_int0 = _dispstr
 def _dispstr(name, x):
+    if type(x) is MInt and x.cls == 'single':
+        d = _r(x.a.astype(float))
+        if x.a.size == 1:
+            return '%s = \n\n  single\n\n    %s\n\n' % (name, _summ_int0(d))
+        txt = _dispstr_int0(name, d)
+        head, sep, rest = txt.partition('\n')
+        if x.a.size == 0:
+            return txt
+        kind = 'row vector' if x.a.shape[0] == 1 else ('column vector' if x.a.shape[1] == 1 else 'matrix')
+        return head + sep + '\n  %d×%d single %s\n' % (x.a.shape[0], x.a.shape[1], kind) + rest
     if type(x) is MInt:
         if x.a.size == 1:
             return '%s = \n\n  %s\n\n%s\n\n' % (name, x.cls, _int_str(x))
@@ -308,6 +340,8 @@ def _dispstr(name, x):
 
 _summ_int0 = _summ
 def _summ(v, inner=False):
+    if type(v) is MInt and v.cls == 'single':
+        return _summ_int0(_r(v.a.astype(float)), inner) if v.a.size == 1 else '%d×%d single' % v.a.shape
     if type(v) is MInt:
         if v.a.size == 1:
             return str(int(v.a.flat[0]))
@@ -325,6 +359,8 @@ def _ws_value(v):
 _disp_int0 = _BI['disp']
 @bi('disp')
 def _b_disp_i(x, nargout=0):
+    if type(x) is MInt and x.cls == 'single':
+        return _disp_int0(_r(x.a.astype(float)), nargout=nargout)
     if type(x) is MInt:
         _out(_int_str(x) + '\n')
         return None
@@ -342,6 +378,12 @@ def _call(name, args, nargout=1):
             cls = next(x.cls for x in args if type(x) is MInt)
             plain = [_n(x) if type(x) is MInt else x for x in args]
             r = f(*plain, nargout=nargout)
+            if cls == 'single' and name not in _SGL_DOUBLE and all(type(x) is not MInt or x.cls == 'single' for x in args):
+                if type(r) is tuple:
+                    return (_to_single(r[0]) if (type(r[0]) is float or (type(r[0]) is np.ndarray and r[0].dtype.kind == 'f')) else r[0],) + tuple(r[1:])
+                if type(r) is float or (type(r) is np.ndarray and r.dtype.kind == 'f'):
+                    return _to_single(r)
+                return r
             if name in _INT_KEEP and name not in ('sort', 'unique', 'min', 'max') or (name in ('sort', 'unique', 'min', 'max') and type(args[0]) is MInt):
                 if type(r) is tuple:
                     return (_to_int(r[0], cls),) + tuple(r[1:])
@@ -358,9 +400,9 @@ def _int_raw(name, fn):
         return base(*a, nargout=nargout)
     _BI[name] = w
 _int_raw('double', lambda x, nargout=1: _r(x.a.astype(float)))
-_int_raw('single', lambda x, nargout=1: _r(x.a.astype(float)))
 _int_raw('isnumeric', lambda x, nargout=1: True)
-_int_raw('isfloat', lambda x, nargout=1: False)
+_int_raw('isfloat', lambda x, nargout=1: x.cls == 'single')
+_int_raw('isinteger', lambda x, nargout=1: x.cls != 'single')
 _int_raw('isreal', lambda x, nargout=1: True)
 _int_raw('numel', lambda x, *a, nargout=1: float(x.a.size))
 _int_raw('length', lambda x, nargout=1: float(max(x.a.shape) if x.a.size else 0))
@@ -373,6 +415,8 @@ _isa_int0 = _BI['isa']
 def _b_isa_i(x, c, nargout=1):
     if type(x) is MInt:
         cc = _s(c)
+        if x.cls == 'single':
+            return cc in ('single', 'numeric', 'float')
         return cc == x.cls or cc in ('numeric', 'integer')
     return _isa_int0(x, c, nargout=nargout)
 
@@ -483,7 +527,7 @@ def _rng3(a, s, b):
 for _zname in ('zeros', 'ones', 'eye'):
     def _mkzi(base):
         def w(*a, nargout=1):
-            if a and type(a[-1]) is str and a[-1] in _INTR:
+            if a and type(a[-1]) is str and (a[-1] in _INTR or a[-1] == 'single'):
                 return _to_int(base(*a[:-1], nargout=1), a[-1])
             if len(a) >= 2 and type(a[-2]) is str and a[-2].lower() == 'like' and type(a[-1]) is MInt:
                 return _to_int(base(*a[:-2], nargout=1), a[-1].cls)
@@ -500,3 +544,39 @@ def _b_mat2str_i(x, *a, nargout=1):
 _INT_RAW.add('mat2str')
 _init_ns()
 _NS['MInt'] = MInt
+
+# ---- single precision (an MInt with cls 'single' and float32 data)
+_SGL_DOUBLE = set('find size numel length ndims nnz sub2ind ind2sub histc histcounts strfind num2str sprintf fprintf mat2str disp display int2str class isa'.split())
+@bi('single')
+def _b_single(x=0.0, nargout=1):
+    if type(x) is str:
+        x = _n(x)
+    return _to_single(x)
+_int_raw('single', lambda x, nargout=1: _to_single(x))
+_eps_s0 = _BI['eps']
+@bi('eps')
+def _b_eps_s(*a, nargout=1):
+    if a and type(a[0]) is str and a[0] == 'single':
+        return _to_single(float(np.finfo(np.float32).eps))
+    if a and type(a[0]) is MInt and a[0].cls == 'single':
+        return MInt(np.spacing(np.abs(a[0].a)), 'single')
+    return _eps_s0(*a, nargout=nargout)
+for _rn, _rv in (('realmax', float(np.finfo(np.float32).max)), ('realmin', float(np.finfo(np.float32).tiny)), ('flintmax', 16777216.0)):
+    def _mkrs(base, val):
+        def w(*a, nargout=1):
+            if a and type(a[0]) is str and a[0] == 'single':
+                return _to_single(val)
+            return base(*a, nargout=nargout)
+        return w
+    if _rn in _BI:
+        _BI[_rn] = _mkrs(_BI[_rn], _rv)
+for _rname in ('rand', 'randn'):
+    def _mkrsg(base):
+        def w(*a, nargout=1):
+            if a and type(a[-1]) is str and a[-1] == 'single':
+                return _to_single(base(*a[:-1], nargout=1))
+            return base(*a, nargout=nargout)
+        return w
+    _BI[_rname] = _mkrsg(_BI[_rname])
+_INT_RAW.add('eps')
+_init_ns()

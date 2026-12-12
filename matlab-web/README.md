@@ -19,6 +19,16 @@ Trình mô phỏng môi trường MATLAB **chạy hoàn toàn trong trình duy�
 - **7 mô hình mẫu có chú thích tiếng Việt:** làm quen; Solow–Ramsey (sơ đồ pha, đường yên ngựa); VFI tăng trưởng ngẫu nhiên (Tauchen); RBC giải bằng QZ theo Klein (2000); tối ưu hóa & cân bằng tổng quát tĩnh; Aiyagari (1994); Huggett thời gian liên tục theo Achdou–Han–Lasry–Lions–Moll (ma trận thưa).
 - Riêng tư: mã và dữ liệu không rời khỏi máy người dùng. Tệp được lưu trong trình duyệt (localStorage); trên Chrome/Edge có thể mở trực tiếp một thư mục trên máy.
 
+## Occbin, bộ công cụ HA, Live View, chia sẻ và tăng tốc (từ 2.2.0)
+
+- **Nhanh hơn**: các phép toán trên số vô hướng và chỉ số đơn giản đi đường tắt, bỏ qua chuỗi kiểm tra kiểu (vòng lặp vô hướng nhanh hơn khoảng 2–3 lần). **`profile on` / `profile viewer`**: thời gian theo dòng và theo hàm.
+- **Dynare occbin**: phương trình có nhãn `[name=..., bind=...]` / `relax`, khối `occbin_constraints`, `shocks(surprise)`, `occbin_setup`, `occbin_solver`, `occbin_graph`, `occbin_write_regimes` (tuyến tính từng khúc, Guerrieri–Iacoviello). **Sai số đo lường** trong ước lượng, `model_diagnostics`, tùy chọn `irf_shocks`.
+- **Bộ công cụ HA** (hàm bổ sung, MATLAB thật không có sẵn): `tauchen`, `rouwenhorst`, `markov_stationary`, `young_transition` (ma trận chuyển thưa theo Young 2010), `markov_simulate`; ví dụ `aiyagari_egm.m` (EGM + phân phối dừng + Gini).
+- **Ngôn ngữ**: khối `arguments` (kích thước, lớp, `mustBe*`, mặc định, tên-giá trị), **hàm lồng nhau** dùng chung biến với hàm cha (kể cả handle trả ra ngoài), kiểu **`single`**, lớp **`enumeration`**, `cd` thật (thư mục hiện tại được tìm trước).
+- **Giao diện**: **Live View** (chạy script, hiện chú thích, kết quả, đồ thị và công thức LaTeX `$...$` xen kẽ code), **Command History**, sửa trực tiếp ô số trong Variables, **giao diện tối**.
+- **Nhập và chia sẻ**: **Chia sẻ link** (code nén trong đường link, không qua máy chủ), **Mở từ GitHub** (kho công khai), **Mở tệp .zip** (gói nhân rộng kết quả).
+- Chưa có: Dynare bậc 3 và `identification`, occbin trong ước lượng, mảng đối tượng, Simulink, App Designer.
+
 ## Chạy tương tác, trình gỡ lỗi, kiểu string và số nguyên, Control System (từ 2.1.0)
 
 - **Kênh đồng bộ** (`sw.js`, service worker): cho phép `input`, `keyboard`, `pause(t)` thật và `pause` chờ Enter; nút **Stop** dừng ở vòng lặp hoặc lời gọi hàm kế tiếp mà **không xóa Workspace** (nếu bộ máy kẹt quá 4 giây mới khởi động lại).
@@ -148,6 +158,10 @@ python3 tests/runm.py tests/econ2.m          # đồng liên kết, EGARCH/GJR, 
 python3 tests/runm.py tests/data2.m          # học máy, dữ liệu, inputParser: DATA2 OK
 python3 tests/debug_test.py                  # gỡ lỗi, input, Stop: DEBUG OK
 python3 tests/runm.py tests/strings.m        # kiểu string: STRINGS OK (ints.m, cslist.m, control.m, tb3.m, symtr.m tương tự)
+python3 tests/occbin_test.py                 # ZLB: nghiệm từng khúc thỏa đúng mô hình phi tuyến: OCCBIN OK
+python3 tests/measerr_test.py                # sai số đo lường: MEASERR LL OK
+python3 tests/profile_test.py                # profiler: PROFILE OK (enum_test.py, cwd_test.py tương tự)
+python3 tests/runm.py tests/ha.m             # bộ công cụ HA: HA OK (single.m, argsblk.m, nested.m tương tự)
 python3 tests/runm.py examples/rbc_klein.m  # chạy một ví dụ
 python3 tests/runm.py file.m --py           # xem mã Python được sinh ra
 ```

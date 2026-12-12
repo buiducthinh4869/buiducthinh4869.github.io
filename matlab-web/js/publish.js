@@ -5,10 +5,12 @@
 
   // MATLAB comment markup -> HTML
   function inline(s) {
-    let h = esc(s);
+    const math = [];
+    let h = esc(s).replace(/\$\$([^$]+)\$\$/g, (m, x) => { math.push('<span class="deq">\\[' + x + '\\]</span>'); return '\u0001' + (math.length - 1) + '\u0001'; })
+      .replace(/\$([^$]+)\$/g, (m, x) => { math.push('<span class="eq">\\(' + x + '\\)</span>'); return '\u0001' + (math.length - 1) + '\u0001'; });
     h = h.replace(/&lt;(https?:\/\/[^\s&]+)\s+([^&]+?)&gt;/g, '<a href="$1">$2</a>').replace(/&lt;(https?:\/\/[^\s&]+)&gt;/g, '<a href="$1">$1</a>');
     h = h.replace(/\*([^*\s][^*]*?)\*/g, '<b>$1</b>').replace(/(^|\s)_([^_\s][^_]*?)_(?=\s|$|[.,;:!?])/g, '$1<i>$2</i>').replace(/\|([^|]+)\|/g, '<tt>$1</tt>');
-    h = h.replace(/\$([^$]+)\$/g, '<span class="eq">$1</span>');
+    h = h.replace(/\u0001(\d+)\u0001/g, (m, k) => math[+k]);
     return h;
   }
   function markup(lines) {
@@ -52,8 +54,11 @@ pre.codeinput{background:#f7f7f7;border:1px solid #d6d6d6;padding:10px;font:13px
 pre.codeoutput{color:#4c4c4c;padding:4px 10px;font:13px Menlo,Consolas,monospace;overflow-x:auto;margin-top:0}
 pre.codeoutput.err{color:#c00}
 div.content ul{padding-left:20px} img{max-width:100%;margin:6px 0;border:0} tt{font-family:Menlo,Consolas,monospace}
-.eq{font-family:'Times New Roman',serif;font-style:italic} .toc{margin:0 0 10px} .footer{color:#888;font-size:12px;margin-top:40px;border-top:1px solid #ddd;padding-top:8px}
+.eq{font-family:'Times New Roman',serif} .deq{display:block;text-align:center;margin:8px 0;font-family:'Times New Roman',serif} .toc{margin:0 0 10px} .footer{color:#888;font-size:12px;margin-top:40px;border-top:1px solid #ddd;padding-top:8px}
 .note{background:#fff6e0;border:1px solid #f0d58c;padding:6px 10px;font-size:12px;color:#6b5000;margin:10px 0}`;
+
+  // LaTeX in comments ($...$ inline, $$...$$ display) is typeset by MathJax when the page is online
+  const MATHJAX = '<script>window.MathJax={tex:{inlineMath:[["\\\\(","\\\\)"]],displayMath:[["\\\\[","\\\\]"]]},svg:{fontCache:"global"}};</script><script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>';
 
   async function figPNG(fig) {
     const host = document.createElement('div');
@@ -104,7 +109,7 @@ div.content ul{padding-left:20px} img{max-width:100%;margin:6px 0;border:0} tt{f
       if (!parts[0].code.some(l => l.trim())) { intro = parts[0]; rest = parts.slice(1); }
     }
     const html = [];
-    html.push('<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + esc(docTitle) + '</title><style>' + CSS + '</style></head><body><div class="content">');
+    html.push('<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + esc(docTitle) + '</title><style>' + CSS + '</style>' + MATHJAX + '</head><body><div class="content">');
     html.push('<h1>' + esc(docTitle) + '</h1>');
     if (intro) html.push(markup(intro.desc));
     const titled = rest.filter(p => p.title);
@@ -124,7 +129,7 @@ div.content ul{padding-left:20px} img{max-width:100%;margin:6px 0;border:0} tt{f
     html.push('</div></body></html>');
     const doc = html.join('\n');
     const path = 'html/' + ctx.name.replace(/\.m$/, '') + '.html';
-    ctx.save(path, doc);
+    if (ctx.save) ctx.save(path, doc);
     return { path, html: doc };
   }
 

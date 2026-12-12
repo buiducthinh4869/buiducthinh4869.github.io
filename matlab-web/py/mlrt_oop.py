@@ -81,7 +81,7 @@ def _new_obj(cls):
     d = _cls_defaults(cls)
     return MObj(cls, {k: _cp(v) for k, v in d.items()})
 
-def _classdef(name, supers, props, methods, attrs, folder=''):
+def _classdef(name, supers, props, methods, attrs, folder='', enums=None):
     md = {}
     at_super = False
     for (mn, fn, mat, has_at) in methods:
@@ -90,6 +90,8 @@ def _classdef(name, supers, props, methods, attrs, folder=''):
             at_super = has_at
     cls = MClass(name, supers, props, md, attrs, folder)
     cls.ctor_calls_super = at_super
+    cls.enums = list(enums or [])
+    cls.enum_objs = {}
     _CLS[name] = cls
     for s in supers:
         if s not in _CLS and s not in ('handle', 'matlab.mixin.Copyable', 'dynamicprops', 'matlab.mixin.SetGet'):
@@ -193,6 +195,8 @@ def _fld(S, name):
         nm = name if type(name) is str else _s(name)
         cls = S.cls
         pr = cls.props()
+        if any(e[0] == nm for e in getattr(cls, 'enums', [])):
+            return _enum_member(cls, nm)
         if nm in pr and 'Constant' in pr[nm][1]:
             _cls_defaults(cls)
             return cls.consts[nm]
@@ -459,7 +463,7 @@ _obj_only('isstruct', lambda x, nargout=1: False)
 _obj_only('isobject', lambda x, nargout=1: True)
 _obj_only('isvalid', lambda x, nargout=1: True)
 _obj_only('delete', lambda x, nargout=0: None)
-_obj_only('struct', lambda x, nargout=1: MStruct({k: v for k, v in x.p.items()}))
+_obj_only('struct', lambda x, nargout=1: MStruct({k: v for k, v in x.p.items() if not k.startswith('\x00')}))
 _obj_only('numel', lambda x, *a, nargout=1: 1.0)
 _obj_only('isempty', lambda x, nargout=1: False)
 _obj_only('length', lambda x, nargout=1: 1.0)

@@ -1762,7 +1762,7 @@ def _fmt_cplx(z):
         if v != v:
             return 'NaN'
         if abs(v) == math.inf:
-            return 'Inf'
+            return 'Inf' if v > 0 else '-Inf'
         if abs(v) >= 1e5 or (abs(v) < 1e-3 and v != 0):
             return _fmt_e(v, d)
         return ('%.' + str(d) + 'f') % v

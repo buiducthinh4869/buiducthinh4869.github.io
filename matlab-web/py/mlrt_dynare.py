@@ -77,7 +77,22 @@ def _dyn_parse(src, fname):
                 block = None
                 continue
             if block == 'model':
-                t = re.sub(r'^\s*\[[^\]]*\]\s*', '', t)
+                mt = re.match(r'^\s*\[([^\]]*)\]\s*', t)
+                tags = {}
+                if mt:
+                    tags = {k.lower(): v for k, v in re.findall(r"(\w+)\s*=\s*['\"]([^'\"]*)['\"]", mt.group(1))}
+                    t = t[mt.end():]
+                if tags.get('bind') or tags.get('relax'):
+                    if not tags.get('name'):
+                        _dyn_err('an equation with a bind or relax tag needs a name tag, e.g. [name=\'taylor\', bind=\'zlb\']', line)
+                    if not hasattr(M, 'occ_vars'):
+                        M.occ_vars = []
+                    bs = [x.strip() for x in tags.get('bind', '').split(',') if x.strip()]
+                    rs = [x.strip() for x in tags.get('relax', '').split(',') if x.strip()]
+                    M.occ_vars.append({'name': tags['name'], 'bind': bs, 'relax': rs, 'text': t, 'line': line})
+                    if bs:
+                        continue
+                    M.occ_vars[-1]['eq'] = len(M.eqs)
                 if t.startswith('#'):
                     m = re.match(r'^#\s*([A-Za-z_]\w*)\s*=\s*(.+)$', t, flags=re.S)
                     if not m:
@@ -142,7 +157,7 @@ def _dyn_parse(src, fname):
         if re.match(r'^shocks\s*(\([^)]*\))?$', low):
             block = 'shocks'
             continue
-        if re.match(r'^(optim_weights|osr_params_bounds)$', low):
+        if re.match(r'^(optim_weights|osr_params_bounds|occbin_constraints)$', low):
             block = low
             continue
         if re.match(r'^estimated_params\s*(\([^)]*\))?$', low):
@@ -302,6 +317,7 @@ def _dyn_build(M):
             prev = ak
     if sub:
         res = [e.xreplace(sub) for e in res]
+    M._llsub, M._loc = sub, loc
     M.dyn_endo = endo
     M.res = res + aux_eqs
     M.naux = len(endo) - len(M.endo)
@@ -522,6 +538,10 @@ def _dyn_sigma(M):
         m = re.match(r'^var\s+([A-Za-z_]\w*)\s*(=\s*(.+))?$', t, flags=re.S)
         if m:
             cur = m.group(1)
+            if cur not in idx and cur in M.endo:
+                if m.group(3):
+                    M.meas_err = getattr(M, 'meas_err', {}); M.meas_err[cur] = math.sqrt(max(_dyn_num(m.group(3), pv, M, line), 0.0))
+                continue
             if cur not in idx:
                 _dyn_err("'%s' in the shocks block is not an exogenous variable" % cur, line)
             if m.group(3):
@@ -533,6 +553,9 @@ def _dyn_sigma(M):
             S[i, j] = S[j, i] = _dyn_num(m.group(3), pv, M, line)
             continue
         m = re.match(r'^stderr\s+(.+)$', t, flags=re.S)
+        if m and cur is not None and cur not in idx:
+            M.meas_err = getattr(M, 'meas_err', {}); M.meas_err[cur] = _dyn_num(m.group(1), pv, M, line)
+            continue
         if m and cur is not None:
             sd = _dyn_num(m.group(1), pv, M, line)
             S[idx[cur], idx[cur]] = sd * sd
@@ -675,6 +698,12 @@ def _dyn_stoch_simul(M, opts, varlist):
     L = _dyn_chol(S)
     irfs = {}
     shocks_irf = [j for j in range(len(M.exo)) if np.any(L[:, j] != 0)]
+    if opts.get('irf_shocks'):
+        want = _dyn_names(str(opts['irf_shocks']).strip('()'))
+        for w in want:
+            if w not in M.exo:
+                _dyn_err("irf_shocks: '%s' is not an exogenous variable" % w)
+        shocks_irf = [j for j in shocks_irf if M.exo[j] in want]
     for j in shocks_irf:
         resp = np.zeros((len(M.dyn_endo), irf))
         x = Qm @ L[:, j]
@@ -1050,9 +1079,15 @@ def _b_dynare(name=None, *a, nargout=0):
             _dyn_shock_decomposition(M, _dyn_opts(opts), varlist, line)
         elif kind in ('osr', 'osr_params', 'ramsey_model', 'ramsey_policy', 'discretionary_policy', 'planner_objective', 'evaluate_planner_objective'):
             _dyn_policy_cmd(M, kind, opts, varlist, line)
+        elif kind in ('occbin_setup', 'occbin_solver', 'occbin_graph', 'occbin_write_regimes'):
+            _dyn_occbin_cmd(M, kind, opts, varlist, line)
+        elif kind == 'irf_shocks':
+            continue
         elif kind == 'identification':
             _dyn_err("'identification' is not available in this simulator.", line)
-        elif kind in ('write_latex_dynamic_model', 'write_latex_static_model', 'model_diagnostics', 'model_info', 'options_'):
+        elif kind == 'model_diagnostics':
+            _dyn_model_diagnostics(M)
+        elif kind in ('write_latex_dynamic_model', 'write_latex_static_model', 'model_info', 'options_'):
             continue
         else:
             _dyn_err("unknown command '%s'" % kind, line)

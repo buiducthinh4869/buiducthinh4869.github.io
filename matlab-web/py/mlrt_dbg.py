@@ -123,8 +123,24 @@ def _dbg_pause(V, L, F):
             _DBG['mode'] = 'out'; _DBG['depth'] = depth
         return
 
+_PROF = {'on': False, 'last': None, 't': 0.0, 'lines': {}, 'funcs': {}, 'calls': {}, 't0': 0.0, 'total': 0.0}
+
 def _dbg(V, L, F):
     _LN[1] = L
+    if _PROF['on']:
+        now = time.perf_counter()
+        last = _PROF['last']
+        if last is not None:
+            dt = now - _PROF['t']
+            rec = _PROF['lines'].get(last)
+            if rec is None:
+                _PROF['lines'][last] = [dt, 1]
+            else:
+                rec[0] += dt; rec[1] += 1
+            fn = last[2]
+            _PROF['funcs'][fn] = _PROF['funcs'].get(fn, 0.0) + dt
+        _PROF['last'] = (F, L, _LN[0])
+        _PROF['t'] = now
     _tick()
     m = _DBG['mode']
     if m is None:
@@ -306,5 +322,73 @@ for _dbnm in ('dbcont', 'dbstep', 'dbquit', 'dbstop', 'dbclear', 'dbstatus', 'db
             raise MError("'%s' works at the K>> prompt or in the Command Window (breakpoints are set by clicking the editor's left margin)." % nm)
         return f
     _BI[_dbnm] = _mkdbstub(_dbnm)
+
+_init_ns()
+
+
+def _prof_flush():
+    if _PROF['last'] is not None:
+        now = time.perf_counter()
+        dt = now - _PROF['t']
+        last = _PROF['last']
+        rec = _PROF['lines'].setdefault(last, [0.0, 0])
+        rec[0] += dt; rec[1] += 1
+        _PROF['funcs'][last[2]] = _PROF['funcs'].get(last[2], 0.0) + dt
+        _PROF['last'] = None
+
+def profiling():
+    return bool(_PROF['on'])
+
+_bindargs_prof0 = _bindargs
+def _bindargs(V, a, params, fname):
+    if _PROF['on']:
+        _PROF['calls'][fname] = _PROF['calls'].get(fname, 0) + 1
+    return _bindargs_prof0(V, a, params, fname)
+
+def _prof_src_line(F, L):
+    try:
+        txt = _FS.get(F)
+        if txt is None:
+            return ''
+        lines = txt.decode('utf-8', errors='replace').split('\n')
+        return lines[L - 1].strip() if 0 < L <= len(lines) else ''
+    except Exception:
+        return ''
+
+@bi('profile')
+def _b_profile(*a, nargout=0):
+    cmd = _s(a[0]).lower() if a else 'on'
+    if cmd in ('on', 'resume'):
+        if cmd == 'on':
+            _PROF.update({'lines': {}, 'funcs': {}, 'calls': {}, 'last': None})
+        _PROF['on'] = True; _PROF['t0'] = time.perf_counter()
+        return None
+    if cmd == 'off':
+        _prof_flush(); _PROF['on'] = False
+        return None
+    if cmd == 'clear':
+        _PROF.update({'lines': {}, 'funcs': {}, 'calls': {}, 'last': None})
+        return None
+    if cmd == 'status':
+        return 'on' if _PROF['on'] else 'off'
+    _prof_flush()
+    lines = sorted(_PROF['lines'].items(), key=lambda kv: -kv[1][0])
+    tot = sum(v[0] for v in _PROF['lines'].values()) or 1e-12
+    if cmd == 'info' or nargout:
+        ft = [MStruct({'FunctionName': fn, 'TotalTime': float(t), 'NumCalls': float(_PROF['calls'].get(fn, 1))}) for fn, t in sorted(_PROF['funcs'].items(), key=lambda kv: -kv[1])]
+        lt = [MStruct({'File': k[0], 'Line': float(k[1]), 'Time': float(v[0]), 'Count': float(v[1])}) for k, v in lines]
+        mk = lambda rows: (MStructArr(np.array(rows, dtype=object).reshape(-1, 1), list(rows[0].f.keys())) if len(rows) > 1 else (rows[0] if rows else MStruct({})))
+        return MStruct({'FunctionTable': mk(ft), 'LineTable': mk(lt), 'TotalTime': float(tot)})
+    # viewer / report: text report in the Command Window
+    out = ['', 'Profile Summary (MATLAB Web)  Total time %.3f s' % tot, '',
+           '  Function                       Calls   Total time    % time', '  -----------------------------------------------------------']
+    for fn, t in sorted(_PROF['funcs'].items(), key=lambda kv: -kv[1])[:15]:
+        out.append('  %-30s %6d %11.4f s  %6.1f%%' % (fn[:30], _PROF['calls'].get(fn, 1), t, 100 * t / tot))
+    out += ['', '  Lines where the most time was spent', '  File : line                Calls     Time     %   Code', '  -----------------------------------------------------------------------']
+    for (F, L, fn), (t, c) in lines[:15]:
+        out.append('  %-26s %6d %8.4f %5.1f%%  %s' % (('%s : %d' % (F, L))[:26], c, t, 100 * t / tot, _prof_src_line(F, L)[:60]))
+    out.append('')
+    _out('\n'.join(out) + '\n')
+    return None
 
 _init_ns()

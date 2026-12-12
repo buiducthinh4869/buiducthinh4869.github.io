@@ -290,3 +290,25 @@ button.run svg use { filter: drop-shadow(0 1px 0 rgba(0,0,0,.15)); }
 #dbg-bar .dbg-n { color: #B91C1C; }
 #cmd.busy.waiting #cmd-line { opacity: 1; }
 #cmd.waiting .prompt { color: #1C9A3E; font-weight: 600; }
+
+/* ---------------- 2.2: live view, history, editable variables, dark mode ---------------- */
+#cm-wrap, #var-view, #live-view, #editor-empty { position: absolute; inset: 0; }
+#live-view { background: #fff; display: flex; flex-direction: column; }
+#live-view .live-bar { flex: none; display: flex; gap: 10px; align-items: center; padding: 4px 10px; border-bottom: 1px solid #E5E7EB; background: #FAFAFA; font-size: 11.5px; color: var(--muted); }
+#live-view .live-bar button { white-space: nowrap; border: 1px solid #C9D1DA; background: #fff; border-radius: 2px; padding: 1px 8px; cursor: pointer; }
+#live-view iframe { flex: 1; width: 100%; border: 0; background: #fff; }
+.ws-tabs { display: flex; gap: 2px; }
+.ws-tab { padding: 0 8px; cursor: pointer; color: var(--muted); border-radius: 2px; }
+.ws-tab.active { color: var(--text); font-weight: 600; background: rgba(255,255,255,.7); }
+#hist-wrap { display: flex; flex-direction: column; }
+#hist-list { flex: 1; overflow: auto; font: 12px/1.5 var(--mono); padding: 2px 0; outline: none; }
+#hist-list .h-sess { color: #228B22; padding: 2px 8px; font-family: var(--ui); font-size: 11px; }
+#hist-list .h-item { padding: 0 8px 0 18px; white-space: pre; overflow: hidden; text-overflow: ellipsis; cursor: default; }
+#hist-list .h-item:hover { background: #EEF4FA; }
+#hist-list .h-item.sel { background: #D6E6F5; }
+.hist-foot { flex: none; padding: 3px 8px; font-size: 10.5px; color: var(--muted); border-top: 1px solid #E5E7EB; }
+.var-table td.ed { cursor: text; }
+.var-table td.ed:focus { outline: 2px solid var(--accent); background: #fff; }
+.var-table td.bad { background: #FDE2E2; }
+html.dark body { filter: invert(1) hue-rotate(180deg); background: #fff; }
+html.dark .fig-panel, html.dark .float-fig .js-plotly-plot, html.dark #live-view iframe, html.dark img, html.dark .plotbtn svg image { filter: invert(1) hue-rotate(180deg); }

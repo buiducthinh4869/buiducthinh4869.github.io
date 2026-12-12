@@ -1,0 +1,146 @@
+street,segment,place_text,type,source,date,area,kind,old_district,uncertain,why_uncertain,located_by
+Đường Lý Thường Kiệt,đoạn từ số 387 đến cổng Trường Nguyễn Thái Bình,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,,1,not located: name in 6 former districts and no cross street,not located: name in 6 former districts and no cross street
+Ngã tư Bảy Hiền,,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,place,,1,place,
+Đường Lê Đức Anh - Hồ Học Lãm,,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,intersection,,1,intersection,
+Tỉnh lộ 10,từ Tên Lửa nhỏ ra Lê Đức Anh,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,highway,,1,highway,
+Đường Trần Đại Nghĩa,nhánh từ số 4 đến giáp Lê Khả Phiêu,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,binh chanh; binh tan,1,former district where the street meets le kha phieu,former district where the street meets le kha phieu
+Đường Trần Văn Giàu,từ số 55 đến giao lộ Vườn Thơm,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,binh chanh,1,"former district where the street meets so 55, vuon thom","former district where the street meets so 55, vuon thom"
+Đường Vĩnh Lộc,từ Trần Văn Giàu đến Lại Hùng Cường (ngập nặng nhất từ Trần Văn Giàu đến cầu Bà Tri),,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,binh chanh,1,"former district where the street meets lai hung cuong, tran van giau","former district where the street meets lai hung cuong, tran van giau"
+Đường Võ Văn Vân,đoạn từ số 700 đến 730 (khu vực giao lộ đường Trục Tổ 7),,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,binh chanh,1,former district where the street meets truc to 7,former district where the street meets truc to 7
+Đường Lê Quang Đạo,từ giao lộ Võ Thị Hồi đến giao lộ Nguyễn Thị Sóc,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,hoc mon,1,"former district where the street meets nguyen thi, nguyen thi soc, vo thi hoi","former district where the street meets nguyen thi, nguyen thi soc, vo thi hoi"
+Giao lộ Lê Quang Đạo - Trần Văn Mười,,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,intersection,,1,intersection,
+Đường Trần Văn Mười,từ Lê Quang Đạo đến Xuân Thới 2,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,hoc mon,1,"former district where the street meets le quang dao, xuan thoi 2","former district where the street meets le quang dao, xuan thoi 2"
+Đường Nguyễn Thị Thử,từ Võ Thị Hồi đến Xuân Thới Sơn 5,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,hoc mon,1,former district where the street meets vo thi hoi,former district where the street meets vo thi hoi
+Đường song hành quốc lộ 22,từ Đỗ Mười đến Bà Triệu,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,highway,,1,highway,
+Đường Nguyễn Ảnh Thủ,từ Lê Quang Đạo đến Đồng Tâm,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,12; hoc mon,1,"former district where the street meets dong tam, le quang dao","former district where the street meets dong tam, le quang dao"
+Đường Bà Triệu,từ giao lộ Quang Trung đến giao lộ Song hành,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,hoc mon,1,"former district where the street meets quang trung, song hanh","former district where the street meets quang trung, song hanh"
+Đường Trưng Nữ Vương,từ giao lộ Quang Trung đến giao lộ Đỗ Văn Dậy,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,hoc mon,1,"former district where the street meets do van day, quang trung","former district where the street meets do van day, quang trung"
+Đường Đỗ Mười,Trước số 2539/3A,phường An Phú Đông,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,,0,,ward named in the list
+Đường Đỗ Mười,Trước số 139,phường Tam Bình,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,,0,,ward named in the list
+Đường Đỗ Mười,"Hai bên cầu Bình Phước, trước số 2",phường Hiệp Bình,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,,0,,ward named in the list
+Đường Đỗ Mười,"Trước chợ đầu mối nông sản Thủ Đức, đoạn số 113",phường Hiệp Bình,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,,0,,ward named in the list
+Giao lộ Đỗ Mười - đường 17,,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,intersection,,1,intersection,
+Hầm chui cầu Bến Cát,,phường Thới An,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,place,,1,place,
+Vòng xoay Bình Phước,,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,place,,1,place,
+Hai bên ngã tư Bình Phước,(dưới cầu vượt),,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,place,,1,place,
+Đường Võ Nguyên Giáp,Đoạn từ cầu Trắng đến điểm quay đầu (làn hỗn hợp),,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,2,1,former district where the street meets cau trang,former district where the street meets cau trang
+Đường Võ Nguyên Giáp,Đoạn từ điểm quay đầu về cầu Rạch Chiếc,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,2; 9; thu duc,1,former district where the street meets cau rach chiec,former district where the street meets cau rach chiec
+Đường Võ Nguyên Giáp,Giao Võ Trường Toản với song hành Võ Nguyên Giáp,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,2,1,"former district where the street meets song hanh, song hanh vo nguyen giap, vo truong toan","former district where the street meets song hanh, song hanh vo nguyen giap, vo truong toan"
+Đường Võ Nguyên Giáp,"Chân cầu Rạch Chiếc, hướng ra ga metro Rạch Chiếc",phường An Khánh,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,,0,,ward named in the list
+Đường Mai Chí Thọ,Giao lộ Tố Hữu - Mai Chí Thọ,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,2,1,former district where the street meets to huu,former district where the street meets to huu
+Đường Mai Chí Thọ,Giao lộ Mai Chí Thọ - Lương Định Của,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,2,1,former district where the street meets luong dinh cua,former district where the street meets luong dinh cua
+Đường Mai Chí Thọ,Hướng từ cầu vượt A đến giao lộ Lương Định Của,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,2,1,former district where the street meets luong dinh cua,former district where the street meets luong dinh cua
+Đường Tô Ngọc Vân,Giao Phạm Văn Đồng,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,thu duc,1,"former district where the street meets pham van, pham van dong","former district where the street meets pham van, pham van dong"
+Đường Tô Ngọc Vân,Giao Linh Đông,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,thu duc,1,former district where the street meets linh dong,former district where the street meets linh dong
+Đường Tô Ngọc Vân,Giao đường 35 (Linh Tây),,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,,1,not located: name in 2 former districts and no cross street,not located: name in 2 former districts and no cross street
+Đường Phạm Văn Đồng - Linh Đông,,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,intersection,,1,intersection,
+Số 69 Trịnh Thị Dối,(xã Đông Thạnh),xã Đông Thạnh,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,place,,1,place,
+Đường Võ Chí Công - đường số 5,,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,intersection,,1,intersection,
+Giao lộ Thảo Điền - Quốc Hương,,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,intersection,,1,intersection,
+Đường Đỗ Xuân Hợp - Tây Hòa,,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,intersection,,1,intersection,
+Đường số 2,,phường Thủ Đức,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,,1,generic street name,ward named in the list
+Đường Tạ Quang Bửu,từ Võ Liêm Sơn đến Cao Lỗ,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,8,1,"former district where the street meets cao lo, vo liem son","former district where the street meets cao lo, vo liem son"
+Chợ Thủ Đức,,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,place,,1,place,
+Đường Lý Tế Xuyên,,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,thu duc,0,,the name runs in one former district
+Cổng KCN Sóng Thần,,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old Binh Duong,place,,1,"place, outside the old HCMC territory",
+Đường ĐT743A - Mỹ Phước Tân Vạn,,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old Binh Duong,highway,,1,"highway, outside the old HCMC territory",
+Đường Lê Văn Việt,từ giao lộ Đình Phong Phú đến giao lộ Lã Xuân Oai,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,9,1,"former district where the street meets dinh phong phu, la xuan oai, phong phu","former district where the street meets dinh phong phu, la xuan oai, phong phu"
+Đường Nguyễn Xiển,từ số 581 (khu Vinhomes Grand Park) đến cầu Gò Công,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,9,1,"former district where the street meets cau go, cau go cong, go cong","former district where the street meets cau go, cau go cong, go cong"
+Quốc lộ 50,đoạn từ Nguyễn Văn Linh về cầu Chánh Hưng,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,highway,,1,highway,
+Đường Văn Tiến Dũng,,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,binh chanh,0,,the name runs in one former district
+Đường Nguyễn Văn Tạo,từ cầu Kênh Lộ đến cầu Rạch Chim,xã Hiệp Phước,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,,0,,ward named in the list
+Giao lộ Nguyễn Bình - Lê Văn Lương,,xã Hiệp Phước,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,intersection,,1,intersection,
+Đường Huỳnh Tấn Phát - Phú Thuận,,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,intersection,,1,intersection,
+Đường Nguyễn Văn Linh,"đoạn trước công trình sửa chữa cầu Ông Lớn, hướng từ Phạm Hùng đi Nguyễn Hữu Thọ (cả làn SF và SM)",,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,7; binh chanh,1,"former district where the street meets cau ong lon, nguyen huu tho, pham hung","former district where the street meets cau ong lon, nguyen huu tho, pham hung"
+Đường Nguyễn Văn Linh,"làn SF, từ giao lộ Phạm Văn Nghị đến cầu Cả Cấm",,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,7,1,"former district where the street meets pham van, pham van nghi","former district where the street meets pham van, pham van nghi"
+Đường D1,từ giao lộ D1-D6 đến điểm nối vào Nguyễn Văn Linh (gồm cầu chui RMIT),,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,,1,generic street name; not located: generic name without a ward,not located: generic name without a ward
+Đường D6,từ Nguyễn Hữu Thọ đến giao lộ D1-D6,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,,1,generic street name; not located: generic name without a ward,not located: generic name without a ward
+Đường Hoàng Trọng Mậu,từ giao lộ D6 đến cầu D1 Him Lam,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,7,1,former district where the street meets cau d1,former district where the street meets cau d1
+Đường Đặng Thùy Trâm,,phường Bình Lợi Trung,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,,0,,ward named in the list
+Đường Ung Văn Khiêm,từ Nguyễn Gia Trí đến Điện Biên Phủ,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,binh thanh,1,"former district where the street meets dien bien phu, nguyen gia tri","former district where the street meets dien bien phu, nguyen gia tri"
+Đường Nguyễn Văn Khối,từ Lê Văn Thọ đến trước UBND phường Thông Tây Hội,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,go vap,1,"former district where the street meets le van tho, thong tay hoi","former district where the street meets le van tho, thong tay hoi"
+Đường Phạm Thế Hiển,đoạn từ hẻm 2695 đến giao lộ Lê Bôi,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,8,1,former district where the street meets le boi,former district where the street meets le boi
+Đường Phạm Thế Hiển,"Chân cầu Bà Tàng, trước số 2377",,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,8,1,former district where the street meets cau ba tang,former district where the street meets cau ba tang
+Đường Phan Văn Khải,Số 534,xã Tân An Hội,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,,0,,ward named in the list
+Đường Phan Văn Khải,Số 437,xã Tân An Hội,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,,0,,ward named in the list
+Đường Phan Văn Khải,Số 124,xã Củ Chi,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,,0,,ward named in the list
+Đường ĐT744,Hướng từ ngã 3 Trường tiểu học An Tây đến chợ An Tây,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,highway,,1,highway,
+Đường ĐT744,Hướng từ ngã 3 Rạch Bắp đến đầu chợ Bưng Còng,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,highway,,1,highway,
+Đường Bùi Thanh Khiết,từ giao lộ Nguyễn Hữu Trí đến giao lộ Bình Thuận - Chợ Đệm,xã Tân Nhựt,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,,0,,ward named in the list
+Đường Trịnh Quang Nghị,từ Nguyễn Văn Linh đến cầu Ba Tơ,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,8; binh chanh,1,"former district where the street meets ba to, nguyen van linh","former district where the street meets ba to, nguyen van linh"
+Đường Mã Lò,từ Mã Lò đến Hương lộ 2,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,binh tan,1,former district where the street meets huong lo 2,former district where the street meets huong lo 2
+Đường Bình Trị Đông - Chiến Lược,,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,intersection,,1,intersection,
+Quốc lộ 51,"Km43+300 đến Km43+800 (phường Phú Mỹ, hướng từ Đồng Nai về phường Phú Mỹ)",phường Phú Mỹ,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old BR-VT,highway,,1,"highway, outside the old HCMC territory",
+Quốc lộ 51,"Km44+300 đến Km44+600 (phường Phú Mỹ, hướng từ Đồng Nai về phường Phú Mỹ)",phường Phú Mỹ,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old BR-VT,highway,,1,"highway, outside the old HCMC territory",
+Quốc lộ 51,"Km49+100 đến Km49+700 (phường Tân Phước, hướng đi Đồng Nai)",phường Tân Phước,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old BR-VT,highway,,1,"highway, outside the old HCMC territory",
+Quốc lộ 51,"Km52+300 đến Km52+800 (ngã tư Hội Bài, phường Tân Hải, hướng đi Đồng Nai)",phường Tân Hải,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old BR-VT,highway,,1,"highway, outside the old HCMC territory",
+Quốc lộ 51,"Km68+900 đến Km69+400 (phường Phước Thắng, hướng từ Vũng Tàu đi Bà Rịa)",phường Phước Thắng,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old BR-VT,highway,,1,"highway, outside the old HCMC territory",
+Quốc lộ 51,"Km73+500 (ngã tư Èo Ông Từ, phường Phước Thắng, hướng từ Bà Rịa đi Vũng Tàu)",phường Phước Thắng,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old BR-VT,highway,,1,"highway, outside the old HCMC territory",
+Đường Lê Hồng Phong nối dài,,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old BR-VT,street,,1,outside the old HCMC territory,
+Đường 30-4,đoạn từ cảng Dầu khí đến chợ Thắng Nhất,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old BR-VT,street,,1,outside the old HCMC territory,
+Đường 2-9,,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old BR-VT,street,,1,outside the old HCMC territory,
+Đường Nguyễn An Ninh,,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old BR-VT,street,,1,outside the old HCMC territory,
+Đường Trương Công Định,,,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old BR-VT,street,,1,outside the old HCMC territory,
+Đường Nguyễn Tất Thành,,xã Long Hải,rain,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old BR-VT,street,,1,outside the old HCMC territory,
+Đường Lê Khả Phiêu,"đoạn song hành, hướng từ Hưng Nhơn về Dương Đình Cúc",,tide,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,binh chanh,1,"former district where the street meets duong dinh cuc, hung nhon, song hanh","former district where the street meets duong dinh cuc, hung nhon, song hanh"
+Đường Lê Khả Phiêu,"giao Hoàng Đạo Thúy, hướng từ Nguyễn Văn Linh đi cầu Bình Điền",,tide,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,binh chanh,1,"former district where the street meets cau binh dien, hoang dao thuy, nguyen van linh","former district where the street meets cau binh dien, hoang dao thuy, nguyen van linh"
+Đường Bến Nghé,số 4,Tân Thuận,tide,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,,0,,ward named in the list
+Đường Trần Xuân Soạn,từ Huỳnh Tấn Phát đến Lâm Văn Bền,,tide,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,7,1,"former district where the street meets huynh tan phat, lam van ben","former district where the street meets huynh tan phat, lam van ben"
+Đường Nguyễn Thị Thập,Giao lộ Nguyễn Thị Thập - Tân Mỹ,,tide,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,7,1,"former district where the street meets nguyen thi, tan my","former district where the street meets nguyen thi, tan my"
+Đường Nguyễn Thị Thập,Giao lộ Nguyễn Thị Thập - Lê Văn Lương,,tide,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,7,1,"former district where the street meets le van luong, nguyen thi, van luong","former district where the street meets le van luong, nguyen thi, van luong"
+Đường Lê Văn Lương,Đoạn qua xã Nhà Bè,xã Nhà Bè,tide,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,,0,,ward named in the list
+Đường Lê Văn Lương,"Khoảng 250m trước công trình cầu Rạch Tôm, hướng từ TP.HCM đi Tây Ninh",,tide,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,nha be,1,"former district where the street meets cau rach tom, di tay ninh","former district where the street meets cau rach tom, di tay ninh"
+Đường Huỳnh Tấn Phát,Giao Phạm Hữu Lầu,,tide,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,7,1,former district where the street meets pham huu lau,former district where the street meets pham huu lau
+Đường Huỳnh Tấn Phát,Giao Hoàng Quốc Việt,,tide,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,7,1,former district where the street meets hoang quoc viet,former district where the street meets hoang quoc viet
+Đường Nguyễn Lương Bằng,"Giao Hoàng Quốc Việt, hướng từ Phạm Hữu Lầu về Nguyễn Lương Bằng",,tide,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,7,1,"former district where the street meets hoang quoc viet, pham huu lau","former district where the street meets hoang quoc viet, pham huu lau"
+Đường Nguyễn Lương Bằng,Giao Phạm Hữu Lầu,,tide,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,7,0,,the name runs in one former district
+Đường Phạm Hữu Lầu,từ giao lộ Huỳnh Tấn Phát đến cầu Phước Long,,tide,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,7,1,"former district where the street meets cau phuoc long, huynh tan phat","former district where the street meets cau phuoc long, huynh tan phat"
+Đường Nguyễn Hữu Thọ,từ giao lộ Phạm Hữu Lầu đến cầu Rạch Dĩa 2 (hướng từ xã Nhà Bè vào trung tâm),,tide,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,nha be,1,"former district where the street meets cau rach dia, cau rach dia 2, pham huu lau, trung tam","former district where the street meets cau rach dia, cau rach dia 2, pham huu lau, trung tam"
+Đường Nguyễn Bình,từ giao lộ Huỳnh Tấn Phát đến cầu Mương Chuối,,tide,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,nha be,1,"former district where the street meets cau muong chuoi, huynh tan phat","former district where the street meets cau muong chuoi, huynh tan phat"
+Đường Lê Thị Tám,,xã Hiệp Phước,tide,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,,0,,ward named in the list
+Đường Nguyễn Văn Quỳ,hai bên hông cầu Phú Mỹ,,tide,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,7,1,"former district where the street meets cau phu my, phu my","former district where the street meets cau phu my, phu my"
+Đường Gò Công,,,tide,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,5,0,,the name runs in one former district
+Đường Phan Phú Tiên,,,tide,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,5,0,,the name runs in one former district
+Đường Võ Văn Kiệt,từ Phạm Phú Thứ đến Bình Tiên,,tide,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,6,1,"former district where the street meets binh tien, pham phu thu","former district where the street meets binh tien, pham phu thu"
+Đường Phạm Phú Thứ,từ Võ Văn Kiệt đến Phạm Văn Chí,,tide,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,6,1,"former district where the street meets pham van, pham van chi, vo van kiet","former district where the street meets pham van, pham van chi, vo van kiet"
+Đường Song Hành Lớn,,phường Bình Phú,tide,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,highway,,1,highway,
+Giao lộ Trần Văn Kiểu - đường 32,,,tide,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,intersection,,1,intersection,
+Chân cầu Lò Gốm,,,tide,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,place,,1,place,
+Đường Mai Xuân Thưởng,,,tide,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,,1,not located: name in 2 former districts and no cross street,not located: name in 2 former districts and no cross street
+Đường Cao Đạt,,,tide,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,5,0,,the name runs in one former district
+Đường An Bình,,,tide,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,,1,not located: name in 2 former districts and no cross street,not located: name in 2 former districts and no cross street
+Đường Nguyễn Biểu,,,tide,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,5,0,,the name runs in one former district
+Đường Trần Hưng Đạo,từ Nguyễn Biểu đến Nguyễn Tri Phương,,tide,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,5,1,"former district where the street meets nguyen bieu, nguyen tri phuong","former district where the street meets nguyen bieu, nguyen tri phuong"
+Đường Phạm Thế Hiển,,,tide,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,8,0,,the name runs in one former district
+Đường Dương Bá Trạc,,,tide,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,8,0,,the name runs in one former district
+Chân cầu Rạch Chiếc,hướng từ Võ Nguyên Giáp đi RMK (làn xe máy),,tide,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,place,,1,place,
+Đường Mai Chí Thọ,trước chung cư New City,,tide,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,2,0,,the name runs in one former district
+Đường R12,dưới chân cầu Ba Son,,tide,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,,1,generic street name; not located: generic name without a ward,not located: generic name without a ward
+Đường Nguyễn Văn Hưởng,,,tide,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,2,0,,the name runs in one former district
+Đường Nguyễn Duy Trinh,cây xăng Kim Long 813,phường Long Trường,tide,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,,0,,ward named in the list
+Giao lộ Liên Phường - Bưng Ông Thoàn,,,tide,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,intersection,,1,intersection,
+"Bờ kè lô F, cư xá Thanh Đa",,phường Bình Quới,tide,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,place,,1,place,
+Đường Hà Huy Giáp,,phường An Phú Đông,tide,CSGT TP.HCM via Tuổi Trẻ (06/10/2026),2026-10-06,old HCMC,street,,0,,ward named in the list
+Đường Calmette,,Khu vực TP.HCM cũ,tide,Sở Xây dựng TP.HCM via Tuổi Trẻ (20/11/2025),2025-11-20,old HCMC,street,1,0,,the name runs in one former district
+Bình Quới,,Khu vực TP.HCM cũ,tide,Sở Xây dựng TP.HCM via Tuổi Trẻ (20/11/2025),2025-11-20,old HCMC,street,binh thanh,0,,the name runs in one former district
+Trần Xuân Soạn,,Khu vực TP.HCM cũ,tide,Sở Xây dựng TP.HCM via Tuổi Trẻ (20/11/2025),2025-11-20,old HCMC,street,7,0,,the name runs in one former district
+Huỳnh Tấn Phát,,Khu vực TP.HCM cũ,tide,Sở Xây dựng TP.HCM via Tuổi Trẻ (20/11/2025),2025-11-20,old HCMC,street,,1,not located: name in 2 former districts and no cross street,not located: name in 2 former districts and no cross street
+Lê Văn Lương,,Khu vực TP.HCM cũ,tide,Sở Xây dựng TP.HCM via Tuổi Trẻ (20/11/2025),2025-11-20,old HCMC,street,,1,not located: name in 2 former districts and no cross street,not located: name in 2 former districts and no cross street
+Đào Sư Tích,,Khu vực TP.HCM cũ,tide,Sở Xây dựng TP.HCM via Tuổi Trẻ (20/11/2025),2025-11-20,old HCMC,street,nha be,0,,the name runs in one former district
+Phạm Hữu Lầu,,Khu vực TP.HCM cũ,tide,Sở Xây dựng TP.HCM via Tuổi Trẻ (20/11/2025),2025-11-20,old HCMC,street,,1,not located: name in 2 former districts and no cross street,not located: name in 2 former districts and no cross street
+Nguyễn Bình,,Khu vực TP.HCM cũ,tide,Sở Xây dựng TP.HCM via Tuổi Trẻ (20/11/2025),2025-11-20,old HCMC,street,,1,not located: name in 2 former districts and no cross street,not located: name in 2 former districts and no cross street
+quốc lộ 50,,Khu vực TP.HCM cũ,tide,Sở Xây dựng TP.HCM via Tuổi Trẻ (20/11/2025),2025-11-20,old HCMC,highway,,1,highway,
+Nguyễn Văn Hưởng,,Khu vực TP.HCM cũ,tide,Sở Xây dựng TP.HCM via Tuổi Trẻ (20/11/2025),2025-11-20,old HCMC,street,2,0,,the name runs in one former district
+Võ Nguyên Giáp,,Khu vực TP.HCM cũ,tide,Sở Xây dựng TP.HCM via Tuổi Trẻ (20/11/2025),2025-11-20,old HCMC,street,,1,not located: name in 3 former districts and no cross street,not located: name in 3 former districts and no cross street
+Mai Chí Thọ,,Khu vực TP.HCM cũ,tide,Sở Xây dựng TP.HCM via Tuổi Trẻ (20/11/2025),2025-11-20,old HCMC,street,2,0,,the name runs in one former district
+Ngã ba cống đường Thích Quảng Đức,,Khu vực Bình Dương cũ,tide,Sở Xây dựng TP.HCM via Tuổi Trẻ (20/11/2025),2025-11-20,old Binh Duong,place,,1,"place, outside the old HCMC territory",
+đường ven rạch Bưng Cải,,Khu vực Bình Dương cũ,tide,Sở Xây dựng TP.HCM via Tuổi Trẻ (20/11/2025),2025-11-20,old Binh Duong,place,,1,"place, outside the old HCMC territory",
+Hồ Văn Cống,,Khu vực Bình Dương cũ,tide,Sở Xây dựng TP.HCM via Tuổi Trẻ (20/11/2025),2025-11-20,old Binh Duong,street,,1,outside the old HCMC territory,
+khu vực suối Bình Thắng,,Khu vực Bình Dương cũ,tide,Sở Xây dựng TP.HCM via Tuổi Trẻ (20/11/2025),2025-11-20,old Binh Duong,place,,1,"place, outside the old HCMC territory",
+quốc lộ 1K,từ dốc Chú Hỏa đến rạch Cái Cầu,Khu vực Bình Dương cũ,tide,Sở Xây dựng TP.HCM via Tuổi Trẻ (20/11/2025),2025-11-20,old Binh Duong,highway,,1,"highway, outside the old HCMC territory",
+đại lộ Bình Dương (quốc lộ 13),trước Công ty Tân Hiệp Phát,Khu vực Bình Dương cũ,tide,Sở Xây dựng TP.HCM via Tuổi Trẻ (20/11/2025),2025-11-20,old Binh Duong,highway,,1,"highway, outside the old HCMC territory",
+trước Công ty Fito,,Khu vực Bình Dương cũ,tide,Sở Xây dựng TP.HCM via Tuổi Trẻ (20/11/2025),2025-11-20,old Binh Duong,place,,1,"place, outside the old HCMC territory",
+đường Cách Mạng Tháng 8,đoạn cống ngang Cầu Nhỏ,Khu vực Bình Dương cũ,tide,Sở Xây dựng TP.HCM via Tuổi Trẻ (20/11/2025),2025-11-20,old Binh Duong,street,,1,outside the old HCMC territory,
+Khu Decoimex mở rộng,,Khu vực Bà Rịa - Vũng Tàu cũ,tide,Sở Xây dựng TP.HCM via Tuổi Trẻ (20/11/2025),2025-11-20,old BR-VT,place,,1,"place, outside the old HCMC territory",
+hẻm 646 đường 30 Tháng 4,,Khu vực Bà Rịa - Vũng Tàu cũ,tide,Sở Xây dựng TP.HCM via Tuổi Trẻ (20/11/2025),2025-11-20,old BR-VT,place,,1,"place, outside the old HCMC territory",
+cuối hẻm 842 đường Bình Giã,,Khu vực Bà Rịa - Vũng Tàu cũ,tide,Sở Xây dựng TP.HCM via Tuổi Trẻ (20/11/2025),2025-11-20,old BR-VT,place,,1,"place, outside the old HCMC territory",

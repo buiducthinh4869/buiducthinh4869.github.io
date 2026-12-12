@@ -1652,3 +1652,8 @@ html:not(.js) .housing-teaser > :not(figcaption), .housing-failed .housing-tease
 /* atlas 4.0: research sections (housing_research.js) */
 .housing .hs-metro-msg { font-family: var(--sans); font-size: 0.875rem; margin: 0.4rem 0 1rem; max-width: 40rem; }
 .housing .hs-metro-msg[hidden] { display: none; }
+
+/* atlas 4.0: year range (housing_research.js) */
+.housing .hs-yrs { display: inline-flex; gap: 0.6rem; align-items: center; font-family: var(--sans); font-size: 0.8125rem; }
+.housing .hs-yr { display: inline-flex; gap: 0.3rem; align-items: center; color: var(--muted, #6b6f72); }
+.housing .hs-yr select { font: inherit; color: var(--ink); background: transparent; border: 1px solid #d6d3c9; border-radius: 999px; padding: 0.2rem 0.5rem; }

@@ -11,15 +11,15 @@
   var H = window.Housing;
   if (!H) return;
   // sizes in screen pixels, turned into metres at the current zoom (scale()), so the railway always stands out clearly:
-  // deck 26 px above the ground, train cars 40 px long; rebuilt when a zoom changes the scale by more than 15%
-  var D = { b0: 26, b1: 33, trk: 1.5, car: 40, gap: 4, th: 13, wd: 14, wt: 4.5, wp: 22, lp: 56, pil: 6, sp: 46, wc: 11 }, NCAR = 3;
+  // deck 9 to 12 px above the ground (heights look taller than widths at a 55 degree tilt), train cars 30 px long; rebuilt when a zoom changes the scale by more than 15%
+  var D = { b0: 9, b1: 12, trk: 0.8, car: 30, gap: 3, th: 6.5, wd: 11, wt: 3.5, wp: 16, lp: 30, pil: 5, sp: 26, wc: 8.5 }, NCAR = 3;
   var B0, B1, TRK, CAR, GAP, TH, SC = 1;
   function scale(map) {   // metres per screen pixel at the centre of the view
     var c = map.getCenter(), p0 = map.project(c), p1 = map.project([c.lng + 1000 / (K * Math.cos(c.lat * Math.PI / 180)), c.lat]);
     SC = 1000 / Math.max(1, Math.hypot(p1.x - p0.x, p1.y - p0.y));
     B0 = D.b0 * SC; B1 = D.b1 * SC; TRK = D.trk * SC; CAR = D.car * SC; GAP = D.gap * SC; TH = D.th * SC;
   }
-  var COL = { pil: "#b9b3a6", deck: "#dcd7cc", plat: "#f3f1ea", trk: "#3a3f44", tr: "#1f5f7a", nose: "#23272b" };
+  var COL = { pil: "#8c8679", deck: "#bdb6a8", plat: "#e9e5dc", trk: "#3a3f44", tr: "#1f5f7a", nose: "#23272b" };
   var K = 111320;
 
   function scale0(o) { SC = o; B0 = D.b0 * SC; B1 = D.b1 * SC; TRK = D.trk * SC; CAR = D.car * SC; GAP = D.gap * SC; TH = D.th * SC; }

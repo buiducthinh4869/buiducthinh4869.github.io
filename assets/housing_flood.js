@@ -15,7 +15,7 @@
       city: "City", layer: "Layer", from: "From", to: "To",
       ly_elev: "Ground elevation", ly_river: "River flood", ly_coast: "Coastal flood", y_base: "Past climate", y_2050: "2050", period: "Period", wCh: "Change by 2050",
       lgE: "Ground elevation, ward median (m above the EGM2008 geoid, close to mean sea level)", lgD: "Modelled flood depth, 1-in-100-year event, ward mean (m)", lgS: "metres", noFl: "no modelled flooding",
-      hgt: "In 3D, column height is flood depth on one scale for both periods; ground elevation is drawn flat.",
+      hgt: "In 3D, flood columns show depth on one scale for both periods; elevation columns show how far the ground lies below 12 m.", hgtE: "Column height: metres below 12 m (taller = lower ground; 12 m and above stay flat)",
       wElev: "Ground elevation (median)", wElevV: "Ground elevation, ward median", lt1: "under 0.01 m", wDepth: "Flood depth (mean over 1 km cells)", wShare: "Share of 1 km cells flooded", wPrice: "Median asking price per m²", wN: "Listings, 2024 to 2026", fewP: "fewer than 5 listings",
       srcF: "Source: elevation from FABDEM V1-2 (Hawker et al. 2022; University of Bristol; CC BY-NC-SA 4.0; FABDEM is produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved); flood depth from WRI Aqueduct Floods V2 (Ward et al. 2020; CC BY 4.0); ward boundaries after July 2025 (vietnamese-provinces-database, MIT); listing counts as section 1; author's calculations.",
       noteF: "Elevation: ward median of FABDEM, error of a few metres. Flood depth: Aqueduct 1-in-100-year flood without dikes, so exposure, not damage. Method: About the data.",
@@ -33,7 +33,7 @@
       city: "Thành phố", layer: "Lớp", from: "Từ", to: "Đến",
       ly_elev: "Độ cao mặt đất", ly_river: "Ngập sông", ly_coast: "Ngập ven biển", y_base: "Khí hậu quá khứ", y_2050: "2050", period: "Mốc", wCh: "Thay đổi tới 2050",
       lgE: "Độ cao mặt đất, trung vị phường (m trên geoid EGM2008, gần mực nước biển trung bình)", lgD: "Độ sâu ngập mô phỏng, trận lũ 100 năm một lần, trung bình phường (m)", lgS: "mét", noFl: "không ngập theo mô phỏng",
-      hgt: "Ở bản 3D, chiều cao cột là độ sâu ngập, cùng một thang cho cả hai mốc; lớp độ cao mặt đất vẽ phẳng.",
+      hgt: "Ở bản 3D, cột ngập thể hiện độ sâu, cùng một thang cho cả hai mốc; cột độ cao thể hiện mặt đất thấp hơn mốc 12 m bao nhiêu.", hgtE: "Chiều cao cột: số mét thấp hơn mốc 12 m (cột càng cao, đất càng trũng; từ 12 m trở lên để phẳng)",
       wElev: "Độ cao mặt đất (trung vị)", wElevV: "Độ cao mặt đất, trung vị phường", lt1: "dưới 0,01 m", wDepth: "Độ sâu ngập (trung bình các ô 1 km)", wShare: "Tỷ lệ ô 1 km bị ngập", wPrice: "Giá rao trung vị mỗi m²", wN: "Số tin, 2024 đến 2026", fewP: "dưới 5 tin",
       srcF: "Nguồn: độ cao từ FABDEM V1-2 (Hawker và cộng sự 2022; Đại học Bristol; CC BY-NC-SA 4.0; FABDEM được xây dựng từ Copernicus WorldDEM-30 © DLR e.V. 2010-2014 và © Airbus Defence and Space GmbH 2014-2018, cung cấp theo chương trình COPERNICUS của Liên minh châu Âu và ESA; bảo lưu mọi quyền); độ sâu ngập từ WRI Aqueduct Floods V2 (Ward và cộng sự 2020; CC BY 4.0); ranh giới phường sau tháng 7/2025 (vietnamese-provinces-database, giấy phép MIT); số tin rao như mục 1; tác giả tính toán.",
       noteF: "Độ cao: trung vị FABDEM của phường, sai số vài mét. Độ sâu ngập: Aqueduct, lũ 100 năm một lần, không tính đê, nên là mức phơi nhiễm, không phải thiệt hại. Phương pháp: mục Về dữ liệu.",
@@ -60,7 +60,7 @@
     var M3 = H.map3d(fig, bar, { bounds: bbox(W[st.c]), bearing: -15, pitch: 50 });
     plot.appendChild(legend);
     var LAY = { hn: ["elev", "river"], hcm: ["elev", "river", "coast"] }, IX = { elev: 0, coast_base: 1, coast_2050: 2, river_base: 3, river_2050: 4 };
-    var EB = [2, 3, 5, 8, 12, 20], DB = [0.05, 0.1, 0.25, 0.5, 1, 2];
+    var EB = [2, 3, 5, 8, 12, 20], DB = [0.05, 0.1, 0.25, 0.5, 1, 2], E0 = 12;   // elevation columns: metres below 12 m
     function key(y) { return st.l === "elev" ? "elev" : st.l + "_" + (y || st.y); }
     function rec(code) { return F.wards[st.c][code] || null; }
     function val(code, y) { var r = rec(code); return r ? r[IX[key(y)]] : null; }
@@ -82,6 +82,7 @@
       legend.appendChild(H.el("div", "hs-lg-t", el ? fx("lgE") : fx("lgD")));
       var rw = H.el("div", "hs-lg-ramp"); (el ? BLUE.slice().reverse() : BLUE).forEach(function (c) { var s = H.el("span", "hs-lg-sw"); s.style.background = c; rw.appendChild(s); }); legend.appendChild(rw);
       var tk = H.el("div", "hs-lg-ticks"); br.forEach(function (t, i) { var s = H.el("span", null, H.nf(t, t < 1 ? 2 : 0)); s.style.left = ((i + 1) / BLUE.length * 100) + "%"; tk.appendChild(s); }); legend.appendChild(tk);
+      if (el) legend.appendChild(H.el("div", "hs-lg-few", fx("hgtE")));
       if (!el) { var fw = H.el("div", "hs-lg-few"), sw = H.el("span", "hs-lg-sw"); sw.style.cssText = "display:inline-block;width:0.9rem;height:0.65rem;background:#efeee9;border:1px solid #d6d3c9;margin-right:0.35rem"; fw.appendChild(sw); fw.appendChild(H.el("span", null, fx("noFl"))); legend.appendChild(fw); }
     }
     var map = null, cx = null, ek = 0, timer = 0, col = null;
@@ -90,7 +91,7 @@
     function colours() { var c = colBy(st.l === "elev" ? "k" : st.y === "base" ? "kb" : "k5"); map.setPaintProperty("fw-fill", "fill-color", c); map.setPaintProperty("fw-3d", "fill-extrusion-color", c); }
     function vis() {
       if (!map) return;
-      var cols = M3.st.v === "3d" && st.l !== "elev";   // ground elevation is drawn flat: tall columns would point at the high, dry wards
+      var cols = M3.st.v === "3d";   // elevation columns stand for low ground (metres below 12 m), so the tall ones are the low wards
       map.setLayoutProperty("fw-3d", "visibility", cols ? "visible" : "none");
       map.setPaintProperty("fw-fill", "fill-opacity", cols ? 0.55 : 0.88);
     }
@@ -101,7 +102,7 @@
       if (!el) g.features.forEach(function (f) { mx = Math.max(mx, val(f.properties.code, "base") || 0, val(f.properties.code, "2050") || 0); });
       var FW = g.features.map(function (f, i) {
         var p = f.properties, pr = { code: p.code, name: p.name, k: -1, kb: -1, k5: -1, hb: 0, h5: 0 };
-        if (el) pr.k = cls(val(p.code));
+        if (el) { var v0 = val(p.code); pr.k = cls(v0); pr.hb = pr.h5 = v0 == null ? 0 : Math.max(0, E0 - v0) / E0 * 2500; }   // lower ground, taller column
         else {
           var b = val(p.code, "base"), t = val(p.code, "2050");
           pr.kb = cls(b, shr(p.code, "base")); pr.k5 = cls(t, shr(p.code, "2050")); pr.hb = b > 0 ? b / mx * 2500 : 0; pr.h5 = t > 0 ? t / mx * 2500 : 0;

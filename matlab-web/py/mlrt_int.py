@@ -251,7 +251,11 @@ def _neg(a):
     return _neg_int0(a)
 
 def _int_cat(items, axis):
-    cls = next(x.cls for x in items if type(x) is MInt)
+    if any(type(x) is str for x in items):
+        conv = [_r(x.a.astype(float)) if type(x) is MInt else x for x in items]
+        return (_hcat_int0 if axis == 1 else _vcat_int0)(conv)
+    ints = [x.cls for x in items if type(x) is MInt and x.cls != 'single']
+    cls = ints[0] if ints else 'single'
     parts = []
     for x in items:
         if type(x) is np.ndarray and x.size == 0:
@@ -539,6 +543,8 @@ _mat2str_i0 = _BI['mat2str']
 @bi('mat2str')
 def _b_mat2str_i(x, *a, nargout=1):
     if type(x) is MInt:
+        if x.cls == 'single' and not a:
+            a = (8.0,)
         return '%s(%s)' % (x.cls, _mat2str_i0(_n(x), *a, nargout=1))
     return _mat2str_i0(x, *a, nargout=nargout)
 _INT_RAW.add('mat2str')

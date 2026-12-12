@@ -754,6 +754,8 @@ def _aidx(A, args):
             if k is COLON:
                 sl.append(slice(None)); oshape.append(shp[d])
             elif type(k) is float:
+                if not (k >= 1 and k < 9e15):
+                    raise _badidx(k, d + 1)
                 kk = int(k)
                 if kk != k or kk < 1:
                     raise _badidx(k, d + 1)
@@ -807,14 +809,14 @@ def _idx(A, args, nargout=1):
         n = len(args)
         if n == 2 and A.ndim == 2:
             i, j = args
-            if type(i) is float and type(j) is float:
+            if type(i) is float and type(j) is float and 1.0 <= i < 9e15 and 1.0 <= j < 9e15:
                 ii = int(i)
                 jj = int(j)
                 if ii == i and jj == j and 1 <= ii <= A.shape[0] and 1 <= jj <= A.shape[1]:
                     return A.item(ii - 1, jj - 1)
         elif n == 1:
             k = args[0]
-            if type(k) is float:
+            if type(k) is float and 1.0 <= k < 9e15:
                 kk = int(k)
                 if kk == k and 1 <= kk <= A.size:
                     if A.ndim == 2:
@@ -1206,7 +1208,7 @@ def _assign_val(A, args, rhs, own):
     if type(R) is float and A.dtype == float:
         if n == 2 and A.ndim == 2:
             i, j = args
-            if type(i) is float and type(j) is float:
+            if type(i) is float and type(j) is float and 1.0 <= i < 9e15 and 1.0 <= j < 9e15:
                 ii, jj = int(i), int(j)
                 if ii == i and jj == j and 1 <= ii <= A.shape[0] and 1 <= jj <= A.shape[1]:
                     if not own:
@@ -1215,7 +1217,7 @@ def _assign_val(A, args, rhs, own):
                     return A
         elif n == 1 and A.ndim == 2:
             k = args[0]
-            if type(k) is float:
+            if type(k) is float and 1.0 <= k < 9e15:
                 kk = int(k)
                 if kk == k and 1 <= kk <= A.size:
                     if not own:

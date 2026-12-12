@@ -32,7 +32,7 @@ _fast_bin('_mldiv', lambda a, b: b / a, lambda a, b: a != 0.0)
 def _fast_pow(opname):
     base = globals()[opname]
     def w(a, b):
-        if type(a) is _FL and type(b) is _FL and (a > 0.0 or (b == int(b) and abs(b) < 1e9 and (a != 0.0 or b >= 0))):
+        if type(a) is _FL and type(b) is _FL and (a > 0.0 or (abs(b) < 1e9 and b == int(b) and (a != 0.0 or b >= 0))):
             try:
                 return a ** b
             except OverflowError:
@@ -72,13 +72,13 @@ def _idx(A, args, nargout=1):
         n = len(args)
         if n == 1:
             k = args[0]
-            if type(k) is _FL:
+            if type(k) is _FL and 1.0 <= k < 9e15:
                 i = int(k)
-                if i == k and 1 <= i and (A.shape[0] == 1 or A.shape[1] == 1) and i <= A.size:
+                if i == k and (A.shape[0] == 1 or A.shape[1] == 1) and i <= A.size:
                     return A.item(i - 1)
         elif n == 2:
             k1, k2 = args
-            if type(k1) is _FL and type(k2) is _FL:
+            if type(k1) is _FL and type(k2) is _FL and 1.0 <= k1 < 9e15 and 1.0 <= k2 < 9e15:
                 i, j = int(k1), int(k2)
                 if i == k1 and j == k2 and 1 <= i <= A.shape[0] and 1 <= j <= A.shape[1]:
                     return A.item(i - 1, j - 1)
@@ -104,26 +104,26 @@ def _fmin(a, b=None):
         return a
     return a if a <= b else b
 def _fround(a):
-    return float(math.floor(abs(a) + 0.5)) * (1.0 if a >= 0 else -1.0) if a == a and abs(a) != float('inf') else a
+    if a != a or abs(a) == float('inf'):
+        return a
+    r = float(math.floor(abs(a)))
+    if abs(a) - r >= 0.5:
+        r += 1.0
+    return r if a >= 0 else -r
 def _ffix(a):
     return float(math.trunc(a)) if a == a and abs(a) != float('inf') else a
 def _fmod(a, b):
     if b == 0.0:
         return a
-    if a != a or b != b or abs(a) == float('inf'):
-        return float('nan')
-    if abs(b) == float('inf'):
+    if abs(b) == float('inf') and abs(a) != float('inf') and a == a:
         return a if (a == 0 or (a > 0) == (b > 0)) else b
-    r = math.fmod(a, b)
-    if r != 0 and (r < 0) != (b < 0):
-        r += b
-    return r
+    return a - math.floor(a / b) * b if (a == a and b == b and abs(a) != float('inf')) else float('nan')
 def _frem(a, b):
     if b == 0.0 or a != a or b != b or abs(a) == float('inf'):
         return float('nan')
     if abs(b) == float('inf'):
         return a
-    return math.fmod(a, b)
+    return a - math.trunc(a / b) * b
 def _fsqrt(a):
     if a < 0:
         raise ValueError
@@ -161,12 +161,12 @@ def _asgn(V, name, args, rhs):
     rc = sys.getrefcount(A)
     if type(A) is _ND and type(rhs) is _FL and type(args) is list and A.dtype.kind == 'f' and A.ndim == 2 and _owned(A, rc):
         n = len(args)
-        if n == 1 and type(args[0]) is _FL and (A.shape[0] == 1 or A.shape[1] == 1):
+        if n == 1 and type(args[0]) is _FL and 1.0 <= args[0] < 9e15 and (A.shape[0] == 1 or A.shape[1] == 1):
             i = int(args[0])
             if i == args[0] and 1 <= i <= A.size:
                 A.flat[i - 1] = rhs
                 return A
-        elif n == 2 and type(args[0]) is _FL and type(args[1]) is _FL:
+        elif n == 2 and type(args[0]) is _FL and type(args[1]) is _FL and 1.0 <= args[0] < 9e15 and 1.0 <= args[1] < 9e15:
             i, j = int(args[0]), int(args[1])
             if i == args[0] and j == args[1] and 1 <= i <= A.shape[0] and 1 <= j <= A.shape[1]:
                 A[i - 1, j - 1] = rhs

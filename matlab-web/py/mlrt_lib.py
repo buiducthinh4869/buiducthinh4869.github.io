@@ -388,7 +388,7 @@ def _b_mod(a, b, nargout=1):
     with np.errstate(all='ignore'):
         r = A - np.floor(A / B) * B
         r = np.where(B == 0, A, r)
-        r = np.where(np.isinf(B) & np.isfinite(A), np.where(np.sign(A) == np.sign(B), A, B) if True else r, r)
+        r = np.where(np.isinf(B) & np.isfinite(A), np.where((np.sign(A) == np.sign(B)) | (A == 0), A, B), r)
     return _r(np.asarray(r))
 @bi('rem')
 def _b_rem(a, b, nargout=1):
@@ -2720,7 +2720,11 @@ def _b_feof(fid, nargout=1):
 @bi('fileread')
 def _b_fileread(name, nargout=1): return _fs_read_text(name)
 @bi('isfile')
-def _b_isfile(name, nargout=1): return _s(name).split('/')[-1] in _FS
+def _b_isfile(name, nargout=1):
+    n = _s(name).replace('\\', '/')
+    for pre in ('/MATLAB Drive/', './'):
+        if n.startswith(pre): n = n[len(pre):]
+    return n in _FS
 @bi('save')
 def _b_save(*a, nargout=1):
     from scipy import io as sio

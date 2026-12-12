@@ -426,3 +426,77 @@ def _csassign(cur, kind, arg, vals):
         out = out.reshape(shape, order='F') if len(shape) == 2 else out
     return _setv(C, False, [('()', arg)], MCell(out))
 _init_ns()
+
+# ---- exact 64-bit integer arithmetic (+ - *), integer colon ranges, zeros/ones/eye with a class name, mat2str
+def _int64_exact(op, a, b, cls):
+    lo, hi, dt = _INTR[cls]
+    def ints(x):
+        if type(x) is MInt:
+            return np.vectorize(int, otypes=[object])(x.a)
+        v = np.asarray(_n(x), dtype=float)
+        if not np.all(v == np.round(v)):
+            return None
+        return np.vectorize(lambda t: int(t), otypes=[object])(v.reshape(v.shape if v.ndim == 2 else (1, -1)))
+    A, B = ints(a), ints(b)
+    if A is None or B is None:
+        return None
+    try:
+        R = op(A, B)
+    except ValueError:
+        raise _err_sizes(a, b)
+    R = np.vectorize(lambda t: hi if t > hi else (lo if t < lo else t), otypes=[object])(R)
+    out = np.empty(R.shape, dtype=dt)
+    for idx in np.ndindex(*R.shape):
+        out[idx] = R[idx]
+    return MInt(out, cls)
+
+for _i64op, _pyop in (('_plus', _op.add), ('_minus', _op.sub), ('_times', _op.mul)):
+    def _mk64(base, pyop):
+        def w(a, b):
+            if (type(a) is MInt and a.cls in ('int64', 'uint64')) or (type(b) is MInt and b.cls in ('int64', 'uint64')):
+                cls = _int_cls2(a, b)
+                r = _int64_exact(pyop, a, b, cls)
+                if r is not None:
+                    return r
+            return base(a, b)
+        return w
+    globals()[_i64op] = _mk64(globals()[_i64op], _pyop)
+
+_dispint64_str = _int_str
+def _int_str(x):
+    return _dispint64_str(x)
+
+_rng_int0 = _rng
+def _rng(a, b):
+    if type(a) is MInt or type(b) is MInt:
+        cls = a.cls if type(a) is MInt else b.cls
+        return _to_int(_rng_int0(_n(a) if type(a) is MInt else a, _n(b) if type(b) is MInt else b), cls)
+    return _rng_int0(a, b)
+
+_rng3_int0 = _rng3
+def _rng3(a, s, b):
+    if any(type(v) is MInt for v in (a, s, b)):
+        cls = next(v.cls for v in (a, s, b) if type(v) is MInt)
+        return _to_int(_rng3_int0(*[(_n(v) if type(v) is MInt else v) for v in (a, s, b)]), cls)
+    return _rng3_int0(a, s, b)
+
+for _zname in ('zeros', 'ones', 'eye'):
+    def _mkzi(base):
+        def w(*a, nargout=1):
+            if a and type(a[-1]) is str and a[-1] in _INTR:
+                return _to_int(base(*a[:-1], nargout=1), a[-1])
+            if len(a) >= 2 and type(a[-2]) is str and a[-2].lower() == 'like' and type(a[-1]) is MInt:
+                return _to_int(base(*a[:-2], nargout=1), a[-1].cls)
+            return base(*a, nargout=nargout)
+        return w
+    _BI[_zname] = _mkzi(_BI[_zname])
+
+_mat2str_i0 = _BI['mat2str']
+@bi('mat2str')
+def _b_mat2str_i(x, *a, nargout=1):
+    if type(x) is MInt:
+        return '%s(%s)' % (x.cls, _mat2str_i0(_n(x), *a, nargout=1))
+    return _mat2str_i0(x, *a, nargout=nargout)
+_INT_RAW.add('mat2str')
+_init_ns()
+_NS['MInt'] = MInt

@@ -252,6 +252,8 @@ def _b_pole(s, nargout=1):
         p = np.linalg.eigvals(s.A) if s.A.size else np.zeros(0)
     else:
         p = np.roots(s.den)
+    p = np.asarray(p, dtype=complex)
+    p = np.where(np.abs(p.imag) <= 1e-9 * np.maximum(1, np.abs(p)), p.real + 0j, p)
     return _r(np.real_if_close(p).reshape(-1, 1)) if p.size else np.zeros((0, 1))
 
 @bi('zero')

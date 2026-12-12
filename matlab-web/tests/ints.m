@@ -21,3 +21,7 @@ assert(mod(int32(10), 3) == 1 && strcmp(class(mod(int32(10), 3)), 'int32'))
 a
 k
 disp('INTS OK')
+b64 = int64(9223372036854775807) - 1; assert(b64 == int64(9223372036854775806))
+assert(strcmp(class(uint8(250):uint8(255)), 'uint8') && strcmp(class(zeros(2, 'int8')), 'int8'))
+assert(strcmp(mat2str(int8([1 2])), 'int8([1 2])'))
+disp('INTS2 OK')

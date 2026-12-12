@@ -40,3 +40,8 @@ H = hess(magic(4)); assert(all(abs(H(3:4, 1)) < 1e-10))
 figure; polarplot(linspace(0, 2*pi, 50), 1 + cos(linspace(0, 2*pi, 50)));
 figure; bar3(magic(3)); figure; imshow(rand(10)); figure; fsurf(@(x, y) x.^2 - y.^2, [-2 2]);
 disp('TB3 OK')
+assert(isequal(filter2([1 1; 1 1], magic(3)), [17 19 13; 21 23 9; 13 11 2]))
+xx = (1:10)'; pw = fit(xx, 2*xx.^1.5, 'power1'); assert(abs(pw.b - 1.5) < 1e-6)
+mp = containers.Map(["a", "b"], [1 2]); assert(mp('b') == 2)
+assert(strcmp(rat(pi), '3 + 1/(7 + 1/16)'))
+disp('TB3b OK')

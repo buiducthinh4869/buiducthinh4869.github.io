@@ -114,7 +114,7 @@ _STR_RAW = set('''string strings isstring isStringScalar class isa numel size le
 char cellstr double struct cell disp display isequal isequaln horzcat vertcat cat repmat reshape transpose ctranspose fliplr flipud rot90
 sort unique ismember convertStringsToChars convertCharsToStrings iscellstr ischar isnumeric islogical isfloat isreal iscell isstruct
 isobject ismissing missing fieldnames setfield getfield jsonencode strings newline squeeze permute circshift flip numArgumentsFromSubscript
-containers.Map num2cell cellfun arrayfun table array2table cell2table splitlines strjoin plus eq ne lt gt le ge isrow iscolumn isvector isscalar
+num2cell cellfun arrayfun table array2table cell2table splitlines strjoin plus eq ne lt gt le ge isrow iscolumn isvector isscalar
 startsWith endsWith contains count replace erase strip pad reverse extractBefore extractAfter extractBetween insertAfter insertBefore upper lower
 strtrim strrep strcat sprintf compose regexprep matches deblank'''.split())
 # text built-ins that give a string back when a string went in
@@ -782,5 +782,13 @@ for _trn in ('_ctr', '_tr'):
             return base(a)
         return w
     globals()[_trn] = _mktr_s(globals()[_trn])
+_init_ns()
+_NS['MStr'] = MStr
+
+_mcall_str0 = _mcall
+def _mcall(S, name, args, nargout=1):
+    if type(args) is list and type(S) is not MObj and type(S) is not MClassRef and (type(S) is not MStruct or (name == 'Map' and type(S.f.get('Map')) is MFunc)) and _has_mstr(args):
+        args = [_arg_plain(x) for x in args]
+    return _mcall_str0(S, name, args, nargout)
 _init_ns()
 _NS['MStr'] = MStr

@@ -74,7 +74,7 @@ def _fit_eval_fn(info):
     cache = info.setdefault('_fn', [None])
     if cache[0] is None:
         args = ','.join(info['coeffs'] + [info['indep']])
-        src = '@(%s) %s' % (args, re.sub(r'(?<![.\w])([\^*/])', r'.\1', info['expr']))
+        src = '@(%s) %s' % (args, re.sub(r'(?<!\.)([\^*/])', r'.\1', info['expr']))
         cache[0] = _BI['str2func'](src)
     return cache[0]
 
@@ -387,11 +387,35 @@ def _b_dec2base(d, base, n=None, nargout=1):
 def _b_base2dec(s, base, nargout=1):
     return float(int(_s(s), int(_f(base))))
 
+def _cfrac(x, tol):
+    # continued fraction expansion as MATLAB's rat: terms rounded to nearest integer
+    terms = []
+    y = x
+    p0, p1, q0, q1 = 1, 0, 0, 1
+    for _ in range(20):
+        a = int(np.round(y)) if np.isfinite(y) else 0
+        terms.append(a)
+        p0, p1 = a * p0 + p1, p0
+        q0, q1 = a * q0 + q1, q0
+        if abs(x - p0 / q0) <= tol or y == a:
+            break
+        y = 1.0 / (y - a)
+    return terms, p0, q0
+
 @bi('rat')
 def _b_rat(x, tol=None, nargout=1):
     from fractions import Fraction
     v = _flat(x).astype(float)
     t = 1e-6 * np.linalg.norm(v, 1) if tol is None else float(_f(tol))
+    if nargout <= 1:
+        outs = []
+        for a in v:
+            terms, _, _ = _cfrac(a, t)
+            s_ = str(terms[-1])
+            for k in reversed(terms[:-1]):
+                s_ = '%d + 1/(%s)' % (k, s_) if s_ != str(terms[-1]) or len(terms) > 2 and False else '%d + 1/%s' % (k, s_) if not s_.startswith('-') else '%d + 1/(%s)' % (k, s_)
+            outs.append(s_)
+        return outs[0] if len(outs) == 1 else MCell(np.array(outs, dtype=object).reshape(-1, 1))
     fr = [Fraction(float(a)).limit_denominator(int(max(1, 1 / max(t, 1e-15)))) for a in v]
     if nargout >= 2:
         A = np.asarray(_n(x), dtype=float)
@@ -834,7 +858,7 @@ def _b_conv2(*a, nargout=1):
 @bi('filter2')
 def _b_filter2(b, x, shape='same', nargout=1):
     B = np.atleast_2d(np.asarray(_n(b), float))
-    return _b_conv2(_r(np.rot90(B, 2)), x, shape)
+    return _b_conv2(x, _r(np.rot90(B, 2)), shape)
 
 @bi('moment')
 def _b_moment(x, order, *a, nargout=1):

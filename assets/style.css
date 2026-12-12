@@ -1684,6 +1684,12 @@ html:not(.js) .housing-teaser > :not(figcaption), .housing-failed .housing-tease
 .hs-mrank-v { font-variant-numeric: tabular-nums; color: var(--muted); }
 .hs-mrank-m { margin-top: 0.2rem; color: var(--muted); font-size: 0.6875rem; }
 .housing .hs-bar .se-seg[hidden] { display: none; }
+.hs-spec { margin: 0.4rem 0 0.6rem; max-width: 40rem; color: var(--muted); font-family: 'Be Vietnam Pro', sans-serif; font-size: 0.8125rem; line-height: 1.5; }
+.hs-spec-s { color: var(--ink); }
+.hs-lg-mt { display: flex; align-items: center; gap: 0.45rem; }
+.hs-lg-msw { display: inline-block; width: 1.6rem; height: 4px; background: #23272b; border-radius: 2px; box-shadow: 0 0 0 3px #c9dbe2; }
+.hs-lg-cov { display: inline-block; width: 0.9rem; height: 0.65rem; margin-right: 0.35rem; background: rgba(31,95,122,0.26); border: 1px solid #1f5f7a; vertical-align: -1px; }
+.hs-lg-sub { margin-top: 0.45rem; padding-top: 0.4rem; border-top: 1px solid var(--rule); opacity: 0.92; }
 .hs-mrank-u { margin: -0.15rem 0 0.2rem; color: var(--muted); font-size: 0.6875rem; }
 .hs-mrank-c { min-width: 2.6rem; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 0.6875rem; }
 .hs-lg-t2 { margin-top: 0.45rem; }

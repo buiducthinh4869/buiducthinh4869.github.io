@@ -19324,3 +19324,3508 @@ def _ws_value(v):
         return '1×1 %s' % _class(v)
     return _ws_value_d2(v)
 _init_ns()
+
+
+# =====================================================================================
+# INTERACTIVE RUN: input / keyboard / pause, Stop without losing the workspace, debugger
+# (breakpoints, step, K>> prompt), drawnow throttling, animatedline
+# The browser side gives a synchronous channel _SYNC[0](op, id, arg) -> str or None
+# (service worker in sw.js); without it these fall back to the old behaviour.
+# =====================================================================================
+import sys as _sys_dbg
+_SYNC = [None]
+_TICKT = [0.0]
+_DBG = {'bps': {}, 'mode': None, 'depth': 0, 'quit': False}
+_TRANSLATE = [None]
+
+def _tick():
+    t = time.time()
+    if t < _TICKT[0]:
+        return
+    _TICKT[0] = t + 0.25
+    s = _SYNC[0]
+    if s is not None:
+        if s('flag', 'intr', None) == '1':
+            raise KeyboardInterrupt()
+
+_bindargs_dbg0 = _bindargs
+def _bindargs(V, a, params, fname):
+    _tick()
+    return _bindargs_dbg0(V, a, params, fname)
+
+def dbg_set_json(js):
+    try:
+        d = json.loads(js)
+    except ValueError:
+        d = {}
+    _DBG['bps'] = {k: set(int(x) for x in v) for k, v in d.items()}
+    _DBG['mode'] = None
+    _DBG['quit'] = False
+
+def _mframes():
+    """MATLAB frames on the Python stack (functions, methods, scripts), innermost first."""
+    out = []
+    f = _sys_dbg._getframe(1)
+    while f is not None:
+        n = f.f_code.co_name
+        if n.startswith('_f_') or n.startswith('_m_') or n.startswith('_s_') or n == '__main__':
+            out.append(f)
+        f = f.f_back
+    return out
+
+def _frame_ws_json(V):
+    rows = []
+    for k in sorted(V, key=lambda s: s.lower()):
+        if k.startswith('_'):
+            continue
+        v = V[k]
+        try:
+            rows.append({'name': k, 'value': _ws_value(v), 'size': _szstr(_shape(v)), 'class': _class(v)})
+        except Exception:
+            rows.append({'name': k, 'value': '?', 'size': '', 'class': type(v).__name__})
+    return json.dumps(rows)
+
+def _dbg_eval(V, src):
+    cb = _TRANSLATE[0]
+    if cb is None:
+        raise MError('The debugger cannot evaluate code here.')
+    code = cb(src, json.dumps(sorted(k for k in V if not k.startswith('_'))))
+    g = _NS
+    exec(compile(code, '<K>>', 'exec'), g)
+    main = g.pop('__main__', None)
+    if main is not None:
+        main(V)
+
+def _dbg_pause(V, L, F):
+    s = _SYNC[0]
+    if s is None:
+        return
+    _flush_figs()
+    fn = _LN[0]
+    _EMIT[0]('dbstop', json.dumps({'file': F, 'line': L, 'fn': fn, 'ws': _frame_ws_json(V)}))
+    while True:
+        cmd = s('wait', 'dbg', None)
+        if cmd is None or cmd.startswith('\x00INTR') or cmd == 'quit':
+            _DBG['quit'] = True
+            _DBG['mode'] = None
+            raise KeyboardInterrupt()
+        if cmd.startswith('\x00'):
+            continue
+        if cmd.startswith('eval:'):
+            saved = list(_LN)
+            try:
+                _dbg_eval(V, cmd[5:])
+            except KeyboardInterrupt:
+                raise
+            except BaseException as e:
+                txt, msg = _format_error(e)
+                _EMIT[0]('err', txt)
+            finally:
+                _LN[:] = saved
+            _flush_figs()
+            _EMIT[0]('dbvars', _frame_ws_json(V))
+            continue
+        depth = len(_mframes())
+        if cmd == 'cont':
+            _DBG['mode'] = None
+        elif cmd == 'step':
+            _DBG['mode'] = 'step'; _DBG['depth'] = depth
+        elif cmd == 'in':
+            _DBG['mode'] = 'in'
+        elif cmd == 'out':
+            _DBG['mode'] = 'out'; _DBG['depth'] = depth
+        return
+
+def _dbg(V, L, F):
+    _LN[1] = L
+    _tick()
+    m = _DBG['mode']
+    if m is None:
+        b = _DBG['bps'].get(F)
+        if b is None or L not in b:
+            return
+        return _dbg_pause(V, L, F)
+    if m == 'in':
+        return _dbg_pause(V, L, F)
+    d = len(_mframes())
+    if (m == 'step' and d <= _DBG['depth']) or (m == 'out' and d < _DBG['depth']):
+        return _dbg_pause(V, L, F)
+    b = _DBG['bps'].get(F)
+    if b is not None and L in b:
+        return _dbg_pause(V, L, F)
+
+_run_python_dbg0 = run_python
+def run_python(src, context='script'):
+    ok, err = _run_python_dbg0(src, context)
+    if not ok and _DBG.get('quit'):
+        _DBG['quit'] = False
+        return True, ''
+    return ok, err
+
+_eval_hook_setup_dbg0 = eval_hook_setup
+def eval_hook_setup(translate_cb):
+    _TRANSLATE[0] = translate_cb
+    return _eval_hook_setup_dbg0(translate_cb)
+
+def _caller_V():
+    """workspace dict of the innermost MATLAB frame (for input and keyboard)."""
+    for f in _mframes():
+        V = f.f_locals.get('V')
+        if type(V) is dict:
+            return V, f
+    return _BASE, None
+
+@bi('input')
+def _b_input(prompt='', *a, nargout=1):
+    s = _SYNC[0]
+    if s is None:
+        raise MError('Interactive input (input) needs the browser channel, which is not available here (open the site over https in a recent browser). Assign the value directly in your script instead.')
+    _flush_figs()
+    _EMIT[0]('inputreq', json.dumps({'prompt': _s(prompt) if prompt is not None else '', 'kind': 'input'}))
+    r = s('wait', 'input', None)
+    if r is None or r.startswith('\x00INTR'):
+        raise KeyboardInterrupt()
+    if a and _s(a[0]).lower() == 's':
+        return r
+    if not r.strip():
+        return np.zeros((0, 0))
+    V, _ = _caller_V()
+    tmp = dict(V)
+    try:
+        _dbg_eval(tmp, 'mlwebinput__ = ' + r + ';')
+    except MError as e:
+        raise MError('Error in input: %s' % e)
+    return tmp.get('mlwebinput__', np.zeros((0, 0)))
+
+@bi('keyboard')
+def _b_keyboard(nargout=0):
+    if _SYNC[0] is None:
+        raise MError('keyboard needs the browser channel, which is not available here.')
+    V, f = _caller_V()
+    _dbg_pause(V, _LN[1], (_LN[0] or 'command') + '.m')
+    return None
+
+_pause_dbg0 = _BI['pause']
+@bi('pause')
+def _b_pause_sync(t=None, nargout=0):
+    s = _SYNC[0]
+    if s is None:
+        return _pause_dbg0(t, nargout=nargout)
+    _flush_figs()
+    if type(t) is str:
+        return None                               # pause on / off / query
+    if t is None:
+        _EMIT[0]('inputreq', json.dumps({'prompt': '', 'kind': 'pause'}))
+        r = s('wait', 'input', None)
+        if r is None or r.startswith('\x00INTR'):
+            raise KeyboardInterrupt()
+        return None
+    ms = max(0.0, float(_f(t))) * 1000
+    if not np.isfinite(ms):
+        ms = 1e12
+    end = time.time() + ms / 1000
+    while True:
+        left = (end - time.time()) * 1000
+        if left <= 0:
+            break
+        r = s('sleep', 'sleep', min(left, 60000))
+        if r is not None and r.startswith('\x00INTR'):
+            raise KeyboardInterrupt()
+        if s('flag', 'intr', None) == '1':
+            raise KeyboardInterrupt()
+        if r is None:
+            break
+    return None
+
+_DRAWT = [0.0]
+@bi('drawnow', 'refresh')
+def _b_drawnow_t(*a, nargout=0):
+    t = time.time()
+    lim = any(type(x) is str and x.lower() == 'limitrate' for x in a)
+    if lim and t - _DRAWT[0] < 0.05:
+        return None
+    _DRAWT[0] = t
+    _flush_figs()
+    _tick()
+    return None
+
+@bi('animatedline')
+def _b_animatedline(*a, nargout=1):
+    args = list(a)
+    x0, y0 = [], []
+    if len(args) >= 2 and type(args[0]) is not str and type(args[1]) is not str:
+        x0, y0 = list(_flat(args[0]).astype(float)), list(_flat(args[1]).astype(float)); args = args[2:]
+    props = _nv(args)
+    style = {}
+    if 'color' in props:
+        style['color'] = _color(props.pop('color'))
+    if 'linestyle' in props:
+        ls = _s(props.pop('linestyle'))
+        style['dash'] = {'-': 'solid', '--': 'dash', ':': 'dot', '-.': 'dashdot', 'none': 'none'}.get(ls, 'solid')
+    if 'marker' in props:
+        style['marker'] = _s(props.pop('marker'))
+    maxp = props.pop('maximumnumpoints', None)
+    ax = _gca()
+    h = _add_line(ax, np.array(x0), np.array(y0), style, props)
+    tr = _HANDLES[h][1]
+    tr['maxp'] = int(_f(maxp)) if maxp is not None else None
+    _touch()
+    return h
+
+@bi('addpoints')
+def _b_addpoints(h, x, y, z=None, nargout=0):
+    ob = _HANDLES.get(float(_f(h)))
+    if ob is None or ob[0] != 'tr':
+        raise MError('Invalid animatedline handle.')
+    tr = ob[1]
+    xs = [float(v) for v in _flat(x)]; ys = [float(v) for v in _flat(y)]
+    tr['x'] = list(tr.get('x') or []) + xs
+    tr['y'] = list(tr.get('y') or []) + ys
+    if tr.get('maxp'):
+        tr['x'] = tr['x'][-tr['maxp']:]; tr['y'] = tr['y'][-tr['maxp']:]
+    _DIRTY.update(_FIGS.keys())
+    return None
+
+@bi('clearpoints')
+def _b_clearpoints(h, nargout=0):
+    ob = _HANDLES.get(float(_f(h)))
+    if ob is not None and ob[0] == 'tr':
+        ob[1]['x'] = []; ob[1]['y'] = []
+        _DIRTY.update(_FIGS.keys())
+    return None
+
+@bi('getpoints')
+def _b_getpoints(h, nargout=2):
+    ob = _HANDLES.get(float(_f(h)))
+    tr = ob[1]
+    return _r(np.array([tr.get('x') or []], dtype=float)), _r(np.array([tr.get('y') or []], dtype=float))
+
+@bi('waitbar')
+def _b_waitbar(x, *a, nargout=1):
+    msg = next((_s(v) for v in a if type(v) is str), '')
+    p = float(_f(x))
+    bar = '#' * int(round(p * 30))
+    _EMIT[0]('info', '[%-30s] %3d%%  %s\n' % (bar, int(round(p * 100)), msg))
+    return 0.0
+
+for _dbnm in ('dbcont', 'dbstep', 'dbquit', 'dbstop', 'dbclear', 'dbstatus', 'dbstack'):
+    def _mkdbstub(nm):
+        def f(*a, nargout=0):
+            if nm == 'dbstack':
+                fr = _mframes()
+                lines = ['> In %s (line %s)' % (_LN[0], _LN[1])] if fr else []
+                _out('\n'.join(lines) + ('\n' if lines else ''))
+                return None
+            raise MError("'%s' works at the K>> prompt or in the Command Window (breakpoints are set by clicking the editor's left margin)." % nm)
+        return f
+    _BI[_dbnm] = _mkdbstub(_dbnm)
+
+_init_ns()
+
+
+# =====================================================================================
+# STRING ARRAYS ("double quotes"): class string with concatenation by +, element-wise
+# comparison, string arrays from [ ], indexing (), {}, display, and the modern text functions.
+# Built-in functions receive char / cellstr (converted at the call boundary) unless they know
+# strings; text functions give strings back when a string went in, as in MATLAB.
+# =====================================================================================
+class MStr(object):
+    __slots__ = ('a',)
+    def __init__(self, a):
+        self.a = a          # 2-D numpy object array of python str (None = <missing>)
+
+def _S(txt):
+    a = np.empty((1, 1), dtype=object)
+    a[0, 0] = txt
+    return MStr(a)
+
+def _str_arr(items, shape):
+    a = np.empty(shape, dtype=object)
+    flat = list(items)
+    for k, v in enumerate(flat):
+        a.flat[k] = v
+    return MStr(a)
+
+def _num2s(x):
+    """number -> text as MATLAB's string()/num2str does for a scalar"""
+    if type(x) is bool or type(x) is np.bool_:
+        return 'true' if x else 'false'
+    if isinstance(x, complex):
+        return _num2s(x.real) + ('+' if x.imag >= 0 else '-') + _num2s(abs(x.imag)) + 'i'
+    v = float(x)
+    if np.isnan(v):
+        return 'NaN'
+    if np.isinf(v):
+        return 'Inf' if v > 0 else '-Inf'
+    if v == int(v) and abs(v) < 1e15:
+        return '%d' % int(v)
+    d = int(math.floor(math.log10(abs(v)))) if v != 0 else 0
+    n = max(d + 5, 5)
+    return ('%.' + str(n) + 'g') % v
+
+def _to_mstr(x):
+    """convert any text-like or numeric value to a string array"""
+    t = type(x)
+    if t is MStr:
+        return x
+    if t is str:
+        return _S(x)
+    if t is MCell:
+        out = np.empty(x.a.shape, dtype=object)
+        for idx in np.ndindex(*x.a.shape):
+            v = x.a[idx]
+            if type(v) is str:
+                out[idx] = v
+            elif type(v) is MStr and v.a.size == 1:
+                out[idx] = v.a.flat[0]
+            elif type(v) is np.ndarray and v.size == 0:
+                out[idx] = ''
+            else:
+                try:
+                    out[idx] = _num2s(_f(v))
+                except Exception:
+                    raise MError('Unable to convert the cell element to a string: all elements must be text or scalars.')
+        if out.ndim != 2:
+            out = out.reshape(1, -1)
+        return MStr(out)
+    if t is float or t is int or t is bool or t is complex or isinstance(x, (np.floating, np.integer, np.bool_)):
+        return _S(_num2s(x))
+    if t is np.ndarray:
+        if x.dtype.kind in 'US':
+            return _S(str(x))
+        A = x if x.ndim == 2 else x.reshape(1, -1)
+        out = np.empty(A.shape, dtype=object)
+        for idx in np.ndindex(*A.shape):
+            out[idx] = _num2s(A[idx])
+        return MStr(out)
+    if type(x).__name__ in ('MDatetime', 'MDuration', 'MCalDur'):
+        c = _BI['char'](x)
+        return _S(c) if type(c) is str else _to_mstr(c)
+    raise MError('Conversion to string from %s is not possible.' % _class(x))
+
+def _mstr_cell(s):
+    """string array -> cellstr (same shape); <missing> -> ''"""
+    c = np.empty(s.a.shape, dtype=object)
+    for idx in np.ndindex(*s.a.shape):
+        v = s.a[idx]
+        c[idx] = '' if v is None else v
+    return MCell(c)
+
+def _arg_plain(x):
+    """argument for a built-in that does not know strings: scalar -> char, array -> cellstr"""
+    if type(x) is MStr:
+        if x.a.size == 1:
+            v = x.a.flat[0]
+            return '' if v is None else v
+        return _mstr_cell(x)
+    if type(x) is MCell and x.a.size and any(type(v) is MStr for v in x.a.flat):
+        c = np.empty(x.a.shape, dtype=object)
+        for idx in np.ndindex(*x.a.shape):
+            c[idx] = _arg_plain(x.a[idx])
+        return MCell(c)
+    return x
+
+def _back_str(r):
+    """result of a text function -> string (char -> scalar, cellstr -> array)"""
+    if type(r) is str:
+        return _S(r)
+    if type(r) is MCell and all(type(v) is str for v in r.a.flat):
+        return _to_mstr(r)
+    return r
+
+# built-ins that take strings as they are
+_STR_RAW = set('''string strings isstring isStringScalar class isa numel size length isempty ndims strlength join split compose
+char cellstr double struct cell disp display isequal isequaln horzcat vertcat cat repmat reshape transpose ctranspose fliplr flipud rot90
+sort unique ismember convertStringsToChars convertCharsToStrings iscellstr ischar isnumeric islogical isfloat isreal iscell isstruct
+isobject ismissing missing fieldnames setfield getfield jsonencode strings newline squeeze permute circshift flip numArgumentsFromSubscript
+containers.Map num2cell cellfun arrayfun table array2table cell2table splitlines strjoin plus eq ne lt gt le ge isrow iscolumn isvector isscalar
+startsWith endsWith contains count replace erase strip pad reverse extractBefore extractAfter extractBetween insertAfter insertBefore upper lower
+strtrim strrep strcat sprintf compose regexprep matches deblank'''.split())
+# text built-ins that give a string back when a string went in
+_STR_BACK = set('''upper lower strtrim strrep regexprep sprintf strcat strjoin deblank replace erase strip pad reverse extractBefore extractAfter
+extractBetween insertAfter insertBefore'''.split())
+# fprintf-like: string arrays expand into one argument per element
+_STR_EXPAND = set('fprintf sprintf error warning disp_str num2str assert'.split())
+
+def _has_mstr(args):
+    for x in args:
+        if type(x) is MStr:
+            return True
+        if type(x) is MCell and x.a.size < 64 and any(type(v) is MStr for v in x.a.flat):
+            return True
+    return False
+
+_call_str0 = _call
+def _call(name, args, nargout=1):
+    if type(args) is list and args and _has_mstr(args):
+        f = _BI.get(name)
+        if f is not None and _lookup(name) is f and name not in _STR_RAW:
+            plain = []
+            for x in args:
+                if name in _STR_EXPAND and type(x) is MStr and x.a.size > 1:
+                    plain.extend('' if v is None else v for v in x.a.ravel(order='F'))
+                else:
+                    plain.append(_arg_plain(x))
+            r = f(*plain, nargout=nargout)
+            if name in _STR_BACK:
+                if type(r) is tuple:
+                    return (_back_str(r[0]),) + tuple(r[1:])
+                return _back_str(r)
+            return r
+    return _call_str0(name, args, nargout)
+
+# ---- core type hooks
+_shape_str0 = _shape
+def _shape(x):
+    if type(x) is MStr:
+        return x.a.shape
+    return _shape_str0(x)
+
+_class_str0 = _class
+def _class(x):
+    if type(x) is MStr:
+        return 'string'
+    return _class_str0(x)
+
+_cp_str0 = _cp
+def _cp(x):
+    if type(x) is MStr:
+        return MStr(x.a.copy())
+    return _cp_str0(x)
+
+def _qs(v):
+    return '<missing>' if v is None else '"' + v + '"'
+
+def _str_rows(s, indent='    '):
+    a = s.a
+    cols = [[_qs(a[i, j]) for i in range(a.shape[0])] for j in range(a.shape[1])]
+    w = [max(len(x) for x in c) if c else 0 for c in cols]
+    lines = []
+    for i in range(a.shape[0]):
+        lines.append(indent + '    '.join(cols[j][i].ljust(w[j]) for j in range(a.shape[1])).rstrip())
+    return '\n'.join(lines)
+
+_dispstr_str0 = _dispstr
+def _dispstr(name, x):
+    if type(x) is MStr:
+        if x.a.size == 1:
+            return '%s = \n\n    %s\n\n' % (name, _qs(x.a.flat[0]))
+        if x.a.size == 0:
+            return '%s = \n\n  %d×%d empty string array\n\n' % (name, x.a.shape[0], x.a.shape[1])
+        return '%s = \n\n  %d×%d string array\n\n%s\n\n' % (name, x.a.shape[0], x.a.shape[1], _str_rows(x))
+    return _dispstr_str0(name, x)
+
+_summ_str0 = _summ
+def _summ(v, inner=False):
+    if type(v) is MStr:
+        if v.a.size == 1:
+            return _qs(v.a.flat[0])
+        return '%d×%d string' % v.a.shape
+    return _summ_str0(v, inner)
+
+_ws_value_str0 = _ws_value
+def _ws_value(v):
+    if type(v) is MStr:
+        return _qs(v.a.flat[0]) if v.a.size == 1 else '%d×%d string' % v.a.shape
+    return _ws_value_str0(v)
+
+_disp_str0 = _BI['disp']
+@bi('disp')
+def _b_disp_s(x, nargout=0):
+    if type(x) is MStr:
+        if x.a.size == 1:
+            _out(('<missing>' if x.a.flat[0] is None else x.a.flat[0]) + '\n')
+        else:
+            _out(_str_rows(x) + '\n')
+        return None
+    return _disp_str0(x, nargout=nargout)
+
+_t_str0 = _t
+def _t(x):
+    if type(x) is MStr:
+        raise MError('Conversion to logical from string is not possible.')
+    return _t_str0(x)
+
+# ---- operators
+def _str_binop(a, b, fn):
+    A, B = _to_mstr(a), _to_mstr(b)
+    try:
+        sa, sb = np.broadcast_arrays(A.a, B.a)
+    except ValueError:
+        raise _err_sizes(a, b)
+    out = np.empty(sa.shape, dtype=object)
+    for idx in np.ndindex(*sa.shape):
+        out[idx] = fn(sa[idx], sb[idx])
+    return out
+
+_plus_str0 = _plus
+def _plus(a, b):
+    if type(a) is MStr or type(b) is MStr:
+        if (type(a) is MCell) or (type(b) is MCell):
+            raise MError("Operator '+' is not supported for operands of type 'cell'.")
+        return MStr(_str_binop(a, b, lambda x, y: None if x is None or y is None else x + y))
+    return _plus_str0(a, b)
+
+def _str_cmpop(opname, pyop):
+    base = globals()[opname]
+    def w(a, b):
+        if type(a) is MStr or type(b) is MStr:
+            if type(a) is MCell or type(b) is MCell:
+                a = _to_mstr(a) if type(a) is MCell else a
+                b = _to_mstr(b) if type(b) is MCell else b
+            r = _str_binop(a, b, lambda x, y: False if (x is None or y is None) else pyop(x, y))
+            r = r.astype(bool)
+            return bool(r.flat[0]) if r.size == 1 else _r(r)
+        return base(a, b)
+    globals()[opname] = w
+for _on, _po in (('_eq', _op.eq), ('_ne', _op.ne), ('_lt', _op.lt), ('_le', _op.le), ('_gt', _op.gt), ('_ge', _op.ge)):
+    _str_cmpop(_on, _po)
+
+def _cat_str(items, axis):
+    parts = []
+    for x in items:
+        if type(x) is np.ndarray and x.size == 0:
+            continue
+        if type(x) is str and x == '' and False:
+            continue
+        parts.append(_to_mstr(x).a)
+    if not parts:
+        return MStr(np.empty((0, 0), dtype=object))
+    try:
+        return MStr(np.concatenate(parts, axis=axis))
+    except ValueError:
+        raise MError('Dimensions of arrays being concatenated are not consistent.')
+
+_hcat_str0 = _hcat
+def _hcat(items):
+    if any(type(x) is MStr for x in items):
+        return _cat_str(items, 1)
+    return _hcat_str0(items)
+
+_vcat_str0 = _vcat
+def _vcat(items):
+    if any(type(x) is MStr for x in items):
+        return _cat_str(items, 0)
+    return _vcat_str0(items)
+
+# ---- indexing and assignment
+_idx_str0 = _idx
+def _idx(A, args, nargout=1):
+    if type(A) is MStr:
+        if callable(args) and type(args) is not list:
+            args = args(A)
+        r = _aidx(A.a, args)
+        if r.ndim != 2:
+            r = r.reshape(1, -1) if r.ndim < 2 else r.reshape(r.shape[0], -1)
+        return MStr(r)
+    return _idx_str0(A, args, nargout)
+
+_bix_str0 = _bix
+def _bix(C, args):
+    if type(C) is MStr:
+        if callable(args) and type(args) is not list:
+            args = args(C)
+        r = _aidx(C.a, args)
+        if r.size != 1:
+            raise MError('Expected one output from a curly brace indexing expression, but there were %d results.' % r.size)
+        v = r.flat[0]
+        return '' if v is None else v
+    return _bix_str0(C, args)
+
+def _cell_to_mstr(c):
+    out = np.empty(c.a.shape, dtype=object)
+    for idx in np.ndindex(*c.a.shape):
+        v = c.a[idx]
+        if type(v) is str:
+            out[idx] = v
+        elif type(v) is MStr and v.a.size == 1:
+            out[idx] = v.a.flat[0]
+        elif type(v) is np.ndarray and v.size == 0:
+            out[idx] = None
+        else:
+            out[idx] = _to_mstr(v).a.flat[0]
+    if out.ndim != 2:
+        out = out.reshape(1, -1)
+    return MStr(out)
+
+_setv_str0 = _setv
+def _setv(cur, own, path, rhs):
+    if type(cur) is MStr and path and path[0][0] in ('()', '{}') and len(path) == 1:
+        kind = path[0][0]
+        if kind == '()':
+            if type(rhs) is np.ndarray and rhs.size == 0:
+                rc = MCell(np.empty((0, 0), dtype=object))      # deletion s(k) = []
+            else:
+                rc = _mstr_cell(_to_mstr(rhs))
+                rc = MCell(np.array(rc.a, dtype=object))
+                for idx in np.ndindex(*rc.a.shape):
+                    v = _to_mstr(rhs).a[idx] if type(rhs) is MStr else rc.a[idx]
+                    rc.a[idx] = v
+        else:
+            rc = rhs if type(rhs) is str else ('' if (type(rhs) is np.ndarray and rhs.size == 0) else _to_mstr(rhs).a.flat[0])
+        c = _setv_str0(MCell(cur.a.copy()), True, path, rc)
+        return _cell_to_mstr(c)
+    if cur is None and path and path[0][0] in ('()',) and len(path) == 1 and type(rhs) is MStr:
+        c = _setv_str0(None, True, path, MCell(rhs.a.copy()))
+        return _cell_to_mstr(c) if type(c) is MCell else c
+    return _setv_str0(cur, own, path, rhs)
+
+_for_str0 = _for
+def _for(v):
+    if type(v) is MStr:
+        return [MStr(v.a[:, j:j + 1]) for j in range(v.a.shape[1])]
+    return _for_str0(v)
+
+_sw_str0 = _sw
+def _sw(v, c):
+    if type(v) is MStr:
+        v = _arg_plain(v) if v.a.size == 1 else v
+    if type(c) is MStr:
+        return any(_sw(v, x) for x in ([] if c.a.size == 0 else [('' if e is None else e) for e in c.a.flat]))
+    if type(c) is MCell and any(type(x) is MStr for x in c.a.flat):
+        c = MCell(np.array([_arg_plain(x) for x in c.a.flat], dtype=object).reshape(c.a.shape))
+    return _sw_str0(v, c)
+
+_fld_str0 = _fld
+def _fld(S, name):
+    if type(name) is MStr:
+        name = _arg_plain(name)
+    return _fld_str0(S, name)
+
+_s_str0 = _s
+def _s(x):
+    if type(x) is MStr:
+        if x.a.size == 1:
+            return '' if x.a.flat[0] is None else x.a.flat[0]
+        raise MError('Expected a string scalar or character vector.')
+    return _s_str0(x)
+
+# ---- string-aware built-ins
+@bi('string')
+def _b_string(x=None, *a, nargout=1):
+    if x is None:
+        return _S('')
+    return _to_mstr(x)
+
+@bi('strings')
+def _b_strings(*a, nargout=1):
+    if not a:
+        return _S('')
+    dims = [int(v) for v in _flat(a[0])] if len(a) == 1 else [int(_f(v)) for v in a]
+    if len(dims) == 1:
+        dims = dims * 2
+    out = np.empty(tuple(dims[:2]), dtype=object)
+    out[...] = ''
+    return MStr(out)
+
+@bi('isstring')
+def _b_isstring(x, nargout=1):
+    return type(x) is MStr
+
+@bi('isStringScalar')
+def _b_isstringscalar(x, nargout=1):
+    return type(x) is MStr and x.a.size == 1
+
+@bi('strlength')
+def _b_strlength(x, nargout=1):
+    if type(x) is str:
+        return float(len(x))
+    s = _to_mstr(x) if type(x) is not MStr else x
+    out = np.array([[np.nan if v is None else float(len(v)) for v in row] for row in s.a]) if s.a.size else np.zeros(s.a.shape)
+    return _r(out) if out.size != 1 else float(out.flat[0])
+
+def _elementwise_text(x, fn, keep_string=True):
+    """apply fn(str)->value to char / cellstr / string"""
+    if type(x) is str:
+        return fn(x)
+    if type(x) is MStr:
+        vals = np.empty(x.a.shape, dtype=object)
+        for idx in np.ndindex(*x.a.shape):
+            vals[idx] = None if x.a[idx] is None else fn(x.a[idx])
+        if all(type(v) is str or v is None for v in vals.flat):
+            return MStr(vals)
+        if vals.size == 1:
+            return vals.flat[0]
+        return _r(np.array(vals.tolist(), dtype=float if all(type(v) in (float, int) for v in vals.flat) else bool))
+    if type(x) is MCell:
+        vals = np.empty(x.a.shape, dtype=object)
+        for idx in np.ndindex(*x.a.shape):
+            vals[idx] = fn(_s(x.a[idx]))
+        if all(type(v) is str for v in vals.flat):
+            return MCell(vals)
+        return _r(np.array(vals.tolist(), dtype=float if all(type(v) in (float, int) for v in vals.flat) else bool))
+    return fn(_s(x))
+
+def _textfn(name, fn):
+    _BI[name] = lambda x, *a, nargout=1: _elementwise_text(x, lambda s_: fn(s_, *a))
+
+def _pat_list(p):
+    if type(p) is MStr:
+        return ['' if v is None else v for v in p.a.flat]
+    if type(p) is MCell:
+        return [_s(v) for v in p.a.flat]
+    return [_s(p)]
+
+def _ignorecase(a):
+    for i in range(len(a) - 1):
+        if type(a[i]) in (str, MStr) and _s(a[i]).lower() == 'ignorecase':
+            return _t(a[i + 1])
+    return False
+
+_textfn('startsWith', lambda s_, p, *a: any((s_.lower().startswith(q.lower()) if _ignorecase(a) else s_.startswith(q)) for q in _pat_list(p)))
+_textfn('endsWith', lambda s_, p, *a: any((s_.lower().endswith(q.lower()) if _ignorecase(a) else s_.endswith(q)) for q in _pat_list(p)))
+_textfn('contains', lambda s_, p, *a: any(((q.lower() in s_.lower()) if _ignorecase(a) else (q in s_)) for q in _pat_list(p)))
+_textfn('count', lambda s_, p, *a: float(sum(s_.count(q) for q in _pat_list(p))))
+_textfn('erase', lambda s_, p, *a: _erase(s_, _pat_list(p)))
+_textfn('reverse', lambda s_, *a: s_[::-1])
+_textfn('upper', lambda s_, *a: s_.upper())
+_textfn('lower', lambda s_, *a: s_.lower())
+_textfn('strtrim', lambda s_, *a: s_.strip(' \t\n\r\x0b\x0c\x00'))
+_textfn('deblank', lambda s_, *a: s_.rstrip(' \t\n\r\x0b\x0c\x00'))
+
+def _erase(s_, pats):
+    for q in pats:
+        if q:
+            s_ = s_.replace(q, '')
+    return s_
+
+@bi('replace')
+def _b_replace(x, old, new, nargout=1):
+    olds = _pat_list(old); news = _pat_list(new)
+    if len(news) == 1:
+        news = news * len(olds)
+    def f(s_):
+        for o, n in zip(olds, news):
+            s_ = s_.replace(o, n)
+        return s_
+    return _elementwise_text(x, f)
+
+@bi('strip')
+def _b_strip(x, side='both', ch=None, nargout=1):
+    sd = _s(side).lower() if type(side) in (str, MStr) and _s(side).lower() in ('both', 'left', 'right') else 'both'
+    chars = _s(ch) if ch is not None else (_s(side) if type(side) in (str, MStr) and _s(side).lower() not in ('both', 'left', 'right') else None)
+    def f(s_):
+        if sd == 'left':
+            return s_.lstrip(chars) if chars else s_.lstrip()
+        if sd == 'right':
+            return s_.rstrip(chars) if chars else s_.rstrip()
+        return s_.strip(chars) if chars else s_.strip()
+    return _elementwise_text(x, f)
+
+@bi('pad')
+def _b_pad(x, *a, nargout=1):
+    n = None; side = 'right'; ch = ' '
+    for v in a:
+        if type(v) in (str, MStr):
+            t = _s(v)
+            if t.lower() in ('left', 'right', 'both'):
+                side = t.lower()
+            else:
+                ch = t
+        else:
+            n = int(_f(v))
+    if n is None:
+        L = [len(v) for v in (x.a.flat if type(x) is MStr else (x.a.flat if type(x) is MCell else [_s(x)])) if v is not None]
+        n = max(L) if L else 0
+    def f(s_):
+        k = max(n - len(s_), 0)
+        if side == 'left':
+            return ch * k + s_
+        if side == 'both':
+            return ch * (k // 2) + s_ + ch * (k - k // 2)
+        return s_ + ch * k
+    return _elementwise_text(x, f)
+
+def _pos_or_pat(s_, p, after):
+    if type(p) in (float, int) or (type(p) is np.ndarray and p.dtype.kind == 'f'):
+        k = int(_f(p))
+        return k if after else k - 1
+    q = _s(p)
+    j = s_.find(q)
+    if j < 0:
+        return None
+    return j + len(q) if after else j
+
+@bi('extractBefore')
+def _b_extractBefore(x, p, nargout=1):
+    def f(s_):
+        j = _pos_or_pat(s_, p, False)
+        return None if j is None else s_[:j]
+    return _elementwise_text(x, lambda s_: f(s_) if f(s_) is not None else '')
+
+@bi('extractAfter')
+def _b_extractAfter(x, p, nargout=1):
+    def f(s_):
+        j = _pos_or_pat(s_, p, True)
+        return '' if j is None else s_[j:]
+    return _elementwise_text(x, f)
+
+@bi('extractBetween')
+def _b_extractBetween(x, p1, p2, *a, nargout=1):
+    def f(s_):
+        if type(p1) in (float, int):
+            return s_[int(_f(p1)) - 1:int(_f(p2))]
+        q1, q2 = _s(p1), _s(p2)
+        i = s_.find(q1)
+        if i < 0:
+            return ''
+        i += len(q1)
+        j = s_.find(q2, i)
+        return '' if j < 0 else s_[i:j]
+    return _elementwise_text(x, f)
+
+@bi('insertAfter')
+def _b_insertAfter(x, p, new, nargout=1):
+    def f(s_):
+        j = _pos_or_pat(s_, p, True)
+        return s_ if j is None else s_[:j] + _s(new) + s_[j:]
+    return _elementwise_text(x, f)
+
+@bi('insertBefore')
+def _b_insertBefore(x, p, new, nargout=1):
+    def f(s_):
+        j = _pos_or_pat(s_, p, False)
+        return s_ if j is None else s_[:j] + _s(new) + s_[j:]
+    return _elementwise_text(x, f)
+
+@bi('split')
+def _b_split(x, delim=None, *a, nargout=1):
+    ds = _pat_list(delim) if delim is not None else None
+    def parts(s_):
+        if ds is None:
+            return s_.split()
+        pat = '|'.join(re.escape(d) for d in sorted(ds, key=len, reverse=True))
+        return re.split(pat, s_)
+    if type(x) is MStr and x.a.size == 1 or type(x) is str:
+        p = parts(_s(x))
+        out = np.empty((len(p), 1), dtype=object)
+        for i, v in enumerate(p):
+            out[i, 0] = v
+        return MStr(out) if type(x) is MStr else MCell(out)
+    items = [_s(v) for v in (x.a.flat if type(x) in (MStr, MCell) else [x])]
+    P = [parts(v) for v in items]
+    if len(set(len(p) for p in P)) != 1:
+        raise MError('Element %d of the text contains a different number of delimiters.' % 1)
+    out = np.empty((len(P), len(P[0])), dtype=object)
+    for i, p in enumerate(P):
+        for j, v in enumerate(p):
+            out[i, j] = v
+    return MStr(out) if type(x) is MStr else MCell(out)
+
+@bi('splitlines')
+def _b_splitlines(x, nargout=1):
+    p = re.split(r'\r\n|\n|\r', _s(x))
+    out = np.empty((len(p), 1), dtype=object)
+    for i, v in enumerate(p):
+        out[i, 0] = v
+    return MStr(out) if type(x) is MStr else MCell(out)
+
+@bi('join')
+def _b_join(x, delim=' ', *a, nargout=1):
+    if type(x) in (str,):
+        return x
+    s = x if type(x) is MStr else _to_mstr(x)
+    d = _s(delim)
+    if s.a.ndim == 2 and s.a.shape[0] > 1 and s.a.shape[1] > 1:
+        out = np.empty((s.a.shape[0], 1), dtype=object)
+        for i in range(s.a.shape[0]):
+            out[i, 0] = d.join('' if v is None else v for v in s.a[i])
+        return MStr(out)
+    r = d.join('' if v is None else v for v in s.a.ravel(order='F'))
+    return _S(r) if type(x) is MStr else r
+
+@bi('compose')
+def _b_compose(fmt, *a, nargout=1):
+    f = _s(fmt)
+    if not a:
+        return _S(_BI['sprintf'](f))
+    cols = [np.asarray(_n(v), dtype=float).reshape(-1, 1) if type(v) not in (str, MStr, MCell) else None for v in a]
+    if any(c is None for c in cols):
+        return _S(_BI['sprintf'](f, *[_arg_plain(v) for v in a]))
+    A = np.hstack([np.asarray(_n(v), dtype=float).reshape(-1, 1) if np.asarray(_n(v)).size > 1 or True else None for v in a]) if len(a) > 1 else np.asarray(_n(a[0]), dtype=float)
+    if A.ndim == 1:
+        A = A.reshape(1, -1)
+    rows = A.shape[0]
+    out = np.empty((rows, 1), dtype=object)
+    for i in range(rows):
+        out[i, 0] = _BI['sprintf'](f, *[float(v) for v in A[i]])
+    return MStr(out)
+
+@bi('newline')
+def _b_newline(nargout=1):
+    return '\n'
+
+@bi('convertStringsToChars')
+def _b_cs2c(*a, nargout=1):
+    r = [_arg_plain(x) for x in a]
+    return tuple(r[:max(nargout, 1)]) if nargout > 1 else r[0]
+
+@bi('convertCharsToStrings')
+def _b_cc2s(*a, nargout=1):
+    r = [_to_mstr(x) if type(x) in (str, MCell) else x for x in a]
+    return tuple(r[:max(nargout, 1)]) if nargout > 1 else r[0]
+
+def _raw_wrap(name, fn):
+    base = _BI.get(name)
+    def w(*a, nargout=1):
+        if any(type(x) is MStr for x in a):
+            return fn(base, *a, nargout=nargout)
+        if base is None:
+            raise MError("Undefined function '%s'." % name)
+        return base(*a, nargout=nargout)
+    _BI[name] = w
+
+_raw_wrap('char', lambda b, x, *a, nargout=1: _arg_plain(x) if x.a.size == 1 else _char_rows([('' if v is None else v) for v in x.a.ravel(order='F')]))
+_raw_wrap('cellstr', lambda b, x, nargout=1: _mstr_cell(x))
+_raw_wrap('double', lambda b, x, nargout=1: _elementwise_double(x))
+_raw_wrap('numel', lambda b, x, *a, nargout=1: float(x.a.size))
+_raw_wrap('length', lambda b, x, nargout=1: float(max(x.a.shape) if x.a.size else 0))
+_raw_wrap('isempty', lambda b, x, nargout=1: x.a.size == 0)
+_raw_wrap('ndims', lambda b, x, nargout=1: 2.0)
+_raw_wrap('ischar', lambda b, x, nargout=1: False)
+_raw_wrap('iscellstr', lambda b, x, nargout=1: False)
+_raw_wrap('isnumeric', lambda b, x, nargout=1: False)
+_raw_wrap('ismissing', lambda b, x, *a, nargout=1: _r(np.vectorize(lambda v: v is None, otypes=[bool])(x.a)) if x.a.size != 1 else x.a.flat[0] is None)
+_raw_wrap('strjoin', lambda b, x, d=' ', nargout=1: _S(_s(d).join('' if v is None else v for v in x.a.ravel(order='F'))))
+_raw_wrap('strcat', lambda b, *a, nargout=1: _strcat_s(a))
+_raw_wrap('sprintf', lambda b, fmt, *a, nargout=1: _S(b(_s(fmt) if type(fmt) is MStr else fmt, *_expand_plain(a))) if type(fmt) is MStr else b(fmt, *_expand_plain(a)))
+_raw_wrap('regexprep', lambda b, *a, nargout=1: _back_str(b(*[_arg_plain(x) for x in a])) if type(a[0]) is MStr else b(*[_arg_plain(x) for x in a]))
+_raw_wrap('matches', lambda b, x, p, *a, nargout=1: _elementwise_text(x, lambda s_: any(s_ == q for q in _pat_list(p))))
+_raw_wrap('repmat', lambda b, x, *a, nargout=1: MStr(np.tile(x.a, tuple([int(_f(v)) for v in (a if len(a) > 1 else (list(_flat(a[0])) if np.asarray(_n(a[0])).size > 1 else [a[0], a[0]]))][:2]))))
+_raw_wrap('reshape', lambda b, x, *a, nargout=1: MStr(x.a.reshape(tuple(int(_f(v)) for v in (a if len(a) > 1 else _flat(a[0]))), order='F')))
+_raw_wrap('transpose', lambda b, x, nargout=1: MStr(x.a.T.copy()))
+_raw_wrap('ctranspose', lambda b, x, nargout=1: MStr(x.a.T.copy()))
+_raw_wrap('fliplr', lambda b, x, nargout=1: MStr(x.a[:, ::-1].copy()))
+_raw_wrap('flipud', lambda b, x, nargout=1: MStr(x.a[::-1, :].copy()))
+_raw_wrap('isequal', lambda b, *a, nargout=1: all(_str_same(a[0], y) for y in a[1:]))
+_raw_wrap('isequaln', lambda b, *a, nargout=1: all(_str_same(a[0], y) for y in a[1:]))
+_raw_wrap('ismember', lambda b, x, s, *a, nargout=1: b(_arg_plain(x), _arg_plain(s) if type(s) is not MStr or s.a.size > 1 else MCell(np.array([[_arg_plain(s)]], dtype=object)), *a, nargout=nargout))
+_raw_wrap('unique', lambda b, x, *a, nargout=1: _back_tuple(b(_mstr_cell(x), *a, nargout=nargout), x))
+_raw_wrap('sort', lambda b, x, *a, nargout=1: _back_tuple(b(_mstr_cell(x), *a, nargout=nargout), x))
+_raw_wrap('jsonencode', lambda b, x, *a, nargout=1: b(_arg_plain(x), *a, nargout=nargout))
+_raw_wrap('num2cell', lambda b, x, nargout=1: MCell(np.vectorize(lambda v: _S(v), otypes=[object])(x.a)))
+_raw_wrap('cellfun', lambda b, f, *a, nargout=1: b(f, *[_mstr_cell(x) if type(x) is MStr else x for x in a], nargout=nargout))
+
+def _back_tuple(r, x):
+    if type(r) is tuple:
+        first = _to_mstr(r[0]) if type(r[0]) is MCell else r[0]
+        if type(first) is MStr and x.a.shape[0] == 1 and first.a.shape[1] == 1 and first.a.size > 1:
+            first = MStr(first.a.T)
+        return (first,) + tuple(r[1:])
+    out = _to_mstr(r) if type(r) is MCell else r
+    if type(out) is MStr and x.a.shape[0] == 1 and out.a.shape[1] == 1 and out.a.size > 1:
+        out = MStr(out.a.T)
+    return out
+
+def _expand_plain(a):
+    out = []
+    for x in a:
+        if type(x) is MStr:
+            out.extend('' if v is None else v for v in x.a.ravel(order='F'))
+        else:
+            out.append(_arg_plain(x))
+    return out
+
+def _strcat_s(a):
+    res = None
+    for x in a:
+        m = _to_mstr(x) if type(x) is not MStr else x
+        res = m if res is None else _plus(res, m)
+    return res
+
+def _char_rows(items):
+    w = max((len(v) for v in items), default=0)
+    if len(items) == 1:
+        return items[0]
+    raise MError('Multi-row character arrays are not supported in this simulator: use a string array or a cell array of character vectors.')
+
+def _elementwise_double(x):
+    out = np.empty(x.a.shape)
+    for idx in np.ndindex(*x.a.shape):
+        v = x.a[idx]
+        try:
+            out[idx] = float(v.strip()) if v is not None and v.strip() else np.nan
+        except ValueError:
+            out[idx] = _f(_BI['str2double'](v))
+    return float(out.flat[0]) if out.size == 1 else _r(out)
+
+def _str_same(a, b):
+    if type(a) is MStr or type(b) is MStr:
+        try:
+            A, B = _to_mstr(a), _to_mstr(b)
+        except MError:
+            return False
+        return A.a.shape == B.a.shape and all(x == y for x, y in zip(A.a.flat, B.a.flat))
+    return bool(_BI['isequal'](a, b))
+
+_isa_str0 = _BI['isa']
+@bi('isa')
+def _b_isa_s(x, c, nargout=1):
+    if type(x) is MStr:
+        return _s(c) == 'string'
+    return _isa_str0(x, _arg_plain(c), nargout=nargout)
+
+_size_str0 = _BI['size']
+@bi('size')
+def _b_size_s(x, *a, nargout=1):
+    if type(x) is MStr:
+        return _size_str0(np.empty(x.a.shape), *a, nargout=nargout)
+    return _size_str0(x, *a, nargout=nargout)
+
+_init_ns()
+_NS['MStr'] = MStr
+
+_csl_str0 = _csl
+def _csl(C, args):
+    if type(C) is MStr:
+        if callable(args) and type(args) is not list:
+            args = args(C)
+        r = _aidx(C.a, args)
+        return ['' if v is None else v for v in r.ravel(order='F')]
+    return _csl_str0(C, args)
+_init_ns()
+_NS['MStr'] = MStr
+
+_assign_val_str0 = _assign_val
+def _assign_val(A, args, rhs, own):
+    tA = type(A)
+    if tA is MStr or (type(rhs) is MStr and (A is None or (tA is np.ndarray and A.size == 0))):
+        base = A if tA is MStr else MStr(np.empty((0, 0), dtype=object))
+        return _setv(base, True, [('()', args)], rhs)
+    return _assign_val_str0(A, args, rhs, own)
+_init_ns()
+_NS['MStr'] = MStr
+
+for _trn in ('_ctr', '_tr'):
+    def _mktr_s(base):
+        def w(a):
+            if type(a) is MStr:
+                return MStr(a.a.T.copy())
+            if type(a).__name__ == 'MInt':
+                return type(a)(a.a.T.copy(), a.cls)
+            return base(a)
+        return w
+    globals()[_trn] = _mktr_s(globals()[_trn])
+_init_ns()
+_NS['MStr'] = MStr
+
+
+# =====================================================================================
+# INTEGER CLASSES: int8 ... uint64 keep their class, arithmetic rounds to the nearest integer
+# (halves away from zero) and saturates, as in MATLAB. Built-ins that do not know integers
+# see doubles; reductions and reshaping give the integer class back.
+# =====================================================================================
+_INTR = {'int8': (-128, 127, np.int8), 'uint8': (0, 255, np.uint8), 'int16': (-32768, 32767, np.int16),
+         'uint16': (0, 65535, np.uint16), 'int32': (-2 ** 31, 2 ** 31 - 1, np.int32), 'uint32': (0, 2 ** 32 - 1, np.uint32),
+         'int64': (-2 ** 63, 2 ** 63 - 1, np.int64), 'uint64': (0, 2 ** 64 - 1, np.uint64)}
+
+class MInt(object):
+    __slots__ = ('a', 'cls')
+    def __init__(self, a, cls):
+        self.a = a          # 2-D numpy integer array
+        self.cls = cls      # 'int32', ...
+
+def _to_int(x, cls):
+    lo, hi, dt = _INTR[cls]
+    if type(x) is MInt:
+        X = x.a.astype(float) if x.cls != cls else x.a
+        if x.cls == cls:
+            return MInt(x.a.copy(), cls)
+    else:
+        X = np.asarray(_n(x) if type(x) is not np.ndarray or x.dtype.kind not in 'fiub' else x)
+        if X.dtype.kind == 'c':
+            X = X.real
+        X = X.astype(float)
+    if X.ndim == 0:
+        X = X.reshape(1, 1)
+    elif X.ndim == 1:
+        X = X.reshape(1, -1)
+    R = np.sign(X) * np.floor(np.abs(X) + 0.5)
+    R = np.where(np.isnan(X), 0, R)
+    R = np.clip(R, lo, hi)
+    if cls in ('int64', 'uint64'):
+        out = np.empty(R.shape, dtype=dt)
+        for idx in np.ndindex(*R.shape):
+            v = R[idx]
+            out[idx] = hi if v >= hi else (lo if v <= lo else int(v))
+        return MInt(out, cls)
+    return MInt(R.astype(dt), cls)
+
+def _int_f(x):
+    """integer array -> double array"""
+    return x.a.astype(float)
+
+for _icls in _INTR:
+    def _mkintcls(cls):
+        def f(x=0.0, nargout=1):
+            if type(x) is str:
+                x = _n(x)
+            return _to_int(x, cls)
+        return f
+    _BI[_icls] = _mkintcls(_icls)
+
+@bi('intmax')
+def _b_intmax(cls='int32', nargout=1):
+    c = _s(cls) if type(cls) is not MInt else cls.cls
+    if c not in _INTR:
+        raise MError("Invalid class name '%s'." % c)
+    return _to_int(float(_INTR[c][1]), c)
+
+@bi('intmin')
+def _b_intmin(cls='int32', nargout=1):
+    c = _s(cls) if type(cls) is not MInt else cls.cls
+    if c not in _INTR:
+        raise MError("Invalid class name '%s'." % c)
+    return _to_int(float(_INTR[c][0]), c)
+
+@bi('isinteger')
+def _b_isinteger(x, nargout=1):
+    return type(x) is MInt
+
+@bi('idivide')
+def _b_idivide(a, b, opt='fix', nargout=1):
+    cls = a.cls if type(a) is MInt else (b.cls if type(b) is MInt else None)
+    if cls is None:
+        raise MError('At least one input to idivide must be an integer.')
+    A = _int_f(a) if type(a) is MInt else np.asarray(_n(a), float)
+    B = _int_f(b) if type(b) is MInt else np.asarray(_n(b), float)
+    q = A / B
+    o = _s(opt).lower()
+    q = {'fix': np.trunc, 'floor': np.floor, 'ceil': np.ceil, 'round': lambda v: np.sign(v) * np.floor(np.abs(v) + 0.5)}[o](q)
+    return _to_int(q, cls)
+
+def _bitop(fn):
+    def f(a, b, *rest, nargout=1):
+        cls = a.cls if type(a) is MInt else (b.cls if type(b) is MInt else None)
+        A = (a.a if type(a) is MInt else np.asarray(_n(a), float)).astype(np.int64) if cls not in ('uint64',) else (a.a if type(a) is MInt else np.asarray(_n(a), float).astype(np.uint64))
+        B = (b.a if type(b) is MInt else np.asarray(_n(b), float)).astype(A.dtype)
+        r = fn(A, B)
+        return _to_int(r.astype(float), cls) if cls else _r(np.asarray(r, dtype=float))
+    return f
+_BI['bitand'] = _bitop(np.bitwise_and)
+_BI['bitor'] = _bitop(np.bitwise_or)
+_BI['bitxor'] = _bitop(np.bitwise_xor)
+
+@bi('bitshift')
+def _b_bitshift(a, k, nargout=1):
+    cls = a.cls if type(a) is MInt else None
+    A = (a.a if cls else np.asarray(_n(a), float)).astype(np.int64)
+    K = np.asarray(_n(k), float).astype(np.int64)
+    r = np.where(K >= 0, A << np.abs(K), A >> np.abs(K))
+    return _to_int(r.astype(float), cls) if cls else _r(r.astype(float))
+
+@bi('bitcmp')
+def _b_bitcmp(a, nargout=1):
+    if type(a) is not MInt:
+        raise MError('bitcmp needs an integer input in this simulator.')
+    return MInt(np.invert(a.a), a.cls)
+
+@bi('bitget')
+def _b_bitget(a, bit, nargout=1):
+    A = (a.a if type(a) is MInt else np.asarray(_n(a), float)).astype(np.int64)
+    B = np.asarray(_n(bit), float).astype(np.int64)
+    return _r(((A >> (B - 1)) & 1).astype(float))
+
+@bi('cast')
+def _b_cast(x, cls, *a, nargout=1):
+    c = _s(cls)
+    if c in _INTR:
+        return _to_int(x, c)
+    if c in ('double', 'single'):
+        return _int_f(x) if type(x) is MInt else _BI['double'](x)
+    if c == 'logical':
+        return _BI['logical'](_int_f(x) if type(x) is MInt else x)
+    if c == 'char':
+        return _BI['char'](_int_f(x) if type(x) is MInt else x)
+    raise MError("cast: unsupported class '%s'." % c)
+
+@bi('typecast')
+def _b_typecast(x, cls, nargout=1):
+    c = _s(cls)
+    src = x.a if type(x) is MInt else np.asarray(_n(x), dtype=float)
+    dt = _INTR[c][2] if c in _INTR else (np.float64 if c == 'double' else np.float32)
+    r = np.frombuffer(np.ascontiguousarray(src.ravel(order='F')).tobytes(), dtype=dt).reshape(1, -1)
+    return MInt(r.copy(), c) if c in _INTR else _r(r.astype(float))
+
+# ---- type hooks
+_n_int0 = _n
+def _n(x):
+    if type(x) is MInt:
+        return x.a.astype(float)
+    return _n_int0(x)
+
+_f_int0 = _f
+def _f(x):
+    if type(x) is MInt:
+        if x.a.size != 1:
+            raise MError('Expected a scalar value.')
+        return float(x.a.flat[0])
+    return _f_int0(x)
+
+_arr_int0 = _arr
+def _arr(x):
+    if type(x) is MInt:
+        return x.a.astype(float)
+    return _arr_int0(x)
+
+_na_int0 = _na
+def _na(x):
+    if type(x) is MInt:
+        return x.a.astype(float)
+    return _na_int0(x)
+
+_shape_int0 = _shape
+def _shape(x):
+    if type(x) is MInt:
+        return x.a.shape
+    return _shape_int0(x)
+
+_class_int0 = _class
+def _class(x):
+    if type(x) is MInt:
+        return x.cls
+    return _class_int0(x)
+
+_cp_int0 = _cp
+def _cp(x):
+    if type(x) is MInt:
+        return MInt(x.a.copy(), x.cls)
+    return _cp_int0(x)
+
+_t_int0 = _t
+def _t(x):
+    if type(x) is MInt:
+        return bool(x.a.size) and bool(np.all(x.a != 0))
+    return _t_int0(x)
+
+def _int_cls2(a, b):
+    ca = a.cls if type(a) is MInt else None
+    cb = b.cls if type(b) is MInt else None
+    if ca and cb and ca != cb:
+        raise MError('Integers can only be combined with integers of the same class, or scalar doubles.')
+    return ca or cb
+
+def _int_binop(opname, scalar_only=False):
+    base = globals()[opname]
+    def w(a, b):
+        if type(a) is MInt or type(b) is MInt:
+            cls = _int_cls2(a, b)
+            if type(a) not in (MInt, float, int, bool) and not (type(a) is np.ndarray and a.dtype.kind in 'fb'):
+                return base(_n(a) if type(a) is MInt else a, _n(b) if type(b) is MInt else b)
+            if scalar_only and type(a) is MInt and type(b) is MInt and a.a.size > 1 and b.a.size > 1:
+                raise MError('MTIMES (*) is not fully supported for integer classes. At least one argument must be scalar.')
+            A = _n(a) if type(a) is MInt else a
+            B = _n(b) if type(b) is MInt else b
+            return _to_int(base(A, B), cls)
+        return base(a, b)
+    globals()[opname] = w
+for _iop, _iso in (('_plus', False), ('_minus', False), ('_times', False), ('_rdiv', False), ('_ldiv', False), ('_pow', False),
+                   ('_mtimes', True), ('_mrdiv', True), ('_mldiv', True), ('_mpow', True)):
+    _int_binop(_iop, _iso)
+
+def _int_cmp(opname):
+    base = globals()[opname]
+    def w(a, b):
+        if type(a) is MInt or type(b) is MInt:
+            return base(_n(a) if type(a) is MInt else a, _n(b) if type(b) is MInt else b)
+        return base(a, b)
+    globals()[opname] = w
+for _icm in ('_eq', '_ne', '_lt', '_le', '_gt', '_ge'):
+    _int_cmp(_icm)
+
+_neg_int0 = _neg
+def _neg(a):
+    if type(a) is MInt:
+        return _to_int(-a.a.astype(float), a.cls)
+    return _neg_int0(a)
+
+def _int_cat(items, axis):
+    cls = next(x.cls for x in items if type(x) is MInt)
+    parts = []
+    for x in items:
+        if type(x) is np.ndarray and x.size == 0:
+            continue
+        v = _to_int(x, cls).a if type(x) is not MInt or x.cls != cls else x.a
+        parts.append(v)
+    try:
+        return MInt(np.concatenate(parts, axis=axis), cls)
+    except ValueError:
+        raise MError('Dimensions of arrays being concatenated are not consistent.')
+
+_hcat_int0 = _hcat
+def _hcat(items):
+    if any(type(x) is MInt for x in items) and not any(type(x) in (MCell, MStruct) or type(x).__name__ == 'MStr' for x in items):
+        return _int_cat(items, 1)
+    return _hcat_int0(items)
+
+_vcat_int0 = _vcat
+def _vcat(items):
+    if any(type(x) is MInt for x in items) and not any(type(x) in (MCell, MStruct) or type(x).__name__ == 'MStr' for x in items):
+        return _int_cat(items, 0)
+    return _vcat_int0(items)
+
+_idx_int0 = _idx
+def _idx(A, args, nargout=1):
+    if type(A) is MInt:
+        if callable(args) and type(args) is not list:
+            args = args(A)
+        r = _aidx(A.a, args)
+        if r.ndim != 2:
+            r = r.reshape(1, -1) if r.ndim < 2 else r.reshape(r.shape[0], -1)
+        return MInt(r, A.cls)
+    return _idx_int0(A, args, nargout)
+
+_assign_val_int0 = _assign_val
+def _assign_val(A, args, rhs, own):
+    if type(A) is MInt:
+        R = _n(rhs) if type(rhs) is MInt else rhs
+        r = _assign_val_int0(A.a.astype(float), args, R, True)
+        return _to_int(r, A.cls)
+    if type(rhs) is MInt and (A is None or (type(A) is np.ndarray and A.size == 0) or type(A) in (float, int)):
+        r = _assign_val_int0(np.zeros((0, 0)) if A is None else A, args, _n(rhs), True)
+        return _to_int(r, rhs.cls)
+    if type(rhs) is MInt:
+        return _assign_val_int0(A, args, _n(rhs), own)
+    return _assign_val_int0(A, args, rhs, own)
+
+_for_int0 = _for
+def _for(v):
+    if type(v) is MInt:
+        return [MInt(v.a[:, j:j + 1], v.cls) if v.a.shape[0] > 1 else MInt(v.a[:, j:j + 1], v.cls) for j in range(v.a.shape[1])]
+    return _for_int0(v)
+
+_sw_int0 = _sw
+def _sw(v, c):
+    return _sw_int0(_n(v) if type(v) is MInt else v, _n(c) if type(c) is MInt else c)
+
+def _int_str(x):
+    a = x.a
+    if a.size == 0:
+        return ''
+    cells = [[str(int(v)) for v in row] for row in a]
+    w = max(len(c) for row in cells for c in row)
+    return '\n'.join(''.join(c.rjust(w + 3) for c in row) for row in cells)
+
+_dispstr_int0 = _dispstr
+def _dispstr(name, x):
+    if type(x) is MInt:
+        if x.a.size == 1:
+            return '%s = \n\n  %s\n\n%s\n\n' % (name, x.cls, _int_str(x))
+        if x.a.size == 0:
+            return '%s = \n\n  %d×%d empty %s matrix\n\n' % (name, x.a.shape[0], x.a.shape[1], x.cls)
+        kind = 'row vector' if x.a.shape[0] == 1 else ('column vector' if x.a.shape[1] == 1 else 'matrix')
+        return '%s = \n\n  %d×%d %s %s\n\n%s\n\n' % (name, x.a.shape[0], x.a.shape[1], x.cls, kind, _int_str(x))
+    return _dispstr_int0(name, x)
+
+_summ_int0 = _summ
+def _summ(v, inner=False):
+    if type(v) is MInt:
+        if v.a.size == 1:
+            return str(int(v.a.flat[0]))
+        if v.a.size <= 10 and v.a.shape[0] == 1:
+            return '[' + ' '.join(str(int(t)) for t in v.a.flat) + ']'
+        return '%d×%d %s' % (v.a.shape[0], v.a.shape[1], v.cls)
+    return _summ_int0(v, inner)
+
+_ws_value_int0 = _ws_value
+def _ws_value(v):
+    if type(v) is MInt:
+        return _summ(v)
+    return _ws_value_int0(v)
+
+_disp_int0 = _BI['disp']
+@bi('disp')
+def _b_disp_i(x, nargout=0):
+    if type(x) is MInt:
+        _out(_int_str(x) + '\n')
+        return None
+    return _disp_int0(x, nargout=nargout)
+
+# built-ins: integers go in as doubles; these give the integer class back
+_INT_KEEP = set('sum cumsum prod cumprod min max abs sort unique reshape repmat transpose ctranspose fliplr flipud circshift diff mod rem round floor ceil fix sign squeeze permute cat horzcat vertcat cummax cummin'.split())
+_INT_RAW = set('class isa isinteger isnumeric isfloat isreal intmax intmin idivide bitand bitor bitxor bitshift bitcmp bitget cast typecast int8 uint8 int16 uint16 int32 uint32 int64 uint64 disp display double single numel size length isempty ndims'.split())
+
+_call_int0 = _call
+def _call(name, args, nargout=1):
+    if type(args) is list and args and any(type(x) is MInt for x in args):
+        f = _BI.get(name)
+        if f is not None and _lookup(name) is f and name not in _INT_RAW:
+            cls = next(x.cls for x in args if type(x) is MInt)
+            plain = [_n(x) if type(x) is MInt else x for x in args]
+            r = f(*plain, nargout=nargout)
+            if name in _INT_KEEP and name not in ('sort', 'unique', 'min', 'max') or (name in ('sort', 'unique', 'min', 'max') and type(args[0]) is MInt):
+                if type(r) is tuple:
+                    return (_to_int(r[0], cls),) + tuple(r[1:])
+                if type(r) in (float, int, bool) or (type(r) is np.ndarray and r.dtype.kind in 'fib'):
+                    return _to_int(r, cls)
+            return r
+    return _call_int0(name, args, nargout)
+
+def _int_raw(name, fn):
+    base = _BI[name]
+    def w(*a, nargout=1):
+        if a and type(a[0]) is MInt:
+            return fn(*a, nargout=nargout)
+        return base(*a, nargout=nargout)
+    _BI[name] = w
+_int_raw('double', lambda x, nargout=1: _r(x.a.astype(float)))
+_int_raw('single', lambda x, nargout=1: _r(x.a.astype(float)))
+_int_raw('isnumeric', lambda x, nargout=1: True)
+_int_raw('isfloat', lambda x, nargout=1: False)
+_int_raw('isreal', lambda x, nargout=1: True)
+_int_raw('numel', lambda x, *a, nargout=1: float(x.a.size))
+_int_raw('length', lambda x, nargout=1: float(max(x.a.shape) if x.a.size else 0))
+_int_raw('isempty', lambda x, nargout=1: x.a.size == 0)
+_int_raw('ndims', lambda x, nargout=1: 2.0)
+_size_int0 = _BI['size']
+_int_raw('size', lambda x, *a, nargout=1: _size_int0(np.empty(x.a.shape), *a, nargout=nargout))
+_isa_int0 = _BI['isa']
+@bi('isa')
+def _b_isa_i(x, c, nargout=1):
+    if type(x) is MInt:
+        cc = _s(c)
+        return cc == x.cls or cc in ('numeric', 'integer')
+    return _isa_int0(x, c, nargout=nargout)
+
+_init_ns()
+_NS['MInt'] = MInt
+
+# ---- comma-separated lists on the left: [s.f] = deal(...), [c{:}] = deal(...)
+def _cscount(cur, kind, arg):
+    if kind == '.':
+        if type(cur) is MStructArr:
+            return cur.a.size
+        return 1
+    if cur is None:
+        if callable(arg) and type(arg) is not list:
+            raise MError("Unable to use 'end' on an undefined variable.")
+        if any(k is COLON for k in arg):
+            raise MError('Unable to perform assignment: the cell array is not defined.')
+        return int(np.prod([_numel(k) for k in arg]))
+    C = cur if type(cur) is MCell else MCell(np.empty((0, 0), dtype=object))
+    if callable(arg) and type(arg) is not list:
+        arg = arg(C)
+    probe = np.empty(C.a.shape, dtype=object)
+    try:
+        return int(_aidx(probe, arg).size)
+    except MError:
+        return int(np.prod([_numel(k) if k is not COLON else 1 for k in arg]))
+
+def _csassign(cur, kind, arg, vals):
+    vals = list(vals)
+    if kind == '.':
+        if type(cur) is MStructArr:
+            SA = MStructArr(np.array([MStruct(dict(e.f), e.h) for e in cur.a.ravel(order='F')], dtype=object).reshape(cur.a.shape, order='F'), cur.fields)
+            if arg not in SA.fields:
+                SA.fields.append(arg)
+            for k, e in enumerate(SA.a.ravel(order='F')):
+                e.f[arg] = vals[k]
+            for e in SA.a.ravel(order='F'):
+                for f in SA.fields:
+                    e.f.setdefault(f, np.zeros((0, 0)))
+            return SA
+        return _setv(cur, False, [('.', arg)], vals[0])
+    C = cur if cur is not None else MCell(np.empty((0, 0), dtype=object))
+    if callable(arg) and type(arg) is not list:
+        arg = arg(C)
+    probe = np.empty(C.a.shape if type(C) is MCell else (0, 0), dtype=object)
+    shape = _aidx(probe, arg).shape if type(C) is MCell and all(k is COLON or np.all(_flat(k) <= (C.a.size if len(arg) == 1 else 1e18)) for k in arg) else None
+    out = np.empty((1, len(vals)), dtype=object)
+    for k, v in enumerate(vals):
+        out[0, k] = v
+    if shape is not None and int(np.prod(shape)) == len(vals):
+        out = out.reshape(shape, order='F') if len(shape) == 2 else out
+    return _setv(C, False, [('()', arg)], MCell(out))
+_init_ns()
+
+
+# =====================================================================================
+# CONTROL SYSTEM TOOLBOX (subset): tf, zpk, ss, algebra (+ - * / ^, feedback, series, parallel),
+# step, impulse, lsim, initial, bode, nyquist, margin, rlocus, pole, zero, dcgain, damp, stepinfo,
+# c2d, d2c, ctrb, obsv, lqr, dlqr, care, dare, place, isstable, minreal
+# Internally every system is state space (A, B, C, D, Ts); transfer-function and zero-pole-gain
+# forms are kept for display. SISO algebra works on polynomials exactly.
+# =====================================================================================
+class MLTI(object):
+    __slots__ = ('kind', 'num', 'den', 'A', 'B', 'C', 'D', 'Ts', 'var')
+    def __init__(self, kind, Ts=0.0):
+        self.kind = kind    # 'tf', 'ss', 'zpk'
+        self.Ts = Ts
+        self.num = self.den = None
+        self.A = self.B = self.C = self.D = None
+        self.var = 'z' if Ts else 's'
+
+def _sig():
+    import scipy.signal as ss_
+    return ss_
+
+def _poly(x):
+    v = np.asarray(_n(x), dtype=float).ravel()
+    v = np.trim_zeros(v, 'f')
+    return v if v.size else np.zeros(1)
+
+def _lti_tf(num, den, Ts=0.0):
+    s = MLTI('tf', Ts)
+    n, d = _poly(num), _poly(den)
+    if not np.any(d):
+        raise MError('The denominator of a transfer function cannot be zero.')
+    lead = d[0]
+    s.num, s.den = n / lead, d / lead
+    return s
+
+def _lti_ss(A, B, C, D, Ts=0.0):
+    s = MLTI('ss', Ts)
+    s.A, s.B, s.C, s.D = [np.atleast_2d(np.asarray(M_, dtype=float)) if np.asarray(M_).size else np.zeros((0, 0)) for M_ in (A, B, C, D)]
+    n = s.A.shape[0]
+    if s.B.size == 0: s.B = np.zeros((n, s.D.shape[1] if s.D.size else 1))
+    if s.C.size == 0: s.C = np.zeros((s.D.shape[0] if s.D.size else 1, n))
+    if s.D.size == 0: s.D = np.zeros((s.C.shape[0], s.B.shape[1]))
+    return s
+
+def _siso(s):
+    if s.kind in ('tf', 'zpk'):
+        return True
+    return s.B.shape[1] == 1 and s.C.shape[0] == 1
+
+def _as_tf(s):
+    if s.kind in ('tf', 'zpk'):
+        return s.num, s.den
+    if not _siso(s):
+        raise MError('This operation needs a single-input single-output system.')
+    if s.A.size == 0:
+        return np.array([float(s.D[0, 0])]), np.array([1.0])
+    n, d = _sig().ss2tf(s.A, s.B, s.C, s.D)
+    n = np.trim_zeros(np.where(np.abs(n[0]) < 1e-12, 0, n[0]), 'f')
+    return (n if n.size else np.zeros(1)), d
+
+def _as_ss(s):
+    if s.kind == 'ss':
+        return s.A, s.B, s.C, s.D
+    if len(s.den) == 1:
+        return np.zeros((0, 0)), np.zeros((0, 1)), np.zeros((1, 0)), np.array([[s.num[-1] / s.den[0] if len(s.num) == 1 else 0.0]])
+    A, B, C, D = _sig().tf2ss(s.num, s.den)
+    return A, B, C, D
+
+def _to_lti(x, Ts=0.0):
+    if type(x) is MLTI:
+        return x
+    v = np.asarray(_n(x), dtype=float)
+    if v.size == 1:
+        return _lti_tf([float(v.ravel()[0])], [1.0], Ts)
+    return _lti_ss(np.zeros((0, 0)), np.zeros((0, v.shape[1])), np.zeros((v.shape[0], 0)), v, Ts)
+
+def _ts_of(a, b):
+    ta = a.Ts if type(a) is MLTI else None
+    tb = b.Ts if type(b) is MLTI else None
+    if ta is not None and tb is not None and ta != tb:
+        raise MError('Sampling times must agree.')
+    return ta if ta is not None else (tb or 0.0)
+
+def _kind_of(a, b):
+    ks = [x.kind for x in (a, b) if type(x) is MLTI]
+    return 'ss' if 'ss' in ks else ('zpk' if 'zpk' in ks else 'tf')
+
+def _finish(s, kind):
+    if kind == 'zpk' and s.kind == 'tf':
+        s.kind = 'zpk'
+    if kind == 'ss' and s.kind != 'ss':
+        A, B, C, D = _as_ss(s)
+        return _lti_ss(A, B, C, D, s.Ts)
+    return s
+
+def _lti_mul(a, b):
+    Ts = _ts_of(a, b); kind = _kind_of(a, b)
+    a, b = _to_lti(a, Ts), _to_lti(b, Ts)
+    if _siso(a) and _siso(b) and kind != 'ss':
+        na, da = _as_tf(a); nb, db = _as_tf(b)
+        return _finish(_lti_tf(np.polymul(na, nb), np.polymul(da, db), Ts), kind)
+    # series in state space: y = a * b * u  (b first)
+    A1, B1, C1, D1 = _as_ss(b); A2, B2, C2, D2 = _as_ss(a)
+    n1, n2 = A1.shape[0], A2.shape[0]
+    A = np.block([[A1, np.zeros((n1, n2))], [B2 @ C1, A2]])
+    B = np.vstack([B1, B2 @ D1]); C = np.hstack([D2 @ C1, C2]); D = D2 @ D1
+    return _lti_ss(A, B, C, D, Ts)
+
+def _lti_add(a, b, sign=1.0):
+    Ts = _ts_of(a, b); kind = _kind_of(a, b)
+    a, b = _to_lti(a, Ts), _to_lti(b, Ts)
+    if _siso(a) and _siso(b) and kind != 'ss':
+        na, da = _as_tf(a); nb, db = _as_tf(b)
+        num = np.polyadd(np.polymul(na, db), sign * np.polymul(nb, da))
+        return _finish(_lti_tf(num, np.polymul(da, db), Ts), kind)
+    A1, B1, C1, D1 = _as_ss(a); A2, B2, C2, D2 = _as_ss(b)
+    n1, n2 = A1.shape[0], A2.shape[0]
+    A = np.block([[A1, np.zeros((n1, n2))], [np.zeros((n2, n1)), A2]])
+    return _lti_ss(A, np.vstack([B1, B2]), np.hstack([C1, sign * C2]), D1 + sign * D2, Ts)
+
+def _lti_inv(a):
+    n, d = _as_tf(a)
+    return _finish(_lti_tf(d, n, a.Ts), a.kind)
+
+def _lti_feedback(G, H=1.0, sign=-1.0):
+    Ts = _ts_of(G, H); kind = _kind_of(G, H)
+    G, H = _to_lti(G, Ts), _to_lti(H, Ts)
+    if _siso(G) and _siso(H) and kind != 'ss':
+        ng, dg = _as_tf(G); nh, dh = _as_tf(H)
+        num = np.polymul(ng, dh)
+        den = np.polyadd(np.polymul(dg, dh), -sign * np.polymul(ng, nh))
+        return _finish(_lti_tf(num, den, Ts), kind)
+    A1, B1, C1, D1 = _as_ss(G); A2, B2, C2, D2 = _as_ss(H)
+    s_ = sign
+    E = np.linalg.inv(np.eye(D2.shape[0]) - s_ * D2 @ D1)
+    F = np.eye(D1.shape[0]) - s_ * D1 @ D2
+    Fi = np.linalg.inv(F)
+    A = np.block([[A1 + s_ * B1 @ E @ D2 @ C1, s_ * B1 @ E @ C2], [B2 @ Fi @ C1, A2 + s_ * B2 @ Fi @ D1 @ C2]])
+    B = np.vstack([B1 @ E, B2 @ Fi @ D1])
+    C = np.hstack([Fi @ C1, s_ * Fi @ D1 @ C2])
+    D = Fi @ D1
+    return _lti_ss(A, B, C, D, Ts)
+
+def _lti_wrap(opname, fn):
+    base = globals()[opname]
+    def w(a, b):
+        if type(a) is MLTI or type(b) is MLTI:
+            return fn(a, b)
+        return base(a, b)
+    globals()[opname] = w
+
+def _lti_pow(a, b):
+    k = int(_f(b))
+    if type(a) is not MLTI:
+        raise MError('Exponent must be a scalar for LTI models.')
+    if k == 0:
+        return _to_lti(1.0, a.Ts)
+    base = a if k > 0 else _lti_inv(a)
+    r = base
+    for _ in range(abs(k) - 1):
+        r = _lti_mul(r, base)
+    return r
+
+_lti_wrap('_plus', lambda a, b: _lti_add(a, b))
+_lti_wrap('_minus', lambda a, b: _lti_add(a, b, -1.0))
+_lti_wrap('_mtimes', _lti_mul)
+_lti_wrap('_times', _lti_mul)
+_lti_wrap('_mrdiv', lambda a, b: _lti_mul(a, _lti_inv(_to_lti(b, a.Ts if type(a) is MLTI else 0.0))))
+_lti_wrap('_rdiv', lambda a, b: _lti_mul(a, _lti_inv(_to_lti(b, a.Ts if type(a) is MLTI else 0.0))))
+_lti_wrap('_mpow', _lti_pow)
+_lti_wrap('_pow', _lti_pow)
+_neg_lti0 = _neg
+def _neg(a):
+    if type(a) is MLTI:
+        return _lti_mul(_to_lti(-1.0, a.Ts), a)
+    return _neg_lti0(a)
+
+# ---- constructors
+def _ts_arg(a):
+    for v in a:
+        if type(v) in (float, int) or (type(v) is np.ndarray and v.size == 1):
+            return float(_f(v))
+    return 0.0
+
+@bi('tf')
+def _b_tf(*a, nargout=1):
+    if a and type(a[0]) is str and a[0] in ('s', 'z'):
+        Ts = float(_f(a[1])) if len(a) > 1 else (0.0 if a[0] == 's' else -1.0)
+        return _lti_tf([1.0, 0.0], [1.0], Ts)
+    if len(a) == 1 and type(a[0]) is MLTI:
+        n, d = _as_tf(a[0]); return _lti_tf(n, d, a[0].Ts)
+    if len(a) == 1:
+        return _to_lti(a[0])
+    if type(a[0]) is MCell:
+        raise MError('MIMO transfer functions are not supported in this simulator: use ss.')
+    Ts = _ts_arg(a[2:3]) if len(a) > 2 else 0.0
+    return _lti_tf(a[0], a[1], Ts)
+
+@bi('zpk')
+def _b_zpk(*a, nargout=1):
+    if a and type(a[0]) is str:
+        s = _b_tf(*a); s.kind = 'zpk'; return s
+    if len(a) == 1 and type(a[0]) is MLTI:
+        n, d = _as_tf(a[0]); s = _lti_tf(n, d, a[0].Ts); s.kind = 'zpk'; return s
+    z = _flat(a[0]).astype(complex) if np.asarray(_n(a[0])).size else np.array([])
+    p = _flat(a[1]).astype(complex) if np.asarray(_n(a[1])).size else np.array([])
+    k = float(_f(a[2])) if len(a) > 2 else 1.0
+    Ts = float(_f(a[3])) if len(a) > 3 else 0.0
+    s = _lti_tf(np.real_if_close(k * np.poly(z)) if z.size else [k], np.real_if_close(np.poly(p)) if p.size else [1.0], Ts)
+    s.kind = 'zpk'
+    return s
+
+@bi('ss')
+def _b_ss(*a, nargout=1):
+    if len(a) == 1 and type(a[0]) is MLTI:
+        A, B, C, D = _as_ss(a[0]); return _lti_ss(A, B, C, D, a[0].Ts)
+    if len(a) == 1:
+        return _to_lti(np.asarray(_n(a[0]), float).reshape(np.asarray(_n(a[0])).shape if np.asarray(_n(a[0])).ndim == 2 else (1, 1)) if np.asarray(_n(a[0])).size > 1 else a[0])
+    A, B, C, D = [np.asarray(_n(x), dtype=float) for x in a[:4]]
+    Ts = float(_f(a[4])) if len(a) > 4 and type(a[4]) is not str else 0.0
+    return _lti_ss(A, B, C, D, Ts)
+
+@bi('tfdata')
+def _b_tfdata(s, *a, nargout=1):
+    n, d = _as_tf(s)
+    if a and _s(a[0]) == 'v':
+        out = [_r(n.reshape(1, -1)), _r(d.reshape(1, -1))]
+    else:
+        out = [MCell(np.array([[_r(n.reshape(1, -1))]], dtype=object)), MCell(np.array([[_r(d.reshape(1, -1))]], dtype=object))]
+    return tuple(out[:max(nargout, 1)]) if nargout > 1 else out[0]
+
+@bi('ssdata')
+def _b_ssdata(s, nargout=1):
+    out = [_r(M_) for M_ in _as_ss(_to_lti(s))]
+    return tuple(out[:max(nargout, 1)]) if nargout > 1 else out[0]
+
+@bi('zpkdata')
+def _b_zpkdata(s, *a, nargout=1):
+    n, d = _as_tf(s)
+    z, p = np.roots(n), np.roots(d)
+    k = n[0] / d[0] if n.size else 0.0
+    v = a and _s(a[0]) == 'v'
+    z_, p_ = _r(z.reshape(-1, 1)), _r(p.reshape(-1, 1))
+    out = [z_, p_, float(k)] if v else [MCell(np.array([[z_]], dtype=object)), MCell(np.array([[p_]], dtype=object)), float(k)]
+    return tuple(out[:max(nargout, 1)]) if nargout > 1 else out[0]
+
+# ---- analysis
+@bi('pole')
+def _b_pole(s, nargout=1):
+    s = _to_lti(s)
+    if s.kind == 'ss':
+        p = np.linalg.eigvals(s.A) if s.A.size else np.zeros(0)
+    else:
+        p = np.roots(s.den)
+    return _r(np.real_if_close(p).reshape(-1, 1)) if p.size else np.zeros((0, 1))
+
+@bi('zero')
+def _b_zero(s, nargout=1):
+    n, d = _as_tf(_to_lti(s))
+    z = np.roots(n) if len(n) > 1 else np.zeros(0)
+    return _r(np.real_if_close(z).reshape(-1, 1)) if z.size else np.zeros((0, 1))
+
+@bi('dcgain')
+def _b_dcgain(s, nargout=1):
+    s = _to_lti(s)
+    if s.kind == 'ss' and not _siso(s):
+        if s.Ts:
+            return _r(s.C @ np.linalg.solve(np.eye(s.A.shape[0]) - s.A, s.B) + s.D)
+        return _r(-s.C @ np.linalg.solve(s.A, s.B) + s.D)
+    n, d = _as_tf(s)
+    x = 1.0 if s.Ts else 0.0
+    dv = np.polyval(d, x)
+    return float(np.polyval(n, x) / dv) if dv != 0 else np.inf
+
+@bi('isstable')
+def _b_isstable(s, nargout=1):
+    p = np.asarray(_n(_b_pole(s)), dtype=complex).ravel()
+    s = _to_lti(s)
+    return bool(np.all(np.abs(p) < 1)) if s.Ts else bool(np.all(p.real < 0))
+
+@bi('damp')
+def _b_damp(s, nargout=0):
+    s = _to_lti(s)
+    p = np.asarray(_n(_b_pole(s)), dtype=complex).ravel()
+    if s.Ts:
+        pc = np.log(p.astype(complex)) / s.Ts
+    else:
+        pc = p
+    wn = np.abs(pc)
+    zeta = np.where(wn > 0, -np.cos(np.angle(pc)), -1.0)
+    order = np.argsort(wn)
+    if nargout:
+        out = [_r(wn[order].reshape(-1, 1)), _r(zeta[order].reshape(-1, 1)), _r(p[order].reshape(-1, 1))]
+        return tuple(out[:nargout]) if nargout > 1 else out[0]
+    lines = ['', '         Pole              Damping       Frequency      Time Constant', '                                       (rad/seconds)     (seconds)', '']
+    for k in order:
+        pp = p[k]
+        ps = ('%10.3g' % pp.real) + (('%+10.3gi' % pp.imag) if abs(pp.imag) > 1e-12 else ' ' * 11)
+        tc = 1 / (zeta[k] * wn[k]) if zeta[k] * wn[k] > 0 else np.inf
+        lines.append('  %s   %12.3g   %12.3g   %12.3g' % (ps, zeta[k], wn[k], tc))
+    _out('\n'.join(lines) + '\n\n')
+    return None
+
+def _resp_time(s, T):
+    if T is not None:
+        t = np.asarray(_n(T), dtype=float).ravel()
+        if t.size == 1:
+            n = 400
+            t = np.arange(0, t[0] + (s.Ts or t[0] / n) / 2, s.Ts or t[0] / n)
+        return t
+    p = np.asarray(_n(_b_pole(s)), dtype=complex).ravel()
+    if s.Ts:
+        r = np.max(np.abs(p)) if p.size else 0.5
+        nsteps = int(min(max(np.ceil(np.log(0.01) / np.log(r)) if 0 < r < 1 else 50, 20), 2000)) if r < 1 else 100
+        return np.arange(0, nsteps + 1) * s.Ts
+    re = -p.real[p.real < 0]
+    tend = 8 / np.min(re) if re.size else 10.0
+    if np.any(np.abs(p.real) < 1e-12):
+        tend = max(tend, 20.0)
+    tend = min(max(tend, 1e-3), 1e4)
+    return np.linspace(0, tend * 1.2, 500)
+
+def _simulate(s, u, t, x0=None):
+    A, B, C, D = _as_ss(s)
+    U = np.asarray(u, dtype=float)
+    if U.ndim == 1:
+        U = U.reshape(-1, 1)
+    n = A.shape[0]
+    x = np.zeros(n) if x0 is None else np.asarray(x0, dtype=float).ravel()
+    if n == 0:
+        return U @ D.T, np.zeros((len(t), 0))
+    if s.Ts:
+        Y = np.zeros((len(t), C.shape[0])); X = np.zeros((len(t), n))
+        for k in range(len(t)):
+            X[k] = x
+            Y[k] = C @ x + D @ U[k]
+            x = A @ x + B @ U[k]
+        return Y, X
+    from scipy.linalg import expm
+    Y = np.zeros((len(t), C.shape[0])); X = np.zeros((len(t), n))
+    X[0] = x; Y[0] = C @ x + D @ U[0]
+    for k in range(1, len(t)):
+        h = t[k] - t[k - 1]
+        M_ = np.zeros((n + 2 * B.shape[1], n + 2 * B.shape[1]))
+        m = B.shape[1]
+        M_[:n, :n] = A * h; M_[:n, n:n + m] = B * h; M_[n:n + m, n + m:] = np.eye(m)
+        E = expm(M_)
+        F, G1, G2 = E[:n, :n], E[:n, n:n + m], E[:n, n + m:]
+        du = U[k] - U[k - 1]
+        x = F @ x + G1 @ U[k - 1] + G2 @ du          # first-order hold on the input
+        X[k] = x
+        Y[k] = C @ x + D @ U[k]
+    return Y, X
+
+def _plot_resp(t, Y, title, s, stairs=False, names=None, ylabel='Amplitude'):
+    ny = Y.shape[1]
+    for k in range(ny):
+        if ny > 1:
+            _BI['subplot'](float(ny), 1.0, float(k + 1), nargout=0)
+        T_, Yk = _r(t.reshape(1, -1)), _r(Y[:, k].reshape(1, -1))
+        if stairs:
+            _BI['stairs'](T_, Yk, nargout=0)
+        else:
+            _BI['plot'](T_, Yk, nargout=0)
+        _BI['grid']('on', nargout=0)
+        if k == 0:
+            _BI['title'](title, nargout=0)
+        _BI['ylabel'](ylabel if ny == 1 else 'To: Out(%d)' % (k + 1), nargout=0)
+    _BI['xlabel']('Time (seconds)', nargout=0)
+
+def _resp_args(a):
+    systems, T = [], None
+    for v in a:
+        if type(v) is MLTI:
+            systems.append(v)
+        elif type(v) is str:
+            continue
+        else:
+            T = v
+    return systems, T
+
+def _step_like(kind, *a, nargout=0):
+    systems, T = _resp_args(a)
+    if not systems:
+        raise MError('%s needs a dynamic system (tf, zpk or ss).' % kind)
+    outs = None
+    for s in systems:
+        t = _resp_time(s, T)
+        A, B, C, D = _as_ss(s)
+        m = B.shape[1] if B.size else D.shape[1]
+        cols = []
+        for j in range(m):
+            if kind == 'step':
+                u = np.zeros((len(t), m)); u[:, j] = 1.0
+                Y, _ = _simulate(s, u, t)
+            else:
+                if s.Ts:
+                    u = np.zeros((len(t), m)); u[0, j] = 1.0 / s.Ts
+                    Y, _ = _simulate(s, u, t)
+                else:
+                    x0 = B[:, j] if B.size else np.zeros(0)
+                    Y, _ = _simulate(_lti_ss(A, B, C, np.zeros_like(D), 0.0), np.zeros((len(t), m)), t, x0)
+            cols.append(Y)
+        Yall = np.stack(cols, axis=2) if m > 1 else cols[0]
+        if nargout:
+            outs = (Yall, t)
+            break
+        _BI['hold']('on', nargout=0)
+        _plot_resp(t, cols[0], 'Step Response' if kind == 'step' else 'Impulse Response', s, stairs=bool(s.Ts))
+    if nargout:
+        Yall, t = outs
+        r = [_r(Yall), _r(t.reshape(-1, 1))]
+        return tuple(r[:nargout]) if nargout > 1 else r[0]
+    _BI['hold']('off', nargout=0)
+    return None
+
+_BI['step'] = lambda *a, nargout=0: _step_like('step', *a, nargout=nargout)
+_BI['impulse'] = lambda *a, nargout=0: _step_like('impulse', *a, nargout=nargout)
+
+@bi('lsim')
+def _b_lsim(s, u, t, x0=None, *a, nargout=0):
+    s = _to_lti(s)
+    tt = np.asarray(_n(t), dtype=float).ravel()
+    U = np.asarray(_n(u), dtype=float)
+    if U.ndim == 2 and U.shape[0] != tt.size and U.shape[1] == tt.size:
+        U = U.T
+    U = U.reshape(tt.size, -1)
+    Y, X = _simulate(s, U, tt, None if x0 is None or (type(x0) is np.ndarray and x0.size == 0) else _flat(x0))
+    if nargout:
+        r = [_r(Y), _r(tt.reshape(-1, 1)), _r(X)]
+        return tuple(r[:nargout]) if nargout > 1 else r[0]
+    _BI['plot'](_r(tt.reshape(1, -1)), _r(U[:, 0].reshape(1, -1)), 'Color', np.array([[0.7, 0.7, 0.7]]), nargout=0)
+    _BI['hold']('on', nargout=0)
+    _plot_resp(tt, Y, 'Linear Simulation Results', s, stairs=bool(s.Ts))
+    _BI['hold']('off', nargout=0)
+    return None
+
+@bi('initial')
+def _b_initial(s, x0, T=None, nargout=0):
+    s = _to_lti(s)
+    t = _resp_time(s, T)
+    A, B, C, D = _as_ss(s)
+    Y, X = _simulate(s, np.zeros((len(t), B.shape[1])), t, _flat(x0))
+    if nargout:
+        r = [_r(Y), _r(t.reshape(-1, 1)), _r(X)]
+        return tuple(r[:nargout]) if nargout > 1 else r[0]
+    _plot_resp(t, Y, 'Response to Initial Conditions', s, stairs=bool(s.Ts))
+    return None
+
+def _freqresp(s, w):
+    n, d = _as_tf(s)
+    zz = np.exp(1j * w * s.Ts) if s.Ts else 1j * w
+    return np.polyval(n, zz) / np.polyval(d, zz)
+
+def _wgrid(s, w=None):
+    if w is not None:
+        v = np.asarray(_n(w), dtype=float).ravel()
+        if type(w) is MCell or v.size == 2:
+            lo, hi = (float(_f(w.a.flat[0])), float(_f(w.a.flat[1]))) if type(w) is MCell else (v[0], v[1])
+            return np.logspace(np.log10(lo), np.log10(hi), 400)
+        return v
+    p = np.abs(np.asarray(_n(_b_pole(s)), dtype=complex).ravel())
+    zr = np.abs(np.asarray(_n(_b_zero(s)), dtype=complex).ravel())
+    c = np.concatenate([p, zr]); c = c[c > 0]
+    if s.Ts:
+        c = np.abs(np.log(np.concatenate([np.asarray(_n(_b_pole(s)), dtype=complex).ravel()]) + 0j)) / s.Ts
+        c = c[c > 0]
+    lo = 10 ** np.floor(np.log10(np.min(c)) - 1) if c.size else 0.01
+    hi = 10 ** np.ceil(np.log10(np.max(c)) + 1) if c.size else 100
+    if s.Ts:
+        hi = min(hi, np.pi / s.Ts)
+    return np.logspace(np.log10(lo), np.log10(hi), 500)
+
+@bi('bode')
+def _b_bode(*a, nargout=0):
+    systems = [v for v in a if type(v) is MLTI]
+    wv = next((v for v in a if type(v) is not MLTI and type(v) is not str), None)
+    s = systems[0]
+    w = _wgrid(s, wv)
+    H = _freqresp(s, w)
+    mag = np.abs(H); ph = np.unwrap(np.angle(H)) * 180 / np.pi
+    if nargout:
+        r = [_r(mag.reshape(1, 1, -1)), _r(ph.reshape(1, 1, -1)), _r(w.reshape(-1, 1))]
+        return tuple(r[:nargout]) if nargout > 1 else r[0]
+    W = _r(w.reshape(1, -1))
+    _BI['subplot'](2.0, 1.0, 1.0, nargout=0)
+    for s_ in systems:
+        H_ = _freqresp(s_, w)
+        _BI['semilogx'](W, _r((20 * np.log10(np.abs(H_))).reshape(1, -1)), nargout=0); _BI['hold']('on', nargout=0)
+    _BI['hold']('off', nargout=0); _BI['grid']('on', nargout=0); _BI['ylabel']('Magnitude (dB)', nargout=0); _BI['title']('Bode Diagram', nargout=0)
+    _BI['subplot'](2.0, 1.0, 2.0, nargout=0)
+    for s_ in systems:
+        H_ = _freqresp(s_, w)
+        _BI['semilogx'](W, _r((np.unwrap(np.angle(H_)) * 180 / np.pi).reshape(1, -1)), nargout=0); _BI['hold']('on', nargout=0)
+    _BI['hold']('off', nargout=0); _BI['grid']('on', nargout=0); _BI['ylabel']('Phase (deg)', nargout=0); _BI['xlabel']('Frequency (rad/s)', nargout=0)
+    return None
+
+@bi('nyquist')
+def _b_nyquist(s, w=None, nargout=0):
+    w_ = _wgrid(s, w)
+    H = _freqresp(s, w_)
+    if nargout:
+        r = [_r(H.real.reshape(1, 1, -1)), _r(H.imag.reshape(1, 1, -1)), _r(w_.reshape(-1, 1))]
+        return tuple(r[:nargout]) if nargout > 1 else r[0]
+    _BI['plot'](_r(H.real.reshape(1, -1)), _r(H.imag.reshape(1, -1)), '-b', nargout=0); _BI['hold']('on', nargout=0)
+    _BI['plot'](_r(H.real.reshape(1, -1)), _r((-H.imag).reshape(1, -1)), '--b', nargout=0)
+    _BI['plot'](-1.0, 0.0, 'r+', nargout=0); _BI['hold']('off', nargout=0)
+    _BI['grid']('on', nargout=0); _BI['title']('Nyquist Diagram', nargout=0); _BI['xlabel']('Real Axis', nargout=0); _BI['ylabel']('Imaginary Axis', nargout=0)
+    return None
+
+@bi('margin')
+def _b_margin(s, nargout=0):
+    w = np.logspace(-4, 4, 20000)
+    if s.Ts:
+        w = w[w < np.pi / s.Ts]
+    H = _freqresp(s, w)
+    mag = np.abs(H); ph = np.unwrap(np.angle(H)) * 180 / np.pi
+    Gm, Pm, Wcg, Wcp = np.inf, np.inf, np.nan, np.nan
+    q = np.mod(ph, 360.0) - 180.0                    # 0 where the phase is -180 (mod 360)
+    for i in range(len(w) - 1):
+        if q[i] == 0 or (np.sign(q[i]) != np.sign(q[i + 1]) and abs(q[i] - q[i + 1]) < 90):
+            f = q[i] / (q[i] - q[i + 1]) if q[i] != q[i + 1] else 0.0
+            Wcg = w[i] * (w[i + 1] / w[i]) ** f
+            Gm = 1.0 / np.abs(_freqresp(s, np.array([Wcg])))[0]
+            break
+    g = np.log(mag)
+    for i in range(len(w) - 1):
+        if np.sign(g[i]) != np.sign(g[i + 1]):
+            f = g[i] / (g[i] - g[i + 1])
+            Wcp = w[i] * (w[i + 1] / w[i]) ** f
+            phc = ph[i] + f * (ph[i + 1] - ph[i])
+            Pm = np.mod(phc + 180.0, 360.0)
+            if Pm > 180:
+                Pm -= 360
+            break
+    if nargout:
+        r = [float(Gm), float(Pm), float(Wcg), float(Wcp)]
+        return tuple(r[:nargout]) if nargout > 1 else r[0]
+    _b_bode(s)
+    _BI['sgtitle']('Gm = %.3g dB (at %.3g rad/s), Pm = %.3g deg (at %.3g rad/s)' % (20 * np.log10(Gm) if np.isfinite(Gm) else np.inf, Wcg, Pm, Wcp), nargout=0)
+    return None
+
+@bi('rlocus')
+def _b_rlocus(s, k=None, nargout=0):
+    n, d = _as_tf(s)
+    ks = _flat(k) if k is not None else np.concatenate([[0], np.logspace(-3, 3, 400)])
+    R = np.array([np.sort_complex(np.roots(np.polyadd(d, kk * n))) for kk in ks])
+    if nargout:
+        r = [_r(R.T), _r(ks.reshape(1, -1))]
+        return tuple(r[:nargout]) if nargout > 1 else r[0]
+    for j in range(R.shape[1]):
+        _BI['plot'](_r(R[:, j].real.reshape(1, -1)), _r(R[:, j].imag.reshape(1, -1)), nargout=0); _BI['hold']('on', nargout=0)
+    p = np.roots(d); z = np.roots(n) if len(n) > 1 else np.zeros(0)
+    _BI['plot'](_r(p.real.reshape(1, -1)), _r(p.imag.reshape(1, -1)), 'x', 'MarkerSize', 10.0, nargout=0)
+    if z.size:
+        _BI['plot'](_r(z.real.reshape(1, -1)), _r(z.imag.reshape(1, -1)), 'o', nargout=0)
+    _BI['hold']('off', nargout=0); _BI['grid']('on', nargout=0); _BI['title']('Root Locus', nargout=0)
+    _BI['xlabel']('Real Axis', nargout=0); _BI['ylabel']('Imaginary Axis', nargout=0)
+    return None
+
+@bi('stepinfo')
+def _b_stepinfo(s, *a, nargout=1):
+    if type(s) is MLTI:
+        y, t = _step_like('step', s, nargout=2)
+        y = np.asarray(_n(y), float).ravel(); t = np.asarray(_n(t), float).ravel()
+    else:
+        y = _flat(s).astype(float); t = _flat(a[0]).astype(float) if a else np.arange(y.size, dtype=float)
+    yf = y[-1]; y0 = y[0]
+    rng_ = yf - y0
+    def first(th):
+        idx = np.where((y - y0) / rng_ >= th)[0] if rng_ != 0 else np.array([])
+        return t[idx[0]] if idx.size else np.nan
+    rise = first(0.9) - first(0.1)
+    err = np.abs(y - yf) > 0.02 * abs(rng_)
+    settle = t[np.where(err)[0][-1] + 1] if err.any() and np.where(err)[0][-1] + 1 < t.size else (t[0] if not err.any() else np.nan)
+    peak = np.max(np.abs(y)); tp = t[np.argmax(np.abs(y))]
+    os_ = max(0.0, (np.max(y) - yf) / abs(rng_) * 100) if rng_ else 0.0
+    us = max(0.0, (y0 - np.min(y)) / abs(rng_) * 100) if rng_ else 0.0
+    return MStruct({'RiseTime': float(rise), 'TransientTime': float(settle), 'SettlingTime': float(settle), 'SettlingMin': float(np.min(y[t >= first(0.9)])) if np.isfinite(first(0.9)) else np.nan,
+                    'SettlingMax': float(np.max(y[t >= first(0.9)])) if np.isfinite(first(0.9)) else np.nan, 'Overshoot': float(os_), 'Undershoot': float(us), 'Peak': float(peak), 'PeakTime': float(tp)})
+
+# ---- conversion and design
+@bi('c2d')
+def _b_c2d(s, Ts, method='zoh', nargout=1):
+    s = _to_lti(s)
+    A, B, C, D = _as_ss(s)
+    m = _s(method).lower()
+    Ad, Bd, Cd, Dd, _ = _sig().cont2discrete((A, B, C, D), float(_f(Ts)), method={'zoh': 'zoh', 'foh': 'foh', 'tustin': 'bilinear', 'impulse': 'impulse', 'matched': 'zoh'}.get(m, 'zoh'))
+    r = _lti_ss(Ad, Bd, Cd, Dd, float(_f(Ts)))
+    if s.kind != 'ss':
+        n, d = _as_tf(r); t = _lti_tf(n, d, r.Ts); t.kind = s.kind; return t
+    return r
+
+@bi('d2c')
+def _b_d2c(s, method='zoh', nargout=1):
+    from scipy.linalg import logm
+    s = _to_lti(s)
+    A, B, C, D = _as_ss(s)
+    n, m = A.shape[0], B.shape[1]
+    M_ = np.zeros((n + m, n + m)); M_[:n, :n] = A; M_[:n, n:] = B; M_[n:, n:] = np.eye(m)
+    L = np.real(logm(M_)) / s.Ts
+    r = _lti_ss(L[:n, :n], L[:n, n:], C, D, 0.0)
+    if s.kind != 'ss':
+        nn, dd = _as_tf(r); t = _lti_tf(nn, dd, 0.0); t.kind = s.kind; return t
+    return r
+
+@bi('ctrb')
+def _b_ctrb(A, B=None, nargout=1):
+    if type(A) is MLTI:
+        A, B, _, _ = _as_ss(A)
+    A = np.atleast_2d(np.asarray(_n(A), float)); B = np.asarray(_n(B), float).reshape(A.shape[0], -1)
+    cols = [B]
+    for _ in range(A.shape[0] - 1):
+        cols.append(A @ cols[-1])
+    return _r(np.hstack(cols))
+
+@bi('obsv')
+def _b_obsv(A, C=None, nargout=1):
+    if type(A) is MLTI:
+        A, _, C, _ = _as_ss(A)
+    A = np.atleast_2d(np.asarray(_n(A), float)); C = np.asarray(_n(C), float).reshape(-1, A.shape[0])
+    rows = [C]
+    for _ in range(A.shape[0] - 1):
+        rows.append(rows[-1] @ A)
+    return _r(np.vstack(rows))
+
+def _mat2(x):
+    return np.atleast_2d(np.asarray(_n(x), float))
+
+@bi('care')
+def _b_care(A, B, Q, R=None, nargout=1):
+    from scipy.linalg import solve_continuous_are
+    A, B, Q = _mat2(A), _mat2(B), _mat2(Q)
+    R = np.eye(B.shape[1]) if R is None else _mat2(R)
+    X = solve_continuous_are(A, B, Q, R)
+    K = np.linalg.solve(R, B.T @ X)
+    L = np.linalg.eigvals(A - B @ K)
+    out = [_r(X), _r(K), _r(L.reshape(-1, 1))]
+    return tuple(out[:nargout]) if nargout > 1 else out[0]
+
+@bi('dare')
+def _b_dare(A, B, Q, R=None, nargout=1):
+    from scipy.linalg import solve_discrete_are
+    A, B, Q = _mat2(A), _mat2(B), _mat2(Q)
+    R = np.eye(B.shape[1]) if R is None else _mat2(R)
+    X = solve_discrete_are(A, B, Q, R)
+    K = np.linalg.solve(B.T @ X @ B + R, B.T @ X @ A)
+    L = np.linalg.eigvals(A - B @ K)
+    out = [_r(X), _r(K), _r(L.reshape(-1, 1))]
+    return tuple(out[:nargout]) if nargout > 1 else out[0]
+
+def _lqr_args(a):
+    if type(a[0]) is MLTI:
+        s = a[0]; A, B, _, _ = _as_ss(s)
+        return s.Ts, A, B, _mat2(a[1]), _mat2(a[2]), (_mat2(a[3]) if len(a) > 3 else None)
+    return None, _mat2(a[0]), _mat2(a[1]), _mat2(a[2]), _mat2(a[3]), (_mat2(a[4]) if len(a) > 4 else None)
+
+@bi('lqr')
+def _b_lqr(*a, nargout=1):
+    Ts, A, B, Q, R, N = _lqr_args(a)
+    from scipy.linalg import solve_continuous_are, solve_discrete_are
+    if Ts:
+        S = solve_discrete_are(A, B, Q, R, s=N)
+        K = np.linalg.solve(B.T @ S @ B + R, B.T @ S @ A + (N.T if N is not None else 0))
+    else:
+        S = solve_continuous_are(A, B, Q, R, s=N)
+        K = np.linalg.solve(R, B.T @ S + (N.T if N is not None else 0))
+    e = np.linalg.eigvals(A - B @ K)
+    out = [_r(K), _r(S), _r(e.reshape(-1, 1))]
+    return tuple(out[:nargout]) if nargout > 1 else out[0]
+
+@bi('dlqr')
+def _b_dlqr(A, B, Q, R, N=None, nargout=1):
+    from scipy.linalg import solve_discrete_are
+    A, B, Q, R = _mat2(A), _mat2(B), _mat2(Q), _mat2(R)
+    Nm = _mat2(N) if N is not None else None
+    S = solve_discrete_are(A, B, Q, R, s=Nm)
+    K = np.linalg.solve(B.T @ S @ B + R, B.T @ S @ A + (Nm.T if Nm is not None else 0))
+    e = np.linalg.eigvals(A - B @ K)
+    out = [_r(K), _r(S), _r(e.reshape(-1, 1))]
+    return tuple(out[:nargout]) if nargout > 1 else out[0]
+
+@bi('place')
+def _b_place(A, B, p, nargout=1):
+    r = _sig().place_poles(_mat2(A), _mat2(B), _flat(p).astype(complex) if np.iscomplexobj(_n(p)) else _flat(p).astype(float))
+    return _r(r.gain_matrix)
+
+@bi('acker')
+def _b_acker(A, B, p, nargout=1):
+    A = _mat2(A); B = _mat2(B).reshape(-1, 1); n = A.shape[0]
+    co = np.asarray(_n(_b_ctrb(A, B)), float)
+    c = np.real(np.poly(_flat(p).astype(complex)))
+    phi = sum(c[i] * np.linalg.matrix_power(A, n - i) for i in range(n + 1))
+    e = np.zeros((1, n)); e[0, -1] = 1
+    return _r(e @ np.linalg.solve(co, phi))
+
+@bi('minreal')
+def _b_minreal(s, tol=None, nargout=1):
+    if type(s) is not MLTI or s.kind == 'ss':
+        return s
+    n, d = s.num, s.den
+    z, p = np.roots(n) if len(n) > 1 else np.zeros(0), np.roots(d)
+    t = 1e-6 if tol is None else float(_f(tol))
+    zl, pl = list(z), list(p)
+    for zz in list(zl):
+        for pp in pl:
+            if abs(zz - pp) < t * max(1, abs(pp)):
+                zl.remove(zz); pl.remove(pp); break
+    k = n[0] / d[0] if n.size else 0
+    out = _lti_tf(np.real_if_close(k * np.poly(zl)) if zl else [k], np.real_if_close(np.poly(pl)) if pl else [1.0], s.Ts)
+    out.kind = s.kind
+    return out
+
+@bi('feedback')
+def _b_feedback(G, H=1.0, sign=-1.0, nargout=1):
+    return _lti_feedback(G, H, float(_f(sign)))
+
+@bi('series')
+def _b_series(a, b, nargout=1):
+    return _lti_mul(b, a)
+
+@bi('parallel')
+def _b_parallel(a, b, nargout=1):
+    return _lti_add(a, b)
+
+# ---- display and identity
+def _polystr(p, var):
+    p = np.where(np.abs(p) < 1e-12 * max(1.0, np.max(np.abs(p)) if p.size else 1), 0, p)
+    deg = len(p) - 1
+    terms = []
+    for i, c in enumerate(p):
+        e = deg - i
+        if c == 0:
+            continue
+        ac = abs(c)
+        cs = '' if (abs(ac - 1) < 1e-12 and e > 0) else ('%.4g' % ac)
+        vs = '' if e == 0 else (var if e == 1 else '%s^%d' % (var, e))
+        term = (cs + (' ' if cs and vs else '') + vs) or '1'
+        terms.append(('-' if c < 0 else '+', term))
+    if not terms:
+        return '0'
+    s = ('-' if terms[0][0] == '-' else '') + terms[0][1]
+    for sg, t in terms[1:]:
+        s += ' %s %s' % (sg, t)
+    return s
+
+def _zpkstr(n, d, var):
+    def fac(r):
+        parts = []
+        r = np.sort_complex(r)
+        used = [False] * len(r)
+        for i, x in enumerate(r):
+            if used[i]:
+                continue
+            used[i] = True
+            if abs(x.imag) > 1e-9:
+                for j in range(i + 1, len(r)):
+                    if not used[j] and abs(r[j] - np.conj(x)) < 1e-6:
+                        used[j] = True; break
+                parts.append('(%s^2 %s %.4g%s + %.4g)' % (var, '-' if -2 * x.real < 0 else '+', abs(2 * x.real), var, abs(x) ** 2))
+            elif abs(x) < 1e-12:
+                parts.append(var)
+            else:
+                parts.append('(%s%s%.4g)' % (var, '-' if x.real > 0 else '+', abs(x.real)))
+        return ' '.join(parts)
+    k = n[0] / d[0] if len(n) else 0
+    zs = fac(np.roots(n)) if len(n) > 1 else ''
+    ps = fac(np.roots(d)) if len(d) > 1 else ''
+    num = ('%.4g' % k if abs(k - 1) > 1e-12 or not zs else '') + ((' ' if abs(k - 1) > 1e-12 and zs else '') + zs)
+    return num.strip() or '%.4g' % k, ps
+
+def _lti_disp(name, s):
+    var = 'z' if s.Ts else 's'
+    lines = ['%s =' % name, '']
+    if s.kind in ('tf', 'zpk'):
+        if s.kind == 'tf':
+            ns, ds = _polystr(s.num, var), _polystr(s.den, var)
+        else:
+            ns, ds = _zpkstr(s.num, s.den, var)
+        if ds in ('1', ''):
+            lines.append('  ' + ns)
+        else:
+            w = max(len(ns), len(ds))
+            lines += ['  ' + ns.center(w), '  ' + '-' * w, '  ' + ds.center(w)]
+        lines += ['', ('Continuous-time ' if not s.Ts else 'Sample time: %g seconds\nDiscrete-time ' % s.Ts) + ('transfer function.' if s.kind == 'tf' else 'zero/pole/gain model.')]
+    else:
+        def mat(label, M_, rn, cn):
+            out = ['  %s = ' % label]
+            if M_.size == 0:
+                out.append('       []')
+                return out
+            out.append('       ' + ''.join(('%s%d' % (cn, j + 1)).rjust(10) for j in range(M_.shape[1])))
+            for i in range(M_.shape[0]):
+                out.append('   ' + ('%s%d' % (rn, i + 1)).ljust(4) + ''.join(('%.4g' % v).rjust(10) for v in M_[i]))
+            return out + ['']
+        lines += mat('A', s.A, 'x', 'x') + mat('B', s.B, 'x', 'u') + mat('C', s.C, 'y', 'x') + mat('D', s.D, 'y', 'u')
+        lines.append(('Continuous-time ' if not s.Ts else 'Sample time: %g seconds\nDiscrete-time ' % s.Ts) + 'state-space model.')
+    return '\n'.join(lines) + '\n\n'
+
+_dispstr_lti0 = _dispstr
+def _dispstr(name, x):
+    if type(x) is MLTI:
+        return _lti_disp(name, x)
+    return _dispstr_lti0(name, x)
+
+_class_lti0 = _class
+def _class(x):
+    if type(x) is MLTI:
+        return x.kind
+    return _class_lti0(x)
+
+_shape_lti0 = _shape
+def _shape(x):
+    if type(x) is MLTI:
+        if x.kind == 'ss':
+            return (x.C.shape[0], x.B.shape[1])
+        return (1, 1)
+    return _shape_lti0(x)
+
+_summ_lti0 = _summ
+def _summ(v, inner=False):
+    if type(v) is MLTI:
+        return '1×1 %s' % v.kind
+    return _summ_lti0(v, inner)
+
+_ws_value_lti0 = _ws_value
+def _ws_value(v):
+    if type(v) is MLTI:
+        return '1×1 %s' % v.kind
+    return _ws_value_lti0(v)
+
+_fld_lti0 = _fld
+def _fld(S, name):
+    if type(S) is MLTI:
+        nm = _s(name) if type(name) is not str else name
+        if nm in ('Numerator', 'num'):
+            return MCell(np.array([[_r(_as_tf(S)[0].reshape(1, -1))]], dtype=object))
+        if nm in ('Denominator', 'den'):
+            return MCell(np.array([[_r(_as_tf(S)[1].reshape(1, -1))]], dtype=object))
+        if nm in ('A', 'B', 'C', 'D'):
+            return _r(_as_ss(S)['ABCD'.index(nm)])
+        if nm == 'Ts':
+            return float(S.Ts)
+        if nm == 'Variable':
+            return 'z' if S.Ts else 's'
+        raise MError("No property of the class '%s' matches the identifier '%s'." % (S.kind, nm))
+    return _fld_lti0(S, name)
+
+_idx_lti0 = _idx
+def _idx(A, args, nargout=1):
+    if type(A) is MLTI:
+        if A.kind == 'ss' and not _siso(A):
+            if callable(args) and type(args) is not list:
+                args = args(np.empty(_shape(A)))
+            i = _aidx(np.arange(A.C.shape[0]).reshape(-1, 1).astype(float), [args[0]]).astype(int).ravel()
+            j = _aidx(np.arange(A.B.shape[1]).reshape(1, -1).astype(float), [args[1]]).astype(int).ravel() if len(args) > 1 else np.arange(A.B.shape[1])
+            return _lti_ss(A.A, A.B[:, j], A.C[i, :], A.D[np.ix_(i, j)], A.Ts)
+        return A
+    return _idx_lti0(A, args, nargout)
+
+_isa_lti0 = _BI['isa']
+@bi('isa')
+def _b_isa_lti(x, c, nargout=1):
+    if type(x) is MLTI:
+        return _s(c) in (x.kind, 'lti', 'DynamicSystem', 'numlti')
+    return _isa_lti0(x, c, nargout=nargout)
+
+_init_ns()
+_NS['MLTI'] = MLTI
+
+
+# =====================================================================================
+# MORE TOOLBOX FUNCTIONS: curve fitting (fit, fittype, cfit), numbers and text (dec2bin ...,
+# strtok, mat2cell, textscan), files (dir, mkdir, copyfile, movefile, delete), plots (polarplot,
+# bar3, pie3, boxchart, swarmchart, bubblechart, imshow, fsurf, fill3), signal (periodogram,
+# pwelch, xcorr, crosscorr, conv2, filter2), special functions, validators, symbolic transforms
+# (laplace, ilaplace, fourier, ifourier, ztrans, iztrans, laplacian), dde23, findgroups ...
+# =====================================================================================
+
+# ---------------------------------------------------------------- curve fitting
+_FIT_LIB = {}
+def _fitlib():
+    if _FIT_LIB:
+        return _FIT_LIB
+    for k in range(1, 10):
+        _FIT_LIB['poly%d' % k] = ('Linear model Poly%d' % k, ['p%d' % (i + 1) for i in range(k + 1)],
+                                  ' + '.join(('p%d*x^%d' % (i + 1, k - i)) if k - i > 1 else (('p%d*x' % (i + 1)) if k - i == 1 else 'p%d' % (i + 1)) for i in range(k + 1)), True)
+    _FIT_LIB['exp1'] = ('General model Exp1', ['a', 'b'], 'a*exp(b*x)', False)
+    _FIT_LIB['exp2'] = ('General model Exp2', ['a', 'b', 'c', 'd'], 'a*exp(b*x) + c*exp(d*x)', False)
+    _FIT_LIB['power1'] = ('General model Power1', ['a', 'b'], 'a*x^b', False)
+    _FIT_LIB['power2'] = ('General model Power2', ['a', 'b', 'c'], 'a*x^b+c', False)
+    for k in range(1, 9):
+        ps = []
+        terms = []
+        for i in range(1, k + 1):
+            ps += ['a%d' % i, 'b%d' % i, 'c%d' % i]
+            terms.append('a%d*exp(-((x-b%d)/c%d)^2)' % (i, i, i))
+        _FIT_LIB['gauss%d' % k] = ('General model Gauss%d' % k, ps, ' + '.join(terms), False)
+    for k in range(1, 9):
+        ps = ['a0'] + [p for i in range(1, k + 1) for p in ('a%d' % i, 'b%d' % i)] + ['w']
+        terms = ['a0'] + ['a%d*cos(%d*x*w) + b%d*sin(%d*x*w)' % (i, i, i, i) for i in range(1, k + 1)]
+        _FIT_LIB['fourier%d' % k] = ('General model Fourier%d' % k, ps, ' + '.join(terms), False)
+    for k in range(1, 9):
+        ps = [p for i in range(1, k + 1) for p in ('a%d' % i, 'b%d' % i, 'c%d' % i)]
+        _FIT_LIB['sin%d' % k] = ('General model Sin%d' % k, ps, ' + '.join('a%d*sin(b%d*x+c%d)' % (i, i, i) for i in range(1, k + 1)), False)
+    _FIT_LIB['logistic'] = ('General model Logistic', ['a', 'b', 'c'], 'a/(1+exp(-b*(x-c)))', False)
+    return _FIT_LIB
+
+_FUNCWORDS = set('exp log log10 log2 sqrt sin cos tan asin acos atan sinh cosh tanh abs pi erf gamma max min sign real imag'.split())
+
+def _ftype_info(ft, indep='x', coeffs=None):
+    t = _s(ft) if type(ft) is not MStruct else None
+    if type(ft) is MStruct and type(ft.h) is dict and ft.h.get('model') == 'fittype':
+        return ft.h['info']
+    lib = _fitlib()
+    if t in lib:
+        title, ps, expr, lin = lib[t]
+        return {'name': t, 'title': title, 'coeffs': ps, 'expr': expr, 'linear': lin, 'indep': 'x'}
+    if t in ('smoothingspline', 'linearinterp', 'cubicinterp', 'pchipinterp', 'nearestinterp', 'splineinterp'):
+        return {'name': t, 'title': {'smoothingspline': 'Smoothing spline', 'linearinterp': 'Linear interpolant', 'cubicinterp': 'Cubic interpolant',
+                                     'pchipinterp': 'Shape-preserving (PCHIP) interpolant', 'nearestinterp': 'Nearest neighbor interpolant', 'splineinterp': 'Cubic spline interpolant'}[t],
+                'coeffs': [], 'expr': 'piecewise polynomial computed from p', 'linear': False, 'indep': 'x', 'nonpar': True}
+    # custom expression
+    names = []
+    for w in re.findall(r'[A-Za-z_]\w*', t):
+        if w == indep or w in _FUNCWORDS or w in names:
+            continue
+        names.append(w)
+    cs = list(coeffs) if coeffs else sorted(names)
+    return {'name': 'custom', 'title': 'General model', 'coeffs': cs, 'expr': t, 'linear': False, 'indep': indep}
+
+@bi('fittype')
+def _b_fittype(expr, *a, nargout=1):
+    _, o = _nv_opts(list(a))
+    indep = _s(o['independent']) if 'independent' in o else 'x'
+    coeffs = None
+    if 'coefficients' in o:
+        c = o['coefficients']
+        coeffs = [_s(v) for v in c.a.flat] if type(c) is MCell else [_s(c)]
+    info = _ftype_info(expr, indep, coeffs)
+    return MStruct({}, {'model': 'fittype', 'info': info})
+
+def _fit_eval_fn(info):
+    cache = info.setdefault('_fn', [None])
+    if cache[0] is None:
+        args = ','.join(info['coeffs'] + [info['indep']])
+        src = '@(%s) %s' % (args, re.sub(r'(?<![.\w])([\^*/])', r'.\1', info['expr']))
+        cache[0] = _BI['str2func'](src)
+    return cache[0]
+
+def _fit_model_value(info, beta, x):
+    f = _fit_eval_fn(info)
+    return np.asarray(_n(_callf(f, *[float(b) for b in beta], _r(np.asarray(x, dtype=float).reshape(-1, 1)))), dtype=float).ravel() * np.ones(np.size(x))
+
+def _fit_start(info, x, y):
+    n = info['name']
+    if n.startswith('exp1'):
+        ok = y > 0
+        if ok.sum() > 2:
+            b, la = np.polyfit(x[ok], np.log(y[ok]), 1)
+            return [math.exp(la), b]
+        return [1.0, 0.0]
+    if n == 'exp2':
+        return [y[0] if y.size else 1.0, -0.1, 0.1, 0.01]
+    if n.startswith('power'):
+        ok = (x > 0) & (y > 0)
+        if ok.sum() > 2:
+            b, la = np.polyfit(np.log(x[ok]), np.log(y[ok]), 1)
+            return [math.exp(la), b] + ([0.0] if n == 'power2' else [])
+        return [1.0, 1.0] + ([0.0] if n == 'power2' else [])
+    if n.startswith('gauss'):
+        k = int(n[5:]); out = []
+        idx = np.argsort(-y)[:k]
+        for i in idx:
+            out += [y[i], x[i], (x.max() - x.min()) / (2 * k) or 1.0]
+        return out
+    if n.startswith('fourier'):
+        k = int(n[7:])
+        yy = y - y.mean()
+        F = np.abs(np.fft.rfft(yy))
+        j = int(np.argmax(F[1:]) + 1) if F.size > 1 else 1
+        w = 2 * np.pi * j / ((x.max() - x.min()) * len(x) / max(len(x) - 1, 1)) if x.max() > x.min() else 1.0
+        return [y.mean()] + [0.1] * (2 * k) + [w]
+    if n.startswith('sin'):
+        k = int(n[3:])
+        yy = y - y.mean()
+        F = np.abs(np.fft.rfft(yy)); j = int(np.argmax(F[1:]) + 1) if F.size > 1 else 1
+        w = 2 * np.pi * j / (x.max() - x.min()) if x.max() > x.min() else 1.0
+        return [v for i in range(k) for v in (np.std(y) * math.sqrt(2) / (i + 1), w * (i + 1), 0.0)]
+    if n == 'logistic':
+        return [y.max(), 1.0, float(np.median(x))]
+    return list(_R.rs.random_sample(len(info['coeffs'])) * 0 + 0.5) if False else [0.5] * len(info['coeffs'])
+
+def _cfit_value(f, x):
+    h = f.h
+    X = np.asarray(_n(x), dtype=float)
+    shp = X.shape
+    xv = X.ravel(order='F')
+    if h['info'].get('nonpar'):
+        v = h['pp'](xv)
+    else:
+        v = _fit_model_value(h['info'], h['beta'], xv)
+    return _r(v.reshape(shp, order='F') if shp else v)
+
+@bi('fit')
+def _b_fit(x, y, ft, *a, nargout=1):
+    from scipy.optimize import least_squares
+    _, o = _nv_opts(list(a))
+    xv = np.asarray(_n(x), dtype=float).ravel(); yv = np.asarray(_n(y), dtype=float).ravel()
+    ok = ~(np.isnan(xv) | np.isnan(yv))
+    if 'exclude' in o:
+        ex = np.asarray(_n(o['exclude'])).ravel()
+        if ex.dtype == bool or set(np.unique(ex)) <= {0.0, 1.0} and ex.size == xv.size:
+            ok &= ~ex.astype(bool)
+        else:
+            ok[(ex - 1).astype(int)] = False
+    xv, yv = xv[ok], yv[ok]
+    info = dict(_ftype_info(ft))
+    n = xv.size
+    h = {'model': 'cfit', 'info': info}
+    if info.get('nonpar'):
+        from scipy import interpolate as _ip
+        order = np.argsort(xv); xs, ys = xv[order], yv[order]
+        nm = info['name']
+        if nm == 'smoothingspline':
+            sp = o.get('smoothingparam')
+            if sp is not None:
+                p = float(_f(sp))
+                pp = _BI['csaps'](_r(xs.reshape(1, -1)), _r(ys.reshape(1, -1)), p) if 'csaps' in _BI else None
+            try:
+                from scipy.interpolate import make_smoothing_spline
+                lam = None if sp is None else (1 - float(_f(sp))) / max(float(_f(sp)), 1e-12)
+                spl = make_smoothing_spline(xs, ys, lam=lam)
+                h['pp'] = lambda v: spl(v)
+            except Exception:
+                spl = _ip.UnivariateSpline(xs, ys)
+                h['pp'] = lambda v: spl(v)
+        elif nm == 'linearinterp':
+            h['pp'] = lambda v: np.interp(v, xs, ys)
+        elif nm == 'nearestinterp':
+            fn_ = _ip.interp1d(xs, ys, kind='nearest', fill_value='extrapolate'); h['pp'] = lambda v: fn_(v)
+        elif nm == 'pchipinterp':
+            fn_ = _ip.PchipInterpolator(xs, ys); h['pp'] = lambda v: fn_(v)
+        else:
+            fn_ = _ip.CubicSpline(xs, ys); h['pp'] = lambda v: fn_(v)
+        yhat = h['pp'](xv)
+        h['beta'] = np.zeros(0); h['ci'] = np.zeros((2, 0)); p = 0
+    elif info['linear']:
+        k = len(info['coeffs']) - 1
+        Xm = np.vander(xv, k + 1)
+        beta, *_ = np.linalg.lstsq(Xm, yv, rcond=None)
+        yhat = Xm @ beta
+        p = k + 1
+        res = yv - yhat
+        s2 = res @ res / max(n - p, 1)
+        cov = s2 * np.linalg.pinv(Xm.T @ Xm)
+        h['beta'] = beta; h['cov'] = cov
+    else:
+        p = len(info['coeffs'])
+        b0 = _flat(o['startpoint']).astype(float) if 'startpoint' in o else np.array(_fit_start(info, xv, yv), dtype=float)
+        lo = _flat(o['lower']).astype(float) if 'lower' in o else -np.inf * np.ones(p)
+        hi = _flat(o['upper']).astype(float) if 'upper' in o else np.inf * np.ones(p)
+        b0 = np.clip(b0, lo + 1e-12 * np.isfinite(lo), hi - 1e-12 * np.isfinite(hi))
+        fun = lambda b: _fit_model_value(info, b, xv) - yv
+        method = 'trf' if (np.isfinite(lo).any() or np.isfinite(hi).any()) else 'lm'
+        try:
+            r = least_squares(fun, b0, bounds=(lo, hi) if method == 'trf' else (-np.inf, np.inf), method=method, xtol=1e-12, ftol=1e-12, max_nfev=4000)
+        except Exception as ex:
+            raise MError('fit failed: %s' % ex)
+        beta = r.x
+        yhat = _fit_model_value(info, beta, xv)
+        J = r.jac
+        res = yv - yhat
+        s2 = res @ res / max(n - p, 1)
+        cov = s2 * np.linalg.pinv(J.T @ J)
+        h['beta'] = beta; h['cov'] = cov
+    res = yv - yhat
+    sse = float(res @ res)
+    sst = float(np.sum((yv - yv.mean()) ** 2))
+    dfe = n - p
+    gof = MStruct({'sse': sse, 'rsquare': 1 - sse / sst if sst > 0 else np.nan, 'dfe': float(dfe),
+                   'adjrsquare': 1 - (sse / max(dfe, 1)) / (sst / max(n - 1, 1)) if sst > 0 else np.nan, 'rmse': math.sqrt(sse / dfe) if dfe > 0 else np.nan})
+    if not info.get('nonpar'):
+        tq = _sp_stats().t.ppf(0.975, max(dfe, 1))
+        se = np.sqrt(np.clip(np.diag(h['cov']), 0, None))
+        h['ci'] = np.vstack([h['beta'] - tq * se, h['beta'] + tq * se])
+        h['s2'] = sse / max(dfe, 1); h['dfe'] = dfe
+    h['x'] = xv; h['y'] = yv
+    F = MStruct({c: float(b) for c, b in zip(info['coeffs'], h['beta'])}, h)
+    out = [F, gof, MStruct({'numobs': float(n), 'numparam': float(p), 'residuals': _r(res.reshape(-1, 1))})]
+    return tuple(out[:nargout]) if nargout > 1 else F
+
+def _is_cfit(x):
+    return type(x) is MStruct and type(x.h) is dict and x.h.get('model') == 'cfit'
+
+def _is_fittype(x):
+    return type(x) is MStruct and type(x.h) is dict and x.h.get('model') == 'fittype'
+
+@bi('coeffvalues')
+def _b_coeffvalues(f, nargout=1):
+    return _r(np.asarray(f.h['beta'], dtype=float).reshape(1, -1))
+
+@bi('coeffnames')
+def _b_coeffnames(f, nargout=1):
+    return MCell(np.array(f.h['info']['coeffs'], dtype=object).reshape(-1, 1))
+
+@bi('formula')
+def _b_formula(f, nargout=1):
+    return f.h['info']['expr']
+
+@bi('confint')
+def _b_confint(f, level=0.95, nargout=1):
+    h = f.h
+    if float(_f(level)) == 0.95:
+        return _r(h['ci'])
+    tq = _sp_stats().t.ppf(0.5 + float(_f(level)) / 2, max(h['dfe'], 1))
+    se = np.sqrt(np.clip(np.diag(h['cov']), 0, None))
+    return _r(np.vstack([h['beta'] - tq * se, h['beta'] + tq * se]))
+
+@bi('predint')
+def _b_predint(f, x, level=0.95, intopt='observation', *a, nargout=1):
+    h = f.h
+    xv = np.asarray(_n(x), dtype=float).ravel()
+    info = h['info']
+    beta = h['beta']; eps = 1e-6
+    J = np.zeros((xv.size, beta.size))
+    base = _fit_model_value(info, beta, xv)
+    for j in range(beta.size):
+        b2 = beta.copy(); d = eps * max(1, abs(beta[j])); b2[j] += d
+        J[:, j] = (_fit_model_value(info, b2, xv) - base) / d
+    var = np.einsum('ij,jk,ik->i', J, h['cov'], J)
+    if _s(intopt).lower().startswith('obs'):
+        var = var + h['s2']
+    tq = _sp_stats().t.ppf(0.5 + float(_f(level)) / 2, max(h['dfe'], 1))
+    out = np.column_stack([base - tq * np.sqrt(var), base + tq * np.sqrt(var)])
+    return (_r(out), _r(base.reshape(-1, 1))) if nargout >= 2 else _r(out)
+
+@bi('differentiate')
+def _b_differentiate(f, x, nargout=1):
+    xv = np.asarray(_n(x), dtype=float).ravel()
+    d = 1e-6 * np.maximum(1, np.abs(xv))
+    v = (np.asarray(_n(_cfit_value(f, xv + d)), float) - np.asarray(_n(_cfit_value(f, xv - d)), float)) / (2 * d)
+    return _r(v.reshape(-1, 1))
+
+@bi('integrate')
+def _b_integrate(f, x, x0, nargout=1):
+    from scipy.integrate import quad
+    xv = np.asarray(_n(x), dtype=float).ravel()
+    a0 = float(_f(x0))
+    v = [quad(lambda t: float(_f(_cfit_value(f, t))), a0, xi)[0] for xi in xv]
+    return _r(np.array(v).reshape(-1, 1))
+
+_feval_cf0 = _BI.get('feval')
+@bi('feval')
+def _b_feval_cf(f, *a, nargout=1):
+    if _is_cfit(f):
+        return _cfit_value(f, a[0])
+    return _feval_cf0(f, *a, nargout=nargout)
+
+_idx_cf0 = _idx
+def _idx(A, args, nargout=1):
+    if type(A) is MStruct and type(A.h) is dict and A.h.get('model') == 'cfit' and not (callable(args) and type(args) is not list) and len(args) == 1:
+        return _cfit_value(A, args[0])
+    return _idx_cf0(A, args, nargout)
+
+_plot_cf0 = _BI['plot']
+@bi('plot')
+def _b_plot_cf(*a, nargout=0):
+    if a and _is_cfit(a[0]):
+        f = a[0]; rest = list(a[1:])
+        xs = np.asarray(_n(rest[0]), float).ravel() if len(rest) >= 2 and type(rest[0]) is not str else f.h['x']
+        ys = np.asarray(_n(rest[1]), float).ravel() if len(rest) >= 2 and type(rest[1]) is not str else (f.h['y'] if not rest or type(rest[0]) is str else None)
+        hold = _gca()['hold']
+        if ys is not None:
+            _plot_cf0(_r(xs.reshape(1, -1)), _r(ys.reshape(1, -1)), '.', 'MarkerSize', 12.0, 'Color', np.array([[0.0, 0.0, 0.7]]), 'DisplayName', 'data', nargout=0)
+            _BI['hold']('on', nargout=0)
+        g = np.linspace(xs.min(), xs.max(), 300)
+        _plot_cf0(_r(g.reshape(1, -1)), _r(np.asarray(_n(_cfit_value(f, g)), float).reshape(1, -1)), '-r', 'LineWidth', 1.5, 'DisplayName', 'fitted curve', nargout=0)
+        if not hold:
+            _BI['hold']('off', nargout=0)
+        _BI['legend']('show', nargout=0)
+        return None
+    return _plot_cf0(*a, nargout=nargout)
+
+def _cfit_disp(name, f):
+    h = f.h; info = h['info']
+    lines = ['%s = ' % name, '', '     %s:' % info['title']]
+    if info.get('nonpar'):
+        lines += ['     %s(x) = %s' % (name, info['expr'])]
+    else:
+        lines += ['     %s(x) = %s' % (name, info['expr']), '     Coefficients (with 95% confidence bounds):']
+        for c, b, lo, hi in zip(info['coeffs'], h['beta'], h['ci'][0], h['ci'][1]):
+            lines.append('       %s = %12.4g  (%.4g, %.4g)' % (c.rjust(3), b, lo, hi))
+    return '\n'.join(lines) + '\n\n'
+
+_dispstr_cf0 = _dispstr
+def _dispstr(name, x):
+    if _is_cfit(x):
+        return _cfit_disp(name, x)
+    if _is_fittype(x):
+        i = x.h['info']
+        return '%s = \n\n     %s:\n     %s(%s) = %s\n\n' % (name, i['title'], name, ','.join(i['coeffs'] + [i['indep']]), i['expr'])
+    return _dispstr_cf0(name, x)
+
+_class_cf0 = _class
+def _class(x):
+    if _is_cfit(x):
+        return 'cfit'
+    if _is_fittype(x):
+        return 'fittype'
+    return _class_cf0(x)
+
+# ---------------------------------------------------------------- numbers and text
+@bi('dec2bin')
+def _b_dec2bin(d, n=None, nargout=1):
+    v = [int(x) for x in _flat(d)]
+    w = max([len(bin(x)[2:]) for x in v] + [int(_f(n)) if n is not None else 1])
+    s = [bin(x)[2:].zfill(w) for x in v]
+    return s[0] if len(s) == 1 else MCell(np.array(s, dtype=object).reshape(-1, 1))
+
+@bi('bin2dec')
+def _b_bin2dec(s, nargout=1):
+    if type(s) is MCell:
+        return _r(np.array([float(int(_s(x).replace(' ', ''), 2)) for x in s.a.flat]).reshape(-1, 1))
+    return float(int(_s(s).replace(' ', ''), 2))
+
+@bi('dec2hex')
+def _b_dec2hex(d, n=None, nargout=1):
+    v = [int(x) for x in _flat(d)]
+    w = max([len('%X' % x) for x in v] + [int(_f(n)) if n is not None else 1])
+    s = [('%X' % x).zfill(w) for x in v]
+    return s[0] if len(s) == 1 else MCell(np.array(s, dtype=object).reshape(-1, 1))
+
+@bi('hex2dec')
+def _b_hex2dec(s, nargout=1):
+    if type(s) is MCell:
+        return _r(np.array([float(int(_s(x), 16)) for x in s.a.flat]).reshape(-1, 1))
+    return float(int(_s(s), 16))
+
+@bi('dec2base')
+def _b_dec2base(d, base, n=None, nargout=1):
+    b = int(_f(base)); digs = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+    def conv(x):
+        x = int(x)
+        if x == 0:
+            return '0'
+        out = ''
+        while x:
+            out = digs[x % b] + out; x //= b
+        return out
+    s = [conv(x) for x in _flat(d)]
+    w = max([len(t) for t in s] + [int(_f(n)) if n is not None else 1])
+    s = [t.zfill(w) for t in s]
+    return s[0] if len(s) == 1 else MCell(np.array(s, dtype=object).reshape(-1, 1))
+
+@bi('base2dec')
+def _b_base2dec(s, base, nargout=1):
+    return float(int(_s(s), int(_f(base))))
+
+@bi('rat')
+def _b_rat(x, tol=None, nargout=1):
+    from fractions import Fraction
+    v = _flat(x).astype(float)
+    t = 1e-6 * np.linalg.norm(v, 1) if tol is None else float(_f(tol))
+    fr = [Fraction(float(a)).limit_denominator(int(max(1, 1 / max(t, 1e-15)))) for a in v]
+    if nargout >= 2:
+        A = np.asarray(_n(x), dtype=float)
+        N = np.array([f.numerator for f in fr], dtype=float).reshape(A.shape if A.ndim else (1, 1), order='F')
+        D = np.array([f.denominator for f in fr], dtype=float).reshape(A.shape if A.ndim else (1, 1), order='F')
+        return _r(N), _r(D)
+    return '  '.join(('%d' % f.numerator) if f.denominator == 1 else ('%d/%d' % (f.numerator, f.denominator)) for f in fr)
+
+@bi('rats')
+def _b_rats(x, strlen=13, nargout=1):
+    from fractions import Fraction
+    out = []
+    for a in _flat(x).astype(float):
+        f = Fraction(float(a)).limit_denominator(10 ** 5)
+        t = ('%d' % f.numerator) if f.denominator == 1 else ('%d/%d' % (f.numerator, f.denominator))
+        out.append(t.rjust(int(_f(strlen)) + 1))
+    return ''.join(out)
+
+@bi('strtok')
+def _b_strtok(s, delim=None, nargout=1):
+    t = _s(s)
+    ds = _s(delim) if delim is not None else ' \t\n\x0b\x0c\r\x00'
+    i = 0
+    while i < len(t) and t[i] in ds:
+        i += 1
+    j = i
+    while j < len(t) and t[j] not in ds:
+        j += 1
+    tok, rem = t[i:j], t[j:]
+    return (tok, rem) if nargout >= 2 else tok
+
+@bi('strjust')
+def _b_strjust(s, how='right', nargout=1):
+    t = _s(s); h = _s(how).lower(); n = len(t); core = t.strip(' ')
+    return core.rjust(n) if h == 'right' else (core.ljust(n) if h == 'left' else core.center(n))
+
+@bi('mat2cell')
+def _b_mat2cell(A, *dims, nargout=1):
+    X = A.a if type(A) is MCell else np.asarray(_n(A))
+    if X.ndim < 2:
+        X = X.reshape(1, -1)
+    rs = [int(v) for v in _flat(dims[0])] if dims else [X.shape[0]]
+    cs = [int(v) for v in _flat(dims[1])] if len(dims) > 1 else [X.shape[1]]
+    if sum(rs) != X.shape[0] or sum(cs) != X.shape[1]:
+        raise MError('Input arguments, D1 through D2, must sum to each dimension of the input matrix size.')
+    out = np.empty((len(rs), len(cs)), dtype=object)
+    r0 = 0
+    for i, r in enumerate(rs):
+        c0 = 0
+        for j, c in enumerate(cs):
+            blk = X[r0:r0 + r, c0:c0 + c]
+            out[i, j] = MCell(blk.copy()) if type(A) is MCell else (_r(blk.copy()) if type(A) is not str else ''.join(blk.ravel()))
+            c0 += c
+        r0 += r
+    return MCell(out)
+
+@bi('textscan')
+def _b_textscan(src, fmt='%f', *a, nargout=1):
+    pos, o = _nv_opts(list(a))
+    if type(src) in (float, int):
+        fid = int(_f(src))
+        ent = _FIDS.get(fid)
+        if ent is None:
+            raise MError('Invalid file identifier.')
+        txt = ent['data'][ent['pos']:].decode('utf-8', errors='replace') if type(ent.get('data')) is bytes else str(ent.get('data', ''))
+    else:
+        txt = _s(src)
+    delim = _s(o['delimiter']) if 'delimiter' in o else None
+    hl = int(_f(o.get('headerlines', 0)))
+    specs = re.findall(r'%(\*?)(\d*)(\.?\d*)([fdusqnc]|\[[^\]]*\])', _s(fmt))
+    lines = txt.splitlines()[hl:]
+    toks = []
+    for ln in lines:
+        if not ln.strip():
+            continue
+        toks.extend([t.strip() for t in (ln.split(delim) if delim else ln.split())])
+    k = len(specs)
+    cols = [[] for _ in range(k)]
+    for i, t in enumerate(toks):
+        j = i % k
+        sk, _, _, ty = specs[j]
+        if ty in ('f', 'd', 'u', 'n'):
+            try:
+                cols[j].append(float(t))
+            except ValueError:
+                cols[j].append(np.nan)
+        else:
+            cols[j].append(t.strip('"') if ty == 'q' else t)
+    out = []
+    for j, (sk, _, _, ty) in enumerate(specs):
+        if sk:
+            continue
+        if ty in ('f', 'd', 'u', 'n'):
+            out.append(_r(np.array(cols[j], dtype=float).reshape(-1, 1)))
+        else:
+            out.append(MCell(np.array(cols[j], dtype=object).reshape(-1, 1)))
+    c = np.empty((1, len(out)), dtype=object)
+    for i, v in enumerate(out):
+        c[0, i] = v
+    return MCell(c)
+
+@bi('eomday')
+def _b_eomday(y, m, nargout=1):
+    import calendar as _cal
+    Y = _flat(y).astype(int); M_ = _flat(m).astype(int)
+    Y, M_ = np.broadcast_arrays(Y, M_)
+    r = np.array([_cal.monthrange(int(a), int(b))[1] for a, b in zip(Y.ravel(), M_.ravel())], dtype=float)
+    return _r(r.reshape(np.asarray(_n(y)).shape if np.asarray(_n(y)).size == r.size else (1, -1)))
+
+@bi('date')
+def _b_date(nargout=1):
+    return time.strftime('%d-%b-%Y')
+
+@bi('calendar')
+def _b_calendar(*a, nargout=0):
+    import calendar as _cal
+    t = time.localtime()
+    y = int(_f(a[0])) if a else t.tm_year
+    m = int(_f(a[1])) if len(a) > 1 else t.tm_mon
+    weeks = _cal.Calendar(6).monthdayscalendar(y, m)
+    while len(weeks) < 6:
+        weeks.append([0] * 7)
+    if nargout:
+        return _r(np.array(weeks, dtype=float))
+    _out('                   %s\n     S     M    Tu     W    Th     F     S\n' % time.strftime('%b %Y', time.struct_time((y, m, 1, 0, 0, 0, 0, 1, -1))))
+    for w in weeks:
+        _out(''.join(('%6d' % d) for d in w) + '\n')
+    return None
+
+# ---------------------------------------------------------------- files (virtual folder)
+_FS_DEL = set()
+def _fs_names():
+    return sorted(_FS.keys())
+
+def _wild(pat):
+    return re.compile('^' + re.escape(pat).replace('\\*', '.*').replace('\\?', '.') + '$')
+
+@bi('dir', 'ls')
+def _b_dir(name='.', nargout=0):
+    pat = _s(name).strip().rstrip('/')
+    names = _fs_names()
+    if pat in ('', '.'):
+        sel = [n for n in names if '/' not in n]
+        folders = sorted(set(n.split('/')[0] for n in names if '/' in n))
+        prefix = ''
+    elif any(c in pat for c in '*?'):
+        rx = _wild(pat)
+        sel = [n for n in names if rx.match(n)]; folders = []; prefix = ''
+    else:
+        prefix = pat + '/'
+        sel = [n for n in names if n.startswith(prefix) and '/' not in n[len(prefix):]]
+        folders = sorted(set(n[len(prefix):].split('/')[0] for n in names if n.startswith(prefix) and '/' in n[len(prefix):]))
+        if not sel and not folders and pat in _FS:
+            sel = [pat]; prefix = ''
+    entries = [(f, True, 0) for f in folders] + [(n, False, len(_FS[n])) for n in sel]
+    if nargout == 0:
+        items = [('%s' % e[0].split('/')[-1]) for e in entries]
+        _out(('\n' + '  '.join(items) + '\n\n') if items else '\n')
+        return None
+    rows = []
+    today = time.strftime('%d-%b-%Y %H:%M:%S')
+    for nm, isd, b in entries:
+        rows.append(MStruct({'name': nm.split('/')[-1], 'folder': '/MATLAB Drive' + ('/' + prefix.rstrip('/') if prefix else ''), 'date': today,
+                             'bytes': float(b), 'isdir': isd, 'datenum': 739000.0}))
+    if not rows:
+        return MStructArr(np.empty((0, 1), dtype=object), ['name', 'folder', 'date', 'bytes', 'isdir', 'datenum'])
+    if len(rows) == 1:
+        return rows[0]
+    return MStructArr(np.array(rows, dtype=object).reshape(-1, 1), ['name', 'folder', 'date', 'bytes', 'isdir', 'datenum'])
+
+@bi('mkdir')
+def _b_mkdir(*a, nargout=0):
+    return (True, '', '') if nargout >= 2 else (True if nargout else None)
+
+@bi('copyfile')
+def _b_copyfile(src, dst, *a, nargout=0):
+    s_, d = _s(src), _s(dst).rstrip('/')
+    if s_ not in _FS:
+        raise MError("No matching files named '%s' were found." % s_)
+    target = d + '/' + s_.split('/')[-1] if (d in ('.', '') or any(n.startswith(d + '/') for n in _FS)) and not d.endswith(('.m', '.csv', '.txt', '.mat', '.json', '.dat', '.mod')) else d
+    if target.startswith('./'):
+        target = target[2:]
+    _FS[target] = _FS[s_]
+    _FS_DIRTY.add(target)
+    return True if nargout else None
+
+@bi('movefile')
+def _b_movefile(src, dst, *a, nargout=0):
+    s_ = _s(src)
+    _b_copyfile(src, dst)
+    d = _s(dst).rstrip('/')
+    target = d if d in _FS else d + '/' + s_.split('/')[-1]
+    if target != s_:
+        _FS.pop(s_, None); _FS_DEL.add(s_); _FS_DIRTY.discard(s_)
+    return True if nargout else None
+
+_delete_fs0 = _BI.get('delete')
+@bi('delete')
+def _b_delete_fs(*a, nargout=0):
+    if a and type(a[0]) is str:
+        for nm in a:
+            pat = _s(nm)
+            rx = _wild(pat)
+            hit = [n for n in list(_FS) if rx.match(n)]
+            if not hit and '*' not in pat:
+                _warn("File '%s' not found." % pat)
+            for n in hit:
+                _FS.pop(n, None); _FS_DEL.add(n); _FS_DIRTY.discard(n)
+        return None
+    return _delete_fs0(*a, nargout=nargout) if _delete_fs0 else None
+
+@bi('tempname')
+def _b_tempname(*a, nargout=1):
+    return 'tp' + ''.join('%x' % _R.rs.randint(16) for _ in range(12))
+
+@bi('tempdir')
+def _b_tempdir(nargout=1):
+    return '/tmp/'
+
+@bi('what')
+def _b_what(*a, nargout=0):
+    ms = [n for n in _fs_names() if n.endswith('.m') and '/' not in n]
+    mats = [n for n in _fs_names() if n.endswith('.mat') and '/' not in n]
+    if nargout:
+        return MStruct({'path': '/MATLAB Drive', 'm': MCell(np.array(ms, dtype=object).reshape(-1, 1)), 'mat': MCell(np.array(mats, dtype=object).reshape(-1, 1))})
+    _out('\nMATLAB Code files in the current folder /MATLAB Drive\n\n' + '  '.join(m[:-2] for m in ms) + '\n\n')
+    return None
+
+_fs_dirty_json_tb0 = fs_dirty_json
+def fs_dirty_json():
+    d = json.loads(_fs_dirty_json_tb0())
+    if _FS_DEL:
+        d['\u0000del'] = sorted(_FS_DEL)
+        _FS_DEL.clear()
+    return json.dumps(d)
+
+# ---------------------------------------------------------------- plots
+@bi('polarplot', 'polar')
+def _b_polarplot(th, r=None, *a, nargout=0):
+    if r is None or type(r) is str:
+        R_ = np.asarray(_n(th), float); T = np.linspace(0, 2 * np.pi, R_.size)
+        rest = ([r] if type(r) is str else []) + list(a)
+    else:
+        T = np.asarray(_n(th), float); R_ = np.asarray(_n(r), float); rest = list(a)
+    X, Y = R_ * np.cos(T), R_ * np.sin(T)
+    rmax = float(np.nanmax(np.abs(R_))) if R_.size else 1
+    hold = _gca()['hold']
+    if not hold:
+        _BI['cla'](nargout=0)
+    _BI['hold']('on', nargout=0)
+    g = np.linspace(0, 2 * np.pi, 200)
+    grey = np.array([[0.85, 0.85, 0.85]])
+    for k in (0.25, 0.5, 0.75, 1.0):
+        _BI['plot'](_r((k * rmax * np.cos(g)).reshape(1, -1)), _r((k * rmax * np.sin(g)).reshape(1, -1)), '-', 'Color', grey, 'HandleVisibility', 'off', nargout=0)
+    for ang in range(0, 360, 30):
+        a_ = math.radians(ang)
+        _BI['plot'](_r(np.array([[0, rmax * math.cos(a_)]])), _r(np.array([[0, rmax * math.sin(a_)]])), '-', 'Color', grey, 'HandleVisibility', 'off', nargout=0)
+        _BI['text'](1.08 * rmax * math.cos(a_), 1.08 * rmax * math.sin(a_), '%d°' % ang, 'HorizontalAlignment', 'center', 'FontSize', 8.0, nargout=0)
+    _BI['plot'](_r(X.reshape(1, -1)), _r(Y.reshape(1, -1)), *rest, nargout=0)
+    if not hold:
+        _BI['hold']('off', nargout=0)
+    _BI['axis']('equal', nargout=0); _BI['axis']('off', nargout=0)
+    return None
+
+@bi('bar3')
+def _b_bar3(*a, nargout=0):
+    Z = np.asarray(_n(a[-1] if len(a) and type(a[-1]) is not str else a[0]), float)
+    if Z.ndim == 1 or Z.shape[0] == 1:
+        Z = Z.reshape(-1, 1)
+    m, n = Z.shape
+    w = 0.4
+    for j in range(n):
+        for i in range(m):
+            x0, y0, h = j + 1, i + 1, Z[i, j]
+            xs = np.array([[x0 - w, x0 + w, x0 + w, x0 - w, x0 - w]])
+            ys = np.array([[y0 - w, y0 - w, y0 + w, y0 + w, y0 - w]])
+            _BI['plot3'](_r(np.hstack([xs, xs]).reshape(1, -1)), _r(np.hstack([ys, ys]).reshape(1, -1)), _r(np.hstack([np.zeros((1, 5)), np.full((1, 5), h)]).reshape(1, -1)), '-', 'Color', np.array([[0, 0.447, 0.741]]), nargout=0)
+            _BI['hold']('on', nargout=0)
+            for k in range(4):
+                _BI['plot3'](_r(np.array([[xs[0, k], xs[0, k]]])), _r(np.array([[ys[0, k], ys[0, k]]])), _r(np.array([[0, h]])), '-', 'Color', np.array([[0, 0.447, 0.741]]), nargout=0)
+    _BI['hold']('off', nargout=0)
+    _BI['view'](3.0, nargout=0)
+    return None
+
+@bi('pie3')
+def _b_pie3(x, *a, nargout=0):
+    return _BI['pie'](x, *a, nargout=nargout)
+
+@bi('boxchart')
+def _b_boxchart(*a, nargout=0):
+    if len(a) >= 2 and type(a[1]) is not str and np.asarray(_n(a[0])).size == np.asarray(_n(a[1])).size and np.asarray(_n(a[0])).ndim and np.asarray(_n(a[1])).size > 1:
+        return _BI['boxplot'](a[1], a[0], nargout=0)
+    return _BI['boxplot'](a[0], nargout=0)
+
+@bi('swarmchart')
+def _b_swarmchart(x, y, *a, nargout=0):
+    X = np.asarray(_n(x), float).ravel(); Y = np.asarray(_n(y), float).ravel()
+    J = X + (_R.rs.random_sample(X.size) - 0.5) * 0.5
+    return _BI['scatter'](_r(J.reshape(1, -1)), _r(Y.reshape(1, -1)), *a, nargout=nargout)
+
+@bi('bubblechart')
+def _b_bubblechart(x, y, sz, *a, nargout=0):
+    S = np.asarray(_n(sz), float).ravel()
+    area = 20 + 600 * (S - S.min()) / (S.max() - S.min() if S.max() > S.min() else 1)
+    return _BI['scatter'](x, y, _r(area.reshape(1, -1)), *a, nargout=nargout)
+
+@bi('imshow')
+def _b_imshow(I, *a, nargout=0):
+    X = np.asarray(_n(I), float)
+    _BI['imagesc'](_r(X), nargout=0)
+    if X.ndim == 2:
+        _BI['colormap']('gray', nargout=0)
+    _BI['axis']('image', nargout=0); _BI['axis']('off', nargout=0)
+    return None
+
+@bi('fill3')
+def _b_fill3(x, y, z, c=None, *a, nargout=0):
+    X = np.asarray(_n(x), float).ravel(); Y = np.asarray(_n(y), float).ravel(); Z = np.asarray(_n(z), float).ravel()
+    X, Y, Z = np.append(X, X[0]), np.append(Y, Y[0]), np.append(Z, Z[0])
+    return _BI['plot3'](_r(X.reshape(1, -1)), _r(Y.reshape(1, -1)), _r(Z.reshape(1, -1)), '-', nargout=nargout)
+
+@bi('fsurf', 'ezsurf', 'fmesh')
+def _b_fsurf(f, lims=None, *a, nargout=0):
+    L = _flat(lims).astype(float) if lims is not None and type(lims) is not str else np.array([-5, 5, -5, 5.0])
+    if L.size == 2:
+        L = np.concatenate([L, L])
+    xs = np.linspace(L[0], L[1], 35); ys = np.linspace(L[2], L[3], 35)
+    Xg, Yg = np.meshgrid(xs, ys)
+    Z = np.asarray(_n(_callf(f, _r(Xg), _r(Yg))), float) * np.ones_like(Xg)
+    return _BI['surf'](_r(Xg), _r(Yg), _r(Z), nargout=nargout)
+
+# ---------------------------------------------------------------- signal processing
+@bi('periodogram')
+def _b_periodogram(x, window=None, nfft=None, fs=None, *a, nargout=0):
+    import scipy.signal as sg
+    xv = np.asarray(_n(x), float).ravel()
+    F = 2 * np.pi if fs is None or (type(fs) is np.ndarray and fs.size == 0) else float(_f(fs))
+    win = 'boxcar' if window is None or (type(window) is np.ndarray and window.size == 0) else np.asarray(_n(window), float).ravel()
+    n_ = None if nfft is None or (type(nfft) is np.ndarray and nfft.size == 0) else int(_f(nfft))
+    f, P = sg.periodogram(xv, fs=F, window=win, nfft=n_, detrend=False, scaling='density')
+    if nargout:
+        return (_r(P.reshape(-1, 1)), _r(f.reshape(-1, 1))) if nargout >= 2 else _r(P.reshape(-1, 1))
+    _BI['plot'](_r(f.reshape(1, -1)), _r((10 * np.log10(P + 1e-300)).reshape(1, -1)), nargout=0)
+    _BI['grid']('on', nargout=0); _BI['title']('Periodogram Power Spectral Density Estimate', nargout=0)
+    _BI['xlabel']('Normalized Frequency (\\times\\pi rad/sample)' if fs is None else 'Frequency (Hz)', nargout=0); _BI['ylabel']('Power/frequency (dB)', nargout=0)
+    return None
+
+@bi('pwelch')
+def _b_pwelch(x, window=None, noverlap=None, nfft=None, fs=None, *a, nargout=0):
+    import scipy.signal as sg
+    xv = np.asarray(_n(x), float).ravel()
+    F = 2 * np.pi if fs is None or (type(fs) is np.ndarray and fs.size == 0) else float(_f(fs))
+    if window is None or (type(window) is np.ndarray and window.size == 0):
+        nper = max(8, xv.size // 4.5)
+        win = sg.get_window('hamming', int(nper))
+    elif np.asarray(_n(window)).size == 1:
+        win = sg.get_window('hamming', int(_f(window)))
+    else:
+        win = np.asarray(_n(window), float).ravel()
+    nov = None if noverlap is None or (type(noverlap) is np.ndarray and noverlap.size == 0) else int(_f(noverlap))
+    n_ = None if nfft is None or (type(nfft) is np.ndarray and nfft.size == 0) else int(_f(nfft))
+    f, P = sg.welch(xv, fs=F, window=win, noverlap=nov, nfft=n_, detrend=False)
+    if nargout:
+        return (_r(P.reshape(-1, 1)), _r(f.reshape(-1, 1))) if nargout >= 2 else _r(P.reshape(-1, 1))
+    _BI['plot'](_r(f.reshape(1, -1)), _r((10 * np.log10(P + 1e-300)).reshape(1, -1)), nargout=0)
+    _BI['grid']('on', nargout=0); _BI['title']('Welch Power Spectral Density Estimate', nargout=0)
+    return None
+
+@bi('xcorr', 'xcov')
+def _b_xcorr(x, y=None, *a, nargout=1):
+    rest = list(a)
+    if type(y) is str or (y is not None and np.asarray(_n(y)).size == 1 and type(y) is not np.ndarray):
+        rest = [y] + rest; y = None
+    xv = np.asarray(_n(x), float).ravel()
+    yv = xv if y is None else np.asarray(_n(y), float).ravel()
+    maxlag = None; scale = 'none'
+    for v in rest:
+        if type(v) is str:
+            scale = _s(v).lower()
+        elif v is not None:
+            maxlag = int(_f(v))
+    n = max(xv.size, yv.size)
+    xp = np.zeros(n); xp[:xv.size] = xv
+    yp = np.zeros(n); yp[:yv.size] = yv
+    full = np.correlate(xp, yp, mode='full')        # lags -(n-1)..(n-1)
+    lags = np.arange(-(n - 1), n)
+    if scale == 'biased':
+        full = full / n
+    elif scale == 'unbiased':
+        full = full / (n - np.abs(lags))
+    elif scale in ('coeff', 'normalized'):
+        full = full / math.sqrt(np.sum(xv ** 2) * np.sum(yv ** 2))
+    m = n - 1 if maxlag is None else maxlag
+    keep = np.abs(lags) <= m
+    r = full[keep]; L = lags[keep]
+    shape = (-1, 1) if np.asarray(_n(x)).ndim == 2 and np.asarray(_n(x)).shape[1] == 1 else (1, -1)
+    return (_r(r.reshape(shape)), _r(L.astype(float).reshape(shape))) if nargout >= 2 else _r(r.reshape(shape))
+
+@bi('crosscorr')
+def _b_crosscorr(x, y, *a, nargout=0):
+    _, o = _nv_opts(list(a))
+    L = int(_f(o.get('numlags', 20)))
+    xv = np.asarray(_n(x), float).ravel(); yv = np.asarray(_n(y), float).ravel()
+    xv = xv - xv.mean(); yv = yv - yv.mean(); n = xv.size
+    d = math.sqrt((xv @ xv) * (yv @ yv))
+    lags = np.arange(-L, L + 1)
+    r = np.array([(np.sum(xv[max(0, -k):n - max(0, k)] * yv[max(0, k):n - max(0, -k)]) / d) for k in lags])
+    b = 2 / math.sqrt(n)
+    if nargout:
+        out = [_r(r.reshape(-1, 1)), _r(lags.astype(float).reshape(-1, 1)), _r(np.array([[b], [-b]]))]
+        return tuple(out[:nargout]) if nargout > 1 else out[0]
+    _BI['stem'](_r(lags.astype(float).reshape(1, -1)), _r(r.reshape(1, -1)), 'filled', nargout=0)
+    _BI['hold']('on', nargout=0)
+    _BI['yline'](b, '--r', nargout=0); _BI['yline'](-b, '--r', nargout=0)
+    _BI['hold']('off', nargout=0); _BI['title']('Sample Cross Correlation Function', nargout=0); _BI['xlabel']('Lag', nargout=0)
+    return None
+
+@bi('conv2')
+def _b_conv2(*a, nargout=1):
+    import scipy.signal as sg
+    shape = 'full'
+    args = [x for x in a if type(x) is not str]
+    for x in a:
+        if type(x) is str:
+            shape = _s(x).lower()
+    if len(args) == 3:
+        u, v, A = [np.asarray(_n(x), float) for x in args]
+        r = sg.convolve2d(sg.convolve2d(A, u.reshape(-1, 1), mode='full'), v.reshape(1, -1), mode='full')
+        if shape == 'same':
+            r0, c0 = int(math.ceil((u.size - 1) / 2)), int(math.ceil((v.size - 1) / 2))
+            r = r[r0:r0 + A.shape[0], c0:c0 + A.shape[1]]
+        return _r(r)
+    A, B = [np.atleast_2d(np.asarray(_n(x), float)) for x in args]
+    if shape == 'same':
+        full = sg.convolve2d(A, B, mode='full')
+        r0, c0 = int(math.ceil((B.shape[0] - 1) / 2)), int(math.ceil((B.shape[1] - 1) / 2))
+        return _r(full[r0:r0 + A.shape[0], c0:c0 + A.shape[1]])
+    return _r(sg.convolve2d(A, B, mode=shape))
+
+@bi('filter2')
+def _b_filter2(b, x, shape='same', nargout=1):
+    B = np.atleast_2d(np.asarray(_n(b), float))
+    return _b_conv2(_r(np.rot90(B, 2)), x, shape)
+
+@bi('moment')
+def _b_moment(x, order, *a, nargout=1):
+    X = np.asarray(_n(x), float)
+    if X.ndim == 2 and X.shape[0] == 1:
+        X = X.reshape(-1, 1)
+    k = int(_f(order))
+    r = np.mean((X - X.mean(axis=0)) ** k, axis=0)
+    return _r(r.reshape(1, -1))
+
+# ---------------------------------------------------------------- special functions
+def _spf(name, fn):
+    def f(nu, x, *a, nargout=1):
+        X = np.asarray(_n(x), dtype=complex if np.iscomplexobj(_n(x)) else float)
+        r = fn(np.asarray(_n(nu), float), X)
+        return _r(np.asarray(r))
+    _BI[name] = f
+def _sp_special():
+    import scipy.special as sps
+    return sps
+_spf('besselj', lambda n, x: _sp_special().jv(n, x))
+_spf('bessely', lambda n, x: _sp_special().yv(n, x))
+_spf('besseli', lambda n, x: _sp_special().iv(n, x))
+_spf('besselk', lambda n, x: _sp_special().kv(n, x))
+_spf('besselh', lambda n, x: _sp_special().hankel1(n, x))
+_spf('airy', lambda k, x: _sp_special().airy(x)[int(k.ravel()[0]) if k.size else 0])
+
+@bi('legendre')
+def _b_legendre(n, x, *a, nargout=1):
+    N = int(_f(n)); X = np.asarray(_n(x), float).ravel()
+    sps = _sp_special()
+    out = np.vstack([sps.lpmv(m, N, X) * (1 if True else 1) for m in range(N + 1)])
+    return _r(out)
+
+@bi('expint')
+def _b_expint(x, nargout=1):
+    return _r(np.asarray(_sp_special().exp1(np.asarray(_n(x), float))))
+
+@bi('psi')
+def _b_psi(*a, nargout=1):
+    sps = _sp_special()
+    if len(a) == 1:
+        return _r(np.asarray(sps.digamma(np.asarray(_n(a[0]), float))))
+    return _r(np.asarray(sps.polygamma(int(_f(a[0])), np.asarray(_n(a[1]), float))))
+
+# ---------------------------------------------------------------- argument validators
+def _mustbe(name, test, msg):
+    def f(*a, nargout=0):
+        x = a[0]
+        if not test(x, *a[1:]):
+            raise MError(msg)
+        return None
+    _BI[name] = f
+def _numv(x):
+    return np.asarray(_n(x), dtype=float) if type(x) not in (str, MCell, MStruct) else None
+_mustbe('mustBePositive', lambda x: _numv(x) is not None and np.all(_numv(x) > 0), 'Value must be positive.')
+_mustbe('mustBeNonnegative', lambda x: _numv(x) is not None and np.all(_numv(x) >= 0), 'Value must be nonnegative.')
+_mustbe('mustBeNegative', lambda x: _numv(x) is not None and np.all(_numv(x) < 0), 'Value must be negative.')
+_mustbe('mustBeNonpositive', lambda x: _numv(x) is not None and np.all(_numv(x) <= 0), 'Value must be nonpositive.')
+_mustbe('mustBeNonzero', lambda x: _numv(x) is not None and np.all(_numv(x) != 0), 'Value must not be zero.')
+_mustbe('mustBeInteger', lambda x: _numv(x) is not None and np.all(np.mod(_numv(x), 1) == 0), 'Value must be integer.')
+_mustbe('mustBeNumeric', lambda x: type(x) in (float, int, bool, complex) or (type(x) is np.ndarray and x.dtype.kind in 'fiuc') or type(x).__name__ == 'MInt', 'Value must be numeric.')
+_mustbe('mustBeFinite', lambda x: _numv(x) is not None and np.all(np.isfinite(_numv(x))), 'Value must be finite.')
+_mustbe('mustBeReal', lambda x: not np.iscomplexobj(_n(x)), 'Value must be real.')
+_mustbe('mustBeNonempty', lambda x: _numel(x) > 0, 'Value must not be empty.')
+_mustbe('mustBeVector', lambda x: len([d for d in _shape(x) if d != 1]) <= 1, 'Value must be a vector.')
+_mustbe('mustBeScalarOrEmpty', lambda x: _numel(x) <= 1, 'Value must be a scalar or empty.')
+_mustbe('mustBeText', lambda x: type(x) is str or type(x).__name__ == 'MStr' or (type(x) is MCell and all(type(v) is str for v in x.a.flat)), 'Value must be text.')
+_mustbe('mustBeTextScalar', lambda x: type(x) is str or (type(x).__name__ == 'MStr' and x.a.size == 1), 'Value must be a single piece of text.')
+_mustbe('mustBeFile', lambda x: _s(x) in _FS, 'The following files do not exist: %s' % '?')
+_mustbe('mustBeMember', lambda x, s: bool(_t(_BI['ismember'](x, s))), 'Value must be a member of the specified set.')
+_mustbe('mustBeInRange', lambda x, lo, hi, *a: np.all((_numv(x) >= _f(lo)) & (_numv(x) <= _f(hi))), 'Value must be in the specified range.')
+_mustbe('mustBeGreaterThan', lambda x, c: np.all(_numv(x) > _f(c)), 'Value must be greater than the bound.')
+_mustbe('mustBeGreaterThanOrEqual', lambda x, c: np.all(_numv(x) >= _f(c)), 'Value must be greater than or equal to the bound.')
+_mustbe('mustBeLessThan', lambda x, c: np.all(_numv(x) < _f(c)), 'Value must be less than the bound.')
+_mustbe('mustBeLessThanOrEqual', lambda x, c: np.all(_numv(x) <= _f(c)), 'Value must be less than or equal to the bound.')
+
+# ---------------------------------------------------------------- linear algebra extras
+@bi('hess')
+def _b_hess(A, nargout=1):
+    from scipy.linalg import hessenberg
+    if nargout >= 2:
+        H, P = hessenberg(np.asarray(_n(A), float), calc_q=True)
+        return _r(P), _r(H)
+    return _r(hessenberg(np.asarray(_n(A), float)))
+
+@bi('funm')
+def _b_funm(A, f, nargout=1):
+    from scipy.linalg import funm
+    fn = lambda v: np.asarray(_n(_callf(f, _r(np.asarray(v)))), dtype=complex)
+    return _r(np.real_if_close(funm(np.asarray(_n(A), float), fn)))
+
+@bi('normest')
+def _b_normest(A, tol=None, nargout=1):
+    return float(np.linalg.norm(np.asarray(_n(A), float), 2))
+
+@bi('griddata')
+def _b_griddata(x, y, v, xq, yq, method='linear', nargout=1):
+    from scipy.interpolate import griddata as gd
+    P = np.column_stack([np.asarray(_n(x), float).ravel(), np.asarray(_n(y), float).ravel()])
+    XQ, YQ = np.asarray(_n(xq), float), np.asarray(_n(yq), float)
+    XQ, YQ = np.broadcast_arrays(XQ, YQ)
+    m = _s(method).lower()
+    m = {'v4': 'cubic', 'natural': 'linear'}.get(m, m)
+    r = gd(P, np.asarray(_n(v), float).ravel(), (XQ, YQ), method=m)
+    return _r(np.asarray(r))
+
+# ---------------------------------------------------------------- grouping
+@bi('findgroups')
+def _b_findgroups(*a, nargout=1):
+    keys = []
+    for g in a:
+        if type(g) is MCell:
+            keys.append([str(v) for v in g.a.ravel(order='F')])
+        elif type(g).__name__ == 'MStr':
+            keys.append(['' if v is None else v for v in g.a.ravel(order='F')])
+        else:
+            keys.append([float(v) for v in _flat(g)])
+    tup = list(zip(*keys))
+    uniq = sorted(set(tup), key=lambda t: tuple((0, v) if type(v) is float else (1, v) for v in t))
+    idx = {u: i + 1 for i, u in enumerate(uniq)}
+    G = np.array([float(idx[t]) for t in tup]).reshape(-1, 1)
+    outs = [_r(G)]
+    for j in range(len(keys)):
+        col = [u[j] for u in uniq]
+        outs.append(_r(np.array(col, dtype=float).reshape(-1, 1)) if type(col[0]) is float else MCell(np.array(col, dtype=object).reshape(-1, 1)))
+    return tuple(outs[:nargout]) if nargout > 1 else outs[0]
+
+@bi('splitapply')
+def _b_splitapply(f, *a, nargout=1):
+    G = _flat(a[-1]).astype(int)
+    data = a[:-1]
+    res = []
+    for g in range(1, G.max() + 1):
+        sel = np.where(G == g)[0]
+        args = [_take_rows(d, sel) for d in data]
+        res.append(_callf(f, *args))
+    if all(type(r) in (float, int, bool) or (type(r) is np.ndarray and r.size == 1) for r in res):
+        return _r(np.array([float(_f(r)) for r in res]).reshape(-1, 1))
+    try:
+        return _r(np.vstack([np.asarray(_n(r), float).reshape(1, -1) for r in res]))
+    except Exception:
+        c = np.empty((len(res), 1), dtype=object)
+        for i, r in enumerate(res):
+            c[i, 0] = r
+        return MCell(c)
+
+@bi('histcounts2')
+def _b_histcounts2(x, y, *a, nargout=1):
+    X = np.asarray(_n(x), float).ravel(); Y = np.asarray(_n(y), float).ravel()
+    bins = 10
+    if a and type(a[0]) is not str:
+        v = np.asarray(_n(a[0]))
+        bins = int(v.ravel()[0]) if v.size == 1 else [int(t) for t in v.ravel()]
+        if len(a) > 1 and type(a[1]) is not str and np.asarray(_n(a[0])).size > 2:
+            bins = [np.asarray(_n(a[0]), float).ravel(), np.asarray(_n(a[1]), float).ravel()]
+    N, xe, ye = np.histogram2d(X, Y, bins=bins)
+    out = [_r(N), _r(xe.reshape(1, -1)), _r(ye.reshape(1, -1))]
+    return tuple(out[:nargout]) if nargout > 1 else out[0]
+
+@bi('histogram2')
+def _b_histogram2(x, y, *a, nargout=0):
+    N, xe, ye = _b_histcounts2(x, y, *a, nargout=3)
+    xc = (np.asarray(_n(xe)).ravel()[:-1] + np.asarray(_n(xe)).ravel()[1:]) / 2
+    yc = (np.asarray(_n(ye)).ravel()[:-1] + np.asarray(_n(ye)).ravel()[1:]) / 2
+    _BI['imagesc'](_r(xc.reshape(1, -1)), _r(yc.reshape(1, -1)), _r(np.asarray(_n(N)).T), nargout=0)
+    _BI['axis']('xy', nargout=0); _BI['colorbar'](nargout=0)
+    return None
+
+# ---------------------------------------------------------------- delay differential equations
+@bi('dde23', 'ddesd')
+def _b_dde23(ddefun, lags, history, tspan, *a, nargout=1):
+    from scipy.integrate import solve_ivp
+    L = np.sort(_flat(lags).astype(float))
+    t0, tf = [float(v) for v in _flat(tspan)[[0, -1]]]
+    if callable(history) or type(history).__name__ == 'MFunc':
+        hfun = lambda t: np.asarray(_n(_callf(history, float(t))), float).ravel()
+    elif type(history) is MStruct and 'x' in history.f:
+        hx = np.asarray(_n(history.f['x']), float).ravel(); hy = np.asarray(_n(history.f['y']), float)
+        hfun = lambda t: np.array([np.interp(t, hx, hy[k]) for k in range(hy.shape[0])])
+    else:
+        hv = np.asarray(_n(history), float).ravel()
+        hfun = lambda t: hv
+    T_all = [t0]; Y_all = [hfun(t0)]
+    segs = []
+    def past(t):
+        if t <= t0:
+            return hfun(t)
+        for (ta, tb, sol) in reversed(segs):
+            if ta - 1e-12 <= t <= tb + 1e-12:
+                return sol(t)
+        return segs[-1][2](segs[-1][1])
+    def rhs(t, y):
+        Z = np.column_stack([past(t - l) for l in L]) if L.size else np.zeros((y.size, 0))
+        return np.asarray(_n(_callf(ddefun, float(t), _r(y.reshape(-1, 1)), _r(Z))), float).ravel()
+    tcur, ycur = t0, Y_all[0]
+    step = L.min() if L.size and L.min() > 0 else (tf - t0)
+    while tcur < tf - 1e-12:
+        tb = min(tcur + step, tf)
+        r = solve_ivp(rhs, (tcur, tb), ycur, rtol=1e-6, atol=1e-8, dense_output=True)
+        if not r.success:
+            raise MError('dde23 failed: %s' % r.message)
+        segs.append((tcur, tb, r.sol))
+        T_all.extend(r.t[1:]); Y_all.extend(list(r.y[:, 1:].T))
+        tcur, ycur = tb, r.y[:, -1]
+    T = np.array(T_all); Y = np.array(Y_all).T
+    sol = MStruct({'solver': 'dde23', 'x': _r(T.reshape(1, -1)), 'y': _r(Y), 'history': history, 'discont': _r(L.reshape(1, -1))},
+                  {'model': 'ddesol', 'segs': segs, 'hist': hfun, 't0': t0})
+    return sol
+
+_deval_dde0 = _BI.get('deval')
+@bi('deval')
+def _b_deval_dde(sol, xint=None, idx=None, nargout=1):
+    if type(sol) is MStruct and type(sol.h) is dict and sol.h.get('model') == 'ddesol':
+        xs = np.asarray(_n(xint), float).ravel()
+        out = []
+        for t in xs:
+            if t <= sol.h['t0']:
+                out.append(sol.h['hist'](t)); continue
+            for (ta, tb, s_) in sol.h['segs']:
+                if ta - 1e-12 <= t <= tb + 1e-12:
+                    out.append(s_(t)); break
+            else:
+                out.append(sol.h['segs'][-1][2](sol.h['segs'][-1][1]))
+        Y = np.array(out).T
+        if idx is not None:
+            Y = Y[(_flat(idx).astype(int) - 1)]
+        return _r(Y)
+    return _deval_dde0(sol, xint, idx, nargout=nargout) if idx is not None else _deval_dde0(sol, xint, nargout=nargout)
+
+_init_ns()
+
+# ---------------------------------------------------------------- symbolic transforms
+def _sym_var(e, default):
+    sp = _sy()
+    fs = sorted(e.free_symbols, key=lambda s_: s_.name)
+    for nm in default:
+        for s_ in fs:
+            if s_.name == nm:
+                return s_
+    return fs[0] if fs else sp.Symbol(default[0])
+
+def _symtrans(kind, f, *a):
+    sp = _sy()
+    M = _symm(f)
+    ins = [] if kind == 'laplacian' else [_se(v) for v in a]
+    out = []
+    for e in M:
+        if kind == 'laplace':
+            t = ins[0] if ins else _sym_var(e, ['t'])
+            s_ = ins[1] if len(ins) > 1 else sp.Symbol('s')
+            r = sp.laplace_transform(e, t, s_, noconds=True)
+        elif kind == 'ilaplace':
+            s_ = ins[0] if ins else _sym_var(e, ['s'])
+            t = ins[1] if len(ins) > 1 else sp.Symbol('t')
+            r = sp.inverse_laplace_transform(e, s_, t)
+            r = r.subs(sp.Heaviside(t), 1)
+        elif kind == 'fourier':
+            x = ins[0] if ins else _sym_var(e, ['x', 't'])
+            w = ins[1] if len(ins) > 1 else sp.Symbol('w')
+            r = sp.fourier_transform(e, x, w / (2 * sp.pi))       # MATLAB convention: F(w) = int f(x) exp(-i w x) dx
+        elif kind == 'ifourier':
+            w = ins[0] if ins else _sym_var(e, ['w'])
+            x = ins[1] if len(ins) > 1 else sp.Symbol('x')
+            r = sp.inverse_fourier_transform(e, w, x / (2 * sp.pi))
+        elif kind == 'ztrans':
+            n = ins[0] if ins else _sym_var(e, ['n'])
+            z = ins[1] if len(ins) > 1 else sp.Symbol('z')
+            k = sp.Symbol('k_', integer=True, nonnegative=True)
+            r = sp.summation(e.subs(n, k) * z ** (-k), (k, 0, sp.oo))
+            r = r.args[0][0] if isinstance(r, sp.Piecewise) else r
+        elif kind == 'laplacian':
+            vs = list(_symm(a[0])) if a else sorted(e.free_symbols, key=lambda s_: s_.name)
+            r = sum(sp.diff(e, v, 2) for v in vs)
+        else:
+            raise MError(kind)
+        out.append(sp.simplify(r))
+    return _mk(sp.ImmutableMatrix(M.shape[0], M.shape[1], out))
+
+for _stk in ('laplace', 'ilaplace', 'fourier', 'ifourier', 'ztrans', 'laplacian'):
+    def _mksymtr(k):
+        return lambda f, *a, nargout=1: _symtrans(k, f, *a)
+    _BI[_stk] = _mksymtr(_stk)
+_init_ns()

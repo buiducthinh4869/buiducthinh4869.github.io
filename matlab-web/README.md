@@ -19,6 +19,16 @@ Trình mô phỏng môi trường MATLAB **chạy hoàn toàn trong trình duy�
 - **7 mô hình mẫu có chú thích tiếng Việt:** làm quen; Solow–Ramsey (sơ đồ pha, đường yên ngựa); VFI tăng trưởng ngẫu nhiên (Tauchen); RBC giải bằng QZ theo Klein (2000); tối ưu hóa & cân bằng tổng quát tĩnh; Aiyagari (1994); Huggett thời gian liên tục theo Achdou–Han–Lasry–Lions–Moll (ma trận thưa).
 - Riêng tư: mã và dữ liệu không rời khỏi máy người dùng. Tệp được lưu trong trình duyệt (localStorage); trên Chrome/Edge có thể mở trực tiếp một thư mục trên máy.
 
+## Chạy tương tác, trình gỡ lỗi, kiểu string và số nguyên, Control System (từ 2.1.0)
+
+- **Kênh đồng bộ** (`sw.js`, service worker): cho phép `input`, `keyboard`, `pause(t)` thật và `pause` chờ Enter; nút **Stop** dừng ở vòng lặp hoặc lời gọi hàm kế tiếp mà **không xóa Workspace** (nếu bộ máy kẹt quá 4 giây mới khởi động lại).
+- **Trình gỡ lỗi**: bấm lề trái editor để đặt breakpoint (chấm đỏ); khi dừng, editor tô xanh dòng hiện tại, dấu nhắc thành `K>>` (xem/sửa biến của hàm đang dừng), nút Continue/Step/Step In/Step Out/Quit (F5, F10, F11, Shift+F11, Shift+F5); lệnh `dbstop in f at N`, `dbclear all`, `dbstatus`, `dbcont`, `dbstep`, `dbquit`. Mã chỉ chạy chế độ gỡ lỗi khi có breakpoint.
+- **Kiểu `string`** (nháy kép), **số nguyên** `int8`…`uint64` (làm tròn, bão hòa, không trộn lớp), **`[s.f] = deal(...)`**, `[c{:}] = deal(...)`.
+- **Control System**: `tf`, `zpk`, `ss`, đại số hệ, `feedback`, `step`, `impulse`, `lsim`, `initial`, `bode`, `nyquist`, `margin`, `rlocus`, `damp`, `stepinfo`, `c2d`, `d2c`, `lqr`, `dlqr`, `care`, `dare`, `place`, `acker`, `ctrb`, `obsv`.
+- **Curve Fitting**: `fit`, `fittype`, `confint`, `predint`, `coeffvalues`, `plot(f, x, y)`.
+- Thêm: `dde23`, `laplace`/`ilaplace`/`fourier`/`ztrans`/`laplacian`, `xcorr`, `periodogram`, `pwelch`, `crosscorr`, `conv2`, `filter2`, `besselj`…, `legendre`, `dec2bin`…, `rat`, `strtok`, `mat2cell`, `textscan`, `dir`, `copyfile`, `movefile`, `delete`, `animatedline`/`addpoints`, `polarplot`, `bar3`, `boxchart`, `swarmchart`, `bubblechart`, `imshow`, `fsurf`, `findgroups`, `splitapply`, `histcounts2`, `mustBe*`, `eomday`, `calendar`.
+- Ví dụ mới: `go_loi.m`, `chuoi_va_so_nguyen.m`, `dieu_khien_toi_uu.m`.
+
 ## Lập trình hướng đối tượng, chính sách tối ưu, kinh tế lượng và học máy (từ 2.0.0)
 
 - **classdef**: lớp giá trị và lớp `handle`; `properties` (giá trị mặc định, `Dependent` với `get.`/`set.`, `Constant`), `methods` (thường, `Static`), hàm tạo, kế thừa (`< LopCha`, `obj@LopCha(...)`, `phuongThuc@LopCha(obj)`), nạp chồng toán tử (`plus`, `mtimes`, `eq`, `disp`...), gọi phương thức kiểu `obj.f(x)` hoặc `f(obj, x)`; `isa`, `properties`, `methods`, `isprop`, `ismethod`; `inputParser`. Chưa có: mảng đối tượng, `events`, `enumeration`, kiểm soát truy cập.
@@ -115,7 +125,7 @@ Phần cú pháp và ngữ nghĩa MATLAB do dự án tự viết. Mọi thuật 
 
 - `rand` cho cùng chuỗi số với MATLAB sau `rng(seed)`; `randn` thì khác (vd. `rng(0); randn` cho -0.7733, MATLAB cho 0.5377), nên kết quả mô phỏng Monte Carlo chỉ khớp về mặt thống kê.
 - Ma trận thưa: các hàm chưa hỗ trợ trực tiếp dạng thưa sẽ tự chuyển sang ma trận đầy đủ (chỉ khi ma trận không quá lớn); `sum`/`max` của ma trận thưa trả về kết quả hợp lệ nhưng có thể khác MATLAB về việc giữ dạng thưa.
-- Chưa hỗ trợ: `[s.f] = deal(...)` (gán nhiều phần tử struct một lúc), mảng đối tượng, ma trận ký tự nhiều hàng, kiểu `string` (chuỗi trong nháy kép được coi là char), kiểu số nguyên thật (`int32(5)/int32(2)` cho 2.5 thay vì 3), Simulink. Symbolic Math và Dynare chỉ có phần con (xem các mục ở trên).
+- Chưa hỗ trợ: mảng đối tượng, ma trận ký tự nhiều hàng, `events`/`enumeration`, Simulink, App Designer, Live Editor. Hàm thống kê trên số nguyên trả về double trừ nhóm sum/min/max/sort/abs/mod/round. Symbolic Math và Dynare chỉ có phần con (xem các mục ở trên).
 - `fminsearch` với `'Display','iter'` chưa in bảng từng vòng lặp.
 - Vòng lặp vô hướng chậm hơn MATLAB vì không có JIT: hãy vector hóa (xem `examples/vfi_growth.m`).
 - Nút **Stop** khởi động lại bộ máy, nên Workspace bị xóa.
@@ -136,6 +146,8 @@ python3 tests/oop_test.py                    # classdef: OOP OK
 python3 tests/policy_test.py                 # Ramsey, discretion, osr: POLICY OK
 python3 tests/runm.py tests/econ2.m          # đồng liên kết, EGARCH/GJR, dtmc, bộ lọc: ECON2 OK
 python3 tests/runm.py tests/data2.m          # học máy, dữ liệu, inputParser: DATA2 OK
+python3 tests/debug_test.py                  # gỡ lỗi, input, Stop: DEBUG OK
+python3 tests/runm.py tests/strings.m        # kiểu string: STRINGS OK (ints.m, cslist.m, control.m, tb3.m, symtr.m tương tự)
 python3 tests/runm.py examples/rbc_klein.m  # chạy một ví dụ
 python3 tests/runm.py file.m --py           # xem mã Python được sinh ra
 ```

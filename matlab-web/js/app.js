@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '2.0.0';
+  const APP_VERSION = '2.1.0';
   const DISCLAIMER_VERSION = '1';
   const VQ = '?v=' + APP_VERSION;
   const $ = (s, r) => (r || document).querySelector(s);
@@ -41,6 +41,9 @@
     { file: 'nk_discretion.mod', title: 'Dynare-mini: chính sách tùy nghi', desc: 'discretionary_policy, conditional_variance_decomposition' },
     { file: 'dong_lien_ket.m', title: 'Đồng liên kết, VECM, EGARCH, chuỗi Markov, bộ lọc chu kỳ', desc: 'jcitest, egcitest, vecm, egarch, dtmc, bkfilter, hfilter, yyaxis' },
     { file: 'hoc_may.m', title: 'Học máy cho kinh tế: PCA, k-means, LASSO', desc: 'pca, kmeans, gscatter, lasso với CV, fillmissing, jsonencode' },
+    { file: 'dieu_khien_toi_uu.m', title: 'Điều khiển tối ưu: hàm truyền, LQR, biên ổn định', desc: 'tf, feedback, step, stepinfo, bode, margin, dlqr' },
+    { file: 'chuoi_va_so_nguyen.m', title: 'Kiểu string, số nguyên và deal', desc: 'mảng string, + nối chuỗi, split/join; int8/int32 bão hòa và làm tròn; [s.f] = deal(...)' },
+    { file: 'go_loi.m', title: 'Trình gỡ lỗi: breakpoint, K>>, Step, input', desc: 'Bấm lề trái để đặt breakpoint rồi Run; input() hỏi giá trị từ Command Window' },
     { file: 'huggett_hact.m', title: 'Huggett thời gian liên tục (Achdou–Moll, HACT)', desc: 'Ma trận thưa: spdiags, speye, A\\b, phân phối dừng A\'g = 0, spy' },
   ];
 
@@ -72,6 +75,116 @@
 
   // ======================================================== worker
   let worker = null;
+  // ======================================================== sync channel (sw.js): input, pause, debugger, Stop
+  async function registerSync() {
+    if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
+    try {
+      await navigator.serviceWorker.register('sw.js', { scope: './' });
+      await Promise.race([navigator.serviceWorker.ready, new Promise(r => setTimeout(r, 3000))]);
+      if (!navigator.serviceWorker.controller) {
+        await Promise.race([new Promise(r => navigator.serviceWorker.addEventListener('controllerchange', r, { once: true })), new Promise(r => setTimeout(r, 2000))]);
+      }
+    } catch (e) { /* no sync channel: input/debugger unavailable */ }
+  }
+  function syncSend(id, body) {
+    return fetch('__mlsync__/send?id=' + encodeURIComponent(id), { method: 'POST', body: body, cache: 'no-store' }).catch(() => {});
+  }
+  function syncFlag(id, body) {
+    return fetch('__mlsync__/setflag?id=' + encodeURIComponent(id), { method: 'POST', body: body, cache: 'no-store' }).catch(() => {});
+  }
+  function setPrompt(txt) { $('#cmd-line .prompt').textContent = txt; }
+  function setWaiting(on) { $('#cmd').classList.toggle('waiting', !!on); }
+  function onInputReq(j) {
+    state.inputMode = j;
+    if (j.prompt) appendOut(j.prompt, 'out');
+    setPrompt(j.kind === 'pause' ? '' : '');
+    setWaiting(true);
+    const ta = cmdInputEl();
+    ta.placeholder = j.kind === 'pause' ? 'Nhấn Enter để tiếp tục…' : 'Nhập giá trị rồi nhấn Enter';
+    ta.focus();
+  }
+  function answerInput(v) {
+    const j = state.inputMode;
+    state.inputMode = null;
+    cmdInputEl().placeholder = '';
+    setWaiting(!!state.debug);
+    setPrompt(state.debug ? 'K>>' : '>>');
+    if (j && j.kind !== 'pause') appendOut(v + '\n', 'echo');
+    syncSend('input', v);
+  }
+
+  // ---- breakpoints (red dots in the editor's left gutter) and the debugger
+  state.bps = store.get('bps', {});
+  function bpMarker() { const d = document.createElement('div'); d.className = 'ml-bp-dot'; d.title = 'Breakpoint (bấm để bỏ)'; return d; }
+  function docBps(doc) {
+    const out = [];
+    let n = 0;
+    doc.eachLine((h) => { n++; if (h.gutterMarkers && h.gutterMarkers['ml-bp']) out.push(n); });
+    return out;
+  }
+  function saveBps() {
+    for (const [n, d] of Object.entries(state.docs)) if (n.endsWith('.m')) { const l = docBps(d); if (l.length) state.bps[n] = l; else delete state.bps[n]; }
+    for (const n of Object.keys(state.bps)) if (!state.files[n]) delete state.bps[n];
+    store.set('bps', state.bps);
+    renderDbgBar();
+  }
+  function applyBps(name) {
+    const d = state.docs[name];
+    if (!d || d._bpDone) return;
+    d._bpDone = true;
+    for (const l of state.bps[name] || []) if (l - 1 < d.lineCount()) cm.setGutterMarker(l - 1, 'ml-bp', bpMarker());
+  }
+  function toggleBp(line) {
+    const t = activeTab();
+    if (!t || t.kind !== 'file' || !t.name.endsWith('.m')) return;
+    const info = cm.lineInfo(line);
+    const has = info.gutterMarkers && info.gutterMarkers['ml-bp'];
+    if (!has && !cm.getLine(line).trim()) { appendOut('Không đặt được breakpoint ở dòng trống.\n', 'info'); return; }
+    cm.setGutterMarker(line, 'ml-bp', has ? null : bpMarker());
+    saveBps();
+  }
+  function bpsPayload() { saveBps(); const o = {}; for (const [n, l] of Object.entries(state.bps)) if (l.length) o[n] = l; return o; }
+  function clearAllBps() {
+    for (const d of Object.values(state.docs)) d.eachLine((h) => { if (h.gutterMarkers && h.gutterMarkers['ml-bp']) { const ln = d.getLineNumber(h); if (d === cm.getDoc()) cm.setGutterMarker(ln, 'ml-bp', null); else delete h.gutterMarkers['ml-bp']; } });
+    state.bps = {}; store.set('bps', {}); renderDbgBar();
+  }
+  let dbLineHandle = null;
+  function clearDbLine() {
+    if (dbLineHandle) { try { cm.removeLineClass(dbLineHandle.h, 'background', 'ml-dbline'); cm.setGutterMarker(dbLineHandle.h, 'ml-lint', null); } catch (e) { /* */ } dbLineHandle = null; }
+  }
+  function onDbStop(j) {
+    state.debug = j;
+    clearDbLine();
+    if (state.files[j.file]) {
+      openFile(j.file, j.line);
+      const h = cm.getLineHandle(j.line - 1);
+      if (h) { cm.addLineClass(h, 'background', 'ml-dbline'); const a = document.createElement('div'); a.className = 'ml-dbarrow'; a.textContent = '➜'; cm.setGutterMarker(h, 'ml-lint', a); dbLineHandle = { h }; }
+    }
+    appendOut(`Dừng ở ${j.file} dòng ${j.line}${j.fn && j.fn !== j.file.replace(/\.m$/, '').split('/').pop() ? ' (hàm ' + j.fn + ')' : ''}. Gõ lệnh ở dấu nhắc K>> hoặc dùng nút Continue / Step.\n`, 'info');
+    try { renderWorkspace(JSON.parse(j.ws)); } catch (e) { /* */ }
+    setPrompt('K>>'); setWaiting(true); renderDbgBar();
+    cmdInputEl().focus();
+  }
+  function dbCommand(cmd) {
+    if (!state.debug) return;
+    if (cmd !== 'eval') { state.debug = null; clearDbLine(); setPrompt('>>'); setWaiting(false); renderDbgBar(); }
+    syncSend('dbg', cmd);
+  }
+  function renderDbgBar() {
+    let bar = $('#dbg-bar');
+    if (!bar) {
+      bar = document.createElement('div'); bar.id = 'dbg-bar';
+      $('#editor-title').after(bar);
+      bar.addEventListener('click', (e) => { const b = e.target.closest('[data-dbg]'); if (!b) return; const c = b.dataset.dbg; if (c === 'clear') clearAllBps(); else dbCommand(c); });
+    }
+    const nb = Object.values(state.bps).reduce((a, l) => a + l.length, 0);
+    if (state.debug) {
+      bar.innerHTML = '<button data-dbg="cont" title="Continue (F5)">▶ Continue</button><button data-dbg="step" title="Step (F10)">↷ Step</button><button data-dbg="in" title="Step In (F11)">↓ Step In</button><button data-dbg="out" title="Step Out (Shift+F11)">↑ Step Out</button><button data-dbg="quit" title="Quit Debugging (Shift+F5)">■ Quit</button>';
+    } else if (nb) {
+      bar.innerHTML = `<span class="dbg-n">● ${nb} breakpoint</span><button data-dbg="clear" title="Xóa mọi breakpoint">Xóa</button>`;
+    } else bar.innerHTML = '';
+  }
+
   function startWorker() {
     state.ready = false;
     setStatus('Đang khởi động bộ máy…', true);
@@ -85,6 +198,7 @@
       case 'ready':
         state.ready = true;
         state.builtins = m.builtins || [];
+        state.sync = !!m.sync;
         state.sentFsVersion = -1;
         setStatus('Ready', false);
         $('#st-engine').textContent = 'Engine: NumPy/SciPy (WebAssembly)';
@@ -96,6 +210,9 @@
         printErr('Không khởi động được bộ máy tính toán: ' + m.text + '\nHãy kiểm tra kết nối mạng (lần đầu cần tải khoảng 30 MB) rồi tải lại trang.\n');
         break;
       case 'out': appendOut(m.text, m.stream); break;
+      case 'inputreq': onInputReq(JSON.parse(m.json)); break;
+      case 'dbstop': onDbStop(JSON.parse(m.json)); break;
+      case 'dbvars': try { renderWorkspace(JSON.parse(m.json)); } catch (e) { /* */ } break;
       case 'clc': clearCmd(); break;
       case 'help': printHelp(m.name); break;
       case 'figs': onFigs(JSON.parse(m.json)); break;
@@ -152,14 +269,20 @@
     if (job.echo) appendOut(job.echo, 'echo');
     setBusy(true);
     clearErrLines();
-    worker.postMessage({ type: 'run', id: job.id, mode: job.mode, code: job.code, name: job.name || '', path: job.path || '', lineOffset: job.lineOffset || 0, files: mfiles(), fsFiles: fsPayload() });
+    worker.postMessage({ type: 'run', id: job.id, mode: job.mode, code: job.code, name: job.name || '', path: job.path || '', lineOffset: job.lineOffset || 0, files: mfiles(), fsFiles: fsPayload(), bps: bpsPayload() });
   }
   function onDone(m) {
+    if (state.debug || state.inputMode) { state.debug = null; state.inputMode = null; clearDbLine(); setPrompt('>>'); setWaiting(false); renderDbgBar(); cmdInputEl().placeholder = ''; }
+    if (state.stopTimer) { clearTimeout(state.stopTimer); state.stopTimer = null; }
     state.busy = false;
     setBusy(false);
     try { renderWorkspace(JSON.parse(m.ws)); } catch (e) { /* ignore */ }
     try {
       const dirty = JSON.parse(m.dirty || '{}');
+      const dels = dirty['\u0000del'] || [];
+      delete dirty['\u0000del'];
+      for (const n of dels) { if (state.files[n]) { closeTabByName(n, true); delete state.files[n]; delete state.saved[n]; delete state.docs[n]; } }
+      if (dels.length) { state.fsVersion++; persistAll(); renderFiles(); }
       const names = Object.keys(dirty);
       if (names.length) {
         for (const n of names) {
@@ -179,6 +302,17 @@
   }
   function stopRun() {
     if (!state.busy) return;
+    if (state.sync) {
+      if (state.debug) { dbCommand('quit'); return; }
+      // ask the engine to stop at the next loop iteration or statement; keep the workspace
+      syncFlag('intr', '1');
+      syncSend('*', '\u0000INTR');
+      if (!state.stopTimer) state.stopTimer = setTimeout(() => { state.stopTimer = null; if (state.busy) hardStop(); }, 4000);
+      return;
+    }
+    hardStop();
+  }
+  function hardStop() {
     worker.terminate();
     state.busy = false;
     state.queue = [];
@@ -279,6 +413,18 @@
   function cmdInputEl() { return $('#cmd-input'); }
   function autoGrow() { const ta = cmdInputEl(); ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; }
 
+  function debugCommand(v) {
+    const t = v.trim();
+    appendOut('K>> ' + v + '\n', 'echo');
+    if (!t) return;
+    if (/^dbcont\s*;?$/.test(t)) return dbCommand('cont');
+    if (/^dbquit\s*;?$/.test(t)) return dbCommand('quit');
+    if (/^dbstep\s+in\s*;?$/.test(t)) return dbCommand('in');
+    if (/^dbstep\s+out\s*;?$/.test(t)) return dbCommand('out');
+    if (/^dbstep\s*;?$/.test(t)) return dbCommand('step');
+    if (!state.hist.length || state.hist[state.hist.length - 1] !== t) state.hist.push(t);
+    syncSend('dbg', 'eval:' + v);
+  }
   function runCommand(text) {
     const t = text.replace(/\s+$/, '');
     if (!t.trim()) { appendOut('>> \n', 'echo'); return; }
@@ -286,6 +432,10 @@
     state.histPos = -1;
     // UI-side commands
     const echoNow = () => appendOut('>> ' + t + '\n', 'echo');
+    const mDb = /^\s*dbstop\s+(?:in\s+)?([\w./]+?)(?:\.m)?\s+at\s+(\d+)\s*;?\s*$/.exec(t);
+    if (mDb) { echoNow(); const f = mDb[1] + '.m'; if (!state.files[f]) { appendOut(`Error: File '${f}' not found.\n`, 'err'); return; } openFile(f); toggleBp(+mDb[2] - 1); return; }
+    if (/^\s*dbclear\s+all\s*;?\s*$/.test(t)) { echoNow(); clearAllBps(); return; }
+    if (/^\s*dbstatus\s*;?\s*$/.test(t)) { echoNow(); saveBps(); const e = Object.entries(state.bps); appendOut(e.length ? e.map(([f, l]) => `Breakpoint for ${f.replace(/\.m$/, '')} is on line ${l.join(', ')}.`).join('\n') + '\n' : 'No breakpoints.\n'); return; }
     const mPub = /^\s*publish\s*(?:\(\s*['"]([\w./-]+)['"][^)]*\)|\s+([\w./-]+))\s*;?\s*$/.exec(t);
     if (mPub) { echoNow(); publishFile(mPub[1] || mPub[2]); return; }
     const mHelp = /^\s*(help|doc)\s*([\w.]*)\s*;?\s*$/.exec(t);
@@ -570,7 +720,7 @@
   function initEditor() {
     cm = CodeMirror($('#cm-wrap'), {
       value: '', mode: 'matlab', theme: 'matlab', lineNumbers: true, indentUnit: 4, tabSize: 4, indentWithTabs: false,
-      gutters: ['ml-lint', 'CodeMirror-linenumbers'],
+      gutters: ['ml-bp', 'ml-lint', 'CodeMirror-linenumbers'],
       matchBrackets: true, styleActiveLine: true, lineWrapping: false, smartIndent: false, electricChars: false,
       extraKeys: {
         'Ctrl-S': () => saveActive(), 'Cmd-S': () => saveActive(),
@@ -583,6 +733,13 @@
       },
     });
     cm.on('change', () => { onEditorChange(); });
+    document.addEventListener('keydown', (e) => {
+      if (!state.debug) return;
+      const k = (e.shiftKey ? 'S-' : '') + e.key;
+      const map = { F10: 'step', F11: 'in', 'S-F11': 'out', 'S-F5': 'quit' };
+      if (map[k]) { e.preventDefault(); dbCommand(map[k]); }
+    }, true);
+    cm.on('gutterClick', (c, line, gutter) => { if (gutter === 'ml-bp' || gutter === 'CodeMirror-linenumbers') toggleBp(line); });
     cm.on('cursorActivity', () => { highlightSections(); const p = cm.getCursor(); $('#st-pos').textContent = `Ln ${p.line + 1}  Col ${p.ch + 1}`; });
     cm.on('focus', () => focusPane('pane-editor'));
     if (window.MCode) MCode.attach(cm, codeCtx);
@@ -732,6 +889,7 @@
     $('#var-view').classList.toggle('hidden', !t || t.kind !== 'var');
     if (t && t.kind === 'file') {
       cm.swapDoc(state.docs[t.name]);
+      applyBps(t.name);
       cm.refresh();
       setTimeout(() => cm.refresh(), 0);
       $('#editor-title').textContent = 'Editor — ' + t.name;
@@ -770,6 +928,7 @@
 
   // ======================================================== running code
   function runActive() {
+    if (state.debug) { dbCommand('cont'); return; }
     const t = activeTab();
     if (!t || t.kind !== 'file') { appendOut('Hãy mở một script trong Editor trước khi bấm Run.\n', 'info'); return; }
     const name = t.name;
@@ -1337,6 +1496,8 @@
         const v = ta.value;
         if (/\.\.\.\s*$/.test(v)) { ta.value += '\n'; autoGrow(); return; }
         ta.value = ''; autoGrow();
+        if (state.inputMode) { answerInput(v); return; }
+        if (state.debug) { debugCommand(v); return; }
         runCommand(v);
       } else if (e.key === 'ArrowUp' && !ta.value.slice(0, ta.selectionStart).includes('\n')) {
         e.preventDefault();
@@ -1414,6 +1575,7 @@
     if (!state.tabs.length) activateTab(-1);
     renderTabs();
     appendOut(`<span class="help"><b>MATLAB Web</b> — trình mô phỏng MATLAB phục vụ các nhà nghiên cứu. <b>Kết quả chỉ mang tính tham khảo, không thay thế được MATLAB thật</b> (<a href="#" data-act="about">chi tiết</a>). Gõ <code>help</code> để xem trợ giúp.</span>`, 'html');
+    await registerSync();
     startWorker();
     if (store.get('ack', null) !== DISCLAIMER_VERSION) showQuickstart(true);
     cmdInputEl().focus();

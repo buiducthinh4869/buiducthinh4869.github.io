@@ -883,7 +883,7 @@
     gx(e, ctx, nargout = '1') {
       switch (e.t) {
         case 'num': return e.im ? `complex(0.0, ${pyNum(e.v)})` : pyNum(e.v);
-        case 'str': return pyStr(e.v);
+        case 'str': return e.dq ? `_S(${pyStr(e.v)})` : pyStr(e.v);
         case 'id': {
           const r = this.varRef(e.name, ctx);
           if (r) return r;
@@ -1069,7 +1069,10 @@
     }
     gStmt(s, ind, ctx) {
       const L = (s.line || 0) + (ctx.lineOffset || 0);
-      if (s.line) this.emit(ind, `_LN[1] = ${L}`);
+      if (s.line) {
+        if (this.debug && s.t !== 'func') this.emit(ind, `_dbg(V, ${L}, ${pyStr(this.dbgFile)})`);
+        else this.emit(ind, `_LN[1] = ${L}`);
+      }
       switch (s.t) {
         case 'expr': {
           const e = s.e;
@@ -1104,6 +1107,23 @@
         case 'masg': {
           const n = s.lhs.length;
           const tv = this.t('t');
+          const cs = n === 1 && s.lhs[0] && s.lhs[0].path && s.lhs[0].path.length === 1 && (s.lhs[0].path[0].k === '.' || s.lhs[0].path[0].k === '{}') ? s.lhs[0] : null;
+          if (cs && !(s.lhs[0].path[0].k === '.' && s.lhs[0].path[0].dyn)) {
+            // comma-separated list on the left: [s.f] = deal(...), [c{:}] = deal(...), [s.f] = c{:}
+            const nm = cs.root;
+            if (ctx.kind === 'func') ctx.locals.add(nm);
+            const H = this.holder(nm, ctx);
+            const cnt = this.t('n');
+            const p0 = s.lhs[0].path[0];
+            const kind = p0.k === '.' ? `'.'` : `'{}'`;
+            const arg = p0.k === '.' ? pyStr(p0.name) : this.gArgs(p0.args, ctx, p0.args.some(a => this.containsEnd(a)));
+            this.emit(ind, `${cnt} = _cscount(${H}.get(${pyStr(nm)}), ${kind}, ${arg})`);
+            if (s.rhs.t === 'idx' && s.rhs.br === '{}') this.emit(ind, `${tv} = _multi(${this.gCsl(s.rhs, ctx)}, ${cnt})`);
+            else this.emit(ind, `${tv} = _multi(${this.gx(s.rhs, ctx, cnt)}, ${cnt})`);
+            this.emit(ind, `${H}[${pyStr(nm)}] = _csassign(${H}.get(${pyStr(nm)}), ${kind}, ${arg}, ${tv})`);
+            if (s.show) this.emit(ind, `_show(${pyStr(nm)}, ${H}[${pyStr(nm)}])`);
+            return;
+          }
           if (s.rhs.t === 'idx' && s.rhs.br === '{}') {
             this.emit(ind, `${tv} = _multi(${this.gCsl(s.rhs, ctx)}, ${n})`);
           } else if (s.rhs.t === 'idx' || s.rhs.t === 'id' || s.rhs.t === 'fld') {
@@ -1129,11 +1149,13 @@
           if (s.e.t === 'range') it = s.e.s ? `_frange3(${this.gx(s.e.a, ctx)}, ${this.gx(s.e.s, ctx)}, ${this.gx(s.e.b, ctx)})` : `_frange(${this.gx(s.e.a, ctx)}, ${this.gx(s.e.b, ctx)})`;
           else it = `_for(${this.gx(s.e, ctx)})`;
           this.emit(ind, `for ${H}[${pyStr(s.v)}] in ${it}:`);
+          this.emit(ind + 1, '_tick()');
           this.gBlock(s.body, ind + 1, ctx);
           return;
         }
         case 'while': {
           this.emit(ind, `while _t(${this.gx(s.cond, ctx)}):`);
+          this.emit(ind + 1, '_tick()');
           this.gBlock(s.body, ind + 1, ctx);
           return;
         }
@@ -1246,6 +1268,7 @@
     const name = opts.name || 'script';
     const ast = parse(src);
     const g = new Gen(name);
+    g.debug = !!opts.debug; g.dbgFile = opts.dbgFile || ((name || 'command') + '.m');
     g.folder = opts.folder || '';
     const lineOffset = opts.lineOffset || 0;
     if (ast.kind === 'class') {

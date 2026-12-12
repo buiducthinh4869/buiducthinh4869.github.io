@@ -4,7 +4,7 @@
 
 const PYODIDE_VERSION = '0.26.4';
 const PYODIDE_URL = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
-const RUNTIME_PARTS = ['../py/mlrt.py', '../py/mlrt_lib.py', '../py/mlrt_plot.py', '../py/mlrt_ext.py', '../py/mlrt_sym.py', '../py/mlrt_stats.py', '../py/mlrt_dynare.py', '../py/mlrt_table.py', '../py/mlrt_ts.py', '../py/mlrt_dynest.py', '../py/mlrt_dyn2.py', '../py/mlrt_opt2.py', '../py/mlrt_htest.py', '../py/mlrt_dynsd.py', '../py/mlrt_dynopt.py', '../py/mlrt_econ2.py', '../py/mlrt_oop.py', '../py/mlrt_data2.py'];
+const RUNTIME_PARTS = ['../py/mlrt.py', '../py/mlrt_lib.py', '../py/mlrt_plot.py', '../py/mlrt_ext.py', '../py/mlrt_sym.py', '../py/mlrt_stats.py', '../py/mlrt_dynare.py', '../py/mlrt_table.py', '../py/mlrt_ts.py', '../py/mlrt_dynest.py', '../py/mlrt_dyn2.py', '../py/mlrt_opt2.py', '../py/mlrt_htest.py', '../py/mlrt_dynsd.py', '../py/mlrt_dynopt.py', '../py/mlrt_econ2.py', '../py/mlrt_oop.py', '../py/mlrt_data2.py', '../py/mlrt_dbg.py', '../py/mlrt_str.py', '../py/mlrt_int.py', '../py/mlrt_ctrl.py', '../py/mlrt_tb3.py'];
 const VERSION_TAG = self.location.search || '';
 
 importScripts(PYODIDE_URL + 'pyodide.js');
@@ -17,12 +17,41 @@ const queue = [];
 
 function post(type, data) { self.postMessage(Object.assign({ type }, data || {})); }
 
+// ---- synchronous channel through the service worker (sw.js): input, keyboard, pause, debugger, Stop
+const SYNC_BASE = new URL('../__mlsync__/', self.location.href).href;
+let syncOK = false;
+function syncXHR(method, path, body) {
+  try {
+    const x = new XMLHttpRequest();
+    x.open(method, SYNC_BASE + path, false);
+    x.send(body == null ? null : body);
+    return x.status === 200 ? x.responseText : null;
+  } catch (e) { return null; }
+}
+function syncCall(op, id, arg) {
+  if (!syncOK) return null;
+  if (op === 'wait') {
+    // long waits are split so the service worker is never kept on one request for minutes
+    for (;;) {
+      const r = syncXHR('GET', 'wait?id=' + encodeURIComponent(id) + '&t=50000');
+      if (r === null) return null;
+      if (r !== '\u0000TIMEOUT') return r;
+      const f = syncXHR('GET', 'flag?id=intr');
+      if (f === '1') return '\u0000INTR';
+    }
+  }
+  if (op === 'sleep') return syncXHR('GET', 'sleep?id=sleep&t=' + Math.round(+arg || 0));
+  if (op === 'flag') return syncXHR('GET', 'flag?id=' + encodeURIComponent(id));
+  return null;
+}
+
 function emit(stream, text) {
   // called from Python for every output chunk
   if (stream === 'figs') post('figs', { json: text });
   else if (stream === 'clc') post('clc');
   else if (stream === 'help') post('help', { name: text });
   else if (stream === 'save_fig') post('savefig', { json: text });
+  else if (stream === 'inputreq' || stream === 'dbstop' || stream === 'dbvars') post(stream, { json: text });
   else post('out', { stream, text });
 }
 
@@ -48,6 +77,8 @@ import mlrt_web as M
 `);
     M = py.pyimport('mlrt_web');
     M._EMIT.set(0, emit);
+    syncOK = syncXHR('GET', 'ping') === 'pong';
+    if (syncOK) { syncXHR('GET', 'clear'); M._SYNC.set(0, syncCall); }
     // eval / str2func hooks (need the JS transpiler)
     M.eval_hook_setup((src, known) => {
       const r = MTranspiler.translate(src, { name: '', mode: 'command', knownVars: JSON.parse(known) });
@@ -56,7 +87,7 @@ import mlrt_web as M
     M.anon_hook_setup((s) => MTranspiler.translateAnon(s));
     py.runPython('import scipy.optimize, scipy.integrate, scipy.interpolate, scipy.linalg, scipy.stats');
     ready = true;
-    post('ready', { builtins: JSON.parse(M.builtin_names_json()) });
+    post('ready', { builtins: JSON.parse(M.builtin_names_json()), sync: syncOK });
     while (queue.length) handle(queue.shift());
   } catch (e) {
     post('fatal', { text: String(e && e.message || e) });
@@ -71,6 +102,7 @@ function syntaxErrorText(e, file, mode) {
   return `Error: ${e && e.message || e}\n`;
 }
 
+let DEBUG = false;
 function defineFiles(files, skipPath) {
   M.reset_definitions();
   const dirs = new Set();
@@ -85,7 +117,7 @@ function defineFiles(files, skipPath) {
     if (folder.split('/').some(seg => seg.startsWith('+') || seg.startsWith('@') || seg === 'private')) continue;
     let code;
     try {
-      const r = MTranspiler.translate(content, { name, folder, mode: 'script', asScriptFunction: true });
+      const r = MTranspiler.translate(content, { name, folder, mode: 'script', asScriptFunction: true, debug: DEBUG, dbgFile: fpath });
       code = r.code;
     } catch (e) {
       code = `_reg(${JSON.stringify(name)}, _stub(${JSON.stringify(syntaxErrorText(e, (folder ? folder + '/' : '') + name, 'script').trim())}), ${JSON.stringify(folder)})\n`;
@@ -131,13 +163,17 @@ function doRun(msg) {
   let ok = true;
   try {
     syncFS(msg.fsFiles);
+    const bps = msg.bps || {};
+    DEBUG = syncOK && Object.keys(bps).some(k => bps[k].length);
+    if (syncOK) syncXHR('GET', 'flag?id=intr');
+    if (syncOK) M.dbg_set_json(JSON.stringify(bps));
     const files = msg.files || {};
     const target = msg.name || '';
     defineFiles(files, msg.mode === 'script' ? (msg.path || target + '.m') : null);
     let code;
     try {
       const known = JSON.parse(M.base_names_json());
-      const r = MTranspiler.translate(msg.code, { name: target || 'command', mode: msg.mode, lineOffset: msg.lineOffset || 0, knownVars: known });
+      const r = MTranspiler.translate(msg.code, { name: target || 'command', mode: msg.mode, lineOffset: msg.lineOffset || 0, knownVars: known, debug: DEBUG, dbgFile: msg.path || (target + '.m') });
       if (r.kind === 'function') {
         if (msg.mode === 'command') throw new MTranspiler.MSyntaxError('Function definitions are not supported in the Command Window. Create a file instead.', 1, 1);
         // running a function file directly: call it with no arguments (like MATLAB's Run button)

@@ -1648,3 +1648,7 @@ html:not(.js) .housing-teaser > :not(figcaption), .housing-failed .housing-tease
 .housing .hs-acc4-t { font-family: var(--sans); font-size: 0.875rem; margin: 0.3rem 0; }
 .housing .hs-acc4 td, .housing .hs-acc4 th { padding: 0.25rem 0.6rem 0.25rem 0; text-align: left; }
 .housing .hs-fig[data-hs="tool4"] .hs-plot { min-height: 30rem; }
+
+/* atlas 4.0: research sections (housing_research.js) */
+.housing .hs-metro-msg { font-family: var(--sans); font-size: 0.875rem; margin: 0.4rem 0 1rem; max-width: 40rem; }
+.housing .hs-metro-msg[hidden] { display: none; }

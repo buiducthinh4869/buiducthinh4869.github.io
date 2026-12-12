@@ -11,15 +11,15 @@
   var H = window.Housing;
   if (!H) return;
   // sizes in screen pixels, turned into metres at the current zoom (scale()), so the railway always stands out clearly:
-  // deck 9 to 12 px above the ground (heights look taller than widths at a 55 degree tilt), train cars 30 px long; rebuilt when a zoom changes the scale by more than 15%
-  var D = { b0: 9, b1: 12, trk: 0.8, car: 30, gap: 3, th: 6.5, wd: 11, wt: 3.5, wp: 16, lp: 30, pil: 5, sp: 26, wc: 8.5 }, NCAR = 3;
+  // deck 8 to 10 px above the ground (heights look taller than widths at a 55 degree tilt), train cars 30 px long; rebuilt when a zoom changes the scale by more than 15%
+  var D = { b0: 8, b1: 10, trk: 0.6, car: 24, gap: 2.5, th: 5, wd: 8, wt: 2.6, wp: 12, lp: 26, pil: 3.2, sp: 20, wc: 6.5 }, NCAR = 3;
   var B0, B1, TRK, CAR, GAP, TH, SC = 1;
   function scale(map) {   // metres per screen pixel at the centre of the view
     var c = map.getCenter(), p0 = map.project(c), p1 = map.project([c.lng + 1000 / (K * Math.cos(c.lat * Math.PI / 180)), c.lat]);
     SC = 1000 / Math.max(1, Math.hypot(p1.x - p0.x, p1.y - p0.y));
     B0 = D.b0 * SC; B1 = D.b1 * SC; TRK = D.trk * SC; CAR = D.car * SC; GAP = D.gap * SC; TH = D.th * SC;
   }
-  var COL = { pil: "#8c8679", deck: "#bdb6a8", plat: "#e9e5dc", trk: "#3a3f44", tr: "#1f5f7a", nose: "#23272b" };
+  var COL = { pil: "#9a9488", deck: "#c9c3b6", plat: "#ece8df", trk: "#3a3f44", tr: "#1f5f7a", nose: "#23272b" };
   var K = 111320;
 
   function scale0(o) { SC = o; B0 = D.b0 * SC; B1 = D.b1 * SC; TRK = D.trk * SC; CAR = D.car * SC; GAP = D.gap * SC; TH = D.th * SC; }
@@ -75,7 +75,7 @@
           F.push(feat(strip(G, a, b, D.wt * SC / 2), "trk", B1, B1 + TRK));
         }
         for (var s = D.sp * SC / 2; s < G.L; s += D.sp * SC) if (open(s)) F.push(feat(box(G, s, D.pil * SC, D.pil * SC / 2), "pil", 0, B0));
-        l.ss.forEach(function (s) { if (open(s)) F.push(feat(box(G, s, D.lp * SC, D.wp * SC / 2), "plat", B0, B1 + 20 * SC)); });
+        l.ss.forEach(function (s) { if (open(s)) F.push(feat(box(G, s, D.lp * SC, D.wp * SC / 2), "plat", B0 - 0.5 * SC, B1 + 0.4 * SC)); });
       });
       map.getSource("rail").setData({ type: "FeatureCollection", features: F });
     }

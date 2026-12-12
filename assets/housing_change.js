@@ -14,8 +14,9 @@
       takeIdx: "From {a} to {b}, asking prices per m² for {g} in {c} rose about {p} (90% range {lo} to {hi}).",
       takeFall: "From {a} to {b}, asking prices per m² for {g} in {c} changed about {p} (90% range {lo} to {hi}).",
       srcIdx: "Source: listings on batdongsan.com.vn (archived pages), mogi.vn (live and archived pages) and alonhadat.com.vn (archived pages), 2019 to 2026; author's calculations.",
-      noteIdx: "Asking prices per m², nominal (not adjusted for inflation). Each period is two years. Listings are compared with others in the same ward, of the same type, size class and source. The band holds the true index with 90% probability. If adding the listings collected live from mogi.vn in November and December 2026 moves a period outside the band, the line leaves them out.",
-      noLive: "",
+      noteIdx: "Asking prices per m², nominal (not adjusted for inflation). Each period is two years. Listings are compared with others in the same ward, of the same type, size class and source. The band holds the true index with 90% probability.",
+      noLive: "{c}, every line: listings collected live from mogi.vn are left out, because adding them moves at least one line outside its band. Last period ({b}): {n} listings. From 2023 the line rests on archived pages only, far fewer than in 2019–22 ({n1} listings in {a}).",
+      allSrc: "{c}, every line: all sources, because adding the listings collected live from mogi.vn keeps every line inside its band. Last period ({b}): {n} listings. Archived pages from 2023 are far fewer than in 2019–22, and most listings of 2025–26 come from the live mogi.vn scans.",
       dLine: "{d} (former district)", clear: "Show the city only",
       play: "Play", pause: "Pause", from: "From", to: "to", frame: "Period",
       lgMap: "Asking price per m² vs the city in the same period", lgFew: "Fewer than 10 listings",
@@ -41,8 +42,9 @@
       takeIdx: "Từ {a} đến {b}, giá rao mỗi m² của {g} ở {c} tăng khoảng {p} (khoảng 90% từ {lo} đến {hi}).",
       takeFall: "Từ {a} đến {b}, giá rao mỗi m² của {g} ở {c} thay đổi khoảng {p} (khoảng 90% từ {lo} đến {hi}).",
       srcIdx: "Nguồn: tin rao trên batdongsan.com.vn (trang lưu trữ), mogi.vn (trang trực tiếp và trang lưu trữ) và alonhadat.com.vn (trang lưu trữ), 2019 đến 2026; tác giả tính toán.",
-      noteIdx: "Giá rao mỗi m², danh nghĩa (chưa trừ lạm phát). Mỗi kỳ là hai năm. Mỗi tin được so với các tin khác cùng phường, cùng loại nhà, cùng nhóm diện tích và cùng nguồn. Dải mờ chứa chỉ số thật với xác suất 90%. Nếu gộp các tin thu trực tiếp từ mogi.vn vào tháng 11 và 12/2026 làm một kỳ lệch ra ngoài dải mờ, đường chỉ số bỏ các tin đó.",
-      noLive: "",
+      noteIdx: "Giá rao mỗi m², danh nghĩa (chưa trừ lạm phát). Mỗi kỳ là hai năm. Mỗi tin được so với các tin khác cùng phường, cùng loại nhà, cùng nhóm diện tích và cùng nguồn. Dải mờ chứa chỉ số thật với xác suất 90%.",
+      noLive: "{c}, mọi đường: bỏ các tin thu trực tiếp từ mogi.vn, vì gộp chúng làm ít nhất một đường lệch ra ngoài dải mờ. Kỳ cuối ({b}): {n} tin. Từ 2023 đường chỉ số chỉ dựa trên các trang lưu trữ, ít hơn nhiều so với 2019–22 ({n1} tin ở kỳ {a}).",
+      allSrc: "{c}, mọi đường: dùng mọi nguồn, vì gộp các tin thu trực tiếp từ mogi.vn không làm đường nào lệch ra ngoài dải mờ. Kỳ cuối ({b}): {n} tin. Các trang lưu trữ từ 2023 ít hơn nhiều so với 2019–22, và phần lớn tin 2025–26 đến từ các lần quét trực tiếp mogi.vn.",
       dLine: "{d} (quận cũ)", clear: "Chỉ xem cả thành phố",
       play: "Chạy", pause: "Dừng", from: "Từ", to: "đến", frame: "Kỳ",
       lgMap: "Giá rao mỗi m² so với cả thành phố cùng kỳ", lgFew: "Dưới 10 tin",
@@ -147,7 +149,8 @@
       };
       var a = pts[0], b = pts[pts.length - 1], ch = b.idx / 100 - 1;
       take(fig, fill(tx(ch >= 0 ? "takeIdx" : "takeFall"), { a: a.lab, b: b.lab, g: tx(st.g).toLowerCase(), c: cityTxt(sel.c), p: H.spct(ch, 0), lo: H.spct(b.lo / 100 - 1, 0), hi: H.spct(b.hi / 100 - 1, 0) }));
-      caption(fig, tx("srcIdx"), tx("noteIdx") + (IX.cities.hn.groups.all && IX.cities.hn.groups.all.version === "without_mogi_live" && sel.c === "hn" ? " " + tx("noLive") : ""));
+      var gv = IX.cities[sel.c].groups[st.g] || IX.cities[sel.c].groups.all, gr = gv.rows;
+      caption(fig, tx("srcIdx"), tx("noteIdx") + " " + fill(tx(gv.version === "without_mogi_live" ? "noLive" : "allSrc"), { c: cityTxt(sel.c), a: perLab(sel.c, gr[0].p), b: perLab(sel.c, gr[gr.length - 1].p), n: nf(gr[gr.length - 1].n), n1: nf(gr[0].n) }));
       sum.textContent = tx("nums");
       tbl.textContent = "";
       var hd = tbl.appendChild(H.el("tr"));

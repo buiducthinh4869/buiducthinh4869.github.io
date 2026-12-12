@@ -1,105 +1,105 @@
 city,kind,key,label,n_all,n_2024_2026,ppm2_2024_2026_mil,n_2019–20,ppm2_2019–20_mil,n_2021–22,ppm2_2021–22_mil,n_2023–24,ppm2_2023–24_mil,n_2025–26,ppm2_2025–26_mil
-hn,city,hn,,52324,11305,156.76,18903,62.47,21084,85.8,3989,119.35,8348,166.47
-hn,district,bactuliem,Quận Bắc Từ Liêm,2098,357,139.32,629,72.07,1060,80.8,161,108.28,248,147.95
-hn,district,badinh,Quận Ba Đình,2595,642,193.63,929,114.13,988,118.47,243,152.63,435,210.75
+hn,city,hn,,52326,11305,156.75,18904,62.47,21085,85.8,3989,119.34,8348,166.46
+hn,district,bactuliem,Quận Bắc Từ Liêm,2098,357,139.32,629,72.06,1060,80.8,161,108.28,248,147.95
+hn,district,badinh,Quận Ba Đình,2595,642,193.62,929,114.12,988,118.46,243,152.62,435,210.74
 hn,district,bavi,Huyện Ba Vì,73,9,,30,2.17,28,3.76,8,,7,
-hn,district,caugiay,Quận Cầu Giấy,5102,1211,195.13,1577,98.88,2232,116.6,354,166.2,939,200.33
+hn,district,caugiay,Quận Cầu Giấy,5102,1211,195.12,1577,98.88,2232,116.6,354,166.19,939,200.32
 hn,district,chuongmy,Huyện Chương Mỹ,84,19,30.98,22,10.15,43,15.95,3,,16,30.73
-hn,district,danphuong,Huyện Đan Phượng,124,53,107.27,30,38.84,33,55.11,15,50.93,46,107.64
-hn,district,donganh,Huyện Đông Anh,697,131,91.67,312,34.99,221,41.02,101,68.08,63,122.15
-hn,district,dongda,Quận Đống Đa,4577,1111,195.28,1332,100.81,2010,111.59,459,149.97,776,212.71
-hn,district,gialam,Huyện Gia Lâm,2983,269,94.19,2101,38.84,563,53.61,147,79.82,172,94.11
-hn,district,hadong,Quận Hà Đông,6327,1023,146.72,2518,51.21,2650,70.5,379,104.63,780,154.85
-hn,district,haibatrung,Quận Hai Bà Trưng,4211,1048,186.65,1789,87.97,1321,115.62,277,137.99,824,198.43
-hn,district,hoaiduc,Huyện Hoài Đức,1285,149,109.14,544,32.43,562,46.51,86,84.91,93,115.23
-hn,district,hoangmai,Quận Hoàng Mai,4276,1093,146.75,1160,62.31,1955,73.15,306,114.65,855,153.65
-hn,district,hoankiem,Quận Hoàn Kiếm,827,236,264.93,304,152.1,266,205.13,75,254.5,182,273.57
-hn,district,longbien,Quận Long Biên,4070,1451,136.61,1578,57.81,980,78.34,431,109.23,1081,144.88
+hn,district,danphuong,Huyện Đan Phượng,124,53,107.27,30,38.84,33,55.11,15,50.92,46,107.63
+hn,district,donganh,Huyện Đông Anh,697,131,91.66,312,34.99,221,41.02,101,68.08,63,122.15
+hn,district,dongda,Quận Đống Đa,4577,1111,195.27,1332,100.81,2010,111.58,459,149.96,776,212.7
+hn,district,gialam,Huyện Gia Lâm,2983,269,94.18,2101,38.83,563,53.61,147,79.82,172,94.1
+hn,district,hadong,Quận Hà Đông,6327,1023,146.71,2518,51.21,2650,70.5,379,104.62,780,154.84
+hn,district,haibatrung,Quận Hai Bà Trưng,4211,1048,186.64,1789,87.96,1321,115.61,277,137.98,824,198.42
+hn,district,hoaiduc,Huyện Hoài Đức,1285,149,109.14,544,32.43,562,46.5,86,84.91,93,115.23
+hn,district,hoangmai,Quận Hoàng Mai,4276,1093,146.75,1160,62.31,1955,73.15,306,114.65,855,153.64
+hn,district,hoankiem,Quận Hoàn Kiếm,827,236,264.92,304,152.09,266,205.12,75,254.49,182,273.55
+hn,district,longbien,Quận Long Biên,4071,1451,136.61,1579,57.79,980,78.34,431,109.23,1081,144.87
 hn,district,melinh,Huyện Mê Linh,177,18,45.17,74,15.59,81,22.94,15,39.82,7,
 hn,district,myduc,Huyện Mỹ Đức,10,5,,0,,4,,3,,3,
-hn,district,namtuliem,Quận Nam Từ Liêm,2898,756,161.07,798,68.71,1262,100.69,328,130.77,510,169.95
-hn,district,phuctho,Huyện Phúc Thọ,99,12,24.65,82,7.44,5,,8,,4,
+hn,district,namtuliem,Quận Nam Từ Liêm,2899,756,161.07,798,68.71,1263,100.71,328,130.76,510,169.94
+hn,district,phuctho,Huyện Phúc Thọ,99,12,24.64,82,7.44,5,,8,,4,
 hn,district,phuxuyen,Phú Xuyên,8,1,,0,,5,,2,,1,
 hn,district,quocoai,Huyện Quốc Oai,162,56,28.7,74,5.78,31,14.77,22,17.32,35,38.72
 hn,district,socson,Huyện Sóc Sơn,146,8,,40,8.87,93,11.38,6,,7,
-hn,district,sontay,Sơn Tây,146,45,29.15,63,13.61,34,10.48,16,29.33,33,27.87
-hn,district,tayho,Quận Tây Hồ,3002,488,188.57,811,99.27,1640,123.88,180,153.27,371,193.83
-hn,district,thachthat,Huyện Thạch Thất,490,71,33.18,305,9.28,111,17.01,13,27.42,61,33.96
+hn,district,sontay,Sơn Tây,146,45,29.15,63,13.61,34,10.48,16,29.33,33,27.86
+hn,district,tayho,Quận Tây Hồ,3002,488,188.56,811,99.27,1640,123.88,180,153.26,371,193.82
+hn,district,thachthat,Huyện Thạch Thất,490,71,33.18,305,9.28,111,17.0,13,27.42,61,33.95
 hn,district,thanhoai,Thanh Oai,75,8,,15,13.48,42,36.98,12,21.85,6,
-hn,district,thanhtri,Huyện Thanh Trì,1656,213,131.85,451,43.52,972,53.1,51,98.74,182,136.12
-hn,district,thanhxuan,Quận Thanh Xuân,3996,797,175.67,1299,84.05,1830,95.42,264,146.31,603,180.08
+hn,district,thanhtri,Huyện Thanh Trì,1656,213,131.85,451,43.51,972,53.09,51,98.73,182,136.11
+hn,district,thanhxuan,Quận Thanh Xuân,3996,797,175.67,1299,84.05,1830,95.42,264,146.3,603,180.08
 hn,district,thuongtin,Huyện Thường Tín,74,11,45.74,1,,60,17.14,5,,8,
 hn,district,unghoa,Ứng Hòa,32,14,27.3,11,19.68,2,,19,21.63,0,
-hn,ward,00004,Phường Ba Đình,779,174,220.75,297,101.62,298,107.38,67,162.99,117,243.76
-hn,ward,00008,Phường Ngọc Hà,836,267,185.49,316,128.06,235,120.9,91,143.59,194,198.45
-hn,ward,00025,Phường Giảng Võ,809,172,202.57,216,120.02,415,126.95,64,173.01,114,218.21
-hn,ward,00070,Phường Hoàn Kiếm,392,108,314.6,113,185.62,158,234.11,39,311.05,82,308.54
-hn,ward,00082,Phường Cửa Nam,246,59,247.12,99,170.9,80,211.38,21,241.75,46,267.55
-hn,ward,00091,Phường Phú Thượng,495,77,178.6,182,79.0,228,88.13,27,137.31,58,188.71
-hn,ward,00097,Phường Hồng Hà,1130,278,165.6,269,86.49,571,111.99,78,139.23,212,174.51
-hn,ward,00103,Phường Tây Hồ,1696,281,196.12,412,110.76,958,140.28,110,161.25,216,196.22
-hn,ward,00118,Phường Bồ Đề,1367,581,146.22,428,69.74,345,89.47,117,123.2,477,150.58
-hn,ward,00127,Phường Việt Hưng,1353,418,127.79,621,53.83,295,70.85,99,104.38,338,131.52
-hn,ward,00136,Phường Phúc Lợi,368,110,125.65,147,51.56,103,84.84,63,101.6,55,150.11
-hn,ward,00145,Phường Long Biên,843,295,133.83,319,54.84,208,69.67,127,105.36,189,147.89
-hn,ward,00160,Phường Nghĩa Đô,1996,617,189.11,439,90.72,906,110.88,128,153.48,523,190.56
-hn,ward,00166,Phường Cầu Giấy,1303,373,172.24,207,106.37,664,123.2,179,145.0,253,179.82
-hn,ward,00175,Phường Yên Hoà,1972,333,204.78,805,99.54,809,114.43,115,171.92,243,214.91
-hn,ward,00190,Phường Ô Chợ Dừa,1044,273,194.48,225,118.95,508,109.22,123,167.34,188,205.52
-hn,ward,00199,Phường Láng,927,192,208.54,182,102.46,522,124.3,90,161.54,133,223.79
-hn,ward,00226,Phường Văn Miếu - Quốc Tử Giám,516,211,175.19,60,65.89,234,92.52,71,132.02,151,189.68
-hn,ward,00229,Phường Kim Liên,451,90,181.55,186,104.8,165,108.36,39,131.48,61,200.68
-hn,ward,00235,Phường Đống Đa,1071,255,202.41,266,99.99,524,113.56,101,139.99,180,227.57
-hn,ward,00256,Phường Hai Bà Trưng,840,210,232.43,355,130.99,266,188.16,28,208.89,191,234.08
-hn,ward,00283,Phường Vĩnh Tuy,1442,199,166.14,688,78.88,546,100.05,91,139.97,117,184.49
-hn,ward,00292,Phường Bạch Mai,1517,482,180.6,581,78.09,420,96.41,140,128.57,376,190.7
-hn,ward,00301,Phường Vĩnh Hưng,136,32,114.71,87,53.22,13,70.8,9,,27,117.89
-hn,ward,00316,Phường Định Công,1050,318,147.86,323,68.13,392,81.95,71,119.86,264,152.4
-hn,ward,00322,Phường Tương Mai,997,335,164.25,273,68.11,380,82.77,74,127.08,270,172.9
-hn,ward,00328,Phường Lĩnh Nam,311,81,121.26,84,46.2,141,69.82,28,114.28,58,121.1
-hn,ward,00331,Phường Hoàng Mai,825,204,147.26,259,61.58,340,79.22,73,110.27,153,153.74
-hn,ward,00337,Phường Hoàng Liệt,885,153,136.67,107,56.69,614,60.69,54,99.14,110,151.51
+hn,ward,00004,Phường Ba Đình,779,174,220.74,297,101.61,298,107.38,67,162.99,117,243.75
+hn,ward,00008,Phường Ngọc Hà,836,267,185.48,316,128.06,235,120.89,91,143.59,194,198.44
+hn,ward,00025,Phường Giảng Võ,809,172,202.56,216,120.02,415,126.95,64,173.0,114,218.2
+hn,ward,00070,Phường Hoàn Kiếm,392,108,314.59,113,185.61,158,234.1,39,311.03,82,308.52
+hn,ward,00082,Phường Cửa Nam,246,59,247.11,99,170.89,80,211.37,21,241.73,46,267.53
+hn,ward,00091,Phường Phú Thượng,495,77,178.6,182,79.0,228,88.13,27,137.3,58,188.7
+hn,ward,00097,Phường Hồng Hà,1130,278,165.59,269,86.49,571,111.99,78,139.22,212,174.5
+hn,ward,00103,Phường Tây Hồ,1696,281,196.11,412,110.76,958,140.28,110,161.24,216,196.21
+hn,ward,00118,Phường Bồ Đề,1367,581,146.21,428,69.74,345,89.47,117,123.19,477,150.58
+hn,ward,00127,Phường Việt Hưng,1353,418,127.78,621,53.83,295,70.85,99,104.37,338,131.51
+hn,ward,00136,Phường Phúc Lợi,368,110,125.65,147,51.56,103,84.83,63,101.59,55,150.1
+hn,ward,00145,Phường Long Biên,844,295,133.82,320,54.75,208,69.67,127,105.36,189,147.88
+hn,ward,00160,Phường Nghĩa Đô,1996,617,189.1,439,90.71,906,110.88,128,153.48,523,190.56
+hn,ward,00166,Phường Cầu Giấy,1303,373,172.24,207,106.37,664,123.19,179,145.0,253,179.81
+hn,ward,00175,Phường Yên Hoà,1972,333,204.78,805,99.54,809,114.42,115,171.91,243,214.91
+hn,ward,00190,Phường Ô Chợ Dừa,1044,273,194.47,225,118.94,508,109.22,123,167.33,188,205.51
+hn,ward,00199,Phường Láng,927,192,208.53,182,102.45,522,124.29,90,161.53,133,223.78
+hn,ward,00226,Phường Văn Miếu - Quốc Tử Giám,516,211,175.18,60,65.88,234,92.52,71,132.02,151,189.67
+hn,ward,00229,Phường Kim Liên,451,90,181.54,186,104.79,165,108.36,39,131.48,61,200.67
+hn,ward,00235,Phường Đống Đa,1071,255,202.4,266,99.99,524,113.56,101,139.98,180,227.56
+hn,ward,00256,Phường Hai Bà Trưng,840,210,232.42,355,130.99,266,188.15,28,208.88,191,234.07
+hn,ward,00283,Phường Vĩnh Tuy,1442,199,166.13,688,78.88,546,100.05,91,139.97,117,184.49
+hn,ward,00292,Phường Bạch Mai,1517,482,180.6,581,78.08,420,96.41,140,128.56,376,190.69
+hn,ward,00301,Phường Vĩnh Hưng,136,32,114.7,87,53.22,13,70.79,9,,27,117.88
+hn,ward,00316,Phường Định Công,1050,318,147.85,323,68.12,392,81.95,71,119.85,264,152.39
+hn,ward,00322,Phường Tương Mai,997,335,164.24,273,68.11,380,82.77,74,127.07,270,172.89
+hn,ward,00328,Phường Lĩnh Nam,311,81,121.25,84,46.19,141,69.82,28,114.27,58,121.1
+hn,ward,00331,Phường Hoàng Mai,825,204,147.26,259,61.57,340,79.21,73,110.27,153,153.74
+hn,ward,00337,Phường Hoàng Liệt,885,153,136.67,107,56.69,614,60.69,54,99.14,110,151.5
 hn,ward,00340,Phường Yên Sở,16,16,144.72,0,,0,,0,,16,144.72
-hn,ward,00352,Phường Phương Liệt,549,176,160.94,137,84.76,227,100.79,60,157.34,125,159.86
-hn,ward,00364,Phường Khương Đình,1661,330,169.67,506,80.53,800,92.18,86,127.1,269,174.16
-hn,ward,00367,Phường Thanh Xuân,1565,270,194.55,513,87.63,746,97.82,110,155.66,196,203.89
+hn,ward,00352,Phường Phương Liệt,549,176,160.93,137,84.76,227,100.79,60,157.33,125,159.85
+hn,ward,00364,Phường Khương Đình,1661,330,169.66,506,80.53,800,92.17,86,127.09,269,174.15
+hn,ward,00367,Phường Thanh Xuân,1565,270,194.54,513,87.63,746,97.81,110,155.65,196,203.89
 hn,ward,00376,Xã Sóc Sơn,31,3,,13,15.32,14,19.53,1,,3,
 hn,ward,00382,Xã Kim Anh,45,3,,11,3.48,30,7.2,2,,2,
 hn,ward,00385,Xã Trung Giã,4,1,,0,,3,,0,,1,
 hn,ward,00430,Xã Đa Phúc,3,1,,1,,1,,0,,1,
 hn,ward,00433,Xã Nội Bài,58,0,,12,11.94,43,13.24,3,,0,
-hn,ward,00454,Xã Đông Anh,232,49,120.87,95,38.59,66,50.77,40,75.77,31,142.52
-hn,ward,00466,Xã Phúc Thịnh,190,32,68.35,45,21.65,112,35.39,22,56.06,11,94.16
-hn,ward,00475,Xã Thư Lâm,46,24,65.13,16,24.74,6,,16,57.49,8,
-hn,ward,00493,Xã Thiên Lộc,84,9,,55,24.99,19,39.18,7,,3,
+hn,ward,00454,Xã Đông Anh,232,49,120.86,95,38.59,66,50.77,40,75.77,31,142.52
+hn,ward,00466,Xã Phúc Thịnh,190,32,68.34,45,21.65,112,35.39,22,56.05,11,94.15
+hn,ward,00475,Xã Thư Lâm,46,24,65.12,16,24.74,6,,16,57.48,8,
+hn,ward,00493,Xã Thiên Lộc,84,9,,55,24.98,19,39.17,7,,3,
 hn,ward,00508,Xã Vĩnh Thanh,126,6,,93,53.71,18,54.06,13,80.76,2,
 hn,ward,00541,Xã Phù Đổng,224,6,,182,28.92,19,35.23,19,46.54,4,
-hn,ward,00562,Xã Thuận An,579,47,47.46,372,22.66,157,29.15,14,41.43,36,48.82
-hn,ward,00565,Xã Gia Lâm,1634,129,109.18,1209,48.13,274,69.6,70,85.27,81,121.92
-hn,ward,00577,Xã Bát Tràng,360,76,109.1,208,37.68,68,81.43,42,112.48,42,92.34
-hn,ward,00592,Phường Từ Liêm,1453,304,179.67,370,85.39,754,110.17,117,149.44,212,187.17
-hn,ward,00598,Phường Thượng Cát,82,12,104.11,42,44.36,24,48.9,9,,7,
+hn,ward,00562,Xã Thuận An,579,47,47.46,372,22.66,157,29.15,14,41.43,36,48.81
+hn,ward,00565,Xã Gia Lâm,1634,129,109.17,1209,48.13,274,69.6,70,85.27,81,121.92
+hn,ward,00577,Xã Bát Tràng,360,76,109.09,208,37.68,68,81.43,42,112.48,42,92.34
+hn,ward,00592,Phường Từ Liêm,1454,304,179.66,370,85.39,755,110.19,117,149.44,212,187.16
+hn,ward,00598,Phường Thượng Cát,82,12,104.11,42,44.35,24,48.89,9,,7,
 hn,ward,00602,Phường Đông Ngạc,626,77,124.8,150,68.5,376,80.2,51,110.68,49,132.32
-hn,ward,00611,Phường Xuân Đỉnh,735,117,182.91,292,79.46,317,91.95,28,118.55,98,191.19
-hn,ward,00613,Phường Tây Tựu,54,23,114.3,2,,22,75.88,22,87.63,8,
-hn,ward,00619,Phường Phú Diễn,459,62,158.58,116,86.0,278,76.71,29,141.39,36,174.18
-hn,ward,00622,Phường Xuân Phương,493,117,137.63,199,57.29,159,74.7,97,130.2,38,136.64
+hn,ward,00611,Phường Xuân Đỉnh,735,117,182.91,292,79.46,317,91.95,28,118.54,98,191.18
+hn,ward,00613,Phường Tây Tựu,54,23,114.29,2,,22,75.88,22,87.63,8,
+hn,ward,00619,Phường Phú Diễn,459,62,158.58,116,86.0,278,76.71,29,141.38,36,174.17
+hn,ward,00622,Phường Xuân Phương,493,117,137.62,199,57.29,159,74.7,97,130.2,38,136.64
 hn,ward,00634,Phường Tây Mỗ,65,64,179.59,1,,0,,1,,63,179.73
-hn,ward,00637,Phường Đại Mỗ,430,89,152.94,153,51.59,181,77.87,29,101.01,67,162.6
-hn,ward,00640,Xã Thanh Trì,462,91,135.76,109,39.9,258,62.36,9,,86,137.88
-hn,ward,00643,Phường Thanh Liệt,668,94,136.46,306,63.57,257,78.85,34,119.15,71,140.25
-hn,ward,00664,Xã Đại Thanh,422,26,113.06,67,38.87,325,46.22,8,,22,115.26
+hn,ward,00637,Phường Đại Mỗ,430,89,152.94,153,51.59,181,77.87,29,101.0,67,162.59
+hn,ward,00640,Xã Thanh Trì,462,91,135.75,109,39.9,258,62.36,9,,86,137.87
+hn,ward,00643,Phường Thanh Liệt,668,94,136.45,306,63.56,257,78.85,34,119.14,71,140.25
+hn,ward,00664,Xã Đại Thanh,422,26,113.05,67,38.87,325,46.21,8,,22,115.25
 hn,ward,00679,Xã Ngọc Hồi,86,7,,11,24.3,68,43.15,1,,6,
 hn,ward,00685,Xã Nam Phù,142,8,,37,18.46,96,27.77,3,,6,
 hn,ward,04930,Xã Yên Xuân,183,26,33.16,88,3.98,68,17.19,6,,21,34.75
-hn,ward,08974,Xã Quang Minh,62,10,47.63,26,15.44,23,22.27,10,42.77,3,
+hn,ward,08974,Xã Quang Minh,62,10,47.62,26,15.44,23,22.27,10,42.76,3,
 hn,ward,08980,Xã Yên Lãng,2,1,,0,,1,,1,,0,
 hn,ward,08995,Xã Tiến Thắng,10,1,,2,,6,,2,,0,
-hn,ward,09022,Xã Mê Linh,99,4,,45,16.34,50,22.49,2,,2,
-hn,ward,09552,Phường Kiến Hưng,806,97,144.76,399,46.76,289,63.72,47,88.79,71,163.21
-hn,ward,09556,Phường Hà Đông,3973,674,157.87,1470,59.61,1744,78.24,246,121.06,513,162.33
-hn,ward,09562,Phường Yên Nghĩa,315,58,102.03,150,32.57,100,53.87,20,67.11,45,112.92
-hn,ward,09568,Phường Phú Lương,331,39,112.47,54,35.94,232,53.34,21,71.13,24,140.88
+hn,ward,09022,Xã Mê Linh,99,4,,45,16.33,50,22.48,2,,2,
+hn,ward,09552,Phường Kiến Hưng,806,97,144.75,399,46.76,289,63.72,47,88.79,71,163.2
+hn,ward,09556,Phường Hà Đông,3973,674,157.86,1470,59.61,1744,78.24,246,121.06,513,162.33
+hn,ward,09562,Phường Yên Nghĩa,315,58,102.03,150,32.57,100,53.87,20,67.1,45,112.91
+hn,ward,09568,Phường Phú Lương,331,39,112.46,54,35.93,232,53.34,21,71.13,24,140.87
 hn,ward,09574,Phường Sơn Tây,23,5,,10,32.17,7,,2,,4,
 hn,ward,09604,Phường Tùng Thiện,38,8,,27,19.08,3,,1,,7,
 hn,ward,09616,Xã Đoài Phương,78,27,25.64,25,6.75,23,7.53,10,19.68,20,26.38
@@ -113,21 +113,21 @@ hn,ward,09739,Xã Phúc Lộc,10,5,,3,,2,,5,,0,
 hn,ward,09772,Xã Hát Môn,57,3,,53,5.7,1,,2,,1,
 hn,ward,09784,Xã Đan Phượng,17,5,,5,,5,,5,,2,
 hn,ward,09787,Xã Liên Minh,6,2,,0,,1,,3,,2,
-hn,ward,09817,Xã Ô Diên,92,38,108.45,24,46.49,27,57.62,4,,37,109.98
-hn,ward,09832,Xã Hoài Đức,419,58,96.41,116,36.73,240,50.51,33,90.75,30,94.65
+hn,ward,09817,Xã Ô Diên,92,38,108.45,24,46.48,27,57.62,4,,37,109.97
+hn,ward,09832,Xã Hoài Đức,419,58,96.4,116,36.73,240,50.51,33,90.75,30,94.64
 hn,ward,09856,Xã Dương Hoà,23,3,,2,,18,35.43,1,,2,
-hn,ward,09871,Xã Sơn Đồng,300,20,113.15,188,35.2,87,48.53,14,83.73,11,123.35
-hn,ward,09877,Xã An Khánh,488,50,120.66,214,28.67,207,42.35,31,80.46,36,130.43
-hn,ward,09886,Phường Dương Nội,704,90,141.47,373,39.92,228,58.88,34,93.29,69,152.8
+hn,ward,09871,Xã Sơn Đồng,300,20,113.14,188,35.2,87,48.53,14,83.72,11,123.35
+hn,ward,09877,Xã An Khánh,488,50,120.65,214,28.67,207,42.35,31,80.45,36,130.42
+hn,ward,09886,Phường Dương Nội,704,90,141.46,373,39.92,228,58.87,34,93.28,69,152.8
 hn,ward,09895,Xã Quốc Oai,15,4,,2,,9,,2,,2,
 hn,ward,09910,Xã Kiều Phú,3,1,,1,,1,,0,,1,
 hn,ward,09931,Xã Hưng Đạo,13,11,54.78,1,,1,,2,,9,
 hn,ward,09952,Xã Phú Cát,101,36,22.1,48,7.69,16,9.89,17,14.04,20,31.92
 hn,ward,09955,Xã Thạch Thất,6,2,,2,,1,,2,,1,
 hn,ward,09982,Xã Hạ Bằng,193,23,28.08,144,11.26,25,15.78,3,,21,28.23
-hn,ward,09988,Xã Hoà Lạc,119,19,40.19,84,11.12,16,16.11,2,,17,40.78
+hn,ward,09988,Xã Hoà Lạc,119,19,40.18,84,11.12,16,16.11,2,,17,40.77
 hn,ward,10003,Xã Tây Phương,2,0,,2,,0,,0,,0,
-hn,ward,10015,Phường Chương Mỹ,87,28,59.04,5,,51,38.93,10,42.03,21,64.49
+hn,ward,10015,Phường Chương Mỹ,87,28,59.03,5,,51,38.92,10,42.03,21,64.49
 hn,ward,10030,Xã Phú Nghĩa,3,0,,0,,3,,0,,0,
 hn,ward,10045,Xã Xuân Mai,34,5,,18,9.25,11,10.91,0,,5,
 hn,ward,10081,Xã Trần Phú,17,2,,2,,13,11.86,0,,2,
@@ -152,7 +152,7 @@ hn,ward,10465,Xã Hồng Sơn,4,2,,0,,2,,0,,2,
 hn,ward,10489,xã Hương Sơn,1,1,,0,,0,,1,,0,
 hn,street,socson|Đường 131,Đường 131,15,0,,0,,14,14.1,1,,0,
 hn,street,gialam|Đường 179,Đường 179,13,0,,10,22.94,3,,0,,0,
-hn,street,hadong|19 Tháng 5,19 Tháng 5,57,28,155.73,8,,18,76.11,11,118.18,20,162.96
+hn,street,hadong|19 Tháng 5,19 Tháng 5,57,28,155.73,8,,18,76.1,11,118.17,20,162.95
 hn,street,chuongmy|Đường 21,Đường 21,6,0,,4,,2,,0,,0,
 hn,street,sontay|Đường 21,Đường 21,15,1,,10,5.4,2,,2,,1,
 hn,street,thachthat|Đường 21,Đường 21,9,0,,7,,1,,1,,0,
@@ -161,13 +161,13 @@ hn,street,hadong|Đường 21B,Đường 21B,46,0,,4,,42,52.74,0,,0,
 hn,street,thanhoai|Đường 21B,Đường 21B,24,0,,2,,19,34.78,3,,0,
 hn,street,melinh|Đường 23,Đường 23,6,0,,4,,2,,0,,0,
 hn,street,donganh|Đường 23B,Đường 23B,23,2,,9,,12,31.03,1,,1,
-hn,street,hoaiduc|Đường 32,Đường 32,107,9,,30,39.8,66,61.09,8,,3,
+hn,street,hoaiduc|Đường 32,Đường 32,107,9,,30,39.8,66,61.08,8,,3,
 hn,street,phuctho|Đường 32,Đường 32,10,0,,7,,3,,0,,0,
 hn,street,gialam|Đường 333,Đường 333,6,0,,5,,1,,0,,0,
 hn,street,thachthat|Đường 419,Đường 419,11,0,,6,,5,,0,,0,
 hn,street,thachthat|Đường 420,Đường 420,62,0,,54,10.31,8,,0,,0,
 hn,street,quocoai|Đường 421B,Đường 421B,5,0,,2,,3,,0,,0,
-hn,street,hoaiduc|Đường 422,Đường 422,25,0,,21,45.62,4,,0,,0,
+hn,street,hoaiduc|Đường 422,Đường 422,25,0,,21,45.61,4,,0,,0,
 hn,street,hoaiduc|Đường 442B,Đường 442B,5,0,,0,,5,,0,,0,
 hn,street,thachthat|Đường 446,Đường 446,7,0,,6,,1,,0,,0,
 hn,street,hadong|Đường 70,Đường 70,6,0,,3,,3,,0,,0,
@@ -175,59 +175,59 @@ hn,street,hoaiduc|Đường 70,Đường 70,5,0,,2,,3,,0,,0,
 hn,street,namtuliem|Đường 70,Đường 70,8,0,,5,,3,,0,,0,
 hn,street,thanhtri|Đường 70,Đường 70,10,2,,3,,5,,1,,1,
 hn,street,hoaiduc|Đường 72,Đường 72,19,0,,6,,13,37.37,0,,0,
-hn,street,haibatrung|Đường 8/3,Đường 8/3,21,2,,16,80.99,3,,0,,2,
+hn,street,haibatrung|Đường 8/3,Đường 8/3,21,2,,16,80.98,3,,0,,2,
 hn,street,caugiay|Đường 800A,Đường 800A,7,4,,1,,2,,1,,3,
 hn,street,bavi|Đường 87A,Đường 87A,11,0,,3,,3,,5,,0,
 hn,street,gialam|Ái Mộ,Ái Mộ,8,0,,4,,3,,1,,0,
-hn,street,longbien|Ái Mộ,Ái Mộ,26,12,183.82,12,82.8,1,,5,,8,
+hn,street,longbien|Ái Mộ,Ái Mộ,26,12,183.81,12,82.8,1,,5,,8,
 hn,street,gialam|An Đào,An Đào,9,0,,9,,0,,0,,0,
 hn,street,gialam|An Đào D,An Đào D,5,5,,0,,0,,0,,5,
-hn,street,tayho|An Dương,An Dương,102,27,158.66,15,70.45,59,76.82,9,,19,173.01
+hn,street,tayho|An Dương,An Dương,102,27,158.66,15,70.45,59,76.81,9,,19,173.0
 hn,street,bactuliem|An Dương Vương,An Dương Vương,7,5,,1,,1,,2,,3,
-hn,street,tayho|An Dương Vương,An Dương Vương,113,40,148.71,43,55.74,29,49.32,8,,33,163.68
+hn,street,tayho|An Dương Vương,An Dương Vương,113,40,148.7,43,55.74,29,49.32,8,,33,163.67
 hn,street,hadong|An Hòa,An Hòa,23,9,,7,,7,,1,,8,
 hn,street,hadong|An Thắng,An Thắng,13,6,,0,,6,,4,,3,
 hn,street,hoaiduc|Xã An Thượng,Xã An Thượng,11,1,,9,,1,,0,,1,
-hn,street,dongda|An Trạch,An Trạch,22,15,199.45,5,,2,,7,,8,
+hn,street,dongda|An Trạch,An Trạch,22,15,199.44,5,,2,,7,,8,
 hn,street,badinh|An Xá,An Xá,9,4,,4,,1,,1,,3,
-hn,street,hadong|Ao Sen,Ao Sen,71,5,,14,69.14,51,93.17,1,,5,
-hn,street,tayho|Âu Cơ,Âu Cơ,175,38,163.66,77,77.12,58,101.7,14,140.23,26,169.35
+hn,street,hadong|Ao Sen,Ao Sen,71,5,,14,69.14,51,93.16,1,,5,
+hn,street,tayho|Âu Cơ,Âu Cơ,175,38,163.65,77,77.11,58,101.7,14,140.23,26,169.34
 hn,street,hadong|Ba La,Ba La,35,1,,0,,34,76.59,0,,1,
-hn,street,hadong|Bà Triệu,Bà Triệu,50,11,143.8,11,74.08,25,76.58,4,,10,152.4
-hn,street,haibatrung|Bà Triệu,Bà Triệu,43,7,,15,227.79,21,227.61,0,,7,
+hn,street,hadong|Bà Triệu,Bà Triệu,50,11,143.79,11,74.07,25,76.57,4,,10,152.39
+hn,street,haibatrung|Bà Triệu,Bà Triệu,43,7,,15,227.78,21,227.6,0,,7,
 hn,street,hoankiem|Bà Triệu,Bà Triệu,13,0,,9,,4,,0,,0,
-hn,street,longbien|Bắc Cầu,Bắc Cầu,18,5,,10,27.44,3,,0,,5,
-hn,street,donganh|Bắc Hồng,Bắc Hồng,28,5,,5,,18,33.13,2,,3,
+hn,street,longbien|Bắc Cầu,Bắc Cầu,18,5,,10,27.43,3,,0,,5,
+hn,street,donganh|Bắc Hồng,Bắc Hồng,28,5,,5,,18,33.12,2,,3,
 hn,street,hadong|Bắc Lãm,Bắc Lãm,6,0,,1,,5,,0,,0,
 hn,street,donganh|Bắc Thăng Long,Bắc Thăng Long,6,0,,0,,6,,0,,0,
 hn,street,socson|Bắc Thượng,Bắc Thượng,17,0,,0,,16,11.96,1,,0,
 hn,street,haibatrung|Bạch Đằng,Bạch Đằng,19,8,,7,,3,,2,,7,
-hn,street,hoankiem|Bạch Đằng,Bạch Đằng,30,13,131.55,9,,8,,4,,9,
+hn,street,hoankiem|Bạch Đằng,Bạch Đằng,30,13,131.54,9,,8,,4,,9,
 hn,street,thachthat|Bãi Dài,Bãi Dài,18,3,,13,3.61,2,,3,,0,
 hn,street,hoangmai|Bằng A,Bằng A,33,7,,26,59.23,0,,0,,7,
 hn,street,hoangmai|Bằng B,Bằng B,6,4,,2,,0,,0,,4,
-hn,street,hoangmai|Bằng Liệt,Bằng Liệt,32,26,162.91,4,,2,,2,,24,161.31
+hn,street,hoangmai|Bằng Liệt,Bằng Liệt,32,26,162.9,4,,2,,2,,24,161.3
 hn,street,hoankiem|Bát Đàn,Bát Đàn,5,2,,0,,2,,1,,2,
 hn,street,gialam|Bát Khối,Bát Khối,11,11,68.97,0,,0,,0,,11,68.97
-hn,street,longbien|Bát Khối,Bát Khối,70,41,123.06,15,45.68,13,66.62,8,,34,129.23
+hn,street,longbien|Bát Khối,Bát Khối,70,41,123.06,15,45.68,13,66.62,8,,34,129.22
 hn,street,hadong|Bế Văn Đàn,Bế Văn Đàn,13,4,,6,,3,,1,,3,
-hn,street,hadong|Bia Bà,Bia Bà,17,0,,16,49.97,1,,0,,0,
+hn,street,hadong|Bia Bà,Bia Bà,17,0,,16,49.96,1,,0,,0,
 hn,street,hadong|Biên Giang,Biên Giang,7,3,,0,,4,,0,,3,
 hn,street,gialam|Bình Minh,Bình Minh,49,2,,47,35.12,0,,1,,1,
 hn,street,thachthat|Xã Bình Yên,Xã Bình Yên,5,0,,5,,0,,0,,0,
-hn,street,longbien|Bồ Đề,Bồ Đề,116,39,163.56,55,71.56,20,84.6,12,132.71,29,164.26
+hn,street,longbien|Bồ Đề,Bồ Đề,116,39,163.55,55,71.55,20,84.59,12,132.7,29,164.25
 hn,street,hoangmai|Bờ Sông Sét,Bờ Sông Sét,11,3,,4,,4,,0,,3,
 hn,street,hoangmai|Bùi Huy Bích,Bùi Huy Bích,5,5,,0,,0,,1,,4,
-hn,street,haibatrung|Bùi Ngọc Dương,Bùi Ngọc Dương,23,5,,5,,12,91.92,2,,4,
-hn,street,haibatrung|Bùi Thị Xuân,Bùi Thị Xuân,30,4,,14,222.64,10,268.03,2,,4,
+hn,street,haibatrung|Bùi Ngọc Dương,Bùi Ngọc Dương,23,5,,5,,12,91.91,2,,4,
+hn,street,haibatrung|Bùi Thị Xuân,Bùi Thị Xuân,30,4,,14,222.63,10,268.01,2,,4,
 hn,street,longbien|Bùi Thiện Ngộ,Bùi Thiện Ngộ,8,6,,1,,1,,1,,5,
 hn,street,hoangmai|Bùi Xương Trạch,Bùi Xương Trạch,5,2,,2,,1,,1,,1,
-hn,street,thanhxuan|Bùi Xương Trạch,Bùi Xương Trạch,88,33,164.68,34,60.41,18,78.13,10,112.34,26,174.35
+hn,street,thanhxuan|Bùi Xương Trạch,Bùi Xương Trạch,88,33,164.67,34,60.41,18,78.13,10,112.33,26,174.34
 hn,street,badinh|Bưởi,Bưởi,35,14,185.58,13,106.37,8,,5,,9,
 hn,street,haibatrung|Cảm Hội,Cảm Hội,8,3,,5,,0,,1,,2,
 hn,street,donganh|Cao tốc Nhật Tân Nội Bài,Cao tốc Nhật Tân Nội Bài,11,0,,4,,7,,0,,0,
 hn,street,melinh|Cao tốc Thăng Long Nội Bài,Cao tốc Thăng Long Nội Bài,9,0,,9,,0,,0,,0,
-hn,street,dongda|Cát Linh,Cát Linh,33,15,174.08,16,99.22,2,,2,,13,182.64
+hn,street,dongda|Cát Linh,Cát Linh,33,15,174.08,16,99.22,2,,2,,13,182.63
 hn,street,hadong|Cầu Am,Cầu Am,15,6,,7,,2,,0,,6,
 hn,street,namtuliem|Cầu Cốc,Cầu Cốc,8,2,,2,,4,,0,,2,
 hn,street,hadong|Cầu Đơ,Cầu Đơ,15,8,,3,,3,,2,,7,
@@ -235,126 +235,126 @@ hn,street,donganh|Cầu Lớn,Cầu Lớn,5,0,,0,,5,,0,,0,
 hn,street,thanhtri|Cầu Tó,Cầu Tó,8,0,,1,,7,,0,,0,
 hn,street,badinh|Châu Long,Châu Long,10,3,,0,,7,,2,,1,
 hn,street,namtuliem|Châu Văn Liêm,Châu Văn Liêm,5,5,,0,,0,,2,,3,
-hn,street,hadong|Chiến Thắng,Chiến Thắng,109,27,152.72,23,71.47,57,106.98,14,148.42,15,147.81
+hn,street,hadong|Chiến Thắng,Chiến Thắng,109,27,152.72,23,71.47,57,106.97,14,148.41,15,147.8
 hn,street,thanhtri|Chiến Thắng,Chiến Thắng,13,1,,7,,5,,0,,1,
 hn,street,thanhxuan|Chính Kinh,Chính Kinh,30,8,,13,60.2,8,,5,,4,
 hn,street,gialam|Chính Trung,Chính Trung,5,3,,2,,0,,0,,3,
-hn,street,dongda|Chợ Khâm Thiên,Chợ Khâm Thiên,36,32,174.47,1,,3,,4,,28,184.19
-hn,street,longbien|Chu Huy Mân,Chu Huy Mân,29,22,120.79,3,,2,,10,104.48,14,126.21
+hn,street,dongda|Chợ Khâm Thiên,Chợ Khâm Thiên,36,32,174.46,1,,3,,4,,28,184.18
+hn,street,longbien|Chu Huy Mân,Chu Huy Mân,29,22,120.78,3,,2,,10,104.47,14,126.2
 hn,street,caugiay|Chùa Hà,Chùa Hà,37,6,,5,,26,89.44,1,,5,
-hn,street,haibatrung|Chùa Quỳnh,Chùa Quỳnh,22,12,192.88,7,,3,,0,,12,192.88
+hn,street,haibatrung|Chùa Quỳnh,Chùa Quỳnh,22,12,192.87,7,,3,,0,,12,192.87
 hn,street,sontay|Chùa Thông,Chùa Thông,9,3,,4,,2,,0,,3,
 hn,street,gialam|Cổ Bi,Cổ Bi,76,2,,66,33.47,6,,4,,0,
-hn,street,thanhtri|Cổ Điển A,Cổ Điển A,21,7,,3,,11,79.06,0,,7,
-hn,street,longbien|Cổ Linh,Cổ Linh,103,69,135.19,13,61.74,16,81.94,25,99.33,49,147.87
+hn,street,thanhtri|Cổ Điển A,Cổ Điển A,21,7,,3,,11,79.05,0,,7,
+hn,street,longbien|Cổ Linh,Cổ Linh,103,69,135.18,13,61.74,16,81.94,25,99.32,49,147.86
 hn,street,donganh|Cổ Loa,Cổ Loa,26,15,166.71,10,19.73,1,,3,,12,178.08
-hn,street,bactuliem|Cổ Nhuế,Cổ Nhuế,69,28,126.53,22,57.54,13,85.58,11,96.98,23,133.99
+hn,street,bactuliem|Cổ Nhuế,Cổ Nhuế,69,28,126.53,22,57.53,13,85.58,11,96.97,23,133.98
 hn,street,thanhxuan|Cù Chính Lan,Cù Chính Lan,20,5,,9,,6,,0,,5,
-hn,street,thanhxuan|Cự Lộc,Cự Lộc,52,11,177.33,27,70.59,14,84.13,1,,10,186.29
+hn,street,thanhxuan|Cự Lộc,Cự Lộc,52,11,177.32,27,70.59,14,84.13,1,,10,186.28
 hn,street,badinh|Cửa Bắc,Cửa Bắc,18,4,,3,,11,154.6,0,,4,
 hn,street,hoankiem|Cửa Đông,Cửa Đông,11,1,,4,,6,,0,,1,
-hn,street,gialam|Cửa Việt,Cửa Việt,20,2,,10,53.69,7,,2,,1,
+hn,street,gialam|Cửa Việt,Cửa Việt,20,2,,10,53.68,7,,2,,1,
 hn,street,thanhtri|Cương Ngô,Cương Ngô,8,3,,1,,4,,0,,3,
 hn,street,gialam|Cửu Việt,Cửu Việt,49,3,,45,48.16,1,,0,,3,
 hn,street,gialam|Cửu Việt 1,Cửu Việt 1,21,0,,19,48.8,2,,0,,0,
-hn,street,gialam|Cửu Việt 2,Cửu Việt 2,41,1,,39,41.18,1,,1,,0,
+hn,street,gialam|Cửu Việt 2,Cửu Việt 2,41,1,,39,41.17,1,,1,,0,
 hn,street,hadong|Đa Sĩ,Đa Sĩ,7,0,,4,,1,,2,,0,
 hn,street,hadong|Đa Sỹ,Đa Sỹ,31,4,,9,,17,65.28,2,,3,
-hn,street,gialam|Đa Tốn,Đa Tốn,26,16,88.24,8,,2,,2,,14,97.32
-hn,street,haibatrung|Đại La,Đại La,85,37,170.95,23,86.16,24,114.09,7,,31,182.66
+hn,street,gialam|Đa Tốn,Đa Tốn,26,16,88.23,8,,2,,2,,14,97.32
+hn,street,haibatrung|Đại La,Đại La,85,37,170.94,23,86.15,24,114.08,7,,31,182.65
 hn,street,namtuliem|Đại Linh,Đại Linh,15,9,,0,,6,,0,,9,
 hn,street,hoaiduc|Đại lộ Thăng Long,Đại lộ Thăng Long,95,5,,52,22.33,34,39.71,4,,5,
 hn,street,namtuliem|Đại lộ Thăng Long,Đại lộ Thăng Long,12,8,,2,,1,,2,,7,
 hn,street,quocoai|Đại lộ Thăng Long,Đại lộ Thăng Long,12,7,,2,,3,,5,,2,
-hn,street,thachthat|Đại lộ Thăng Long,Đại lộ Thăng Long,33,11,45.07,11,6.37,10,18.39,2,,10,47.08
-hn,street,namtuliem|Đại Mỗ,Đại Mỗ,31,15,122.87,9,,7,,5,,10,148.72
-hn,street,hoangmai|Đại Từ,Đại Từ,47,36,136.89,10,62.63,1,,9,,27,141.25
-hn,street,longbien|Đàm Quang Trung,Đàm Quang Trung,37,28,145.17,3,,6,,14,134.1,14,157.15
-hn,street,dongda|Xã Đàn,Xã Đàn,76,4,,17,129.78,54,123.73,5,,0,
-hn,street,tayho|Đặng Thai Mai,Đặng Thai Mai,67,12,211.85,27,127.34,27,159.57,4,,9,
+hn,street,thachthat|Đại lộ Thăng Long,Đại lộ Thăng Long,33,11,45.06,11,6.37,10,18.39,2,,10,47.08
+hn,street,namtuliem|Đại Mỗ,Đại Mỗ,31,15,122.86,9,,7,,5,,10,148.72
+hn,street,hoangmai|Đại Từ,Đại Từ,47,36,136.88,10,62.63,1,,9,,27,141.24
+hn,street,longbien|Đàm Quang Trung,Đàm Quang Trung,37,28,145.16,3,,6,,14,134.09,14,157.15
+hn,street,dongda|Xã Đàn,Xã Đàn,76,4,,17,129.77,54,123.73,5,,0,
+hn,street,tayho|Đặng Thai Mai,Đặng Thai Mai,67,12,211.84,27,127.34,27,159.56,4,,9,
 hn,street,caugiay|Đặng Thùy Trâm,Đặng Thùy Trâm,5,2,,1,,2,,0,,2,
-hn,street,dongda|Đặng Tiến Đông,Đặng Tiến Đông,51,7,,7,,36,112.06,3,,5,
-hn,street,dongda|Đặng Văn Ngữ,Đặng Văn Ngữ,42,11,206.44,12,86.69,19,96.49,4,,7,
-hn,street,longbien|Đặng Vũ Hỷ,Đặng Vũ Hỷ,29,15,102.06,12,66.24,2,,4,,11,108.44
+hn,street,dongda|Đặng Tiến Đông,Đặng Tiến Đông,51,7,,7,,36,112.05,3,,5,
+hn,street,dongda|Đặng Văn Ngữ,Đặng Văn Ngữ,42,11,206.44,12,86.68,19,96.48,4,,7,
+hn,street,longbien|Đặng Vũ Hỷ,Đặng Vũ Hỷ,29,15,102.06,12,66.23,2,,4,,11,108.43
 hn,street,hoangmai|Đặng Xuân Bảng,Đặng Xuân Bảng,8,6,,2,,0,,0,,6,
 hn,street,hoankiem|Đào Duy Từ,Đào Duy Từ,5,5,,0,,0,,1,,4,
 hn,street,gialam|Đào Nguyên,Đào Nguyên,10,0,,10,45.28,0,,0,,0,
-hn,street,badinh|Đê La Thành,Đê La Thành,13,11,206.89,1,,1,,3,,8,
-hn,street,dongda|Đê La Thành,Đê La Thành,33,24,178.6,4,,5,,8,,16,209.33
-hn,street,haibatrung|Đê Tô Hoàng,Đê Tô Hoàng,12,11,140.92,1,,0,,5,,6,
-hn,street,haibatrung|Đê Trần Khát Chân,Đê Trần Khát Chân,32,19,176.15,1,,12,81.14,2,,17,181.62
+hn,street,badinh|Đê La Thành,Đê La Thành,13,11,206.88,1,,1,,3,,8,
+hn,street,dongda|Đê La Thành,Đê La Thành,33,24,178.59,4,,5,,8,,16,209.32
+hn,street,haibatrung|Đê Tô Hoàng,Đê Tô Hoàng,12,11,140.91,1,,0,,5,,6,
+hn,street,haibatrung|Đê Trần Khát Chân,Đê Trần Khát Chân,32,19,176.14,1,,12,81.14,2,,17,181.61
 hn,street,hoangmai|Đền Lừ 1,Đền Lừ 1,7,5,,2,,0,,1,,4,
 hn,street,hoangmai|Đền Lừ 2,Đền Lừ 2,5,0,,2,,3,,0,,0,
 hn,street,quocoai|DH09,DH09,5,0,,4,,1,,0,,0,
-hn,street,caugiay|Dịch Vọng Hậu,Dịch Vọng Hậu,29,5,,8,,14,192.52,4,,3,
+hn,street,caugiay|Dịch Vọng Hậu,Dịch Vọng Hậu,29,5,,8,,14,192.51,4,,3,
 hn,street,hoangmai|Định Công Hạ,Định Công Hạ,13,8,,4,,1,,1,,7,
-hn,street,hoangmai|Định Công Thượng,Định Công Thượng,48,26,154.61,18,51.81,4,,6,,20,152.97
-hn,street,namtuliem|Đình Thôn,Đình Thôn,56,24,143.75,5,,27,86.52,8,,16,145.07
+hn,street,hoangmai|Định Công Thượng,Định Công Thượng,48,26,154.6,18,51.81,4,,6,,20,152.96
+hn,street,namtuliem|Đình Thôn,Đình Thôn,56,24,143.75,5,,27,86.52,8,,16,145.06
 hn,street,gialam|Đình Xuyên,Đình Xuyên,16,0,,16,34.54,0,,0,,0,
-hn,street,namtuliem|Đỗ Đức Dục,Đỗ Đức Dục,23,11,195.55,3,,9,,0,,11,195.55
+hn,street,namtuliem|Đỗ Đức Dục,Đỗ Đức Dục,23,11,195.54,3,,9,,0,,11,195.54
 hn,street,bactuliem|Đỗ Nhuận,Đỗ Nhuận,9,5,,0,,4,,0,,5,
 hn,street,caugiay|Đỗ Quang,Đỗ Quang,20,7,,4,,9,,1,,6,
-hn,street,caugiay|Doãn Kế Thiện,Doãn Kế Thiện,88,10,183.0,13,89.67,63,106.13,6,,6,
+hn,street,caugiay|Doãn Kế Thiện,Doãn Kế Thiện,88,10,182.99,13,89.66,63,106.13,6,,6,
 hn,street,longbien|Đoàn Khuê,Đoàn Khuê,5,3,,1,,1,,1,,2,
 hn,street,dongda|Đoàn Thị Điểm,Đoàn Thị Điểm,11,5,,5,,1,,1,,4,
 hn,street,badinh|Đốc Ngữ,Đốc Ngữ,13,7,,1,,4,,7,,1,
-hn,street,badinh|Đội Nhân,Đội Nhân,13,11,157.93,2,,0,,5,,6,
-hn,street,dongda|Đông Các,Đông Các,21,8,,0,,11,121.18,3,,7,
+hn,street,badinh|Đội Nhân,Đội Nhân,13,11,157.92,2,,0,,5,,6,
+hn,street,dongda|Đông Các,Đông Các,21,8,,0,,11,121.17,3,,7,
 hn,street,tayho|Đồng Cổ,Đồng Cổ,7,3,,0,,4,,0,,3,
 hn,street,gialam|Đông Dư,Đông Dư,50,0,,46,35.87,4,,0,,0,
 hn,street,gialam|Đông Dư Hạ,Đông Dư Hạ,14,1,,6,,6,,1,,1,
-hn,street,gialam|Đông Dư Thượng,Đông Dư Thượng,31,5,,20,37.97,6,,0,,5,
+hn,street,gialam|Đông Dư Thượng,Đông Dư Thượng,31,5,,20,37.96,6,,0,,5,
 hn,street,thanhtri|Đông Mỹ,Đông Mỹ,34,0,,6,,28,36.65,0,,0,
 hn,street,haibatrung|Đồng Nhân,Đồng Nhân,7,6,,1,,0,,0,,6,
 hn,street,hoaiduc|Đồng Nhân,Đồng Nhân,21,0,,5,,16,40.26,0,,0,
-hn,street,caugiay|Đông Quan,Đông Quan,22,5,,0,,17,99.94,0,,5,
+hn,street,caugiay|Đông Quan,Đông Quan,22,5,,0,,17,99.93,0,,5,
 hn,street,dongda|Đông Tác,Đông Tác,14,2,,7,,4,,1,,2,
 hn,street,hoangmai|Đông Thiên,Đông Thiên,13,4,,8,,1,,0,,4,
 hn,street,quocoai|Xã Đông Xuân,Xã Đông Xuân,7,0,,7,,0,,0,,0,
 hn,street,thachthat|ĐT420,ĐT420,17,17,25.98,0,,0,,1,,16,25.3
 hn,street,bactuliem|Đức Diễn,Đức Diễn,10,6,,2,,1,,4,,3,
-hn,street,longbien|Đức Giang,Đức Giang,73,55,121.93,13,49.49,4,,7,,49,123.52
+hn,street,longbien|Đức Giang,Đức Giang,73,55,121.92,13,49.48,4,,7,,49,123.52
 hn,street,hoaiduc|Đức Thượng,Đức Thượng,11,5,,5,,1,,3,,2,
 hn,street,caugiay|Dương Đình Nghệ,Dương Đình Nghệ,17,11,182.6,3,,3,,3,,8,
-hn,street,gialam|Dương Đức Hiền,Dương Đức Hiền,11,11,60.67,0,,0,,0,,11,60.67
+hn,street,gialam|Dương Đức Hiền,Dương Đức Hiền,11,11,60.66,0,,0,,0,,11,60.66
 hn,street,gialam|Xã Dương Hà,Xã Dương Hà,8,0,,8,,0,,0,,0,
 hn,street,caugiay|Dương Khuê,Dương Khuê,16,9,,4,,2,,5,,5,
-hn,street,gialam|Xã Dương Quang,Xã Dương Quang,27,4,,23,13.36,0,,0,,4,
-hn,street,caugiay|Dương Quảng Hàm,Dương Quảng Hàm,96,17,182.74,7,,70,104.73,2,,17,182.74
-hn,street,haibatrung|Dương Văn Bé,Dương Văn Bé,65,20,148.56,32,87.96,13,82.84,9,,11,145.43
+hn,street,gialam|Xã Dương Quang,Xã Dương Quang,27,4,,23,13.35,0,,0,,4,
+hn,street,caugiay|Dương Quảng Hàm,Dương Quảng Hàm,96,17,182.73,7,,70,104.73,2,,17,182.73
+hn,street,haibatrung|Dương Văn Bé,Dương Văn Bé,65,20,148.55,32,87.96,13,82.84,9,,11,145.42
 hn,street,thanhtri|Eco Dream,Eco Dream,13,0,,5,,8,,0,,0,
-hn,street,longbien|Gia Quất,Gia Quất,23,3,,19,53.59,1,,0,,3,
+hn,street,longbien|Gia Quất,Gia Quất,23,3,,19,53.58,1,,0,,3,
 hn,street,longbien|Gia Thượng,Gia Thượng,7,6,,1,,0,,3,,3,
 hn,street,longbien|Gia Thụy,Gia Thụy,10,2,,2,,5,,2,,1,
 hn,street,haibatrung|Giải Phóng,Giải Phóng,21,8,,8,,5,,1,,7,
-hn,street,hoangmai|Giải Phóng,Giải Phóng,105,31,161.71,47,71.7,25,74.95,5,,28,167.42
+hn,street,hoangmai|Giải Phóng,Giải Phóng,105,31,161.7,47,71.69,25,74.94,5,,28,167.41
 hn,street,thanhxuan|Giải Phóng,Giải Phóng,18,13,168.33,3,,2,,7,,6,
-hn,street,longbien|Giang Biên,Giang Biên,20,13,148.29,6,,1,,2,,11,164.57
-hn,street,badinh|Giang Văn Minh,Giang Văn Minh,41,9,,10,100.75,22,110.65,4,,5,
+hn,street,longbien|Giang Biên,Giang Biên,20,13,148.28,6,,1,,2,,11,164.56
+hn,street,badinh|Giang Văn Minh,Giang Văn Minh,41,9,,10,100.74,22,110.65,4,,5,
 hn,street,gialam|Giao Tất,Giao Tất,19,0,,5,,14,21.41,0,,0,
 hn,street,gialam|Giao Tất A,Giao Tất A,39,0,,9,,30,26.2,0,,0,
-hn,street,hoangmai|Giáp Bát,Giáp Bát,55,31,135.82,15,61.13,7,,10,107.64,23,149.0
+hn,street,hoangmai|Giáp Bát,Giáp Bát,55,31,135.81,15,61.13,7,,10,107.64,23,148.99
 hn,street,thanhxuan|Giáp Nhất,Giáp Nhất,33,7,,2,,22,88.66,2,,7,
-hn,street,hoangmai|Giáp Nhị,Giáp Nhị,38,15,131.01,16,55.35,6,,1,,15,131.01
+hn,street,hoangmai|Giáp Nhị,Giáp Nhị,38,15,131.01,16,55.34,6,,1,,15,131.01
 hn,street,hadong|Phường Hà Cầu,Phường Hà Cầu,6,0,,5,,0,,1,,0,
-hn,street,thanhxuan|Hạ Đình,Hạ Đình,45,10,180.93,14,78.37,20,75.62,3,,8,
+hn,street,thanhxuan|Hạ Đình,Hạ Đình,45,10,180.92,14,78.37,20,75.62,3,,8,
 hn,street,hoankiem|Hạ Hồi,Hạ Hồi,6,0,,1,,5,,0,,0,
 hn,street,gialam|Hà Huy Tập,Hà Huy Tập,41,3,,25,37.08,10,39.03,4,,2,
 hn,street,danphuong|Hạ Mỗ - Tân Hội,Hạ Mỗ - Tân Hội,6,6,,0,,0,,0,,6,
-hn,street,hadong|Hà Trì,Hà Trì,79,10,141.49,21,54.49,42,76.15,7,,9,
+hn,street,hadong|Hà Trì,Hà Trì,79,10,141.48,21,54.49,42,76.15,7,,9,
 hn,street,hadong|Hà Trì 1,Hà Trì 1,11,0,,9,,1,,1,,0,
-hn,street,hadong|Hà Trì 4,Hà Trì 4,14,0,,14,54.75,0,,0,,0,
+hn,street,hadong|Hà Trì 4,Hà Trì 4,14,0,,14,54.74,0,,0,,0,
 hn,street,hoankiem|Hà Trung,Hà Trung,6,3,,2,,1,,0,,3,
 hn,street,caugiay|Hạ Yên Quyết,Hạ Yên Quyết,8,7,,0,,1,,0,,7,
 hn,street,hoankiem|Hai Bà Trưng,Hai Bà Trưng,8,1,,7,,0,,1,,0,
 hn,street,hoankiem|Hàm Long,Hàm Long,5,2,,2,,1,,0,,2,
-hn,street,namtuliem|Hàm Nghi,Hàm Nghi,28,13,188.93,6,,9,,5,,8,
-hn,street,haibatrung|Hàn Thuyên,Hàn Thuyên,12,0,,10,203.98,2,,0,,0,
+hn,street,namtuliem|Hàm Nghi,Hàm Nghi,28,13,188.92,6,,9,,5,,8,
+hn,street,haibatrung|Hàn Thuyên,Hàn Thuyên,12,0,,10,203.97,2,,0,,0,
 hn,street,hoankiem|Hàng Bạc,Hàng Bạc,5,3,,1,,1,,0,,3,
 hn,street,hoankiem|Hàng Bài,Hàng Bài,16,4,,4,,8,,0,,4,
 hn,street,hoankiem|Hàng Bè,Hàng Bè,5,1,,3,,1,,0,,1,
 hn,street,hoankiem|Hàng Bồ,Hàng Bồ,7,2,,4,,1,,1,,1,
-hn,street,hoankiem|Hàng Bông,Hàng Bông,30,9,,4,,17,291.74,3,,6,
+hn,street,hoankiem|Hàng Bông,Hàng Bông,30,9,,4,,17,291.72,3,,6,
 hn,street,dongda|Hàng Bột,Hàng Bột,5,2,,2,,1,,0,,2,
 hn,street,badinh|Hàng Bún,Hàng Bún,5,2,,2,,1,,0,,2,
 hn,street,hoankiem|Hàng Buồm,Hàng Buồm,8,3,,4,,1,,1,,2,
@@ -364,73 +364,73 @@ hn,street,haibatrung|Hàng Chuối,Hàng Chuối,13,2,,4,,7,,1,,1,
 hn,street,hoankiem|Hàng Cót,Hàng Cót,7,3,,1,,3,,0,,3,
 hn,street,hoankiem|Hàng Đậu,Hàng Đậu,8,3,,4,,1,,0,,3,
 hn,street,hoankiem|Hàng Giấy,Hàng Giấy,5,2,,3,,0,,1,,1,
-hn,street,hoankiem|Hàng Mắm,Hàng Mắm,11,0,,0,,11,266.77,0,,0,
-hn,street,hoankiem|Hàng Muối,Hàng Muối,15,0,,0,,15,302.07,0,,0,
+hn,street,hoankiem|Hàng Mắm,Hàng Mắm,11,0,,0,,11,266.76,0,,0,
+hn,street,hoankiem|Hàng Muối,Hàng Muối,15,0,,0,,15,302.06,0,,0,
 hn,street,hoankiem|Hàng Nón,Hàng Nón,6,4,,1,,1,,1,,3,
 hn,street,badinh|Hàng Than,Hàng Than,6,4,,2,,0,,0,,4,
 hn,street,hoankiem|Hàng Vải,Hàng Vải,7,0,,4,,3,,0,,0,
-hn,street,dongda|Hào Nam,Hào Nam,103,33,198.49,9,,57,104.93,13,155.34,24,197.05
+hn,street,dongda|Hào Nam,Hào Nam,103,33,198.48,9,,57,104.92,13,155.34,24,197.04
 hn,street,hoaiduc|Hậu Ái,Hậu Ái,5,0,,3,,2,,0,,0,
-hn,street,dongda|Hồ Ba Mẫu,Hồ Ba Mẫu,35,6,,4,,25,87.45,1,,5,
-hn,street,dongda|Hồ Đắc Di,Hồ Đắc Di,61,8,,13,100.2,40,134.76,3,,5,
+hn,street,dongda|Hồ Ba Mẫu,Hồ Ba Mẫu,35,6,,4,,25,87.44,1,,5,
+hn,street,dongda|Hồ Đắc Di,Hồ Đắc Di,61,8,,13,100.19,40,134.75,3,,5,
 hn,street,gialam|Hồ Sen,Hồ Sen,10,2,,8,,0,,1,,1,
-hn,street,dongda|Hồ Văn Chương,Hồ Văn Chương,19,10,192.19,0,,9,,4,,6,
+hn,street,dongda|Hồ Văn Chương,Hồ Văn Chương,19,10,192.18,0,,9,,4,,6,
 hn,street,hadong|Hồ Văn Quán,Hồ Văn Quán,5,5,,0,,0,,1,,4,
-hn,street,caugiay|Hoa Bằng,Hoa Bằng,36,6,,14,79.84,16,79.03,0,,6,
+hn,street,caugiay|Hoa Bằng,Hoa Bằng,36,6,,14,79.84,16,79.02,0,,6,
 hn,street,hadong|Hòa Bình,Hòa Bình,9,4,,4,,1,,3,,1,
-hn,street,haibatrung|Hòa Bình 7,Hòa Bình 7,16,15,195.29,1,,0,,2,,13,201.19
-hn,street,longbien|Hoa Lâm,Hoa Lâm,36,23,116.57,1,,9,,7,,19,121.05
-hn,street,haibatrung|Hoa Lư,Hoa Lư,15,2,,13,127.95,0,,0,,2,
+hn,street,haibatrung|Hòa Bình 7,Hòa Bình 7,16,15,195.28,1,,0,,2,,13,201.18
+hn,street,longbien|Hoa Lâm,Hoa Lâm,36,23,116.57,1,,9,,7,,19,121.04
+hn,street,haibatrung|Hoa Lư,Hoa Lư,15,2,,13,127.94,0,,0,,2,
 hn,street,haibatrung|Hòa Mã,Hòa Mã,9,2,,2,,5,,0,,2,
 hn,street,quocoai|Hoà Thạch,Hoà Thạch,10,2,,8,,0,,1,,1,
 hn,street,hadong|Hoàng Công,Hoàng Công,6,5,,0,,0,,2,,4,
-hn,street,thanhxuan|Hoàng Đạo Thành,Hoàng Đạo Thành,28,11,181.68,4,,13,85.82,0,,11,181.68
-hn,street,hoangmai|Hoàng Liệt,Hoàng Liệt,29,24,145.89,4,,1,,2,,22,145.17
+hn,street,thanhxuan|Hoàng Đạo Thành,Hoàng Đạo Thành,28,11,181.67,4,,13,85.82,0,,11,181.67
+hn,street,hoangmai|Hoàng Liệt,Hoàng Liệt,29,24,145.88,4,,1,,2,,22,145.16
 hn,street,gialam|Hoàng Long,Hoàng Long,16,1,,15,21.33,0,,1,,0,
 hn,street,haibatrung|Hoàng Mai,Hoàng Mai,6,0,,6,,0,,0,,0,
-hn,street,hoangmai|Quận Hoàng Mai,Quận Hoàng Mai,82,52,163.47,18,61.04,11,81.91,11,108.18,42,178.15
+hn,street,hoangmai|Quận Hoàng Mai,Quận Hoàng Mai,82,52,163.47,18,61.04,11,81.91,11,108.17,42,178.15
 hn,street,caugiay|Hoàng Minh Giám,Hoàng Minh Giám,10,8,,0,,2,,0,,8,
 hn,street,dongda|Hoàng Ngọc Phách,Hoàng Ngọc Phách,10,1,,6,,3,,1,,0,
-hn,street,longbien|Hoàng Như Tiếp,Hoàng Như Tiếp,43,9,,25,66.69,8,,3,,7,
+hn,street,longbien|Hoàng Như Tiếp,Hoàng Như Tiếp,43,9,,25,66.68,8,,3,,7,
 hn,street,caugiay|Hoàng Sâm,Hoàng Sâm,10,4,,4,,2,,1,,3,
 hn,street,longbien|Hoàng Thế Thiện,Hoàng Thế Thiện,6,1,,3,,1,,1,,1,
-hn,street,thanhxuan|Hoàng Văn Thái,Hoàng Văn Thái,117,46,179.08,42,90.45,28,109.49,21,167.64,26,184.66
+hn,street,thanhxuan|Hoàng Văn Thái,Hoàng Văn Thái,117,46,179.07,42,90.45,28,109.48,21,167.64,26,184.66
 hn,street,hoangmai|Hoàng Văn Thụ,Hoàng Văn Thụ,5,4,,1,,0,,0,,4,
 hn,street,caugiay|Home City - Trung Kính Complex,Home City - Trung Kính Complex,16,0,,1,,15,98.86,0,,0,
-hn,street,longbien|Hồng Tiến,Hồng Tiến,47,28,190.35,5,,14,100.13,7,,21,204.53
-hn,street,haibatrung|Huế,Huế,47,6,,9,,31,194.06,2,,5,
+hn,street,longbien|Hồng Tiến,Hồng Tiến,47,28,190.34,5,,14,100.13,7,,21,204.52
+hn,street,haibatrung|Huế,Huế,47,6,,9,,31,194.05,2,,5,
 hn,street,hoankiem|Huế,Huế,6,2,,1,,3,,0,,2,
 hn,street,thanhtri|Hữu Hòa,Hữu Hòa,14,0,,1,,12,51.6,1,,0,
 hn,street,namtuliem|Hữu Hưng,Hữu Hưng,7,5,,0,,2,,0,,5,
 hn,street,thanhtri|Hữu Lê,Hữu Lê,21,0,,6,,15,60.1,0,,0,
 hn,street,hadong|Huyền Kỳ,Huyền Kỳ,22,3,,4,,15,57.41,1,,2,
 hn,street,longbien|Huỳnh Tấn Phát,Huỳnh Tấn Phát,10,6,,1,,3,,3,,3,
-hn,street,badinh|Huỳnh Thúc Kháng,Huỳnh Thúc Kháng,13,0,,0,,13,167.24,0,,0,
-hn,street,dongda|Huỳnh Thúc Kháng,Huỳnh Thúc Kháng,40,7,,14,119.9,17,153.5,4,,5,
+hn,street,badinh|Huỳnh Thúc Kháng,Huỳnh Thúc Kháng,13,0,,0,,13,167.23,0,,0,
+hn,street,dongda|Huỳnh Thúc Kháng,Huỳnh Thúc Kháng,40,7,,14,119.89,17,153.49,4,,5,
 hn,street,hadong|Huỳnh Thúc Kháng,Huỳnh Thúc Kháng,10,1,,4,,5,,0,,1,
-hn,street,caugiay|Indochina Plaza,Indochina Plaza,28,0,,0,,28,120.89,0,,0,
+hn,street,caugiay|Indochina Plaza,Indochina Plaza,28,0,,0,,28,120.88,0,,0,
 hn,street,longbien|Kẻ Tạnh,Kẻ Tạnh,14,5,,4,,5,,4,,1,
 hn,street,bactuliem|Kẻ Vẽ,Kẻ Vẽ,7,2,,3,,2,,0,,2,
-hn,street,gialam|Keo,Keo,28,0,,10,25.33,16,27.77,2,,0,
-hn,street,gialam|Khoan Tế,Khoan Tế,20,2,,18,31.82,0,,1,,1,
+hn,street,gialam|Keo,Keo,28,0,,10,25.33,16,27.76,2,,0,
+hn,street,gialam|Khoan Tế,Khoan Tế,20,2,,18,31.81,0,,1,,1,
 hn,street,caugiay|Khuất Duy Tiến,Khuất Duy Tiến,8,5,,1,,2,,0,,5,
-hn,street,thanhxuan|Khuất Duy Tiến,Khuất Duy Tiến,73,23,229.33,37,113.99,13,128.13,4,,19,239.94
-hn,street,caugiay|Khúc Thừa Dụ,Khúc Thừa Dụ,17,14,278.86,2,,1,,0,,14,278.86
-hn,street,thanhxuan|Khương Hạ,Khương Hạ,93,18,133.21,13,75.86,62,78.81,6,,12,128.35
-hn,street,thanhxuan|Khương Trung,Khương Trung,111,42,153.22,47,64.98,19,76.23,14,123.81,31,151.11
-hn,street,gialam|Kiên Thành,Kiên Thành,23,0,,20,41.07,3,,0,,0,
+hn,street,thanhxuan|Khuất Duy Tiến,Khuất Duy Tiến,73,23,229.32,37,113.99,13,128.12,4,,19,239.93
+hn,street,caugiay|Khúc Thừa Dụ,Khúc Thừa Dụ,17,14,278.85,2,,1,,0,,14,278.85
+hn,street,thanhxuan|Khương Hạ,Khương Hạ,93,18,133.2,13,75.86,62,78.81,6,,12,128.35
+hn,street,thanhxuan|Khương Trung,Khương Trung,111,42,153.21,47,64.98,19,76.22,14,123.8,31,151.1
+hn,street,gialam|Kiên Thành,Kiên Thành,23,0,,20,41.06,3,,0,,0,
 hn,street,gialam|Kiêu Kỵ,Kiêu Kỵ,56,0,,53,29.44,3,,0,,0,
 hn,street,gialam|Kim Âu,Kim Âu,14,0,,8,,6,,0,,0,
 hn,street,donganh|Xã Kim Chung,Xã Kim Chung,5,1,,3,,1,,1,,0,
-hn,street,hoangmai|Kim Đồng,Kim Đồng,79,34,186.39,28,75.08,16,128.92,7,,28,197.49
-hn,street,hoangmai|Kim Giang,Kim Giang,134,94,140.81,35,62.27,5,,8,,86,143.12
-hn,street,thanhtri|Kim Giang,Kim Giang,31,7,,7,,15,75.35,2,,7,
-hn,street,thanhxuan|Kim Giang,Kim Giang,65,11,154.38,29,72.22,25,74.17,1,,10,152.25
+hn,street,hoangmai|Kim Đồng,Kim Đồng,79,34,186.38,28,75.08,16,128.92,7,,28,197.49
+hn,street,hoangmai|Kim Giang,Kim Giang,134,94,140.8,35,62.27,5,,8,,86,143.11
+hn,street,thanhtri|Kim Giang,Kim Giang,31,7,,7,,15,75.34,2,,7,
+hn,street,thanhxuan|Kim Giang,Kim Giang,65,11,154.38,29,72.21,25,74.17,1,,10,152.25
 hn,street,gialam|Kim Hồ,Kim Hồ,12,0,,12,13.71,0,,0,,0,
 hn,street,dongda|Kim Liên,Kim Liên,5,0,,3,,2,,0,,0,
-hn,street,badinh|Kim Mã,Kim Mã,202,49,194.82,102,122.75,49,114.27,15,163.53,36,200.12
-hn,street,badinh|Kim Mã Thượng,Kim Mã Thượng,25,4,,18,103.49,3,,2,,2,
-hn,street,haibatrung|Kim Ngưu,Kim Ngưu,220,55,169.52,119,76.53,44,85.27,12,153.99,45,167.44
+hn,street,badinh|Kim Mã,Kim Mã,202,49,194.81,102,122.75,49,114.27,15,163.52,36,200.11
+hn,street,badinh|Kim Mã Thượng,Kim Mã Thượng,25,4,,18,103.48,3,,2,,2,
+hn,street,haibatrung|Kim Ngưu,Kim Ngưu,220,55,169.51,119,76.53,44,85.27,12,153.99,45,167.44
 hn,street,gialam|Kim Quan,Kim Quan,6,0,,5,,1,,0,,0,
 hn,street,longbien|Kim Quan,Kim Quan,14,8,,0,,5,,2,,7,
 hn,street,longbien|Kim Quan Thượng,Kim Quan Thượng,11,9,,0,,2,,2,,7,
@@ -442,34 +442,34 @@ hn,street,badinh|La Thành,La Thành,22,7,,1,,14,94.72,3,,4,
 hn,street,dongda|La Thành,La Thành,9,6,,2,,1,,1,,5,
 hn,street,hoaiduc|La Tinh,La Tinh,14,0,,0,,14,38.03,0,,0,
 hn,street,badinh|Lạc Chính,Lạc Chính,12,3,,7,,2,,0,,3,
-hn,street,caugiay|Lạc Long Quân,Lạc Long Quân,39,17,201.39,10,100.08,10,108.6,4,,15,194.06
-hn,street,tayho|Lạc Long Quân,Lạc Long Quân,220,65,189.93,49,99.41,96,130.36,23,125.31,52,213.95
+hn,street,caugiay|Lạc Long Quân,Lạc Long Quân,39,17,201.38,10,100.07,10,108.59,4,,15,194.05
+hn,street,tayho|Lạc Long Quân,Lạc Long Quân,220,65,189.92,49,99.41,96,130.35,23,125.3,52,213.94
 hn,street,haibatrung|Lạc Nghiệp,Lạc Nghiệp,7,2,,5,,0,,0,,2,
 hn,street,thanhtri|Lạc Thị,Lạc Thị,10,0,,1,,9,,0,,0,
 hn,street,phuctho|Lạc Trị,Lạc Trị,7,0,,7,,0,,0,,0,
-hn,street,haibatrung|Lạc Trung,Lạc Trung,90,20,184.78,36,86.63,33,95.81,5,,16,193.11
-hn,street,hoaiduc|Lai Xá,Lai Xá,30,7,,7,,15,54.05,7,,1,
+hn,street,haibatrung|Lạc Trung,Lạc Trung,90,20,184.78,36,86.62,33,95.8,5,,16,193.11
+hn,street,hoaiduc|Lai Xá,Lai Xá,30,7,,7,,15,54.04,7,,1,
 hn,street,longbien|Lâm Du,Lâm Du,24,5,,16,67.76,3,,0,,5,
 hn,street,longbien|Lâm Hạ,Lâm Hạ,16,9,,2,,5,,1,,8,
-hn,street,dongda|Láng,Láng,90,31,178.45,12,83.97,39,97.07,23,115.72,16,243.27
+hn,street,dongda|Láng,Láng,90,31,178.44,12,83.96,39,97.06,23,115.71,16,243.26
 hn,street,gialam|Làng Cam,Làng Cam,7,0,,7,,0,,0,,0,
 hn,street,badinh|Láng Hạ,Láng Hạ,22,4,,3,,15,164.75,3,,1,
-hn,street,dongda|Láng Hạ,Láng Hạ,79,37,188.35,7,,34,107.88,8,,30,205.67
+hn,street,dongda|Láng Hạ,Láng Hạ,79,37,188.35,7,,34,107.87,8,,30,205.66
 hn,street,gialam|Làng Vàng,Làng Vàng,11,0,,7,,4,,0,,0,
 hn,street,haibatrung|Lãng Yên,Lãng Yên,15,4,,10,70.9,1,,3,,1,
 hn,street,gialam|Xã Lệ Chi,Xã Lệ Chi,11,0,,11,14.24,0,,0,,0,
 hn,street,haibatrung|Lê Đại Hành,Lê Đại Hành,17,2,,2,,12,176.04,1,,2,
 hn,street,haibatrung|Lê Gia Định,Lê Gia Định,6,4,,0,,2,,1,,3,
 hn,street,badinh|Lê Hồng Phong,Lê Hồng Phong,6,2,,3,,0,,2,,1,
-hn,street,hadong|Lê Hồng Phong,Lê Hồng Phong,27,6,,1,,19,64.28,1,,6,
+hn,street,hadong|Lê Hồng Phong,Lê Hồng Phong,27,6,,1,,19,64.27,1,,6,
 hn,street,donganh|Lê Hữu Tựu,Lê Hữu Tựu,7,5,,2,,0,,2,,3,
 hn,street,hadong|Lê Lai,Lê Lai,6,1,,3,,2,,1,,0,
 hn,street,hadong|Lê Lợi,Lê Lợi,100,9,,15,67.91,73,100.49,3,,9,
 hn,street,longbien|Lệ Mật,Lệ Mật,13,12,141.93,1,,0,,3,,9,
 hn,street,haibatrung|Lê Ngọc Hân,Lê Ngọc Hân,6,1,,5,,0,,0,,1,
-hn,street,namtuliem|Lê Quang Đạo,Lê Quang Đạo,62,38,193.67,1,,17,79.13,16,161.72,28,199.61
+hn,street,namtuliem|Lê Quang Đạo,Lê Quang Đạo,62,38,193.66,1,,17,79.13,16,161.71,28,199.6
 hn,street,haibatrung|Lê Quý Đôn,Lê Quý Đôn,5,1,,2,,2,,0,,1,
-hn,street,haibatrung|Lê Thanh Nghị,Lê Thanh Nghị,113,39,217.42,41,105.47,32,116.85,5,,35,234.82
+hn,street,haibatrung|Lê Thanh Nghị,Lê Thanh Nghị,113,39,217.41,41,105.46,32,116.84,5,,35,234.81
 hn,street,hoankiem|Lê Thánh Tông,Lê Thánh Tông,5,0,,4,,1,,0,,0,
 hn,street,namtuliem|Liên Cơ,Liên Cơ,5,0,,3,,2,,0,,0,
 hn,street,donganh|Liên Hà,Liên Hà,5,5,,0,,0,,4,,1,
@@ -479,14 +479,14 @@ hn,street,thuongtin|Liên Thôn,Liên Thôn,10,2,,0,,8,,1,,1,
 hn,street,hoankiem|Liên Trì,Liên Trì,8,3,,2,,3,,1,,2,
 hn,street,hoaiduc|Liên Xã,Liên Xã,5,0,,1,,4,,0,,0,
 hn,street,thachthat|Liên Xã,Liên Xã,15,4,,10,12.31,1,,0,,4,
-hn,street,thanhtri|Liên Xã,Liên Xã,11,0,,1,,10,38.42,0,,0,
-hn,street,hoangmai|Linh Đường,Linh Đường,25,15,121.43,0,,10,76.39,9,,6,
+hn,street,thanhtri|Liên Xã,Liên Xã,11,0,,1,,10,38.41,0,,0,
+hn,street,hoangmai|Linh Đường,Linh Đường,25,15,121.42,0,,10,76.39,9,,6,
 hn,street,badinh|Linh Lang,Linh Lang,30,9,,19,125.58,1,,3,,7,
 hn,street,dongda|Linh Quang,Linh Quang,14,9,,1,,4,,2,,7,
-hn,street,haibatrung|Lò Đúc,Lò Đúc,95,35,221.38,44,91.27,16,104.29,3,,32,227.89
-hn,street,hadong|Lụa,Lụa,40,16,180.9,13,60.75,11,90.66,2,,14,183.21
+hn,street,haibatrung|Lò Đúc,Lò Đúc,95,35,221.37,44,91.27,16,104.29,3,,32,227.88
+hn,street,hadong|Lụa,Lụa,40,16,180.89,13,60.75,11,90.66,2,,14,183.2
 hn,street,dongda|Lương Định Của,Lương Định Của,15,2,,6,,5,,3,,1,
-hn,street,hoangmai|Lương Khánh Thiện,Lương Khánh Thiện,26,9,,6,,11,89.39,2,,7,
+hn,street,hoangmai|Lương Khánh Thiện,Lương Khánh Thiện,26,9,,6,,11,89.38,2,,7,
 hn,street,hadong|Lương Ngọc Quyến,Lương Ngọc Quyến,5,1,,0,,4,,0,,1,
 hn,street,hoankiem|Lương Ngọc Quyến,Lương Ngọc Quyến,8,1,,4,,2,,2,,0,
 hn,street,dongda|Lương Sử C,Lương Sử C,6,1,,1,,4,,1,,0,
@@ -496,19 +496,19 @@ hn,street,hadong|Lương Văn Can,Lương Văn Can,14,5,,4,,5,,2,,3,
 hn,street,haibatrung|Lương Yên,Lương Yên,10,4,,5,,1,,0,,4,
 hn,street,namtuliem|Lưu Hữu Phước,Lưu Hữu Phước,6,4,,0,,2,,0,,4,
 hn,street,thanhtri|Lưu Phái,Lưu Phái,13,0,,1,,12,76.95,0,,0,
-hn,street,hoankiem|Lý Nam Đế,Lý Nam Đế,46,12,306.61,14,147.24,18,186.61,4,,10,307.64
-hn,street,longbien|Lý Sơn,Lý Sơn,29,23,141.16,1,,5,,11,136.72,12,145.35
+hn,street,hoankiem|Lý Nam Đế,Lý Nam Đế,46,12,306.6,14,147.23,18,186.6,4,,10,307.63
+hn,street,longbien|Lý Sơn,Lý Sơn,29,23,141.15,1,,5,,11,136.71,12,145.34
 hn,street,hoankiem|Lý Thái Tổ,Lý Thái Tổ,7,0,,6,,1,,0,,0,
 hn,street,gialam|Lý Thánh Tông,Lý Thánh Tông,5,5,,0,,0,,1,,4,
-hn,street,hadong|Lý Thường Kiệt,Lý Thường Kiệt,38,6,,9,,22,83.13,1,,6,
+hn,street,hadong|Lý Thường Kiệt,Lý Thường Kiệt,38,6,,9,,22,83.12,1,,6,
 hn,street,hoankiem|Lý Thường Kiệt,Lý Thường Kiệt,13,5,,5,,2,,4,,2,
 hn,street,hadong|Lý Tự Trọng,Lý Tự Trọng,5,3,,2,,0,,0,,3,
 hn,street,hoankiem|Mã Mây,Mã Mây,8,1,,3,,3,,1,,1,
-hn,street,caugiay|Mạc Thái Tổ,Mạc Thái Tổ,20,16,237.75,3,,1,,2,,14,243.24
+hn,street,caugiay|Mạc Thái Tổ,Mạc Thái Tổ,20,16,237.75,3,,1,,2,,14,243.23
 hn,street,caugiay|Mạc Thái Tông,Mạc Thái Tông,10,3,,5,,2,,0,,3,
 hn,street,haibatrung|Mạc Thị Bưởi,Mạc Thị Bưởi,15,7,,5,,2,,1,,7,
 hn,street,dongda|Mai Anh Tuấn,Mai Anh Tuấn,12,1,,1,,10,103.43,1,,0,
-hn,street,caugiay|Mai Dịch,Mai Dịch,24,11,199.14,9,,4,,1,,10,201.75
+hn,street,caugiay|Mai Dịch,Mai Dịch,24,11,199.13,9,,4,,1,,10,201.74
 hn,street,hoangmai|Mai Động,Mai Động,13,4,,2,,7,,0,,4,
 hn,street,haibatrung|Mai Hắc Đế,Mai Hắc Đế,15,9,,5,,1,,0,,9,
 hn,street,longbien|Mai Phúc,Mai Phúc,6,1,,5,,0,,0,,1,
@@ -516,15 +516,15 @@ hn,street,namtuliem|Mễ Trì Thượng,Mễ Trì Thượng,29,9,,8,,12,97.63,2,
 hn,street,namtuliem|Miếu Đầm,Miếu Đầm,13,7,,1,,5,,1,,6,
 hn,street,namtuliem|Miêu Nha,Miêu Nha,8,2,,6,,0,,1,,1,
 hn,street,hoangmai|Nam Đô Complex,Nam Đô Complex,11,0,,1,,10,69.63,0,,0,
-hn,street,hoangmai|Nam Dư,Nam Dư,48,16,121.74,9,,23,63.69,7,,9,
+hn,street,hoangmai|Nam Dư,Nam Dư,48,16,121.73,9,,23,63.69,7,,9,
 hn,street,longbien|Nam Đuống,Nam Đuống,7,5,,1,,0,,1,,5,
 hn,street,hoankiem|Nam Ngư,Nam Ngư,5,4,,0,,1,,1,,3,
 hn,street,hadong|Nàng Hương,Nàng Hương,6,0,,1,,5,,0,,0,
-hn,street,tayho|Nghi Tàm,Nghi Tàm,97,6,,39,117.42,51,116.29,2,,5,
-hn,street,caugiay|Nghĩa Đô,Nghĩa Đô,21,17,216.31,2,,2,,5,,12,209.19
-hn,street,badinh|Nghĩa Dũng,Nghĩa Dũng,15,11,147.65,3,,1,,4,,7,
+hn,street,tayho|Nghi Tàm,Nghi Tàm,97,6,,39,117.41,51,116.29,2,,5,
+hn,street,caugiay|Nghĩa Đô,Nghĩa Đô,21,17,216.3,2,,2,,5,,12,209.18
+hn,street,badinh|Nghĩa Dũng,Nghĩa Dũng,15,11,147.64,3,,1,,4,,7,
 hn,street,hadong|Nghĩa Lộ,Nghĩa Lộ,8,3,,1,,4,,2,,1,
-hn,street,caugiay|Nghĩa Tân,Nghĩa Tân,28,8,,8,,11,115.22,4,,5,
+hn,street,caugiay|Nghĩa Tân,Nghĩa Tân,28,8,,8,,11,115.21,4,,5,
 hn,street,hoangmai|Nghiêm Xuân Yêm,Nghiêm Xuân Yêm,7,6,,1,,0,,1,,5,
 hn,street,caugiay|Ngõ 1,Ngõ 1,8,0,,5,,3,,0,,0,
 hn,street,thanhxuan|Ngõ 1,Ngõ 1,6,0,,1,,5,,0,,0,
@@ -540,7 +540,7 @@ hn,street,dongda|Ngõ 157,Ngõ 157,8,0,,0,,8,,0,,0,
 hn,street,caugiay|Ngõ 165,Ngõ 165,12,0,,2,,9,,1,,0,
 hn,street,dongda|Ngõ 168,Ngõ 168,6,0,,1,,5,,0,,0,
 hn,street,thanhxuan|Ngõ 168,Ngõ 168,8,0,,3,,5,,0,,0,
-hn,street,badinh|Ngõ 173,Ngõ 173,15,0,,15,79.93,0,,0,,0,
+hn,street,badinh|Ngõ 173,Ngõ 173,15,0,,15,79.92,0,,0,,0,
 hn,street,caugiay|Ngõ 175,Ngõ 175,7,0,,3,,4,,0,,0,
 hn,street,dongda|Ngõ 178,Ngõ 178,6,0,,4,,2,,0,,0,
 hn,street,thanhxuan|Ngõ 18,Ngõ 18,5,0,,2,,3,,0,,0,
@@ -551,7 +551,7 @@ hn,street,thanhxuan|Ngõ 192,Ngõ 192,5,0,,0,,5,,0,,0,
 hn,street,haibatrung|Ngõ 203,Ngõ 203,5,0,,3,,2,,0,,0,
 hn,street,bactuliem|Ngõ 205,Ngõ 205,13,0,,6,,7,,0,,0,
 hn,street,bactuliem|Ngõ 207,Ngõ 207,9,0,,6,,3,,0,,0,
-hn,street,badinh|Ngõ 209,Ngõ 209,11,0,,10,82.72,1,,0,,0,
+hn,street,badinh|Ngõ 209,Ngõ 209,11,0,,10,82.71,1,,0,,0,
 hn,street,thanhtri|Ngõ 21,Ngõ 21,5,0,,0,,5,,0,,0,
 hn,street,thanhxuan|Ngõ 211,Ngõ 211,12,0,,10,64.77,2,,0,,0,
 hn,street,thanhxuan|Ngõ 213,Ngõ 213,5,0,,0,,5,,0,,0,
@@ -598,14 +598,14 @@ hn,street,dongda|Ngõ 91,Ngõ 91,8,0,,4,,4,,0,,0,
 hn,street,longbien|Ngõ 95,Ngõ 95,6,0,,6,,0,,0,,0,
 hn,street,dongda|Ngõ Chợ Khâm Thiên,Ngõ Chợ Khâm Thiên,5,5,,0,,0,,5,,0,
 hn,street,haibatrung|Ngõ Chùa Liên Phái,Ngõ Chùa Liên Phái,10,5,,3,,2,,1,,4,
-hn,street,longbien|Ngô Gia Tự,Ngô Gia Tự,170,63,114.16,50,47.07,56,60.92,11,98.07,53,116.84
+hn,street,longbien|Ngô Gia Tự,Ngô Gia Tự,170,63,114.15,50,47.07,56,60.91,11,98.07,53,116.83
 hn,street,haibatrung|Ngõ Giếng Mứt,Ngõ Giếng Mứt,5,5,,0,,0,,2,,3,
 hn,street,haibatrung|Ngõ Gốc Đề,Ngõ Gốc Đề,13,9,,3,,1,,2,,7,
 hn,street,hoangmai|Ngõ Gốc Đề,Ngõ Gốc Đề,8,8,,0,,0,,1,,7,
 hn,street,dongda|Ngõ Linh Quang,Ngõ Linh Quang,5,3,,0,,2,,0,,3,
 hn,street,dongda|Ngõ Quan Thổ 1,Ngõ Quan Thổ 1,6,1,,1,,4,,0,,1,
-hn,street,hadong|Ngô Quyền,Ngô Quyền,88,26,160.16,25,63.38,37,66.77,5,,21,181.51
-hn,street,haibatrung|Ngõ Quỳnh,Ngõ Quỳnh,29,17,200.42,11,69.36,1,,2,,15,212.55
+hn,street,hadong|Ngô Quyền,Ngô Quyền,88,26,160.15,25,63.38,37,66.76,5,,21,181.5
+hn,street,haibatrung|Ngõ Quỳnh,Ngõ Quỳnh,29,17,200.41,11,69.36,1,,2,,15,212.54
 hn,street,dongda|Ngô Sĩ Liên,Ngô Sĩ Liên,5,0,,1,,4,,0,,0,
 hn,street,hadong|Ngô Thì Sỹ,Ngô Thì Sỹ,5,3,,1,,1,,0,,3,
 hn,street,dongda|Ngõ Thịnh Hào,Ngõ Thịnh Hào,7,2,,0,,4,,1,,2,
@@ -614,144 +614,144 @@ hn,street,dongda|Ngõ Thổ Quan,Ngõ Thổ Quan,10,7,,1,,1,,5,,3,
 hn,street,haibatrung|Ngõ Thống Nhất,Ngõ Thống Nhất,9,5,,4,,0,,0,,5,
 hn,street,dongda|Ngõ Thông Phong,Ngõ Thông Phong,13,3,,3,,7,,2,,1,
 hn,street,haibatrung|Ngõ Tô Hoàng,Ngõ Tô Hoàng,5,2,,1,,2,,0,,2,
-hn,street,haibatrung|Ngõ Trại Cá,Ngõ Trại Cá,17,10,211.61,2,,5,,0,,10,211.61
+hn,street,haibatrung|Ngõ Trại Cá,Ngõ Trại Cá,17,10,211.6,2,,5,,0,,10,211.6
 hn,street,tayho|Ngõ Trịnh Công Sơn,Ngõ Trịnh Công Sơn,6,5,,0,,0,,2,,4,
 hn,street,dongda|Ngõ Trung Tả,Ngõ Trung Tả,6,4,,1,,1,,2,,2,
-hn,street,dongda|Ngõ văn chương,Ngõ văn chương,29,23,237.84,1,,4,,5,,19,266.63
-hn,street,dongda|Ngõ Văn Hương,Ngõ Văn Hương,25,13,143.45,2,,10,93.94,7,,6,
-hn,street,gialam|Ngô Xuân Quảng,Ngô Xuân Quảng,146,4,,117,55.37,23,85.46,2,,4,
+hn,street,dongda|Ngõ văn chương,Ngõ văn chương,29,23,237.83,1,,4,,5,,19,266.61
+hn,street,dongda|Ngõ Văn Hương,Ngõ Văn Hương,25,13,143.44,2,,10,93.94,7,,6,
+hn,street,gialam|Ngô Xuân Quảng,Ngô Xuân Quảng,146,4,,117,55.36,23,85.46,2,,4,
 hn,street,gialam|Ngọc Động,Ngọc Động,11,0,,10,31.43,0,,1,,0,
-hn,street,badinh|Ngọc Hà,Ngọc Hà,51,19,185.39,14,80.48,18,103.12,6,,13,187.56
-hn,street,hoangmai|Ngọc Hồi,Ngọc Hồi,25,20,149.06,2,,3,,4,,16,161.16
-hn,street,thanhtri|Ngọc Hồi,Ngọc Hồi,81,25,136.85,17,41.12,39,56.37,1,,24,134.85
-hn,street,badinh|Ngọc Khánh,Ngọc Khánh,62,21,217.95,16,97.18,25,127.26,5,,16,252.75
-hn,street,longbien|Ngọc Lâm,Ngọc Lâm,97,51,159.18,33,67.81,12,96.15,7,,45,160.74
-hn,street,longbien|Ngọc Thụy,Ngọc Thụy,284,222,133.5,28,54.0,30,65.35,39,112.37,187,137.45
+hn,street,badinh|Ngọc Hà,Ngọc Hà,51,19,185.38,14,80.47,18,103.11,6,,13,187.55
+hn,street,hoangmai|Ngọc Hồi,Ngọc Hồi,25,20,149.06,2,,3,,4,,16,161.15
+hn,street,thanhtri|Ngọc Hồi,Ngọc Hồi,81,25,136.85,17,41.12,39,56.37,1,,24,134.84
+hn,street,badinh|Ngọc Khánh,Ngọc Khánh,62,21,217.94,16,97.18,25,127.25,5,,16,252.74
+hn,street,longbien|Ngọc Lâm,Ngọc Lâm,97,51,159.17,33,67.8,12,96.15,7,,45,160.73
+hn,street,longbien|Ngọc Thụy,Ngọc Thụy,284,222,133.5,28,54.0,30,65.34,39,112.36,187,137.44
 hn,street,longbien|Ngọc Trì,Ngọc Trì,20,8,,8,,4,,5,,3,
 hn,street,hoangmai|Ngũ Nhạc,Ngũ Nhạc,6,2,,4,,0,,1,,1,
 hn,street,thanhxuan|Ngụy Như Kon Tum,Ngụy Như Kon Tum,41,5,,29,112.65,6,,1,,5,
 hn,street,haibatrung|Nguyễn An Ninh,Nguyễn An Ninh,21,5,,14,80.01,2,,2,,3,
-hn,street,hoangmai|Nguyễn An Ninh,Nguyễn An Ninh,36,25,134.16,7,,4,,7,,18,128.47
+hn,street,hoangmai|Nguyễn An Ninh,Nguyễn An Ninh,36,25,134.15,7,,4,,7,,18,128.47
 hn,street,hoangmai|Nguyễn Cảnh Dị,Nguyễn Cảnh Dị,10,7,,3,,0,,2,,5,
-hn,street,haibatrung|Nguyễn Cao,Nguyễn Cao,26,12,226.58,14,76.58,0,,2,,10,231.03
+hn,street,haibatrung|Nguyễn Cao,Nguyễn Cao,26,12,226.57,14,76.58,0,,2,,10,231.02
 hn,street,caugiay|Nguyễn Chánh,Nguyễn Chánh,40,26,206.77,10,108.93,3,,9,,18,226.23
-hn,street,hoangmai|Nguyễn Chính,Nguyễn Chính,36,19,180.4,3,,13,53.5,6,,14,186.95
+hn,street,hoangmai|Nguyễn Chính,Nguyễn Chính,36,19,180.39,3,,13,53.5,6,,14,186.95
 hn,street,namtuliem|Nguyễn Cơ Thạch,Nguyễn Cơ Thạch,12,6,,4,,2,,3,,3,
 hn,street,badinh|Nguyễn Công Hoan,Nguyễn Công Hoan,26,7,,1,,17,144.67,4,,4,
 hn,street,hadong|Nguyễn Công Trứ,Nguyễn Công Trứ,6,0,,6,,0,,0,,0,
 hn,street,haibatrung|Nguyễn Công Trứ,Nguyễn Công Trứ,12,2,,8,,2,,1,,1,
-hn,street,haibatrung|Nguyễn Đình Chiểu,Nguyễn Đình Chiểu,17,2,,3,,11,184.98,1,,2,
+hn,street,haibatrung|Nguyễn Đình Chiểu,Nguyễn Đình Chiểu,17,2,,3,,11,184.97,1,,2,
 hn,street,caugiay|Nguyễn Đình Hoàn,Nguyễn Đình Hoàn,26,6,,20,88.77,0,,0,,6,
 hn,street,tayho|Nguyễn Đình Thi,Nguyễn Đình Thi,21,3,,11,188.9,7,,0,,3,
 hn,street,bactuliem|Nguyễn Đình Tứ,Nguyễn Đình Tứ,6,6,,0,,0,,0,,6,
 hn,street,namtuliem|Nguyễn Đổng Chi,Nguyễn Đổng Chi,15,9,,4,,2,,5,,4,
 hn,street,haibatrung|Nguyễn Du,Nguyễn Du,5,1,,1,,2,,1,,1,
-hn,street,hoangmai|Nguyễn Đức Cảnh,Nguyễn Đức Cảnh,29,17,153.82,11,53.3,1,,3,,14,173.9
+hn,street,hoangmai|Nguyễn Đức Cảnh,Nguyễn Đức Cảnh,29,17,153.82,11,53.3,1,,3,,14,173.89
 hn,street,gialam|Nguyễn Đức Thuận,Nguyễn Đức Thuận,9,1,,8,,0,,1,,0,
 hn,street,hoankiem|Nguyễn Gia Thiều,Nguyễn Gia Thiều,5,0,,2,,3,,0,,0,
-hn,street,caugiay|Nguyễn Hoàng,Nguyễn Hoàng,18,4,,2,,11,132.95,2,,3,
+hn,street,caugiay|Nguyễn Hoàng,Nguyễn Hoàng,18,4,,2,,11,132.94,2,,3,
 hn,street,namtuliem|Nguyễn Hoàng,Nguyễn Hoàng,33,8,,2,,17,131.16,8,,6,
 hn,street,tayho|Nguyễn Hoàng Tôn,Nguyễn Hoàng Tôn,20,7,,1,,10,93.62,5,,4,
-hn,street,dongda|Nguyên Hồng,Nguyên Hồng,69,14,243.93,18,115.67,36,193.22,3,,12,271.52
-hn,street,hoankiem|Nguyễn Hữu Huân,Nguyễn Hữu Huân,17,1,,6,,10,245.41,0,,1,
+hn,street,dongda|Nguyên Hồng,Nguyên Hồng,69,14,243.92,18,115.67,36,193.21,3,,12,271.51
+hn,street,hoankiem|Nguyễn Hữu Huân,Nguyễn Hữu Huân,17,1,,6,,10,245.4,0,,1,
 hn,street,hoangmai|Nguyễn Hữu Thọ,Nguyễn Hữu Thọ,11,5,,5,,1,,0,,5,
 hn,street,dongda|Nguyễn Hy Quang,Nguyễn Hy Quang,10,4,,0,,2,,6,,2,
 hn,street,caugiay|Nguyễn Khả Trạc,Nguyễn Khả Trạc,28,1,,5,,22,107.07,0,,1,
 hn,street,badinh|Nguyễn Khắc Hiếu,Nguyễn Khắc Hiếu,6,0,,6,,0,,0,,0,
-hn,street,caugiay|Nguyễn Khang,Nguyễn Khang,77,28,176.18,35,109.09,10,117.85,9,,23,173.5
+hn,street,caugiay|Nguyễn Khang,Nguyễn Khang,77,28,176.17,35,109.08,10,117.85,9,,23,173.49
 hn,street,hoankiem|Nguyễn Khiết,Nguyễn Khiết,6,5,,1,,0,,1,,4,
 hn,street,haibatrung|Nguyễn Khoái,Nguyễn Khoái,42,3,,19,58.73,20,72.39,0,,3,
-hn,street,hoangmai|Nguyễn Khoái,Nguyễn Khoái,23,13,95.15,2,,7,,4,,10,109.7
+hn,street,hoangmai|Nguyễn Khoái,Nguyễn Khoái,23,13,95.14,2,,7,,4,,10,109.69
 hn,street,dongda|Nguyễn Khuyến,Nguyễn Khuyến,18,2,,1,,15,113.39,1,,1,
 hn,street,hadong|Nguyễn Khuyến,Nguyễn Khuyến,71,7,,9,,54,79.79,2,,6,
 hn,street,longbien|Nguyễn Lam,Nguyễn Lam,13,4,,4,,3,,3,,3,
 hn,street,thanhxuan|Nguyễn Lân,Nguyễn Lân,8,4,,4,,0,,0,,4,
-hn,street,dongda|Nguyễn Lương Bằng,Nguyễn Lương Bằng,79,23,191.79,12,99.74,43,107.89,8,,16,219.07
-hn,street,gialam|Nguyễn Mậu Tài,Nguyễn Mậu Tài,23,12,162.43,8,,3,,1,,11,160.65
-hn,street,thanhxuan|Nguyễn Ngọc Nại,Nguyễn Ngọc Nại,42,16,170.53,14,97.67,12,113.34,3,,13,165.1
-hn,street,caugiay|Nguyễn Ngọc Vũ,Nguyễn Ngọc Vũ,38,19,183.57,6,,13,102.87,7,,12,176.68
+hn,street,dongda|Nguyễn Lương Bằng,Nguyễn Lương Bằng,79,23,191.79,12,99.73,43,107.89,8,,16,219.06
+hn,street,gialam|Nguyễn Mậu Tài,Nguyễn Mậu Tài,23,12,162.41,8,,3,,1,,11,160.64
+hn,street,thanhxuan|Nguyễn Ngọc Nại,Nguyễn Ngọc Nại,42,16,170.53,14,97.66,12,113.34,3,,13,165.09
+hn,street,caugiay|Nguyễn Ngọc Vũ,Nguyễn Ngọc Vũ,38,19,183.56,6,,13,102.86,7,,12,176.67
 hn,street,caugiay|Nguyễn Phong Sắc,Nguyễn Phong Sắc,24,9,,4,,11,110.09,1,,8,
 hn,street,dongda|Nguyễn Phúc Lai,Nguyễn Phúc Lai,14,5,,0,,8,,4,,2,
 hn,street,caugiay|Nguyễn Quốc Trị,Nguyễn Quốc Trị,6,4,,0,,2,,0,,4,
 hn,street,thanhxuan|Nguyễn Quý Đức,Nguyễn Quý Đức,11,5,,1,,5,,1,,4,
 hn,street,gialam|Nguyễn Quý Trị,Nguyễn Quý Trị,9,9,,0,,0,,0,,9,
-hn,street,longbien|Nguyễn Sơn,Nguyễn Sơn,43,14,161.73,14,59.65,15,111.66,4,,10,195.13
+hn,street,longbien|Nguyễn Sơn,Nguyễn Sơn,43,14,161.73,14,59.65,15,111.66,4,,10,195.12
 hn,street,hoangmai|Nguyễn Tam Trinh,Nguyễn Tam Trinh,5,4,,0,,1,,1,,3,
 hn,street,badinh|Nguyễn Thái Học,Nguyễn Thái Học,18,5,,4,,8,,1,,5,
 hn,street,hadong|Nguyễn Thái Học,Nguyễn Thái Học,45,4,,9,,31,60.15,4,,1,
 hn,street,hadong|Nguyễn Thanh Bình,Nguyễn Thanh Bình,8,8,,0,,0,,1,,7,
 hn,street,hadong|Nguyễn Thượng Hiền,Nguyễn Thượng Hiền,6,0,,2,,3,,1,,0,
 hn,street,badinh|Nguyễn Trường Tộ,Nguyễn Trường Tộ,8,4,,2,,2,,1,,3,
-hn,street,thanhxuan|Nguyễn Tuân,Nguyễn Tuân,42,22,234.87,11,93.48,6,,6,,19,242.43
-hn,street,caugiay|Nguyễn Văn Huyên,Nguyễn Văn Huyên,48,19,171.95,12,127.58,17,119.09,6,,13,166.3
-hn,street,longbien|Nguyễn Văn Linh,Nguyễn Văn Linh,84,35,147.2,39,52.93,9,,8,,28,161.0
-hn,street,hadong|Nguyễn Văn Lộc,Nguyễn Văn Lộc,44,17,183.59,5,,22,99.9,2,,15,182.14
+hn,street,thanhxuan|Nguyễn Tuân,Nguyễn Tuân,42,22,234.86,11,93.48,6,,6,,19,242.42
+hn,street,caugiay|Nguyễn Văn Huyên,Nguyễn Văn Huyên,48,19,171.94,12,127.57,17,119.09,6,,13,166.29
+hn,street,longbien|Nguyễn Văn Linh,Nguyễn Văn Linh,84,35,147.19,39,52.93,9,,8,,28,161.0
+hn,street,hadong|Nguyễn Văn Lộc,Nguyễn Văn Lộc,44,17,183.58,5,,22,99.9,2,,15,182.13
 hn,street,hadong|Nguyễn Văn Trỗi,Nguyễn Văn Trỗi,22,7,,1,,13,82.56,5,,3,
 hn,street,thanhxuan|Nguyễn Văn Trỗi,Nguyễn Văn Trỗi,29,6,,23,61.78,0,,0,,6,
 hn,street,dongda|Nguyễn Văn Tuyết,Nguyễn Văn Tuyết,11,8,,0,,3,,1,,7,
 hn,street,hadong|Nguyễn Viết Xuân,Nguyễn Viết Xuân,10,2,,4,,4,,0,,2,
-hn,street,thanhxuan|Nguyễn Viết Xuân,Nguyễn Viết Xuân,14,11,192.7,0,,2,,2,,10,197.42
+hn,street,thanhxuan|Nguyễn Viết Xuân,Nguyễn Viết Xuân,14,11,192.69,0,,2,,2,,10,197.41
 hn,street,thanhxuan|Nhân Hòa,Nhân Hòa,43,7,,5,,30,105.34,2,,6,
 hn,street,namtuliem|Nhân Mỹ,Nhân Mỹ,12,8,,1,,3,,3,,5,
 hn,street,tayho|Nhật Chiêu,Nhật Chiêu,24,7,,6,,9,,3,,6,
 hn,street,namtuliem|Nhổn,Nhổn,5,0,,2,,2,,1,,0,
 hn,street,hadong|Nhuệ Giang,Nhuệ Giang,15,2,,0,,13,75.32,1,,1,
-hn,street,badinh|Núi Trúc,Núi Trúc,31,8,,3,,19,124.72,5,,4,
+hn,street,badinh|Núi Trúc,Núi Trúc,31,8,,3,,19,124.71,5,,4,
 hn,street,tayho|Nước Phần Lan,Nước Phần Lan,10,0,,2,,7,,1,,0,
 hn,street,longbien|Ô Cách,Ô Cách,10,7,,2,,1,,3,,4,
-hn,street,dongda|Phường Ô Chợ Dừa,Phường Ô Chợ Dừa,39,29,204.11,1,,7,,10,171.21,21,230.28
+hn,street,dongda|Phường Ô Chợ Dừa,Phường Ô Chợ Dừa,39,29,204.1,1,,7,,10,171.21,21,230.27
 hn,street,dongda|Ô Đồng Lầm,Ô Đồng Lầm,8,8,,0,,0,,0,,8,
 hn,street,badinh|Phạm Hồng Thái,Phạm Hồng Thái,9,4,,4,,1,,2,,2,
 hn,street,namtuliem|Phạm Hùng,Phạm Hùng,40,28,252.19,2,,8,,2,,28,252.19
 hn,street,badinh|Phạm Huy Thông,Phạm Huy Thông,8,3,,1,,4,,0,,3,
 hn,street,longbien|Phạm Khắc Quảng,Phạm Khắc Quảng,5,5,,0,,0,,0,,5,
-hn,street,dongda|Phạm Ngọc Thạch,Phạm Ngọc Thạch,31,10,138.16,6,,12,107.42,10,102.42,3,
+hn,street,dongda|Phạm Ngọc Thạch,Phạm Ngọc Thạch,31,10,138.15,6,,12,107.41,10,102.41,3,
 hn,street,caugiay|Phạm Thận Duật,Phạm Thận Duật,5,1,,0,,4,,0,,1,
-hn,street,caugiay|Phạm Tuấn Tài,Phạm Tuấn Tài,33,6,,6,,20,164.66,3,,4,
-hn,street,bactuliem|Phạm Văn Đồng,Phạm Văn Đồng,116,31,179.45,29,73.55,52,91.7,10,131.7,25,177.84
+hn,street,caugiay|Phạm Tuấn Tài,Phạm Tuấn Tài,33,6,,6,,20,164.65,3,,4,
+hn,street,bactuliem|Phạm Văn Đồng,Phạm Văn Đồng,116,31,179.44,29,73.54,52,91.7,10,131.7,25,177.83
 hn,street,caugiay|Phạm Văn Đồng,Phạm Văn Đồng,5,2,,1,,2,,0,,2,
-hn,street,hoankiem|Phan Chu Trinh,Phan Chu Trinh,27,1,,23,175.19,2,,1,,1,
+hn,street,hoankiem|Phan Chu Trinh,Phan Chu Trinh,27,1,,23,175.18,2,,1,,1,
 hn,street,gialam|Phan Đăng Lưu,Phan Đăng Lưu,6,0,,4,,1,,1,,0,
-hn,street,hadong|Phan Đình Giót,Phan Đình Giót,58,19,165.96,25,53.22,12,63.29,5,,16,172.7
+hn,street,hadong|Phan Đình Giót,Phan Đình Giót,58,19,165.95,25,53.22,12,63.29,5,,16,172.69
 hn,street,thanhxuan|Phan Đình Giót,Phan Đình Giót,39,14,103.4,6,,19,84.91,4,,10,90.85
 hn,street,badinh|Phan Đình Phùng,Phan Đình Phùng,7,5,,1,,1,,3,,2,
 hn,street,hadong|Phan Đình Phùng,Phan Đình Phùng,7,0,,3,,4,,0,,0,
-hn,street,badinh|Phan Kế Bính,Phan Kế Bính,70,9,,16,133.51,44,114.65,3,,7,
+hn,street,badinh|Phan Kế Bính,Phan Kế Bính,70,9,,16,133.5,44,114.65,3,,7,
 hn,street,thanhtri|Phan Trọng Tuệ,Phan Trọng Tuệ,16,11,92.47,3,,2,,0,,11,92.47
 hn,street,caugiay|Phan Văn Trường,Phan Văn Trường,12,4,,3,,4,,1,,4,
-hn,street,dongda|Pháo Đài Láng,Pháo Đài Láng,75,21,231.28,9,,42,114.67,11,216.78,13,233.04
+hn,street,dongda|Pháo Đài Láng,Pháo Đài Láng,75,21,231.27,9,,42,114.67,11,216.77,13,233.03
 hn,street,badinh|Phó Đức Chính,Phó Đức Chính,7,7,,0,,0,,1,,6,
 hn,street,quocoai|Phú Cát,Phú Cát,12,10,34.54,1,,1,,0,,10,34.54
-hn,street,bactuliem|Phú Diễn,Phú Diễn,32,9,,7,,15,78.57,5,,5,
-hn,street,namtuliem|Phú Đô,Phú Đô,21,12,251.13,2,,5,,5,,9,
+hn,street,bactuliem|Phú Diễn,Phú Diễn,32,9,,7,,15,78.56,5,,5,
+hn,street,namtuliem|Phú Đô,Phú Đô,21,12,251.11,2,,5,,5,,9,
 hn,street,hadong|Phú Lãm,Phú Lãm,9,1,,4,,4,,1,,0,
 hn,street,quocoai|Phú Mãn,Phú Mãn,7,6,,1,,0,,5,,1,
 hn,street,socson|Xã Phú Minh,Xã Phú Minh,5,0,,5,,0,,0,,0,
-hn,street,namtuliem|Phú Mỹ,Phú Mỹ,12,11,148.99,0,,1,,3,,8,
+hn,street,namtuliem|Phú Mỹ,Phú Mỹ,12,11,148.98,0,,1,,3,,8,
 hn,street,tayho|Phú Thượng,Phú Thượng,16,1,,6,,9,,0,,1,
 hn,street,longbien|Phú Viên,Phú Viên,12,8,,0,,4,,4,,4,
 hn,street,tayho|Phú Xá,Phú Xá,26,5,,15,66.27,6,,1,,4,
 hn,street,longbien|Phúc Đồng,Phúc Đồng,19,5,,14,58.95,0,,0,,5,
 hn,street,hadong|Phúc La,Phúc La,9,6,,2,,1,,1,,5,
-hn,street,longbien|Phúc lợi,Phúc lợi,105,57,117.77,33,46.7,14,60.82,22,97.09,36,131.23
+hn,street,longbien|Phúc lợi,Phúc lợi,105,57,117.77,33,46.69,14,60.81,22,97.09,36,131.22
 hn,street,hoankiem|Phúc Tân,Phúc Tân,18,8,,8,,2,,2,,6,
-hn,street,badinh|Phúc Xá,Phúc Xá,16,12,163.52,2,,2,,1,,11,166.4
-hn,street,caugiay|Phùng Chí Kiên,Phùng Chí Kiên,39,18,178.16,7,,14,122.77,3,,15,184.08
-hn,street,hadong|Phùng Hưng,Phùng Hưng,49,13,149.42,13,78.73,23,86.04,3,,10,156.17
+hn,street,badinh|Phúc Xá,Phúc Xá,16,12,163.51,2,,2,,1,,11,166.39
+hn,street,caugiay|Phùng Chí Kiên,Phùng Chí Kiên,39,18,178.15,7,,14,122.76,3,,15,184.07
+hn,street,hadong|Phùng Hưng,Phùng Hưng,49,13,149.41,13,78.73,23,86.03,3,,10,156.17
 hn,street,namtuliem|Phùng Khoang,Phùng Khoang,12,3,,3,,6,,0,,3,
 hn,street,namtuliem|Phương Canh,Phương Canh,19,7,,6,,5,,4,,4,
 hn,street,dongda|Phường Phương Liên,Phường Phương Liên,8,7,,0,,1,,5,,2,
-hn,street,thanhxuan|Phương Liệt,Phương Liệt,44,15,119.88,2,,27,80.51,4,,11,118.34
-hn,street,dongda|Phương Mai,Phương Mai,55,9,,19,87.52,26,107.96,4,,6,
+hn,street,thanhxuan|Phương Liệt,Phương Liệt,44,15,119.88,2,,27,80.5,4,,11,118.33
+hn,street,dongda|Phương Mai,Phương Mai,55,9,,19,87.51,26,107.95,4,,6,
 hn,street,badinh|Quần Ngựa,Quần Ngựa,6,2,,4,,0,,0,,2,
 hn,street,hoankiem|Quán Sứ,Quán Sứ,5,4,,0,,1,,1,,3,
 hn,street,badinh|Quán Thánh,Quán Thánh,11,7,,3,,1,,2,,5,
-hn,street,tayho|Quảng An,Quảng An,31,1,,11,181.19,19,220.43,0,,1,
+hn,street,tayho|Quảng An,Quảng An,31,1,,11,181.19,19,220.42,0,,1,
 hn,street,tayho|Quảng Khánh,Quảng Khánh,11,3,,2,,6,,0,,3,
 hn,street,thanhtri|Quang Lai,Quang Lai,5,1,,0,,4,,0,,1,
 hn,street,hadong|Quang Lãm,Quang Lãm,18,0,,8,,9,,1,,0,
 hn,street,namtuliem|Quang Tiến,Quang Tiến,26,6,,14,47.6,6,,1,,5,
-hn,street,hadong|Quang Trung,Quang Trung,183,66,153.96,72,63.71,41,73.85,12,94.09,58,161.58
+hn,street,hadong|Quang Trung,Quang Trung,183,66,153.95,72,63.71,41,73.84,12,94.09,58,161.58
 hn,street,gialam|Quốc lộ 17,Quốc lộ 17,35,19,42.02,4,,12,22.52,1,,18,42.24
 hn,street,thanhtri|Quốc Lộ 1A,Quốc Lộ 1A,10,6,,1,,2,,3,,4,
 hn,street,thuongtin|Quốc lộ 1A,Quốc lộ 1A,6,1,,0,,4,,1,,1,
@@ -773,15 +773,15 @@ hn,street,thanhtri|Quỳnh Đô,Quỳnh Đô,29,2,,2,,25,43.18,1,,1,
 hn,street,haibatrung|Quỳnh Lôi,Quỳnh Lôi,6,2,,4,,0,,0,,2,
 hn,street,donganh|Sáp Mai,Sáp Mai,17,3,,9,,5,,2,,1,
 hn,street,gialam|Sủi,Sủi,7,0,,6,,1,,0,,0,
-hn,street,haibatrung|Tạ Quang Bửu,Tạ Quang Bửu,55,14,159.38,14,78.73,27,94.88,3,,11,166.77
-hn,street,thanhtri|Tả Thanh Oai,Tả Thanh Oai,48,2,,21,39.64,25,46.18,0,,2,
-hn,street,dongda|Tam Khương,Tam Khương,20,7,,3,,10,133.94,2,,5,
+hn,street,haibatrung|Tạ Quang Bửu,Tạ Quang Bửu,55,14,159.37,14,78.73,27,94.88,3,,11,166.76
+hn,street,thanhtri|Tả Thanh Oai,Tả Thanh Oai,48,2,,21,39.63,25,46.18,0,,2,
+hn,street,dongda|Tam Khương,Tam Khương,20,7,,3,,10,133.93,2,,5,
 hn,street,haibatrung|Tam Trinh,Tam Trinh,5,4,,1,,0,,0,,4,
-hn,street,hoangmai|Tam Trinh,Tam Trinh,56,42,169.98,8,,5,,23,159.51,20,176.22
+hn,street,hoangmai|Tam Trinh,Tam Trinh,56,42,169.97,8,,5,,23,159.5,20,176.22
 hn,street,badinh|Tân Ấp,Tân Ấp,23,18,112.65,3,,1,,7,,12,117.97
 hn,street,hoangmai|Tân Khai,Tân Khai,6,6,,0,,0,,0,,6,
 hn,street,haibatrung|Tân Lập,Tân Lập,8,0,,7,,1,,0,,0,
-hn,street,hoangmai|Tân Mai,Tân Mai,143,89,148.93,29,77.94,22,89.82,20,131.81,72,151.57
+hn,street,hoangmai|Tân Mai,Tân Mai,143,89,148.92,29,77.94,22,89.82,20,131.8,72,151.56
 hn,street,bactuliem|Tân Phong,Tân Phong,7,0,,6,,1,,0,,0,
 hn,street,longbien|Tân Thụy,Tân Thụy,6,2,,3,,1,,0,,2,
 hn,street,thanhtri|Tân Triều,Tân Triều,26,6,,13,66.31,5,,2,,6,
@@ -789,14 +789,14 @@ hn,street,thachthat|Tân Xã,Tân Xã,25,2,,21,9.7,2,,1,,1,
 hn,street,bactuliem|Tân Xuân,Tân Xuân,32,3,,0,,29,62.4,3,,0,
 hn,street,haibatrung|Tăng Bạt Hổ,Tăng Bạt Hổ,5,0,,4,,1,,0,,0,
 hn,street,caugiay|Tây Nam Đại học Thương Mại,Tây Nam Đại học Thương Mại,5,0,,0,,4,,1,,0,
-hn,street,dongda|Tây Sơn,Tây Sơn,175,39,172.62,28,97.78,107,109.88,14,142.96,26,183.03
+hn,street,dongda|Tây Sơn,Tây Sơn,175,39,172.61,28,97.78,107,109.87,14,142.95,26,183.02
 hn,street,bactuliem|Tây Thăng Long,Tây Thăng Long,5,4,,0,,1,,0,,4,
 hn,street,hoangmai|Tây Trà,Tây Trà,10,2,,8,,0,,2,,0,
 hn,street,bactuliem|Tây Tựu,Tây Tựu,8,5,,0,,1,,5,,2,
-hn,street,longbien|Thạch Bàn,Thạch Bàn,99,39,126.76,44,56.44,13,88.3,21,103.83,21,145.1
+hn,street,longbien|Thạch Bàn,Thạch Bàn,99,39,126.75,44,56.44,13,88.3,21,103.83,21,145.1
 hn,street,haibatrung|Thái Phiên,Thái Phiên,7,1,,1,,5,,0,,1,
-hn,street,longbien|Thanh Am,Thanh Am,76,27,129.67,15,56.57,32,62.67,6,,23,126.94
-hn,street,hadong|Thanh Bình,Thanh Bình,56,27,172.3,16,62.65,10,85.68,12,139.45,18,173.36
+hn,street,longbien|Thanh Am,Thanh Am,76,27,129.67,15,56.57,32,62.66,6,,23,126.93
+hn,street,hadong|Thanh Bình,Thanh Bình,56,27,172.29,16,62.64,10,85.67,12,139.45,18,173.35
 hn,street,badinh|Thành Công,Thành Công,17,5,,4,,8,,3,,2,
 hn,street,hoangmai|Thanh Đàm,Thanh Đàm,20,5,,13,50.05,2,,2,,3,
 hn,street,hadong|Thanh Lãm,Thanh Lãm,36,6,,7,,22,47.68,2,,5,
@@ -805,8 +805,8 @@ hn,street,thanhtri|Thanh Liệt,Thanh Liệt,13,3,,6,,4,,0,,3,
 hn,street,gialam|Thành Trung,Thành Trung,9,6,,0,,3,,0,,6,
 hn,street,gialam|Thiên Đức,Thiên Đức,8,0,,5,,1,,2,,0,
 hn,street,namtuliem|Thiên Hiền,Thiên Hiền,15,8,,1,,5,,4,,5,
-hn,street,hoangmai|Thịnh Liệt,Thịnh Liệt,32,22,158.37,2,,7,,3,,20,159.5
-hn,street,dongda|Thịnh Quang,Thịnh Quang,40,15,179.06,17,73.43,8,,7,,8,
+hn,street,hoangmai|Thịnh Liệt,Thịnh Liệt,32,22,158.36,2,,7,,3,,20,159.49
+hn,street,dongda|Thịnh Quang,Thịnh Quang,40,15,179.05,17,73.43,8,,7,,8,
 hn,street,thanhtri|Thọ Am,Thọ Am,13,0,,3,,10,35.58,0,,0,
 hn,street,haibatrung|Thọ Lão,Thọ Lão,6,2,,4,,0,,1,,1,
 hn,street,thanhtri|Thôn 1,Thôn 1,6,2,,0,,4,,0,,2,
@@ -829,10 +829,10 @@ hn,street,bactuliem|Thượng Cát,Thượng Cát,7,0,,2,,4,,1,,0,
 hn,street,thanhxuan|Thượng Đình,Thượng Đình,5,3,,1,,1,,0,,3,
 hn,street,thanhtri|Thượng Phúc,Thượng Phúc,5,1,,0,,4,,0,,1,
 hn,street,donganh|Thụy Hà,Thụy Hà,12,1,,9,,2,,1,,0,
-hn,street,tayho|Thụy Khuê,Thụy Khuê,112,34,174.92,19,118.06,53,117.92,12,125.3,28,180.08
-hn,street,hoangmai|Thúy Lĩnh,Thúy Lĩnh,16,10,114.53,6,,0,,0,,10,114.53
+hn,street,tayho|Thụy Khuê,Thụy Khuê,112,34,174.91,19,118.06,53,117.91,12,125.29,28,180.07
+hn,street,hoangmai|Thúy Lĩnh,Thúy Lĩnh,16,10,114.52,6,,0,,0,,10,114.52
 hn,street,hadong|Thủy Lợi Tower,Thủy Lợi Tower,5,0,,5,,0,,0,,0,
-hn,street,bactuliem|Thụy Phương,Thụy Phương,38,3,,24,42.63,11,55.76,1,,2,
+hn,street,bactuliem|Thụy Phương,Thụy Phương,38,3,,24,42.62,11,55.76,1,,2,
 hn,street,melinh|Xã Tiền Phong,Xã Tiền Phong,5,2,,3,,0,,1,,1,
 hn,street,thachthat|Xã Tiến Xuân,Xã Tiến Xuân,11,0,,11,2.75,0,,0,,0,
 hn,street,gialam|Tỉnh lộ 181,Tỉnh lộ 181,19,1,,2,,16,29.44,1,,0,
@@ -844,68 +844,68 @@ hn,street,hoaiduc|Tỉnh Lộ 422,Tỉnh Lộ 422,16,6,,9,,1,,1,,5,
 hn,street,hoaiduc|Tỉnh Lộ 422B,Tỉnh Lộ 422B,32,1,,27,47.58,4,,0,,1,
 hn,street,thanhoai|Tỉnh lộ 427,Tỉnh lộ 427,7,0,,5,,1,,1,,0,
 hn,street,melinh|Tổ 10,Tổ 10,6,0,,0,,6,,0,,0,
-hn,street,longbien|Tổ 15,Tổ 15,10,0,,10,54.69,0,,0,,0,
+hn,street,longbien|Tổ 15,Tổ 15,10,0,,10,54.68,0,,0,,0,
 hn,street,longbien|Tổ 18,Tổ 18,6,0,,6,,0,,0,,0,
 hn,street,longbien|Tổ 5,Tổ 5,7,0,,7,,0,,0,,0,
 hn,street,hadong|Tô Hiến Thành,Tô Hiến Thành,7,1,,0,,5,,2,,0,
 hn,street,caugiay|Tô Hiệu,Tô Hiệu,24,4,,6,,14,101.99,1,,3,
-hn,street,hadong|Tô Hiệu,Tô Hiệu,83,27,144.26,16,65.32,37,80.05,8,,22,154.85
-hn,street,tayho|Tô Ngọc Vân,Tô Ngọc Vân,71,3,,18,152.63,49,191.21,1,,3,
-hn,street,thanhxuan|Tô Vĩnh Diện,Tô Vĩnh Diện,35,16,183.73,8,,11,127.95,1,,15,187.03
+hn,street,hadong|Tô Hiệu,Tô Hiệu,83,27,144.25,16,65.32,37,80.05,8,,22,154.84
+hn,street,tayho|Tô Ngọc Vân,Tô Ngọc Vân,71,3,,18,152.62,49,191.2,1,,3,
+hn,street,thanhxuan|Tô Vĩnh Diện,Tô Vĩnh Diện,35,16,183.73,8,,11,127.94,1,,15,187.02
 hn,street,dongda|Tôn Đức Thắng - Phường Hàng Bột - Đống Đa - Hà Nội,Tôn Đức Thắng - Phường Hàng Bột - Đống Đa - Hà Nội,6,0,,0,,6,,0,,0,
-hn,street,longbien|Trạm,Trạm,36,25,135.74,5,,4,,11,108.42,16,146.15
-hn,street,caugiay|Trần Bình,Trần Bình,32,9,,11,90.58,11,134.82,2,,8,
+hn,street,longbien|Trạm,Trạm,36,25,135.73,5,,4,,11,108.41,16,146.15
+hn,street,caugiay|Trần Bình,Trần Bình,32,9,,11,90.58,11,134.81,2,,8,
 hn,street,namtuliem|Trần Bình,Trần Bình,15,8,,2,,3,,4,,6,
-hn,street,bactuliem|Trần Cung,Trần Cung,33,18,148.63,3,,10,80.93,9,,11,160.84
+hn,street,bactuliem|Trần Cung,Trần Cung,33,18,148.62,3,,10,80.93,9,,11,160.83
 hn,street,caugiay|Trần Cung,Trần Cung,20,8,,5,,7,,1,,7,
-hn,street,haibatrung|Trần Đại Nghĩa,Trần Đại Nghĩa,81,32,199.58,14,85.55,33,114.1,10,147.57,24,222.09
-hn,street,caugiay|Trần Đăng Ninh,Trần Đăng Ninh,37,10,208.12,15,137.39,12,157.59,0,,10,208.12
+hn,street,haibatrung|Trần Đại Nghĩa,Trần Đại Nghĩa,81,32,199.57,14,85.55,33,114.09,10,147.56,24,222.08
+hn,street,caugiay|Trần Đăng Ninh,Trần Đăng Ninh,37,10,208.11,15,137.38,12,157.59,0,,10,208.11
 hn,street,hadong|Trần Đăng Ninh,Trần Đăng Ninh,18,8,,4,,3,,5,,6,
 hn,street,hoangmai|Trần Điền,Trần Điền,6,5,,0,,1,,1,,4,
-hn,street,caugiay|Trần Duy Hưng,Trần Duy Hưng,99,33,224.13,34,118.84,30,145.0,10,183.34,25,243.4
+hn,street,caugiay|Trần Duy Hưng,Trần Duy Hưng,99,33,224.13,34,118.83,30,145.0,10,183.33,25,243.4
 hn,street,namtuliem|Trần Hữu Dực,Trần Hữu Dực,10,1,,5,,0,,4,,1,
-hn,street,dongda|Trần Hữu Tước,Trần Hữu Tước,25,2,,6,,16,94.53,1,,2,
-hn,street,caugiay|Trần Kim Xuyến,Trần Kim Xuyến,23,15,264.2,6,,2,,2,,13,270.82
-hn,street,haibatrung|Trần Nhân Tông,Trần Nhân Tông,15,1,,1,,13,261.48,1,,0,
+hn,street,dongda|Trần Hữu Tước,Trần Hữu Tước,25,2,,6,,16,94.52,1,,2,
+hn,street,caugiay|Trần Kim Xuyến,Trần Kim Xuyến,23,15,264.19,6,,2,,2,,13,270.81
+hn,street,haibatrung|Trần Nhân Tông,Trần Nhân Tông,15,1,,1,,13,261.47,1,,0,
 hn,street,hoankiem|Trần Nhật Duật,Trần Nhật Duật,5,1,,0,,3,,1,,1,
 hn,street,badinh|Trần Phú,Trần Phú,7,2,,3,,2,,2,,0,
-hn,street,hadong|Trần Phú,Trần Phú,128,48,174.16,28,74.0,50,85.97,24,188.85,26,154.29
-hn,street,dongda|Trần Quang Diệu,Trần Quang Diệu,56,16,267.83,21,132.67,16,131.32,8,,11,280.96
-hn,street,caugiay|Trần Quốc Hoàn,Trần Quốc Hoàn,62,27,206.75,14,124.47,19,148.52,12,185.01,17,211.49
+hn,street,hadong|Trần Phú,Trần Phú,128,48,174.15,28,74.0,50,85.97,24,188.84,26,154.28
+hn,street,dongda|Trần Quang Diệu,Trần Quang Diệu,56,16,267.82,21,132.66,16,131.31,8,,11,280.94
+hn,street,caugiay|Trần Quốc Hoàn,Trần Quốc Hoàn,62,27,206.74,14,124.47,19,148.52,12,185.01,17,211.48
 hn,street,hoankiem|Trần Quốc Toản,Trần Quốc Toản,10,4,,4,,2,,1,,3,
 hn,street,caugiay|Trần Quốc Vượng,Trần Quốc Vượng,26,6,,3,,16,85.99,3,,4,
 hn,street,dongda|Trần Quý Cáp,Trần Quý Cáp,16,5,,2,,9,,0,,5,
 hn,street,caugiay|Trần Quý Kiên,Trần Quý Kiên,14,6,,3,,5,,2,,4,
-hn,street,caugiay|Trần Thái Tông,Trần Thái Tông,103,23,204.46,21,134.21,57,165.84,10,192.0,15,206.11
+hn,street,caugiay|Trần Thái Tông,Trần Thái Tông,103,23,204.45,21,134.2,57,165.83,10,191.99,15,206.1
 hn,street,hoangmai|Trần Thủ Độ,Trần Thủ Độ,12,9,,1,,2,,5,,4,
-hn,street,thanhtri|Trần Thủ Độ,Trần Thủ Độ,23,1,,9,,13,99.87,0,,1,
+hn,street,thanhtri|Trần Thủ Độ,Trần Thủ Độ,23,1,,9,,13,99.86,0,,1,
 hn,street,badinh|Trấn Vũ,Trấn Vũ,14,1,,4,,9,,0,,1,
 hn,street,caugiay|Trần Vỹ,Trần Vỹ,14,4,,8,,2,,2,,2,
 hn,street,haibatrung|Trần Xuân Soạn,Trần Xuân Soạn,6,4,,1,,1,,3,,1,
 hn,street,gialam|Thị trấn Trâu Quỳ,Thị trấn Trâu Quỳ,93,18,153.27,71,50.11,2,,9,,11,140.09
-hn,street,thanhtri|Triều Khúc,Triều Khúc,58,5,,27,65.81,26,86.5,2,,3,
+hn,street,thanhtri|Triều Khúc,Triều Khúc,58,5,,27,65.8,26,86.5,2,,3,
 hn,street,thanhxuan|Triều Khúc,Triều Khúc,67,8,,32,65.0,27,83.42,2,,6,
-hn,street,haibatrung|Triệu Việt Vương,Triệu Việt Vương,49,3,,10,222.9,36,248.88,0,,3,
-hn,street,tayho|Trịnh Công Sơn,Trịnh Công Sơn,18,4,,1,,13,171.64,1,,3,
-hn,street,hoangmai|Trịnh Đình Cửu,Trịnh Đình Cửu,13,10,192.04,1,,2,,2,,8,
+hn,street,haibatrung|Triệu Việt Vương,Triệu Việt Vương,49,3,,10,222.89,36,248.87,0,,3,
+hn,street,tayho|Trịnh Công Sơn,Trịnh Công Sơn,18,4,,1,,13,171.63,1,,3,
+hn,street,hoangmai|Trịnh Đình Cửu,Trịnh Đình Cửu,13,10,192.03,1,,2,,2,,8,
 hn,street,namtuliem|Trịnh Văn Bô,Trịnh Văn Bô,16,8,,0,,8,,4,,4,
 hn,street,badinh|Trúc Bạch,Trúc Bạch,11,3,,3,,4,,1,,3,
-hn,street,caugiay|Trung Kính,Trung Kính,183,59,215.46,84,117.53,35,152.68,11,176.6,53,218.97
+hn,street,caugiay|Trung Kính,Trung Kính,183,59,215.46,84,117.53,35,152.67,11,176.6,53,218.97
 hn,street,dongda|Trung Liệt,Trung Liệt,11,4,,4,,3,,2,,2,
-hn,street,dongda|Trung Phụng,Trung Phụng,24,16,196.53,0,,8,,5,,11,221.34
+hn,street,dongda|Trung Phụng,Trung Phụng,24,16,196.52,0,,8,,5,,11,221.33
 hn,street,caugiay|Trương Công Giai,Trương Công Giai,10,8,,0,,2,,1,,7,
 hn,street,longbien|Trường Lâm,Trường Lâm,11,7,,0,,3,,3,,5,
 hn,street,donganh|Trường Sa,Trường Sa,5,4,,1,,0,,0,,4,
-hn,street,longbien|Tư Đình,Tư Đình,40,27,148.56,2,,10,79.55,9,,19,150.82
-hn,street,tayho|Từ Hoa,Từ Hoa,25,6,,4,,15,212.82,1,,5,
+hn,street,longbien|Tư Đình,Tư Đình,40,27,148.56,2,,10,79.54,9,,19,150.82
+hn,street,tayho|Từ Hoa,Từ Hoa,25,6,,4,,15,212.8,1,,5,
 hn,street,thanhtri|Tự Khoát,Tự Khoát,9,1,,2,,6,,1,,0,
-hn,street,tayho|Tứ Liên,Tứ Liên,43,20,170.27,4,,19,88.51,6,,14,175.89
+hn,street,tayho|Tứ Liên,Tứ Liên,43,20,170.27,4,,19,88.51,6,,14,175.88
 hn,street,haibatrung|Tuệ Tĩnh,Tuệ Tĩnh,15,2,,5,,7,,2,,1,
 hn,street,thanhtri|Tựu Liệt,Tựu Liệt,55,8,,20,33.97,27,57.64,0,,8,
 hn,street,quocoai|Vai Réo,Vai Réo,5,4,,1,,0,,0,,4,
 hn,street,badinh|Vạn Bảo,Vạn Bảo,39,5,,15,136.73,19,152.09,2,,3,
-hn,street,badinh|Văn Cao,Văn Cao,71,23,190.58,36,112.62,9,,7,,19,198.4
-hn,street,haibatrung|Vân Đồn,Vân Đồn,21,3,,1,,17,84.37,0,,3,
+hn,street,badinh|Văn Cao,Văn Cao,71,23,190.57,36,112.62,9,,7,,19,198.39
+hn,street,haibatrung|Vân Đồn,Vân Đồn,21,3,,1,,17,84.36,0,,3,
 hn,street,gialam|Xã Văn Đức,Xã Văn Đức,7,0,,7,,0,,0,,0,
 hn,street,haibatrung|Vân Hồ 2,Vân Hồ 2,9,0,,8,,1,,0,,0,
 hn,street,haibatrung|Vân Hồ 3,Vân Hồ 3,6,2,,3,,1,,0,,2,
@@ -913,8 +913,8 @@ hn,street,bavi|Xã Vân Hòa,Xã Vân Hòa,7,1,,6,,0,,0,,1,
 hn,street,dongda|Văn Hương,Văn Hương,5,0,,1,,4,,0,,0,
 hn,street,hadong|Văn La,Văn La,21,5,,9,,5,,3,,4,
 hn,street,dongda|Văn Miếu,Văn Miếu,11,4,,2,,5,,0,,4,
-hn,street,badinh|Vạn Phúc,Vạn Phúc,33,8,,12,170.01,12,116.75,3,,6,
-hn,street,hadong|Vạn Phúc,Vạn Phúc,96,43,155.16,37,64.96,15,87.42,6,,38,158.28
+hn,street,badinh|Vạn Phúc,Vạn Phúc,33,8,,12,170.0,12,116.75,3,,6,
+hn,street,hadong|Vạn Phúc,Vạn Phúc,96,43,155.15,37,64.96,15,87.42,6,,38,158.27
 hn,street,thanhtri|Vạn Phúc,Vạn Phúc,21,0,,11,18.29,10,19.33,0,,0,
 hn,street,bactuliem|Văn Trì,Văn Trì,6,4,,0,,2,,3,,1,
 hn,street,donganh|Vân Trì,Vân Trì,8,1,,4,,3,,1,,0,
@@ -926,29 +926,29 @@ hn,street,hoangmai|Vĩnh Hưng,Vĩnh Hưng,51,19,112.64,19,40.34,9,,6,,17,119.46
 hn,street,donganh|Xã Vĩnh Ngọc,Xã Vĩnh Ngọc,7,0,,7,,0,,0,,0,
 hn,street,thanhtri|Vĩnh Ninh,Vĩnh Ninh,20,1,,1,,18,36.02,0,,1,
 hn,street,thanhtri|Vĩnh Quỳnh,Vĩnh Quỳnh,8,3,,1,,4,,0,,3,
-hn,street,haibatrung|Vĩnh Tuy,Vĩnh Tuy,35,8,,9,,16,96.15,3,,7,
+hn,street,haibatrung|Vĩnh Tuy,Vĩnh Tuy,35,8,,9,,16,96.14,3,,7,
 hn,street,caugiay|Võ Chí Công,Võ Chí Công,59,11,204.62,40,86.73,7,,1,,11,204.62
-hn,street,tayho|Võ Chí Công,Võ Chí Công,128,23,190.35,31,107.04,67,118.68,13,176.45,17,172.21
+hn,street,tayho|Võ Chí Công,Võ Chí Công,128,23,190.34,31,107.04,67,118.68,13,176.44,17,172.2
 hn,street,donganh|Võ Nguyên Giáp,Võ Nguyên Giáp,12,3,,4,,5,,3,,0,
 hn,street,socson|Võ Nguyên Giáp,Võ Nguyên Giáp,8,0,,7,,0,,1,,0,
-hn,street,haibatrung|Võ Thị Sáu,Võ Thị Sáu,35,9,,10,77.13,14,111.22,3,,8,
-hn,street,dongda|Võ Văn Dũng,Võ Văn Dũng,28,7,,2,,10,173.84,13,218.83,3,
+hn,street,haibatrung|Võ Thị Sáu,Võ Thị Sáu,35,9,,10,77.13,14,111.21,3,,8,
+hn,street,dongda|Võ Văn Dũng,Võ Văn Dũng,28,7,,2,,10,173.83,13,218.82,3,
 hn,street,donganh|Võ Văn Kiệt,Võ Văn Kiệt,8,1,,6,,1,,1,,0,
 hn,street,gialam|Voi Phục,Voi Phục,10,0,,9,,1,,0,,0,
-hn,street,haibatrung|Vọng,Vọng,61,19,197.69,31,81.66,10,106.32,3,,17,194.2
+hn,street,haibatrung|Vọng,Vọng,61,19,197.68,31,81.66,10,106.32,3,,17,194.19
 hn,street,hoankiem|Vọng Hà,Vọng Hà,8,2,,2,,4,,2,,0,
 hn,street,donganh|Xã Võng La,Xã Võng La,17,0,,17,21.76,0,,0,,0,
 hn,street,longbien|Vũ Đức Thận,Vũ Đức Thận,11,9,,1,,1,,2,,7,
 hn,street,thanhxuan|Vũ Hữu,Vũ Hữu,10,1,,3,,6,,0,,1,
 hn,street,thanhtri|Vũ Lăng,Vũ Lăng,22,1,,0,,21,81.44,0,,1,
-hn,street,tayho|Vũ Miện,Vũ Miện,49,5,,1,,42,193.66,3,,3,
-hn,street,dongda|Vũ Ngọc Phan,Vũ Ngọc Phan,56,9,,2,,44,115.82,4,,6,
-hn,street,caugiay|Vũ Phạm Hàm,Vũ Phạm Hàm,39,21,224.8,12,119.96,6,,5,,16,235.78
+hn,street,tayho|Vũ Miện,Vũ Miện,49,5,,1,,42,193.65,3,,3,
+hn,street,dongda|Vũ Ngọc Phan,Vũ Ngọc Phan,56,9,,2,,44,115.81,4,,6,
+hn,street,caugiay|Vũ Phạm Hàm,Vũ Phạm Hàm,39,21,224.8,12,119.95,6,,5,,16,235.77
 hn,street,dongda|Vũ Thạnh,Vũ Thạnh,27,3,,0,,24,104.74,0,,3,
-hn,street,hadong|Vũ Trọng Khánh,Vũ Trọng Khánh,17,12,171.48,2,,3,,4,,8,
-hn,street,thanhxuan|Vũ Trọng Phụng,Vũ Trọng Phụng,48,16,225.9,7,,24,139.73,6,,11,237.64
-hn,street,longbien|Vũ Xuân Thiều,Vũ Xuân Thiều,41,12,133.58,22,52.02,7,,6,,6,
-hn,street,thanhxuan|Vương Thừa Vũ,Vương Thừa Vũ,106,35,191.4,39,84.18,31,111.44,9,,27,206.8
+hn,street,hadong|Vũ Trọng Khánh,Vũ Trọng Khánh,17,12,171.47,2,,3,,4,,8,
+hn,street,thanhxuan|Vũ Trọng Phụng,Vũ Trọng Phụng,48,16,225.89,7,,24,139.73,6,,11,237.63
+hn,street,longbien|Vũ Xuân Thiều,Vũ Xuân Thiều,41,12,133.57,22,52.02,7,,6,,6,
+hn,street,thanhxuan|Vương Thừa Vũ,Vương Thừa Vũ,106,35,191.39,39,84.18,31,111.44,9,,27,206.79
 hn,street,hadong|Xốm,Xốm,11,0,,1,,10,58.37,0,,0,
 hn,street,gialam|Xóm 1,Xóm 1,6,0,,6,,0,,0,,0,
 hn,street,gialam|Xóm 5,Xóm 5,8,0,,7,,1,,0,,0,
@@ -964,7 +964,7 @@ hn,street,gialam|Yên Hà,Yên Hà,13,0,,6,,6,,1,,0,
 hn,street,haibatrung|Yên Lạc,Yên Lạc,78,9,,44,71.58,25,90.24,2,,7,
 hn,street,hadong|Yên Lộ,Yên Lộ,27,6,,14,39.71,7,,3,,3,
 hn,street,hoaiduc|Yên Lũng,Yên Lũng,6,3,,1,,2,,0,,3,
-hn,street,hadong|Yên Nghĩa,Yên Nghĩa,40,17,116.45,12,32.46,10,45.15,2,,16,125.33
+hn,street,hadong|Yên Nghĩa,Yên Nghĩa,40,17,116.44,12,32.46,10,45.15,2,,16,125.33
 hn,street,badinh|Yên Ninh,Yên Ninh,10,2,,5,,3,,0,,2,
 hn,street,badinh|Yên Phụ,Yên Phụ,11,1,,0,,10,144.35,1,,0,
 hn,street,tayho|Yên Phụ,Yên Phụ,73,5,,15,111.66,51,121.82,4,,3,

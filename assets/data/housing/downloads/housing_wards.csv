@@ -32,10 +32,10 @@ hn,00340,Phường Yên Sở,10,16,0.8756,186.21,105.8568,20.95558,Quận Hoàng
 hn,00352,Phường Phương Liệt,167,176,1.1627,249.44,105.83148,20.99338,Quận Thanh Xuân,listings,Apartment mid-market
 hn,00364,Phường Khương Đình,288,330,1.1152,234.67,105.8134,20.99077,Quận Thanh Xuân,listings,Apartment mid-market
 hn,00367,Phường Thanh Xuân,172,270,1.2542,205.8,105.8054,20.9991,Quận Thanh Xuân,listings,Apartment mid-market
-hn,00376,Xã Sóc Sơn,3,3,,90.0,105.84982,21.24542,Huyện Sóc Sơn,listings,
-hn,00382,Xã Kim Anh,3,3,,20.04,105.77368,21.29564,Huyện Sóc Sơn,listings,
-hn,00385,Xã Trung Giã,1,1,,9.27,105.83164,21.33151,Huyện Sóc Sơn,listings,
-hn,00430,Xã Đa Phúc,1,1,,25.0,105.91297,21.2473,Huyện Sóc Sơn,listings,
+hn,00376,Xã Sóc Sơn,3,3,,,105.84982,21.24542,Huyện Sóc Sơn,listings,
+hn,00382,Xã Kim Anh,3,3,,,105.77368,21.29564,Huyện Sóc Sơn,listings,
+hn,00385,Xã Trung Giã,1,1,,,105.83164,21.33151,Huyện Sóc Sơn,listings,
+hn,00430,Xã Đa Phúc,1,1,,,105.91297,21.2473,Huyện Sóc Sơn,listings,
 hn,00433,Xã Nội Bài,0,0,,,105.77355,21.23599,Huyện Sóc Sơn,listings,
 hn,00454,Xã Đông Anh,34,49,0.6301,100.0,105.8758,21.11003,Huyện Đông Anh,listings,Peripheral growth
 hn,00466,Xã Phúc Thịnh,32,32,0.4136,59.69,105.8087,21.15892,Huyện Đông Anh,listings,Peripheral growth
@@ -62,9 +62,9 @@ hn,00679,Xã Ngọc Hồi,7,7,0.9262,242.42,105.83358,20.91232,Huyện Thanh Tr�
 hn,00685,Xã Nam Phù,8,8,0.5572,107.68,105.88654,20.919,Huyện Thanh Trì,listings,Peripheral growth
 hn,04930,Xã Yên Xuân,26,26,0.1927,34.5,105.47912,20.97374,Huyện Thạch Thất,listings,Peripheral growth
 hn,08974,Xã Quang Minh,10,10,0.2944,50.75,105.75292,21.1989,Huyện Mê Linh,listings,
-hn,08980,Xã Yên Lãng,1,1,,23.33,105.66419,21.17151,Huyện Mê Linh,listings,
-hn,08995,Xã Tiến Thắng,1,1,,24.75,105.68505,21.20753,Huyện Mê Linh,listings,
-hn,09022,Xã Mê Linh,4,4,,62.5,105.73459,21.14638,Huyện Mê Linh,listings,
+hn,08980,Xã Yên Lãng,1,1,,,105.66419,21.17151,Huyện Mê Linh,listings,
+hn,08995,Xã Tiến Thắng,1,1,,,105.68505,21.20753,Huyện Mê Linh,listings,
+hn,09022,Xã Mê Linh,4,4,,,105.73459,21.14638,Huyện Mê Linh,listings,
 hn,09552,Phường Kiến Hưng,91,97,0.9654,258.0,105.77519,20.95425,Quận Hà Đông,listings,Apartment mid-market
 hn,09556,Phường Hà Đông,604,674,1.0439,222.36,105.77798,20.97447,Quận Hà Đông,listings,Apartment mid-market
 hn,09562,Phường Yên Nghĩa,49,58,0.6156,125.21,105.73732,20.93809,Quận Hà Đông,listings,Apartment mid-market
@@ -76,26 +76,26 @@ hn,09619,Xã Quảng Oai,0,0,,,105.43183,21.18216,Huyện Ba Vì,listings,
 hn,09634,Xã Cổ Đô,0,0,,,105.3981,21.26644,Huyện Ba Vì,gadm,
 hn,09661,Xã Minh Châu,0,0,,,105.45203,21.21211,Huyện Ba Vì,gadm,
 hn,09664,Xã Vật Lại,0,0,,,105.37992,21.21206,Huyện Ba Vì,gadm,
-hn,09676,Xã Bất Bạt,4,4,,9.0,105.32953,21.15867,Huyện Ba Vì,listings,
-hn,09694,Xã Suối Hai,1,1,,9.0,105.37396,21.12495,Huyện Ba Vì,listings,
-hn,09700,Xã Ba Vì,2,2,,10.0,105.33836,21.06004,Huyện Ba Vì,listings,
-hn,09706,Xã Yên Bài,2,2,,14.01,105.41871,21.05816,Huyện Ba Vì,listings,
-hn,09715,Xã Phúc Thọ,4,4,,23.47,105.54641,21.1073,Huyện Phúc Thọ,listings,
+hn,09676,Xã Bất Bạt,4,4,,,105.32953,21.15867,Huyện Ba Vì,listings,
+hn,09694,Xã Suối Hai,1,1,,,105.37396,21.12495,Huyện Ba Vì,listings,
+hn,09700,Xã Ba Vì,2,2,,,105.33836,21.06004,Huyện Ba Vì,listings,
+hn,09706,Xã Yên Bài,2,2,,,105.41871,21.05816,Huyện Ba Vì,listings,
+hn,09715,Xã Phúc Thọ,4,4,,,105.54641,21.1073,Huyện Phúc Thọ,listings,
 hn,09739,Xã Phúc Lộc,5,5,0.1521,21.19,105.57173,21.14528,Huyện Phúc Thọ,listings,
-hn,09772,Xã Hát Môn,3,3,,36.23,105.62,21.08895,Huyện Phúc Thọ,listings,
-hn,09784,Xã Đan Phượng,4,5,,85.0,105.6685,21.09448,Huyện Đan Phượng,listings,
-hn,09787,Xã Liên Minh,2,2,,91.25,105.65057,21.13092,Huyện Đan Phượng,listings,
+hn,09772,Xã Hát Môn,3,3,,,105.62,21.08895,Huyện Phúc Thọ,listings,
+hn,09784,Xã Đan Phượng,4,5,,,105.6685,21.09448,Huyện Đan Phượng,listings,
+hn,09787,Xã Liên Minh,2,2,,,105.65057,21.13092,Huyện Đan Phượng,listings,
 hn,09817,Xã Ô Diên,38,38,0.6028,176.92,105.71012,21.10581,Huyện Đan Phượng,listings,
 hn,09832,Xã Hoài Đức,56,58,0.6332,131.82,105.7064,21.06152,Huyện Hoài Đức,listings,Peripheral growth
-hn,09856,Xã Dương Hoà,3,3,,100.0,105.67126,21.04834,Huyện Hoài Đức,listings,Peripheral growth
+hn,09856,Xã Dương Hoà,3,3,,,105.67126,21.04834,Huyện Hoài Đức,listings,Peripheral growth
 hn,09871,Xã Sơn Đồng,17,20,0.7126,152.5,105.70857,21.02693,Huyện Hoài Đức,listings,Peripheral growth
 hn,09877,Xã An Khánh,30,50,0.6621,111.47,105.70827,20.98334,Huyện Hoài Đức,listings,Peripheral growth
 hn,09886,Phường Dương Nội,73,90,0.9145,178.0,105.74995,20.97446,Quận Hà Đông,listings,Apartment mid-market
-hn,09895,Xã Quốc Oai,4,4,,31.56,105.65243,21.00845,Huyện Quốc Oai,listings,
-hn,09910,Xã Kiều Phú,1,1,,82.3,105.60238,20.97455,Huyện Quốc Oai,listings,
+hn,09895,Xã Quốc Oai,4,4,,,105.65243,21.00845,Huyện Quốc Oai,listings,
+hn,09910,Xã Kiều Phú,1,1,,,105.60238,20.97455,Huyện Quốc Oai,listings,
 hn,09931,Xã Hưng Đạo,11,11,0.3015,60.71,105.65778,20.96977,Huyện Quốc Oai,listings,
 hn,09952,Xã Phú Cát,36,36,0.1417,24.75,105.55676,20.94948,Huyện Quốc Oai,listings,
-hn,09955,Xã Thạch Thất,2,2,,22.59,105.56207,21.06644,Huyện Thạch Thất,listings,Peripheral growth
+hn,09955,Xã Thạch Thất,2,2,,,105.56207,21.06644,Huyện Thạch Thất,listings,Peripheral growth
 hn,09982,Xã Hạ Bằng,23,23,0.1538,28.75,105.57108,21.01633,Huyện Thạch Thất,listings,Peripheral growth
 hn,09988,Xã Hoà Lạc,17,19,0.1755,33.0,105.5064,21.01365,Huyện Thạch Thất,listings,Peripheral growth
 hn,10003,Xã Tây Phương,0,0,,,105.6118,21.03969,Huyện Thạch Thất,listings,Peripheral growth
@@ -103,27 +103,27 @@ hn,10015,Phường Chương Mỹ,28,28,0.3981,98.33,105.70264,20.92537,Quận H�
 hn,10030,Xã Phú Nghĩa,0,0,,,105.63952,20.91818,Huyện Chương Mỹ,listings,
 hn,10045,Xã Xuân Mai,5,5,0.1032,17.0,105.6026,20.86078,Huyện Chương Mỹ,listings,
 hn,10072,Xã Quảng Bị,0,0,,,105.69911,20.87184,Huyện Chương Mỹ,gadm,
-hn,10081,Xã Trần Phú,2,2,,30.0,105.66267,20.83694,Huyện Chương Mỹ,listings,
+hn,10081,Xã Trần Phú,2,2,,,105.66267,20.83694,Huyện Chương Mỹ,listings,
 hn,10096,Xã Hoà Phú,0,0,,,105.72496,20.83195,Huyện Chương Mỹ,gadm,
-hn,10114,Xã Thanh Oai,2,2,,26.29,105.76777,20.84417,Thanh Oai,listings,
-hn,10126,Xã Bình Minh,2,2,,77.46,105.75763,20.90472,Thanh Oai,listings,
-hn,10144,Xã Tam Hưng,2,2,,105.09,105.79334,20.87862,Thanh Oai,listings,
-hn,10180,Xã Dân Hoà,2,2,,45.2,105.79442,20.81048,Thanh Oai,listings,
-hn,10183,Xã Thường Tín,3,3,,50.0,105.84458,20.87002,Huyện Thường Tín,listings,
-hn,10210,Xã Hồng Vân,1,1,,59.65,105.89884,20.87932,Huyện Thường Tín,listings,
-hn,10231,Xã Thượng Phúc,1,1,,27.27,105.84782,20.82983,Huyện Thường Tín,listings,
+hn,10114,Xã Thanh Oai,2,2,,,105.76777,20.84417,Thanh Oai,listings,
+hn,10126,Xã Bình Minh,2,2,,,105.75763,20.90472,Thanh Oai,listings,
+hn,10144,Xã Tam Hưng,2,2,,,105.79334,20.87862,Thanh Oai,listings,
+hn,10180,Xã Dân Hoà,2,2,,,105.79442,20.81048,Thanh Oai,listings,
+hn,10183,Xã Thường Tín,3,3,,,105.84458,20.87002,Huyện Thường Tín,listings,
+hn,10210,Xã Hồng Vân,1,1,,,105.89884,20.87932,Huyện Thường Tín,listings,
+hn,10231,Xã Thượng Phúc,1,1,,,105.84782,20.82983,Huyện Thường Tín,listings,
 hn,10237,Xã Chương Dương,5,5,0.2361,37.0,105.8981,20.83521,Huyện Thường Tín,listings,
 hn,10273,Xã Phú Xuyên,0,0,,,105.92298,20.764,Huyện Phú Xuyên,gadm,
-hn,10279,Xã Phượng Dực,1,1,,25.32,105.8421,20.77201,Phú Xuyên,listings,
+hn,10279,Xã Phượng Dực,1,1,,,105.8421,20.77201,Phú Xuyên,listings,
 hn,10330,Xã Chuyên Mỹ,0,0,,,105.88123,20.71559,Phú Xuyên,listings,
 hn,10342,Xã Đại Xuyên,0,0,,,105.95331,20.69722,Phú Xuyên,listings,
 hn,10354,Xã Vân Đình,5,5,0.2207,29.81,105.77493,20.73624,Ứng Hòa,listings,
 hn,10369,Xã Ứng Thiên,5,5,0.1875,25.32,105.77081,20.77317,Ứng Hòa,listings,
-hn,10402,Xã Ứng Hoà,4,4,,21.5,105.84045,20.69246,Ứng Hòa,listings,
+hn,10402,Xã Ứng Hoà,4,4,,,105.84045,20.69246,Ứng Hòa,listings,
 hn,10417,Xã Hoà Xá,0,0,,,105.79981,20.66701,Ứng Hòa,listings,
-hn,10441,Xã Mỹ Đức,1,1,,10.0,105.69743,20.65445,Huyện Mỹ Đức,listings,
-hn,10459,Xã Phúc Sơn,1,1,,6.07,105.68395,20.78138,Huyện Mỹ Đức,listings,
-hn,10465,Xã Hồng Sơn,2,2,,24.46,105.715,20.71591,Huyện Mỹ Đức,listings,
+hn,10441,Xã Mỹ Đức,1,1,,,105.69743,20.65445,Huyện Mỹ Đức,listings,
+hn,10459,Xã Phúc Sơn,1,1,,,105.68395,20.78138,Huyện Mỹ Đức,listings,
+hn,10465,Xã Hồng Sơn,2,2,,,105.715,20.71591,Huyện Mỹ Đức,listings,
 hcm,25747,Phường Thủ Dầu Một,0,0,,,106.66431,10.96819,Thành phố Thủ Dầu Một,gadm,
 hcm,25750,Phường Phú Lợi,0,0,,,106.68058,10.98775,Thành phố Thủ Dầu Một,gadm,
 hcm,25760,Phường Bình Dương,0,0,,,106.68906,11.05485,Thành phố Thủ Dầu Một,gadm,
@@ -249,6 +249,6 @@ hcm,27637,Xã Bình Chánh,96,99,0.0913,11.5,106.59626,10.67297,Huyện Bình Ch
 hcm,27655,Xã Nhà Bè,366,449,0.668,75.76,106.71493,10.69521,Huyện Nhà Bè,listings,Apartment mid-market
 hcm,27658,Xã Hiệp Phước,57,58,0.4194,48.59,106.7512,10.6349,Huyện Nhà Bè,listings,Apartment mid-market
 hcm,27664,Xã Cần Giờ,7,8,0.3923,72.08,106.9006,10.45436,Huyện Cần Giờ,listings,
-hcm,27667,Xã Bình Khánh,3,3,,24.21,106.87914,10.59555,Huyện Cần Giờ,listings,
-hcm,27673,Xã An Thới Đông,1,1,,8.42,106.80659,10.50726,Huyện Cần Giờ,listings,
+hcm,27667,Xã Bình Khánh,3,3,,,106.87914,10.59555,Huyện Cần Giờ,listings,
+hcm,27673,Xã An Thới Đông,1,1,,,106.80659,10.50726,Huyện Cần Giờ,listings,
 hcm,27676,Xã Thạnh An,0,0,,,106.97651,10.53827,Huyện Cần Giờ,gadm,

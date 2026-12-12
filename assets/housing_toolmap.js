@@ -2,7 +2,8 @@
    o = {lon, lat, zoom, home: label, pts: [{lon, lat, n (1-5 for the similar listings, 0 for other listings nearby), card}]}.
    The map flies to the chosen place (the centre of the ward); the similar
    listings are numbered as in the table, other listings of the same type nearby are small dots; hover or tap for a card.
-   Listing coordinates are rounded to 0.01 degree, so points that share one are spread on a small spiral.
+   Listing coordinates are rounded to 0.01 degree, so points that share one are spread on a small spiral, and a point that the
+   rounding drops on water (West Lake, a river) is moved to the nearest dry spot within about 1 km once the map has drawn (dry()).
    Needs housing_core.js and housing_mapbase.js (MapLibre loader and base style). */
 (function () {
   "use strict";
@@ -97,12 +98,32 @@
       });
       map.on("movestart", function () { if (!H.touch) H.tip.hide(); });
     }
-    function draw() {
-      if (!map || !last) return;
-      pts = spread(last.pts.slice());
+    function setPts() {
       map.getSource("tm").setData({ type: "FeatureCollection", features: pts.map(function (p, i) {
         return { type: "Feature", id: i, properties: { n: p.n || 0, i: i }, geometry: { type: "Point", coordinates: [p.x, p.y] } };
       }) });
+    }
+    function dry() {   // rounding to 0.01 degree can put a listing in a lake; move it to the nearest dry point (spiral of 60 m steps, at most about 1 km)
+      var W = map.getStyle().layers.filter(function (l) { return l["source-layer"] === "water" && l.type === "fill"; }).map(function (l) { return l.id; });
+      if (!W.length) return;
+      var cv = map.getCanvas(), w = cv.clientWidth, h = cv.clientHeight, moved = 0;
+      function wet(lon, lat) { var q = map.project([lon, lat]); if (q.x < 0 || q.y < 0 || q.x > w || q.y > h) return false; return map.queryRenderedFeatures([q.x, q.y], { layers: W }).length > 0; }
+      pts.forEach(function (p) {
+        if (p.dry || !wet(p.x, p.y)) { p.dry = 1; return; }
+        var c = Math.cos(p.y * Math.PI / 180);
+        for (var j = 1; j <= 60; j++) {
+          var a = j * 2.4, r = 0.00055 * Math.sqrt(j) * 1.9, x = p.x + r * Math.cos(a) / c, y = p.y + r * Math.sin(a);
+          if (!wet(x, y)) { p.x = x; p.y = y; moved++; break; }
+        }
+        p.dry = 1;
+      });
+      if (moved) setPts();
+    }
+    function draw() {
+      if (!map || !last) return;
+      pts = spread(last.pts.map(function (p) { var q = {}; for (var k in p) q[k] = p[k]; return q; }));
+      setPts();
+      map.once("idle", dry);
       map.getSource("tm-home").setData({ type: "FeatureCollection", features: [{ type: "Feature", properties: {}, geometry: { type: "Point", coordinates: [last.lon, last.lat] } }] });
       var key = last.lon.toFixed(4) + last.lat.toFixed(4) + last.zoom;
       if (key !== draw.key) { draw.key = key; map.flyTo({ center: [last.lon, last.lat], zoom: last.zoom, duration: H.reduced() ? 0 : 900, essential: true }); }

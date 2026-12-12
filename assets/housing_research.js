@@ -54,7 +54,7 @@
       zero: " Khoảng tin cậy chứa số 0.", impr: " Ước lượng chưa chính xác: khoảng tin cậy không loại được chênh lệch 10% theo cả hai chiều.",
       pre: " Trước khai trương, kiểm định đồng thời bác bỏ giả thuyết hai vành cùng xu hướng (p {p}), nên phép so sánh yếu.", preOk: " Trước khai trương, kiểm định đồng thời không bác bỏ giả thuyết cùng xu hướng (p {p}), nhưng từng nửa năm vẫn có thể khác 0, như trên biểu đồ.",
       srcE: "Nguồn: tin rao trên batdongsan.com.vn, mogi.vn và alonhadat.com.vn, 2019 đến 2026; ga từ OpenStreetMap; ngày khai trương ở phần phương pháp; tác giả tính toán.",
-      noteE: "Giá rao cách tuyến 0–1 và 1–2 km so với vành 2–4 km, theo nửa năm tính từ ngày khai trương (mốc: nửa năm trước đó). Giá có thể đã đổi trước mốc, nên ước lượng phù hợp với, chứ không chứng minh, một thay đổi giá. Phương pháp: mục Về dữ liệu.",
+      noteE: "Giá rao cách tuyến 0–1 và 1–2 km so với vành 2–4 km, theo nửa năm tính từ ngày khai trương (mốc: nửa năm trước đó). Giá có thể đã đổi trước mốc, nên ước lượng chỉ phù hợp với một thay đổi giá, chưa đủ để kết luận về nó. Phương pháp: mục Về dữ liệu.",
       nums: "Số liệu của biểu đồ", band: "Vành", post: "Sau khai trương, trung bình", prep: "Kiểm định trước khai trương, p",
       srcM: "Nguồn: ga từ OpenStreetMap; vành: khoảng cách tới ga gần nhất của tuyến.",
       noteM: "Vành 0–1 và 1–2 km, so với vành 2–4 km; không dùng tin xa hơn 4 km. Di chuột hoặc chạm vào một vành để xem ước lượng.",

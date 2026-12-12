@@ -160,7 +160,7 @@
       if (!selL) return;
       selBox = w; selL.hidden = !w;
       if (!w) return;
-      selK = dk(w.d_old);
+      selK = w.d_old ? (st.c === "hn" ? "HN" : "HCM") + " | " + w.d_old : "";   // the tool lists every former district by this name
       selT.textContent = fill(tx("sel"), { w: H.pn(w.name), d: H.pn(w.d_old) });
       selA.textContent = tx("go"); selA.hidden = !selK;
     }

@@ -16,7 +16,7 @@
       ly_elev: "Ground elevation", ly_river: "River flood", ly_coast: "Coastal flood", y_base: "Past climate", y_2050: "2050", period: "Period", wCh: "Change by 2050",
       lgE: "Ground elevation, ward median (m above the EGM2008 geoid, close to mean sea level)", lgD: "Modelled flood depth, 1-in-100-year event, ward mean (m)", lgS: "metres", noFl: "no modelled flooding",
       hgt: "In 3D, column height is flood depth on one scale for both periods; ground elevation is drawn flat.",
-      wElev: "Ground elevation (median)", wDepth: "Flood depth (mean over 1 km cells)", wShare: "Share of 1 km cells flooded", wPrice: "Median asking price per m²", wN: "Listings, 2024 to 2026", fewP: "fewer than 5 listings",
+      wElev: "Ground elevation (median)", wElevV: "Ground elevation, ward median", lt1: "under 0.01 m", wDepth: "Flood depth (mean over 1 km cells)", wShare: "Share of 1 km cells flooded", wPrice: "Median asking price per m²", wN: "Listings, 2024 to 2026", fewP: "fewer than 5 listings",
       srcF: "Source: elevation from FABDEM V1-2 (Hawker et al. 2022; University of Bristol; CC BY-NC-SA 4.0; FABDEM is produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved); flood depth from WRI Aqueduct Floods V2 (Ward et al. 2020; CC BY 4.0); ward boundaries after July 2025 (vietnamese-provinces-database, MIT); listing counts as section 1; author's calculations.",
       noteF: "Elevation: ward median of FABDEM, error of a few metres. Flood depth: Aqueduct 1-in-100-year flood without dikes, so exposure, not damage. Method: About the data.",
       binT: "Share of listings by ground elevation", bin: "Elevation", yr: "Year", sh: "Share", nL: "Listings", tot: "Listings in the year",
@@ -34,7 +34,7 @@
       ly_elev: "Độ cao mặt đất", ly_river: "Ngập sông", ly_coast: "Ngập ven biển", y_base: "Khí hậu quá khứ", y_2050: "2050", period: "Mốc", wCh: "Thay đổi tới 2050",
       lgE: "Độ cao mặt đất, trung vị phường (m trên geoid EGM2008, gần mực nước biển trung bình)", lgD: "Độ sâu ngập mô phỏng, trận lũ 100 năm một lần, trung bình phường (m)", lgS: "mét", noFl: "không ngập theo mô phỏng",
       hgt: "Ở bản 3D, chiều cao cột là độ sâu ngập, cùng một thang cho cả hai mốc; lớp độ cao mặt đất vẽ phẳng.",
-      wElev: "Độ cao mặt đất (trung vị)", wDepth: "Độ sâu ngập (trung bình các ô 1 km)", wShare: "Tỷ lệ ô 1 km bị ngập", wPrice: "Giá rao trung vị mỗi m²", wN: "Số tin, 2024 đến 2026", fewP: "dưới 5 tin",
+      wElev: "Độ cao mặt đất (trung vị)", wElevV: "Độ cao mặt đất, trung vị phường", lt1: "dưới 0,01 m", wDepth: "Độ sâu ngập (trung bình các ô 1 km)", wShare: "Tỷ lệ ô 1 km bị ngập", wPrice: "Giá rao trung vị mỗi m²", wN: "Số tin, 2024 đến 2026", fewP: "dưới 5 tin",
       srcF: "Nguồn: độ cao từ FABDEM V1-2 (Hawker và cộng sự 2022; Đại học Bristol; CC BY-NC-SA 4.0; FABDEM được xây dựng từ Copernicus WorldDEM-30 © DLR e.V. 2010-2014 và © Airbus Defence and Space GmbH 2014-2018, cung cấp theo chương trình COPERNICUS của Liên minh châu Âu và ESA; bảo lưu mọi quyền); độ sâu ngập từ WRI Aqueduct Floods V2 (Ward và cộng sự 2020; CC BY 4.0); ranh giới phường sau tháng 7/2025 (vietnamese-provinces-database, giấy phép MIT); số tin rao như mục 1; tác giả tính toán.",
       noteF: "Độ cao: trung vị FABDEM của phường, sai số vài mét. Độ sâu ngập: Aqueduct, lũ 100 năm một lần, không tính đê, nên là mức phơi nhiễm, không phải thiệt hại. Phương pháp: mục Về dữ liệu.",
       binT: "Tỷ trọng tin theo độ cao mặt đất", bin: "Độ cao", yr: "Năm", sh: "Tỷ trọng", nL: "Số tin", tot: "Số tin trong năm",
@@ -64,11 +64,12 @@
     function key(y) { return st.l === "elev" ? "elev" : st.l + "_" + (y || st.y); }
     function rec(code) { return F.wards[st.c][code] || null; }
     function val(code, y) { var r = rec(code); return r ? r[IX[key(y)]] : null; }
-    function cls(v) {
+    function cls(v, sh) {   // a ward with flooded cells but a mean depth under 0.005 m takes the lightest class, not "no modelled flooding"
       if (v == null) return -1;
       if (st.l === "elev") return BLUE.length - 1 - d3.bisectRight(EB, v);
-      return v < 0.005 ? -2 : d3.bisectRight(DB, v);
+      return v < 0.005 ? (sh > 0 ? 0 : -2) : d3.bisectRight(DB, v);
     }
+    function shr(code, y) { var r = rec(code); return r ? r[IX[key(y)] + 4] : null; }
     function lab() { return st.l === "elev" ? fx("ly_elev") : fx("ly_" + st.l) + ", " + fx("y_" + st.y); }
     function paint() {
       pills(gC, ["hn", "hcm"], st.c, H.city, function (v) { var ch = v !== st.c; st.c = v; if (LAY[v].indexOf(st.l) < 0) st.l = "elev"; paint(); if (ch) draw(true); });
@@ -103,7 +104,7 @@
         if (el) pr.k = cls(val(p.code));
         else {
           var b = val(p.code, "base"), t = val(p.code, "2050");
-          pr.kb = cls(b); pr.k5 = cls(t); pr.hb = b > 0 ? b / mx * 2500 : 0; pr.h5 = t > 0 ? t / mx * 2500 : 0;
+          pr.kb = cls(b, shr(p.code, "base")); pr.k5 = cls(t, shr(p.code, "2050")); pr.hb = b > 0 ? b / mx * 2500 : 0; pr.h5 = t > 0 ? t / mx * 2500 : 0;
         }
         return { type: "Feature", id: i, geometry: f.geometry, properties: pr };
       });
@@ -146,16 +147,16 @@
         var code = fs[0].properties.code, w = W[st.c].features.filter(function (f) { return f.properties.code === code; })[0];
         if (!w) return null;
         var p = w.properties, r = rec(code) || [], rows = [];
-        rows.push([fx("wElev"), r[0] == null ? "–" : H.nf(r[0], 1) + " m"]);
+        rows.push([st.l === "elev" ? fx("wElevV") : fx("wElev"), r[0] == null ? "–" : H.nf(r[0], 1) + " m"]);
         if (st.l !== "elev") {
           var i = IX[key()], b = r[IX[key("base")]], t = r[IX[key("2050")]];
-          rows.push([fx("wDepth"), r[i] == null ? "–" : (r[i] < 0.005 ? fx("noFl") : H.nf(r[i], 2) + " m")]);
+          rows.push([fx("wDepth"), r[i] == null ? "–" : (r[i] < 0.005 ? (r[i + 4] > 0 ? fx("lt1") : fx("noFl")) : H.nf(r[i], 2) + " m")]);
           if (r[i + 4] != null) rows.push([fx("wShare"), H.pct(r[i + 4])]);
           if (b != null && t != null && (b >= 0.005 || t >= 0.005)) { var d = t - b; rows.push([fx("wCh"), (Math.abs(d) < 0.005 ? "±" + H.nf(0, 2) : (d > 0 ? "+" : "−") + H.nf(Math.abs(d), 2)) + " m"]); }
         }
         rows.push([fx("wN"), p.n > 0 && p.n < 5 ? fx("fewP") : H.nf(p.n || 0)]);
         if (p.n >= 5 && p.ppm2_med != null) rows.push([fx("wPrice"), H.ppm2(p.ppm2_med)]);
-        return H.card({ h: [H.pn(p.name), H.pn(p.d_old || ""), lab()].filter(Boolean).join(" · "), rows: rows });
+        return H.card({ h: [H.pn(p.name), H.pn(p.d_old || ""), st.l === "elev" ? "" : lab()].filter(Boolean).join(" · "), rows: rows });
       }
       map.on("mousemove", function (e) { var n = at(e.point); if (n) H.tip.show(e.originalEvent.clientX, e.originalEvent.clientY, n); else H.tip.hide(); map.getCanvas().style.cursor = n ? "pointer" : ""; });
       map.on("mouseout", function () { H.tip.hide(); });
@@ -208,7 +209,7 @@
       });
       hit = { x: x, y: y, segs: segs };
       var n = 0, n2 = 0, n5 = 0;
-      ys.forEach(function (yr) { var c = B[String(yr)]; n += c.b[">5"] || c.b["2-5"] ? c.n : 0;
+      ys.forEach(function (yr) { var c = B[String(yr)]; n += c.n;
         ["<1", "1-2"].forEach(function (b) { if (c.b[b]) { n2 += c.b[b][0]; n5 += c.b[b][0]; } }); if (c.b["2-5"]) n5 += c.b["2-5"][0]; });
       V.take(fig, n ? fill(fx("takeB"), { c: H.city(st.c), a: st.a, b: st.b, p2: H.pct(n2 / n, n2 / n < 0.01 ? 1 : 0), p5: H.pct(n5 / n, n5 / n < 0.01 ? 1 : 0), n: H.nf(n) }) : "");
       nb.sum.textContent = tx("nums"); nb.tbl.textContent = "";
@@ -221,7 +222,7 @@
       if (!s) return null;
       return { node: H.card({ h: H.city(st.c) + " · " + s.yr, sw: BINC[s.b], rows: [[fx("bin"), fx("bl")[s.b]], [fx("sh"), H.pct(s.v[1], 1)], [fx("nL"), H.nf(s.v[0])], [fx("tot"), H.nf(s.tot)]] }) };
     });
-    H.onLang(render); window.addEventListener("resize", function () { render(); });
+    H.onLang(render); var lw = 0; if (window.ResizeObserver) new ResizeObserver(function () { var cw = plot.clientWidth; if (Math.abs(cw - lw) > 40) { lw = cw; render(); } }).observe(plot);
     return render;
   }
   function floodStreets(fig, F) {
@@ -254,7 +255,7 @@
       if (!r) return null;
       return { node: H.card({ h: H.lang() === "vi" ? r[2] : r[1], sw: "#4a83a5", rows: [[fx("shF"), r[5] == null ? "–" : H.pct(r[5], 1)], [fx("nF"), r[4] == null ? fx("fewP") : H.nf(r[4])], [fx("nL"), H.nf(r[3])]] }) };
     });
-    H.onLang(render); window.addEventListener("resize", function () { render(); });
+    H.onLang(render); var lw = 0; if (window.ResizeObserver) new ResizeObserver(function () { var cw = plot.clientWidth; if (Math.abs(cw - lw) > 40) { lw = cw; render(); } }).observe(plot);
     return render;
   }
   function floodPrice(fig, F) {

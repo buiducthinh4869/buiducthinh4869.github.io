@@ -99,7 +99,9 @@
   function tx(k, o) { var s = TX[H.lang()][k]; if (s == null) s = TX.en[k] != null ? TX.en[k] : k; return o && typeof s === "string" ? V.fill(s, o) : s; }
   function pf(v) {   // EN 1,234.5 / VI 1.234,5; a lone separator followed by exactly three digits is read as thousands
     var s = String(v).replace(/\s/g, ""), vi = H.lang() === "vi", th = vi ? "." : ",", dec = vi ? "," : ".";
-    if (s.indexOf(th) >= 0 && (s.indexOf(dec) >= 0 || new RegExp("^\\d{1,3}(\\" + th + "\\d{3})+$").test(s))) s = s.split(th).join("");
+    [".", ","].forEach(function (c) { if (s.split(c).length > 2) s = s.split(c).join(""); });   // a mark that repeats can only be a thousands mark
+    if (s.indexOf(",") >= 0 && s.indexOf(".") >= 0) { var d = s.lastIndexOf(",") > s.lastIndexOf(".") ? "," : "."; s = s.split(d === "," ? "." : ",").join("").replace(",", "."); return parseFloat(s); }
+    if (s.indexOf(th) >= 0 && new RegExp("^\\d{1,3}(\\" + th + "\\d{3})+$").test(s)) s = s.split(th).join("");
     return parseFloat(s.replace(",", "."));
   }
   function km(a, b) { var r = Math.PI / 180, dy = (a[1] - b[1]) * 110.57, dx = (a[0] - b[0]) * 111.32 * Math.cos(a[1] * r); return Math.sqrt(dx * dx + dy * dy); }

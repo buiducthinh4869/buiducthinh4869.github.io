@@ -28,7 +28,7 @@
     { file: 'ramsey_pf.mod', title: 'Dynare-mini: Ramsey perfect foresight', desc: 'initval/endval, cú sốc vĩnh viễn và tạm thời, perfect_foresight_solver, rplot' },
     { file: 'bang_du_lieu.m', title: 'Bảng dữ liệu (table) và hồi quy theo công thức', desc: 'readtable, lọc/sắp xếp, groupsummary, fitlm(T, \'y ~ x1*x2 + nhom\')' },
     { file: 'chuoi_thoi_gian.m', title: 'Chuỗi thời gian: datetime, VAR, ARIMA', desc: 'Trục thời gian theo quý, varm/estimate/irf/forecast, arima và khoảng dự báo' },
-    { file: 'uoc_luong_bayes.m', title: 'Dynare-mini: ước lượng Bayes mô hình NK', desc: 'Mô phỏng dữ liệu, varobs, estimated_params, mode hậu nghiệm và Metropolis-Hastings' },
+    { file: 'uoc_luong_bayes.m', needs: ['nk_mo_phong.mod', 'nk_uoc_luong.mod'], title: 'Dynare-mini: ước lượng Bayes mô hình NK', desc: 'Mô phỏng dữ liệu, varobs, estimated_params, mode hậu nghiệm và Metropolis-Hastings' },
     { file: 'nk_mo_phong.mod', title: 'Dynare-mini: NK để mô phỏng dữ liệu', desc: 'Dùng trong ví dụ ước lượng Bayes (tạo dữ liệu)' },
     { file: 'nk_uoc_luong.mod', title: 'Dynare-mini: NK để ước lượng', desc: 'varobs, estimated_params, estimation(datafile=...)' },
     { file: 'rbc_bac2.mod', title: 'Dynare-mini: RBC xấp xỉ bậc 2', desc: 'order=2: hiệu chỉnh rủi ro, hệ số bậc hai, IRF tổng quát, mô phỏng có pruning' },

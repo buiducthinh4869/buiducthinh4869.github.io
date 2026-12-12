@@ -421,38 +421,38 @@
   var FX = {
     en: {
       city: "City", layer: "Layer", from: "From", to: "To",
-      ly_elev: "Ground elevation", ly_river_base: "River flood, today", ly_river_2050: "River flood, 2050", ly_coast_base: "Coastal flood, today", ly_coast_2050: "Coastal flood, 2050",
-      lgE: "Ground elevation, ward median (m above sea level)", lgD: "Modelled flood depth, 1-in-100-year event, ward mean (m)", lgS: "metres", noFl: "no modelled flooding",
+      ly_elev: "Ground elevation", ly_river_base: "River flood, baseline", ly_river_2050: "River flood, 2050", ly_coast_base: "Coastal flood, baseline", ly_coast_2050: "Coastal flood, 2050",
+      lgE: "Ground elevation, ward median (m above the EGM2008 geoid, close to mean sea level)", lgD: "Modelled flood depth, 1-in-100-year event, ward mean (m)", lgS: "metres", noFl: "no modelled flooding",
       hgt: "Height: median asking price per m², 2024 to 2026 (section 1).",
-      wElev: "Ground elevation (median)", wDepth: "Flood depth (mean over 1 km cells)", wPrice: "Median asking price per m²", wN: "Listings, 2024 to 2026", fewP: "fewer than 5 listings",
+      wElev: "Ground elevation (median)", wDepth: "Flood depth (mean over 1 km cells)", wShare: "Share of 1 km cells flooded", wPrice: "Median asking price per m²", wN: "Listings, 2024 to 2026", fewP: "fewer than 5 listings",
       srcF: "Source: elevation from FABDEM V1-2 (Hawker et al. 2022; University of Bristol; CC BY-NC-SA 4.0; FABDEM is produced using Copernicus WorldDEM-30 © DLR e.V.); flood depth from WRI Aqueduct Floods V2 (Ward et al. 2020; CC BY 4.0); ward boundaries after July 2025 (vietnamese-provinces-database, MIT); listing prices as section 1; author's calculations.",
-      noteF: "Elevation: the median of the 30 m FABDEM cells inside each ward, in metres above the EGM2008 geoid. Flood depth: the Aqueduct inundation depth for a 1-in-100-year flood, averaged over the 1 km cells that touch the ward; it ignores dikes, drains and other protection, so it shows exposure, not expected damage. The 2050 layers use the RCP 4.5 scenario (river: median of five climate models; coast: with land subsidence). Hover or tap a ward for the numbers.",
+      noteF: "Elevation: the median of the 30 m FABDEM cells inside each ward, in metres above the EGM2008 geoid, which lies close to mean sea level; the vertical error of FABDEM is of the order of metres, so the colours compare places rather than mark flood levels. Flood depth: the Aqueduct inundation depth for a 1-in-100-year flood, averaged over the 1 km cells that touch the ward, dry cells included; it ignores dikes, drains and other protection, so it shows exposure, not expected damage. Baseline: historical climate (river: 1960–1999; coast: without land subsidence). 2050: the RCP 4.5 scenario (river: median of five climate models; coast: median sea-level rise, with land subsidence). Hover or tap a ward for the numbers.",
       binT: "Share of listings by ground elevation", bin: "Elevation", yr: "Year", sh: "Share", nL: "Listings", tot: "Listings in the year",
       bl: { "<1": "below 1 m", "1-2": "1–2 m", "2-5": "2–5 m", ">5": "above 5 m" },
-      takeB: "{c}, {a} to {b}: {p2} of listings stand on ground below 2 m and {p5} below 5 m above sea level ({n} listings).",
+      takeB: "{c}, {a} to {b}: {p5} of listings stand on ground below 5 m above the geoid, and {p2} below 2 m ({n} listings). The bins compare places; they do not mark flood levels.",
       srcB: "Source: listings on batdongsan.com.vn, mogi.vn and alonhadat.com.vn, 2019 to 2026, one row per listing after removing repeats; FABDEM V1-2 (CC BY-NC-SA 4.0); author's calculations.",
-      noteB: "Elevation of each listing: the median FABDEM elevation along its street within its ward when the listing is placed on a street ({s} of listings), else the ward median. Bins holding 1 to 4 listings are not drawn. The figures describe where listed homes stand; they say nothing about prices.",
-      stT: "Share of listings on a street of the flood lists, former HCMC districts", dist: "Former district", shF: "Share on a flood street", nF: "Listings on a flood street",
-      srcS: "Source: flood-prone streets listed by the HCMC traffic police (Tuổi Trẻ, 6 Oct 2026) and tidal-flooding streets of the HCMC Department of Construction (Tuổi Trẻ, 20 Nov 2025); listings as above; author's calculations.",
-      noteS: "A listing counts when its street name matches a street of the two lists and its former district is one where that street runs. The lists name a stretch, not the whole street, so the share is an upper bound of homes on flooded stretches. {u} of the {r} list rows carry an uncertain match (no district given, or the name occurs in several districts). The lists change from year to year. Districts with at least 100 listings.",
+      noteB: "Elevation of each listing: the median FABDEM elevation along its street within its ward when the listing is placed on a street ({s} of listings), else the ward median. Metres above the EGM2008 geoid, close to mean sea level; the vertical error of FABDEM is of the order of metres. Bins holding 1 to 4 listings are not drawn, and shares are taken over the bins shown. The figures describe where listed homes stand; they say nothing about prices.",
+      stT: "Listings on a flood-list street, by former district", dist: "Former district", shF: "Share on a flood street", nF: "Listings on a flood street",
+      srcS: "Source: flood points of the HCMC traffic police (Tuổi Trẻ, 6 Oct 2026) and tidal-flooding streets of the HCMC Department of Construction (Tuổi Trẻ, 20 Nov 2025); OpenStreetMap streets; listings as above; author's calculations.",
+      noteS: "A listing counts when its street matches a street of the two lists in the same place: the ward named in the list, else the former district where the street meets the cross streets named in the list, else the only former district where the name occurs. {l} of the {k} street rows of the former city are located this way; the others take no part. The lists name a stretch, not a whole street, and some listing addresses are missed, so the share is approximate. The lists change from year to year. Districts with at least 100 listings.",
       peT: "Median asking price per m² by elevation bin", peN: "Correlation only, not an estimate of the effect of flooding."
     },
     vi: {
       city: "Thành phố", layer: "Lớp", from: "Từ", to: "Đến",
-      ly_elev: "Độ cao mặt đất", ly_river_base: "Ngập sông, hiện tại", ly_river_2050: "Ngập sông, 2050", ly_coast_base: "Ngập ven biển, hiện tại", ly_coast_2050: "Ngập ven biển, 2050",
-      lgE: "Độ cao mặt đất, trung vị phường (m trên mực nước biển)", lgD: "Độ sâu ngập mô phỏng, trận lũ 100 năm một lần, trung bình phường (m)", lgS: "mét", noFl: "không ngập theo mô phỏng",
+      ly_elev: "Độ cao mặt đất", ly_river_base: "Ngập sông, mốc lịch sử", ly_river_2050: "Ngập sông, 2050", ly_coast_base: "Ngập ven biển, mốc lịch sử", ly_coast_2050: "Ngập ven biển, 2050",
+      lgE: "Độ cao mặt đất, trung vị phường (m trên geoid EGM2008, gần mực nước biển trung bình)", lgD: "Độ sâu ngập mô phỏng, trận lũ 100 năm một lần, trung bình phường (m)", lgS: "mét", noFl: "không ngập theo mô phỏng",
       hgt: "Chiều cao: giá rao trung vị mỗi m², 2024 đến 2026 (mục 1).",
-      wElev: "Độ cao mặt đất (trung vị)", wDepth: "Độ sâu ngập (trung bình các ô 1 km)", wPrice: "Giá rao trung vị mỗi m²", wN: "Số tin, 2024 đến 2026", fewP: "dưới 5 tin",
+      wElev: "Độ cao mặt đất (trung vị)", wDepth: "Độ sâu ngập (trung bình các ô 1 km)", wShare: "Tỷ lệ ô 1 km bị ngập", wPrice: "Giá rao trung vị mỗi m²", wN: "Số tin, 2024 đến 2026", fewP: "dưới 5 tin",
       srcF: "Nguồn: độ cao từ FABDEM V1-2 (Hawker và cộng sự 2022; Đại học Bristol; CC BY-NC-SA 4.0; FABDEM được xây dựng từ Copernicus WorldDEM-30 © DLR e.V.); độ sâu ngập từ WRI Aqueduct Floods V2 (Ward và cộng sự 2020; CC BY 4.0); ranh giới phường sau tháng 7/2025 (vietnamese-provinces-database, giấy phép MIT); giá rao như mục 1; tác giả tính toán.",
-      noteF: "Độ cao: trung vị các ô FABDEM 30 m trong mỗi phường, tính bằng mét trên geoid EGM2008. Độ sâu ngập: độ sâu ngập Aqueduct của trận lũ 100 năm một lần, lấy trung bình trên các ô 1 km chạm vào phường; số liệu không tính đê, cống và các công trình bảo vệ khác, nên chỉ cho biết mức phơi nhiễm, không phải thiệt hại dự kiến. Lớp 2050 dùng kịch bản RCP 4.5 (ngập sông: trung vị năm mô hình khí hậu; ven biển: có tính sụt lún đất). Di chuột hoặc chạm vào một phường để xem số liệu.",
+      noteF: "Độ cao: trung vị các ô FABDEM 30 m trong mỗi phường, tính bằng mét trên geoid EGM2008, gần với mực nước biển trung bình; sai số theo chiều đứng của FABDEM ở mức vài mét, nên màu dùng để so sánh các nơi, không đánh dấu mức ngập. Độ sâu ngập: độ sâu ngập Aqueduct của trận lũ 100 năm một lần, lấy trung bình trên các ô 1 km chạm vào phường, kể cả ô khô; số liệu không tính đê, cống và các công trình bảo vệ khác, nên chỉ cho biết mức phơi nhiễm, không phải thiệt hại dự kiến. Mốc lịch sử: khí hậu quá khứ (ngập sông: 1960–1999; ven biển: không tính sụt lún đất). Năm 2050: kịch bản RCP 4.5 (ngập sông: trung vị năm mô hình khí hậu; ven biển: mực nước biển dâng trung vị, có tính sụt lún đất). Di chuột hoặc chạm vào một phường để xem số liệu.",
       binT: "Tỷ trọng tin theo độ cao mặt đất", bin: "Độ cao", yr: "Năm", sh: "Tỷ trọng", nL: "Số tin", tot: "Số tin trong năm",
       bl: { "<1": "dưới 1 m", "1-2": "1–2 m", "2-5": "2–5 m", ">5": "trên 5 m" },
-      takeB: "{c}, {a} đến {b}: {p2} số tin nằm trên nền đất thấp hơn 2 m và {p5} thấp hơn 5 m so với mực nước biển ({n} tin).",
+      takeB: "{c}, {a} đến {b}: {p5} số tin nằm trên nền đất thấp hơn 5 m so với geoid, và {p2} thấp hơn 2 m ({n} tin). Các nhóm dùng để so sánh các nơi; chúng không đánh dấu mức ngập.",
       srcB: "Nguồn: tin rao trên batdongsan.com.vn, mogi.vn và alonhadat.com.vn, 2019 đến 2026, mỗi tin một dòng sau khi bỏ tin lặp; FABDEM V1-2 (CC BY-NC-SA 4.0); tác giả tính toán.",
-      noteB: "Độ cao của mỗi tin: trung vị độ cao FABDEM dọc con đường của tin trong phường khi tin gắn với một con đường ({s} số tin), nếu không thì lấy trung vị của phường. Không vẽ các nhóm có 1 đến 4 tin. Số liệu mô tả nơi các căn nhà được rao; không nói gì về giá.",
-      stT: "Tỷ trọng tin trên các tuyến đường trong danh sách ngập, theo quận cũ của TP.HCM", dist: "Quận cũ", shF: "Tỷ trọng trên đường ngập", nF: "Số tin trên đường ngập",
-      srcS: "Nguồn: danh sách tuyến đường hay ngập của CSGT TP.HCM (Tuổi Trẻ, 6/10/2026) và các tuyến ngập do triều của Sở Xây dựng TP.HCM (Tuổi Trẻ, 20/11/2025); tin rao như trên; tác giả tính toán.",
-      noteS: "Một tin được tính khi tên đường của tin trùng với một tuyến trong hai danh sách và quận cũ của tin là quận có tuyến đó đi qua. Danh sách chỉ nêu một đoạn, không phải cả con đường, nên tỷ trọng là cận trên của số nhà trên các đoạn ngập. {u} trong {r} dòng của danh sách có phép ghép chưa chắc chắn (không ghi quận, hoặc tên đường có ở nhiều quận). Danh sách thay đổi theo từng năm. Các quận có từ 100 tin.",
+      noteB: "Độ cao của mỗi tin: trung vị độ cao FABDEM dọc con đường của tin trong phường khi tin gắn với một con đường ({s} số tin), nếu không thì lấy trung vị của phường. Mét trên geoid EGM2008, gần mực nước biển trung bình; sai số theo chiều đứng của FABDEM ở mức vài mét. Không vẽ các nhóm có 1 đến 4 tin, và tỷ trọng tính trên các nhóm được vẽ. Số liệu mô tả nơi các căn nhà được rao; không nói gì về giá.",
+      stT: "Tin trên đường trong danh sách ngập, theo quận cũ", dist: "Quận cũ", shF: "Tỷ trọng trên đường ngập", nF: "Số tin trên đường ngập",
+      srcS: "Nguồn: các điểm ngập của CSGT TP.HCM (Tuổi Trẻ, 6/10/2026) và các tuyến ngập do triều của Sở Xây dựng TP.HCM (Tuổi Trẻ, 20/11/2025); đường từ OpenStreetMap; tin rao như trên; tác giả tính toán.",
+      noteS: "Một tin được tính khi đường của tin trùng với một tuyến trong hai danh sách ở cùng nơi: phường ghi trong danh sách; nếu không có thì quận cũ nơi con đường gặp các đường cắt ngang được nêu; nếu không thì quận cũ duy nhất có tên đường đó. {l} trong {k} dòng tuyến đường của thành phố cũ xác định được vị trí theo cách này; các dòng còn lại không được dùng. Danh sách chỉ nêu một đoạn, không phải cả con đường, và một số địa chỉ tin bị bỏ sót, nên tỷ trọng là gần đúng. Danh sách thay đổi theo từng năm. Các quận có từ 100 tin.",
       peT: "Giá rao trung vị mỗi m² theo nhóm độ cao", peN: "Chỉ là tương quan, không phải ước lượng tác động của ngập."
     }
   };
@@ -515,9 +515,12 @@
         if (!w) return null;
         var p = w.properties, r = F.wards[st.c][code] || [], rows = [];
         rows.push([fx("wElev"), r[0] == null ? "–" : H.nf(r[0], 1) + " m"]);
-        if (st.l !== "elev") rows.push([fx("wDepth"), r[IX[st.l]] == null ? "–" : (r[IX[st.l]] < 0.005 ? fx("noFl") : H.nf(r[IX[st.l]], 2) + " m")]);
+        if (st.l !== "elev") {
+          rows.push([fx("wDepth"), r[IX[st.l]] == null ? "–" : (r[IX[st.l]] < 0.005 ? fx("noFl") : H.nf(r[IX[st.l]], 2) + " m")]);
+          if (r[IX[st.l] + 4] != null) rows.push([fx("wShare"), H.pct(r[IX[st.l] + 4])]);
+        }
         rows.push([fx("wPrice"), p.ppm2_med ? H.ppm2(p.ppm2_med) : fx("fewP")]);
-        rows.push([fx("wN"), H.nf(p.n || 0)]);
+        rows.push([fx("wN"), p.n > 0 && p.n < 5 ? fx("fewP") : H.nf(p.n || 0)]);
         return H.card({ h: p.name + " · " + fx("ly_" + st.l), rows: rows });
       }
       map.on("mousemove", function (e) { var n = at(e.point); if (n) H.tip.show(e.originalEvent.clientX, e.originalEvent.clientY, n); else H.tip.hide(); map.getCanvas().style.cursor = n ? "pointer" : ""; });
@@ -590,7 +593,7 @@
   function floodStreets(fig, F) {
     var plot = fig.querySelector(".hs-plot"), nb = V.numsBox(plot), hit = null;
     function render() {
-      cap(fig, fx("srcS"), fill(fx("noteS"), { u: F.facts.list_uncertain, r: F.facts.list_rows }));
+      cap(fig, fx("srcS"), fill(fx("noteS"), { l: F.facts.list_located, k: F.facts.list_streets }));
       var R = F.streets, vi = H.lang() === "vi", w = plot.clientWidth || 600, nar = w < 600, rh = 20;
       var m = { l: nar ? 92 : 120, r: 46, t: 26, b: 22 }, h = m.t + m.b + R.length * rh;
       var x = d3.scaleLinear().domain([0, Math.max(0.1, d3.max(R, function (r) { return r[5] || 0; }))]).nice().range([m.l, w - m.r]);

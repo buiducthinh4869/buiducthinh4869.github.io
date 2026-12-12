@@ -13,9 +13,9 @@
       idx: "Price index", rng: "90% range", n: "Listings", per: "Period", first: "first period = 100",
       takeIdx: "From {a} to {b}, asking prices per m² for {g} in {c} rose about {p} (90% range {lo} to {hi}).",
       takeFall: "From {a} to {b}, asking prices per m² for {g} in {c} changed about {p} (90% range {lo} to {hi}).",
-      srcIdx: "Source: listings on mogi.vn (live and archived pages) and alonhadat.com.vn (archived pages), 2019 to 2026; author's calculations.",
-      noteIdx: "Asking prices per m², nominal (not adjusted for inflation). Each period is two years; Hanoi starts in 2020. Listings are compared with others in the same ward, of the same type, size class and source. The band holds the true index with 90% probability.",
-      noLive: "Hanoi: the line leaves out the listings collected live from mogi.vn in November 2026; with them, the last two periods moved outside the band.",
+      srcIdx: "Source: listings on batdongsan.com.vn (archived pages), mogi.vn (live and archived pages) and alonhadat.com.vn (archived pages), 2019 to 2026; author's calculations.",
+      noteIdx: "Asking prices per m², nominal (not adjusted for inflation). Each period is two years. Listings are compared with others in the same ward, of the same type, size class and source. The band holds the true index with 90% probability. If adding the listings collected live from mogi.vn in November and December 2026 moves a period outside the band, the line leaves them out.",
+      noLive: "",
       dLine: "{d} (former district)", clear: "Show the city only",
       play: "Play", pause: "Pause", from: "From", to: "to", frame: "Period",
       lgMap: "Asking price per m² vs the city in the same period", lgFew: "Fewer than 10 listings",
@@ -40,9 +40,9 @@
       idx: "Chỉ số giá", rng: "Khoảng 90%", n: "Số tin", per: "Kỳ", first: "kỳ đầu = 100",
       takeIdx: "Từ {a} đến {b}, giá rao mỗi m² của {g} ở {c} tăng khoảng {p} (khoảng 90% từ {lo} đến {hi}).",
       takeFall: "Từ {a} đến {b}, giá rao mỗi m² của {g} ở {c} thay đổi khoảng {p} (khoảng 90% từ {lo} đến {hi}).",
-      srcIdx: "Nguồn: tin rao trên mogi.vn (trang trực tiếp và trang lưu trữ) và alonhadat.com.vn (trang lưu trữ), 2019 đến 2026; tác giả tính toán.",
-      noteIdx: "Giá rao mỗi m², danh nghĩa (chưa trừ lạm phát). Mỗi kỳ là hai năm; Hà Nội bắt đầu từ 2020. Mỗi tin được so với các tin khác cùng phường, cùng loại nhà, cùng nhóm diện tích và cùng nguồn. Dải mờ chứa chỉ số thật với xác suất 90%.",
-      noLive: "Hà Nội: đường này không gồm các tin thu trực tiếp từ mogi.vn vào tháng 11/2026; nếu gộp vào, hai kỳ cuối lệch ra ngoài dải mờ.",
+      srcIdx: "Nguồn: tin rao trên batdongsan.com.vn (trang lưu trữ), mogi.vn (trang trực tiếp và trang lưu trữ) và alonhadat.com.vn (trang lưu trữ), 2019 đến 2026; tác giả tính toán.",
+      noteIdx: "Giá rao mỗi m², danh nghĩa (chưa trừ lạm phát). Mỗi kỳ là hai năm. Mỗi tin được so với các tin khác cùng phường, cùng loại nhà, cùng nhóm diện tích và cùng nguồn. Dải mờ chứa chỉ số thật với xác suất 90%. Nếu gộp các tin thu trực tiếp từ mogi.vn vào tháng 11 và 12/2026 làm một kỳ lệch ra ngoài dải mờ, đường chỉ số bỏ các tin đó.",
+      noLive: "",
       dLine: "{d} (quận cũ)", clear: "Chỉ xem cả thành phố",
       play: "Chạy", pause: "Dừng", from: "Từ", to: "đến", frame: "Kỳ",
       lgMap: "Giá rao mỗi m² so với cả thành phố cùng kỳ", lgFew: "Dưới 10 tin",
@@ -68,7 +68,7 @@
   function nf(x, d) { return H.nf(x, d || 0); }
   function times(x) { return "×" + H.nf(x, 2); }
   var IX = null, CH = null, PL = null, sel = { c: "hn", d: null }; // section 9 pick, shared by 7 and 8
-  function perLab(c, p) { if (p === "P1" && c === "hn") return "2020"; var q = (IX.periods || []).filter(function (x) { return x.p === p; })[0]; return q ? q.label : p; }
+  function perLab(c, p) { var q = (IX.periods || []).filter(function (x) { return x.p === p; })[0]; var fy = IX.first_year && IX.first_year[c]; if (p === "P1" && q && fy && fy > +q.label.slice(0, 4)) return String(fy); return q ? q.label : p; }
   function pills(g, vals, cur, lab, fn) {
     g.textContent = ""; g.setAttribute("role", "group");
     vals.forEach(function (v) {

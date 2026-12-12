@@ -105,8 +105,8 @@
   };
 
   function gradient(fig) {
-    var S = make(fig, function () { return H.load("gradient"); }, drawGradient, ["Houses and land listed 2024 to 2026. Distance is measured from the city centre to the centre of the listing's ward, because few listings give their own location; each ward falls in one ring. Rings with fewer than 25 listings are left out.", "Nhà và đất rao bán 2024 đến 2026. Khoảng cách đo từ trung tâm thành phố đến tâm phường của tin, vì rất ít tin ghi vị trí riêng; mỗi phường rơi vào một vòng. Bỏ các vòng có dưới 25 tin."],
-      ["listings on mogi.vn and alonhadat.com.vn, 2024 to 2026; author's calculations.", "tin rao trên mogi.vn và alonhadat.com.vn, 2024 đến 2026; tác giả tính toán."]);
+    var S = make(fig, function () { return H.load("gradient"); }, drawGradient, ["Houses and land listed 2024 to 2026. Distance is measured from the city centre to the centre of the listing's ward, because few listings give their own location; each ward falls in one ring. Rings with fewer than 25 listings, or with all listings in one ward, are left out.", "Nhà và đất rao bán 2024 đến 2026. Khoảng cách đo từ trung tâm thành phố đến tâm phường của tin, vì rất ít tin ghi vị trí riêng; mỗi phường rơi vào một vòng. Bỏ các vòng có dưới 25 tin hoặc có mọi tin nằm trong một phường."],
+      ["listings on batdongsan.com.vn, mogi.vn and alonhadat.com.vn, 2024 to 2026; author's calculations.", "tin rao trên batdongsan.com.vn, mogi.vn và alonhadat.com.vn, 2024 đến 2026; tác giả tính toán."]);
     H.on("state", function () { if (S.d && S.cur !== H.st.c) S.render(); });
   }
 

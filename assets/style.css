@@ -1689,8 +1689,8 @@ html:not(.js) .housing-teaser > :not(figcaption), .housing-failed .housing-tease
 .hs-lg-rsw { display: inline-block; width: 1.4rem; height: 0; flex: none; }
 .hs-lg-few .hs-lg-rsw { margin-right: 0.05rem; }
 @media (max-width: 599px) {
-  .hs-mrank { display: none; }
-  [data-hs="metro_map"] .hs-mlegend .hs-lg-few:nth-last-child(-n+3) { display: none; }
+  .hs-mrank { position: static; width: auto; margin-top: 0.5rem; padding: 0; background: none; }
+  [data-hs="metro_map"] .hs-mlegend .hs-lg-few:nth-last-child(-n+2) { display: none; }
 }
 .housing [data-hs="tool4"] .ht-bar { min-height: 118px; }
 .housing .ht-pos { margin: 0.5rem 0 0; min-height: 0; }

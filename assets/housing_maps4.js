@@ -21,7 +21,7 @@
       rNote: "The chart above compares listings within 1 km and 1–2 km of a station with listings 2–4 km away.",
       hgtW: "Column height: ward price index. Faded: wards more than 4 km from the line, outside the study.",
       oth: "Other metro lines", st: "Station", stS: "Listings within 1 km, street-located", stA: "Listings within 1 km, all", few5: "fewer than 5",
-      wIdx: "Price index (city = 1.00)", wPm: "Median price per m²", wN: "Listings, 2024–2026", wD: "Distance to the line", band: "Ring",
+      wIdx: "Price index (city = 1.00)", wPm: "Median price per m²", wN: "Listings, 2024–2026", wD: "Distance to the nearest station", band: "Ring",
       b_near: "0–1 km (compared)", b_mid: "1–2 km (compared)", b_ctrl: "2–4 km (comparison)", b_out: "beyond 4 km (not used)",
       est: "After opening vs 2–4 km", fewW: "fewer than 5 listings: no figure",
       srcM: "Source: stations and lines from OpenStreetMap; ward price index as section 1 (listings 2024–2026); ward boundaries after July 2025 (vietnamese-provinces-database, MIT); author's calculations.",
@@ -37,7 +37,7 @@
       rNote: "Biểu đồ phía trên so sánh các tin trong 1 km và 1–2 km quanh ga với các tin cách ga 2–4 km.",
       hgtW: "Chiều cao cột: chỉ số giá phường. Mờ: các phường cách tuyến hơn 4 km, ngoài phạm vi nghiên cứu.",
       oth: "Các tuyến metro khác", st: "Ga", stS: "Số tin trong 1 km, định vị theo đường", stA: "Số tin trong 1 km, mọi tin", few5: "dưới 5",
-      wIdx: "Chỉ số giá (thành phố = 1,00)", wPm: "Giá trung vị mỗi m²", wN: "Số tin, 2024–2026", wD: "Khoảng cách tới tuyến", band: "Vành",
+      wIdx: "Chỉ số giá (thành phố = 1,00)", wPm: "Giá trung vị mỗi m²", wN: "Số tin, 2024–2026", wD: "Khoảng cách tới ga gần nhất", band: "Vành",
       b_near: "0–1 km (được so sánh)", b_mid: "1–2 km (được so sánh)", b_ctrl: "2–4 km (nhóm so sánh)", b_out: "xa hơn 4 km (không dùng)",
       est: "Sau khai trương so với 2–4 km", fewW: "dưới 5 tin: không có số",
       srcM: "Nguồn: ga và tuyến từ OpenStreetMap; chỉ số giá phường như mục 1 (tin 2024–2026); ranh giới phường sau tháng 7/2025 (vietnamese-provinces-database, giấy phép MIT); tác giả tính toán.",
@@ -164,7 +164,8 @@
       var v = []; Object.keys(recs(st.l)).forEach(function (k) { var c = recs(st.l)[k].v[st.y]; if (c && c[0] != null) v.push(c[0]); });
       v.sort(d3.ascending); var k = H.RAMP.length; return d3.range(1, k).map(function (i) { return d3.quantile(v, i / k); });
     }
-    function name(f) { var r = rec(f.id, f.kind), nm = r ? r.name : f.name; if (f.kind === "d" && r && N.prov[r.p]) nm += ", " + N.prov[r.p].name; return nm; }
+    function pv(nm) { return H.pn(nm); }   // EN: without diacritics, Hà Nội as Hanoi
+    function name(f) { var r = rec(f.id, f.kind), nm = pv(r ? r.name : f.name); if (f.kind === "d" && r && N.prov[r.p]) nm += ", " + pv(N.prov[r.p].name); return nm; }
     function ranking() {
       var arr = [];
       Object.keys(N.prov).forEach(function (k) { var c = N.prov[k].v[st.y]; if (c && c[0] != null && c[1] >= 30) arr.push([k, c]); });
@@ -190,7 +191,7 @@
       var ol = rank.appendChild(H.el("ol")), k = plot.clientWidth < 600 ? 5 : 8;
       arr.slice(0, k).forEach(function (r, j) {
         var li = ol.appendChild(H.el("li")), b = li.appendChild(H.el("button", null));
-        b.type = "button"; b.appendChild(H.el("span", "hs-mrank-n", N.prov[r[0]].name)); b.appendChild(H.el("span", "hs-mrank-v", H.nf(r[1][0], 1)));
+        b.type = "button"; b.appendChild(H.el("span", "hs-mrank-n", pv(N.prov[r[0]].name))); b.appendChild(H.el("span", "hs-mrank-v", H.nf(r[1][0], 1)));
         var sw = H.el("span", "hs-mrank-sw"); sw.style.background = H.RAMP[Math.min(H.RAMP.length - 1, d3.bisectRight(breaks(), r[1][0]))]; b.insertBefore(sw, b.firstChild);
         b.addEventListener("click", function () { fly(r[0]); });
         b.addEventListener("mouseenter", function () { hl(r[0]); }); b.addEventListener("mouseleave", function () { hl(null); });
@@ -210,13 +211,13 @@
       if (id != null) { var f = FE.filter(function (q) { return q.id === id && q.kind === st.l; })[0]; if (f) { hov = f.i; map.setFeatureState({ source: "nat", id: hov }, { hov: true }); } }
     }
     function update(anim) {
-      paintBar();
+      paintBar(); V.caption(fig, H.research.tx("srcN"), H.research.tx("noteN"));
       var b = breaks(), arr = ranking(); drawLegend(b); drawRank(arr);
       if (arr.length > 1) {
         var hi = arr[0], lo = arr[arr.length - 1];
         V.take(fig, V.fill(H.lang() === "vi" ? "{y}: ngoài hai thành phố, giá mỗi m² đã điều chỉnh cao nhất ở {a} ({va} triệu đồng, {na} tin), thấp nhất ở {b} ({vb} triệu đồng, {nb} tin), trong {k} tỉnh có từ 30 tin."
           : "{y}: the highest adjusted price per m² outside the two cities is in {a} ({va} million VND, {na} listings), the lowest in {b} ({vb} million VND, {nb} listings), among the {k} provinces with at least 30 listings.",
-          { y: st.y === "all" ? "2019–2026" : st.y, a: N.prov[hi[0]].name, va: H.nf(hi[1][0], 1), na: H.nf(hi[1][1]), b: N.prov[lo[0]].name, vb: H.nf(lo[1][0], 1), nb: H.nf(lo[1][1]), k: arr.length }));
+          { y: st.y === "all" ? "2019–2026" : st.y, a: pv(N.prov[hi[0]].name), va: H.nf(hi[1][0], 1), na: H.nf(hi[1][1]), b: pv(N.prov[lo[0]].name), vb: H.nf(lo[1][0], 1), nb: H.nf(lo[1][1]), k: arr.length }));
       } else V.take(fig, "");
       if (!map) return;
       var cap = CAP[st.l], SC = 110000 / cap;
@@ -247,7 +248,7 @@
       if (!map) return;
       map.getSource("natL").setData({ type: "FeatureCollection", features: FE.filter(function (f) { return f.kind === "p"; }).map(function (f) {
         var c = cell(f.id, "p", st.y), v = c && c[0] != null ? c[0] : 0;
-        return { type: "Feature", properties: { t: H.lang() === "vi" ? f.name : H.ascii(f.name), v: f.core ? 999 : v }, geometry: { type: "Point", coordinates: f.c } };
+        return { type: "Feature", properties: { t: pv(f.name), v: f.core ? 999 : v }, geometry: { type: "Point", coordinates: f.c } };
       }) });
     }
     M3.ready.then(function (m) {
@@ -285,7 +286,7 @@
         if (!fs.length) { hl(null); return null; }
         var p = fs[0].properties, f = FE[fs[0].id];
         if (!f) return null;
-        if (f.core) { hl(null); return H.card({ h: H.lang() === "vi" ? f.name : H.ascii(f.name), rows: [], m: [tx("core")] }); }
+        if (f.core) { hl(null); return H.card({ h: pv(f.name), rows: [], m: [tx("core")] }); }
         hl(f.id);
         var c = cell(f.id, st.l, st.y), rows = [[tx("nL"), H.nf(c ? c[1] : 0)]];
         if (c && c[0] != null) {
@@ -329,7 +330,12 @@
     var W = {};   // city -> derived wards
     function wards(c) {
       if (!W[c]) W[c] = H.load("wards_" + c).then(function (g) {
-        var F = g.features.map(function (f, i) { var p = f.properties, ok = p.n >= 5 && p.v_med > 0; return { i: i, p: p, ok: ok, g: f.geometry, t: ok && p.c ? tower(f.geometry, 0.45, p.c) : null }; });
+        var byD = {};   // as section 1: each ward pulled toward the other wards of its former district, weight 8
+        g.features.forEach(function (f) { var p = f.properties; if (p.n >= 5 && p.v_med > 0) { var d = byD[p.d_old] = byD[p.d_old] || [0, 0]; d[0] += p.n * Math.log(p.v_med); d[1] += p.n; } });
+        var F = g.features.map(function (f, i) {
+          var p = f.properties, ok = p.n >= 5 && p.v_med > 0, d = byD[p.d_old], tg = d && d[1] > p.n ? (d[0] - p.n * Math.log(p.v_med || 1)) / (d[1] - p.n) : 0;
+          return { i: i, p: p, ok: ok, vi: ok ? Math.exp((p.n * Math.log(p.v_med) + 8 * tg) / (p.n + 8)) : 0, g: f.geometry, t: ok && p.c ? tower(f.geometry, 0.45, p.c) : null };
+        });
         return { g: g, F: F };
       });
       return W[c];
@@ -379,7 +385,7 @@
           d.F.forEach(function (f) {
             var dk = f.p.c ? lineKm(f.p.c, pts) : 99, inS = dk <= 4 ? 1 : 0, band = dk <= 1 ? "near" : dk <= 2 ? "mid" : dk <= 4 ? "ctrl" : "out";
             f.dk = dk; f.band = band;
-            var pr = { code: f.p.code, ok: f.ok ? 1 : 0, vi: f.ok ? f.p.v_med : 0, in: inS };
+            var pr = { code: f.p.code, ok: f.ok ? 1 : 0, vi: f.vi, in: inS };
             mw.push({ type: "Feature", id: f.i, geometry: f.g, properties: pr });
             if (f.t) mt.push({ type: "Feature", id: f.i, geometry: f.t, properties: pr });
           });
@@ -418,12 +424,12 @@
         var f = data.F[w[0].id]; if (!f) return null;
         hl(f.i);
         var p = f.p, rows = [];
-        if (f.ok) { rows.push([tx("wIdx"), H.nf(p.v_med, 2)]); if (p.ppm2_med != null) rows.push([tx("wPm"), H.ppm2(p.ppm2_med)]); }
+        if (f.ok) { rows.push([tx("wIdx"), H.nf(f.vi, 2)]); if (p.ppm2_med != null) rows.push([tx("wPm"), H.ppm2(p.ppm2_med)]); }
         rows.push([tx("wN"), p.n > 0 && p.n < 5 ? tx("fewW") : H.nf(p.n || 0)]);
         rows.push([tx("wD"), H.km(f.dk)]); rows.push([tx("band"), tx("b_" + f.band)]);
         var S = L.specs[MS.spec], B = S && !S.status && MS.spec !== "alt_bands" ? S.bands[f.band] : null;
         if (B) rows.push([tx("est"), V.pct(B.pct, 1) + " (" + V.pct(B.lo, 1) + " … " + V.pct(B.hi, 1) + ")"]);
-        return H.card({ h: H.pn(p.name) + " · " + H.pn(p.d_old || ""), sw: f.ok ? H.RAMP[Math.min(6, d3.bisectRight(IDX, p.v_med))] : null, rows: rows });
+        return H.card({ h: [H.pn(p.name), H.pn(p.d_old || "")].filter(Boolean).join(" · "), sw: f.ok ? H.RAMP[Math.min(6, d3.bisectRight(IDX, f.vi))] : null, rows: rows });
       }
       tipOn(map, at);
       map.on("mouseout", function () { hl(null); });

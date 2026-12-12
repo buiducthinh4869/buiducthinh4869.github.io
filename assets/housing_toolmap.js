@@ -1,6 +1,6 @@
 /* Housing atlas, section 6: the small map of the valuation tool. Housing.toolMap(el) -> {show(o), hl(i)}.
    o = {lon, lat, zoom, home: label, pts: [{lon, lat, n (1-5 for the similar listings, 0 for other listings nearby), card}]}.
-   The map flies to the chosen place (the median location of listed homes in the ward or district); the similar
+   The map flies to the chosen place (the centre of the ward); the similar
    listings are numbered as in the table, other listings of the same type nearby are small dots; hover or tap for a card.
    Listing coordinates are rounded to 0.01 degree, so points that share one are spread on a small spiral.
    Needs housing_core.js and housing_mapbase.js (MapLibre loader and base style). */
@@ -10,9 +10,9 @@
   if (!H || !H.mapBase) return;
   var MB = H.mapBase, INK = "#23272b", PAPER = "#faf9f5", DOT = "#8f5a32";
   var TX = {
-    en: { home: "The home you described", homeM: "Placed at the median location of listed homes in the chosen ward or district.", zin: "Zoom in", zout: "Zoom out",
+    en: { home: "The home you described", homeM: "Placed at the centre of the chosen ward.", zin: "Zoom in", zout: "Zoom out",
       note: "Numbers 1 to 5: the similar listings in the table. Small dots: other listings of the same type nearby. Locations are approximate (about 1 km).", gMob: "Use two fingers to move the map" },
-    vi: { home: "Căn nhà bạn mô tả", homeM: "Đặt ở vị trí trung vị của các căn đã rao trong phường hoặc quận đã chọn.", zin: "Phóng to", zout: "Thu nhỏ",
+    vi: { home: "Căn nhà bạn mô tả", homeM: "Đặt ở tâm của phường đã chọn.", zin: "Phóng to", zout: "Thu nhỏ",
       note: "Số 1 đến 5: các căn tương tự trong bảng. Chấm nhỏ: các tin cùng loại khác ở gần. Vị trí là gần đúng (khoảng 1 km).", gMob: "Dùng hai ngón tay để di chuyển bản đồ" }
   };
   function tx(k) { return TX[H.lang()][k]; }

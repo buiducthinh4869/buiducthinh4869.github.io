@@ -97,7 +97,11 @@
     }
   };
   function tx(k, o) { var s = TX[H.lang()][k]; if (s == null) s = TX.en[k] != null ? TX.en[k] : k; return o && typeof s === "string" ? V.fill(s, o) : s; }
-  function pf(v) { return parseFloat(String(v).replace(/\s/g, "").replace(",", ".")); }
+  function pf(v) {   // EN 1,234.5 / VI 1.234,5; a lone separator followed by exactly three digits is read as thousands
+    var s = String(v).replace(/\s/g, ""), vi = H.lang() === "vi", th = vi ? "." : ",", dec = vi ? "," : ".";
+    if (s.indexOf(th) >= 0 && (s.indexOf(dec) >= 0 || new RegExp("^\\d{1,3}(\\" + th + "\\d{3})+$").test(s))) s = s.split(th).join("");
+    return parseFloat(s.replace(",", "."));
+  }
   function km(a, b) { var r = Math.PI / 180, dy = (a[1] - b[1]) * 110.57, dx = (a[0] - b[0]) * 111.32 * Math.cos(a[1] * r); return Math.sqrt(dx * dx + dy * dy); }
 
   function toolFig(fig, M, T, A, CP, WH, WC) {
@@ -356,6 +360,14 @@
       return compRows[n] ? { node: compRows[n]() } : null;
     });
 
+    tbody.addEventListener("pointerleave", function () { if (tmap) tmap.hl(null); });
+    function pickD(key) {   // from the section 1 map: "HN | Quận Ba Đình"
+      var m = /^(HN|HCM) \| (.+)$/.exec(key || ""); if (!m) return;
+      S.c = m[1] === "HN" ? "hn" : "hcm"; F.ward.value = ""; fillLoc();
+      if ([].some.call(F.district.options, function (o) { return o.value === m[2]; })) { F.district.value = m[2]; fillWards(); }
+      run();
+    }
+    H.on("pick-district", function (e) { pickD(e && e.key); });
     // ---------------------------------------------------------------- events
     var timer = 0;
     function later() { clearTimeout(timer); timer = setTimeout(run, 80); }
@@ -364,7 +376,8 @@
     F.type.addEventListener("change", function () { typeDefaults(); run(); });
     ["street", "legal", "dir"].forEach(function (k) { F[k].addEventListener("change", run); });
     ["area", "beds", "baths", "floors", "front", "road", "ask"].forEach(function (k) { F[k].addEventListener("input", later); });
-    function render() { relabel(); fillLoc(); fillOther(); run(); }
+    var first = true;
+    function render() { relabel(); fillLoc(); fillOther(); run(); if (first) { first = false; if (H.st && H.st.d) pickD(H.st.d); } }
     fillOther(); F.type.value = "nha_rieng"; typeDefaults();
     H.onLang(render);
     var lw = 0;
@@ -383,5 +396,6 @@
       }, "900px");
     });
   }
+  H.on("pick-district", function () { var s = document.getElementById("hs-value"); if (s) s.scrollIntoView({ behavior: H.reduced() ? "auto" : "smooth", block: "start" }); });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
 })();

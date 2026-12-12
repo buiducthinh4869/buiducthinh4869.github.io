@@ -379,7 +379,7 @@
         }
         rows.push([fx("wN"), p.n > 0 && p.n < 5 ? fx("fewP") : H.nf(p.n || 0)]);
         if (p.n >= 5 && p.ppm2_med != null) rows.push([fx("wPrice"), H.ppm2(p.ppm2_med)]);
-        return H.card({ h: H.pn(p.name) + " · " + H.pn(p.d_old || "") + " · " + fx("ly_" + st.l), rows: rows });
+        return H.card({ h: [H.pn(p.name), H.pn(p.d_old || ""), fx("ly_" + st.l)].filter(Boolean).join(" · "), rows: rows });
       }
       map.on("mousemove", function (e) { var n = at(e.point); if (n) H.tip.show(e.originalEvent.clientX, e.originalEvent.clientY, n); else H.tip.hide(); map.getCanvas().style.cursor = n ? "pointer" : ""; });
       map.on("mouseout", function () { H.tip.hide(); });

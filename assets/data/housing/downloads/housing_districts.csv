@@ -1,15 +1,15 @@
 city,old_district,district_key,lon,lat,n_listings,ppm2_median_mil,age_median_days,segment,stale_rate
 hn,Huyện Ba Vì,HN | Huyện Ba Vì,105.35371,21.12568,5,9.0,299.0,,0.6
-hn,Huyện Chương Mỹ,HN | Huyện Chương Mỹ,105.61744,20.89612,4,,,,
+hn,Huyện Chương Mỹ,HN | Huyện Chương Mỹ,105.61744,20.89612,,,,,
 hn,Huyện Gia Lâm,HN | Huyện Gia Lâm,105.93814,21.00767,80,86.8,395.0,Townhouse mid-market,0.9625
 hn,Huyện Hoài Đức,HN | Huyện Hoài Đức,105.71676,21.03329,35,146.7,687.0,Peripheral growth,0.7714
-hn,Huyện Mê Linh,HN | Huyện Mê Linh,105.78218,21.19641,4,,,,
-hn,Huyện Mỹ Đức,HN | Huyện Mỹ Đức,105.71577,20.72249,2,,,,
+hn,Huyện Mê Linh,HN | Huyện Mê Linh,105.78218,21.19641,,,,,
+hn,Huyện Mỹ Đức,HN | Huyện Mỹ Đức,105.71577,20.72249,,,,,
 hn,Huyện Phúc Thọ,HN | Huyện Phúc Thọ,105.55156,21.1377,8,21.5,706.0,,1.0
 hn,Huyện Quốc Oai,HN | Huyện Quốc Oai,105.56233,20.97309,23,31.2,272.0,,0.6957
-hn,Huyện Sóc Sơn,HN | Huyện Sóc Sơn,105.7728,21.27851,1,,,,
+hn,Huyện Sóc Sơn,HN | Huyện Sóc Sơn,105.7728,21.27851,,,,,
 hn,Huyện Thanh Trì,HN | Huyện Thanh Trì,105.83191,20.94452,43,184.2,284.0,Peripheral growth,0.7907
-hn,Huyện Thường Tín,HN | Huyện Thường Tín,105.8618,20.89751,1,,,,
+hn,Huyện Thường Tín,HN | Huyện Thường Tín,105.8618,20.89751,,,,,
 hn,Huyện Thạch Thất,HN | Huyện Thạch Thất,105.54013,21.01767,41,28.9,273.0,Peripheral growth,0.9512
 hn,Huyện Đan Phượng,HN | Huyện Đan Phượng,105.70284,21.08548,13,133.3,364.0,,1.0
 hn,Huyện Đông Anh,HN | Huyện Đông Anh,105.86955,21.12077,30,89.6,261.0,Peripheral growth,0.8667
@@ -27,7 +27,7 @@ hn,Quận Tây Hồ,HN | Quận Tây Hồ,105.81382,21.06073,105,224.8,364.0,Tow
 hn,Quận Đống Đa,HN | Quận Đống Đa,105.82794,21.01793,238,268.6,259.0,Townhouse mid-market,0.6176
 hn,Thị Xã Sơn Tây,HN | Thị Xã Sơn Tây,105.50207,21.12591,10,31.5,299.0,,0.8
 hcm,Huyện Bình Chánh,HCM | Huyện Bình Chánh,106.62547,10.69871,13,42.2,122.0,,0.3846
-hcm,Huyện Cần Giờ,HCM | Huyện Cần Giờ,106.9059,10.44573,3,,,,
+hcm,Huyện Cần Giờ,HCM | Huyện Cần Giờ,106.9059,10.44573,,,,,
 hcm,Huyện Củ Chi,HCM | Huyện Củ Chi,106.51088,10.95752,16,3.7,739.0,,0.9375
 hcm,Huyện Hóc Môn,HCM | Huyện Hóc Môn,106.59602,10.88407,22,5.1,746.0,,0.9545
 hcm,Huyện Nhà Bè,HCM | Huyện Nhà Bè,106.74153,10.6934,104,75.9,640.0,Apartment mid-market,0.7596

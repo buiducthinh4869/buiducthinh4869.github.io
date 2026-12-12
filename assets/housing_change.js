@@ -1,7 +1,7 @@
 /* Housing atlas, sections 3, 4 and 5 (version 2.0; the period map of section 3 was removed 2026-11-28, section 1 plays by year): how prices changed, prices near a place, where prices rose fastest.
    Needs housing_core.js (window.Housing) and D3 7.9.0. Data: index.json, change.json, places.json, wards_<c>.json
    (written by PROJ\code\v2\web\export_web_v2.py). Each figure fails on its own (H.fail).
-   Section 4 filters 7 and 8: a click on a former district emits "pick-change" {c, d}. */
+   Section 4 filters 3 and 5: a click on a former district emits "pick-change" {c, d}. */
 (function () {
   "use strict";
   var H = window.Housing, d3 = window.d3;
@@ -69,7 +69,7 @@
   function fill(s, o) { return s.replace(/\{(\w+)\}/g, function (m, k) { return o[k] != null ? o[k] : ""; }); }
   function nf(x, d) { return H.nf(x, d || 0); }
   function times(x) { return "×" + H.nf(x, 2); }
-  var IX = null, CH = null, PL = null, sel = { c: "hn", d: null }; // section 4 pick, shared by 7 and 8
+  var IX = null, CH = null, PL = null, sel = { c: "hn", d: null }; // section 4 pick, shared by 3 and 5
   function perLab(c, p) { var q = (IX.periods || []).filter(function (x) { return x.p === p; })[0]; var fy = IX.first_year && IX.first_year[c]; if (p === "P1" && q && fy && fy > +q.label.slice(0, 4)) return String(fy); return q ? q.label : p; }
   function pills(g, vals, cur, lab, fn) {
     g.textContent = ""; g.setAttribute("role", "group");

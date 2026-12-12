@@ -11,7 +11,7 @@
     en: {
       city: "City", group: "Type of home", all: "All homes", house: "Houses (with villas)", apartment: "Apartments", land: "Land",
       idx: "Price index", rng: "90% range", n: "Listings", per: "Period", first: "first period = 100",
-      takeIdx: "From {a} to {b}, asking prices per m² for {g} in {c} rose about {p} (90% range {lo} to {hi}).",
+      takeIdx: "From {a} to {b}, asking prices per m² for {g} in {c} changed by about {p} (90% range {lo} to {hi}).",
       takeFall: "From {a} to {b}, asking prices per m² for {g} in {c} changed about {p} (90% range {lo} to {hi}).",
       srcIdx: "Source: listings on batdongsan.com.vn, mogi.vn and alonhadat.com.vn (archived pages; the live mogi.vn scans are left out, see the note), 2019 to 2026; author's calculations.",
       noteIdx: "Asking prices per m², nominal (not adjusted for inflation). Each period is two years. Listings are compared with others in the same ward, of the same type, size class and source. The band holds the true index with 90% probability.",
@@ -39,7 +39,7 @@
     vi: {
       city: "Thành phố", group: "Loại nhà", all: "Mọi loại nhà", house: "Nhà ở (gồm biệt thự)", apartment: "Căn hộ", land: "Đất",
       idx: "Chỉ số giá", rng: "Khoảng 90%", n: "Số tin", per: "Kỳ", first: "kỳ đầu = 100",
-      takeIdx: "Từ {a} đến {b}, giá rao mỗi m² của {g} ở {c} tăng khoảng {p} (khoảng 90% từ {lo} đến {hi}).",
+      takeIdx: "Từ {a} đến {b}, giá rao mỗi m² của {g} ở {c} thay đổi khoảng {p} (khoảng 90% từ {lo} đến {hi}).",
       takeFall: "Từ {a} đến {b}, giá rao mỗi m² của {g} ở {c} thay đổi khoảng {p} (khoảng 90% từ {lo} đến {hi}).",
       srcIdx: "Nguồn: tin rao trên batdongsan.com.vn, mogi.vn và alonhadat.com.vn (trang lưu trữ; không dùng các lần đọc trực tiếp mogi.vn, xem ghi chú), 2019 đến 2026; tác giả tính toán.",
       noteIdx: "Giá rao mỗi m², danh nghĩa (chưa trừ lạm phát). Mỗi kỳ là hai năm. Mỗi tin được so với các tin khác cùng phường, cùng loại nhà, cùng nhóm diện tích và cùng nguồn. Dải mờ chứa chỉ số thật với xác suất 90%.",

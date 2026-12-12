@@ -1,12 +1,12 @@
 city,ring_km,n,n_wards,rel,rel_lo,rel_hi,districts
-hn,0,166,,2.06526,1.61419,2.64239,Quận Hoàn Kiếm:165;Quận Hai Bà Trưng:1
+hn,0,166,,2.06526,1.61419,2.64239,Quận Hoàn Kiếm:165
 hn,1,411,,1.297,0.99568,1.68951,Quận Đống Đa:207;Quận Hai Bà Trưng:204
 hn,2,1182,,1.19098,1.07378,1.32097,Quận Hai Bà Trưng:531;Quận Đống Đa:267;Quận Ba Đình:217;Quận Tây Hồ:124
 hn,3,1193,5,1.06691,0.90958,1.25146,Quận Long Biên:566;Quận Ba Đình:363;Quận Hai Bà Trưng:103;Quận Đống Đa:86
 hn,4,1169,5,1.12085,0.94145,1.33443,Quận Đống Đa:395;Quận Long Biên:287;Quận Hoàng Mai:224;Quận Thanh Xuân:166
-hn,5,752,,1.17894,1.06404,1.30624,Quận Thanh Xuân:460;Quận Tây Hồ:256;Quận Hoàng Mai:31;Quận Cầu Giấy:4
+hn,5,752,,1.17894,1.06404,1.30624,Quận Thanh Xuân:460;Quận Tây Hồ:256;Quận Hoàng Mai:31
 hn,6,2054,7,1.05613,0.89354,1.2483,Quận Cầu Giấy:910;Quận Long Biên:494;Quận Hoàng Mai:483;Quận Nam Từ Liêm:138
-hn,7,286,,0.90063,0.77369,1.04839,Quận Hoàng Mai:198;Quận Bắc Từ Liêm:87;Quận Tây Hồ:1
+hn,7,286,,0.90063,0.77369,1.04839,Quận Hoàng Mai:198;Quận Bắc Từ Liêm:87
 hn,8,437,6,0.91186,0.75483,1.10156,Quận Nam Từ Liêm:249;Huyện Thanh Trì:68;Quận Tây Hồ:54;Huyện Gia Lâm:42
 hn,9,816,6,0.97193,0.85686,1.10246,Quận Hà Đông:604;Quận Bắc Từ Liêm:103;Huyện Thanh Trì:62;Huyện Đông Anh:40
 hn,10,160,,0.68869,0.66184,0.71663,Huyện Gia Lâm:100;Quận Nam Từ Liêm:36;Huyện Thanh Trì:24
@@ -15,7 +15,7 @@ hn,12,121,5,0.79227,0.70278,0.89316,Quận Hà Đông:73;Quận Bắc Từ Liêm
 hn,13,93,,0.43553,0.21468,0.88358,Huyện Gia Lâm:47;Quận Hà Đông:37;Huyện Đông Anh:9
 hn,14,17,,0.705,,,Huyện Hoài Đức:17
 hn,15,191,5,0.55789,0.46449,0.67006,Huyện Hoài Đức:86;Huyện Đông Anh:56;Quận Hà Đông:49
-hn,17,48,5,0.58579,0.46113,0.74415,Huyện Đan Phượng:38;Huyện Mê Linh:4;Huyện Thường Tín:4;Thanh Oai:2
+hn,17,48,5,0.58579,0.46113,0.74415,Huyện Đan Phượng:38
 hn,19,28,,0.386,,,Quận Hà Đông:19;Huyện Chương Mỹ:9
 hn,21,27,,0.2824,0.2295,0.34751,Huyện Quốc Oai:11;Huyện Mê Linh:10;Huyện Thường Tín:6
 hcm,0,754,,3.65136,3.07392,4.33729,Quận 1:754
@@ -28,13 +28,13 @@ hcm,6,1214,,1.05137,0.81378,1.35832,Quận Tân Bình:732;Quận Tân Phú:240;Q
 hcm,7,4138,11,0.96397,0.90561,1.0261,Quận 2:1002;Quận Tân Phú:925;Quận Gò Vấp:778;Quận 7:614
 hcm,8,2334,7,0.82046,0.63381,1.06207,Quận 2:502;Thủ Đức:436;Quận 6:422;Quận Tân Phú:369
 hcm,9,2563,7,0.79025,0.67571,0.92421,Quận Gò Vấp:994;Quận Bình Tân:468;Quận 9:400;Thủ Đức:297
-hcm,10,2605,,0.81556,0.69676,0.95461,Quận Bình Tân:1693;Quận Gò Vấp:639;Quận 12:272;Quận Tân Bình:1
+hcm,10,2605,,0.81556,0.69676,0.95461,Quận Bình Tân:1693;Quận Gò Vấp:639;Quận 12:272
 hcm,11,591,,0.55559,0.52834,0.58425,Quận 12:305;Thủ Đức:149;Quận Bình Tân:137
 hcm,12,2047,5,0.58154,0.52765,0.64093,Quận 9:1185;Quận 12:855;Thủ Đức:7
 hcm,13,495,,0.53416,0.43692,0.65304,Thủ Đức:246;Quận Bình Tân:227;Huyện Bình Chánh:22
 hcm,15,249,,0.15274,0.07459,0.31274,Huyện Bình Chánh:157;Huyện Hóc Môn:92
 hcm,16,255,,0.31441,0.2569,0.3848,Huyện Hóc Môn:169;Huyện Nhà Bè:57;Huyện Bình Chánh:29
-hcm,17,602,,0.47079,0.37296,0.59428,Quận 9:507;Huyện Hóc Môn:94;Thủ Đức:1
+hcm,17,602,,0.47079,0.37296,0.59428,Quận 9:507;Huyện Hóc Môn:94
 hcm,18,12,,0.20109,,,Huyện Bình Chánh:12
 hcm,20,168,,0.2371,0.15877,0.35407,Huyện Hóc Môn:140;Huyện Bình Chánh:28
 hcm,24,37,,0.10062,,,Huyện Củ Chi:37

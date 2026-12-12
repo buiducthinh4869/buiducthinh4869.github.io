@@ -515,7 +515,7 @@
         o.rows.push([tx("rIdx"), "×" + H.nf(w.vi, 2)]);
         if (w.pm != null) o.rows.push([tx("rPpm"), H.ppm2(w.pm)]);
       }
-      o.rows.push([tx("rN"), H.nf(w.n || 0, 0)]);
+      o.rows.push([tx("rN"), w.n > 0 && w.n < 5 ? (H.lang() === "vi" ? "dưới 5" : "fewer than 5") : H.nf(w.n || 0, 0)]);
       var sg = seg(w.d_old);
       if (sg) { o.rows.push([tx("rSeg"), H.seg(sg).name]); o.sw = H.SEGC[sg]; }
       if (w.vi != null) {

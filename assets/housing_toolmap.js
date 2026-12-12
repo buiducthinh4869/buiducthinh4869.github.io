@@ -97,6 +97,7 @@
         setHov(f.layer.id === "tm-home" ? null : f.id); H.tip.show(ev.clientX, ev.clientY, card(f));
       });
       map.on("movestart", function () { if (!H.touch) H.tip.hide(); });
+      map.on("moveend", function () { map.once("idle", dry); });
     }
     function setPts() {
       map.getSource("tm").setData({ type: "FeatureCollection", features: pts.map(function (p, i) {
@@ -107,13 +108,15 @@
       var W = map.getStyle().layers.filter(function (l) { return l["source-layer"] === "water" && l.type === "fill"; }).map(function (l) { return l.id; });
       if (!W.length) return;
       var cv = map.getCanvas(), w = cv.clientWidth, h = cv.clientHeight, moved = 0;
-      function wet(lon, lat) { var q = map.project([lon, lat]); if (q.x < 0 || q.y < 0 || q.x > w || q.y > h) return false; return map.queryRenderedFeatures([q.x, q.y], { layers: W }).length > 0; }
+      function wet(lon, lat) { var q = map.project([lon, lat]); if (q.x < 0 || q.y < 0 || q.x > w || q.y > h) return null; /* off screen: checked once it comes into view */ return map.queryRenderedFeatures([q.x, q.y], { layers: W }).length > 0; }
       pts.forEach(function (p) {
-        if (p.dry || !wet(p.x, p.y)) { p.dry = 1; return; }
+        if (p.dry) return;
+        var v = wet(p.x, p.y); if (v === null) return;
+        if (!v) { p.dry = 1; return; }
         var c = Math.cos(p.y * Math.PI / 180);
         for (var j = 1; j <= 60; j++) {
           var a = j * 2.4, r = 0.00055 * Math.sqrt(j) * 1.9, x = p.x + r * Math.cos(a) / c, y = p.y + r * Math.sin(a);
-          if (!wet(x, y)) { p.x = x; p.y = y; moved++; break; }
+          if (wet(x, y) === false) { p.x = x; p.y = y; moved++; break; }
         }
         p.dry = 1;
       });

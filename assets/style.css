@@ -1683,6 +1683,8 @@ html:not(.js) .housing-teaser > :not(figcaption), .housing-failed .housing-tease
 .hs-mrank-n { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hs-mrank-v { font-variant-numeric: tabular-nums; color: var(--muted); }
 .hs-mrank-m { margin-top: 0.2rem; color: var(--muted); font-size: 0.6875rem; }
+.hs-mrank-u { margin: -0.15rem 0 0.2rem; color: var(--muted); font-size: 0.6875rem; }
+.hs-mrank-c { min-width: 2.6rem; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 0.6875rem; }
 .hs-lg-t2 { margin-top: 0.45rem; }
 .hs-lg-rings { display: flex; flex-wrap: wrap; gap: 0.2rem 0.8rem; }
 .hs-lg-ring { display: inline-flex; align-items: center; gap: 0.3rem; }

@@ -349,7 +349,7 @@
   }
 
   const config = {
-    responsive: true, displaylogo: false, scrollZoom: false,
+    responsive: false, displaylogo: false, scrollZoom: false,
     modeBarButtonsToRemove: ['select2d', 'lasso2d', 'autoScale2d', 'toggleSpikelines', 'hoverCompareCartesian', 'hoverClosestCartesian'],
     toImageButtonOptions: { format: 'png', scale: 2 },
   };

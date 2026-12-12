@@ -227,6 +227,10 @@
   const cmdOut = () => $('#cmd-out');
   let pendingOut = [];
   let outScheduled = false;
+  // resize a figure only while it is displayed (Plotly rejects hidden divs with an unhandled promise)
+  function pResize(el) {
+    try { if (el && el.offsetParent !== null && el._fullLayout) { const r = Plotly.Plots.resize(el); if (r && r.catch) r.catch(() => {}); } } catch (e) { /* */ }
+  }
   function appendOut(text, stream) {
     if (state.capture) { if (stream === 'err') state.capture.err += text; else if (stream !== 'echo') state.capture.out += text; }
     pendingOut.push([text, stream || 'out']);
@@ -930,7 +934,7 @@
     for (const fid of state.figOrder) if (!state.figs[fid].float) state.figs[fid].panel.style.visibility = fid === id ? 'visible' : 'hidden';
     if (F.stale) { F.stale = false; MFigures.render(F.data, F.panel); }
     renderFigTabs();
-    setTimeout(() => { try { Plotly.Plots.resize(F.panel); } catch (e) { /* */ } }, 0);
+    setTimeout(() => { pResize(F.panel) }, 0);
   }
   function closeFigUI(id) {
     removeFig(id);
@@ -949,7 +953,7 @@
     F.panel.style.visibility = 'visible';
     F.float = win;
     dragWindow(win, win.querySelector('.fh'));
-    new ResizeObserver(() => { try { Plotly.Plots.resize(F.panel); } catch (e) { /* */ } }).observe(win);
+    new ResizeObserver(() => { pResize(F.panel) }).observe(win);
     if (state.activeFig === id) state.activeFig = state.figOrder.filter(x => !state.figs[x].float).slice(-1)[0] ?? null;
     renderFigTabs();
     if (state.activeFig != null) showFig(state.activeFig);
@@ -983,7 +987,7 @@
     Plotly.downloadImage(F.panel, { format: 'png', filename: fname, scale: 2, width: F.panel.clientWidth || 800, height: F.panel.clientHeight || 600 });
   }
   function resizeFigs() {
-    for (const id of state.figOrder) { const F = state.figs[id]; if (F && (F.float || id === state.activeFig)) { try { Plotly.Plots.resize(F.panel); } catch (e) { /* */ } } }
+    for (const id of state.figOrder) { const F = state.figs[id]; if (F && (F.float || id === state.activeFig)) { pResize(F.panel) } }
   }
 
   // ======================================================== help

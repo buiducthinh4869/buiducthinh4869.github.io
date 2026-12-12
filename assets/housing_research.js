@@ -16,11 +16,11 @@
       notEst: "Not estimated for this sample: {a} listings in the inner band and {b} in the outer band, against at least 200 needed in each. Try the sample with all listings.",
       notEstHn: " Street-level locations exist mainly in the southern districts of Hanoi.",
       hnSouth: " In Hanoi this sample covers mainly the southern districts, where street-level locations exist; the map gives the listings near each station.",
-      preMid: " For the 1–2 km band the joint test rejects equal trends before opening (p = {p}).",
+      preP: "Pre-opening test, p", preMid: " For the 1–2 km band the joint test rejects equal trends before opening (p {p}).",
       stS: "Listings within 1 km, street-located", stA: "Listings within 1 km, all", few5: "fewer than 5",
       take: "{line}: after opening, asking prices per m² within 1 km of the stations differ from the 2–4 km band by {p} on average, relative to the half-year before opening (95% interval {lo} to {hi}; {n} listings in the regression).",
       zero: " The interval includes zero.", impr: " The estimate is imprecise: the interval cannot rule out differences of 10% either way.",
-      pre: " Before opening the joint test rejects equal trends for this band (p = {p}), so the comparison is weak.", preOk: " Before opening the joint test does not reject equal trends (p = {p}), but single half-years can differ from zero, as the chart shows.",
+      pre: " Before opening the joint test rejects equal trends for this band (p {p}), so the comparison is weak.", preOk: " Before opening the joint test does not reject equal trends (p {p}), but single half-years can differ from zero, as the chart shows.",
       srcE: "Source: listings on batdongsan.com.vn, mogi.vn and alonhadat.com.vn, 2019 to 2026; stations from OpenStreetMap; opening dates in the methods; author's calculations.",
       noteE: "Event study: the log asking price per m² on band × half-year terms, with fixed effects for ward, former district × half-year, source × half-year and type × area class; half-years are counted from the opening date. Standard errors are clustered by ward, with t and F critical values because the wards are few. The half-year before opening is the base. Half-years three or more years away are pooled. Listings within 2 km of a station of another line are left out. The lines were announced and built years before opening, so prices may have moved before the base half-year. The two lines opened in 2024 coincide with the start of the live mogi.vn scans. The source × half-year terms absorb a shift common to all bands, not a change in the source mix that differs by distance; the sample without the live scans checks this for HCMC line 1, and line 3 cannot be checked this way. The main sample uses street-level locations, which in Hanoi exist mainly in the southern districts; the all-listings sample uses the ward centre for the others. The results are consistent with, not proof of, the size of any price change.",
       nums: "Numbers behind the chart", band: "Band", post: "After opening, average", prep: "Pre-opening test p",
@@ -48,11 +48,11 @@
       notEst: "Không ước lượng được với mẫu này: {a} tin ở vành trong và {b} tin ở vành ngoài, trong khi cần ít nhất 200 tin mỗi vành. Hãy thử mẫu mọi tin.",
       notEstHn: " Ở Hà Nội, vị trí theo đường chủ yếu có ở các quận phía nam.",
       hnSouth: " Ở Hà Nội, mẫu này chủ yếu gồm các quận phía nam, nơi có vị trí theo đường; bản đồ cho biết số tin quanh từng ga.",
-      preMid: " Với vành 1–2 km, kiểm định đồng thời trước khai trương bác bỏ giả thuyết hai vành cùng xu hướng (p = {p}).",
+      preP: "Kiểm định trước khai trương, p", preMid: " Với vành 1–2 km, kiểm định đồng thời trước khai trương bác bỏ giả thuyết hai vành cùng xu hướng (p {p}).",
       stS: "Số tin trong 1 km, định vị theo đường", stA: "Số tin trong 1 km, mọi tin", few5: "dưới 5",
       take: "{line}: sau khi khai trương, giá rao mỗi m² trong bán kính 1 km quanh các ga chênh trung bình {p} so với vành 2–4 km, tính so với nửa năm trước khai trương (khoảng 95%: {lo} đến {hi}; {n} tin trong hồi quy).",
       zero: " Khoảng tin cậy chứa số 0.", impr: " Ước lượng chưa chính xác: khoảng tin cậy không loại được chênh lệch 10% theo cả hai chiều.",
-      pre: " Trước khai trương, kiểm định đồng thời bác bỏ giả thuyết hai vành cùng xu hướng (p = {p}), nên phép so sánh yếu.", preOk: " Trước khai trương, kiểm định đồng thời không bác bỏ giả thuyết cùng xu hướng (p = {p}), nhưng từng nửa năm vẫn có thể khác 0, như trên biểu đồ.",
+      pre: " Trước khai trương, kiểm định đồng thời bác bỏ giả thuyết hai vành cùng xu hướng (p {p}), nên phép so sánh yếu.", preOk: " Trước khai trương, kiểm định đồng thời không bác bỏ giả thuyết cùng xu hướng (p {p}), nhưng từng nửa năm vẫn có thể khác 0, như trên biểu đồ.",
       srcE: "Nguồn: tin rao trên batdongsan.com.vn, mogi.vn và alonhadat.com.vn, 2019 đến 2026; ga từ OpenStreetMap; ngày khai trương ở phần phương pháp; tác giả tính toán.",
       noteE: "Nghiên cứu sự kiện: hồi quy log giá rao mỗi m² theo các biến vành × nửa năm, với hiệu ứng cố định phường, quận cũ × nửa năm, nguồn × nửa năm và loại nhà × nhóm diện tích; nửa năm tính từ ngày khai trương. Sai số chuẩn gộp theo phường, dùng giá trị tới hạn t và F vì số phường ít. Nửa năm trước khai trương là mốc. Các nửa năm cách từ ba năm trở lên được gộp. Bỏ các tin cách ga của tuyến khác dưới 2 km. Các tuyến được công bố và xây nhiều năm trước khi khai trương, nên giá có thể đã thay đổi trước nửa năm mốc. Hai tuyến khai trương năm 2024 trùng lúc bắt đầu các lần đọc trực tiếp mogi.vn. Biến nguồn × nửa năm hấp thụ thay đổi chung cho mọi vành, không hấp thụ thay đổi cơ cấu nguồn khác nhau theo khoảng cách; mẫu không có tin đọc trực tiếp kiểm tra điều này cho tuyến số 1 TP.HCM, còn tuyến 3 không kiểm tra được theo cách này. Mẫu chính dùng vị trí theo đường, ở Hà Nội chủ yếu có ở các quận phía nam; mẫu mọi tin dùng điểm tâm phường cho các tin còn lại. Kết quả phù hợp với, chứ không chứng minh, độ lớn của một thay đổi giá.",
       nums: "Số liệu của biểu đồ", band: "Vành", post: "Sau khai trương, trung bình", prep: "Kiểm định trước khai trương, p",
@@ -75,7 +75,8 @@
   var fill = V.fill, pct = V.pct, pills = V.pills, row = V.row;
   function cap(fig, src, note) { V.caption(fig, src, note); var f = fig.querySelector(".hs-fail"); if (f) f.textContent = tx("fail"); }
   function dash(s) { return String(s).replace(/ - /g, "–"); }
-  function pv(p) { return p == null ? "–" : (p < 0.001 ? "< 0.001" : H.nf(p, 3)); }
+  function peq(p) { var s = pv(p); return s.charAt(0) === "<" ? s : "= " + s; }
+  function pv(p) { return p == null ? "–" : (p < 0.001 ? "< " + H.nf(0.001, 3) : H.nf(p, 3)); }
 
   // ------------------------------------------------------------------ shared 3D map: 2D/3D, Turn, one-finger pan, no overlay
   H.map3d = function (fig, bar, opts) {
@@ -184,9 +185,9 @@
         var t = fill(tx("take"), { line: lineName(L), p: pct(nr.pct, 1), lo: pct(nr.lo, 1), hi: pct(nr.hi, 1), n: H.nf(S.n) });
         if (nr.lo < 0 && nr.hi > 0) t += tx("zero");
         if (nr.imprecise) t += tx("impr");
-        t += fill(tx(nr.pre_p != null && nr.pre_p < 0.05 ? "pre" : "preOk"), { p: pv(nr.pre_p) });
+        t += fill(tx(nr.pre_p != null && nr.pre_p < 0.05 ? "pre" : "preOk"), { p: peq(nr.pre_p) });
         var md = S.bands.mid;
-        if (md && md.pre_p != null && md.pre_p < 0.05) t += fill(tx("preMid"), { p: pv(md.pre_p) });
+        if (md && md.pre_p != null && md.pre_p < 0.05) t += fill(tx("preMid"), { p: peq(md.pre_p) });
         if (L.city === "hn" && MS.spec !== "all") t += tx("hnSouth");
         V.take(fig, t);
       }
@@ -250,6 +251,7 @@
         if (S && !S.status && MS.spec !== "alt_bands") {
           rows.push([tx("ringN"), H.nf(b === "ctrl" ? S.n_ctrl : (S.bands[b] || {}).n)]);
           if (S.bands[b]) rows.push([tx("est"), pct(S.bands[b].pct, 1) + " (" + pct(S.bands[b].lo, 1) + " … " + pct(S.bands[b].hi, 1) + ")"]);
+          if (S.bands[b] && S.bands[b].pre_p != null) rows.push([tx("preP"), pv(S.bands[b].pre_p)]);
         }
         return H.card({ h: lineName(L) + " · " + bandLab(b, MS.spec === "alt_bands" ? "main" : MS.spec), sw: COL[b], rows: rows });
       }
@@ -423,9 +425,9 @@
       city: "City", layer: "Layer", from: "From", to: "To",
       ly_elev: "Ground elevation", ly_river_base: "River flood, baseline", ly_river_2050: "River flood, 2050", ly_coast_base: "Coastal flood, baseline", ly_coast_2050: "Coastal flood, 2050",
       lgE: "Ground elevation, ward median (m above the EGM2008 geoid, close to mean sea level)", lgD: "Modelled flood depth, 1-in-100-year event, ward mean (m)", lgS: "metres", noFl: "no modelled flooding",
-      hgt: "Height: median asking price per m², 2024 to 2026 (section 1).",
+      hgt: "Height: the mapped value.",
       wElev: "Ground elevation (median)", wDepth: "Flood depth (mean over 1 km cells)", wShare: "Share of 1 km cells flooded", wPrice: "Median asking price per m²", wN: "Listings, 2024 to 2026", fewP: "fewer than 5 listings",
-      srcF: "Source: elevation from FABDEM V1-2 (Hawker et al. 2022; University of Bristol; CC BY-NC-SA 4.0; FABDEM is produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved); flood depth from WRI Aqueduct Floods V2 (Ward et al. 2020; CC BY 4.0); ward boundaries after July 2025 (vietnamese-provinces-database, MIT); listing prices as section 1; author's calculations.",
+      srcF: "Source: elevation from FABDEM V1-2 (Hawker et al. 2022; University of Bristol; CC BY-NC-SA 4.0; FABDEM is produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved); flood depth from WRI Aqueduct Floods V2 (Ward et al. 2020; CC BY 4.0); ward boundaries after July 2025 (vietnamese-provinces-database, MIT); listing counts as section 1; author's calculations.",
       noteF: "Elevation: the median of the 30 m FABDEM cells inside each ward, in metres above the EGM2008 geoid, which lies close to mean sea level; the vertical error of FABDEM is of the order of metres, so the colours compare places rather than mark flood levels. Flood depth: the Aqueduct inundation depth for a 1-in-100-year flood, averaged over the 1 km cells that touch the ward, dry cells included; it ignores dikes, drains and other protection, so it shows exposure, not expected damage. Baseline: historical climate (river: 1960–1999; coast: without land subsidence). 2050: the RCP 4.5 scenario (river: median of five climate models; coast: median sea-level rise, with land subsidence). Hover or tap a ward for the numbers.",
       binT: "Share of listings by ground elevation", bin: "Elevation", yr: "Year", sh: "Share", nL: "Listings", tot: "Listings in the year",
       bl: { "<1": "below 1 m", "1-2": "1–2 m", "2-5": "2–5 m", ">5": "above 5 m" },
@@ -441,9 +443,9 @@
       city: "Thành phố", layer: "Lớp", from: "Từ", to: "Đến",
       ly_elev: "Độ cao mặt đất", ly_river_base: "Ngập sông, mốc lịch sử", ly_river_2050: "Ngập sông, 2050", ly_coast_base: "Ngập ven biển, mốc lịch sử", ly_coast_2050: "Ngập ven biển, 2050",
       lgE: "Độ cao mặt đất, trung vị phường (m trên geoid EGM2008, gần mực nước biển trung bình)", lgD: "Độ sâu ngập mô phỏng, trận lũ 100 năm một lần, trung bình phường (m)", lgS: "mét", noFl: "không ngập theo mô phỏng",
-      hgt: "Chiều cao: giá rao trung vị mỗi m², 2024 đến 2026 (mục 1).",
+      hgt: "Chiều cao: giá trị trên bản đồ.",
       wElev: "Độ cao mặt đất (trung vị)", wDepth: "Độ sâu ngập (trung bình các ô 1 km)", wShare: "Tỷ lệ ô 1 km bị ngập", wPrice: "Giá rao trung vị mỗi m²", wN: "Số tin, 2024 đến 2026", fewP: "dưới 5 tin",
-      srcF: "Nguồn: độ cao từ FABDEM V1-2 (Hawker và cộng sự 2022; Đại học Bristol; CC BY-NC-SA 4.0; FABDEM được xây dựng từ Copernicus WorldDEM-30 © DLR e.V. 2010-2014 và © Airbus Defence and Space GmbH 2014-2018, cung cấp theo chương trình COPERNICUS của Liên minh châu Âu và ESA; bảo lưu mọi quyền); độ sâu ngập từ WRI Aqueduct Floods V2 (Ward và cộng sự 2020; CC BY 4.0); ranh giới phường sau tháng 7/2025 (vietnamese-provinces-database, giấy phép MIT); giá rao như mục 1; tác giả tính toán.",
+      srcF: "Nguồn: độ cao từ FABDEM V1-2 (Hawker và cộng sự 2022; Đại học Bristol; CC BY-NC-SA 4.0; FABDEM được xây dựng từ Copernicus WorldDEM-30 © DLR e.V. 2010-2014 và © Airbus Defence and Space GmbH 2014-2018, cung cấp theo chương trình COPERNICUS của Liên minh châu Âu và ESA; bảo lưu mọi quyền); độ sâu ngập từ WRI Aqueduct Floods V2 (Ward và cộng sự 2020; CC BY 4.0); ranh giới phường sau tháng 7/2025 (vietnamese-provinces-database, giấy phép MIT); số tin rao như mục 1; tác giả tính toán.",
       noteF: "Độ cao: trung vị các ô FABDEM 30 m trong mỗi phường, tính bằng mét trên geoid EGM2008, gần với mực nước biển trung bình; sai số theo chiều đứng của FABDEM ở mức vài mét, nên màu dùng để so sánh các nơi, không đánh dấu mức ngập. Độ sâu ngập: độ sâu ngập Aqueduct của trận lũ 100 năm một lần, lấy trung bình trên các ô 1 km chạm vào phường, kể cả ô khô; số liệu không tính đê, cống và các công trình bảo vệ khác, nên chỉ cho biết mức phơi nhiễm, không phải thiệt hại dự kiến. Mốc lịch sử: khí hậu quá khứ (ngập sông: 1960–1999; ven biển: không tính sụt lún đất). Năm 2050: kịch bản RCP 4.5 (ngập sông: trung vị năm mô hình khí hậu; ven biển: mực nước biển dâng trung vị, có tính sụt lún đất). Di chuột hoặc chạm vào một phường để xem số liệu.",
       binT: "Tỷ trọng tin theo độ cao mặt đất", bin: "Độ cao", yr: "Năm", sh: "Tỷ trọng", nL: "Số tin", tot: "Số tin trong năm",
       bl: { "<1": "dưới 1 m", "1-2": "1–2 m", "2-5": "2–5 m", ">5": "trên 5 m" },
@@ -489,10 +491,10 @@
     var map = null;
     function draw(fit) {
       if (!map) return;
-      var g = W[st.c], mx = d3.max(g.features, function (f) { return f.properties.ppm2_med || 0; }) || 1;
+      var g = W[st.c], mx = d3.max(g.features, function (f) { return Math.max(0, val(f.properties.code) || 0); }) || 1;
       map.getSource("fw").setData({ type: "FeatureCollection", features: g.features.map(function (f, i) {
         var v = val(f.properties.code), p = f.properties;
-        return { type: "Feature", id: i, geometry: f.geometry, properties: { code: p.code, name: p.name, k: cls(v), h: p.ppm2_med ? p.ppm2_med / mx * 2500 : 0 } };
+        return { type: "Feature", id: i, geometry: f.geometry, properties: { code: p.code, name: p.name, k: cls(v), h: v > 0 ? v / mx * 2500 : 0 } };
       }) });
       if (fit) map.fitBounds(bbox(g), { padding: 20, duration: H.reduced() ? 0 : 600, pitch: M3.st.v === "3d" ? 50 : 0, bearing: M3.st.v === "3d" ? M3.st.th : 0 });
     }
@@ -519,7 +521,6 @@
           rows.push([fx("wDepth"), r[IX[st.l]] == null ? "–" : (r[IX[st.l]] < 0.005 ? fx("noFl") : H.nf(r[IX[st.l]], 2) + " m")]);
           if (r[IX[st.l] + 4] != null) rows.push([fx("wShare"), H.pct(r[IX[st.l] + 4])]);
         }
-        rows.push([fx("wPrice"), p.ppm2_med ? H.ppm2(p.ppm2_med) : fx("fewP")]);
         rows.push([fx("wN"), p.n > 0 && p.n < 5 ? fx("fewP") : H.nf(p.n || 0)]);
         return H.card({ h: p.name + " · " + fx("ly_" + st.l), rows: rows });
       }
@@ -585,7 +586,7 @@
       if (!hit) return null;
       var s = hit.segs.filter(function (q) { return px >= hit.x(q.yr) && px <= hit.x(q.yr) + hit.x.bandwidth() && py <= hit.y(q.y0) && py >= hit.y(q.y1); })[0];
       if (!s) return null;
-      return H.card({ h: H.city(st.c) + " · " + s.yr, sw: BINC[s.b], rows: [[fx("bin"), fx("bl")[s.b]], [fx("sh"), H.pct(s.v[1], 1)], [fx("nL"), H.nf(s.v[0])], [fx("tot"), H.nf(s.tot)]] });
+      return { node: H.card({ h: H.city(st.c) + " · " + s.yr, sw: BINC[s.b], rows: [[fx("bin"), fx("bl")[s.b]], [fx("sh"), H.pct(s.v[1], 1)], [fx("nL"), H.nf(s.v[0])], [fx("tot"), H.nf(s.tot)]] }) };
     });
     H.onLang(render); window.addEventListener("resize", function () { render(); });
     return render;
@@ -618,7 +619,7 @@
       if (!hit) return null;
       var i = Math.floor((py - hit.m.t) / hit.rh), r = hit.R[i];
       if (!r) return null;
-      return H.card({ h: H.lang() === "vi" ? r[2] : r[1], sw: "#4a83a5", rows: [[fx("shF"), r[5] == null ? "–" : H.pct(r[5], 1)], [fx("nF"), r[4] == null ? fx("fewP") : H.nf(r[4])], [fx("nL"), H.nf(r[3])]] });
+      return { node: H.card({ h: H.lang() === "vi" ? r[2] : r[1], sw: "#4a83a5", rows: [[fx("shF"), r[5] == null ? "–" : H.pct(r[5], 1)], [fx("nF"), r[4] == null ? fx("fewP") : H.nf(r[4])], [fx("nL"), H.nf(r[3])]] }) };
     });
     H.onLang(render); window.addEventListener("resize", function () { render(); });
     return render;

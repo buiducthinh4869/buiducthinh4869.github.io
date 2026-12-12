@@ -268,7 +268,7 @@
   function accFig(fig, A) {
     var bar = H.el("div", "hs-bar"), gS = H.el("div", "se-seg"); bar.appendChild(gS);
     var plot = fig.querySelector(".hs-plot"), sub = H.el("p", "hs-acc4-t"); fig.insertBefore(bar, plot); fig.insertBefore(sub, plot);
-    var st = { s: "time" };
+    var st = { s: "cluster" };
     var TYPES = ["all", "chung_cu", "nha_rieng", "nha_mat_pho", "biet_thu", "dat_nen"];
     function render() {
       pills(gS, ["cluster", "ward", "time"], st.s, function (s) { return tx("s_" + s); }, function (v) { st.s = v; render(); });

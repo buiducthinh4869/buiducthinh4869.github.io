@@ -162,109 +162,6 @@
     return render;
   }
 
-  // ------------------------------------------------------------------ section 8: valuation tool v4
-  function toolFig(fig, M, T) {
-    var plot = fig.querySelector(".hs-plot"), st = { c: H.st && H.st.c === "hcm" ? "hcm" : "hn" };
-    plot.textContent = ""; plot.classList.add("hs-tool");
-    var form = H.el("div", "ht-form"), out = H.el("div", "ht-out"), gC = H.el("div", "se-seg ht-wide");
-    form.appendChild(gC); plot.appendChild(form); plot.appendChild(out);
-    var F = {}, labels = {}, uid = 0;
-    function field(key, el) {
-      var box = H.el("div", "ht-f"), lab = H.el("label", null, ""); el.id = "ht4-" + key + "-" + (++uid); lab.htmlFor = el.id;
-      labels[key] = lab; box.appendChild(lab); box.appendChild(el); F[key] = el; return box;
-    }
-    function sel(key) { var s = H.el("select"); return field(key, s); }
-    function num(key, mn, mx, stp) { var i = H.el("input"); i.type = "number"; i.min = mn; i.max = mx; i.step = stp || "any"; i.inputMode = "decimal"; return field(key, i); }
-    form.appendChild(sel("ward")); form.appendChild(sel("street")); form.appendChild(sel("type")); form.appendChild(num("area", 10, 10000));
-    var det = H.el("details", "hs-opt ht-wide"), ds = H.el("summary"), dg = H.el("div", "ht-form"); det.appendChild(ds); det.appendChild(dg); form.appendChild(det);
-    ["beds", "baths", "floors"].forEach(function (k) { dg.appendChild(num(k, 0, 40, 1)); });
-    dg.appendChild(num("front", 1, 100)); dg.appendChild(num("road", 0.5, 120)); dg.appendChild(sel("legal"));
-    form.appendChild(num("ask", 0.1, 2000));
-    F.area.value = "60";
-    var hit = null, w = 0;
-    function opts(s, list, cur) {
-      s.textContent = "";
-      list.forEach(function (o) { var e = H.el("option", null, o[1]); e.value = o[0]; s.appendChild(e); });
-      if (cur != null && list.some(function (o) { return o[0] === cur; })) s.value = cur;
-    }
-    function fillForm() {
-      pills(gC, ["hn", "hcm"], st.c, H.city, function (v) { st.c = v; fillForm(); calc(); });
-      Object.keys(labels).forEach(function (k) { labels[k].textContent = tx(k); });
-      ds.textContent = tx("opt");
-      var C = T.cities[st.c], wv = F.ward.value;
-      opts(F.ward, C.wards.map(function (x) { return [x.code, x.name]; }), wv);
-      var tv = F.type.value || "nha_rieng";
-      opts(F.type, T.types.map(function (t) { return [t, tx("t_" + t)]; }), tv);
-      var lv = F.legal.value;
-      opts(F.legal, [["", tx("legalNa")]].concat(T.legal.map(function (l) { return [l, tx("lg_" + l)]; })), lv);
-      streets();
-    }
-    function streets() {
-      var sv = F.street.value, L = (T.cities[st.c].streets[F.ward.value] || []).slice().sort(function (a, b) { return a.l.localeCompare(b.l); });
-      opts(F.street, [["", tx("anyStreet")]].concat(L.map(function (s) { return [s.k, s.l]; })), sv);
-    }
-    function val(k) { var v = F[k].value; return v === "" || v == null ? null : +v; }
-    function calc() {
-      out.textContent = "";
-      var C = T.cities[st.c], wd = C.wards.filter(function (x) { return x.code === F.ward.value; })[0], area = val("area");
-      if (!wd) return;
-      var ab = (T.abound || {})[st.c + "|" + F.type.value] || [10, 10000];
-      if (!(area >= ab[0] && area <= ab[1])) { out.appendChild(H.el("p", "hs-note", fill(tx("bad"), { a: H.nf(ab[0]), b: H.nf(ab[1]) }))); take(fig, ""); return; }
-      var sk = F.street.value, s = sk ? (C.streets[wd.code] || []).filter(function (x) { return x.k === sk; })[0] : null, a = s ? s.a : wd.a;
-      var t = F.type.value, lg = F.legal.value || null;
-      var r = { property_type: t, legal_status: lg, direction: null, ward: wd.code, district: wd.district, src: T.src, loc_precision: s ? "street" : "ward", city: st.c,
-        ln_area: Math.log(area), bedrooms: val("beds"), bathrooms: val("baths"), floors: val("floors"), frontage_m: val("front"), road_width_m: val("road"), yq: T.yq };
-      T.amen.forEach(function (k, i) { r[k] = a[i]; });
-      ["bedrooms", "bathrooms", "floors", "frontage_m", "road_width_m"].forEach(function (k) { r["miss_" + k] = r[k] == null ? 1 : 0; });
-      r.miss_legal_status = lg ? 0 : 1;
-      var p = window.HousingGBM.predict(M, r), cell = st.c + "|" + t, q = T.q[cell] != null ? T.q[cell] : T.q[st.c];
-      var v = Math.exp(p), lo = Math.exp(p - q), hi = Math.exp(p + q), ask = val("ask");
-      var tot = function (x) { return x * area / 1e9; };
-      var big = out.appendChild(H.el("p", "hs-tool4-v"));
-      big.appendChild(H.el("span", "hs-tool4-k", tx("fv") + ": "));
-      big.appendChild(H.el("strong", null, H.nf(tot(v), 2) + (H.lang() === "vi" ? " tỷ đồng" : " billion VND")));
-      out.appendChild(H.el("p", null, H.ppm2(v / 1e6) + " · " + tx("rng") + ": " + H.nf(tot(lo), 2) + "–" + H.nf(tot(hi), 2) + (H.lang() === "vi" ? " tỷ đồng" : " billion VND")));
-      var rq = T.rq[cell] || T.rq[st.c], posTxt = tx("noAsk"), share = null;
-      if (ask > 0) {
-        var res = Math.log(ask * 1e9 / area) - p, k = 0;
-        rq.forEach(function (x) { if (x < res) k++; });
-        share = k / 100;
-        posTxt = fill(tx(share >= 0.5 ? "pos" : "posLow"), { p: H.nf(Math.max(1, Math.min(99, k)), 0) + "%" });
-      }
-      // range strip
-      w = plot.clientWidth || 600;
-      var nar = w < 600, h = 86, m = { l: 14, r: 14 }, xs = [lo, hi, v].concat(ask > 0 ? [ask * 1e9 / area] : []);
-      var x = d3.scaleLinear().domain([d3.min(xs) * 0.92, d3.max(xs) * 1.08]).range([m.l, w - m.r]);
-      var box = out.appendChild(H.el("div", "hs-plot2")), svg = svgEl(box, w, h), y = 40;
-      svg.append("rect").attr("x", x(lo)).attr("y", y - 9).attr("width", x(hi) - x(lo)).attr("height", 18).attr("fill", ACC).attr("opacity", 0.18);
-      svg.append("circle").attr("cx", x(v)).attr("cy", y).attr("r", 6).attr("fill", ACC);
-      svg.append("text").attr("x", x(lo)).attr("y", y + 26).attr("text-anchor", "middle").attr("fill", MUTED).text(H.nf(tot(lo), 2));
-      svg.append("text").attr("x", x(hi)).attr("y", y + 26).attr("text-anchor", "middle").attr("fill", MUTED).text(H.nf(tot(hi), 2));
-      svg.append("text").attr("x", x(v)).attr("y", y - 14).attr("text-anchor", "middle").attr("fill", ACC).text(H.nf(tot(v), 2));
-      if (ask > 0) {
-        var xa = x(ask * 1e9 / area);
-        svg.append("line").attr("x1", xa).attr("x2", xa).attr("y1", y - 16).attr("y2", y + 16).attr("stroke", NEG).attr("stroke-width", 3);
-        svg.append("text").attr("x", xa).attr("y", 12).attr("text-anchor", "middle").attr("fill", NEG).text(tx("lgAsk") + " " + H.nf(ask, 2));
-      }
-      hit = function (px) {
-        var rows = [[tx("lgFv"), H.nf(tot(v), 2) + " · " + H.ppm2(v / 1e6)], [tx("lgRng"), H.nf(tot(lo), 2) + "–" + H.nf(tot(hi), 2)]];
-        if (ask > 0) rows.push([tx("lgAsk"), H.nf(ask, 2) + (share != null ? " · " + H.nf(share * 100, 0) + "%" : "")]);
-        return { node: H.card({ h: tx("fv"), sw: ACC, rows: rows }) };
-      };
-      H.hover(box, function (px) { return hit ? hit(px) : null; });
-      out.appendChild(H.el("p", "hs-tool4-pos", posTxt));
-      take(fig, fill(tx("fv") + ": {v} ({lo}–{hi}).", { v: H.nf(tot(v), 2) + (H.lang() === "vi" ? " tỷ đồng" : " billion VND"), lo: H.nf(tot(lo), 2), hi: H.nf(tot(hi), 2) }));
-      caption(fig, tx("srcT"), tx("noteT"));
-    }
-    F.ward.addEventListener("change", function () { streets(); calc(); });
-    ["street", "type", "legal"].forEach(function (k) { F[k].addEventListener("change", calc); });
-    ["area", "beds", "baths", "floors", "front", "road", "ask"].forEach(function (k) { F[k].addEventListener("input", calc); });
-    function render() { fillForm(); calc(); }
-    H.onLang(render);
-    window.addEventListener("resize", function () { if (plot.clientWidth !== w) calc(); });
-    return render;
-  }
-
   function accFig(fig, A) {
     var bar = H.el("div", "hs-bar"), gS = H.el("div", "se-seg"); bar.appendChild(gS);
     var plot = fig.querySelector(".hs-plot"), sub = H.el("p", "hs-acc4-t"); fig.insertBefore(bar, plot); fig.insertBefore(sub, plot);
@@ -295,7 +192,7 @@
 
   // ------------------------------------------------------------------ mount
   function mount() {
-    var jobs = { hedonic: [hedonicFig, ["hedonic"]], tool4: [toolFig, ["model_v4", "tool_v4"]], acc4: [accFig, ["accuracy_v4"]] };
+    var jobs = { hedonic: [hedonicFig, ["hedonic"]], acc4: [accFig, ["accuracy_v4"]] };
     Object.keys(jobs).forEach(function (name) {
       Array.prototype.forEach.call(document.querySelectorAll('[data-hs="' + name + '"]'), function (fig) {
         H.lazy(fig, function () {

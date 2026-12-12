@@ -210,159 +210,7 @@
     return render;
   }
 
-  function metroMap(fig, D) {
-    var bar = H.el("div", "hs-bar"), plot = fig.querySelector(".hs-plot"); fig.insertBefore(bar, plot);
-    var all = []; D.lines.forEach(function (l) { l.stations.forEach(function (s) { all.push(s); }); });
-    function boxOf(L) {
-      var xs = L.stations.map(function (s) { return s[2]; }), ys = L.stations.map(function (s) { return s[1]; });
-      return [[d3.min(xs) - 0.04, d3.min(ys) - 0.035], [d3.max(xs) + 0.04, d3.max(ys) + 0.035]];
-    }
-    if (!MS.line) MS.line = D.lines[0].id;
-    var cur = function () { return D.lines.filter(function (l) { return l.id === MS.line; })[0]; };
-    var M3 = H.map3d(fig, bar, { bounds: boxOf(cur()), bearing: -20 });
-    cap(fig, tx("srcM"), tx("noteM"));
-    H.onLang(function () { cap(fig, tx("srcM"), tx("noteM")); });
-    M3.ready.then(function (map) {
-      var HGT = { near: 420, mid: 220, ctrl: 60 }, COL = { near: ACC, mid: MID, ctrl: "#d9dcd6" };
-      map.addSource("mr", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-      map.addSource("ml", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-      map.addSource("ms", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-      var before = H.mapBase.firstSymbol(map);
-      map.addLayer({ id: "mr-3d", type: "fill-extrusion", source: "mr", paint: { "fill-extrusion-color": ["get", "col"], "fill-extrusion-height": ["get", "h"], "fill-extrusion-opacity": 0.55 } }, before);
-      map.addLayer({ id: "ml-line", type: "line", source: "ml", paint: { "line-color": INK, "line-width": 2.5 } });
-      map.addLayer({ id: "ms-pt", type: "circle", source: "ms", paint: { "circle-radius": 4.5, "circle-color": "#fff", "circle-stroke-color": INK, "circle-stroke-width": 2 } });
-      map.addLayer({ id: "ms-lbl", type: "symbol", source: "ms", minzoom: 11.5, layout: { "text-field": ["get", "name"], "text-size": 11, "text-offset": [0, 1.1], "text-anchor": "top", "text-font": ["Noto Sans Regular"] },
-        paint: { "text-color": INK, "text-halo-color": "rgba(250,249,245,0.9)", "text-halo-width": 1.2 } });
-      function draw(fit) {
-        var L = cur(), order = ["ctrl", "mid", "near"];
-        var feats = L.rings.features.slice().sort(function (a, b) { return order.indexOf(a.properties.band) - order.indexOf(b.properties.band); }).map(function (f, i) {
-          return { type: "Feature", id: i, geometry: f.geometry, properties: { band: f.properties.band, km: f.properties.km, col: COL[f.properties.band], h: HGT[f.properties.band] } };
-        });
-        map.getSource("mr").setData({ type: "FeatureCollection", features: feats });
-        map.getSource("ml").setData({ type: "Feature", geometry: { type: "LineString", coordinates: L.stations.map(function (s) { return [s[2], s[1]]; }) }, properties: {} });
-        map.getSource("ms").setData({ type: "FeatureCollection", features: L.stations.map(function (s) { return { type: "Feature", geometry: { type: "Point", coordinates: [s[2], s[1]] }, properties: { name: s[0] } }; }) });
-        if (fit) map.fitBounds(boxOf(L), { padding: 24, duration: H.reduced() ? 0 : 700, pitch: M3.st.v === "3d" ? 55 : 0, bearing: M3.st.v === "3d" ? M3.st.th : 0 });
-      }
-      draw(false);
-      var last = MS.line;
-      MS.subs.push(function () { draw(MS.line !== last); last = MS.line; });
-      function card(f) {
-        var L = cur(), S = L.specs[MS.spec], b = f.properties.band, rows = [];
-        if (S && !S.status && MS.spec !== "alt_bands") {
-          rows.push([tx("ringN"), H.nf(b === "ctrl" ? S.n_ctrl : (S.bands[b] || {}).n)]);
-          if (S.bands[b]) rows.push([tx("est"), pct(S.bands[b].pct, 1) + " (" + pct(S.bands[b].lo, 1) + " … " + pct(S.bands[b].hi, 1) + ")"]);
-          if (S.bands[b] && S.bands[b].pre_p != null) rows.push([tx("preP"), pv(S.bands[b].pre_p)]);
-        }
-        return H.card({ h: lineName(L) + " · " + bandLab(b, MS.spec === "alt_bands" ? "main" : MS.spec), sw: COL[b], rows: rows });
-      }
-      function at(pt) {
-        var s = map.queryRenderedFeatures(pt, { layers: ["ms-pt"] });
-        if (s.length) {
-          var so = cur().stations.filter(function (q) { return q[0] === s[0].properties.name; })[0] || [];
-          var nv = function (k) { return k == null ? tx("few5") : H.nf(k); };
-          return H.card({ h: tx("st") + ": " + s[0].properties.name, sw: INK, rows: so.length > 3 ? [[tx("stS"), nv(so[3])], [tx("stA"), nv(so[4])]] : [] });
-        }
-        var r = map.queryRenderedFeatures(pt, { layers: ["mr-3d"] });
-        if (!r.length) return null;
-        r.sort(function (a, b) { return a.properties.km - b.properties.km; });
-        return card(r[0]);
-      }
-      map.on("mousemove", function (e) { var n = at(e.point); if (n) H.tip.show(e.originalEvent.clientX, e.originalEvent.clientY, n); else H.tip.hide(); map.getCanvas().style.cursor = n ? "pointer" : ""; });
-      map.on("mouseout", function () { H.tip.hide(); });
-      map.on("click", function (e) { var n = at(e.point); if (n) H.tip.show(e.originalEvent.clientX, e.originalEvent.clientY, n); else H.tip.hide(); });
-    }).catch(function (e) { if (e && e.message !== "webgl") H.fail(fig, e); });
-    return function () { };
-  }
-
-
   // ------------------------------------------------------------------ nationwide: 3D map of provinces / districts, province index
-  function natMap(fig, N, G) {
-    var bar = H.el("div", "hs-bar"), gL = H.el("div", "se-seg"), gY = H.el("div", "se-seg"), plot = fig.querySelector(".hs-plot");
-    bar.appendChild(gL); bar.appendChild(gY); fig.insertBefore(bar, plot);
-    var st = { l: "p", y: "all" }, legend = H.el("div", "hs-mlegend");
-    var M3 = H.map3d(fig, bar, { bounds: [[102.1, 8.4], [109.6, 23.4]], bearing: -10, pitch: 50 });
-    plot.appendChild(legend);
-    function rec(id) { return G.kind[id] === "d" ? N.dist[id] : N.prov[id]; }
-    function cell(id) { var r = rec(id); return r ? r.v[st.y] || null : null; }
-    function vals() {
-      var v = [];
-      Object.keys(st.l === "p" ? N.prov : N.dist).forEach(function (k) { var c = (st.l === "p" ? N.prov : N.dist)[k].v[st.y]; if (c && c[0] != null) v.push(c[0]); });
-      return v.sort(d3.ascending);
-    }
-    function breaks() { var v = vals(), k = H.RAMP.length; return d3.range(1, k).map(function (i) { return d3.quantile(v, i / k); }); }
-    function paintBar() {
-      pills(gL, ["p", "d"], st.l, function (v) { return tx("lv_" + v); }, function (v) { st.l = v; update(); });
-      pills(gY, ["all"].concat(N.years.map(String)), st.y, function (v) { return v === "all" ? tx("allY") : v; }, function (v) { st.y = v; update(); });
-      gL.setAttribute("aria-label", tx("lvl")); gY.setAttribute("aria-label", tx("yr"));
-      cap(fig, tx("srcN"), tx("noteN"));
-    }
-    function drawLegend(b) {
-      legend.textContent = ""; var nar = plot.clientWidth < 600;
-      legend.appendChild(H.el("div", "hs-lg-t", nar ? tx("lgNS") : tx("lgN")));
-      var row = H.el("div", "hs-lg-ramp"); H.RAMP.forEach(function (c) { var s = H.el("span", "hs-lg-sw"); s.style.background = c; row.appendChild(s); }); legend.appendChild(row);
-      var ticks = H.el("div", "hs-lg-ticks");
-      b.forEach(function (t, i) { if (nar && i % 2) return; var s = H.el("span", null, H.nf(t, t < 10 ? 1 : 0)); s.style.left = ((i + 1) / H.RAMP.length * 100) + "%"; ticks.appendChild(s); });
-      legend.appendChild(ticks);
-      var fw = H.el("div", "hs-lg-few"); fw.appendChild(H.el("span", "hs-lg-hatch")); fw.appendChild(H.el("span", null, tx("few"))); legend.appendChild(fw);
-    }
-    function take() {
-      var arr = [];
-      Object.keys(N.prov).forEach(function (k) { var c = N.prov[k].v[st.y]; if (c && c[0] != null && c[1] >= 30) arr.push([k, c]); });
-      if (arr.length < 2) { V.take(fig, ""); return; }
-      arr.sort(function (a, b) { return b[1][0] - a[1][0]; });
-      var hi = arr[0], lo = arr[arr.length - 1];
-      V.take(fig, fill(tx("takeN"), { y: st.y === "all" ? "2019–2026" : st.y, a: N.prov[hi[0]].name, va: H.nf(hi[1][0], 1), na: H.nf(hi[1][1]),
-        b: N.prov[lo[0]].name, vb: H.nf(lo[1][0], 1), nb: H.nf(lo[1][1]), k: arr.length }));
-    }
-    var map = null, MAXV = 1;
-    function update() {
-      paintBar(); take();
-      var b = breaks(); drawLegend(b);
-      if (!map) return;
-      var all = vals(); MAXV = all.length ? all[all.length - 1] : 1;
-      G.features.forEach(function (f, i) {
-        var id = f.properties.id, c = (f.properties.kind === st.l) ? cell(id) : null, v = c && c[0] != null ? c[0] : null;
-        var k = v == null ? -1 : d3.bisectRight(b, v);
-        map.setFeatureState({ source: "nat", id: i }, { on: f.properties.kind === st.l ? 1 : 0, k: k, few: c && c[0] == null && c[1] > 0 ? 1 : 0, h: v == null ? 0 : v / MAXV });
-      });
-    }
-    paintBar(); take(); drawLegend(breaks()); H.onLang(function () { paintBar(); take(); drawLegend(breaks()); });
-    M3.ready.then(function (m) {
-      map = m; H.mapBase.hatch(map);
-      var gj = { type: "FeatureCollection", features: G.features.map(function (f, i) { return { type: "Feature", id: i, geometry: f.geometry, properties: f.properties }; }) };
-      map.addSource("nat", { type: "geojson", data: gj });
-      var before = H.mapBase.firstSymbol(map), col = ["match", ["coalesce", ["feature-state", "k"], -1]];
-      H.RAMP.forEach(function (c, i) { col.push(i, c); }); col.push("#e9e7e0");
-      var on = ["==", ["coalesce", ["feature-state", "on"], 0], 1];
-      map.addLayer({ id: "nat-fill", type: "fill", source: "nat", paint: { "fill-color": ["case", ["get", "core"], "#d9d6cc", col],
-        "fill-opacity": ["case", on, 0.85, 0] } }, before);
-      map.addLayer({ id: "nat-few", type: "fill", source: "nat", paint: { "fill-pattern": "hs-hatch", "fill-opacity": ["case", ["all", on, ["==", ["coalesce", ["feature-state", "few"], 0], 1]], 1, 0] } }, before);
-      map.addLayer({ id: "nat-line", type: "line", source: "nat", paint: { "line-color": "#ffffff", "line-width": 0.6, "line-opacity": ["case", on, 0.9, 0] } }, before);
-      map.addLayer({ id: "nat-pline", type: "line", source: "nat", filter: ["==", ["get", "kind"], "p"], paint: { "line-color": "#9a968c", "line-width": 0.7,
-        "line-opacity": ["case", on, 0, 0.8] } }, before);
-      map.addLayer({ id: "nat-3d", type: "fill-extrusion", source: "nat", paint: { "fill-extrusion-color": col,
-        "fill-extrusion-height": ["*", ["coalesce", ["feature-state", "h"], 0], 90000], "fill-extrusion-opacity": 0.9 } }, before);
-      function vis(v) { map.setLayoutProperty("nat-3d", "visibility", v === "3d" ? "visible" : "none"); }
-      vis(M3.st.v); M3.onView = vis;
-      update();
-      function at(pt) {
-        var fs = map.queryRenderedFeatures(pt, { layers: ["nat-3d", "nat-fill"] }).filter(function (f) { return f.properties.kind === st.l || (st.l === "p" && f.properties.core); });
-        if (!fs.length) return null;
-        var p = fs[0].properties;
-        if (p.core === true || p.core === "true") return H.card({ h: p.name, rows: [], m: [tx("core")] });
-        var c = cell(p.id), r = rec(p.id), nm = r ? r.name : p.name;
-        if (st.l === "d" && r && N.prov[r.p]) nm += ", " + N.prov[r.p].name;
-        var rows = [[tx("nL"), H.nf(c ? c[1] : 0)]];
-        if (c && c[0] != null) rows.unshift([tx("vL"), H.nf(c[0], 1) + (H.lang() === "vi" ? " triệu đồng" : " million VND")]);
-        return H.card({ h: nm + " · " + (st.y === "all" ? tx("allY") : st.y), rows: rows, m: c && c[0] == null && c[1] > 0 ? [tx("few")] : (!c ? [tx("none")] : []) });
-      }
-      map.on("mousemove", function (e) { var n = at(e.point); if (n) H.tip.show(e.originalEvent.clientX, e.originalEvent.clientY, n); else H.tip.hide(); map.getCanvas().style.cursor = n ? "pointer" : ""; });
-      map.on("mouseout", function () { H.tip.hide(); });
-      map.on("click", function (e) { var n = at(e.point); if (n) H.tip.show(e.originalEvent.clientX, e.originalEvent.clientY, n); else H.tip.hide(); });
-    }).catch(function (e) { if (e && e.message !== "webgl") H.fail(fig, e); });
-    return function () { };
-  }
-
   function natIndex(fig, I) {
     var bar = H.el("div", "hs-bar"), gP = H.el("div", "se-seg"), plot = fig.querySelector(".hs-plot");
     bar.appendChild(gP); fig.insertBefore(bar, plot);
@@ -488,13 +336,18 @@
       var tk = H.el("div", "hs-lg-ticks"); br.forEach(function (t, i) { var s = H.el("span", null, H.nf(t, t < 1 ? 2 : 0)); s.style.left = ((i + 1) / BLUE.length * 100) + "%"; tk.appendChild(s); }); legend.appendChild(tk);
       if (!el) { var fw = H.el("div", "hs-lg-few"), sw = H.el("span", "hs-lg-sw"); sw.style.cssText = "display:inline-block;width:0.9rem;height:0.65rem;background:#efeee9;border:1px solid #d6d3c9;margin-right:0.35rem"; fw.appendChild(sw); fw.appendChild(H.el("span", null, fx("noFl"))); legend.appendChild(fw); }
     }
-    var map = null;
+    var map = null, cx = null;
     function draw(fit) {
       if (!map) return;
+      if (cx) cx.set(st.c, W[st.c]);
       var g = W[st.c], mx = d3.max(g.features, function (f) { return Math.max(0, val(f.properties.code) || 0); }) || 1;
-      map.getSource("fw").setData({ type: "FeatureCollection", features: g.features.map(function (f, i) {
+      var FW = g.features.map(function (f, i) {
         var v = val(f.properties.code), p = f.properties;
         return { type: "Feature", id: i, geometry: f.geometry, properties: { code: p.code, name: p.name, k: cls(v), h: v > 0 ? v / mx * 2500 : 0 } };
+      });
+      map.getSource("fw").setData({ type: "FeatureCollection", features: FW });
+      map.getSource("fwT").setData({ type: "FeatureCollection", features: FW.map(function (f, i) {   // towers: each ward's main part shrunk to 80%, so the borders show between them
+        var c = g.features[i].properties.c; return { type: "Feature", id: i, geometry: H.m4 ? H.m4.tower(f.geometry, 0.8, c) : f.geometry, properties: f.properties };
       }) });
       if (fit) map.fitBounds(bbox(g), { padding: 20, duration: H.reduced() ? 0 : 600, pitch: M3.st.v === "3d" ? 50 : 0, bearing: M3.st.v === "3d" ? M3.st.th : 0 });
     }
@@ -502,12 +355,15 @@
     M3.ready.then(function (m) {
       map = m;
       map.addSource("fw", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+      map.addSource("fwT", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
       var col = ["match", ["get", "k"], -2, "#efeee9", -1, "#e2e0d8"]; BLUE.forEach(function (c, i) { col.push(i, c); }); col.push("#e2e0d8");
       var before = H.mapBase.firstSymbol(map);
       map.addLayer({ id: "fw-fill", type: "fill", source: "fw", paint: { "fill-color": col, "fill-opacity": 0.88 } }, before);
-      map.addLayer({ id: "fw-line", type: "line", source: "fw", paint: { "line-color": "#ffffff", "line-width": 0.5, "line-opacity": 0.8 } }, before);
-      map.addLayer({ id: "fw-3d", type: "fill-extrusion", source: "fw", paint: { "fill-extrusion-color": col, "fill-extrusion-height": ["get", "h"], "fill-extrusion-opacity": 0.9 } }, before);
-      function vis(v) { map.setLayoutProperty("fw-3d", "visibility", v === "3d" ? "visible" : "none"); }
+      map.addLayer({ id: "fw-line", type: "line", source: "fw", paint: { "line-color": "#ffffff", "line-width": ["interpolate", ["linear"], ["zoom"], 9, 0.8, 14, 2], "line-opacity": 0.9 } }, before);
+      map.addLayer({ id: "fw-3d", type: "fill-extrusion", source: "fwT", paint: { "fill-extrusion-color": col, "fill-extrusion-height": ["get", "h"], "fill-extrusion-opacity": 0.9, "fill-extrusion-vertical-gradient": true } }, before);
+      cx = H.m4 ? H.m4.ctx(map, { under: "fw-3d" }) : null;
+      map.setLight({ anchor: "viewport", position: [1.4, 200, 35], color: "#ffffff", intensity: 0.38 });
+      function vis(v) { map.setLayoutProperty("fw-3d", "visibility", v === "3d" ? "visible" : "none"); map.setPaintProperty("fw-fill", "fill-opacity", v === "3d" ? 0.55 : 0.88); }
       vis(M3.st.v); M3.onView = vis;
       draw(false);
       function at(pt) {
@@ -522,7 +378,8 @@
           if (r[IX[st.l] + 4] != null) rows.push([fx("wShare"), H.pct(r[IX[st.l] + 4])]);
         }
         rows.push([fx("wN"), p.n > 0 && p.n < 5 ? fx("fewP") : H.nf(p.n || 0)]);
-        return H.card({ h: p.name + " · " + fx("ly_" + st.l), rows: rows });
+        if (p.n >= 5 && p.ppm2_med != null) rows.push([fx("wPrice"), H.ppm2(p.ppm2_med)]);
+        return H.card({ h: H.pn(p.name) + " · " + H.pn(p.d_old || "") + " · " + fx("ly_" + st.l), rows: rows });
       }
       map.on("mousemove", function (e) { var n = at(e.point); if (n) H.tip.show(e.originalEvent.clientX, e.originalEvent.clientY, n); else H.tip.hide(); map.getCanvas().style.cursor = n ? "pointer" : ""; });
       map.on("mouseout", function () { H.tip.hide(); });
@@ -644,7 +501,7 @@
   }
   function natGeo(g) { var kind = {}; g.features.forEach(function (f) { kind[f.properties.id] = f.properties.kind; }); g.kind = kind; return g; }
   function mount() {
-    var jobs = { metro_es: [metroChart, ["metro_study"]], metro_map: [metroMap, ["metro_study"]], nat_map: [natMap, ["national", "national_geo"]], nat_idx: [natIndex, ["national_index"]],
+    var jobs = { metro_es: [metroChart, ["metro_study"]], metro_map: [H.m4.metroMap, ["metro_study"]], nat_map: [H.m4.natMap, ["national", "national_geo"]], nat_idx: [natIndex, ["national_index"]],
       flood_map: [floodMap, ["flood", "wards_hn", "wards_hcm"]], flood_bins: [floodBins, ["flood"]], flood_streets: [floodStreets, ["flood"]], flood_price: [floodPrice, ["flood"]] };
     Object.keys(jobs).forEach(function (name) {
       Array.prototype.forEach.call(document.querySelectorAll('[data-hs="' + name + '"]'), function (fig) {
@@ -658,6 +515,6 @@
       });
     });
   }
-  H.research = { tx: tx, mset: mset };
+  H.research = { tx: tx, mset: mset, MS: MS };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
 })();

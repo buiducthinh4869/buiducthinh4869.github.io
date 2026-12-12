@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?v=20261212a">
 <link rel="stylesheet" href="assets/atlas_toc.css">
 </head>
 <body class="atlas-page housing-page">
@@ -207,7 +207,7 @@
   <section class="at-sec" id="hs-value" aria-labelledby="h-hs-value">
     <div class="at-head">
     <h2 id="h-hs-value"><span data-l="en">8. Value a home</span><span data-l="vi" lang="vi">8. Định giá một ngôi nhà</span></h2>
-    <p class="at-how"><span data-l="en">Describe a home: the ward, the type and the area are enough, the other details are optional. The model gives a fair value for early 2026 and a range that held the asking price of about nine in ten unseen listings in tests, and about three in four when the model was tested on later years. If you enter an asking price, it shows where that price sits among similar listings.</span><span data-l="vi" lang="vi">Mô tả một căn nhà: phường, loại nhà và diện tích là đủ, các thông tin khác không bắt buộc. Mô hình cho giá trị hợp lý ở đầu năm 2026 và một khoảng chứa giá rao của chín trên mười tin tương tự. Nếu bạn nhập giá rao, công cụ cho biết giá đó nằm ở đâu so với các tin tương tự.</span></p>
+    <p class="at-how"><span data-l="en">Describe a home: where it is, what it is, its street access and, if you like, its asking price. Every field the model reads is there; each starts at the typical value for the type, and a field you clear counts as not stated. The model gives a fair value for early 2026 with a range, shows how an asking price compares with similar listings, and lists five similar homes from the October 2026 scan on a small map.</span><span data-l="vi" lang="vi">Mô tả một căn nhà: ở đâu, loại gì, đường vào ra sao và, nếu muốn, giá rao. Mọi thông tin mô hình đọc đều có ô nhập; mỗi ô bắt đầu ở giá trị điển hình của loại nhà, và ô bạn xóa được coi là không ghi. Mô hình cho giá trị hợp lý ở đầu năm 2026 kèm một khoảng giá, cho biết giá rao so với các tin tương tự ra sao, và liệt kê năm căn tương tự từ đợt quét tháng 10/2026 trên một bản đồ nhỏ.</span></p>
     </div>
     <p class="hs-take" aria-live="polite"></p>
     <figure class="hs-fig" data-hs="tool4">
@@ -218,7 +218,10 @@
         <p class="hs-fail"><span data-l="en">The data for this figure could not be loaded.</span><span data-l="vi" lang="vi">Không tải được dữ liệu cho hình này.</span></p>
       </figcaption>
     </figure>
-    <figure class="hs-fig" data-hs="acc4">
+    <details class="hs-opt hs-accd">
+      <summary><span data-l="en">How accurate is the model? The tests behind the range</span><span data-l="vi" lang="vi">Mô hình chính xác đến đâu? Các phép thử đằng sau khoảng giá</span></summary>
+      <p class="hs-accp"><span data-l="en">The model was tested on listings it had not seen during training. For each listing the test compares the model's value with the price the seller actually asked. Median error: half of the values were closer to the asking price than this. In 90% range: how often the asking price fell inside the range the tool shows (the target is 90%). Three tests: unseen listings (listings held out at random), unseen wards (whole wards held out, as for a place with few listings), and later years (trained on 2019–2024, tested on 2025–26).</span><span data-l="vi" lang="vi">Mô hình được thử trên các tin mà nó chưa thấy khi học. Với mỗi tin, phép thử so giá trị của mô hình với giá người bán thực sự rao. Sai số trung vị: một nửa số giá trị gần giá rao hơn mức này. Nằm trong khoảng 90%: tỷ lệ giá rao rơi vào khoảng mà công cụ hiển thị (mục tiêu là 90%). Ba phép thử: tin chưa thấy (giữ lại ngẫu nhiên một phần tin), phường chưa thấy (giữ lại cả phường, như một nơi có ít tin) và các năm sau (học trên 2019–2024, thử trên 2025–26).</span></p>
+      <figure class="hs-fig" data-hs="acc4">
       <div class="hs-plot"></div>
       <figcaption>
         <p class="hs-src"></p>
@@ -226,6 +229,7 @@
         <p class="hs-fail"><span data-l="en">The data for this figure could not be loaded.</span><span data-l="vi" lang="vi">Không tải được dữ liệu cho hình này.</span></p>
       </figcaption>
     </figure>
+    </details>
   </section>
 
   <p class="at-act" data-toc-act><span data-l="en">III. Research</span><span data-l="vi" lang="vi">III. Nghiên cứu</span></p>
@@ -455,15 +459,18 @@
 <script src="assets/site.js"></script>
 <script>/* the folded guide opens when a link points to it */(function(){function op(){var f=document.getElementById("hs-primer-fold");if(f)f.open=true;}document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest('a[href="#hs-primer"]'))op();});if(/hs-primer/.test(location.hash))document.addEventListener("DOMContentLoaded",op);})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
-<script src="assets/housing_core.js" defer></script>
-<script src="assets/housing_mapbase.js" defer></script>
-<script src="assets/housing_map.js" defer></script>
-<script src="assets/housing_maptime.js" defer></script>
-<script src="assets/housing_charts.js" defer></script>
-<script src="assets/housing_gbm.js" defer></script>
-<script src="assets/housing_v4.js" defer></script>
-<script src="assets/housing_research.js" defer></script>
-<script src="assets/housing_change.js" defer></script>
+<script src="assets/housing_core.js?v=20261212a" defer></script>
+<script src="assets/housing_mapbase.js?v=20261212a" defer></script>
+<script src="assets/housing_map.js?v=20261212a" defer></script>
+<script src="assets/housing_maptime.js?v=20261212a" defer></script>
+<script src="assets/housing_charts.js?v=20261212a" defer></script>
+<script src="assets/housing_gbm.js?v=20261212a" defer></script>
+<script src="assets/housing_v4.js?v=20261212a" defer></script>
+<script src="assets/housing_maps4.js?v=20261212a" defer></script>
+<script src="assets/housing_research.js?v=20261212a" defer></script>
+<script src="assets/housing_toolmap.js?v=20261212a" defer></script>
+<script src="assets/housing_tool4.js?v=20261212a" defer></script>
+<script src="assets/housing_change.js?v=20261212a" defer></script>
 <script src="assets/atlas_toc.js" defer></script>
 </body>
 </html>

@@ -1664,3 +1664,45 @@ html:not(.js) .housing-teaser > :not(figcaption), .housing-failed .housing-tease
 .housing .hs-dict th, .housing .hs-dict td { text-align: left; padding: 0.25rem 0.9rem 0.25rem 0; border-bottom: 1px solid #e6e3da; vertical-align: top; }
 .housing .hs-gloss code { font-size: 0.8125rem; }
 .housing .hs-cite { font-family: var(--sans); font-size: 0.875rem; }
+
+/* Housing atlas 4.0.1 (2026-12-12): national and metro 3D maps, tool layout */
+.hs-mrank {
+  position: absolute; right: 0.6rem; bottom: 1.8rem; z-index: 2; width: min(13.5rem, 46%); padding: 0.4rem 0.5rem 0.45rem;
+  background: rgba(250, 249, 245, 0.93); font-family: var(--sans); font-size: 0.75rem; color: var(--ink);
+}
+.hs-mrank-t { margin: 0 0 0.25rem; font-weight: 500; }
+.hs-mrank ol { list-style: none; margin: 0; padding: 0; counter-reset: r; }
+.hs-mrank li { counter-increment: r; }
+.hs-mrank button {
+  display: flex; align-items: center; gap: 0.4rem; width: 100%; min-height: 26px; padding: 0 0.2rem; border: 0; background: transparent;
+  font: inherit; color: var(--ink); text-align: left; cursor: pointer;
+}
+.hs-mrank button::before { content: counter(r) "."; width: 1.1rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.hs-mrank button:hover { background: rgba(228, 225, 216, 0.6); }
+.hs-mrank-sw { width: 0.65rem; height: 0.65rem; flex: none; }
+.hs-mrank-n { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hs-mrank-v { font-variant-numeric: tabular-nums; color: var(--muted); }
+.hs-mrank-m { margin-top: 0.2rem; color: var(--muted); font-size: 0.6875rem; }
+.hs-lg-t2 { margin-top: 0.45rem; }
+.hs-lg-rings { display: flex; flex-wrap: wrap; gap: 0.2rem 0.8rem; }
+.hs-lg-ring { display: inline-flex; align-items: center; gap: 0.3rem; }
+.hs-lg-rsw { display: inline-block; width: 1.4rem; height: 0; flex: none; }
+.hs-lg-few .hs-lg-rsw { margin-right: 0.05rem; }
+@media (max-width: 599px) {
+  .hs-mrank { display: none; }
+  [data-hs="metro_map"] .hs-mlegend .hs-lg-few:nth-last-child(-n+3) { display: none; }
+}
+.housing [data-hs="tool4"] .ht-bar { min-height: 118px; }
+.housing .ht-pos { margin: 0.5rem 0 0; min-height: 0; }
+.housing .ht-pos svg { display: block; overflow: visible; }
+.housing .ht-pos text { font-family: var(--sans); font-size: 12px; }
+.housing .ht-loc { color: var(--ink); }
+.housing .hs-fig[data-hs="tool4"].ht-invalid .hs-plot { min-height: 0; }
+.housing .ht-form .se-seg { margin: 0 0 0.2rem; }
+.housing .hs-accd { margin: 1.6rem 0 0; }
+.housing .hs-accd summary { font-size: 0.875rem; color: var(--ink); }
+.housing .hs-accp { max-width: 40rem; margin: 0.4rem 0 0.8rem; font-size: 0.875rem; line-height: 1.6; color: var(--ink); }
+@media (max-width: 600px) {
+  .housing [data-hs="tool4"] .ht-comp td.d { grid-column: 1 / -1; }
+  .housing [data-hs="tool4"] .ht-comp td.m { text-align: left; }
+}

@@ -373,7 +373,7 @@
     function render() {
       pills(gP, provs, st.p, function (k) { return name[k]; }, function (v) { st.p = v; render(); });
       gP.setAttribute("aria-label", tx("prov"));
-      var w = plot.clientWidth || 600, nar = w < 600, m = { l: 44, r: nar ? 70 : 110, t: 24, b: 30 }, h = nar ? 280 : 320;
+      var w = plot.clientWidth || 600, nar = w < 600, m = { l: 44, r: 16 + d3.max(provs, function (k) { return H.textW(name[k], nar ? 11 : 12); }), t: 24, b: 30 }, h = nar ? 280 : 320;
       var P = I.periods.map(function (p) { return p[0]; });
       var x = d3.scalePoint().domain(P).range([m.l, w - m.r]).padding(0.3);
       var ys = I.rows.filter(function (r) { return r.i != null; });

@@ -165,7 +165,7 @@ function doRun(msg) {
     syncFS(msg.fsFiles);
     const bps = msg.bps || {};
     DEBUG = syncOK && Object.keys(bps).some(k => bps[k].length);
-    if (syncOK) syncXHR('GET', 'flag?id=intr');
+    if (syncOK) { syncXHR('GET', 'flag?id=intr'); syncXHR('GET', 'flag?id=bps'); }
     if (syncOK) M.dbg_set_json(JSON.stringify(bps));
     const files = msg.files || {};
     const target = msg.name || '';

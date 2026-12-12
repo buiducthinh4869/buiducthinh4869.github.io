@@ -1143,3 +1143,10 @@ for _stk in ('laplace', 'ilaplace', 'fourier', 'ifourier', 'ztrans', 'laplacian'
         return lambda f, *a, nargout=1: _symtrans(k, f, *a)
     _BI[_stk] = _mksymtr(_stk)
 _init_ns()
+
+_ws_value_cf0 = _ws_value
+def _ws_value(v):
+    if _is_cfit(v) or _is_fittype(v):
+        return '1×1 %s' % _class(v)
+    return _ws_value_cf0(v)
+_init_ns()

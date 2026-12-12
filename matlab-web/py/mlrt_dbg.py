@@ -20,6 +20,9 @@ def _tick():
     if s is not None:
         if s('flag', 'intr', None) == '1':
             raise KeyboardInterrupt()
+        nb = s('flag', 'bps', None)
+        if nb:
+            dbg_set_bps(nb)
 
 _bindargs_dbg0 = _bindargs
 def _bindargs(V, a, params, fname):
@@ -34,6 +37,14 @@ def dbg_set_json(js):
     _DBG['bps'] = {k: set(int(x) for x in v) for k, v in d.items()}
     _DBG['mode'] = None
     _DBG['quit'] = False
+
+def dbg_set_bps(js):
+    try:
+        d = json.loads(js)
+        if isinstance(d, dict):
+            _DBG['bps'] = {k: set(int(x) for x in v) for k, v in d.items()}
+    except (ValueError, TypeError):
+        pass
 
 def _mframes():
     """MATLAB frames on the Python stack (functions, methods, scripts), innermost first."""
@@ -83,6 +94,9 @@ def _dbg_pause(V, L, F):
             _DBG['mode'] = None
             raise KeyboardInterrupt()
         if cmd.startswith('\x00'):
+            continue
+        if cmd.startswith('bps:'):
+            dbg_set_bps(cmd[4:])
             continue
         if cmd.startswith('eval:'):
             saved = list(_LN)

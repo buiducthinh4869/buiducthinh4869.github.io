@@ -127,6 +127,11 @@
     for (const n of Object.keys(state.bps)) if (!state.files[n]) delete state.bps[n];
     store.set('bps', state.bps);
     renderDbgBar();
+    // tell a running or paused engine about the new breakpoints
+    if (state.busy && state.sync) {
+      const j = JSON.stringify(state.bps);
+      if (state.debug) syncSend('dbg', 'bps:' + j); else syncFlag('bps', j);
+    }
   }
   function applyBps(name) {
     const d = state.docs[name];

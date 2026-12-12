@@ -19,8 +19,8 @@
       takeA: "In {c}, listings twice as far from {am} ask about {p} {dir} per m² in the same ward and year (95% interval {lo} to {hi}).",
       more: "more", less: "less",
       srcH: "Source: listings on batdongsan.com.vn, mogi.vn and alonhadat.com.vn, 2019 to 2026; OpenStreetMap; author's calculations.",
-      noteH: "Linear regression of the log asking price per m² with fixed effects for new ward × year, source × year and type; area class, distances to places and the other recorded features (with an unknown level where a listing does not record them) held fixed; standard errors clustered by ward. Each feature uses only the listings that record it ({n} of {s}, {cov}). The figures are conditional differences between listings, consistent with what buyers pay for, but not the value of the feature itself.",
-      noteAm: "Distances to places differ within a ward only between listings placed on a street, so this panel uses those {n} listings; each figure compares listings twice as far from the place.",
+      noteH: "Gap in asking price per m² between listings with and without the feature, in the same ward, year, source and type; {n} of {s} listings record it ({cov}). A conditional difference, not the value of the feature. Method: About the data.",
+      noteAm: "This panel uses the {n} listings placed on a street; each figure compares listings twice as far from the place.",
       // tool
       ward: "Ward or commune (new)", street: "Street (optional)", anyStreet: "Not sure: use the ward centre", type: "Type of home",
       area: "Area (m²)", beds: "Bedrooms", baths: "Bathrooms", floors: "Floors", front: "Frontage (m)", road: "Road in front (m)", legal: "Legal papers",
@@ -33,11 +33,11 @@
       bad: "For this type, enter an area between {a} and {b} m² (the range of the listings the model learned from).", loading: "Loading the model…",
       lgFv: "Fair value", lgAsk: "Asking price", lgRng: "90% range",
       srcT: "Source: valuation model 4.0 (gradient boosting on 2019–2026 listings); author's calculations.",
-      noteT: "The model reads type, area, the features you give, the ward and former district, the street if known, distances to places, the source and the quarter; it values the home as of early 2026. The range is calibrated by city and type on 2025–26 listings the model had not seen: in those tests it holds the asking price of nine in ten listings. With a model trained only on earlier years (the third tab of the table below), the share falls to about three in four, so the range is a guide, not a guarantee. Earlier versions also showed the risk of sitting unsold; that measure does not fit this model and will return when repeated scans give time-on-market data.",
+      noteT: "The 90% range holds the asking price of 9 in 10 unseen 2025–26 listings, about 3 in 4 when the model sees only earlier years. A guide, not a guarantee. Method: About the data.",
       // accuracy
       sch: "Test", s_cluster: "Unseen listings", s_ward: "Unseen wards", s_time: "Later years (2025–26)",
       acT: "Accuracy on listings the model had not seen", acType: "Type", acN: "Listings", acMd: "Median error", acCov: "In 90% range", all: "All types",
-      srcA: "Source: as above.", noteA: "Unseen listings: five folds; repeated listings, including reposts with the same ward, type, area and price per m², kept in one fold. Unseen wards: five folds by ward. Later years: trained on 2019–2024, tested on 2025–26. Median error: median absolute difference between the model value and the asking price, in % of the asking price. In 90% range: share of test listings whose asking price falls in the range (target 90%)."
+      srcA: "Source: as above.", noteA: "Median error: typical gap between model value and asking price, in %. In 90% range: share of test listings whose asking price falls in the range (target 90%)."
     },
     vi: {
       city: "Thành phố", attr: "Đặc điểm", fail: "Không tải được dữ liệu cho hình này.", nums: "Số liệu của biểu đồ",
@@ -50,8 +50,8 @@
       takeA: "Ở {c}, tin xa {am} gấp đôi rao giá mỗi m² {dir} khoảng {p}, so trong cùng phường và cùng năm (khoảng 95%: {lo} đến {hi}).",
       more: "cao hơn", less: "thấp hơn",
       srcH: "Nguồn: tin rao trên batdongsan.com.vn, mogi.vn và alonhadat.com.vn, 2019 đến 2026; OpenStreetMap; tác giả tính toán.",
-      noteH: "Hồi quy tuyến tính log giá rao mỗi m² với hiệu ứng cố định phường mới × năm, nguồn × năm và loại nhà; giữ cố định nhóm diện tích, khoảng cách tới các tiện ích và các đặc điểm khác có ghi (thêm mức không rõ khi tin không ghi); sai số chuẩn gộp theo phường. Mỗi đặc điểm chỉ dùng các tin có ghi đặc điểm đó ({n} trên {s}, {cov}). Đây là chênh lệch có điều kiện giữa các tin, phù hợp với việc người mua trả tiền cho đặc điểm đó, nhưng không phải giá trị của chính đặc điểm.",
-      noteAm: "Trong một phường, khoảng cách tới tiện ích chỉ khác nhau giữa các tin gắn với một con đường, nên ô này dùng {n} tin đó; mỗi con số so sánh các tin xa tiện ích gấp đôi.",
+      noteH: "Chênh lệch giá rao mỗi m² giữa tin có và không có đặc điểm, cùng phường, năm, nguồn và loại nhà; {n} trên {s} tin có ghi ({cov}). Đây là chênh lệch có điều kiện, không phải giá trị của đặc điểm. Phương pháp: mục Về dữ liệu.",
+      noteAm: "Ô này dùng {n} tin gắn với một con đường; mỗi con số so sánh các tin xa tiện ích gấp đôi.",
       ward: "Phường, xã (mới)", street: "Đường (không bắt buộc)", anyStreet: "Không rõ: dùng tâm phường", type: "Loại nhà",
       area: "Diện tích (m²)", beds: "Phòng ngủ", baths: "Phòng tắm", floors: "Số tầng", front: "Mặt tiền (m)", road: "Đường trước nhà (m)", legal: "Giấy tờ",
       legalNa: "Không ghi", ask: "Giá rao (tỷ đồng, không bắt buộc)", opt: "Thông tin thêm", go: "Định giá",
@@ -63,10 +63,10 @@
       bad: "Với loại nhà này, nhập diện tích từ {a} đến {b} m² (khoảng của các tin mô hình đã học).", loading: "Đang tải mô hình…",
       lgFv: "Giá trị hợp lý", lgAsk: "Giá rao", lgRng: "Khoảng 90%",
       srcT: "Nguồn: mô hình định giá 4.0 (gradient boosting trên tin rao 2019–2026); tác giả tính toán.",
-      noteT: "Mô hình dùng loại nhà, diện tích, các đặc điểm bạn nhập, phường và quận cũ, con đường nếu biết, khoảng cách tới các tiện ích, nguồn tin và quý; giá trị tính cho đầu năm 2026. Khoảng giá được hiệu chỉnh theo thành phố và loại nhà trên các tin 2025–26 mà mô hình chưa thấy: trong các phép thử đó, khoảng chứa giá rao của chín trên mười tin. Với mô hình chỉ huấn luyện trên các năm trước (thẻ thứ ba của bảng dưới), tỷ lệ này giảm còn khoảng ba trên bốn, nên khoảng giá chỉ để tham khảo, không phải bảo đảm. Các phiên bản trước có thêm nguy cơ nằm lâu không bán; thước đo đó không hợp với mô hình này và sẽ quay lại khi các lần quét lặp lại cho dữ liệu thời gian treo tin.",
+      noteT: "Khoảng 90% chứa giá rao của 9 trên 10 tin 2025–26 mà mô hình chưa thấy, khoảng 3 trên 4 khi mô hình chỉ học các năm trước. Để tham khảo, không phải bảo đảm. Phương pháp: mục Về dữ liệu.",
       sch: "Kiểm tra", s_cluster: "Tin chưa thấy", s_ward: "Phường chưa thấy", s_time: "Các năm sau (2025–26)",
       acT: "Độ chính xác trên các tin mô hình chưa thấy", acType: "Loại", acN: "Số tin", acMd: "Sai số trung vị", acCov: "Nằm trong khoảng 90%", all: "Mọi loại",
-      srcA: "Nguồn: như trên.", noteA: "Tin chưa thấy: năm phần; các tin lặp lại, kể cả tin đăng lại cùng phường, loại nhà, diện tích và giá mỗi m², nằm trong cùng một phần. Phường chưa thấy: năm phần theo phường. Các năm sau: huấn luyện trên 2019–2024, kiểm tra trên 2025–26. Sai số trung vị: trung vị chênh lệch tuyệt đối giữa giá trị mô hình và giá rao, tính theo % giá rao. Nằm trong khoảng 90%: tỷ lệ tin kiểm tra có giá rao nằm trong khoảng (mục tiêu 90%)."
+      srcA: "Nguồn: như trên.", noteA: "Sai số trung vị: chênh lệch điển hình giữa giá trị mô hình và giá rao, theo %. Nằm trong khoảng 90%: tỷ lệ tin kiểm tra có giá rao trong khoảng (mục tiêu 90%)."
     }
   };
   function tx(k) { return TX[H.lang()][k] != null ? TX[H.lang()][k] : k; }
@@ -162,109 +162,6 @@
     return render;
   }
 
-  // ------------------------------------------------------------------ section 8: valuation tool v4
-  function toolFig(fig, M, T) {
-    var plot = fig.querySelector(".hs-plot"), st = { c: H.st && H.st.c === "hcm" ? "hcm" : "hn" };
-    plot.textContent = ""; plot.classList.add("hs-tool");
-    var form = H.el("div", "ht-form"), out = H.el("div", "ht-out"), gC = H.el("div", "se-seg ht-wide");
-    form.appendChild(gC); plot.appendChild(form); plot.appendChild(out);
-    var F = {}, labels = {}, uid = 0;
-    function field(key, el) {
-      var box = H.el("div", "ht-f"), lab = H.el("label", null, ""); el.id = "ht4-" + key + "-" + (++uid); lab.htmlFor = el.id;
-      labels[key] = lab; box.appendChild(lab); box.appendChild(el); F[key] = el; return box;
-    }
-    function sel(key) { var s = H.el("select"); return field(key, s); }
-    function num(key, mn, mx, stp) { var i = H.el("input"); i.type = "number"; i.min = mn; i.max = mx; i.step = stp || "any"; i.inputMode = "decimal"; return field(key, i); }
-    form.appendChild(sel("ward")); form.appendChild(sel("street")); form.appendChild(sel("type")); form.appendChild(num("area", 10, 10000));
-    var det = H.el("details", "hs-opt ht-wide"), ds = H.el("summary"), dg = H.el("div", "ht-form"); det.appendChild(ds); det.appendChild(dg); form.appendChild(det);
-    ["beds", "baths", "floors"].forEach(function (k) { dg.appendChild(num(k, 0, 40, 1)); });
-    dg.appendChild(num("front", 1, 100)); dg.appendChild(num("road", 0.5, 120)); dg.appendChild(sel("legal"));
-    form.appendChild(num("ask", 0.1, 2000));
-    F.area.value = "60";
-    var hit = null, w = 0;
-    function opts(s, list, cur) {
-      s.textContent = "";
-      list.forEach(function (o) { var e = H.el("option", null, o[1]); e.value = o[0]; s.appendChild(e); });
-      if (cur != null && list.some(function (o) { return o[0] === cur; })) s.value = cur;
-    }
-    function fillForm() {
-      pills(gC, ["hn", "hcm"], st.c, H.city, function (v) { st.c = v; fillForm(); calc(); });
-      Object.keys(labels).forEach(function (k) { labels[k].textContent = tx(k); });
-      ds.textContent = tx("opt");
-      var C = T.cities[st.c], wv = F.ward.value;
-      opts(F.ward, C.wards.map(function (x) { return [x.code, x.name]; }), wv);
-      var tv = F.type.value || "nha_rieng";
-      opts(F.type, T.types.map(function (t) { return [t, tx("t_" + t)]; }), tv);
-      var lv = F.legal.value;
-      opts(F.legal, [["", tx("legalNa")]].concat(T.legal.map(function (l) { return [l, tx("lg_" + l)]; })), lv);
-      streets();
-    }
-    function streets() {
-      var sv = F.street.value, L = (T.cities[st.c].streets[F.ward.value] || []).slice().sort(function (a, b) { return a.l.localeCompare(b.l); });
-      opts(F.street, [["", tx("anyStreet")]].concat(L.map(function (s) { return [s.k, s.l]; })), sv);
-    }
-    function val(k) { var v = F[k].value; return v === "" || v == null ? null : +v; }
-    function calc() {
-      out.textContent = "";
-      var C = T.cities[st.c], wd = C.wards.filter(function (x) { return x.code === F.ward.value; })[0], area = val("area");
-      if (!wd) return;
-      var ab = (T.abound || {})[st.c + "|" + F.type.value] || [10, 10000];
-      if (!(area >= ab[0] && area <= ab[1])) { out.appendChild(H.el("p", "hs-note", fill(tx("bad"), { a: H.nf(ab[0]), b: H.nf(ab[1]) }))); take(fig, ""); return; }
-      var sk = F.street.value, s = sk ? (C.streets[wd.code] || []).filter(function (x) { return x.k === sk; })[0] : null, a = s ? s.a : wd.a;
-      var t = F.type.value, lg = F.legal.value || null;
-      var r = { property_type: t, legal_status: lg, direction: null, ward: wd.code, district: wd.district, src: T.src, loc_precision: s ? "street" : "ward", city: st.c,
-        ln_area: Math.log(area), bedrooms: val("beds"), bathrooms: val("baths"), floors: val("floors"), frontage_m: val("front"), road_width_m: val("road"), yq: T.yq };
-      T.amen.forEach(function (k, i) { r[k] = a[i]; });
-      ["bedrooms", "bathrooms", "floors", "frontage_m", "road_width_m"].forEach(function (k) { r["miss_" + k] = r[k] == null ? 1 : 0; });
-      r.miss_legal_status = lg ? 0 : 1;
-      var p = window.HousingGBM.predict(M, r), cell = st.c + "|" + t, q = T.q[cell] != null ? T.q[cell] : T.q[st.c];
-      var v = Math.exp(p), lo = Math.exp(p - q), hi = Math.exp(p + q), ask = val("ask");
-      var tot = function (x) { return x * area / 1e9; };
-      var big = out.appendChild(H.el("p", "hs-tool4-v"));
-      big.appendChild(H.el("span", "hs-tool4-k", tx("fv") + ": "));
-      big.appendChild(H.el("strong", null, H.nf(tot(v), 2) + (H.lang() === "vi" ? " tỷ đồng" : " billion VND")));
-      out.appendChild(H.el("p", null, H.ppm2(v / 1e6) + " · " + tx("rng") + ": " + H.nf(tot(lo), 2) + "–" + H.nf(tot(hi), 2) + (H.lang() === "vi" ? " tỷ đồng" : " billion VND")));
-      var rq = T.rq[cell] || T.rq[st.c], posTxt = tx("noAsk"), share = null;
-      if (ask > 0) {
-        var res = Math.log(ask * 1e9 / area) - p, k = 0;
-        rq.forEach(function (x) { if (x < res) k++; });
-        share = k / 100;
-        posTxt = fill(tx(share >= 0.5 ? "pos" : "posLow"), { p: H.nf(Math.max(1, Math.min(99, k)), 0) + "%" });
-      }
-      // range strip
-      w = plot.clientWidth || 600;
-      var nar = w < 600, h = 86, m = { l: 14, r: 14 }, xs = [lo, hi, v].concat(ask > 0 ? [ask * 1e9 / area] : []);
-      var x = d3.scaleLinear().domain([d3.min(xs) * 0.92, d3.max(xs) * 1.08]).range([m.l, w - m.r]);
-      var box = out.appendChild(H.el("div", "hs-plot2")), svg = svgEl(box, w, h), y = 40;
-      svg.append("rect").attr("x", x(lo)).attr("y", y - 9).attr("width", x(hi) - x(lo)).attr("height", 18).attr("fill", ACC).attr("opacity", 0.18);
-      svg.append("circle").attr("cx", x(v)).attr("cy", y).attr("r", 6).attr("fill", ACC);
-      svg.append("text").attr("x", x(lo)).attr("y", y + 26).attr("text-anchor", "middle").attr("fill", MUTED).text(H.nf(tot(lo), 2));
-      svg.append("text").attr("x", x(hi)).attr("y", y + 26).attr("text-anchor", "middle").attr("fill", MUTED).text(H.nf(tot(hi), 2));
-      svg.append("text").attr("x", x(v)).attr("y", y - 14).attr("text-anchor", "middle").attr("fill", ACC).text(H.nf(tot(v), 2));
-      if (ask > 0) {
-        var xa = x(ask * 1e9 / area);
-        svg.append("line").attr("x1", xa).attr("x2", xa).attr("y1", y - 16).attr("y2", y + 16).attr("stroke", NEG).attr("stroke-width", 3);
-        svg.append("text").attr("x", xa).attr("y", 12).attr("text-anchor", "middle").attr("fill", NEG).text(tx("lgAsk") + " " + H.nf(ask, 2));
-      }
-      hit = function (px) {
-        var rows = [[tx("lgFv"), H.nf(tot(v), 2) + " · " + H.ppm2(v / 1e6)], [tx("lgRng"), H.nf(tot(lo), 2) + "–" + H.nf(tot(hi), 2)]];
-        if (ask > 0) rows.push([tx("lgAsk"), H.nf(ask, 2) + (share != null ? " · " + H.nf(share * 100, 0) + "%" : "")]);
-        return { node: H.card({ h: tx("fv"), sw: ACC, rows: rows }) };
-      };
-      H.hover(box, function (px) { return hit ? hit(px) : null; });
-      out.appendChild(H.el("p", "hs-tool4-pos", posTxt));
-      take(fig, fill(tx("fv") + ": {v} ({lo}–{hi}).", { v: H.nf(tot(v), 2) + (H.lang() === "vi" ? " tỷ đồng" : " billion VND"), lo: H.nf(tot(lo), 2), hi: H.nf(tot(hi), 2) }));
-      caption(fig, tx("srcT"), tx("noteT"));
-    }
-    F.ward.addEventListener("change", function () { streets(); calc(); });
-    ["street", "type", "legal"].forEach(function (k) { F[k].addEventListener("change", calc); });
-    ["area", "beds", "baths", "floors", "front", "road", "ask"].forEach(function (k) { F[k].addEventListener("input", calc); });
-    function render() { fillForm(); calc(); }
-    H.onLang(render);
-    window.addEventListener("resize", function () { if (plot.clientWidth !== w) calc(); });
-    return render;
-  }
-
   function accFig(fig, A) {
     var bar = H.el("div", "hs-bar"), gS = H.el("div", "se-seg"); bar.appendChild(gS);
     var plot = fig.querySelector(".hs-plot"), sub = H.el("p", "hs-acc4-t"); fig.insertBefore(bar, plot); fig.insertBefore(sub, plot);
@@ -295,7 +192,7 @@
 
   // ------------------------------------------------------------------ mount
   function mount() {
-    var jobs = { hedonic: [hedonicFig, ["hedonic"]], tool4: [toolFig, ["model_v4", "tool_v4"]], acc4: [accFig, ["accuracy_v4"]] };
+    var jobs = { hedonic: [hedonicFig, ["hedonic"]], acc4: [accFig, ["accuracy_v4"]] };
     Object.keys(jobs).forEach(function (name) {
       Array.prototype.forEach.call(document.querySelectorAll('[data-hs="' + name + '"]'), function (fig) {
         H.lazy(fig, function () {

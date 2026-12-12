@@ -1,7 +1,7 @@
-/* Housing atlas, sections 7 to 9 (version 2.0; the period map of section 7 was removed 2026-11-28, section 1 plays by year): how prices changed, prices near a place, where prices rose fastest.
+/* Housing atlas, sections 3, 4 and 5 (version 2.0; the period map of section 3 was removed 2026-11-28, section 1 plays by year): how prices changed, prices near a place, where prices rose fastest.
    Needs housing_core.js (window.Housing) and D3 7.9.0. Data: index.json, change.json, places.json, wards_<c>.json
    (written by PROJ\code\v2\web\export_web_v2.py). Each figure fails on its own (H.fail).
-   Section 9 filters 7 and 8: a click on a former district emits "pick-change" {c, d}. */
+   Section 4 filters 7 and 8: a click on a former district emits "pick-change" {c, d}. */
 (function () {
   "use strict";
   var H = window.Housing, d3 = window.d3;
@@ -28,12 +28,12 @@
       kCity: "city", ppm: "About {v}", ppmNote: "2024 to 2026, {n} listings; for a home of the city's usual mix of type and size.",
       few: "Not enough data yet: {n} listings in 2024 to 2026 (at least {m} needed).", vsD: "{x} times the former district ({v})", vsC: "{x} times the city ({v})",
       trend: "Price per m² by period (million VND)", fewP: "fewer than 10 listings",
-      srcPlace: "Source: listings as in section 7, with the live mogi.vn scans included; asking prices, nominal; streets as written in the listings.",
+      srcPlace: "Source: listings as in section 3, with the live mogi.vn scans included; asking prices, nominal; streets as written in the listings.",
       notePlace: "A place shows a figure only with at least 10 listings; each period of the trend needs 10 listings of its own.",
       rise: "Change from {a} to 2025–26", noRise: "Not enough former districts with 30 listings in both periods yet.",
       takeRise: "In {c}, asking prices per m² rose most in {top} (about {p}) and least in {bot} ({q}).",
-      srcRise: "Source: as the price index of section 7 (live mogi.vn scans left out).", noteRise: "Change in the price index of section 7 within each former district with at least 30 listings in the first and the last period; bars show the 90% range. Click a district to see it in sections 7 and 8.",
-      clickD: "Click to see this district in sections 7 and 8.", tapD: "Tap again to see this district in sections 7 and 8.",
+      srcRise: "Source: as the price index of section 3 (live mogi.vn scans left out).", noteRise: "Change in the price index of section 3 within each former district with at least 30 listings in the first and the last period; bars show the 90% range. Click a district to see it in sections 3 and 5.",
+      clickD: "Click to see this district in sections 3 and 5.", tapD: "Tap again to see this district in sections 3 and 5.",
       nFirst: "Listings, first period", nLast: "Listings, 2025–26", nums: "Numbers behind the chart", fail: "The data for this figure could not be loaded."
     },
     vi: {
@@ -56,12 +56,12 @@
       kCity: "thành phố", ppm: "Khoảng {v}", ppmNote: "2024 đến 2026, {n} tin; quy về cơ cấu loại nhà và diện tích thông thường của thành phố.",
       few: "Chưa đủ dữ liệu: {n} tin trong 2024 đến 2026 (cần ít nhất {m}).", vsD: "gấp {x} quận cũ ({v})", vsC: "gấp {x} cả thành phố ({v})",
       trend: "Giá mỗi m² theo kỳ (triệu đồng)", fewP: "dưới 10 tin",
-      srcPlace: "Nguồn: tin rao như mục 7, có cả các lần đọc trực tiếp mogi.vn; giá rao, danh nghĩa; tên đường theo tin rao.",
+      srcPlace: "Nguồn: tin rao như mục 3, có cả các lần đọc trực tiếp mogi.vn; giá rao, danh nghĩa; tên đường theo tin rao.",
       notePlace: "Một nơi chỉ hiện số khi có từ 10 tin trở lên; mỗi kỳ của đường xu hướng cũng cần 10 tin.",
       rise: "Thay đổi từ {a} đến 2025–26", noRise: "Chưa đủ quận cũ có 30 tin ở cả hai kỳ.",
       takeRise: "Ở {c}, giá rao mỗi m² tăng mạnh nhất ở {top} (khoảng {p}) và ít nhất ở {bot} ({q}).",
-      srcRise: "Nguồn: như chỉ số giá ở mục 7 (không dùng các lần đọc trực tiếp mogi.vn).", noteRise: "Thay đổi của chỉ số giá ở mục 7 trong từng quận cũ có từ 30 tin ở kỳ đầu và kỳ cuối; vạch ngang là khoảng 90%. Bấm vào một quận để xem quận đó ở mục 7 và 8.",
-      clickD: "Bấm để xem quận này ở mục 7 và 8.", tapD: "Chạm lần nữa để xem quận này ở mục 7 và 8.",
+      srcRise: "Nguồn: như chỉ số giá ở mục 3 (không dùng các lần đọc trực tiếp mogi.vn).", noteRise: "Thay đổi của chỉ số giá ở mục 3 trong từng quận cũ có từ 30 tin ở kỳ đầu và kỳ cuối; vạch ngang là khoảng 90%. Bấm vào một quận để xem quận đó ở mục 3 và 5.",
+      clickD: "Bấm để xem quận này ở mục 3 và 5.", tapD: "Chạm lần nữa để xem quận này ở mục 3 và 5.",
       nFirst: "Số tin, kỳ đầu", nLast: "Số tin, 2025–26", nums: "Số liệu của biểu đồ", fail: "Không tải được dữ liệu cho hình này."
     }
   };
@@ -69,7 +69,7 @@
   function fill(s, o) { return s.replace(/\{(\w+)\}/g, function (m, k) { return o[k] != null ? o[k] : ""; }); }
   function nf(x, d) { return H.nf(x, d || 0); }
   function times(x) { return "×" + H.nf(x, 2); }
-  var IX = null, CH = null, PL = null, sel = { c: "hn", d: null }; // section 9 pick, shared by 7 and 8
+  var IX = null, CH = null, PL = null, sel = { c: "hn", d: null }; // section 4 pick, shared by 7 and 8
   function perLab(c, p) { var q = (IX.periods || []).filter(function (x) { return x.p === p; })[0]; var fy = IX.first_year && IX.first_year[c]; if (p === "P1" && q && fy && fy > +q.label.slice(0, 4)) return String(fy); return q ? q.label : p; }
   function pills(g, vals, cur, lab, fn) {
     g.textContent = ""; g.setAttribute("role", "group");
@@ -93,7 +93,7 @@
   }
   function cityTxt(c) { return H.city(c); }
 
-  // ------------------------------------------------------------------ section 7: index lines
+  // ------------------------------------------------------------------ section 3: index lines
   function indexFig(fig) {
     var bar = H.el("div", "hs-bar"), gC = H.el("div", "se-seg"), gG = H.el("div", "se-seg"), chip = H.el("button", "hs-pill");
     chip.type = "button"; chip.hidden = true;
@@ -170,7 +170,7 @@
     return render;
   }
 
-  // ------------------------------------------------------------------ section 8: prices near a place
+  // ------------------------------------------------------------------ section 5: prices near a place
   function fold(s) { return H.ascii(String(s || "")).toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim(); }
   var UNITW = /^(phuong|xa|quan|huyen|thi xa|thi tran|duong|pho|ngo|hem) /;
   function placeFig(fig) {
@@ -283,7 +283,7 @@
     return function () { build(); render(); };
   }
 
-  // ------------------------------------------------------------------ section 9: change by former district
+  // ------------------------------------------------------------------ section 4: change by former district
   function riseFig(fig) {
     var bar = H.el("div", "hs-bar"), gC = H.el("div", "se-seg"); bar.appendChild(gC);
     var plot = fig.querySelector(".hs-plot"); fig.insertBefore(bar, plot);

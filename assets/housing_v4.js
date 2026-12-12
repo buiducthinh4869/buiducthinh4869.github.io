@@ -1,5 +1,5 @@
-/* Housing atlas 4.0, sections 3 and 6 (figures data-hs="hedonic", "tool4", "acc4").
-   Section 3: linear hedonic regressions (hedonic.json, code/v4/p1_hedonic.py). Section 6: valuation model v4 (model_v4.json,
+/* Housing atlas 4.0, sections 7 and 8 (figures data-hs="hedonic", "tool4", "acc4").
+   Section 7: linear hedonic regressions (hedonic.json, code/v4/p1_hedonic.py). Section 8: valuation model v4 (model_v4.json,
    evaluated by housing_gbm.js), tool_v4.json and accuracy_v4.json (code/v4/p1_model.py, p1_export.py).
    Uses the Housing core API only; all DOM text is set with textContent; texts in TX (en, vi), re-rendered on langchange. */
 (function () {
@@ -101,7 +101,7 @@
   function row(tbl, cells, th) { var tr = tbl.appendChild(H.el("tr")); cells.forEach(function (t) { tr.appendChild(H.el(th ? "th" : "td", null, t)); }); return tr; }
   H.v4 = { fill: fill, pct: pct, pills: pills, caption: caption, take: take, svgEl: svgEl, numsBox: numsBox, row: row, C: { INK: INK, MUTED: MUTED, RULE: RULE, ACC: ACC, NEG: NEG } };
 
-  // ------------------------------------------------------------------ section 3: hedonic differences
+  // ------------------------------------------------------------------ section 7: hedonic differences
   var ATTRS = ["floors", "frontage", "road_width", "legal", "area", "amenity"];
   function levLab(a, l) {
     if (a === "legal") return tx("l_" + l);
@@ -162,7 +162,7 @@
     return render;
   }
 
-  // ------------------------------------------------------------------ section 6: valuation tool v4
+  // ------------------------------------------------------------------ section 8: valuation tool v4
   function toolFig(fig, M, T) {
     var plot = fig.querySelector(".hs-plot"), st = { c: H.st && H.st.c === "hcm" ? "hcm" : "hn" };
     plot.textContent = ""; plot.classList.add("hs-tool");

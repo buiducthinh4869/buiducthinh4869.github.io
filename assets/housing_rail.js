@@ -4,13 +4,21 @@
    three-car train per line that runs station to station (dwells at each, turns back at the ends). The train moves only
    while the map is in 3D, on screen and the tab is visible, never under reduced motion (it then waits at a middle station).
    The first stretch of HCMC line 1 (Ben Thanh to past Ba Son) runs underground, so it has no deck and the train hides there.
-   Heights are drawn larger than life so the deck reads at city zoom. Used by the section 1 map (housing_map.js) and the
+   Sizes are far larger than life and follow the zoom (scale()), so the deck reads at city zoom. Used by the section 1 map (housing_map.js) and the
    section 9 metro map (housing_maps4.js). Needs housing_core.js. */
 (function () {
   "use strict";
   var H = window.Housing;
   if (!H) return;
-  var B0 = 170, B1 = 215, TRK = 4, CAR = 150, GAP = 18, NCAR = 3, TH = 58;   // deck base and top, track, car length, gap, cars, train height (m)
+  // sizes at zoom 11.3 (deck base and top, track, car length, gap, train height; widths below), scaled with the zoom so the
+  // railway reads at city zoom and does not swamp a street view: factor 2^(11.3 - zoom), kept between 0.25 and 1.4
+  var D = { b0: 380, b1: 470, trk: 10, car: 520, gap: 50, th: 150, wd: 190, wt: 60, wp: 290, lp: 820, pil: 120, sp: 900, wc: 110 }, NCAR = 3, Z0 = 11.3;
+  var B0, B1, TRK, CAR, GAP, TH, SC = 1;
+  function scale(z) {
+    SC = Math.max(0.25, Math.min(1.4, Math.pow(2, Z0 - z)));
+    B0 = D.b0 * SC; B1 = D.b1 * SC; TRK = D.trk * SC; CAR = D.car * SC; GAP = D.gap * SC; TH = D.th * SC;
+  }
+  scale(Z0);
   var COL = { pil: "#b9b3a6", deck: "#dcd7cc", plat: "#f3f1ea", trk: "#3a3f44", tr: "#1f5f7a", nose: "#23272b" };
   var K = 111320;
 
@@ -62,11 +70,11 @@
         var cuts = [0, G.L]; if (l.tun) cuts = [0, t[0], t[1], G.L].filter(function (s) { return s >= 0 && s <= G.L; });
         for (var i = 1; i < cuts.length; i++) {
           var a = cuts[i - 1], b = cuts[i]; if (b - a < 30 || !open((a + b) / 2)) continue;
-          F.push(feat(strip(G, a, b, 55), "deck", B0, B1));
-          F.push(feat(strip(G, a, b, 16), "trk", B1, B1 + TRK));
+          F.push(feat(strip(G, a, b, D.wd * SC / 2), "deck", B0, B1));
+          F.push(feat(strip(G, a, b, D.wt * SC / 2), "trk", B1, B1 + TRK));
         }
-        for (var s = 200; s < G.L; s += 420) if (open(s)) F.push(feat(box(G, s, 46, 23), "pil", 0, B0));
-        l.ss.forEach(function (s) { if (open(s)) F.push(feat(box(G, s, 300, 95), "plat", B0, B1 + 10)); });
+        for (var s = D.sp * SC / 2; s < G.L; s += D.sp * SC) if (open(s)) F.push(feat(box(G, s, D.pil * SC, D.pil * SC / 2), "pil", 0, B0));
+        l.ss.forEach(function (s) { if (open(s)) F.push(feat(box(G, s, D.lp * SC, D.wp * SC / 2), "plat", B0, B1 + 20 * SC)); });
       });
       map.getSource("rail").setData({ type: "FeatureCollection", features: F });
     }
@@ -94,16 +102,18 @@
         for (var c = 0; c < NCAR; c++) {
           var mid = s - dir * (c - 1) * (CAR + GAP);
           if (mid < CAR / 2 || mid > l.G.L - CAR / 2 || (t && mid > t[0] - CAR / 2 && mid < t[1] + CAR / 2)) continue;   // off the ends or in the tunnel
-          F.push(feat(box(l.G, mid, CAR, 34), "tr", B1 + TRK, B1 + TRK + TH));
-          if (c === 0 || c === NCAR - 1) F.push(feat(box(l.G, mid + (c === 0 ? dir : -dir) * (CAR / 2 - 9), 18, 35), "nose", B1 + TRK, B1 + TRK + TH + 2));
+          F.push(feat(box(l.G, mid, CAR, D.wc * SC / 2), "tr", B1 + TRK, B1 + TRK + TH));
+          if (c === 0 || c === NCAR - 1) F.push(feat(box(l.G, mid + (c === 0 ? dir : -dir) * (CAR / 2 - CAR * 0.06), CAR * 0.12, D.wc * SC / 2 + 2), "nose", B1 + TRK, B1 + TRK + TH * 1.04));
         }
       });
       map.getSource("rail-tr").setData({ type: "FeatureCollection", features: F });
     }
+    var lastMs = 0;
+    map.on("zoomend", function () { var z = Math.max(0.25, Math.min(1.4, Math.pow(2, Z0 - map.getZoom()))); if (Math.abs(z - SC) / SC > 0.15 && lines.length) { scale(map.getZoom()); build(); train(lastMs); } });
     function loop(ts) {
       raf = 0;
       if (!on || !seen || document.hidden || H.reduced()) return;
-      t0 = t0 || ts; train(ts - t0);
+      t0 = t0 || ts; lastMs = ts - t0; train(lastMs);
       raf = requestAnimationFrame(loop);
     }
     function kick() { if (!raf && on && seen && !document.hidden && !H.reduced()) raf = requestAnimationFrame(loop); }
@@ -123,7 +133,7 @@
           }
           plan(o); return o;
         });
-        build(); train(0); kick();
+        scale(map.getZoom()); build(); train(lastMs); kick();
       },
       show: function (v) {
         on = !!v;

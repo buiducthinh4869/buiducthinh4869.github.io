@@ -1783,3 +1783,48 @@ html:not(.js) .housing-teaser > :not(figcaption), .housing-failed .housing-tease
   .housing [data-hs="tool4"] .ht-comp td.d { grid-column: 1 / -1; }
   .housing [data-hs="tool4"] .ht-comp td.m { text-align: left; }
 }
+
+/* ---------- Teaching page (teaching.html): opening simulation (teaching_lab.js) and course text ---------- */
+.tl-fig { margin: 0 0 3.5rem; }
+.tl-fig .tl-kick { margin: 0 0 0.3rem; }
+.tl-fig .tl-title { margin: 0 0 0.5rem; }
+.tl-fig > .at-how { margin-bottom: 1rem; }
+.tl-fig figcaption { margin-top: 0.6rem; max-width: 40rem; }
+html:not(.js) .tl-lab { display: none; }
+.tl-bar { margin: 0 0 0.8rem; }
+.tl-seg { font-family: var(--sans); font-size: 0.875rem; }
+.tl-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; }
+@media (min-width: 1000px) { .tl-grid { grid-template-columns: minmax(0, 1fr) 19rem; gap: 2.5rem; } }
+.tl-plot { min-width: 0; }
+.tl-svg { display: block; width: 100%; height: auto; font-family: var(--sans); }
+.tl-t { font-family: var(--sans); }
+.tl-dot { transition: transform 0.75s cubic-bezier(.2,.7,.2,1), opacity 0.5s, fill 0.4s, stroke 0.4s; }
+.tl-still .tl-dot { transition: none; }
+@media (prefers-reduced-motion: reduce) { .tl-dot { transition: none; } }
+.tl-side { font-family: var(--sans); font-size: 0.875rem; color: var(--ink); }
+.tl-read { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 0.2rem 1.6rem; }
+.tl-num { display: flex; flex-direction: column; }
+.tl-num-l { font-size: 0.75rem; color: var(--muted); }
+.tl-num-v { font-family: var(--serif); font-size: 1.75rem; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.tl-extra { grid-column: 1 / -1; margin-top: 0.5rem; font-size: 0.8125rem; color: var(--muted); line-height: 1.6; }
+.tl-extra strong { color: var(--ink); font-weight: 500; font-variant-numeric: tabular-nums; }
+.tl-gauge { margin: 0.4rem 0 0.8rem; }
+.tl-gsvg, .tl-hsvg { display: block; width: 100%; }
+.tl-gdot { transition: cx 0.5s; }
+.tl-ctrl { display: flex; flex-direction: column; gap: 0.7rem; margin-bottom: 0.9rem; }
+.tl-sl { display: flex; flex-direction: column; gap: 0.15rem; }
+.tl-sl-l { display: flex; justify-content: space-between; gap: 0.8rem; color: var(--muted); font-size: 0.8125rem; }
+.tl-sl-v { color: var(--ink); font-variant-numeric: tabular-nums; }
+.tl-sl input { width: 100%; accent-color: var(--ink); min-height: 28px; }
+.tl-row { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem; }
+.tl-row .small { margin: 0; }
+.tl-hist .small { margin: 0 0 0.2rem; }
+.tl-how { font-family: var(--serif); font-size: 1rem; line-height: 1.55; margin: 0 0 0.5rem; }
+.tl-need { color: var(--muted); font-size: 0.8125rem; line-height: 1.5; margin: 0 0 0.6rem; }
+.tl-links { font-size: 0.8125rem; line-height: 1.6; margin: 0; }
+.tl-fig button:focus-visible, .tl-fig input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 600px) { .tl-seg button, .tl-fig .se-btn { min-height: 44px; } }
+.tl-course ul { margin: 0.4rem 0 0; padding-left: 1.1rem; }
+.tl-course li { margin: 0.3rem 0; }
+.tl-halo { paint-order: stroke; stroke: #faf9f5; stroke-width: 3px; stroke-linejoin: round; }
+.tl-ghost { pointer-events: none; }

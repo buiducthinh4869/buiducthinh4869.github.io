@@ -4,7 +4,7 @@ Static site served by GitHub Pages from the root of `buiducthinh4869/buiducthinh
 
 ## Files
 
-- `index.html`, `research.html`, `writing.html`, `cv.html`: the four pages in the nav bar (with `storms.html`, `housing.html` and `carbon.html`, seven links).
+- `index.html`, `research.html`, `writing.html`, `cv.html`: pages in the nav bar. Since 2026-12-13 (Thinh) the nav is Home, Research, Atlases, Writing, CV: "Atlases" / "Bản đồ dữ liệu" is a `div.nav-group` with a `button.nav-trigger` (aria-expanded) and `div.nav-menu#nav-atlases` listing Storms, Housing, Carbon pricing, Trade (VI: Bão, Nhà đất, Giá carbon, Thương mại; links to `storms.html`, `housing.html`, `carbon.html`, `trade.html`). It opens on hover where a mouse is present (CSS) and on click or tap (`site.js`; Escape, a click outside or leaving it closes). On an atlas page the group carries `is-current` and that page's link `aria-current="page"`. A new atlas goes into the menu on every page (blog post included). Where older notes below say an atlas sits "in the nav after ...", read: in the Atlases menu in that order.
 - `writing/<slug>/index.html`: one folder per blog post.
 - `blog/*.md`: post sources in Markdown, one file per language.
 - `assets/style.css`: all styles. `assets/site.js`: EN/VI switch. `assets/post.js`: renders a post and mounts Giscus comments.

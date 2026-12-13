@@ -572,11 +572,11 @@ function tableHTML(s, cls = "") {
 }
 const R = {
   title(s) { return `<div class="L" style="top:150px">
-      <div class="chip rv d1">QLY802 · ${T({ vi: "Đánh giá tác động chính sách", en: "Policy Impact Evaluation" })}</div>
+      <div class="chip rv d1">QLY802 · ${T({ vi: "Đánh giá tác động chính sách", en: "Quantitative Policy Impact Evaluation" })}</div>
       <div style="display:flex;gap:56px;align-items:flex-end;margin-top:38px"><div class="title-num rv d2">${String(D.n).padStart(2, "0")}</div>
       <div><div class="kick rv d2">${T({ vi: "Buổi", en: "Session" })} ${D.n}</div><h1 class="rv d3" style="margin-top:14px;max-width:1000px">${T(D.title)}</h1></div></div>
       <p class="lead rv d4" style="margin-top:40px;max-width:1080px">${T(D.lead)}</p>
-      <div class="meta rv d5" style="margin-top:34px">${T({ vi: "TS. Đỗ Ngọc Kiên (giảng viên) · Bùi Đức Thịnh (trợ giảng) · Trường Kinh tế và Quản lý công, Trường Đại học Ngoại thương", en: "Dr. Do Ngoc Kien (lecturer) · Bui Duc Thinh (teaching assistant) · School of Economics and Public Management, Foreign Trade University" })}</div>
+      <div class="meta rv d5" style="margin-top:34px">${T({ vi: "TS. Đỗ Ngọc Kiên (giảng viên) · Bùi Đức Thịnh (trợ giảng) · Trường Kinh tế và Quản lý công, Trường Đại học Ngoại thương", en: "Dr. Do Ngoc Kien (lecturer) · Bui Duc Thinh (teaching assistant) · College of Economics and Public Management, Foreign Trade University" })}</div>
       <div class="meta rv d5" style="font-size:16px">${T({ vi: "Bản rút gọn từ slide bài giảng gốc. Bấm, dùng phím ← → hoặc F để toàn màn hình.", en: "Condensed from the original lecture slides. Click, use ← → or press F for full screen." })}</div></div>`; },
   sec(s) { return `<div class="L" style="top:300px"><div class="kick rv d1">${T(s.kick)}</div><h1 class="rv d2" style="margin-top:20px;font-size:76px;max-width:1200px">${T(s.h)}</h1>${s.lead ? `<p class="lead rv d3" style="margin-top:26px;max-width:1050px">${T(s.lead)}</p>` : ""}</div>`; },
   text(s) {

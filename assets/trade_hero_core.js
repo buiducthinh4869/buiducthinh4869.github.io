@@ -192,6 +192,8 @@
   X.route = function (e, i) { var r = X.R.idx[e + "-" + i]; return r == null ? -1 : r; };
 
   // ------------------------------------------------------------------ dots: one value per dot, the same every year
+  // land coloured by trade follows the page's Exports | Imports (T.st.tm): totals by country and year, thousand US$
+  X.landSeries = function () { return (T.C && (T.st && T.st.tm === "imp" ? T.C.M : T.C.X)) || {}; };
   X.unit = function (base) { return base * (X.phone() ? 2.5 : X.lite ? 2 : 1); };   // lite and Canvas globes: half the dots
   // largest remainder: total dots = round(sum / unit); items [{v}] -> sets it.n
   X.alloc = function (items, unit, key) {

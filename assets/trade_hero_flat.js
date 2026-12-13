@@ -62,13 +62,13 @@
 
     // ---------------------------------------------------------------- land
     G.expScale = function (y) {
-      var CX = (T.C && T.C.X) || {}, yi = y - X.Y0, mx = 1e5;
+      var CX = X.landSeries(), yi = y - X.Y0, mx = 1e5;
       Object.keys(CX).forEach(function (k) { if (CX[k][yi] > mx) mx = CX[k][yi]; });
       var ip = d3.interpolateRgb(X.EXPR[0], X.EXPR[1]);
       return { lo: 1e5, hi: mx, f: function (v) { return ip(Math.max(0, Math.min(1, Math.log(v / 1e5) / Math.log(mx / 1e5)))); } };
     };
     function fillOf(k, es) {
-      if (es) { var CX = (T.C && T.C.X) || {}, v = CX[k] && CX[k][land.y - X.Y0]; return v > 0 ? es.f(Math.max(v, 1e5)) : X.NOEX; }
+      if (es) { var CX = X.landSeries(), v = CX[k] && CX[k][land.y - X.Y0]; return v > 0 ? es.f(Math.max(v, 1e5)) : X.NOEX; }
       return (G.landFill && G.landFill(k)) || (G.selFill && G.selFill.indexOf(k) >= 0 ? X.SELF : X.TONES[(toneOf[k] || 0) % 5]);
     }
     var nameRank = null;

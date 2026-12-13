@@ -11,8 +11,8 @@
   T.add({
     n_0: "World", n_1: "Section 301", n_2: "COVID-19", n_3: "Russia", n_4: "Chips", n_5: "Look back", n_6: "Explore", n_nav: "Steps of the story",
     h_play: "Play", h_pause: "Pause", h_yprev: "Previous year", h_ynext: "Next year",
-    h_land: "Land:", h_lmap: "Map", h_lexp: "Exports", h_lmapk: "Land: five tones tell neighbours apart; they carry no data.",
-    h_lexpk: "Land: total exports in {y}, log scale",
+    h_land: "Land:", h_lmap: "Map", h_lexp: "Exports", h_limp: "Imports", h_lmapk: "Land: five tones tell neighbours apart; they carry no data.",
+    h_lexpk: "Land: total exports in {y} (US$, log scale)", h_limpk: "Land: total imports in {y} (US$, log scale)",
     h_auto2d: "2D: the flows of this step span more than 150° of longitude.", h_ctr: "Centre of the map",
     c_ap: "Asia–Pacific", c_ea: "Europe–Africa", c_am: "Americas",
     h_focus: "Only the flows of {c} are bright.", h_all: "Show all flows",
@@ -20,8 +20,8 @@
   }, {
     n_0: "Thế giới", n_1: "Section 301", n_2: "COVID-19", n_3: "Nga", n_4: "Chip", n_5: "Nhìn lại", n_6: "Khám phá", n_nav: "Các bước của câu chuyện",
     h_play: "Chạy", h_pause: "Dừng", h_yprev: "Năm trước", h_ynext: "Năm sau",
-    h_land: "Màu đất:", h_lmap: "Bản đồ", h_lexp: "Xuất khẩu", h_lmapk: "Màu đất: năm tông giúp phân biệt các nước kề nhau, không mang số liệu.",
-    h_lexpk: "Màu đất: tổng xuất khẩu năm {y}, thang log",
+    h_land: "Màu đất:", h_lmap: "Bản đồ", h_lexp: "Xuất khẩu", h_limp: "Nhập khẩu", h_lmapk: "Màu đất: năm tông giúp phân biệt các nước kề nhau, không mang số liệu.",
+    h_lexpk: "Màu đất: tổng xuất khẩu năm {y} (US$, thang log)", h_limpk: "Màu đất: tổng nhập khẩu năm {y} (US$, thang log)",
     h_auto2d: "2D: các luồng của bước này trải rộng hơn 150° kinh độ.", h_ctr: "Tâm bản đồ",
     c_ap: "Châu Á – Thái Bình Dương", c_ea: "Châu Âu – Châu Phi", c_am: "Châu Mỹ",
     h_focus: "Chỉ các luồng của {c} được làm nổi.", h_all: "Hiện tất cả luồng",
@@ -58,7 +58,9 @@
     if (!G || X.step === 5) return;
     if (landMode === "exp") {
       var y = X.scene ? X.scene.y : X.Y1, es = G.expScale(y), L = Math.log(es.hi / es.lo);
-      k.appendChild(grad(T.t("h_lexpk", { y: y }), X.EXPR, [1e5, 1e6, 1e7, 1e8, 1e9].filter(function (v) { return v <= es.hi; }).map(function (v) { return [X.m(v / 1e3), 100 * Math.log(v / es.lo) / L]; })));
+      // three ticks (100 m, 10 bn, 1 tn) in short form: five full labels overlapped on a narrow key
+      var sh = function (v) { return v >= 1e9 ? v / 1e9 + " tn" : v >= 1e6 ? v / 1e6 + " bn" : v / 1e3 + " m"; };
+      k.appendChild(grad(T.t(T.st.tm === "imp" ? "h_limpk" : "h_lexpk", { y: y }), X.EXPR, [1e5, 1e7, 1e9].filter(function (v) { return v <= es.hi; }).map(function (v) { return [sh(v), 100 * Math.log(v / es.lo) / L]; })));
     } else k.appendChild(T.el("p", "th-kh th-kland", T.t("h_lmapk")));
     if (X.selRows) X.selRows(k);
     var fo = G.focused();
@@ -93,10 +95,10 @@
   X.yearText = function (t) { yearEl.textContent = t; };
 
   // ---------------------------------------------------------------- scenes
-  // labels: three largest exporters and the active country (Vietnam in the story), value = total exports of the year
+  // labels: three largest exporters (importers under Imports) and the active country (Vietnam in the story), value = the total of the year
   // from the site's country file (BACI totals), set in the same call as the year
   function labelsAll(y) {
-    var CX = (T.C && T.C.X) || {}, yi = y - X.Y0, me = X.step === 6 && X.act ? X.act() : "VNM";
+    var CX = X.landSeries(), yi = y - X.Y0, me = X.step === 6 && X.act ? X.act() : "VNM";
     var top = Object.keys(CX).filter(function (c) { return CX[c][yi] > 0 && c !== me && X.PTS[c]; }).sort(function (a, b) { return CX[b][yi] - CX[a][yi]; }).slice(0, 3).concat([me]);
     return top.map(function (c) { return { iso: c, h: T.cname(c), s: CX[c] && CX[c][yi] > 0 ? X.m(CX[c][yi] / 1e3) : "" }; });
   }
@@ -244,11 +246,13 @@
     landEl.textContent = "";
     landEl.appendChild(T.el("span", "th-ll0", T.t("h_land")));
     var sg = T.el("span", "se-seg"); sg.setAttribute("role", "group"); sg.setAttribute("aria-label", T.t("h_land")); landEl.appendChild(sg);
-    T.seg(sg, [["map", T.t("h_lmap")], ["exp", T.t("h_lexp")]], landMode, function (v) {
+    T.seg(sg, [["map", T.t("h_lmap")], ["exp", T.t(T.st.tm === "imp" ? "h_limp" : "h_lexp")]], landMode, function (v) {
       landMode = v; if (G) { G.setLand(v, X.scene ? X.scene.y : X.Y1); drawKey(); }
     });
   }
   X.land = function () { return landMode; };
+  // Exports | Imports on the page bar: the land pill and, in that mode, the land colours follow
+  T.on("tm", function () { landUI(); if (!G) return; if (landMode === "exp") { G.repaint(); drawKey(); } if (X.step !== 5) X.redraw(); });
 
   // ---------------------------------------------------------------- corner controls on the globe
   function controls(G) {

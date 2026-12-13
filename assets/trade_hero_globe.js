@@ -114,14 +114,14 @@
     X.toneOf = toneOf;
     // exports of the year shown, thousand US$ (the site's country file, BACI totals): log scale from US$ 100 m
     G.expScale = function (y) {
-      var CX = (T.C && T.C.X) || {}, yi = y - X.Y0, mx = 1e5;
+      var CX = X.landSeries(), yi = y - X.Y0, mx = 1e5;
       Object.keys(CX).forEach(function (k) { if (CX[k][yi] > mx) mx = CX[k][yi]; });
       var ip = d3.interpolateRgb(X.EXPR[0], X.EXPR[1]);
       return { lo: 1e5, hi: mx, f: function (v) { return ip(Math.max(0, Math.min(1, Math.log(v / 1e5) / Math.log(mx / 1e5)))); } };
     };
     function paintTex() {
       tx.fillStyle = X.OCEAN; tx.fillRect(0, 0, TW, TW / 2);
-      var es = land.mode === "exp" ? G.expScale(land.y) : null, CX = (T.C && T.C.X) || {}, yi = land.y - X.Y0;
+      var es = land.mode === "exp" ? G.expScale(land.y) : null, CX = X.landSeries(), yi = land.y - X.Y0;
       feats.forEach(function (f, i) {
         var k = f.properties.k, c;
         if (es) { var v = CX[k] && CX[k][yi]; c = v > 0 ? es.f(Math.max(v, 1e5)) : X.NOEX; }

@@ -2019,3 +2019,38 @@ html:not(.js) .tl-lab { display: none; }
   .th-ctl .th-view { order: 0; } .th-zz { order: 1; } .th-ctr, .th-turn { order: 2; } .th-a2d { order: 3; font-size: 0.66rem; }
   .th-on-look .th-main { height: 78svh; min-height: 520px; }
 }
+
+/* ---------- Trade hero on paper (version A and B): the stage, panel and controls take the page's paper and ink;
+   only the globe itself keeps its own colours (A: dark, B: light). Specific through .th-hero so it wins over the dark rules. */
+.th-hero .th-fig { background: #faf9f5; color: #23272b; border-top: 1px solid #e4e1d8; border-bottom: 1px solid #e4e1d8; padding-left: 0; padding-right: 0; }
+.th-hero .th-fig figcaption, .th-hero .th-fig figcaption .cp-src { color: #6b6f72; }
+.th-hero .th-chip { color: #23272b; border-color: #d3cec2; }
+.th-hero .th-chip b { background: #ebe8df; }
+.th-hero .th-chip[aria-current="step"] { background: #23272b; color: #faf9f5; border-color: #23272b; }
+.th-hero .th-chip[aria-current="step"] b { background: #faf9f5; color: #23272b; }
+.th-hero .th-chip:hover { border-color: #1f5f7a; }
+.th-hero .th-fig .se-btn, .th-hero .th-fig .se-seg button { background: #faf9f5; color: #23272b; border-color: #d3cec2; }
+.th-hero .th-fig .se-seg button[aria-pressed="true"] { background: #23272b; color: #faf9f5; border-color: #23272b; }
+.th-hero .th-text, .th-hero .th-text h3, .th-hero .th-fig .th-cap, .th-hero .th-gyear, .th-hero .th-ctl, .th-hero .th-ku, .th-hero .th-kf, .th-hero .th-sh, .th-hero .th-nogl-m { color: #23272b; }
+.th-hero .th-text { scrollbar-color: #d3cec2 transparent; }
+.th-hero .th-kk, .th-hero .th-landsw, .th-hero .th-a2d, .th-hero .th-kh, .th-hero .th-kgt, .th-hero .th-yrs, .th-hero .th-rm, .th-hero .th-range, .th-hero .th-note { color: #6b6f72; }
+.th-hero .th-slot, .th-hero .th-gl, .th-hero .th-look { background: #faf9f5; }
+.th-hero .th-gl { color: #23272b; }
+.th-hero .th-gl:focus-visible { outline-color: #1f5f7a; }
+.th-hero .th-ctl input[type="range"] { accent-color: #1f5f7a; }
+.th-hero .th-gkey { border-top-color: #e4e1d8; color: #23272b; }
+.th-hero .th-ksel { color: #23272b; }
+.th-hero .th-ksel i { border-color: #23272b; box-shadow: none; }
+.th-hero .th-yrs select, .th-hero .th-fig .th-range select, .th-hero .th-prod input { background: #faf9f5; color: #23272b; border-color: #d3cec2; }
+.th-hero .th-cur { color: #23272b; }
+.th-hero .th-it, .th-hero .th-iax text, .th-hero .th-markl, .th-hero .th-line .th-lax text, .th-hero .th-qn, .th-hero .th-ax .th-axs { fill: #6b6f72; }
+.th-hero .th-iax path, .th-hero .th-iax line, .th-hero .th-line .th-lax path, .th-hero .th-line .th-lax line, .th-hero .th-ax path, .th-hero .th-ax line { stroke: #c9c4b8; }
+.th-hero .th-i100, .th-hero .th-mark { stroke: #9a9a92; }
+.th-hero .th-ishk, .th-hero .th-ax .th-zero { stroke: #6b6f72; }
+.th-hero .th-ishl, .th-hero .th-ax .th-axl, .th-hero .th-qv { fill: #23272b; }
+.th-hero .th-ilab, .th-hero .th-ax text { fill: #4a4f53; }
+.th-hero .th-ax .th-qsep { stroke: #e4e1d8; }
+.th-hero .th-qbg { fill: #ebe8df; }
+.th-hero .th-qbar { fill: #6b8fa3; }
+.th-hero .th-rt { background: #ebe8df; }
+.th-hero .th-retry { color: #23272b; border-color: #d3cec2; }

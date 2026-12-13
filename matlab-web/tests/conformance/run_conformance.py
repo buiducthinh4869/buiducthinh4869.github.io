@@ -232,10 +232,10 @@ def run_example_octave(job):
     t0 = time.time()
     try:
         p = subprocess.run([job['octave'], '--no-gui', '--quiet', '--norc', '--eval',
-                            "graphics_toolkit('gnuplot'); set(0,'defaultfigurevisible','off'); %s" % job['name']],
+                            "set(0,'defaultfigurevisible','off'); %s" % job['name']],
                            cwd=EXAMPLES, capture_output=True, timeout=TIMEOUT,
                            encoding='utf-8', errors='replace')
-        out = p.stdout + ('\n[STDERR]' + p.stderr[-1500:] if p.returncode else '')
+        out = p.stdout + ('\n[STDERR]' + p.stderr[:3000] if p.returncode else '')
     except subprocess.TimeoutExpired:
         out = '[ERR]timeout %ds' % TIMEOUT
     return ('ex-octave', job['name'], out, time.time() - t0)
@@ -249,36 +249,48 @@ NUMTOK = re.compile(r'[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?|NaN|-?Inf')
 
 
 def numeric_lines(out):
-    """Cac dong in ra co chua so (dau ra fprintf), bo dong canh bao/loi."""
+    """Cac dong co chu va so (dong fprintf co nhan), bo dong canh bao/loi va dong chi co so (disp ma tran)."""
     res = []
     for ln in out.replace('\r', '').split('\n'):
         s = ln.strip()
-        if not s or s.startswith('[') or s.startswith('warning') or s.startswith('error'):
+        if not s or s.startswith('[') or s.lower().startswith(('warning', 'error')):
             continue
         toks = NUMTOK.findall(s)
-        if toks:
-            res.append((s, toks))
+        skel = NUMTOK.sub('#', s)
+        if toks and re.search(r'[^\W\d_]{2,}', skel):
+            res.append((skel, s, toks))
     return res
 
 
-def compare_example(o, w, last=12):
+def compare_example(o, w):
+    """Ghep dong theo khuon chu (so thay bang #), so cac so voi sai so tuong doi 1e-4.
+    Tra ve (so dong khop, danh sach khac biet, so khuon chi co o mot ben)."""
     lo, lw = numeric_lines(o), numeric_lines(w)
-    lo, lw = lo[-last:], lw[-last:]
-    diffs = []
-    if len(lo) != len(lw):
-        diffs.append('so dong co so khac nhau: Octave %d, Web %d (so %d dong cuoi)' % (len(lo), len(lw), last))
-    for (so, to), (sw, tw) in zip(lo, lw):
+    do = {}
+    for skel, s, toks in lo:
+        do[skel] = (s, toks)       # lan in cuoi cung
+    dw = {}
+    for skel, s, toks in lw:
+        dw[skel] = (s, toks)
+    diffs, nmatch = [], 0
+    for skel in dw:
+        if skel not in do:
+            continue
+        (so, to), (sw, tw) = do[skel], dw[skel]
         ok = len(to) == len(tw)
         if ok:
-            for a, b in zip(to, tw):
+            for x, y in zip(to, tw):
                 try:
-                    if not close(num(a), num(b), 1e-4, 1e-6):
+                    if not close(num(x), num(y), 1e-4, 1e-6):
                         ok = False
                 except ValueError:
-                    ok = a == b
-        if not ok:
+                    ok = x == y
+        if ok:
+            nmatch += 1
+        else:
             diffs.append('Octave: `%s` | Web: `%s`' % (so[:160], sw[:160]))
-    return diffs
+    only = len(set(do) ^ set(dw))
+    return nmatch, diffs, only
 
 
 # ----------------------------------------------------------------------------- main
@@ -365,11 +377,19 @@ def main():
     # examples
     ex_res = {}
     for e in ex_names:
-        o, w = ex_raw[('octave', e)][0], ex_raw[('web', e)][0]
-        ex_res[e] = dict(diffs=compare_example(o, w),
-                         octave_error=('[STDERR]' in o or '[ERR]' in o),
-                         web_error=('[ERR]' in w),
-                         octave_tail=o[-600:], web_tail=w[-600:],
+        o, w = ex_raw[('ex-octave', e)][0], ex_raw[('ex-web', e)][0]
+        nm, diffs, only = compare_example(o, w)
+        oerr = ''
+        for ln in o.split('\n'):
+            ln = ln.replace('[STDERR]', '')
+            if ln.strip().startswith('error:') and 'called from' not in ln and not oerr:
+                oerr = ln.strip()[:200]
+        werr = ''
+        for ln in w.split('\n'):
+            if ln.startswith('[ERR]') and not werr:
+                werr = ln[5:200]
+        ex_res[e] = dict(matched=nm, diffs=diffs, only_one_side=only,
+                         octave_error=oerr, web_error=werr,
                          n_octave=len(numeric_lines(o)), n_web=len(numeric_lines(w)))
     result['examples'] = ex_res
     result['elapsed_s'] = round(time.time() - t_start, 1)
@@ -445,15 +465,17 @@ def write_md(R):
         if not any_:
             L.append('(khong co)')
     if R.get('examples'):
-        L += ['', '## Vi du examples/*.m (so cac dong fprintf co so, 12 dong cuoi, sai so 1e-4)', '',
-              'Chi ghi lai khac biet, khong sua vi du.', '']
+        L += ['', '## Vi du examples/*.m', '',
+              'So cac dong in ra co nhan chu va so (fprintf), ghep theo khuon chu (so thay bang #), lay lan in cuoi;',
+              'sai so tuong doi 1e-4. Chi ghi lai khac biet, khong sua vi du. Bo qua tep can input, dynare, classdef.', '',
+              '| Vi du | Dong khop | Dong khac | Khuon chi o mot ben | Loi Octave | Loi Web |', '|---|---|---|---|---|---|']
         for e, x in R['examples'].items():
-            status = 'khop' if not x['diffs'] and not x['octave_error'] and not x['web_error'] else 'khac/loi'
-            L.append('- `%s`: %s (dong co so: Octave %d, Web %d)%s%s' % (
-                e, status, x['n_octave'], x['n_web'],
-                '; Octave loi' if x['octave_error'] else '', '; Web loi' if x['web_error'] else ''))
+            L.append('| %s | %d | %d | %d | %s | %s |' % (e, x['matched'], len(x['diffs']), x['only_one_side'],
+                     x['octave_error'].replace('|', '/') or '-', x['web_error'].replace('|', '/') or '-'))
+        L.append('')
+        for e, x in R['examples'].items():
             for d in x['diffs'][:8]:
-                L.append('  - ' + d)
+                L.append('- `%s`: %s' % (e, d))
     open(os.path.join(HERE, 'report.md'), 'w', encoding='utf-8').write('\n'.join(L) + '\n')
 
 

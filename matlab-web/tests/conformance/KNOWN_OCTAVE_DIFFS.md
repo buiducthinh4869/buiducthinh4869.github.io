@@ -38,3 +38,12 @@ Trang doc MathWorks của `mod`, `rem`, `sum`, `prod`, `interp1`, `sprintf` tr�
 - `A([1 5]) = []` trên ma trận 3x3: Octave cột 7x1, Web hàng 1x7.
 - `single(0.1) == 0.1`: Octave `true`, Web `false`.
 - Các mục còn lại (lớp của `sum`/`prod` số nguyên, `sprintf('%d', [])`, `interp1 'nearest'` tại điểm giữa, vòng `for` trên mảng 0xN, ma trận char) xem `report.md`, mục NEEDS_REVIEW.
+
+## 4. Ví dụ examples/*.m không so được trên Octave
+
+Phần lớn ví dụ dừng sớm trên Octave 11.3.0 (không phải lỗi MATLAB Web):
+
+- Hàm cục bộ đặt cuối script (`gioi_thieu.m`: `thongke`, `huggett_hact.m`: `solve_huggett`): MATLAB cho phép từ R2016b; Octave đòi hàm phải được định nghĩa trước lần gọi.
+- Hàm riêng của MATLAB Web, MATLAB thật cũng không có sẵn: `tauchen`, `rouwenhorst` (bộ công cụ HA).
+- Toolbox MATLAB mà Octave lõi không có (hoặc cần gói `optim`/`statistics`/`control`/`symbolic` chưa cài): `optimoptions`, `table`, `datetime`, `tf`, `jcitest`, `pca`, `ttest2`, `bvpinit`, `syms`.
+- `chuoi_va_so_nguyen.m` dùng lớp `string` (nháy kép), Octave coi là char nên phép `+` báo sai kích thước.

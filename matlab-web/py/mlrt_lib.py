@@ -72,8 +72,10 @@ def _b_randn(*a, nargout=1):
 def _b_randi(lim, *a, nargout=1):
     L = _flat(lim)
     lo, hi = (1, int(L[0])) if L.size == 1 else (int(L[0]), int(L[1]))
-    shp, _ = _sizeargs(a)
+    shp, opts = _sizeargs(a)
     v = _R.rs.randint(lo, hi + 1, size=int(np.prod(shp))).reshape(shp, order='F').astype(float)
+    if opts and opts[-1] != 'double' and '_to_int' in globals():
+        return _to_int(v, opts[-1])
     return _r(v)
 @bi('randperm')
 def _b_randperm(n, k=None, nargout=1):
@@ -644,19 +646,39 @@ def _b_diff(x, n=1.0, dim=None, nargout=1):
         shp = list(X.shape); shp[ax] = 0
         return np.zeros(tuple(shp))
     return _r(np.diff(X, n=n, axis=ax))
+def _anyall_nz(x, isany):
+    """mang logic 'khac 0' cho any/all: NaN khong gay loi (any bo qua NaN, all coi NaN la khac 0)"""
+    if type(x) is np.ndarray and x.dtype == bool:
+        return x
+    try:
+        A = _n(x)
+    except Exception:
+        A = None
+    if type(A) in (float, int, bool, complex):
+        A = np.asarray(A).reshape(1, 1)
+    if type(A) is not np.ndarray or A.dtype.kind not in 'fciub':
+        return _arr(_lbool(x))
+    if A.dtype == bool:
+        return A
+    nz = A != 0
+    if isany and A.dtype.kind in 'fc':
+        nz = nz & ~np.isnan(A)
+    return nz
 @bi('any')
 def _b_any(x, dim=None, nargout=1):
-    if type(dim) is str: return bool(np.any(_lbool(x)))
-    X = _arr(_lbool(x)) if type(x) is not np.ndarray or x.dtype != bool else x
-    if X.size == 0 and dim is None: return False
+    X = _anyall_nz(x, True)
+    if type(dim) is str: return bool(np.any(X))
+    if X.shape == (0, 0) and dim is None: return False
     ax = _dimarg(X, dim)
+    if ax >= X.ndim: return _r(X.copy())
     return _r(_squeeze_tail(np.any(X, axis=ax, keepdims=True)))
 @bi('all')
 def _b_all(x, dim=None, nargout=1):
-    if type(dim) is str: return bool(np.all(_lbool(x)))
-    X = _arr(_lbool(x)) if type(x) is not np.ndarray or x.dtype != bool else x
-    if X.size == 0 and dim is None: return True
+    X = _anyall_nz(x, False)
+    if type(dim) is str: return bool(np.all(X))
+    if X.shape == (0, 0) and dim is None: return True
     ax = _dimarg(X, dim)
+    if ax >= X.ndim: return _r(X.copy())
     return _r(_squeeze_tail(np.all(X, axis=ax, keepdims=True)))
 @bi('nnz')
 def _b_nnz(x, nargout=1): return float(np.count_nonzero(_n(x)))
@@ -745,6 +767,15 @@ def _b_sortrows(A, col=None, *a, nargout=1):
 @bi('unique')
 def _b_unique(x, *a, nargout=1):
     stable = any(type(v) is str and v.lower() == 'stable' for v in a)
+    if any(type(v) is str and v.lower() == 'last' for v in a) and nargout >= 2 and type(x) is not MCell \
+            and not any(type(v) is str and v.lower() == 'rows' for v in a):
+        # 'last': ia la vi tri xuat hien cuoi cung (MATLAB unique, occurrence "last")
+        X = _na(x); flat = X.ravel(order='F')
+        u, ia_r, ic = np.unique(flat[::-1], return_index=True, return_inverse=True)
+        ia = flat.size - 1 - ia_r
+        ic = np.asarray(ic).ravel()[::-1]
+        U = u.reshape(1, -1) if (X.ndim == 2 and X.shape[0] == 1) else u.reshape(-1, 1)
+        return (_r(U), _r(ia.reshape(-1, 1).astype(float) + 1), _r(ic.reshape(-1, 1).astype(float) + 1))[:nargout]
     if type(x) is MCell:
         items = [_s(v) for v in x.a.ravel(order='F')]
         if stable:
@@ -1005,8 +1036,29 @@ def _b_det(x, nargout=1):
 def _b_rank(x, tol=None, nargout=1): return float(np.linalg.matrix_rank(_na(x), tol=None if tol is None else _f(tol)))
 @bi('trace')
 def _b_trace(x, nargout=1): return _r(np.trace(_na(x)))
+@bi('nthroot')
+def _b_nthroot(x, n, nargout=1):
+    X, N = _n(x), _n(n)
+    Xa, Na = np.asarray(X, dtype=float), np.asarray(N, dtype=float)
+    if np.iscomplexobj(X) or np.iscomplexobj(N):
+        raise MError('Both X and N are required to be real.')
+    bad = (Xa < 0) & ~((np.mod(Na, 2) == 1) & (Na == np.round(Na)))
+    if np.any(bad):
+        raise MError('If X is negative, N must be an odd integer.')
+    with np.errstate(divide='ignore', invalid='ignore'):
+        y = np.sign(Xa) * np.abs(Xa) ** (1.0 / Na)
+        # mot buoc Newton de dung nhu x^(1/n) chinh xac (vd nthroot(27,3) = 3)
+        fin = np.isfinite(y) & (y != 0)
+        yn = np.where(fin, y - (y ** Na - Xa) / (Na * np.where(fin, y, 1.0) ** (Na - 1)), y)
+    return _r(yn)
 @bi('cond')
-def _b_cond(x, p=None, nargout=1): return float(np.linalg.cond(_na(x)))
+def _b_cond(x, p=None, nargout=1):
+    A = _na(x)
+    if p is None: return float(np.linalg.cond(A))
+    pp = _s(p) if type(p) is str else _f(p)
+    if pp == 'fro': return float(np.linalg.cond(A, 'fro'))
+    if pp == 'inf': pp = np.inf
+    return float(np.linalg.cond(A, pp))
 @bi('rcond')
 def _b_rcond(x, nargout=1):
     A = _na(x)
@@ -1181,10 +1233,23 @@ def _b_polyder(p, nargout=1): return _r(np.polyder(_flat(p)).reshape(1, -1))
 @bi('polyint')
 def _b_polyint(p, k=0.0, nargout=1): return _r(np.polyint(_flat(p), k=_f(k)).reshape(1, -1))
 @bi('filter')
-def _b_filter(b, a, x, nargout=1):
+def _b_filter(b, a, x, zi=None, dim=None, nargout=1):
     from scipy import signal
     X = _na(x)
-    r = signal.lfilter(_flat(b), _flat(a), X, axis=_dimarg(X, None))
+    B, A = _flat(b), _flat(a)
+    ax = _dimarg(X, dim)
+    n = max(B.size, A.size) - 1
+    if zi is None or _isempty(zi):
+        if nargout < 2:
+            return _r(signal.lfilter(B, A, X, axis=ax))
+        Z = np.zeros([n if k == ax else X.shape[k] for k in range(X.ndim)])
+    else:
+        Z = _na(zi)
+        shp = [n if k == ax else X.shape[k] for k in range(X.ndim)]
+        Z = Z.reshape(shp, order='F') if Z.size == int(np.prod(shp)) else Z
+    r, zf = signal.lfilter(B, A, X, axis=ax, zi=Z)
+    if nargout >= 2:
+        return _r(r), _r(zf.reshape(n, -1, order='F') if zf.ndim > 2 or ax != 0 else zf)
     return _r(r)
 
 # ============================================================ interpolation
@@ -1304,7 +1369,7 @@ def _b_num2str(x, fmt=None, nargout=1):
     if type(x) is str: return x
     if fmt is not None:
         if type(fmt) is str:
-            return _sprintf(fmt, [x])
+            return _sprintf(fmt, [x]).lstrip(' ')
         p = _i(fmt)
         X = _na(x)
         if X.size == 1: return _g(float(X.reshape(-1)[0].real), p)
@@ -1459,13 +1524,23 @@ def _b_strfind(s, p, nargout=1):
     idx = [float(i + 1) for i in range(len(s) - len(p) + 1) if s[i:i + len(p)] == p] if p else []
     return _r(np.array([idx])) if idx else np.zeros((1, 0))
 @bi('strsplit')
-def _b_strsplit(s, d=' ', nargout=1):
+def _b_strsplit(s, d=None, *o, nargout=1):
     s = _s(s)
-    if type(d) is MCell:
-        ds = [x for x in d.a.ravel()]
-        parts = re.split('|'.join(re.escape(x) for x in ds), s)
+    collapse = True
+    if type(d) is str and d.lower() in ('collapsedelimiters', 'delimitertype') and not o:
+        o = (d,) + o; d = None
+    for k in range(0, len(o) - 1, 2):
+        if type(o[k]) is str and o[k].lower() == 'collapsedelimiters':
+            collapse = _t(o[k + 1])
+    if d is None:
+        ds = [' ', '\f', '\n', '\r', '\t', '\v']
+    elif type(d) is MCell:
+        ds = [_s(x) for x in d.a.ravel(order='F')]
     else:
-        parts = s.split(_s(d)) if _s(d) != ' ' else re.split(r' +', s)
+        ds = [_s(d)]
+    ds = [x.replace('\\n', '\n').replace('\\t', '\t') for x in ds]
+    alt = '|'.join(re.escape(x) for x in sorted(ds, key=len, reverse=True))
+    parts = re.split('(?:%s)+' % alt if collapse else alt, s)
     return _tocell_row(parts)
 @bi('strjoin')
 def _b_strjoin(c, d=' ', nargout=1):
@@ -1494,14 +1569,29 @@ def _mre(p):
 @bi('regexprep')
 def _b_regexprep(s, p, r, *o, nargout=1):
     rep = re.sub(r'\$(\d)', r'\\\1', _s(r))
-    flags = re.IGNORECASE if any(type(v) is str and v == 'ignorecase' for v in o) else 0
-    if type(s) is MCell:
-        return MCell(np.vectorize(lambda t: re.sub(_mre(p), rep, t, flags=flags), otypes=[object])(s.a))
-    return re.sub(_mre(p), rep, _s(s), flags=flags)
-@bi('regexp', 'regexpi')
-def _b_regexp(s, p, *o, nargout=1):
-    s = _s(s); pat = re.compile(_mre(p))
     opts = [v.lower() for v in o if type(v) is str]
+    flags = re.IGNORECASE if 'ignorecase' in opts else 0
+    cnt = 1 if 'once' in opts else 0
+    if type(s) is MCell:
+        return MCell(np.vectorize(lambda t: re.sub(_mre(p), rep, _s(t), count=cnt, flags=flags), otypes=[object])(s.a))
+    return re.sub(_mre(p), rep, _s(s), count=cnt, flags=flags)
+@bi('regexpi')
+def _b_regexpi(s, p, *o, nargout=1):
+    return _b_regexp(s, p, *(o + ('ignorecase',)), nargout=nargout)
+@bi('regexp')
+def _b_regexp(s, p, *o, nargout=1):
+    if type(s) is MCell:
+        # dau vao cell: moi dau ra la cell cung kich thuoc
+        outs = [np.empty(s.a.shape, dtype=object) for _ in range(max(nargout, 1))]
+        for idx in np.ndindex(*s.a.shape):
+            r = _b_regexp(s.a[idx], p, *o, nargout=max(nargout, 1))
+            r = r if nargout > 1 else (r,)
+            for k in range(len(outs)):
+                outs[k][idx] = r[k]
+        res = [MCell(a) for a in outs]
+        return tuple(res) if nargout > 1 else res[0]
+    opts = [v.lower() for v in o if type(v) is str]
+    s = _s(s); pat = re.compile(_mre(p), re.IGNORECASE if 'ignorecase' in opts else 0)
     once = 'once' in opts
     ms = list(pat.finditer(s))
     def mk(kind):
@@ -1521,10 +1611,22 @@ def _b_regexp(s, p, *o, nargout=1):
             v = [float(m.end()) for m in ms]
             return (v[0] if v else np.zeros((0, 0))) if once else (_r(np.array([v])) if v else np.zeros((1, 0)))
         if kind == 'split':
-            return _tocell_row(pat.split(s))
-    kinds = [v for v in opts if v in ('match', 'tokens', 'names', 'start', 'end', 'split')]
+            out, last = [], 0
+            for m in ms:
+                out.append(s[last:m.start()]); last = m.end()
+            out.append(s[last:])
+            return _tocell_row(out)
+        if kind == 'tokenextents':
+            def ext(m):
+                n = len(m.groups())
+                if n == 0:
+                    return _r(np.array([[m.start() + 1.0, float(m.end())]]))
+                return _r(np.array([[m.start(g) + 1.0, float(m.end(g))] for g in range(1, n + 1)]))
+            v = [ext(m) for m in ms]
+            return (v[0] if v else np.zeros((0, 2))) if once else _tocell_row(v)
+    kinds = [v for v in opts if v in ('match', 'tokens', 'names', 'start', 'end', 'split', 'tokenextents')]
     if not kinds: kinds = ['start', 'end', 'tokenextents', 'match', 'tokens', 'names', 'split']
-    res = [mk(k) if k != 'tokenextents' else MCell(np.empty((0, 0), object)) for k in kinds]
+    res = [mk(k) for k in kinds]
     return tuple(res[:nargout]) if nargout > 1 else res[0]
 @bi('blanks')
 def _b_blanks(n, nargout=1): return ' ' * _i(n)
@@ -2828,3 +2930,126 @@ def _b_ind2sub(sz, ind, nargout=1):
     subs = np.unravel_index(I, S, order='F')
     out = tuple(_r(s.astype(float) + 1) for s in subs)
     return out if nout > 1 else out[0]
+
+# ============================================================ bo sung (doi chieu voi Octave, tests/conformance)
+def _nio_of(f, which):
+    if type(f) is MFunc:
+        src = f.src or ''
+        if src.startswith('@('):
+            if which == 0:
+                return float(f.nparams) if f.nparams is not None and f.nparams >= 0 else -1.0
+            return 1.0
+        f = src.lstrip('@')
+    if type(f) is str:
+        fn = _lookup(f)
+        if fn is None:
+            raise MError("Unrecognized function or variable '%s'." % f)
+        nio = getattr(fn, '_nio', None)
+        if nio is None:
+            return -1.0
+        return float(nio[which])
+    raise MError('Argument must be a function name or a function handle.')
+@bi('nargin')
+def _b_nargin(f, nargout=1): return _nio_of(f, 0)
+@bi('nargout')
+def _b_nargout(f, nargout=1): return _nio_of(f, 1)
+
+@bi('ipermute')
+def _b_ipermute(x, order, nargout=1):
+    o = [int(v) for v in _flat(order)]
+    inv = [0] * len(o)
+    for k, v in enumerate(o):
+        inv[v - 1] = k + 1
+    return _call('permute', [x, _r(np.array([inv], dtype=float))], 1)
+
+@bi('isspace')
+def _b_isspace(s, nargout=1):
+    if type(s) is not str:
+        return _r(np.zeros(_shape(s), dtype=bool))
+    return _r(np.array([[c in ' \t\n\r\f\v' for c in s]], dtype=bool).reshape(1, len(s)))
+
+@bi('histc')
+def _b_histc(x, edges, dim=None, nargout=1):
+    """histc: n(k) dem edges(k) <= x < edges(k+1); phan tu cuoi dem x == edges(end)"""
+    X = _na(x)
+    E = _flat(edges).astype(float)
+    def cnt(v):
+        v = v[~np.isnan(v)]
+        n = np.zeros(E.size)
+        if E.size == 0:
+            return n, np.zeros(v.size)
+        b = np.searchsorted(E, v, side='right') - 1
+        b = np.where(v == E[-1], E.size - 1, b)
+        ok = (b >= 0) & ((b < E.size - 1) | (v == E[-1]))
+        np.add.at(n, b[ok], 1)
+        return n, None
+    isvec = X.ndim == 2 and (X.shape[0] == 1 or X.shape[1] == 1) and dim is None
+    if isvec:
+        n, _ = cnt(X.ravel(order='F'))
+        out = n.reshape(1, -1) if X.shape[0] == 1 else n.reshape(-1, 1)
+        if nargout >= 2:
+            v = X.ravel(order='F')
+            b = np.searchsorted(E, v, side='right') - 1
+            b = np.where(v == E[-1], E.size - 1, b)
+            ok = (b >= 0) & ((b < E.size - 1) | (v == E[-1]))
+            idx = np.where(ok, b + 1, 0).astype(float).reshape(X.shape, order='F')
+            return _r(out), _r(idx)
+        return _r(out)
+    ax = _dimarg(X, dim)
+    Xm = np.moveaxis(X, ax, 0).reshape(X.shape[ax], -1, order='F')
+    cols = [cnt(Xm[:, j])[0] for j in range(Xm.shape[1])]
+    R = np.stack(cols, axis=1) if cols else np.zeros((E.size, 0))
+    rest = [X.shape[k] for k in range(X.ndim) if k != ax]
+    R = R.reshape([E.size] + rest, order='F')
+    return _r(np.moveaxis(R, 0, ax))
+
+_accum0 = _BI['accumarray']
+@bi('accumarray')
+def _b_accumarray2(subs, vals, sz=None, fun=None, fillval=None, issparse=None, nargout=1):
+    """accumarray: them fillval va ham tra ve cell (ket qua la mang cell)"""
+    if fun is not None and type(fun) is not MFunc and type(fun) is not str and _isempty(fun):
+        fun = None
+    if fillval is not None and _isempty(fillval):
+        fillval = None
+    if fillval is None and fun is None:
+        return _accum0(subs, vals, sz, nargout=1)
+    S = _na(subs).astype(int)
+    if S.ndim == 2 and S.shape[0] == 1 and S.shape[1] != 2:
+        S = S.reshape(-1, 1)
+    v = _flat(vals)
+    if v.size == 1 and S.shape[0] > 1:
+        v = np.full(S.shape[0], v[0])
+    if sz is None or _isempty(sz):
+        shp = tuple(int(t) for t in S.max(axis=0)) if S.shape[0] else (0,)
+    else:
+        shp = tuple(int(t) for t in _flat(sz))
+    if len(shp) == 1:
+        shp = (shp[0], 1)
+    lin = np.ravel_multi_index(tuple(S[:, k] - 1 for k in range(S.shape[1])) if S.shape[1] > 1 else (S[:, 0] - 1, np.zeros(S.shape[0], int)), shp, order='F')
+    groups = {}
+    for k, li in enumerate(lin):
+        groups.setdefault(int(li), []).append(k)
+    res = {}
+    iscell = False
+    for li, ks in groups.items():
+        vv = _r(v[ks].reshape(-1, 1))
+        r = _callf(fun, vv) if fun is not None else _f(np.sum(v[ks]))
+        if type(r) is MCell:
+            iscell = True
+        res[li] = r
+    if iscell:
+        out = np.empty(shp, dtype=object)
+        _fill_obj(out)
+        for li, r in res.items():
+            out[np.unravel_index(li, shp, order='F')] = r.a.flat[0] if type(r) is MCell and r.a.size == 1 else r
+        return MCell(out)
+    out = np.full(shp, 0.0 if fillval is None else _f(fillval))
+    for li, r in res.items():
+        out[np.unravel_index(li, shp, order='F')] = _f(r)
+    return _r(out)
+
+@bi('isletter')
+def _b_isletter(s, nargout=1):
+    if type(s) is not str:
+        return _r(np.zeros(_shape(s), dtype=bool))
+    return _r(np.array([[c.isalpha() for c in s]], dtype=bool).reshape(1, len(s)))

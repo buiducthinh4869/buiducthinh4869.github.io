@@ -253,7 +253,7 @@
     irf: ['Chuỗi thời gian', "R = irf(EstMdl, 'NumObs', 20)", 'Phản ứng xung: R(t, cú sốc j, biến k). Không có đầu ra thì vẽ đồ thị.'],
     // ---- Bảng dữ liệu (table)
     table: ['Table', "T = table(x, y) | table(x, y, 'VariableNames', {'a','b'})", 'Bảng dữ liệu có tên cột (tên lấy từ tên biến). Truy cập T.x, T(rows, vars), T{rows, vars}; T.Properties.VariableNames.'],
-    readtable: ['Table', "T = readtable('du_lieu.csv')", 'Đọc CSV/TXT có dòng tiêu đề thành table (tự nhận cột số và cột chữ). Excel: lưu thành CSV trước.'],
+    readtable: ['Table', "T = readtable('du_lieu.csv')", 'Đọc CSV/TXT, Excel (.xlsx, tùy chọn \'Sheet\', \'Range\') hoặc Stata (.dta) có dòng tiêu đề thành table (tự nhận cột số và cột chữ). writetable ghi được .csv, .xlsx, .dta.'],
     writetable: ['Table', "writetable(T, 'ket_qua.csv')", 'Ghi table ra tệp CSV trong Current Folder.'],
     sortrows: ['Table', "sortrows(T, 'gdp', 'descend')", 'Sắp xếp hàng theo một hoặc nhiều cột.'],
     groupsummary: ['Table', "G = groupsummary(T, 'tinh', 'mean', 'luong')", 'Thống kê theo nhóm (mean, sum, median, min, max, std, var...). Cột GroupCount đếm số quan sát.'],
@@ -324,7 +324,7 @@
     jsonencode: ['Dữ liệu', 's = jsondecode(jsonencode(struct(\'a\', 1)))', 'Chuyển struct/mảng/cell sang JSON và ngược lại. readcell/writecell cho tệp CSV dạng cell.'],
     yyaxis: ['Đồ thị', "yyaxis left; plot(x, y1); yyaxis right; plot(x, y2)", 'Hai trục y (trái, phải) trên cùng một hình.'],
     input: ['Tương tác', "x = input('Nhập x: '); ten = input('Tên: ', 's');", 'Hỏi giá trị từ Command Window (gõ rồi Enter). Có dạng biểu thức (tính trong workspace) và dạng chuỗi (\'s\'). pause(t) dừng t giây; pause không đối số chờ Enter; keyboard mở dấu nhắc K>>.'],
-    dbstop: ['Gỡ lỗi', 'dbstop in ten_tep at 12', 'Đặt breakpoint (hoặc bấm lề trái của editor). Khi dừng: K>> để xem/sửa biến của hàm đang dừng; dbcont (F5), dbstep (F10), dbstep in (F11), dbstep out (Shift+F11), dbquit (Shift+F5); dbclear all, dbstatus.'],
+    dbstop: ['Gỡ lỗi', 'dbstop in ten_tep at 12', 'Đặt breakpoint (hoặc bấm lề trái của editor). Khi dừng: K>> để xem/sửa biến của hàm đang dừng; dbcont (F5), dbstep (F10), dbstep in (F11), dbstep out (Shift+F11), dbquit (Shift+F5); dbclear all, dbstatus. Có điều kiện: dbstop in f at 12 if k == 10 (hoặc nhấp phải lề trái). dbstop if error: dừng ở dòng gây lỗi chưa được try/catch bắt. dbup/dbdown hoặc ô Function Call Stack để xem biến của hàm gọi; dbstack.'],
     string: ['Chuỗi', 's = "GDP"; t = s + " năm " + 2025; u = ["a" "b"]', 'Kiểu string (nháy kép): nối bằng +, so sánh ==, mảng string, s(k) là string, s{k} là char. strings, strlength, split, join, compose, startsWith, endsWith, contains, replace, erase, strip, pad, extractBefore/After/Between, insertAfter.'],
     int32: ['Số nguyên', 'a = int32(7) / int32(2)   % 4', 'Kiểu số nguyên int8 … uint64: phép tính làm tròn (nửa xa số 0) và bão hòa; intmax, intmin, idivide, bitand, bitor, bitxor, bitshift, cast, typecast.'],
     deal: ['Ngôn ngữ', "[s.f] = deal(0); [c{:}] = deal(1, 2, 3); [s.f] = c{:};", 'Gán danh sách phân tách bằng dấu phẩy cho mảng struct hoặc cell.'],
@@ -352,10 +352,18 @@
     young_transition: ['Kinh tế học', 'T = young_transition(apol, agrid, P)\nD = reshape(markov_stationary(T), na, nz)', 'Ma trận chuyển thưa trên (tài sản, thu nhập) từ hàm chính sách tiết kiệm apol (na×nz) bằng xổ số Young (2010). Dùng cho phân phối dừng của mô hình Aiyagari/Huggett. Hàm bổ sung của MATLAB Web.'],
     markov_simulate: ['Kinh tế học', 's = markov_simulate(P, T, s0)', 'Mô phỏng chuỗi Markov T kỳ (chỉ số trạng thái), bắt đầu từ s0, dùng rand (cố định bằng rng). Hàm bổ sung của MATLAB Web.'],
     single: ['Kiểu dữ liệu', 'x = single(x)\nzeros(n, \'single\'), eps(\'single\'), realmax(\'single\')', 'Số thực độ chính xác đơn (32 bit). Phép tính single với double cho single; single với số nguyên cho số nguyên.'],
-    enumeration: ['Lập trình hướng đối tượng', "classdef Mau\n  enumeration\n    Do, Xanh, Vang\n  end\nend\nc = Mau.Xanh; c == Mau.Xanh; char(c)\n[m, s] = enumeration('Mau')", 'Lớp liệt kê, có thể có tham số qua hàm tạo (Kho (0.6)). So sánh ==, switch, char/string. enumeration trả về mảng ô (cell) các thành viên vì MATLAB Web chưa có mảng đối tượng.'],
+    enumeration: ['Lập trình hướng đối tượng', "classdef Mau\n  enumeration\n    Do, Xanh, Vang\n  end\nend\nc = Mau.Xanh; c == Mau.Xanh; char(c)\n[m, s] = enumeration('Mau')", 'Lớp liệt kê, có thể có tham số qua hàm tạo (Kho (0.6)). So sánh ==, switch, char/string, isenum. enumeration trả về mảng các thành viên.'],
     arguments: ['Hàm', "function y = f(x, opts)\narguments\n    x (1,:) double {mustBePositive}\n    opts.Tol (1,1) double = 1e-6\nend", 'Khai báo và kiểm tra đối số: kích thước, lớp (tự chuyển đổi như MATLAB), hàm kiểm tra mustBe..., giá trị mặc định và đối số tên-giá trị (opts.Ten). Chưa hỗ trợ khối Repeating; khối (Output) được bỏ qua.'],
     cd: ['Tệp và thư mục', "cd thu_muc | cd .. | old = cd('a/b') | cd", 'Đổi thư mục hiện tại: hàm, script và tệp dữ liệu trong thư mục đó được tìm trước. Tệp ghi mới vẫn nằm ở thư mục gốc.'],
     pwd: ['Tệp và thư mục', 'p = pwd', 'Thư mục hiện tại.'],
+    // ---- 2.3
+    xlsread: ['Tệp và dữ liệu', "[num, txt, raw] = xlsread('f.xlsx', 'Sheet1', 'A1:C10')", 'Đọc Excel (.xlsx): khối số, chữ và ô thô. Nên dùng readtable/readmatrix/readcell.'],
+    xlswrite: ['Tệp và dữ liệu', "xlswrite('f.xlsx', M, 'Sheet1', 'B2')", 'Ghi ma trận hoặc mảng ô ra Excel. Nên dùng writematrix/writecell/writetable.'],
+    sheetnames: ['Tệp và dữ liệu', "s = sheetnames('f.xlsx')", 'Tên các trang tính (string).'],
+    method_of_moments: ['Dynare', "matched_moments;\ny; y*y; y*y(-1);\nend;\nestimated_params;\nrho, 0.5, 0, 0.99;\nstderr e, 0.01, 0, 1;\nend;\nmethod_of_moments(mom_method=GMM, datafile='data.csv');", 'Ước lượng GMM bằng mô men lý thuyết bậc 1 và bậc 2 của mô hình (order=1): hai bước (ma trận trọng số chéo rồi tối ưu Newey-West), sai số chuẩn, kiểm định J của Hansen. Kết quả trong oo_.mom. Chưa có SMM và IRF matching.'],
+    dbstack: ['Gỡ lỗi', 'dbstack | s = dbstack', 'Ngăn xếp lời gọi hàm (tên hàm và dòng).'],
+    isenum: ['Lập trình hướng đối tượng', 'tf = isenum(x)', 'true nếu x là thành viên của lớp liệt kê.'],
+    empty: ['Lập trình hướng đối tượng', 'A = TenLop.empty; A(3) = TenLop(...)', 'Mảng đối tượng rỗng. Mảng đối tượng: [o1 o2], A(k), A(k).Prop = v, [A.Prop], vòng for, phương thức nhận cả mảng, arrayfun.'],
   };
   root.MHelp = H;
 })(typeof self !== 'undefined' ? self : this);

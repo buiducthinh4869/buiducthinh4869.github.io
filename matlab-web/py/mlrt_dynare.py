@@ -157,7 +157,7 @@ def _dyn_parse(src, fname):
         if re.match(r'^shocks\s*(\([^)]*\))?$', low):
             block = 'shocks'
             continue
-        if re.match(r'^(optim_weights|osr_params_bounds|occbin_constraints)$', low):
+        if re.match(r'^(optim_weights|osr_params_bounds|occbin_constraints|matched_moments)$', low):
             block = low
             continue
         if re.match(r'^estimated_params\s*(\([^)]*\))?$', low):
@@ -1079,6 +1079,8 @@ def _b_dynare(name=None, *a, nargout=0):
             _dyn_shock_decomposition(M, _dyn_opts(opts), varlist, line)
         elif kind in ('osr', 'osr_params', 'ramsey_model', 'ramsey_policy', 'discretionary_policy', 'planner_objective', 'evaluate_planner_objective'):
             _dyn_policy_cmd(M, kind, opts, varlist, line)
+        elif kind == 'method_of_moments':
+            _dyn_mom(M, _dyn_opts(opts), line)
         elif kind in ('occbin_setup', 'occbin_solver', 'occbin_graph', 'occbin_write_regimes'):
             _dyn_occbin_cmd(M, kind, opts, varlist, line)
         elif kind == 'irf_shocks':

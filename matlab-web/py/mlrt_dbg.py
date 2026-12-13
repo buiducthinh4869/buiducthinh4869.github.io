@@ -8,9 +8,12 @@
 import sys as _sys_dbg
 _SYNC = [None]
 _TICKT = [0.0]
-_DBG = {'bps': {}, 'mode': None, 'depth': 0, 'quit': False}
+_DBG = {'bps': {}, 'conds': {}, 'iferr': False, 'files': {}, 'mode': None, 'depth': 0, 'quit': False}
+_TRY = [0]
+_CONDC = {}
 _TRANSLATE = [None]
 
+_TCK = [0]
 def _tick():
     t = time.time()
     if t < _TICKT[0]:
@@ -29,20 +32,39 @@ def _bindargs(V, a, params, fname):
     _tick()
     return _bindargs_dbg0(V, a, params, fname)
 
+def _dbg_parse_bps(d):
+    bps, conds = {}, {}
+    iferr = False
+    for k, v in d.items():
+        if k == '\x00iferr':
+            iferr = bool(v)
+            continue
+        ls = set()
+        for x in v:
+            if isinstance(x, list):
+                ls.add(int(x[0]))
+                if len(x) > 1 and str(x[1]).strip():
+                    conds[(k, int(x[0]))] = str(x[1])
+            else:
+                ls.add(int(x))
+        bps[k] = ls
+    _DBG['bps'], _DBG['conds'], _DBG['iferr'] = bps, conds, iferr
+
 def dbg_set_json(js):
     try:
         d = json.loads(js)
     except ValueError:
         d = {}
-    _DBG['bps'] = {k: set(int(x) for x in v) for k, v in d.items()}
+    _dbg_parse_bps(d if isinstance(d, dict) else {})
     _DBG['mode'] = None
     _DBG['quit'] = False
+    _TRY[0] = 0
 
 def dbg_set_bps(js):
     try:
         d = json.loads(js)
         if isinstance(d, dict):
-            _DBG['bps'] = {k: set(int(x) for x in v) for k, v in d.items()}
+            _dbg_parse_bps(d)
     except (ValueError, TypeError):
         pass
 
@@ -80,15 +102,47 @@ def _dbg_eval(V, src):
     if main is not None:
         main(V)
 
-def _dbg_pause(V, L, F):
+def _dbg_stack(V0):
+    """[(name, file, line, V)] innermost first"""
+    frames = _mframes()
+    out = []
+    name, line = _LN[0], _LN[1]
+    for i, f in enumerate(frames):
+        Vf = f.f_locals.get('V')
+        if i == 0 or Vf is None:
+            Vf = Vf if Vf is not None else V0
+        out.append((name or 'command', _DBG['files'].get(name, (name or 'command') + '.m'), line, Vf))
+        sv = f.f_locals.get('_sv')
+        if sv is None or len(sv) < 2:
+            break
+        name, line = sv[0], sv[1]
+    if out:
+        out[0] = (out[0][0], out[0][1], out[0][2], V0)
+    return out
+
+def _dbg_pause(V, L, F, reason=None):
     s = _SYNC[0]
     if s is None:
         return
     _flush_figs()
     fn = _LN[0]
-    _EMIT[0]('dbstop', json.dumps({'file': F, 'line': L, 'fn': fn, 'ws': _frame_ws_json(V)}))
+    stack = _dbg_stack(V)
+    stk = [{'fn': a, 'file': b, 'line': c} for a, b, c, _ in stack]
+    _DBG['pstack'] = stack
+    _EMIT[0]('dbstop', json.dumps({'file': F, 'line': L, 'fn': fn, 'ws': _frame_ws_json(V), 'stack': stk, 'reason': reason or ''}))
+    V_top = V
+    cur = 0
     while True:
         cmd = s('wait', 'dbg', None)
+        if cmd is not None and (cmd in ('up', 'down') or cmd.startswith('frame:')):
+            k = cur + 1 if cmd == 'up' else (cur - 1 if cmd == 'down' else int(cmd[6:] or 0))
+            if 0 <= k < len(stack):
+                cur = k
+                V = stack[k][3]
+                _EMIT[0]('dbframe', json.dumps({'file': stack[k][1], 'line': stack[k][2], 'fn': stack[k][0], 'ws': _frame_ws_json(V), 'k': k}))
+            else:
+                _EMIT[0]('err', 'In %s workspace already.\n' % ('top' if cmd == 'up' else 'bottom'))
+            continue
         if cmd is None or cmd.startswith('\x00INTR') or cmd == 'quit':
             _DBG['quit'] = True
             _DBG['mode'] = None
@@ -142,10 +196,13 @@ def _dbg(V, L, F):
         _PROF['last'] = (F, L, _LN[0])
         _PROF['t'] = now
     _tick()
+    _DBG['files'][_LN[0]] = F
     m = _DBG['mode']
     if m is None:
         b = _DBG['bps'].get(F)
         if b is None or L not in b:
+            return
+        if (F, L) in _DBG['conds'] and not _dbg_cond(V, _DBG['conds'][(F, L)]):
             return
         return _dbg_pause(V, L, F)
     if m == 'in':
@@ -154,7 +211,7 @@ def _dbg(V, L, F):
     if (m == 'step' and d <= _DBG['depth']) or (m == 'out' and d < _DBG['depth']):
         return _dbg_pause(V, L, F)
     b = _DBG['bps'].get(F)
-    if b is not None and L in b:
+    if b is not None and L in b and ((F, L) not in _DBG['conds'] or _dbg_cond(V, _DBG['conds'][(F, L)])):
         return _dbg_pause(V, L, F)
 
 _run_python_dbg0 = run_python
@@ -391,4 +448,72 @@ def _b_profile(*a, nargout=0):
     _out('\n'.join(out) + '\n')
     return None
 
+_init_ns()
+
+
+def _dbg_cond(V, cond):
+    """value of a breakpoint condition in the frame V (an error counts as true, as in MATLAB)"""
+    cb = _TRANSLATE[0]
+    if cb is None:
+        return True
+    names = tuple(sorted(k for k in V if not k.startswith('_')))
+    key = (cond, names)
+    code = _CONDC.get(key)
+    try:
+        if code is None:
+            code = compile(cb('mlwebcond__ = ' + cond + ';', json.dumps(list(names))), '<cond>', 'exec')
+            if len(_CONDC) > 200:
+                _CONDC.clear()
+            _CONDC[key] = code
+        g = _NS
+        exec(code, g)
+        main = g.pop('__main__', None)
+        tmp = V if type(V) is dict else dict(V.items())
+        had = 'mlwebcond__' in tmp
+        saved = list(_LN)
+        try:
+            main(tmp)
+        finally:
+            _LN[:] = saved
+        r = tmp.pop('mlwebcond__', False) if not had else tmp.get('mlwebcond__')
+        return bool(_t(r))
+    except KeyboardInterrupt:
+        raise
+    except Exception as e:
+        _EMIT[0]('warn', 'Warning: error in the breakpoint condition "%s" (%s); stopping.\n' % (cond, str(e).split('\n')[0]))
+        return True
+
+def _dbg_err(V, ex):
+    """dbstop if error: pause in the frame where an uncaught error happened"""
+    if not _DBG['iferr'] or _TRY[0] > 0 or _SYNC[0] is None:
+        return
+    if isinstance(ex, (KeyboardInterrupt, _SRet)) or getattr(ex, '_mlweb_dbg', False):
+        return
+    try:
+        ex._mlweb_dbg = True
+    except Exception:
+        pass
+    txt, msg = _format_error(ex)
+    _EMIT[0]('err', msg.rstrip('\n') + '\n')
+    F = _DBG['files'].get(_LN[0], (_LN[0] or 'command') + '.m')
+    _dbg_pause(V, _LN[1], F, 'error')
+
+_dbg_pause_inner = _dbg_pause
+def _dbg_pause(V, L, F, reason=None):
+    try:
+        return _dbg_pause_inner(V, L, F, reason)
+    finally:
+        _DBG['pstack'] = None
+
+@bi('dbstack')
+def _b_dbstack(*a, nargout=0):
+    frames = _DBG.get('pstack') or _dbg_stack(None)
+    if nargout:
+        rows = [MStruct({'file': f, 'name': n, 'line': float(l)}) for n, f, l, _ in frames]
+        if not rows:
+            return MStruct({'file': np.zeros((0, 0)), 'name': np.zeros((0, 0)), 'line': np.zeros((0, 0))})
+        return MStructArr(np.array(rows, dtype=object).reshape(-1, 1), ['file', 'name', 'line']) if len(rows) > 1 else rows[0]
+    for n, f, l, _ in frames:
+        _out('> In %s (line %d)\n' % (n, l))
+    return None
 _init_ns()

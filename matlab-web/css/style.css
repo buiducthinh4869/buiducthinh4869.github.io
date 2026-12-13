@@ -312,3 +312,6 @@ button.run svg use { filter: drop-shadow(0 1px 0 rgba(0,0,0,.15)); }
 .var-table td.bad { background: #FDE2E2; }
 html.dark body { filter: invert(1) hue-rotate(180deg); background: #fff; }
 html.dark .fig-panel, html.dark .float-fig .js-plotly-plot, html.dark #live-view iframe, html.dark img, html.dark .plotbtn svg image { filter: invert(1) hue-rotate(180deg); }
+.ml-bp-dot.cond { background: #F2B705 !important; border-color: #C79200 !important; }
+#dbg-bar .dbg-stk { margin-left: 10px; font-size: 11.5px; color: var(--muted); }
+#dbg-bar .dbg-stk select { font-size: 11.5px; max-width: 220px; }

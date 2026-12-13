@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '2.2.0';
+  const APP_VERSION = '2.3.0';
   const DISCLAIMER_VERSION = '1';
   const VQ = '?v=' + APP_VERSION;
   const $ = (s, r) => (r || document).querySelector(s);
@@ -74,6 +74,7 @@
     fsVersion: 0,
     sentFsVersion: -1,
   };
+  window.__mlstate = state;   // for automated UI tests
 
   // ======================================================== worker
   let worker = null;
@@ -117,7 +118,29 @@
 
   // ---- breakpoints (red dots in the editor's left gutter) and the debugger
   state.bps = store.get('bps', {});
-  function bpMarker() { const d = document.createElement('div'); d.className = 'ml-bp-dot'; d.title = 'Breakpoint (bấm để bỏ)'; return d; }
+  state.bpcond = store.get('bpcond', {});
+  state.dbIfErr = store.get('dbiferr', false);
+  function bpMarker(cond) { const d = document.createElement('div'); d.className = 'ml-bp-dot' + (cond ? ' cond' : ''); if (cond) d.dataset.cond = cond; d.title = cond ? 'Breakpoint có điều kiện: ' + cond + ' (nhấp phải để sửa, nhấp để bỏ)' : 'Breakpoint (bấm để bỏ; nhấp phải để đặt điều kiện)'; return d; }
+  function bpsJSON() {
+    const o = {};
+    for (const [n, l] of Object.entries(state.bps)) if (l.length) o[n] = l.map(x => (state.bpcond[n] && state.bpcond[n][x]) ? [x, state.bpcond[n][x]] : x);
+    if (state.dbIfErr) o['\u0000iferr'] = [1];
+    return o;
+  }
+  function condBp(line, preset) {
+    const t = activeTab();
+    if (!t || t.kind !== 'file' || !t.name.endsWith('.m')) return;
+    const n = t.name;
+    const old = (state.bpcond[n] || {})[line + 1] || '';
+    const c = preset != null ? preset : prompt('Điều kiện dừng (biểu thức MATLAB, ví dụ k == 10 hoặc any(isnan(x))). Để trống: breakpoint thường.', old);
+    if (c === null) return;
+    if (!cm.getLine(line).trim()) { appendOut('Không đặt được breakpoint ở dòng trống.\n', 'info'); return; }
+    state.bpcond[n] = state.bpcond[n] || {};
+    if (c.trim()) state.bpcond[n][line + 1] = c.trim(); else delete state.bpcond[n][line + 1];
+    cm.setGutterMarker(line, 'ml-bp', bpMarker(c.trim()));
+    store.set('bpcond', state.bpcond);
+    saveBps();
+  }
   function docBps(doc) {
     const out = [];
     let n = 0;
@@ -125,13 +148,21 @@
     return out;
   }
   function saveBps() {
-    for (const [n, d] of Object.entries(state.docs)) if (n.endsWith('.m')) { const l = docBps(d); if (l.length) state.bps[n] = l; else delete state.bps[n]; }
+    for (const [n, d] of Object.entries(state.docs)) if (n.endsWith('.m')) {
+      const l = docBps(d); if (l.length) state.bps[n] = l; else delete state.bps[n];
+      // conditions travel with their markers when lines are inserted or deleted above them
+      const cs = {}; let k = 0;
+      d.eachLine((h) => { k++; const g = h.gutterMarkers && h.gutterMarkers['ml-bp']; if (g && g.dataset && g.dataset.cond) cs[k] = g.dataset.cond; });
+      if (Object.keys(cs).length) state.bpcond[n] = cs; else delete state.bpcond[n];
+    }
     for (const n of Object.keys(state.bps)) if (!state.files[n]) delete state.bps[n];
     store.set('bps', state.bps);
     renderDbgBar();
     // tell a running or paused engine about the new breakpoints
+    for (const n of Object.keys(state.bpcond)) { const ls = new Set(state.bps[n] || []); for (const l of Object.keys(state.bpcond[n])) if (!ls.has(+l)) delete state.bpcond[n][l]; }
+    store.set('bpcond', state.bpcond);
     if (state.busy && state.sync) {
-      const j = JSON.stringify(state.bps);
+      const j = JSON.stringify(bpsJSON());
       if (state.debug) syncSend('dbg', 'bps:' + j); else syncFlag('bps', j);
     }
   }
@@ -139,7 +170,7 @@
     const d = state.docs[name];
     if (!d || d._bpDone) return;
     d._bpDone = true;
-    for (const l of state.bps[name] || []) if (l - 1 < d.lineCount()) cm.setGutterMarker(l - 1, 'ml-bp', bpMarker());
+    for (const l of state.bps[name] || []) if (l - 1 < d.lineCount()) cm.setGutterMarker(l - 1, 'ml-bp', bpMarker((state.bpcond[name] || {})[l]));
   }
   function toggleBp(line) {
     const t = activeTab();
@@ -156,10 +187,10 @@
     cm.setGutterMarker(line, 'ml-bp', has ? null : bpMarker());
     saveBps();
   }
-  function bpsPayload() { saveBps(); const o = {}; for (const [n, l] of Object.entries(state.bps)) if (l.length) o[n] = l; return o; }
+  function bpsPayload() { saveBps(); return bpsJSON(); }
   function clearAllBps() {
     for (const d of Object.values(state.docs)) d.eachLine((h) => { if (h.gutterMarkers && h.gutterMarkers['ml-bp']) { const ln = d.getLineNumber(h); if (d === cm.getDoc()) cm.setGutterMarker(ln, 'ml-bp', null); else delete h.gutterMarkers['ml-bp']; } });
-    state.bps = {}; store.set('bps', {}); renderDbgBar();
+    state.bps = {}; state.bpcond = {}; store.set('bps', {}); store.set('bpcond', {}); renderDbgBar();
   }
   let dbLineHandle = null;
   function clearDbLine() {
@@ -173,13 +204,26 @@
       const h = cm.getLineHandle(j.line - 1);
       if (h) { cm.addLineClass(h, 'background', 'ml-dbline'); const a = document.createElement('div'); a.className = 'ml-dbarrow'; a.textContent = '➜'; cm.setGutterMarker(h, 'ml-lint', a); dbLineHandle = { h }; }
     }
-    appendOut(`Dừng ở ${j.file} dòng ${j.line}${j.fn && j.fn !== j.file.replace(/\.m$/, '').split('/').pop() ? ' (hàm ' + j.fn + ')' : ''}. Gõ lệnh ở dấu nhắc K>> hoặc dùng nút Continue / Step.\n`, 'info');
+    state.dbStack = j.stack || []; state.dbFrame = 0;
+    appendOut(j.reason === 'error' ? `Dừng vì lỗi ở ${j.file} dòng ${j.line} (dbstop if error). Xem biến ở dấu nhắc K>>; Continue hoặc Quit sẽ kết thúc với lỗi này.\n` : `Dừng ở ${j.file} dòng ${j.line}${j.fn && j.fn !== j.file.replace(/\.m$/, '').split('/').pop() ? ' (hàm ' + j.fn + ')' : ''}. Gõ lệnh ở dấu nhắc K>> hoặc dùng nút Continue / Step.\n`, 'info');
     try { renderWorkspace(JSON.parse(j.ws)); } catch (e) { /* */ }
     setPrompt('K>>'); setWaiting(true); renderDbgBar();
     cmdInputEl().focus();
   }
+  function onDbFrame(j) {
+    state.dbFrame = j.k;
+    clearDbLine();
+    if (state.files[j.file]) {
+      openFile(j.file, j.line);
+      const h = cm.getLineHandle(j.line - 1);
+      if (h) { cm.addLineClass(h, 'background', 'ml-dbline'); const a = document.createElement('div'); a.className = 'ml-dbarrow'; a.textContent = j.k ? '▷' : '➜'; cm.setGutterMarker(h, 'ml-lint', a); dbLineHandle = { h }; }
+    }
+    try { renderWorkspace(JSON.parse(j.ws)); } catch (e) { /* */ }
+    renderDbgBar();
+  }
   function dbCommand(cmd) {
     if (!state.debug) return;
+    if (cmd === 'up' || cmd === 'down' || cmd.startsWith('frame:')) { syncSend('dbg', cmd); return; }
     if (cmd !== 'eval') { state.debug = null; clearDbLine(); setPrompt('>>'); setWaiting(false); renderDbgBar(); }
     syncSend('dbg', cmd);
   }
@@ -189,12 +233,15 @@
       bar = document.createElement('div'); bar.id = 'dbg-bar';
       $('#editor-title').after(bar);
       bar.addEventListener('click', (e) => { const b = e.target.closest('[data-dbg]'); if (!b) return; const c = b.dataset.dbg; if (c === 'clear') clearAllBps(); else dbCommand(c); });
+      bar.addEventListener('change', (e) => { if (e.target.id === 'dbg-stack') dbCommand('frame:' + e.target.value); });
     }
-    const nb = Object.values(state.bps).reduce((a, l) => a + l.length, 0);
+    const nb = Object.values(state.bps).reduce((a, l) => a + l.length, 0) + (state.dbIfErr ? 1 : 0);
     if (state.debug) {
-      bar.innerHTML = '<button data-dbg="cont" title="Continue (F5)">▶ Continue</button><button data-dbg="step" title="Step (F10)">↷ Step</button><button data-dbg="in" title="Step In (F11)">↓ Step In</button><button data-dbg="out" title="Step Out (Shift+F11)">↑ Step Out</button><button data-dbg="quit" title="Quit Debugging (Shift+F5)">■ Quit</button>';
+      const stk = state.dbStack || [];
+      const sel = stk.length > 1 ? `<label class="dbg-stk">Function Call Stack: <select id="dbg-stack">${stk.map((f, k) => `<option value="${k}"${k === (state.dbFrame || 0) ? ' selected' : ''}>${esc(f.fn)} (dòng ${f.line})</option>`).join('')}</select></label>` : '';
+      bar.innerHTML = '<button data-dbg="cont" title="Continue (F5)">▶ Continue</button><button data-dbg="step" title="Step (F10)">↷ Step</button><button data-dbg="in" title="Step In (F11)">↓ Step In</button><button data-dbg="out" title="Step Out (Shift+F11)">↑ Step Out</button><button data-dbg="quit" title="Quit Debugging (Shift+F5)">■ Quit</button>' + sel;
     } else if (nb) {
-      bar.innerHTML = `<span class="dbg-n">● ${nb} breakpoint</span><button data-dbg="clear" title="Xóa mọi breakpoint">Xóa</button>`;
+      bar.innerHTML = `<span class="dbg-n">● ${nb - (state.dbIfErr ? 1 : 0)} breakpoint${state.dbIfErr ? ' · dừng khi có lỗi' : ''}</span><button data-dbg="clear" title="Xóa mọi breakpoint">Xóa</button>`;
     } else bar.innerHTML = '';
   }
 
@@ -226,6 +273,7 @@
       case 'inputreq': onInputReq(JSON.parse(m.json)); break;
       case 'dbstop': onDbStop(JSON.parse(m.json)); break;
       case 'dbvars': try { renderWorkspace(JSON.parse(m.json)); } catch (e) { /* */ } break;
+      case 'dbframe': onDbFrame(JSON.parse(m.json)); break;
       case 'clc': clearCmd(); break;
       case 'help': printHelp(m.name); break;
       case 'figs': onFigs(JSON.parse(m.json)); break;
@@ -234,7 +282,7 @@
         savePng(j.fig, j.name);
         break;
       }
-      case 'var': renderVar(m.name, JSON.parse(m.json)); break;
+      case 'var': if (m.target === 'complete') { const r = state.pendingFields; state.pendingFields = null; if (r) r(JSON.parse(m.json)); } else renderVar(m.name, JSON.parse(m.json)); break;
       case 'done': onDone(m); break;
     }
   }
@@ -435,6 +483,8 @@
     if (/^dbstep\s+in\s*;?$/.test(t)) return dbCommand('in');
     if (/^dbstep\s+out\s*;?$/.test(t)) return dbCommand('out');
     if (/^dbstep\s*;?$/.test(t)) return dbCommand('step');
+    if (/^dbup\s*;?$/.test(t)) return dbCommand('up');
+    if (/^dbdown\s*;?$/.test(t)) return dbCommand('down');
     if (!state.hist.length || state.hist[state.hist.length - 1] !== t) state.hist.push(t);
     syncSend('dbg', 'eval:' + v);
   }
@@ -448,8 +498,12 @@
     const echoNow = () => appendOut('>> ' + t + '\n', 'echo');
     const mDb = /^\s*dbstop\s+(?:in\s+)?([\w./]+?)(?:\.m)?\s+at\s+(\d+)\s*;?\s*$/.exec(t);
     if (mDb) { echoNow(); const f = mDb[1] + '.m'; if (!state.files[f]) { appendOut(`Error: File '${f}' not found.\n`, 'err'); return; } openFile(f); toggleBp(+mDb[2] - 1); return; }
-    if (/^\s*dbclear\s+all\s*;?\s*$/.test(t)) { echoNow(); clearAllBps(); return; }
-    if (/^\s*dbstatus\s*;?\s*$/.test(t)) { echoNow(); saveBps(); const e = Object.entries(state.bps); appendOut(e.length ? e.map(([f, l]) => `Breakpoint for ${f.replace(/\.m$/, '')} is on line ${l.join(', ')}.`).join('\n') + '\n' : 'No breakpoints.\n'); return; }
+    const mDbIf = /^\s*dbstop\s+(?:in\s+)?([\w./]+?)(?:\.m)?\s+at\s+(\d+)\s+if\s+(.+?)\s*;?\s*$/.exec(t);
+    if (mDbIf) { echoNow(); const f = mDbIf[1] + '.m'; if (!state.files[f]) { appendOut(`Error: File '${f}' not found.\n`, 'err'); return; } openFile(f); condBp(+mDbIf[2] - 1, mDbIf[3]); return; }
+    if (/^\s*dbstop\s+if\s+error\s*;?\s*$/.test(t)) { echoNow(); state.dbIfErr = true; store.set('dbiferr', true); saveBps(); return; }
+    if (/^\s*dbclear\s+if\s+error\s*;?\s*$/.test(t)) { echoNow(); state.dbIfErr = false; store.set('dbiferr', false); saveBps(); return; }
+    if (/^\s*dbclear\s+all\s*;?\s*$/.test(t)) { echoNow(); clearAllBps(); state.dbIfErr = false; store.set('dbiferr', false); renderDbgBar(); return; }
+    if (/^\s*dbstatus\s*;?\s*$/.test(t)) { echoNow(); saveBps(); const e = Object.entries(state.bps); appendOut((e.length ? e.map(([f, l]) => `Breakpoint for ${f.replace(/\.m$/, '')} is on line ${l.map(x => (state.bpcond[f] && state.bpcond[f][x]) ? x + ' (if ' + state.bpcond[f][x] + ')' : x).join(', ')}.`).join('\n') + '\n' : (state.dbIfErr ? '' : 'No breakpoints.\n')) + (state.dbIfErr ? 'Stop if error.\n' : '')); return; }
     const mPub = /^\s*publish\s*(?:\(\s*['"]([\w./-]+)['"][^)]*\)|\s+([\w./-]+))\s*;?\s*$/.exec(t);
     if (mPub) { echoNow(); publishFile(mPub[1] || mPub[2]); return; }
     const mHelp = /^\s*(help|doc)\s*([\w.]*)\s*;?\s*$/.exec(t);
@@ -585,11 +639,12 @@
     a.href = URL.createObjectURL(blob); a.download = name; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
+  function isBin(name) { return /\.(mat|xlsx|xlsm|dta|png|jpe?g|gif|pdf|zip)$/i.test(name); }
   async function importFiles(fileList) {
     for (const file of fileList) {
       let name = file.name.replace(/[^\w.]/g, '_');
       if (!/^[A-Za-z]/.test(name)) name = 'f_' + name;
-      if (/\.mat$/i.test(name)) {
+      if (isBin(name)) {
         const buf = new Uint8Array(await file.arrayBuffer());
         let bin = '';
         for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
@@ -616,10 +671,10 @@
         for await (const [name, handle] of h.entries()) {
           if (name.startsWith('.')) continue;
           if (handle.kind === 'directory') { if (depth < 6) await walk(handle, prefix + name + '/', depth + 1); continue; }
-          if (!/\.(m|mod|csv|txt|dat|mat|json)$/i.test(name)) continue;
+          if (!/\.(m|mod|csv|txt|dat|mat|json|xlsx|xlsm|dta|tsv)$/i.test(name)) continue;
           const key = prefix + name;
           const file = await handle.getFile();
-          if (/\.mat$/i.test(name)) {
+          if (isBin(name)) {
             const buf = new Uint8Array(await file.arrayBuffer()); let bin = '';
             for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
             state.files[key] = { b64: btoa(bin) };
@@ -692,11 +747,11 @@
     const roots = new Set();
     for (const file of fileList) {
       const rel = (file.webkitRelativePath || file.name).replace(/\\/g, '/');
-      if (!/\.(m|mod|csv|txt|dat|mat|json)$/i.test(rel) || rel.split('/').some(seg => seg.startsWith('.'))) { skipped++; continue; }
+      if (!/\.(m|mod|csv|txt|dat|mat|json|xlsx|xlsm|dta|tsv)$/i.test(rel) || rel.split('/').some(seg => seg.startsWith('.'))) { skipped++; continue; }
       const parts = rel.split('/').map(seg => seg.replace(/[^\w.+@-]/g, '_'));
       const name = parts.join('/');
       roots.add(parts[0]);
-      if (/\.mat$/i.test(name)) {
+      if (isBin(name)) {
         const buf = new Uint8Array(await file.arrayBuffer());
         let bin = '';
         for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
@@ -726,7 +781,7 @@
       const kind = isFunctionFile(text) ? 'Function' : 'Script';
       box.innerHTML = `<b>${esc(n)}</b> (${kind})<br>${h1 ? esc(h1[1]) : '<i>Không có dòng mô tả</i>'}`;
     } else if (n.endsWith('.mod')) box.innerHTML = `<b>${esc(n)}</b><br>Mô hình Dynare — bấm Run hoặc gõ dynare ${esc(n.split('/').pop().slice(0, -4))}`;
-    else box.innerHTML = `<b>${esc(n)}</b><br>${f.b64 != null ? 'Tệp nhị phân (.mat) — dùng load(\'' + esc(n) + '\')' : (f.text || '').split('\n').length + ' dòng — dùng readmatrix(\'' + esc(n) + '\')'}`;
+    else box.innerHTML = `<b>${esc(n)}</b><br>${f.b64 != null ? (/\.mat$/i.test(n) ? 'Tệp nhị phân (.mat) — dùng load(\'' + esc(n) + '\')' : 'Tệp dữ liệu — dùng readtable(\'' + esc(n) + '\')') : (f.text || '').split('\n').length + ' dòng — dùng readmatrix(\'' + esc(n) + '\')'}`;
   }
 
   // ======================================================== editor
@@ -754,6 +809,7 @@
       if (map[k]) { e.preventDefault(); dbCommand(map[k]); }
     }, true);
     cm.on('gutterClick', (c, line, gutter) => { if (gutter === 'ml-bp' || gutter === 'CodeMirror-linenumbers') toggleBp(line); });
+    cm.on('gutterContextMenu', (c, line, gutter, e) => { if (gutter === 'ml-bp' || gutter === 'CodeMirror-linenumbers') { e.preventDefault(); condBp(line); } });
     cm.on('cursorActivity', () => { highlightSections(); const p = cm.getCursor(); $('#st-pos').textContent = `Ln ${p.line + 1}  Col ${p.ch + 1}`; });
     cm.on('focus', () => focusPane('pane-editor'));
     if (window.MCode) MCode.attach(cm, codeCtx);
@@ -762,6 +818,7 @@
   let sigCache = null, sigKey = '';
   const codeCtx = {
     vars: () => state.ws.map(v => v.name),
+    fields: (name) => fieldsOf(name),
     builtins: () => state.builtins,
     userFns: () => {
       const key = state.fsVersion + ':' + editVer;
@@ -1026,6 +1083,16 @@
     if (k < 0) { state.tabs.push({ kind: 'var', name }); k = state.tabs.length - 1; }
     activateTab(k);
   }
+  // ---- completion (editor Tab / Ctrl+Space, Command Window Tab)
+  // ---- struct field completion (s.<Tab> in the Editor and the Command Window)
+  function fieldsOf(name) {
+    return new Promise((res) => {
+      if (!state.ready || state.busy || !(state.ws || []).some(r => r.name === name)) { res([]); return; }
+      state.pendingFields = (d) => res(d && d.kind === 'struct' ? d.rows.map(r => r[0]) : (d && d.kind === 'table' && d.colnames ? d.colnames.concat(['Properties']) : []));
+      worker.postMessage({ type: 'var', name, target: 'complete' });
+      setTimeout(() => { if (state.pendingFields) { state.pendingFields = null; res([]); } }, 1500);
+    });
+  }
   function requestVar(name) { if (state.ready && !state.busy) worker.postMessage({ type: 'var', name }); }
   function refreshOpenVars() { const t = activeTab(); if (t && t.kind === 'var') requestVar(t.name); }
   function renderVar(name, d) {
@@ -1187,7 +1254,7 @@
       const tr = await fetch(`https://api.github.com/repos/${owner}/${repo}/git/trees/${encodeURIComponent(branch)}?recursive=1`);
       if (!tr.ok) throw new Error('không đọc được cây thư mục — mã ' + tr.status);
       const tree = (await tr.json()).tree || [];
-      const want = tree.filter(x => x.type === 'blob' && /\.(m|mod|csv|txt|json|dat)$/i.test(x.path) && (!sub || x.path.startsWith(sub + '/')) && x.size < 2e6);
+      const want = tree.filter(x => x.type === 'blob' && /\.(m|mod|csv|txt|json|dat|tsv|mat|xlsx|xlsm|dta)$/i.test(x.path) && (!sub || x.path.startsWith(sub + '/')) && x.size < 2e7);
       if (!want.length) { appendOut('Không có tệp .m/.mod/.csv nào trong phần đã chọn.\n', 'err'); return; }
       if (want.length > 300 && !confirm(`Kho có ${want.length} tệp phù hợp. Tải tất cả?`)) return;
       const root = repo + (sub ? '_' + sub.split('/').pop() : '');
@@ -1196,6 +1263,12 @@
         const r = await fetch(`https://raw.githubusercontent.com/${owner}/${repo}/${encodeURIComponent(branch)}/${f.path.split('/').map(encodeURIComponent).join('/')}`);
         if (!r.ok) continue;
         const rel = sub ? f.path.slice(sub.length + 1) : f.path;
+        if (isBin(rel)) {
+          const u8 = new Uint8Array(await r.arrayBuffer()); let bin = '';
+          for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+          const p = (root + '/' + rel).split('/').map(seg => seg.replace(/[^\w.+@-]/g, '_')).join('/');
+          state.files[p] = { b64: btoa(bin) }; k++; continue;
+        }
         addImported(root + '/' + rel, await r.text()); k++;
       }
       state.fsVersion++; persistAll(); renderFiles();
@@ -1204,6 +1277,25 @@
   }
   function loadScript(url) {
     return new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = url; sc.onload = res; sc.onerror = () => rej(new Error('không tải được ' + url)); document.head.appendChild(sc); });
+  }
+  async function exportZip() {
+    try {
+      if (!window.JSZip) await loadScript('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js');
+      const z = new JSZip();
+      let k = 0;
+      for (const n of Object.keys(state.files).sort()) {
+        const f = state.files[n];
+        if (f.b64 != null) z.file(n, f.b64, { base64: true });
+        else z.file(n, currentText(n));
+        k++;
+      }
+      const blob = await z.generateAsync({ type: 'blob', compression: 'DEFLATE' });
+      const d = new Date(); const pad = (x) => String(x).padStart(2, '0');
+      const name = `MATLAB_Drive_${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}.zip`;
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      appendOut(`Đã tạo ${name} với ${k} tệp. Mở lại bằng "Mở tệp .zip…".\n`, 'info');
+    } catch (e) { appendOut('Không tạo được tệp zip: ' + (e && e.message || e) + '\n', 'err'); }
   }
   function openZip() {
     const inp = document.createElement('input');
@@ -1215,11 +1307,14 @@
         if (!window.JSZip) await loadScript('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js');
         const z = await JSZip.loadAsync(f);
         const root = f.name.replace(/\.zip$/i, '').replace(/[^\w.\-]/g, '_');
-        const names = Object.keys(z.files).filter(n => !z.files[n].dir && /\.(m|mod|csv|txt|json|dat|tsv)$/i.test(n) && !/(^|\/)(__MACOSX|\.)/.test(n));
+        const names = Object.keys(z.files).filter(n => !z.files[n].dir && /\.(m|mod|csv|txt|json|dat|tsv|mat|xlsx|xlsm|dta)$/i.test(n) && !/(^|\/)(__MACOSX|\.)/.test(n));
         let k = 0, skipped = 0;
-        for (const n of names) { const txt = await z.files[n].async('string'); if (txt.length > 5e6) { skipped++; continue; } addImported(root + '/' + n, txt); k++; }
+        for (const n of names) {
+          if (isBin(n)) { const b = await z.files[n].async('base64'); if (b.length > 2e7) { skipped++; continue; } const p = (root + '/' + n).split('/').map(seg => seg.replace(/[^\w.+@-]/g, '_')).join('/'); state.files[p] = { b64: b }; k++; continue; }
+          const txt = await z.files[n].async('string'); if (txt.length > 5e6) { skipped++; continue; } addImported(root + '/' + n, txt); k++;
+        }
         state.fsVersion++; persistAll(); renderFiles();
-        appendOut(`Đã giải nén ${k} tệp (.m, .mod, dữ liệu văn bản) vào thư mục ${root}/${skipped ? `; bỏ qua ${skipped} tệp quá lớn` : ''}. Các tệp khác (.mat nhị phân, .dta, .xlsx, .pdf) không được nhập.\n`, 'info');
+        appendOut(`Đã giải nén ${k} tệp (.m, .mod, .mat, .xlsx, .dta, dữ liệu văn bản) vào thư mục ${root}/${skipped ? `; bỏ qua ${skipped} tệp quá lớn` : ''}. Các tệp khác (.pdf, ảnh, .do) không được nhập.\n`, 'info');
       } catch (e) { appendOut('Không mở được tệp zip: ' + (e && e.message || e) + '\n', 'err'); }
     };
     inp.click();
@@ -1547,6 +1642,7 @@
       case 'sharelink': shareLink(); break;
       case 'opengithub': openGithub(); break;
       case 'openzip': openZip(); break;
+      case 'exportzip': exportZip(); break;
       case 'figclose': if (state.activeFig != null) closeFigUI(state.activeFig); break;
       case 'maxeditor': { const p = $('#pane-cmd'); p.classList.toggle('hidden'); $('.splitter.h').classList.toggle('hidden'); cm.refresh(); resizeFigs(); break; }
       case 'foldermenu': {
@@ -1659,6 +1755,7 @@
       if (n.endsWith('.m') && !isFunctionFile(state.files[n].text)) items.push(['Chạy', () => { openFile(n); runActive(); }]);
       if (/\.(csv|txt|dat)$/i.test(n)) items.push(['Nhập vào Workspace (readmatrix)', () => runCommand(`${n.replace(/\.\w+$/, '').replace(/\W/g, '_')} = readmatrix('${n}');`)]);
       if (/\.mat$/i.test(n)) items.push(['Nạp vào Workspace (load)', () => runCommand(`load('${n}')`)]);
+      if (/\.(xlsx|xlsm|dta|csv)$/i.test(n)) items.push(['Đọc thành bảng (readtable)', () => runCommand(`T = readtable('${n}')`)]);
       items.push('-', ['Đổi tên…', () => renameFile(n)], ['Tải xuống', () => downloadFile(n)], ['Xóa', () => deleteFile(n)]);
       ctxMenu(e.clientX, e.clientY, items);
     });

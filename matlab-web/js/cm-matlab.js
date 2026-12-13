@@ -242,7 +242,23 @@
       const m = /(^|[^\w.])([A-Za-z]\w*)$/.exec(line);
       return m ? { word: m[2], from: CodeMirror.Pos(p.line, p.ch - m[2].length), to: p } : null;
     };
+    const fieldAt = () => {
+      const p = cm.getCursor(), line = cm.getLine(p.line).slice(0, p.ch);
+      const m = /(^|[^\w.])([A-Za-z]\w*)\.(\w*)$/.exec(line);
+      return m ? { base: m[2], word: m[3], from: CodeMirror.Pos(p.line, p.ch - m[3].length), to: p } : null;
+    };
     const complete = (auto) => {
+      const fa = !auto && ctx.fields ? fieldAt() : null;
+      if (fa) {
+        ctx.fields(fa.base).then((list) => {
+          const items = list.filter(n => n.startsWith(fa.word) && n !== fa.word).map(n => ({ name: n, kind: 'var' }));
+          if (!items.length) return;
+          if (items.length === 1) { cm.replaceRange(items[0].name, fa.from, fa.to); return; }
+          const xy = cm.charCoords(fa.from, 'window');
+          openPop(items, xy.left, xy.bottom, (name) => { const q = fieldAt(); if (q) cm.replaceRange(name, q.from, q.to); cm.focus(); }, ctx);
+        });
+        return true;
+      }
       const pr = prefixAt();
       if (!pr || (auto && pr.word.length < 2)) { closePop(); return false; }
       const items = candidates(pr.word, ctx);
@@ -272,7 +288,7 @@
       Esc: (c) => { if (popKey('Esc')) return; if (tip && !tip.hidden) { hideTip(); return; } return CodeMirror.Pass; },
       Tab: (c) => {
         if (popKey('Tab')) return;
-        if (!c.somethingSelected() && prefixAt() && complete(false)) return;
+        if (!c.somethingSelected() && (prefixAt() || (ctx.fields && fieldAt())) && complete(false)) return;
         return CodeMirror.Pass;
       },
       'Ctrl-Space': () => { complete(false); },
@@ -299,6 +315,22 @@
       const x = r.left + parseFloat(cs.paddingLeft) + span.offsetWidth; span.remove(); return { x, top: r.top, bottom: r.bottom }; };
     const insert = (name) => { const p = prefix(); if (!p) return; ta.value = ta.value.slice(0, p.pos - p.word.length) + name + ta.value.slice(p.pos); ta.selectionStart = ta.selectionEnd = p.pos - p.word.length + name.length; ta.focus(); ta.dispatchEvent(new Event('input')); };
     const complete = (auto) => {
+      if (!auto && ctx.fields) {
+        const pos = ta.selectionStart;
+        const fm = /(^|[^\w.])([A-Za-z]\w*)\.(\w*)$/.exec(ta.value.slice(0, pos));
+        if (fm) {
+          const word = fm[3];
+          const put = (name) => { const at = ta.selectionStart - word.length; ta.value = ta.value.slice(0, at) + name + ta.value.slice(ta.selectionStart); ta.selectionStart = ta.selectionEnd = at + name.length; ta.focus(); ta.dispatchEvent(new Event('input')); };
+          ctx.fields(fm[2]).then((list) => {
+            const items = list.filter(n => n.startsWith(word) && n !== word).map(n => ({ name: n, kind: 'var' }));
+            if (!items.length) return;
+            if (items.length === 1) { put(items[0].name); return; }
+            const xy = caretXY();
+            openPop(items, xy.x - word.length * 7.5, xy.top, put, ctx, true);
+          });
+          return true;
+        }
+      }
       const p = prefix();
       if (!p || (auto && p.word.length < 2)) { closePop(); return false; }
       const items = candidates(p.word, ctx);

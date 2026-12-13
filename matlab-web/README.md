@@ -19,6 +19,15 @@ Trình mô phỏng môi trường MATLAB **chạy hoàn toàn trong trình duy�
 - **7 mô hình mẫu có chú thích tiếng Việt:** làm quen; Solow–Ramsey (sơ đồ pha, đường yên ngựa); VFI tăng trưởng ngẫu nhiên (Tauchen); RBC giải bằng QZ theo Klein (2000); tối ưu hóa & cân bằng tổng quát tĩnh; Aiyagari (1994); Huggett thời gian liên tục theo Achdou–Han–Lasry–Lions–Moll (ma trận thưa).
 - Riêng tư: mã và dữ liệu không rời khỏi máy người dùng. Tệp được lưu trong trình duyệt (localStorage); trên Chrome/Edge có thể mở trực tiếp một thư mục trên máy.
 
+## Excel, Stata, gỡ lỗi nâng cao, mảng đối tượng, GMM (từ 2.3.0)
+
+- **Excel (.xlsx) và Stata (.dta)**: readtable/readmatrix/readcell/writetable/writematrix/writecell với `'Sheet'`, `'Range'`; xlsread, xlswrite, sheetnames. Tải lên, mở từ .zip và Current Folder giữ nguyên tệp nhị phân.
+- **Gỡ lỗi**: breakpoint có điều kiện (nhấp phải lề trái hoặc `dbstop in f at 12 if k == 10`), `dbstop if error`, Function Call Stack (dbup/dbdown), `dbstack`.
+- **Mảng đối tượng** (`[o1 o2]`, `A(k).Prop = v`, `[A.Prop]`, `TenLop.empty`), `enumeration` trả về mảng, `isenum`.
+- **Dynare `method_of_moments`** (GMM với mô men lý thuyết, hai bước, kiểm định J).
+- **Gợi ý tên trường**: `s.` rồi Tab trong Editor và Command Window.
+- **Tải cả thư mục về (.zip)** và **chạy offline** sau lần tải đầu (service worker lưu Pyodide và thư viện).
+
 ## Occbin, bộ công cụ HA, Live View, chia sẻ và tăng tốc (từ 2.2.0)
 
 - **Nhanh hơn**: các phép toán trên số vô hướng và chỉ số đơn giản đi đường tắt, bỏ qua chuỗi kiểm tra kiểu (vòng lặp vô hướng nhanh hơn khoảng 2–3 lần). **`profile on` / `profile viewer`**: thời gian theo dòng và theo hàm.
@@ -158,6 +167,7 @@ python3 tests/runm.py tests/econ2.m          # đồng liên kết, EGARCH/GJR, 
 python3 tests/runm.py tests/data2.m          # học máy, dữ liệu, inputParser: DATA2 OK
 python3 tests/debug_test.py                  # gỡ lỗi, input, Stop: DEBUG OK
 python3 tests/runm.py tests/strings.m        # kiểu string: STRINGS OK (ints.m, cslist.m, control.m, tb3.m, symtr.m tương tự)
+python3 tests/excel_test.py                  # Excel và Stata: EXCEL OK (debug2_test, objarr_test, mom_test tương tự)
 python3 tests/occbin_test.py                 # ZLB: nghiệm từng khúc thỏa đúng mô hình phi tuyến: OCCBIN OK
 python3 tests/measerr_test.py                # sai số đo lường: MEASERR LL OK
 python3 tests/profile_test.py                # profiler: PROFILE OK (enum_test.py, cwd_test.py tương tự)

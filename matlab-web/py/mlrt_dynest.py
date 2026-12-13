@@ -123,7 +123,7 @@ def _dyn_load_data(M, opts):
     if fname is None:
         _dyn_err("estimation needs the datafile option, e.g. estimation(datafile='data.csv');")
     fname = fname.strip().strip("'\"")
-    cand = [fname] if '.' in fname else [fname + '.csv', fname + '.mat', fname + '.txt']
+    cand = [fname] if '.' in fname else [fname + '.csv', fname + '.mat', fname + '.txt', fname + '.xlsx']
     data = None
     for f in cand:
         if f in _FS or f.split('/')[-1] in _FS:
@@ -140,7 +140,7 @@ def _dyn_load_data(M, opts):
                         data[nm] = c.astype(float).ravel()
             break
     if data is None:
-        _dyn_err("could not find the data file '%s' in the Current Folder (CSV with a header row, or .mat)" % fname)
+        _dyn_err("could not find the data file '%s' in the Current Folder (CSV or .xlsx with a header row, or .mat)" % fname)
     missing = [v for v in M.varobs if v not in data]
     if missing:
         _dyn_err('the data file has no column for %s' % ', '.join(missing))

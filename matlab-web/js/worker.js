@@ -4,7 +4,7 @@
 
 const PYODIDE_VERSION = '0.26.4';
 const PYODIDE_URL = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
-const RUNTIME_PARTS = ['../py/mlrt.py', '../py/mlrt_lib.py', '../py/mlrt_plot.py', '../py/mlrt_ext.py', '../py/mlrt_sym.py', '../py/mlrt_stats.py', '../py/mlrt_dynare.py', '../py/mlrt_table.py', '../py/mlrt_ts.py', '../py/mlrt_dynest.py', '../py/mlrt_dyn2.py', '../py/mlrt_opt2.py', '../py/mlrt_htest.py', '../py/mlrt_dynsd.py', '../py/mlrt_dynopt.py', '../py/mlrt_occbin.py', '../py/mlrt_econ2.py', '../py/mlrt_oop.py', '../py/mlrt_data2.py', '../py/mlrt_dbg.py', '../py/mlrt_str.py', '../py/mlrt_int.py', '../py/mlrt_ctrl.py', '../py/mlrt_tb3.py', '../py/mlrt_ha.py', '../py/mlrt_lang.py', '../py/mlrt_fast.py'];
+const RUNTIME_PARTS = ['../py/mlrt.py', '../py/mlrt_lib.py', '../py/mlrt_plot.py', '../py/mlrt_ext.py', '../py/mlrt_sym.py', '../py/mlrt_stats.py', '../py/mlrt_dynare.py', '../py/mlrt_table.py', '../py/mlrt_ts.py', '../py/mlrt_dynest.py', '../py/mlrt_dyn2.py', '../py/mlrt_opt2.py', '../py/mlrt_htest.py', '../py/mlrt_dynsd.py', '../py/mlrt_dynopt.py', '../py/mlrt_occbin.py', '../py/mlrt_mom.py', '../py/mlrt_econ2.py', '../py/mlrt_oop.py', '../py/mlrt_data2.py', '../py/mlrt_dbg.py', '../py/mlrt_str.py', '../py/mlrt_int.py', '../py/mlrt_ctrl.py', '../py/mlrt_tb3.py', '../py/mlrt_ha.py', '../py/mlrt_xl.py', '../py/mlrt_lang.py', '../py/mlrt_fast.py'];
 const VERSION_TAG = self.location.search || '';
 
 importScripts(PYODIDE_URL + 'pyodide.js');
@@ -51,7 +51,7 @@ function emit(stream, text) {
   else if (stream === 'clc') post('clc');
   else if (stream === 'help') post('help', { name: text });
   else if (stream === 'save_fig') post('savefig', { json: text });
-  else if (stream === 'inputreq' || stream === 'dbstop' || stream === 'dbvars') post(stream, { json: text });
+  else if (stream === 'inputreq' || stream === 'dbstop' || stream === 'dbvars' || stream === 'dbframe') post(stream, { json: text });
   else post('out', { stream, text });
 }
 
@@ -135,17 +135,26 @@ function syncFS(fsFiles) {
 }
 
 let symLoaded = false;
+const lazyLoaded = {};
 function handle(msg) {
   if (!ready) { queue.push(msg); return; }
   switch (msg.type) {
     case 'run': {
-      const needSym = !symLoaded && [msg.code || '', ...Object.values(msg.files || {})].some(t => /\b(syms|sym|str2sym|dynare)\b/.test(t));
-      if (!needSym) return doRun(msg);
+      const texts = [msg.code || '', ...Object.values(msg.files || {})];
+      const want = [];
+      if (!symLoaded && texts.some(t => /\b(syms|sym|str2sym|dynare)\b/.test(t))) want.push(['sympy', 'SymPy cho Symbolic Math']);
+      if (!lazyLoaded.openpyxl && texts.some(t => /\.xls[xm]?\b|\bxlsread\b|\bxlswrite\b|\bsheetnames\b/i.test(t))) want.push(['openpyxl', 'openpyxl để đọc/ghi Excel']);
+      if (!lazyLoaded.pandas && texts.some(t => /\.dta\b/i.test(t))) want.push(['pandas', 'pandas để đọc/ghi tệp Stata .dta']);
+      if (!want.length) return doRun(msg);
       ready = false;
-      post('status', { text: 'Đang tải SymPy cho Symbolic Math (chỉ lần đầu)…', progress: 50 });
-      py.loadPackage(['sympy']).then(() => { symLoaded = true; }, (e) => {
-        post('out', { stream: 'warn', text: 'Warning: could not load SymPy (' + e + '). Symbolic functions are unavailable.\n' });
-      }).finally(() => { post('status', { text: 'Busy' }); ready = true; doRun(msg); while (queue.length) handle(queue.shift()); });
+      (async () => {
+        for (const [pkg, label] of want) {
+          post('status', { text: 'Đang tải ' + label + ' (chỉ lần đầu)…', progress: 50 });
+          try { await py.loadPackage([pkg]); if (pkg === 'sympy') symLoaded = true; else lazyLoaded[pkg] = true; }
+          catch (e) { post('out', { stream: 'warn', text: 'Warning: could not load ' + pkg + ' (' + e + ').\n' }); }
+        }
+        post('status', { text: 'Busy' }); ready = true; doRun(msg); while (queue.length) handle(queue.shift());
+      })();
       return;
     }
     case 'var': {

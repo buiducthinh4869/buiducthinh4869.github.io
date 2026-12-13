@@ -978,6 +978,7 @@
           if (r) return r;
           if (ctx.kind === 'script' && ctx.assigned && ctx.assigned.has(e.name) && nargout === '1') {
             const k = pyStr(e.name);
+            if (ctx.defVars && ctx.defVars.has(e.name)) return `V[${k}]`;
             return `(V[${k}] if ${k} in V else _vr(V, ${k}))`;
           }
           return `_vr(V, ${pyStr(e.name)}${nargout !== '1' ? ', ' + nargout : ''})`;
@@ -1239,7 +1240,12 @@
           else it = `_for(${this.gx(s.e, ctx)})`;
           this.emit(ind, `for ${H}[${pyStr(s.v)}] in ${it}:`);
           this.emit(ind + 1, '_tick()');
+          // inside its own loop the loop variable is always defined (unless the body may clear it)
+          const canDef = ctx.kind === 'script' && H === 'V' && !/"(clear|clearvars|eval|evalin|assignin|load|run)"/.test(JSON.stringify(s.body));
+          const had = ctx.defVars && ctx.defVars.has(s.v);
+          if (canDef) { ctx.defVars = ctx.defVars || new Set(); ctx.defVars.add(s.v); }
           this.gBlock(s.body, ind + 1, ctx);
+          if (canDef && !had) ctx.defVars.delete(s.v);
           return;
         }
         case 'while': {
@@ -1262,7 +1268,14 @@
         case 'try': {
           const ev = this.t('ex');
           this.emit(ind, 'try:');
-          this.gBlock(s.body, ind + 1, ctx);
+          if (this.debug) {
+            this.emit(ind + 1, '_TRY[0] += 1');
+            this.emit(ind + 1, 'try:');
+            this.gBlock(s.body, ind + 2, ctx);
+            this.emit(ind + 2, 'pass');
+            this.emit(ind + 1, 'finally:');
+            this.emit(ind + 2, '_TRY[0] -= 1');
+          } else this.gBlock(s.body, ind + 1, ctx);
           this.emit(ind, 'except _SRet:');
           this.emit(ind + 1, 'raise');
           this.emit(ind, `except Exception as ${ev}:`);
@@ -1357,6 +1370,7 @@
       this.gBlock(f.body, 2, ctx);
       this.emit(2, `return _outs(V, ${JSON.stringify(f.outs)}, nargout, ${pyStr(name)})`);
       this.emit(1, 'except Exception as _ex:');
+      if (this.debug) this.emit(2, '_dbg_err(V, _ex)');
       this.emit(2, '_addtrace(_ex, _LN)');
       this.emit(2, 'raise');
       this.emit(1, 'finally:');
@@ -1434,7 +1448,14 @@
     const fn = opts.asScriptFunction ? '_s_' + name.replace(/\W/g, '_') : '__main__';
     g.emit(0, `def ${fn}(V):`);
     g.emit(1, `_LN[0] = ${pyStr(opts.mode === 'command' ? '' : name)}`);
-    g.gBlock(ast.body, 1, ctx);
+    if (g.debug) {
+      g.emit(1, 'try:');
+      g.gBlock(ast.body, 2, ctx);
+      g.emit(2, 'pass');
+      g.emit(1, 'except Exception as _ex:');
+      g.emit(2, '_dbg_err(V, _ex)');
+      g.emit(2, 'raise');
+    } else g.gBlock(ast.body, 1, ctx);
     if (opts.asScriptFunction) g.emit(0, `_regs(${pyStr(name)}, ${fn}, ${pyStr(opts.folder || '')})`);
     return { kind: 'script', code: g.out.join('\n') + '\n', functions: ast.funcs.map(f => f.name) };
   }

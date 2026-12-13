@@ -1,0 +1,25 @@
+% Regression checks for 2.5.0 (review findings)
+assert(isequaln(union([3 NaN 1],[NaN 2]), [1 2 3 NaN NaN]))
+assert(isequaln(setdiff([2 NaN 1],[2 NaN]), [1 NaN]))
+assert(strcmp(setdiff('hello','l'), 'eho') && strcmp(intersect('abc','cde'), 'c'))
+assert(strcmp(class(union(int8([1 2]),int8(3))), 'int8') && islogical(union(true,false)))
+assert(isequal(size(union([],[])), [0 0]))
+[c, ia, ib] = intersect([5 1 3 3], [3 5 7]);
+assert(isequal(c, [3 5]) && isequal(ia, [3; 1]) && isequal(ib, [1; 2]))
+try, error('Index exceeds mine'), catch q, try, rethrow(q), catch q2, assert(isempty(q2.identifier)), end, end
+try, x = [1 2]; x(5), catch q, assert(strcmp(q.identifier, 'MATLAB:badsubscript')), end
+assert(isequal(pascal(3,1), [1 0 0; 1 -1 0; 1 -2 1]) && isequal(pascal(3,2), [1 1 1; -2 -1 0; 1 0 0]))
+ok = false; try, realpow(-8, 1/3); catch, ok = true; end, assert(ok)
+assert(isequal(maxk([-5 2 3], 2, 'ComparisonMethod', 'abs'), [-5 3]))
+assert(strcmp(class(maxk(int8([1 5 3]), 2)), 'int8'))
+assert(isequaln(maxk([1 NaN 3], 2), [NaN 3]))
+[p, n] = factor(360); assert(isequal(p, [2 3 5]) && isequal(n, [3 2 1]))
+assert(factor(2^53 - 111) == 2^53 - 111)
+assert(strcmp(class(factor(uint8(60))), 'uint8'))
+ok = false; try, factor(Inf); catch, ok = true; end, assert(ok)
+try, validatestring('zz', {'apple'}); catch e, assert(strcmp(e.identifier, 'MATLAB:validatestring:unrecognizedStringChoice')), end
+assert(isequal(arrayfun(@(x) x + 1, [1 2; 3 4]), [2 3; 4 5]))
+assert(isequal(hankel([1 2 3]), [1 2 3; 2 3 0; 3 0 0]) && isequal(compan([1 2 3]), [-2 -3; 1 0]))
+m = containers.Map({'a', 'b'}, {1, 2}); assert(strcmp(class(m.Count), 'uint64')); z = zeros(m.Count, 1); assert(numel(z) == 2)
+o = optimset('TolX', 1e-10); assert(optimget(o, 'tolx') == 1e-10)
+disp('MORE25 OK')

@@ -190,5 +190,86 @@
  "c08_strings:num2str_mat": {
   "status": "needs_review",
   "note": "Gioi han thiet ke: num2str cua ma tran tra ma tran char."
+ },
+ "c05_stats:cov_tol": {
+  "status": "octave_diff",
+  "note": "cov(x,y) in MATLAB returns the 2x2 covariance matrix (doc cov: \"C = cov(A,B) returns the covariance between two random variables A and B\" as a 2-by-2 matrix); Octave 8 returns a scalar (Octave 11 follows MATLAB).",
+  "web": [
+   "double",
+   "2x2",
+   "2.5 1.5 1.5 1.5"
+  ]
+ },
+ "c13_sorthist:uniqs_ic": {
+  "status": "octave_diff",
+  "note": "Octave 8 returns an empty third output of unique with 'stable'; MATLAB returns ic (Octave 11 does too).",
+  "web": [
+   "double",
+   "5x1",
+   "1 2 3 2 1"
+  ]
+ },
+ "c17_strings2:sprintf_dfrac": {
+  "status": "octave_diff",
+  "note": "MATLAB: a non-integer value with %d is printed with %e (doc sprintf: \"If you specify a conversion that does not fit the data ... MATLAB overrides the specified conversion, and uses %e\"); Octave prints 1.5.",
+  "web": [
+   "char",
+   "1x12",
+   "1.500000e+00"
+  ]
+ },
+ "c20_setops:ism_loc": {
+  "status": "octave_diff",
+  "note": "MATLAB: \"Locb contains the lowest index in B for each value in A\" (doc ismember); Octave 8 returns the highest.",
+  "web": [
+   "double",
+   "1x4",
+   "2 0 1 0"
+  ]
+ },
+ "c21_classes:cast_char": {
+  "status": "octave_diff",
+  "note": "MATLAB char is UTF-16, so char(256) keeps code 256; Octave char is 8-bit.",
+  "web": [
+   "double",
+   "1x1",
+   "256"
+  ]
+ },
+ "c22_funcs:err_idx_id": {
+  "status": "octave_diff",
+  "note": "MATLAB identifier for an index beyond the array (Octave uses Octave:index-out-of-bounds).",
+  "web": [
+   "char",
+   "1x19",
+   "MATLAB:badsubscript"
+  ]
+ },
+ "c22_funcs:err_undef_id": {
+  "status": "octave_diff",
+  "note": "MATLAB identifier for an unknown function (Octave: Octave:undefined-function).",
+  "web": [
+   "char",
+   "1x24",
+   "MATLAB:UndefinedFunction"
+  ]
+ },
+ "c22_funcs:err_dim_id": {
+  "status": "octave_diff",
+  "note": "MATLAB identifier for mtimes size mismatch (Octave: Octave:nonconformant-args).",
+  "web": [
+   "char",
+   "1x15",
+   "MATLAB:innerdim"
+  ]
+ },
+ "c22_funcs:func2str": {
+  "status": "needs_review",
+  "note": "MATLAB re-prints the anonymous function body; exact spacing not confirmed without MATLAB.",
+  "web": [
+   "char",
+   "1x12",
+   "@(x)x.^2 + 1"
+  ]
  }
 }

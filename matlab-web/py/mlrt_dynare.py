@@ -65,8 +65,6 @@ def _dyn_parse(src, fname):
     M.commands = []      # (name, options text, varlist, line)
     M.blocks = {}        # other blocks: optim_weights, osr_params_bounds
     src = _dyn_strip(src)
-    if re.search(r'^\s*@#', src, flags=re.M):
-        _dyn_err('macro-processor directives (@#) are not supported in this simulator.')
     block = None
     M._init_done = False
     for text, line in _dyn_statements(src):

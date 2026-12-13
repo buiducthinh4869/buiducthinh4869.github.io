@@ -21,6 +21,14 @@ Trình mô phỏng môi trường MATLAB **chạy hoàn toàn trong trình duy�
 - **7 mô hình mẫu có chú thích tiếng Việt:** làm quen; Solow–Ramsey (sơ đồ pha, đường yên ngựa); VFI tăng trưởng ngẫu nhiên (Tauchen); RBC giải bằng QZ theo Klein (2000); tối ưu hóa & cân bằng tổng quát tĩnh; Aiyagari (1994); Huggett thời gian liên tục theo Achdou–Han–Lasry–Lions–Moll (ma trận thưa).
 - Riêng tư: mã và dữ liệu không rời khỏi máy người dùng. Tệp được lưu trong trình duyệt (localStorage); trên Chrome/Edge có thể mở trực tiếp một thư mục trên máy.
 
+## Bản 2.5.0 (cập nhật cuối)
+
+- Bộ đối chiếu với GNU Octave (`tests/conformance`) mở rộng lên 1.403 tag trong 22 nhóm (thêm đại số tuyến tính, cellfun/arrayfun/struct/containers.Map, chuỗi và sprintf, hàm số học, tối ưu và tích phân, phép toán tập hợp và chỉ số, lớp dữ liệu, hàm và lỗi): khớp 100% trên các tag được so; các chỗ Octave khác MATLAB ghi trong `triage.json`.
+- Sửa: arrayfun/cellfun trên ma trận 2 chiều (kết quả bị mất), factor trả số (không còn kiểu sym), optimget, intersect/union/setdiff/setxor trả chỉ số ia/ib và hướng kết quả như MATLAB, ismember(...,'rows'), containers.Map Count kiểu uint64, mã lỗi MATLAB (err.identifier) cho lỗi chỉ số, hàm không có, sai kích thước...
+- Hàm mới: hankel, compan, invhilb, pascal, rosser, wilkinson, realpow, maxk, mink, setxor, isstrprop, validatestring.
+- Dynare: bộ xử lý macro (@#define, @#for, @#if/@#ifdef/@#elseif/@#else, @#include, @#echo, @#error, @{...}, `dynare f -DN=3`).
+- Link chia sẻ gửi kèm mọi tệp mà tệp đang mở dùng tới (lớp, hàm, .mod, .csv).
+
 ## Bản tiếng Anh (từ 2.4.0)
 
 - Giao diện, thông báo, trợ giúp hàm (336 mục), hướng dẫn nhanh, phím tắt, giới thiệu và 31 tệp ví dụ (`examples/en/`) đều có bản tiếng Anh. Ngôn ngữ chọn theo `?lang=en|vi`, lựa chọn đã lưu, hoặc ngôn ngữ trình duyệt; nút **EN/VI** ở góc trên bên phải để chuyển.
@@ -103,7 +111,7 @@ Chạy tệp `.mod` theo cú pháp Dynare: mở tệp và bấm Run, hoặc gõ 
 - `initval` (trạng thái dừng giải số bằng Newton) hoặc `steady_state_model` (công thức đóng, có kiểm tra phần dư); `shocks` với `stderr`, phương sai, hiệp phương sai, `corr`.
 - Lệnh `steady`, `check` (trị riêng, điều kiện Blanchard–Kahn), `stoch_simul(order=1, irf, periods, drop, ar, nograph, noprint, nomoments, nocorr)` kèm danh sách biến: bảng hàm chính sách, mô men lý thuyết, phân rã phương sai, tương quan, tự tương quan, IRF theo cú sốc trực giao hóa (Cholesky), mô phỏng.
 - Kết quả trong `oo_` (`steady_state`, `dr.ghx`, `dr.ghu`, `dr.eigval`, `irfs`, `var`, `endo_simul`), `M_`, `options_`.
-- Khác Dynare: chỉ xấp xỉ bậc 1; `oo_.dr.ghx` là ma trận n×n theo thứ tự khai báo (Dynare dùng thứ tự DR và chỉ các biến trạng thái); chưa có `estimation`, `perfect_foresight`, `order=2`, macro `@#`, `histval`. Đạo hàm lấy chính xác bằng SymPy, nghiệm bằng QZ (Klein 2000).
+- Khác Dynare: chỉ xấp xỉ bậc 1; `oo_.dr.ghx` là ma trận n×n theo thứ tự khai báo (Dynare dùng thứ tự DR và chỉ các biến trạng thái); chưa có `estimation`, `perfect_foresight`, `order=2`, `histval`. Đạo hàm lấy chính xác bằng SymPy, nghiệm bằng QZ (Klein 2000).
 
 ## Symbolic Math, thống kê và Code Analyzer (từ 1.4.0)
 

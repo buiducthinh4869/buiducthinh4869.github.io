@@ -431,7 +431,7 @@ def _b_arrayfun2(f, *a, nargout=1):
                 return x.a.reshape(-1, order='F')[k]
             return _r(np.array([[_arr(x).reshape(-1, order='F')[k]]]))
         nout = max(nargout, 1)
-        res = [np.empty(shape, dtype=object) for _ in range(nout)]
+        res = [np.empty(shape, dtype=object, order='F') for _ in range(nout)]
         for k in range(n):
             r = _callf(f, *[elem(x, k) for x in args], nargout=nout)
             r = _multi(r, nout) if nout > 1 else (r,)
@@ -440,7 +440,7 @@ def _b_arrayfun2(f, *a, nargout=1):
         if uniform:
             outs = []
             for o in range(nout):
-                arr = np.empty(shape)
+                arr = np.empty(shape, order='F')
                 isb = n > 0
                 for k in range(n):
                     v = res[o].reshape(-1, order='F')[k]

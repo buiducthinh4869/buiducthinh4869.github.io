@@ -1869,7 +1869,7 @@ def _b_cellfun(f, *a, nargout=1):
     shape = cells[0].shape
     n = cells[0].size
     nout = max(nargout, 1)
-    res = [np.empty(shape, dtype=object) for _ in range(nout)]
+    res = [np.empty(shape, dtype=object, order='F') for _ in range(nout)]
     for k in range(n):
         vals = [c.reshape(-1, order='F')[k] for c in cells]
         r = call(*vals, nargout=nout)
@@ -1879,7 +1879,7 @@ def _b_cellfun(f, *a, nargout=1):
     if uniform:
         outs = []
         for o in range(nout):
-            arr = np.empty(shape)
+            arr = np.empty(shape, order='F')
             isb = True
             for k in range(n):
                 v = res[o].reshape(-1, order='F')[k]
@@ -1901,7 +1901,7 @@ def _b_arrayfun(f, *a, nargout=1):
     shape = arrs[0].shape
     n = arrs[0].size
     nout = max(nargout, 1)
-    res = [np.empty(shape, dtype=object) for _ in range(nout)]
+    res = [np.empty(shape, dtype=object, order='F') for _ in range(nout)]
     for k in range(n):
         vals = []
         for x, A in zip(args, arrs):
@@ -1914,7 +1914,7 @@ def _b_arrayfun(f, *a, nargout=1):
     if uniform:
         outs = []
         for o in range(nout):
-            arr = np.empty(shape)
+            arr = np.empty(shape, order='F')
             isb = n > 0
             for k in range(n):
                 v = res[o].reshape(-1, order='F')[k]

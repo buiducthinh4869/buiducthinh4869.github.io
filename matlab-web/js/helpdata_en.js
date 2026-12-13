@@ -52,7 +52,7 @@
     "Tệp và dữ liệu": "Files & data"
   };
   const SYN = {
-    "dynare": "dynare model_name | dynare model_name noclearall",
+    "dynare": "dynare model_name | dynare model_name noclearall | dynare model_name -DN=3",
     "readtable": "T = readtable('data.csv')",
     "writetable": "writetable(T, 'results.csv')",
     "fitlm": "mdl = fitlm(T, 'y ~ x1*x2 + group') | fitlm(X, y)",
@@ -69,6 +69,18 @@
     "enumeration": "classdef Colour\n  enumeration\n    Red, Green, Blue\n  end\nend\nc = Colour.Green; c == Colour.Green; char(c)\n[m, s] = enumeration('Colour')"
   };
   const DESC = {
+    "hankel": "Hankel matrix.",
+    "compan": "Companion matrix of the polynomial p.",
+    "invhilb": "Exact inverse of the Hilbert matrix.",
+    "pascal": "Pascal matrix.",
+    "rosser": "Rosser 8\u00d78 test matrix.",
+    "wilkinson": "Wilkinson test matrix.",
+    "realpow": "Power that errors if the result is complex.",
+    "maxk": "The k largest elements.",
+    "mink": "The k smallest elements.",
+    "setxor": "Elements in exactly one of the two sets.",
+    "isstrprop": "Tests the category of each character.",
+    "validatestring": "Matches text (abbreviated, case-insensitive) against a list of valid values.",
     "zeros": "Matrix of zeros.",
     "ones": "Matrix of ones.",
     "eye": "Identity matrix.",
@@ -261,7 +273,7 @@
     "spy": "Plot the nonzero pattern of a matrix.",
     "sprand": "Random sparse matrix.",
     "struct_array": "Struct array: every element has the same fields. Access s(i).f, collect with [s.f] or {s.f}, append with s(end+1).f = ..., delete with s(i) = [].",
-    "dynare": "Run model.mod from the Current Folder: var/varexo/parameters/model blocks (also model(linear), local variables #, any leads and lags)/initval/steady_state_model/shocks; steady, check, stoch_simul(order=1, irf, periods, drop, ar, nograph, noprint, nomoments, nocorr). Results in oo_ (steady_state, dr.ghx/ghu in declaration order, irfs, var) and M_. order=2 gives ghxx/ghxu/ghuu/ghs2, the risk-adjusted mean, generalized IRFs with replic and optional pruning; as in Dynare, leads beyond one period become auxiliary variables, so at second order the Jensen terms of shocks more than one period ahead are dropped (declare the auxiliary variables yourself if needed). Deterministic simulation: initval/endval + steady, shocks with periods/values, perfect_foresight_setup(periods=T) + perfect_foresight_solver (or simul(periods=T)), rplot; results in oo_.endo_simul. Bayesian estimation: varobs, an estimated_params block (beta_pdf, gamma_pdf, normal_pdf, uniform_pdf, inv_gamma_pdf, inv_gamma2_pdf; shock stderr), estimation(datafile='data.csv', mh_replic, mh_nblocks, mh_jscale, mh_drop, first_obs, nobs, prefilter, mode_compute=0): posterior mode, Metropolis-Hastings, HPD intervals, data density; results in oo_.posterior_mode/posterior_mean. Measurement errors: stderr on an observed variable (in shocks or estimated_params). Occasionally binding constraints (ZLB, borrowing limits): see occbin_solver.",
+    "dynare": "Macro processor: @#define, @#for/@#endfor, @#if/@#ifdef/@#ifndef/@#elseif/@#else/@#endif, @#include, @#echo, @#error, @{expression} substitution; command-line definitions -DNAME=value. Runs model.mod from the Current Folder: var/varexo/parameters/model blocks (also model(linear), local variables #, any leads and lags)/initval/steady_state_model/shocks; steady, check, stoch_simul(order=1, irf, periods, drop, ar, nograph, noprint, nomoments, nocorr). Results in oo_ (steady_state, dr.ghx/ghu in declaration order, irfs, var) and M_. order=2 gives ghxx/ghxu/ghuu/ghs2, the risk-adjusted mean, generalized IRFs with replic and optional pruning; as in Dynare, leads beyond one period become auxiliary variables, so at second order the Jensen terms of shocks more than one period ahead are dropped (declare the auxiliary variables yourself if needed). Deterministic simulation: initval/endval + steady, shocks with periods/values, perfect_foresight_setup(periods=T) + perfect_foresight_solver (or simul(periods=T)), rplot; results in oo_.endo_simul. Bayesian estimation: varobs, an estimated_params block (beta_pdf, gamma_pdf, normal_pdf, uniform_pdf, inv_gamma_pdf, inv_gamma2_pdf; shock stderr), estimation(datafile='data.csv', mh_replic, mh_nblocks, mh_jscale, mh_drop, first_obs, nobs, prefilter, mode_compute=0): posterior mode, Metropolis-Hastings, HPD intervals, data density; results in oo_.posterior_mode/posterior_mean. Measurement errors: stderr on an observed variable (in shocks or estimated_params). Occasionally binding constraints (ZLB, borrowing limits): see occbin_solver.",
     "syms": "Create symbolic variables (SymPy loads automatically on first use). Add real/positive/integer for assumptions; y(t) creates a symbolic function for dsolve.",
     "sym": "Exact symbolic number (0.1 → 1/10, sqrt(2) → sqrt(2)); sym('x',[n 1]) creates the vector x1…xn.",
     "solve": "Solve equations or systems. Several unknowns and one output give a struct with a field per unknown. Write equations with ==.",

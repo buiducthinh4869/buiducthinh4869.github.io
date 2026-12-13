@@ -1,0 +1,55 @@
+% Dai so tuyen tinh mo rong
+%% chol_lu
+A = [4 2 1; 2 5 3; 1 3 6];
+R = chol(A);
+emit('chol_tol', R)
+[L, U, P] = lu([1 2 3; 4 5 6; 7 8 10]);
+emit('lu_L_tol', L)
+emit('lu_U_tol', U)
+emit('lu_P', P)
+[L2, U2] = lu([1 2; 3 4]);
+emit('lu2_L_tol', L2)
+emit('lu2_U_tol', U2)
+%% qr
+[Q, R] = qr([1 2; 3 4; 5 6], 0);
+emit('qr_absR_tol', abs(R))
+emit('qr_orth_tol', Q' * Q)
+emit('qr_size', size(qr([1 2; 3 4; 5 6])))
+%% funcs
+B = [1 2; 0 3];
+emit('expm_tol', expm(B))
+emit('sqrtm_tol', sqrtm([4 1; 0 9]))
+emit('logm_tol', logm([2 0; 0 3]))
+emit('kron', kron([1 2; 3 4], [0 1; 1 0]))
+emit('trace', trace(magic(4)))
+emit('rank', rank(magic(4)))
+emit('det_tol', det(magic(3)))
+emit('inv_tol', inv([2 1; 1 3]))
+emit('pinv_tol', pinv([1 2; 2 4; 3 6]))
+emit('norm2_tol', norm([1 2; 3 4]))
+emit('normfro_tol', norm([1 2; 3 4], 'fro'))
+emit('norminf', norm([1 -2; 3 4], Inf))
+emit('norm1', norm([1 -2; 3 4], 1))
+emit('normv', norm([3 4]))
+emit('normvinf', norm([3 -4 1], Inf))
+emit('svd_tol', svd([1 2; 3 4; 5 6]))
+emit('eigsym_tol', eig([2 1; 1 2]))
+emit('triu1', triu(magic(4), 1))
+emit('tril_m1', tril(magic(4), -1))
+emit('diagk', diag([1 2 3], 1))
+emit('diagget', diag(magic(4), -1))
+emit('cross', cross([1 2 3], [4 5 6]))
+emit('dot', dot([1 2 3], [4 5 6]))
+emit('dotm', dot([1 2; 3 4], [1 1; 1 1]))
+emit('mldiv_ls_tol', [1 1; 1 2; 1 3] \ [1; 2; 2])
+emit('mrdiv_tol', [1 2] / [1 2; 3 4])
+emit('null1_tol', abs(null([1 1])))
+emit('cond2_tol', cond([1 2; 3 4]))
+emit('vander', vander([1 2 3]))
+emit('toeplitz', toeplitz([1 2 3]))
+emit('toeplitz2', toeplitz([1 2 3], [1 5 6]))
+emit('hankel', hankel([1 2 3]))
+emit('hilb_tol', hilb(3))
+emit('mpower', [1 1; 1 0]^5)
+emit('mpower_neg_tol', [2 0; 0 4]^-1)
+emit('compan', compan([1 2 3]))

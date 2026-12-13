@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '2.4.1';
+  const APP_VERSION = '2.5.0';
   const DISCLAIMER_VERSION = '1';
   const VQ = '?v=' + APP_VERSION;
   const $ = (s, r) => (r || document).querySelector(s);
@@ -1214,11 +1214,28 @@
     const t = activeTab();
     if (!t || t.kind !== 'file') { appendOut(L('Chia sẻ link: hãy mở tệp cần chia sẻ trong Editor.\n', 'Share link: open the file to share in the Editor.\n'), 'info'); return; }
     if (typeof CompressionStream === 'undefined') { appendOut(L('Trình duyệt này chưa hỗ trợ nén (CompressionStream); hãy dùng Chrome, Edge hoặc Firefox mới.\n', 'This browser does not support compression (CompressionStream); use a recent Chrome, Edge or Firefox.\n'), 'err'); return; }
-    const payload = JSON.stringify({ n: t.name.split('/').pop(), t: currentText(t.name) });
+    // the open file plus every text file it uses (by name), followed transitively
+    const main = t.name;
+    const textOf = (n) => (n === main || (state.docs[n] && isDirty(n))) ? currentText(n) : (state.files[n] && state.files[n].text);
+    const cands = Object.keys(state.files).filter(n => n !== main && typeof state.files[n].text === 'string' && !isBin(n) && state.files[n].text.length < 200000);
+    const used = [main], seen = new Set([main]);
+    for (let q = 0; q < used.length; q++) {
+      const src = textOf(used[q]) || '';
+      // names in code only: drop comments and string literals (a quote after a name, ) or ] is a transpose)
+      const code = src.split('\n').map(l => l.replace(/(^|[\s([{=,;:+\-*/<>~&|])('[^'\n]*'|"[^"\n]*")/g, '$1 ').replace(/%.*$/, '').replace(/\/\/.*$/, '')).join('\n');
+      for (const n of cands) {
+        if (seen.has(n)) continue;
+        const base = n.split('/').pop(), stem = base.replace(/\.\w+$/, '');
+        const re = new RegExp('(^|[^\\w.])' + stem.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^\\w]|$)');
+        if (src.includes(base) || re.test(code)) { seen.add(n); used.push(n); }
+      }
+    }
+    const payload = used.length === 1 ? JSON.stringify({ n: main.split('/').pop(), t: currentText(main) })
+      : JSON.stringify({ v: 2, o: main.split('/').pop(), f: used.map(n => [n.split('/').pop(), textOf(n)]) });
     const enc = b64u(await gz(payload, 'c'));
     const url = location.origin + location.pathname + '#code=' + enc;
     if (url.length > 60000) { appendOut(L('Tệp quá dài để đưa vào một đường link (giới hạn khoảng 60 000 ký tự sau khi nén). Hãy gửi tệp .m trực tiếp.\n', 'The file is too long for a link (about 60,000 characters after compression). Send the .m file instead.\n'), 'err'); return; }
-    try { await navigator.clipboard.writeText(url); appendOut(L(`Đã sao chép link chia sẻ ${t.name} vào clipboard (${url.length} ký tự). Người nhận mở link sẽ thấy tệp trong Current Folder; code nằm trong link, không được tải lên máy chủ nào.\n`, `Copied a share link for ${t.name} to the clipboard (${url.length} characters). Whoever opens it gets the file in their Current Folder; the code travels inside the link and is not uploaded to any server.\n`), 'info'); }
+    try { await navigator.clipboard.writeText(url); appendOut(L(`Đã sao chép link chia sẻ ${t.name}${used.length > 1 ? ' cùng ' + (used.length - 1) + ' tệp nó dùng (' + used.slice(1).map(n => n.split('/').pop()).join(', ') + ')' : ''} vào clipboard (${url.length} ký tự). Người nhận mở link sẽ thấy tệp trong Current Folder; code nằm trong link, không được tải lên máy chủ nào.\n`, `Copied a share link for ${t.name}${used.length > 1 ? ' and ' + (used.length - 1) + ' file(s) it uses (' + used.slice(1).map(n => n.split('/').pop()).join(', ') + ')' : ''} to the clipboard (${url.length} characters). Whoever opens it gets the file in their Current Folder; the code travels inside the link and is not uploaded to any server.\n`), 'info'); }
     catch (e) { appendOut(L('Link chia sẻ (sao chép thủ công):\n', 'Share link (copy it by hand):\n') + url + '\n', 'info'); }
   }
   async function loadSharedFromHash() {
@@ -1227,10 +1244,22 @@
     try {
       const txt = new TextDecoder().decode(await gz(unb64u(m[1]), 'd'));
       const o = JSON.parse(txt);
-      let n = String(o.n || 'shared.m').replace(/[^\w.\-]/g, '_');
-      if (!/\.(m|mod)$/.test(n)) n += '.m';
-      if (state.files[n] && currentText(n) !== o.t) { const b = n.replace(/(\.\w+)$/, ''); const ext = n.slice(b.length); let k = 1; while (state.files[`${b}_${k}${ext}`]) k++; n = `${b}_${k}${ext}`; }
-      if (!state.files[n]) { state.files[n] = { text: o.t }; state.saved[n] = o.t; state.fsVersion++; persistAll(); renderFiles(); }
+      const clean = (x) => String(x || 'shared.m').replace(/[^\w.\-]/g, '_');
+      const list = Array.isArray(o.f) ? o.f.filter(e => Array.isArray(e) && typeof e[1] === 'string').map(e => [clean(e[0]), e[1]]) : [[clean(o.n), String(o.t || '')]];
+      if (!/\.(m|mod)$/.test(list[0][0]) && !Array.isArray(o.f)) list[0][0] += '.m';
+      let n = Array.isArray(o.f) ? clean(o.o) : list[0][0];
+      const clash = list.filter(([fn, tx]) => state.files[fn] && currentText(fn) !== tx).map(e => e[0]);
+      if (clash.length && list.length > 1 && !confirm(L(`Link chia sẻ chứa tệp trùng tên với tệp của bạn: ${clash.join(', ')}. Ghi đè?\n(Hủy: giữ tệp của bạn, chỉ thêm các tệp chưa có.)`, `The shared link has files with the same names as yours: ${clash.join(', ')}. Overwrite them?\n(Cancel: keep your files and add only the missing ones.)`))) {
+        for (const [fn, tx] of list) if (!state.files[fn]) { state.files[fn] = { text: tx }; state.saved[fn] = tx; }
+      } else if (list.length > 1) {
+        for (const [fn, tx] of list) { state.files[fn] = { text: tx }; state.saved[fn] = tx; if (state.docs[fn]) state.docs[fn].setValue(tx); }
+      } else {
+        const tx = list[0][1];
+        if (state.files[n] && currentText(n) !== tx) { const bb = n.replace(/(\.\w+)$/, ''); const ext = n.slice(bb.length); let k = 1; while (state.files[`${bb}_${k}${ext}`]) k++; n = `${bb}_${k}${ext}`; }
+        if (!state.files[n]) { state.files[n] = { text: tx }; state.saved[n] = tx; }
+      }
+      state.fsVersion++; persistAll(); renderFiles();
+      if (list.length > 1) appendOut(L(`Link chứa ${list.length} tệp: ${list.map(e => e[0]).join(', ')}.\n`, `The link holds ${list.length} files: ${list.map(e => e[0]).join(', ')}.\n`), 'info');
       openFile(n);
       history.replaceState(null, '', location.pathname + location.search);
       appendOut(L(`Đã mở ${n} từ link chia sẻ. Hãy đọc code trước khi chạy.\n`, `Opened ${n} from a shared link. Read the code before you run it.\n`), 'info');

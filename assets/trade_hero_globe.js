@@ -33,7 +33,7 @@
     "  vUv = vec2((ll.x + 180.) / 360., (ll.y + 90.) / 180.); vZ = ps.z;",
     "  gl_Position = projectionMatrix * modelViewMatrix * vec4(mix(ps, pf, uMorph), 1.); }"].join("\n");
   var FS_E = "uniform sampler2D uTex; uniform float uMorph, uHz; varying vec2 vUv; varying float vZ;\n" +
-    "void main() { vec4 c = texture2D(uTex, vUv); float rim = mix(smoothstep(uHz - .02, uHz + .5, vZ), 1., uMorph); gl_FragColor = vec4(c.rgb * mix(.55, 1., rim), 1.); }";
+    "void main() { vec4 c = texture2D(uTex, vUv); float rim = mix(smoothstep(uHz - .02, uHz + .5, vZ), 1., uMorph); gl_FragColor = vec4(c.rgb * mix(.85, 1., rim), 1.); }";
   var VS_D = SPH + [
     "uniform highp sampler2D uR; uniform mat3 uRot; uniform float uT, uMix, uMorph, uLon0, uHz, uFoc, uDpr, uFade, uSz2;",
     "in float aRoute, aPhase, aSpeed, aA0, aA1, aE, aI, aSz; in vec3 aCol; out vec4 vC;",

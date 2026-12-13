@@ -13,20 +13,20 @@
   // Okabe-Ito based, lightened for the dark ocean (contrast 6.1 to 13.2 against #0d1b26; min dE76 10.6 under
   // deutan, protan and tritan simulation; see notes_hero.md). Round 2: the two largest groups sit on opposite sides of
   // the colour wheel: machinery and electronics sky blue, fuels orange (metals took the yellow).
-  X.GCOL = ["#33c08d", "#e69f00", "#e48bbd", "#f0e442", "#56b4e9", "#8f8cff", "#d9d2c3"];
+  X.GCOL = ["#0e7f5c", "#b35f00", "#b8407f", "#7a6a00", "#1f6fb0", "#5a4ac4", "#5e5a52"];   // version B: dark enough for light land
   // land: five quiet blue-grey tones (political colouring, data/trade_hero/country_tone.json); the lightest has
   // contrast 3.3 against the darkest dot colour. Exports: one hue, log scale.
-  X.TONES = ["#24272a", "#282b2d", "#2e3134", "#323538", "#3a3d40"];
-  X.EXPR = ["#1e2225", "#2f5a5c"];
-  X.SELF = "#4a4e52";   // land of the chosen countries: one step lighter than the lightest tone, still darker than every dot colour
+  X.TONES = ["#ebe6da", "#e5dfd1", "#efeadf", "#e1dccf", "#e8e2d5"];
+  X.EXPR = ["#ece7dc", "#5f9799"];
+  X.SELF = "#d6cebc";   // land of the chosen countries: one step lighter than the lightest tone, still darker than every dot colour
   // change: blue = rose, orange = fell (safe for colour blindness), grey near zero
-  X.DIV = d3.scaleLinear().domain([-0.6, -0.3, 0, 0.3, 0.6]).range(["#f28e2b", "#c98a5a", "#8d98a3", "#5d9ccc", "#3f8fe0"]).clamp(true);
-  X.LCOL = ["#f4f1e8", "#e8a33d", "#56b4e9", "#cc79a7", "#33c08d", "#8f8cff"];   // key lines of a shock (index chart and globe)
-  X.TARGET = "#ff4b4b"; X.COMP = "#f4f1e8"; X.REF = "#6c7883";
-  // version A: a dark globe in warm ink on the paper of the page
-  X.OCEAN = "#15181b"; X.SPACE = "#faf9f5"; X.LAND = "#24282b"; X.BORDER = "#8c8a84"; X.NAME = "#d9d4c8"; X.SHARE = "#9cc3d6";
+  X.DIV = d3.scaleLinear().domain([-0.6, -0.3, 0, 0.3, 0.6]).range(["#c25e00", "#a87650", "#8a8f93", "#3f7fb5", "#1f5fb0"]).clamp(true);
+  X.LCOL = ["#23272b", "#a8650a", "#1f6fb0", "#a8457f", "#0e7f5c", "#5a4ac4"];   // key lines of a shock (index chart and globe)
+  X.TARGET = "#d62f2f"; X.COMP = "#23272b"; X.REF = "#8a8f93";
+  // version B: a light globe (sea in the site's pale blue, land in paper tones) on the paper of the page
+  X.OCEAN = "#d5e2e8"; X.SPACE = "#faf9f5"; X.LAND = "#ebe6da"; X.BORDER = "#b3ac9c"; X.NAME = "#5e5a52"; X.SHARE = "#2f6f8a";
   // overlay on the globe: light strokes, dark halo, background routes, flash, land without exports
-  X.OVL = "#f4f1e8"; X.OVD = "rgba(8,17,24,.95)"; X.HALO = "#dfe6ea"; X.BGR = "#a9bccb"; X.FLASH = "#fff1e6"; X.NOEX = "#191c1f";
+  X.OVL = "#23272b"; X.OVD = "rgba(250,249,245,.95)"; X.HALO = "#23272b"; X.BGR = "#6b6f72"; X.FLASH = "#d62f2f"; X.NOEX = "#e2ddd0";
   X.INK = "#23272b";
   // a colour drawn in a chart on the page (look back, shock index); identity on the dark stage
   X.GCOLP = ["#0e7f5c", "#b35f00", "#b8407f", "#7a6a00", "#1f6fb0", "#5a4ac4", "#5e5a52"];
@@ -218,7 +218,7 @@
         boxes.push(bx);
         tx.save(); tx.translate(x0, c[1]); tx.scale(1 / cs, 1);
         tx.textBaseline = "middle"; tx.textAlign = "left"; tx.lineJoin = "round";
-        tx.globalAlpha = 0.9; tx.lineWidth = fs * 0.3; tx.strokeStyle = "rgba(8, 17, 24, 0.9)"; tx.strokeText(name, 0, 0);
+        tx.globalAlpha = 0.9; tx.lineWidth = fs * 0.3; tx.strokeStyle = "rgba(239, 234, 223, 0.9)"; tx.strokeText(name, 0, 0);
         tx.fillStyle = X.NAME; tx.fillText(name, 0, 0);
         tx.restore();
       });

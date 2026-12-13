@@ -2054,3 +2054,6 @@ html:not(.js) .tl-lab { display: none; }
 .th-hero .th-qbar { fill: #6b8fa3; }
 .th-hero .th-rt { background: #ebe8df; }
 .th-hero .th-retry { color: #23272b; border-color: #d3cec2; }
+/* version B: callouts on a light globe */
+.th-hero .th-lab { color: #23272b; background: rgba(250, 249, 245, 0.94); border-left-color: #23272b; box-shadow: 0 0 0 1px #e4e1d8; }
+.th-hero .th-lab span { color: #4a4f53; }

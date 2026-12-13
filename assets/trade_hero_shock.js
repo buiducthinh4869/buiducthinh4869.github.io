@@ -41,7 +41,7 @@
   var DEFPOST = { s301: 2019, covid: 2020, rus: 2023, chip: 2023 };
   var LABS = { s301: ["CHN", "USA", "MEX", "VNM"], rus: ["RUS", "IND", "CHN", "DEU"], chip: ["CHN", "USA", "KOR", "TWN"] };
   var SHORT = { en: ["Food", "Fuels, chemicals", "Textiles", "Metals", "Machinery", "Transport", "Other"], vi: ["Nông sản", "Nhiên liệu, hóa chất", "Dệt may", "Kim loại", "Máy móc", "Vận tải", "Khác"] };
-  var NEW = "#5b6773", BG = "#56616b";   // BG darker than the 0 % grey of the change scale
+  var NEW = "#6b6f72", BG = "#a39d8f";   // BG darker than the 0 % grey of the change scale
   var SH = X.SHK = { step: 0, id: null, mode: "chg", yrs: {} };
   var fig = X.fig || document.querySelector(".th-fig"), modeEl = fig && fig.querySelector(".th-mode");
   if (!fig) return;

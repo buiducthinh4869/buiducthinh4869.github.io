@@ -123,7 +123,7 @@
       var es = land.mode === "exp" ? G.expScale(land.y) : null, CX = (T.C && T.C.X) || {}, yi = land.y - X.Y0;
       feats.forEach(function (f, i) {
         var k = f.properties.k, c;
-        if (es) { var v = CX[k] && CX[k][yi]; c = v > 0 ? es.f(Math.max(v, 1e5)) : X.LAND; }
+        if (es) { var v = CX[k] && CX[k][yi]; c = v > 0 ? es.f(Math.max(v, 1e5)) : "#121c22"; }
         else c = (G.landFill && G.landFill(k)) || (G.selFill && G.selFill.indexOf(k) >= 0 ? X.SELF : X.TONES[(toneOf[k] || 0) % 5]);
         tx.fillStyle = c; tx.fill(paths[i]);
       });
@@ -382,13 +382,12 @@
       return null;
     }
     // country outlines on the overlay: the hovered one (light), the chosen ones (their colour over a dark edge)
-    function outline(iso, col, w, under) {
+    function outline(iso, col, w) {
       (fIdx[iso] || []).forEach(function (fi) {
         var g = feats[fi].geometry, polys = g.type === "Polygon" ? [g.coordinates] : g.coordinates;
         polys.forEach(function (c) {
           c.forEach(function (ring) {
             var segs = project(ring);
-            if (under) { ctx.strokeStyle = "rgba(8, 17, 24, 0.95)"; ctx.lineWidth = w + 1.5; stroke(segs, 0.55); }
             ctx.strokeStyle = col; ctx.lineWidth = w; stroke(segs, 0.55);
           });
         });
@@ -438,8 +437,9 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
       drawn = [];
       bgRoutes();
-      selSet.forEach(function (s) { outline(s[0], s[1], 1.5, true); });
-      if (hovIso) outline(hovIso, "#f4f1e8", 1.6, false);
+      selSet.forEach(function (s) { outline(s[0], "rgba(8,17,24,.95)", 3); });
+      selSet.forEach(function (s) { outline(s[0], s[1], 1.5); });
+      if (hovIso) outline(hovIso, "#f4f1e8", 1.6);
       if (reduced) staticLines();
       drawArcs(now);
       fx = fx.filter(function (e) { return now - e.t0 < e.dur; });

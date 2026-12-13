@@ -74,13 +74,21 @@
   // readable) and an outline in each country's chip colour over a thin dark edge, in 3D and 2D; updated at once
   T.add({ h_sel: "Outlined: countries you selected" }, { h_sel: "Có viền: các nước bạn đã chọn" });
   X.selInit = function (G) {
+    var was = "";
     function upd() {
-      var cs = T.st.cs && T.st.cs.length ? T.st.cs.slice() : ["VNM"];
+      var cs = ["VNM"].concat((T.st.cs || []).filter(function (c) { return c !== "VNM"; })), j = cs.join();
+      if (j === was) return;
+      was = j; X.selCs = cs;
       G.setSel(cs.map(function (c) { return [c, T.ccol(c)]; })); G.selFill = cs; G.repaint(); drawKey();
     }
     T.on("cs", upd); T.on("c", upd); upd();
   };
-  X.selRows = function (k) { var p = T.el("p", "th-ksel"); p.appendChild(T.el("i")); p.appendChild(document.createTextNode(T.t("h_sel"))); k.appendChild(p); };
+  X.selRows = function (k) {
+    var p = T.el("p", "th-ksel"), i = T.el("i");
+    i.style.borderColor = T.ccol((X.selCs || ["VNM"])[0]);
+    if (landMode === "exp") i.style.background = "transparent";
+    p.appendChild(i); p.appendChild(document.createTextNode(T.t("h_sel"))); k.appendChild(p);
+  };
   X.yearText = function (t) { yearEl.textContent = t; };
 
   // ---------------------------------------------------------------- scenes
@@ -106,10 +114,11 @@
     G.cv.setAttribute("aria-label", T.t("h_alt", { y: spec.y }));
     G.setLand(landMode, spec.y);
     var live = function () { return sceneKey === key; };
+    if (spec.kind !== "k") G.setShare(null);   // product shares belong to the explore step only
     if (spec.kind === "shock") return X.SHK.scene(G, spec, live);
     yearEl.textContent = spec.y;
     if (spec.kind === "k") return X.showK ? X.showK(G, spec) : Promise.resolve();
-    G.setLabels(labelsAll(spec.y)); G.setArcs([]); G.setShare(null);
+    G.setLabels(labelsAll(spec.y)); G.setArcs([]);
     if (landMode === "exp") drawKey();
     return X.flows(spec.y).then(function (f) {
       if (!live()) return;
@@ -148,7 +157,7 @@
     if (!G || step === X.step) return;
     stopPlay();
     var was = X.step; X.step = step;
-    T.tip.hide(); G.hover(null);
+    T.tip.hide(); G.hover(null); if (G.focused()) G.focus(null);
     panels.forEach(function (p) { p.hidden = +p.getAttribute("data-step") !== step; });
     nav.querySelectorAll("button").forEach(function (b, i) { b.setAttribute("aria-current", i === step ? "step" : "false"); });
     ctl.prev.disabled = step === 0; ctl.next.disabled = step === NSTEP - 1;
@@ -206,7 +215,7 @@
   skip.addEventListener("click", function () { go(6); });
   // arrow keys while focus is inside the hero (not in a field, a list or a slider)
   fig.addEventListener("keydown", function (ev) {
-    if (ev.altKey || ev.ctrlKey || ev.metaKey || ev.target.closest("input, select, textarea, [role=slider]")) return;
+    if (ev.defaultPrevented || ev.altKey || ev.ctrlKey || ev.metaKey || ev.target.closest("input, select, textarea, [role=slider], [data-time]")) return;
     if (ev.key === "ArrowRight") { ev.preventDefault(); go(X.step + 1); }
     else if (ev.key === "ArrowLeft") { ev.preventDefault(); go(X.step - 1); }
   });

@@ -22,7 +22,7 @@
     lk_tap: "Tap a point to see its name. Tap it again to see its flows on the globe.",
     lk_tip_s: "SPP percentile before:", lk_tip_x: "Exports in {a}:", lk_tip_d: "World share {a} → {b}:",
     lk_q: "Share of positions that gained world export share, by fifth of SPP percentile", lk_qn: "n = {n}",
-    lk_note: "The points crowd to the right because only the {n} largest positions are kept (exports in {a} of US$ 1 million or more), and large positions tend to have a high SPP. The percentile is computed among all positions, so the five columns hold unequal numbers of points."
+    lk_note: "{k} of the {n} points have an SPP percentile of 80 or more. Only the largest positions are drawn, at most 2,000, each with exports of US$ 1 million or more in {a}. The percentile is computed among all positions, so the five columns hold unequal numbers of points."
   }, {
     lk_s301: "Section 301", lk_covid: "COVID-19", lk_rus: "Nga", lk_chip: "Chip", lk_tabs: "Cú sốc",
     lk_pre: "Năm trước", lk_post: "Năm sau",
@@ -34,7 +34,7 @@
     lk_tap: "Chạm vào một điểm để xem tên. Chạm lần nữa để xem các luồng của nó trên quả cầu.",
     lk_tip_s: "Phân vị SPP trước cú sốc:", lk_tip_x: "Xuất khẩu năm {a}:", lk_tip_d: "Thị phần thế giới {a} → {b}:",
     lk_q: "Tỷ lệ vị thế tăng thị phần xuất khẩu thế giới, theo từng phần năm của phân vị SPP", lk_qn: "n = {n}",
-    lk_note: "Các điểm dồn về bên phải vì chỉ giữ {n} vị thế lớn nhất (xuất khẩu năm {a} từ 1 triệu US$ trở lên), và vị thế lớn thường có SPP cao. Phân vị được tính trong toàn bộ vị thế, nên năm cột có số điểm khác nhau."
+    lk_note: "{k} trên {n} điểm có phân vị SPP từ 80 trở lên. Chỉ vẽ các vị thế lớn nhất, tối đa 2.000, mỗi vị thế xuất khẩu từ 1 triệu US$ trở lên năm {a}. Phân vị được tính trong toàn bộ vị thế, nên năm cột có số điểm khác nhau."
   });
   var fig = X.fig || document.querySelector(".th-fig"), card = fig && fig.querySelector('.th-step[data-step="5"]');
   if (!card) return;
@@ -128,7 +128,7 @@
     ax.append("text").attr("class", "th-axl th-axs").attr("x", lx).attr("y", R.y0 - (ph ? 48 : 34) + 13 * (nl + 1)).text(T.t("lk_size", { a: S.pre }));
     var k = dy.filter(function (v) { return v > 0; }).length, vn = L.pts.filter(function (q) { return q.p[0] === "VNM"; }), nv = vn.length, kv = vn.filter(function (q) { return q.dy > 0; }).length;
     capEl.textContent = T.t(nv ? "lk_cap" : "lk_cap0", { n: T.nf(L.pts.length, 0), k: T.nf(k, 0), a: a, b: b, kv: T.nf(kv, 0), nv: T.nf(nv, 0) });
-    noteEl.textContent = T.t("lk_note", { n: T.nf(L.pts.length, 0), a: S.pre });
+    noteEl.textContent = T.t("lk_note", { k: T.nf(L.q[4].n, 0), n: T.nf(L.pts.length, 0), a: S.pre });
     X.yearText(a + " → " + b);
     X.setKey([["p", T.t("h_col")]].concat(X.G.map(function (g, i) { return ["dot", X.GCOL[i], X.gname(i)]; })).concat([["p", T.t(X.touch() ? "lk_tap" : "lk_click"), 1]]));
   }

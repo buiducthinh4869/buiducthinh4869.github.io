@@ -1929,7 +1929,7 @@ html:not(.js) .tl-lab { display: none; }
 .th-kf { margin: 0.5rem 0 0.2rem; color: #f4f1e8; }
 .th-allf { font-size: 0.76rem; padding: 0.15rem 0.55rem; margin-left: 0.3rem; cursor: pointer; }
 .th-ksel { display: inline-flex; align-items: center; gap: 0.35rem; margin: 0.3rem 0 0.1rem; color: #dfe6ea; }
-.th-ksel i { width: 14px; height: 10px; display: inline-block; border: 1.5px solid #f4f1e8; box-shadow: 0 0 0 1px #081118; background: #414e57; }
+.th-ksel i { width: 14px; height: 10px; display: inline-block; border: 1.5px solid #f4f1e8; box-shadow: 0 0 0 1px #081118; background: #46535c; }
 .th-play { display: flex; align-items: center; gap: 0.35rem; margin: 0.4rem 0 0.6rem; }
 .th-play .se-btn { font-size: 0.82rem; padding: 0.25rem 0.65rem; cursor: pointer; }
 .th-py { font-family: var(--serif); font-size: 1.2rem; margin-left: 0.3rem; font-variant-numeric: tabular-nums; }

@@ -41,7 +41,7 @@
   var DEFPOST = { s301: 2019, covid: 2020, rus: 2023, chip: 2023 };
   var LABS = { s301: ["CHN", "USA", "MEX", "VNM"], rus: ["RUS", "IND", "CHN", "DEU"], chip: ["CHN", "USA", "KOR", "TWN"] };
   var SHORT = { en: ["Food", "Fuels, chemicals", "Textiles", "Metals", "Machinery", "Transport", "Other"], vi: ["Nông sản", "Nhiên liệu, hóa chất", "Dệt may", "Kim loại", "Máy móc", "Vận tải", "Khác"] };
-  var NEW = "#5b6773", BG = "#8d98a3";
+  var NEW = "#5b6773", BG = "#56616b";   // BG darker than the 0 % grey of the change scale
   var SH = X.SHK = { step: 0, id: null, mode: "chg", yrs: {} };
   var fig = X.fig || document.querySelector(".th-fig"), modeEl = fig && fig.querySelector(".th-mode");
   if (!fig) return;
@@ -124,7 +124,7 @@
     T.spread(labs, 23, m.t + 4, H - m.b + 6).forEach(function (L2) {
       var o = L2.o, a = o.v[yi(p)], b = o.v[yi(q)], g = sv.append("text").attr("class", "th-ilab").attr("x", W - m.r + 6).attr("y", L2.ly - 2);
       g.append("tspan").attr("fill", o.col).attr("class", "th-iln").text(o.name);
-      g.append("tspan").attr("x", W - m.r + 6).attr("dy", 11).text(X.m(b) + " · " + X.sg(chg(a, b), 0));
+      g.append("tspan").attr("x", W - m.r + 6).attr("dy", 11).text(q + ": " + X.m(b).replace("US$ ", "$") + " · " + X.sg(chg(a, b), 0));
     });
   }
   function draw(flash) {
@@ -141,19 +141,27 @@
     X.show({ kind: "shock", id: SH.id, pre: p, post: q, mode: SH.mode, y: y, flash: !!flash, ms: 600 });
   }
   SH.draw = draw;
+  // hero_index.json loads with the first shock step (not on page load)
+  var ixP = null;
   SH.enter = function (step) {
     SH.step = step; SH.id = SID[step];
-    if (!SH.yrs[SH.id]) SH.yrs[SH.id] = [S().pre, DEFPOST[SH.id]];
-    X.moreRoutes().then(function () { if (SH.step === step && X.step === step) draw(true); }, function () { draw(true); });
+    ixP = ixP || X.load("hero_index").then(function (d) { X.IX = d; });
+    Promise.all([ixP, X.moreRoutes()]).then(function () {
+      if (SH.step !== step || X.step !== step) return;
+      if (!SH.yrs[SH.id]) SH.yrs[SH.id] = [S().pre, DEFPOST[SH.id]];
+      draw(true);
+    }, function (e) { T.warn(e); });   // the step stays empty and the failure goes to the console
   };
   // a year from the page bar: after pre -> the year after (shown as After unless Change), else the year before
+  function ok() { return X.step >= 1 && X.step <= 4 && SH.id && X.IX && SH.yrs[SH.id]; }
   SH.onYear = function (y) {
+    if (!ok()) return;
     var yr = SH.yrs[SH.id].slice();
     if (y > yr[0]) { yr[1] = y; if (SH.mode === "pre") SH.mode = "post"; } else { yr[0] = y; SH.mode = "pre"; }
     SH.yrs[SH.id] = yr; draw(false);
   };
-  T.onLang(function () { if (X.step >= 1 && X.step <= 4 && SH.id) draw(false); });
-  window.addEventListener("resize", function () { if (X.step >= 1 && X.step <= 4 && SH.id) chart(lines(), SH.yrs[SH.id][0], SH.yrs[SH.id][1]); });
+  T.onLang(function () { if (ok()) draw(false); });
+  window.addEventListener("resize", function () { if (ok()) chart(lines(), SH.yrs[SH.id][0], SH.yrs[SH.id][1]); });
 
   // ---------------------------------------------------------------- globe
   function arcW(v, u) { return Math.min(16, 1 + 0.55 * Math.sqrt(Math.max(0, v) / u)); }

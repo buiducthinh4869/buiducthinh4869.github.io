@@ -77,7 +77,7 @@
       var top = rows.slice().sort(function (p, q) { return q.s - p.s; }).filter(function (r) { return r.i !== act(); }).slice(0, 3);
       var vn = rows.filter(function (r) { return r.i === act(); });
       G.setLabels(top.concat(vn).map(function (r) { return { iso: r.i, h: T.cname(r.i), s: T.pct(r.s, 1) }; }));
-      X.setKey([["dot", X.GCOL[g], X.gname(g)], ["grad", [X.LAND, X.SHARE], [], T.t(imp() ? "ex_iline" : "ex_line")], ["p", T.t("h_unitk", { u: X.m(u) }), 1]]);
+      X.setKey([["dot", X.GCOL[g], X.gname(g)]].concat(G.land() === "exp" ? [] : [["grad", [X.LAND, X.SHARE], [], T.t(imp() ? "ex_iline" : "ex_line")]]).concat([["p", T.t("h_unitk", { u: X.m(u) }), 1]]));
       X.flK = fl;
     }).catch(function (e) { T.warn(e); });
   };
@@ -126,7 +126,7 @@
     function lab() { all.textContent = T.t("ex_all"); all.setAttribute("aria-pressed", String(!Pn.k)); cur.textContent = Pn.k ? Pn.k + " · " + T.pshort(Pn.k, 60) : ""; if (srch._relabel) srch._relabel(); }
     Pn.lab = lab; lab();
     T.onLang(function () { lab(); refresh(true); });
-    T.on("k", function (k) { Pn.k = k; if (X.go && X.step !== 6) X.go(6); refresh(true); });
+    T.on("k", function (k) { Pn.k = k; refresh(true); });
     T.on("tm", function () { refresh(true); });
     T.on("cs", function () { refresh(true); }); T.on("c", function () { refresh(true); });
     Pn.tb = T.timebar(fig, { id: "sky", min: X.Y0, max: X.Y1, onChange: function (st, why) {

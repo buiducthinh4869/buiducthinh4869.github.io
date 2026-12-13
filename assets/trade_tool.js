@@ -30,7 +30,7 @@
   });
   function yi(y) { return T.Y.indexOf(+y); }
   function axisStyle(g) { g.selectAll("path").attr("stroke", T.RULE); g.selectAll("line").attr("stroke", T.RULE); g.selectAll("text").attr("fill", T.MUTED).attr("font-size", 11); }
-  function go(k) { T.setProduct(k); var s = document.querySelector('[data-ta="sky"]'); if (s) s.scrollIntoView({ behavior: T.reduced() ? "auto" : "smooth" }); }
+  function go(k) { T.setProduct(k); if (T.H && T.H.go) T.H.go(6); var s = document.querySelector('[data-ta="sky"]'); if (s) s.scrollIntoView({ behavior: T.reduced() ? "auto" : "smooth" }); }
   function bn(v) { return T.usd(v); }   // v in thousand US$
 
   T.mount("tool", ["choke", "shock"], function (fig, CH, SH) {

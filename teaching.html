@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/style.css?v=20261213t">
+<link rel="stylesheet" href="assets/style.css?v=20261213x">
 </head>
 <body>
 <header class="site-header">
@@ -30,10 +30,29 @@
   <p class="page-lede"><span data-l="en">Teaching Assistant to Dr. Do Ngoc Kien, Policy Impact Evaluation (QLY802), School of Economics and Public Management, Foreign Trade University. Slides are condensed from the course lectures; paper presentations are my own.</span><span data-l="vi" lang="vi">Trợ giảng cho TS. Đỗ Ngọc Kiên, học phần Đánh giá tác động chính sách (QLY802), Trường Kinh tế và Quản lý công, Trường Đại học Ngoại thương. Slide được rút gọn từ bài giảng của học phần; các bài trình bày paper do tôi thực hiện.</span></p>
   <figure class="tl-fig">
     <p class="small tl-kick"><span data-l="en">Simulation</span><span data-l="vi" lang="vi">Mô phỏng</span></p>
-    <h2 class="tl-title"><span data-l="en">One group of people, six ways to compare them</span><span data-l="vi" lang="vi">Một nhóm người, sáu cách so sánh</span></h2>
-    <p class="at-how"><span data-l="en">Each dot is one of 300 simulated people. You set the true effect of a treatment; each design decides who is treated and how the groups are compared. The estimate, the truth and the gap between them update as you switch designs or move the sliders.</span><span data-l="vi" lang="vi">Mỗi chấm là một trong 300 người giả lập. Bạn đặt tác động thật của một can thiệp; mỗi thiết kế quyết định ai được can thiệp và so sánh các nhóm theo cách riêng. Ước lượng, giá trị thật và khoảng chênh giữa chúng thay đổi khi bạn đổi thiết kế hoặc kéo thanh trượt.</span></p>
+    <h2 class="tl-title"><span data-l="en">One group of students, seven ways to compare them</span><span data-l="vi" lang="vi">Một nhóm học sinh, bảy cách so sánh</span></h2>
+    <p class="at-how"><span data-l="en">Picture a tutoring program that adds a fixed number of points to every student's test score; you choose how many. Each dot is one of 300 simulated students. In real data that number is unknown, and each research design tries to recover it by comparing students in its own way. Pick a design above the chart: the panel beside it tells the story of who gets the program, shows how close the estimate comes to the true effect, and explains in plain words why. Hover a dot to see one student.</span><span data-l="vi" lang="vi">Hãy hình dung một chương trình phụ đạo cộng thêm một số điểm cố định cho mọi học sinh; bạn chọn bao nhiêu điểm. Mỗi chấm là một trong 300 học sinh giả lập. Với dữ liệu thật, con số đó không ai biết, và mỗi thiết kế nghiên cứu cố tìm lại nó bằng một cách so sánh học sinh riêng. Chọn một thiết kế phía trên hình: khung bên cạnh kể ai được tham gia, cho thấy ước lượng gần tác động thật tới đâu, và giải thích vì sao bằng lời dễ hiểu. Rê chuột lên một chấm để xem từng học sinh.</span></p>
     <div class="tl-lab"></div>
-    <figcaption class="small"><span data-l="en">Simulated data, not from any study. Outcome without treatment = 50 + 6 × ability + noise; the treated outcome adds the effect you set.</span><span data-l="vi" lang="vi">Dữ liệu giả lập, không lấy từ nghiên cứu nào. Kết quả khi không can thiệp = 50 + 6 × năng lực + nhiễu; kết quả khi được can thiệp cộng thêm tác động bạn đặt.</span></figcaption>
+    <details class="se-key tl-gloss">
+      <summary><span data-l="en">What the words mean</span><span data-l="vi" lang="vi">Các thuật ngữ trong hình</span></summary>
+      <dl data-l="en">
+        <dt>True effect</dt><dd>The points the program adds to each student. The simulation knows it; with real data nobody does.</dd>
+        <dt>Estimate</dt><dd>What a design computes from the scores it can see.</dd>
+        <dt>Bias</dt><dd>Estimate minus true effect. A design without bias lands on the truth on average, though a single sample can still miss by chance.</dd>
+        <dt>Potential outcomes</dt><dd>Every student has two possible scores, with and without the program. The data show only one of them; the other has to be inferred from a comparison group. Hover a dot to see both.</dd>
+        <dt>Prior ability</dt><dd>A trait that raises scores whether or not a student joins. When it also drives who joins, groups differ before the program starts.</dd>
+        <dt>Comparison group</dt><dd>The students whose scores stand in for what the participants would have scored without the program. Each design is a rule for choosing them.</dd>
+      </dl>
+      <dl data-l="vi" lang="vi">
+        <dt>Tác động thật</dt><dd>Số điểm chương trình cộng thêm cho mỗi học sinh. Mô phỏng biết con số này; với dữ liệu thật thì không ai biết.</dd>
+        <dt>Ước lượng</dt><dd>Con số một thiết kế tính ra từ những điểm số nó quan sát được.</dd>
+        <dt>Thiên lệch</dt><dd>Ước lượng trừ tác động thật. Thiết kế không thiên lệch cho kết quả đúng về trung bình, dù một mẫu cụ thể vẫn có thể trượt do may rủi.</dd>
+        <dt>Kết quả tiềm năng</dt><dd>Mỗi học sinh có hai điểm số có thể xảy ra, khi tham gia và khi không tham gia. Dữ liệu chỉ cho thấy một; điểm còn lại phải suy ra từ một nhóm so sánh. Rê chuột lên một chấm để xem cả hai.</dd>
+        <dt>Năng lực ban đầu</dt><dd>Đặc điểm làm điểm cao hơn dù học sinh có tham gia hay không. Khi nó cũng quyết định ai tham gia, hai nhóm đã khác nhau từ trước khi có chương trình.</dd>
+        <dt>Nhóm so sánh</dt><dd>Những học sinh có điểm được dùng thay cho điểm mà người tham gia lẽ ra đạt nếu không có chương trình. Mỗi thiết kế là một quy tắc để chọn nhóm này.</dd>
+      </dl>
+    </details>
+    <figcaption class="small"><span data-l="en">Simulated data, not from any study. Score without the program = 50 + 6 × prior ability + noise; the program adds the effect you set.</span><span data-l="vi" lang="vi">Dữ liệu giả lập, không lấy từ nghiên cứu nào. Điểm khi không tham gia = 50 + 6 × năng lực ban đầu + nhiễu; chương trình cộng thêm tác động bạn đặt.</span></figcaption>
   </figure>
   <h2><span data-l="en">About the course</span><span data-l="vi" lang="vi">Về học phần</span></h2>
   <div class="tl-course">
@@ -47,13 +66,13 @@
       <li>Seven lecture decks, one per session, in English and Vietnamese (press L in a deck to switch).</li>
       <li>Five paper presentations that follow a study from question to data to result, one for each design: Duflo, Dupas and Kremer (2011); Angrist (1990); Card and Krueger (1994); Dell, Lane and Querubin (2018); Abadie, Diamond and Hainmueller (2010).</li>
       <li>Stata and Matlab simulators that run in the browser, for practice without installing anything.</li>
-      <li>The simulation above, which runs one simulated population through six designs.</li>
+      <li>The simulation above, which runs one group of simulated students through seven designs.</li>
     </ul>
     <ul data-l="vi" lang="vi">
       <li>Bảy bộ slide bài giảng, mỗi buổi một bộ, bằng tiếng Anh và tiếng Việt (bấm L trong slide để đổi ngôn ngữ).</li>
       <li>Năm bài trình bày paper đi từ câu hỏi tới dữ liệu và kết quả của một nghiên cứu, mỗi thiết kế một bài: Duflo, Dupas và Kremer (2011); Angrist (1990); Card và Krueger (1994); Dell, Lane và Querubin (2018); Abadie, Diamond và Hainmueller (2010).</li>
       <li>Trình mô phỏng Stata và Matlab chạy ngay trên trình duyệt, để thực hành mà không cần cài đặt.</li>
-      <li>Hình mô phỏng ở trên, cho một nhóm người giả lập đi qua sáu thiết kế.</li>
+      <li>Hình mô phỏng ở trên, cho một nhóm học sinh giả lập đi qua bảy thiết kế.</li>
     </ul>
   </div>
   <h2><span data-l="en">Lectures</span><span data-l="vi" lang="vi">Bài giảng</span></h2>
@@ -104,6 +123,7 @@
   <div class="wrap"><p class="small">© 2026 <span data-l="en">Bui Duc Thinh</span><span data-l="vi" lang="vi">Bùi Đức Thịnh</span></p></div>
 </footer>
 <script src="assets/site.js?v=20261213n"></script>
-<script src="assets/teaching_lab.js?v=20261213t"></script>
+<script src="assets/teaching_lab_text.js?v=20261213x"></script>
+<script src="assets/teaching_lab.js?v=20261213x"></script>
 </body>
 </html>

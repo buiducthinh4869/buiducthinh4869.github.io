@@ -1543,13 +1543,17 @@ html:not(.js) .housing-teaser > :not(figcaption), .housing-failed .housing-tease
 .trade-teaser { margin: 0 0 3.5rem; }
 .trade-teaser figcaption { margin-top: 0.8rem; max-width: 40rem; }
 /* since 2026-12-14 the teaser is the trade.html globe (trade_hero_teaser.js): dots, land tones, Vietnam outlined, Turn only */
-.trade-teaser .th-tzbox { position: relative; height: min(68vh, 560px); min-height: 380px; background: #081118; border-radius: 6px 6px 0 0; overflow: hidden; }
+.trade-teaser .th-tzbox { position: relative; height: min(68vh, 560px); min-height: 380px; background: #faf9f5; overflow: hidden; }
 .trade-teaser .th-slot { position: absolute; inset: 0; }
-.trade-teaser .th-tzkey { display: flex; flex-wrap: wrap; gap: 0.25rem 0.9rem; margin: 0; padding: 0.5rem 0.75rem 0.6rem; max-width: none; background: #081118; color: #c9d3da; font-size: 0.78rem; border-radius: 0 0 6px 6px; border-top: 1px solid #1c2c39; }
+.trade-teaser .th-tzkey { display: flex; flex-wrap: wrap; gap: 0.25rem 0.9rem; margin: 0; padding: 0.5rem 0 0.6rem; max-width: none; background: #faf9f5; color: #4a4f53; font-size: 0.78rem; border-top: 1px solid #e4e1d8; }
 .trade-teaser .th-tzk { display: inline-flex; align-items: center; gap: 0.3rem; }
 .trade-teaser .th-tzk i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
-.trade-teaser .th-tzo i { width: 13px; height: 9px; border-radius: 2px; background: #46535c; border: 1.5px solid; box-shadow: 0 0 0 1px #081118; }
-.trade-teaser .th-tzu { flex-basis: 100%; margin: 0.1rem 0 0; color: #f4f1e8; }
+.trade-teaser .th-tzo i { width: 13px; height: 9px; border-radius: 2px; background: #46535c; border: 1.5px solid; box-shadow: none; }
+.trade-teaser .th-tzu { flex-basis: 100%; margin: 0.1rem 0 0; color: #23272b; }
+/* the navy globe on the paper of the page (2026-12-14): controls and notes in ink, as on trade.html */
+.trade-teaser .th-gl { background: #faf9f5; color: #23272b; }
+.trade-teaser .th-ctl, .trade-teaser .th-nogl-m { color: #23272b; }
+.trade-teaser .th-ctl input[type="range"] { accent-color: #1f5f7a; }
 .trade-teaser.th-nogl .th-tzbox { height: auto; min-height: 0; padding: 1rem; }
 html:not(.js) .trade-teaser .th-tzbox, html:not(.js) .trade-teaser .th-tzkey, .trade-teaser.th-nogl .th-tzkey { display: none; }
 @media (max-width: 599px) { .trade-teaser .th-tzbox { height: 56vh; min-height: 320px; } }
@@ -2020,8 +2024,8 @@ html:not(.js) .tl-lab { display: none; }
   .th-on-look .th-main { height: 78svh; min-height: 520px; }
 }
 
-/* ---------- Trade hero on paper (version A and B): the stage, panel and controls take the page's paper and ink;
-   only the globe itself keeps its own colours (A: dark, B: light). Specific through .th-hero so it wins over the dark rules. */
+/* ---------- Trade hero on paper (Thinh, 2026-12-14): the stage, panel and controls take the page's paper and ink;
+   only the navy globe keeps its own colours. Specific through .th-hero so it wins over the dark rules above. */
 .th-hero .th-fig { background: #faf9f5; color: #23272b; border-top: 1px solid #e4e1d8; border-bottom: 1px solid #e4e1d8; padding-left: 0; padding-right: 0; }
 .th-hero .th-fig figcaption, .th-hero .th-fig figcaption .cp-src { color: #6b6f72; }
 .th-hero .th-chip { color: #23272b; border-color: #d3cec2; }

@@ -16,17 +16,17 @@
   X.GCOL = ["#33c08d", "#e69f00", "#e48bbd", "#f0e442", "#56b4e9", "#8f8cff", "#d9d2c3"];
   // land: five quiet blue-grey tones (political colouring, data/trade_hero/country_tone.json); the lightest has
   // contrast 3.3 against the darkest dot colour. Exports: one hue, log scale.
-  X.TONES = ["#24272a", "#282b2d", "#2e3134", "#323538", "#3a3d40"];
-  X.EXPR = ["#1e2225", "#2f5a5c"];
-  X.SELF = "#4a4e52";   // land of the chosen countries: one step lighter than the lightest tone, still darker than every dot colour
+  X.TONES = ["#1d2931", "#203237", "#2e3841", "#314148", "#3d4851"];
+  X.EXPR = ["#18262a", "#245a5c"];
+  X.SELF = "#46535c";   // land of the chosen countries: one step lighter than the lightest tone, still darker than every dot colour
   // change: blue = rose, orange = fell (safe for colour blindness), grey near zero
   X.DIV = d3.scaleLinear().domain([-0.6, -0.3, 0, 0.3, 0.6]).range(["#f28e2b", "#c98a5a", "#8d98a3", "#5d9ccc", "#3f8fe0"]).clamp(true);
   X.LCOL = ["#f4f1e8", "#e8a33d", "#56b4e9", "#cc79a7", "#33c08d", "#8f8cff"];   // key lines of a shock (index chart and globe)
   X.TARGET = "#ff4b4b"; X.COMP = "#f4f1e8"; X.REF = "#6c7883";
-  // version A: a dark globe in warm ink on the paper of the page
-  X.OCEAN = "#15181b"; X.SPACE = "#faf9f5"; X.LAND = "#24282b"; X.BORDER = "#8c8a84"; X.NAME = "#d9d4c8"; X.SHARE = "#9cc3d6";
+  // the navy globe sits on the paper of the page (Thinh, 2026-12-14): only the space around it changed
+  X.OCEAN = "#0d1b26"; X.SPACE = "#faf9f5"; X.LAND = "#1c2c39"; X.BORDER = "#8397aa"; X.NAME = "#cbd6df"; X.SHARE = "#9cc3d6";
   // overlay on the globe: light strokes, dark halo, background routes, flash, land without exports
-  X.OVL = "#f4f1e8"; X.OVD = "rgba(8,17,24,.95)"; X.HALO = "#dfe6ea"; X.BGR = "#a9bccb"; X.FLASH = "#fff1e6"; X.NOEX = "#191c1f";
+  X.OVL = "#f4f1e8"; X.OVD = "rgba(8,17,24,.95)"; X.HALO = "#dfe6ea"; X.BGR = "#a9bccb"; X.FLASH = "#fff1e6"; X.NOEX = "#121c22";
   X.INK = "#23272b";
   // a colour drawn in a chart on the page (look back, shock index); identity on the dark stage
   X.GCOLP = ["#0e7f5c", "#b35f00", "#b8407f", "#7a6a00", "#1f6fb0", "#5a4ac4", "#5e5a52"];

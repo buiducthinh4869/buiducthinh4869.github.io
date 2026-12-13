@@ -1184,7 +1184,8 @@ def _assign_val(A, args, rhs, own):
         res = _assign_arr(arr, args, Rr, True)
         if res.size and res.shape[0] > 1 and res.ndim == 2 and res.shape[1] > 1:
             raise MError('Character matrices are not supported in this simulator.')
-        return ''.join(str(c) if not isinstance(c, np.ndarray) else ' ' for c in res.ravel(order='F'))
+        # MATLAB dem phan tu moi cua mang char bang char(0), khong phai dau cach
+        return ''.join(str(c) if not isinstance(c, np.ndarray) else '\x00' for c in res.ravel(order='F'))
     R = _num_for_assign(rhs)
     if A is None:
         A = np.zeros((0, 0))

@@ -1184,7 +1184,8 @@ def _assign_val(A, args, rhs, own):
         res = _assign_arr(arr, args, Rr, True)
         if res.size and res.shape[0] > 1 and res.ndim == 2 and res.shape[1] > 1:
             raise MError('Character matrices are not supported in this simulator.')
-        return ''.join(str(c) if not isinstance(c, np.ndarray) else ' ' for c in res.ravel(order='F'))
+        # MATLAB dem phan tu moi cua mang char bang char(0), khong phai dau cach
+        return ''.join(str(c) if not isinstance(c, np.ndarray) else '\x00' for c in res.ravel(order='F'))
     R = _num_for_assign(rhs)
     if A is None:
         A = np.zeros((0, 0))
@@ -2331,8 +2332,23 @@ def _b_randn(*a, nargout=1):
 def _b_randi(lim, *a, nargout=1):
     L = _flat(lim)
     lo, hi = (1, int(L[0])) if L.size == 1 else (int(L[0]), int(L[1]))
-    shp, _ = _sizeargs(a)
+    ints = ('int8', 'uint8', 'int16', 'uint16', 'int32', 'uint32', 'int64', 'uint64', 'single')
+    cls = None
+    a = list(a)
+    for k in range(len(a) - 1):
+        if type(a[k]) is str and a[k].lower() == 'like':
+            c = _class(a[k + 1])
+            cls = c if c in ints else None
+            a = a[:k] + a[k + 2:]
+            break
+    shp, opts = _sizeargs(a)
+    if opts and opts[-1] in ints:
+        cls = opts[-1]
     v = _R.rs.randint(lo, hi + 1, size=int(np.prod(shp))).reshape(shp, order='F').astype(float)
+    if cls is not None and '_to_int' in globals():
+        if cls != 'single' and (lo < _INTR[cls][0] or hi > _INTR[cls][1]):
+            raise MError('IMAX must be within the range of the output class.')
+        return _to_int(v, cls)
     return _r(v)
 @bi('randperm')
 def _b_randperm(n, k=None, nargout=1):
@@ -2903,19 +2919,39 @@ def _b_diff(x, n=1.0, dim=None, nargout=1):
         shp = list(X.shape); shp[ax] = 0
         return np.zeros(tuple(shp))
     return _r(np.diff(X, n=n, axis=ax))
+def _anyall_nz(x, isany):
+    """mang logic 'khac 0' cho any/all: NaN khong gay loi (any bo qua NaN, all coi NaN la khac 0)"""
+    if type(x) is np.ndarray and x.dtype == bool:
+        return x
+    try:
+        A = _n(x)
+    except Exception:
+        A = None
+    if type(A) in (float, int, bool, complex):
+        A = np.asarray(A).reshape(1, 1)
+    if type(A) is not np.ndarray or A.dtype.kind not in 'fciub':
+        return _arr(_lbool(x))
+    if A.dtype == bool:
+        return A
+    nz = A != 0
+    if isany and A.dtype.kind in 'fc':
+        nz = nz & ~np.isnan(A)
+    return nz
 @bi('any')
 def _b_any(x, dim=None, nargout=1):
-    if type(dim) is str: return bool(np.any(_lbool(x)))
-    X = _arr(_lbool(x)) if type(x) is not np.ndarray or x.dtype != bool else x
-    if X.size == 0 and dim is None: return False
+    X = _anyall_nz(x, True)
+    if type(dim) is str: return bool(np.any(X))
+    if X.shape == (0, 0) and dim is None: return False
     ax = _dimarg(X, dim)
+    if ax >= X.ndim: return _r(X.copy())
     return _r(_squeeze_tail(np.any(X, axis=ax, keepdims=True)))
 @bi('all')
 def _b_all(x, dim=None, nargout=1):
-    if type(dim) is str: return bool(np.all(_lbool(x)))
-    X = _arr(_lbool(x)) if type(x) is not np.ndarray or x.dtype != bool else x
-    if X.size == 0 and dim is None: return True
+    X = _anyall_nz(x, False)
+    if type(dim) is str: return bool(np.all(X))
+    if X.shape == (0, 0) and dim is None: return True
     ax = _dimarg(X, dim)
+    if ax >= X.ndim: return _r(X.copy())
     return _r(_squeeze_tail(np.all(X, axis=ax, keepdims=True)))
 @bi('nnz')
 def _b_nnz(x, nargout=1): return float(np.count_nonzero(_n(x)))
@@ -3004,6 +3040,16 @@ def _b_sortrows(A, col=None, *a, nargout=1):
 @bi('unique')
 def _b_unique(x, *a, nargout=1):
     stable = any(type(v) is str and v.lower() == 'stable' for v in a)
+    if any(type(v) is str and v.lower() in ('last', 'first') for v in a):
+        rest = [v for v in a if not (type(v) is str and v.lower() in ('last', 'first'))]
+        if nargout < 2 or not any(type(v) is str and v.lower() == 'last' for v in a):
+            return _b_unique(x, *rest, nargout=nargout)
+        # 'last': ia(g) = vi tri cuoi cung co ic == g (dung cho so, cell, 'rows', 'stable')
+        C, ia, ic = _b_unique(x, *rest, nargout=3)
+        g = _flat(ic).astype(int) - 1
+        last = np.zeros(int(g.max()) + 1 if g.size else 0)
+        last[g] = np.arange(g.size) + 1.0     # gan theo thu tu: phan tu sau ghi de
+        return (C, _r(last.reshape(-1, 1)), ic)[:nargout]
     if type(x) is MCell:
         items = [_s(v) for v in x.a.ravel(order='F')]
         if stable:
@@ -3264,8 +3310,30 @@ def _b_det(x, nargout=1):
 def _b_rank(x, tol=None, nargout=1): return float(np.linalg.matrix_rank(_na(x), tol=None if tol is None else _f(tol)))
 @bi('trace')
 def _b_trace(x, nargout=1): return _r(np.trace(_na(x)))
+@bi('nthroot')
+def _b_nthroot(x, n, nargout=1):
+    X, N = _n(x), _n(n)
+    if np.iscomplexobj(X) or np.iscomplexobj(N):
+        raise MError('Both X and N are required to be real.')
+    Xa, Na = np.asarray(X, dtype=float), np.asarray(N, dtype=float)
+    bad = (Xa < 0) & ~((np.mod(Na, 2) == 1) & (Na == np.round(Na)))
+    if np.any(bad):
+        raise MError('If X is negative, N must be an odd integer.')
+    with np.errstate(divide='ignore', invalid='ignore', over='ignore'):
+        y = np.copysign(np.abs(Xa) ** (1.0 / Na), Xa)
+        # mot buoc Newton (nhu nthroot.m) chi khi an toan, de nthroot(27,3) = 3 dung
+        ok = (y != 0) & np.isfinite(y) & (np.abs(Xa) < 1.0 / np.finfo(float).eps) & np.isfinite(Na) & (Na != 0)
+        ys = np.where(ok, y, 1.0)
+        yn = np.where(ok, ys - (ys ** Na - Xa) / (Na * ys ** (Na - 1)), y)
+    return _r(yn)
 @bi('cond')
-def _b_cond(x, p=None, nargout=1): return float(np.linalg.cond(_na(x)))
+def _b_cond(x, p=None, nargout=1):
+    A = _na(x)
+    if p is None: return float(np.linalg.cond(A))
+    pp = _s(p) if type(p) is str else _f(p)
+    if pp == 'fro': return float(np.linalg.cond(A, 'fro'))
+    if pp == 'inf': pp = np.inf
+    return float(np.linalg.cond(A, pp))
 @bi('rcond')
 def _b_rcond(x, nargout=1):
     A = _na(x)
@@ -3440,10 +3508,23 @@ def _b_polyder(p, nargout=1): return _r(np.polyder(_flat(p)).reshape(1, -1))
 @bi('polyint')
 def _b_polyint(p, k=0.0, nargout=1): return _r(np.polyint(_flat(p), k=_f(k)).reshape(1, -1))
 @bi('filter')
-def _b_filter(b, a, x, nargout=1):
+def _b_filter(b, a, x, zi=None, dim=None, nargout=1):
     from scipy import signal
     X = _na(x)
-    r = signal.lfilter(_flat(b), _flat(a), X, axis=_dimarg(X, None))
+    B, A = _flat(b), _flat(a)
+    ax = _dimarg(X, dim)
+    n = max(B.size, A.size) - 1
+    if zi is None or _isempty(zi):
+        if nargout < 2:
+            return _r(signal.lfilter(B, A, X, axis=ax))
+        Z = np.zeros([n if k == ax else X.shape[k] for k in range(X.ndim)])
+    else:
+        Z = _na(zi)
+        shp = [n if k == ax else X.shape[k] for k in range(X.ndim)]
+        Z = Z.reshape(shp, order='F') if Z.size == int(np.prod(shp)) else Z
+    r, zf = signal.lfilter(B, A, X, axis=ax, zi=Z)
+    if nargout >= 2:
+        return _r(r), _r(zf.reshape(n, -1, order='F') if zf.ndim > 2 or ax != 0 else zf)
     return _r(r)
 
 # ============================================================ interpolation
@@ -3563,7 +3644,7 @@ def _b_num2str(x, fmt=None, nargout=1):
     if type(x) is str: return x
     if fmt is not None:
         if type(fmt) is str:
-            return _sprintf(fmt, [x])
+            return _sprintf(fmt, [x]).lstrip(' ')
         p = _i(fmt)
         X = _na(x)
         if X.size == 1: return _g(float(X.reshape(-1)[0].real), p)
@@ -3718,13 +3799,23 @@ def _b_strfind(s, p, nargout=1):
     idx = [float(i + 1) for i in range(len(s) - len(p) + 1) if s[i:i + len(p)] == p] if p else []
     return _r(np.array([idx])) if idx else np.zeros((1, 0))
 @bi('strsplit')
-def _b_strsplit(s, d=' ', nargout=1):
+def _b_strsplit(s, d=None, *o, nargout=1):
     s = _s(s)
-    if type(d) is MCell:
-        ds = [x for x in d.a.ravel()]
-        parts = re.split('|'.join(re.escape(x) for x in ds), s)
+    collapse = True
+    if type(d) is str and d.lower() in ('collapsedelimiters', 'delimitertype') and not o:
+        o = (d,) + o; d = None
+    for k in range(0, len(o) - 1, 2):
+        if type(o[k]) is str and o[k].lower() == 'collapsedelimiters':
+            collapse = _t(o[k + 1])
+    if d is None:
+        ds = [' ', '\f', '\n', '\r', '\t', '\v']
+    elif type(d) is MCell:
+        ds = [_s(x) for x in d.a.ravel(order='F')]
     else:
-        parts = s.split(_s(d)) if _s(d) != ' ' else re.split(r' +', s)
+        ds = [_s(d)]
+    ds = [x.replace('\\n', '\n').replace('\\t', '\t') for x in ds]
+    alt = '|'.join(re.escape(x) for x in sorted(ds, key=len, reverse=True))
+    parts = re.split('(?:%s)+' % alt if collapse else alt, s)
     return _tocell_row(parts)
 @bi('strjoin')
 def _b_strjoin(c, d=' ', nargout=1):
@@ -3753,14 +3844,29 @@ def _mre(p):
 @bi('regexprep')
 def _b_regexprep(s, p, r, *o, nargout=1):
     rep = re.sub(r'\$(\d)', r'\\\1', _s(r))
-    flags = re.IGNORECASE if any(type(v) is str and v == 'ignorecase' for v in o) else 0
-    if type(s) is MCell:
-        return MCell(np.vectorize(lambda t: re.sub(_mre(p), rep, t, flags=flags), otypes=[object])(s.a))
-    return re.sub(_mre(p), rep, _s(s), flags=flags)
-@bi('regexp', 'regexpi')
-def _b_regexp(s, p, *o, nargout=1):
-    s = _s(s); pat = re.compile(_mre(p))
     opts = [v.lower() for v in o if type(v) is str]
+    flags = re.IGNORECASE if 'ignorecase' in opts else 0
+    cnt = 1 if 'once' in opts else 0
+    if type(s) is MCell:
+        return MCell(np.vectorize(lambda t: re.sub(_mre(p), rep, _s(t), count=cnt, flags=flags), otypes=[object])(s.a))
+    return re.sub(_mre(p), rep, _s(s), count=cnt, flags=flags)
+@bi('regexpi')
+def _b_regexpi(s, p, *o, nargout=1):
+    return _b_regexp(s, p, *(o + ('ignorecase',)), nargout=nargout)
+@bi('regexp')
+def _b_regexp(s, p, *o, nargout=1):
+    if type(s) is MCell:
+        # dau vao cell: moi dau ra la cell cung kich thuoc
+        outs = [np.empty(s.a.shape, dtype=object) for _ in range(max(nargout, 1))]
+        for idx in np.ndindex(*s.a.shape):
+            r = _b_regexp(s.a[idx], p, *o, nargout=max(nargout, 1))
+            r = r if nargout > 1 else (r,)
+            for k in range(len(outs)):
+                outs[k][idx] = r[k]
+        res = [MCell(a) for a in outs]
+        return tuple(res) if nargout > 1 else res[0]
+    opts = [v.lower() for v in o if type(v) is str]
+    s = _s(s); pat = re.compile(_mre(p), re.IGNORECASE if 'ignorecase' in opts else 0)
     once = 'once' in opts
     ms = list(pat.finditer(s))
     def mk(kind):
@@ -3780,10 +3886,22 @@ def _b_regexp(s, p, *o, nargout=1):
             v = [float(m.end()) for m in ms]
             return (v[0] if v else np.zeros((0, 0))) if once else (_r(np.array([v])) if v else np.zeros((1, 0)))
         if kind == 'split':
-            return _tocell_row(pat.split(s))
-    kinds = [v for v in opts if v in ('match', 'tokens', 'names', 'start', 'end', 'split')]
+            out, last = [], 0
+            for m in ms:
+                out.append(s[last:m.start()]); last = m.end()
+            out.append(s[last:])
+            return _tocell_row(out)
+        if kind == 'tokenextents':
+            def ext(m):
+                n = len(m.groups())
+                if n == 0:
+                    return _r(np.array([[m.start() + 1.0, float(m.end())]]))
+                return _r(np.array([[m.start(g) + 1.0, float(m.end(g))] for g in range(1, n + 1)]))
+            v = [ext(m) for m in ms]
+            return (v[0] if v else np.zeros((0, 2))) if once else _tocell_row(v)
+    kinds = [v for v in opts if v in ('match', 'tokens', 'names', 'start', 'end', 'split', 'tokenextents')]
     if not kinds: kinds = ['start', 'end', 'tokenextents', 'match', 'tokens', 'names', 'split']
-    res = [mk(k) if k != 'tokenextents' else MCell(np.empty((0, 0), object)) for k in kinds]
+    res = [mk(k) for k in kinds]
     return tuple(res[:nargout]) if nargout > 1 else res[0]
 @bi('blanks')
 def _b_blanks(n, nargout=1): return ' ' * _i(n)
@@ -5087,6 +5205,137 @@ def _b_ind2sub(sz, ind, nargout=1):
     subs = np.unravel_index(I, S, order='F')
     out = tuple(_r(s.astype(float) + 1) for s in subs)
     return out if nout > 1 else out[0]
+
+# ============================================================ bo sung (doi chieu voi Octave, tests/conformance)
+def _nio_of(f, which):
+    if type(f) is MFunc:
+        src = f.src or ''
+        if src.startswith('@('):
+            if which == 1:
+                return -1.0   # ham an danh: nargout = -1 (nhu MATLAB/Octave)
+            plist = src[2:src.index(')')] if ')' in src else ''
+            ps = [t.strip() for t in plist.split(',') if t.strip()]
+            if ps and ps[-1] == 'varargin':
+                return -float(len(ps))
+            return float(len(ps))
+        f = src.lstrip('@')
+    if type(f) is str:
+        fn = _lookup(f)
+        if fn is None:
+            raise MError("Unrecognized function or variable '%s'." % f)
+        nio = getattr(fn, '_nio', None)
+        if nio is None:
+            return -1.0
+        return float(nio[which])
+    raise MError('Argument must be a function name or a function handle.')
+@bi('nargin')
+def _b_nargin(f, nargout=1): return _nio_of(f, 0)
+@bi('nargout')
+def _b_nargout(f, nargout=1): return _nio_of(f, 1)
+
+@bi('ipermute')
+def _b_ipermute(x, order, nargout=1):
+    o = [int(v) for v in _flat(order)]
+    inv = [0] * len(o)
+    for k, v in enumerate(o):
+        inv[v - 1] = k + 1
+    return _call('permute', [x, _r(np.array([inv], dtype=float))], 1)
+
+@bi('isspace')
+def _b_isspace(s, nargout=1):
+    if type(s) is not str:
+        return _r(np.zeros(_shape(s), dtype=bool))
+    return _r(np.array([[c in ' \t\n\r\f\v' for c in s]], dtype=bool).reshape(1, len(s)))
+
+@bi('histc')
+def _b_histc(x, edges, dim=None, nargout=1):
+    """histc: n(k) dem edges(k) <= x < edges(k+1); phan tu cuoi dem x == edges(end)"""
+    X = _na(x)
+    E = _flat(edges).astype(float)
+    if np.any(np.diff(E) < 0):
+        raise MError('Edge vector must be monotonically non-decreasing.')
+    if X.size == 0:
+        return _r(np.zeros((1, E.size) if X.shape[0] <= 1 else (E.size, 1)))
+    def cnt(v):
+        v = v[~np.isnan(v)]
+        n = np.zeros(E.size)
+        if E.size == 0:
+            return n, np.zeros(v.size)
+        b = np.searchsorted(E, v, side='right') - 1
+        b = np.where(v == E[-1], E.size - 1, b)
+        ok = (b >= 0) & ((b < E.size - 1) | (v == E[-1]))
+        np.add.at(n, b[ok], 1)
+        return n, None
+    isvec = X.ndim == 2 and (X.shape[0] == 1 or X.shape[1] == 1) and dim is None
+    if isvec:
+        n, _ = cnt(X.ravel(order='F'))
+        out = n.reshape(1, -1) if X.shape[0] == 1 else n.reshape(-1, 1)
+        if nargout >= 2:
+            v = X.ravel(order='F')
+            b = np.searchsorted(E, v, side='right') - 1
+            b = np.where(v == E[-1], E.size - 1, b)
+            ok = (b >= 0) & ((b < E.size - 1) | (v == E[-1]))
+            idx = np.where(ok, b + 1, 0).astype(float).reshape(X.shape, order='F')
+            return _r(out), _r(idx)
+        return _r(out)
+    ax = _dimarg(X, dim)
+    Xm = np.moveaxis(X, ax, 0).reshape(X.shape[ax], -1, order='F')
+    cols = [cnt(Xm[:, j])[0] for j in range(Xm.shape[1])]
+    R = np.stack(cols, axis=1) if cols else np.zeros((E.size, 0))
+    rest = [X.shape[k] for k in range(X.ndim) if k != ax]
+    R = R.reshape([E.size] + rest, order='F')
+    return _r(np.moveaxis(R, 0, ax))
+
+_accum0 = _BI['accumarray']
+@bi('accumarray')
+def _b_accumarray2(subs, vals, sz=None, fun=None, fillval=None, issparse=None, nargout=1):
+    """accumarray: them fillval va ham tra ve cell (ket qua la mang cell)"""
+    if fun is not None and type(fun) is not MFunc and type(fun) is not str and _isempty(fun):
+        fun = None
+    if fillval is not None and _isempty(fillval):
+        fillval = None
+    if fillval is None and fun is None:
+        return _accum0(subs, vals, sz, nargout=1)
+    S = _na(subs).astype(int)
+    if S.ndim == 2 and S.shape[0] == 1 and S.shape[1] != 2:
+        S = S.reshape(-1, 1)
+    v = _flat(vals)
+    if v.size == 1 and S.shape[0] > 1:
+        v = np.full(S.shape[0], v[0])
+    if sz is None or _isempty(sz):
+        shp = tuple(int(t) for t in S.max(axis=0)) if S.shape[0] else (0,)
+    else:
+        shp = tuple(int(t) for t in _flat(sz))
+    if len(shp) == 1:
+        shp = (shp[0], 1)
+    lin = np.ravel_multi_index(tuple(S[:, k] - 1 for k in range(S.shape[1])) if S.shape[1] > 1 else (S[:, 0] - 1, np.zeros(S.shape[0], int)), shp, order='F')
+    groups = {}
+    for k, li in enumerate(lin):
+        groups.setdefault(int(li), []).append(k)
+    res = {}
+    iscell = False
+    for li, ks in groups.items():
+        vv = _r(v[ks].reshape(-1, 1))
+        r = _callf(fun, vv) if fun is not None else _f(np.sum(v[ks]))
+        if type(r) is MCell:
+            iscell = True
+        res[li] = r
+    if iscell:
+        out = np.empty(shp, dtype=object)
+        _fill_obj(out)
+        for li, r in res.items():
+            out[np.unravel_index(li, shp, order='F')] = r.a.flat[0] if type(r) is MCell and r.a.size == 1 else r
+        return MCell(out)
+    out = np.full(shp, 0.0 if fillval is None else _f(fillval))
+    for li, r in res.items():
+        out[np.unravel_index(li, shp, order='F')] = _f(r)
+    return _r(out)
+
+@bi('isletter')
+def _b_isletter(s, nargout=1):
+    if type(s) is not str:
+        return _r(np.zeros(_shape(s), dtype=bool))
+    return _r(np.array([[c.isalpha() for c in s]], dtype=bool).reshape(1, len(s)))
 
 # -*- coding: utf-8 -*-
 # Graphics state for the MATLAB Web simulator. Concatenated after mlrt_lib.py.
@@ -21323,15 +21572,17 @@ _init_ns()
 _NS['MStr'] = MStr
 
 for _trn in ('_ctr', '_tr'):
-    def _mktr_s(base):
+    def _mktr_s(base, cj):
         def w(a):
             if type(a) is MStr:
                 return MStr(a.a.T.copy())
             if type(a).__name__ == 'MInt':
+                if cj and a.a.dtype.kind == 'c':
+                    return type(a)(np.conj(a.a.T), a.cls)   # z' lay lien hop (single phuc)
                 return type(a)(a.a.T.copy(), a.cls)
             return base(a)
         return w
-    globals()[_trn] = _mktr_s(globals()[_trn])
+    globals()[_trn] = _mktr_s(globals()[_trn], _trn == '_ctr')
 _init_ns()
 _NS['MStr'] = MStr
 
@@ -21359,12 +21610,19 @@ class MInt(object):
         self.a = a          # 2-D numpy integer array
         self.cls = cls      # 'int32', ...
 
+def _mif(x):
+    """du lieu MInt -> mang double (complex128 neu la single phuc)"""
+    return x.a.astype(np.complex128) if x.a.dtype.kind == 'c' else x.a.astype(float)
+
 def _to_single(x):
     if type(x) is MInt:
         X = x.a
     else:
         X = np.asarray(_n(x) if type(x) is not np.ndarray or x.dtype.kind not in 'fiub' else x)
         if X.dtype.kind == 'c':
+            if np.any(X.imag):
+                X = X.reshape(1, 1) if X.ndim == 0 else (X.reshape(1, -1) if X.ndim == 1 else X)
+                return MInt(X.astype(np.complex64), 'single')
             X = X.real
     if X.ndim == 0:
         X = X.reshape(1, 1)
@@ -21378,7 +21636,9 @@ def _to_int(x, cls):
         return _to_single(x)
     lo, hi, dt = _INTR[cls]
     if type(x) is MInt:
-        X = x.a.astype(float) if x.cls != cls else x.a
+        X = _mif(x) if x.cls != cls else x.a
+        if X.dtype.kind == 'c':
+            X = X.real
         if x.cls == cls:
             return MInt(x.a.copy(), cls)
     else:
@@ -21403,7 +21663,7 @@ def _to_int(x, cls):
 
 def _int_f(x):
     """integer array -> double array"""
-    return x.a.astype(float)
+    return _mif(x)
 
 for _icls in _INTR:
     def _mkintcls(cls):
@@ -21456,13 +21716,45 @@ _BI['bitand'] = _bitop(np.bitwise_and)
 _BI['bitor'] = _bitop(np.bitwise_or)
 _BI['bitxor'] = _bitop(np.bitwise_xor)
 
+_UDT = {np.int8: np.uint8, np.int16: np.uint16, np.int32: np.uint32, np.int64: np.uint64}
+def _bits_u64(a):
+    """(mang uint64 mau bit, lop, so bit). double/single: phai la so nguyen khong am (assumedtype uint64)."""
+    cls = a.cls if type(a) is MInt else None
+    if cls is None or cls == 'single':
+        A = np.asarray(_n(a) if cls is None else a.a.real.astype(float), float)
+        A = A.reshape(1, 1) if A.ndim == 0 else A
+        if np.any(~np.isfinite(A)) or np.any(A < 0) or np.any(A != np.round(A)) or np.any(A >= 2.0 ** 64):
+            raise MError('Double inputs must have integer values in the range of ASSUMEDTYPE.')
+        return A.astype(np.uint64), cls, 64
+    lo, hi, dt = _INTR[cls]
+    if lo == 0:
+        return a.a.astype(np.uint64), cls, np.iinfo(dt).bits
+    return a.a.astype(dt).view(_UDT[dt]).astype(np.uint64), cls, np.iinfo(dt).bits
+
+def _bits_back(U, cls, nbits):
+    if nbits < 64:
+        U = U & np.uint64((1 << nbits) - 1)
+    if cls is None:
+        return _r(U.astype(float))
+    if cls == 'single':
+        return _to_single(U.astype(float))
+    lo, hi, dt = _INTR[cls]
+    if lo == 0:
+        return MInt(U.astype(dt), cls)
+    return MInt(U.astype(_UDT[dt]).view(dt), cls)
+
 @bi('bitshift')
 def _b_bitshift(a, k, nargout=1):
-    cls = a.cls if type(a) is MInt else None
-    A = (a.a if cls else np.asarray(_n(a), float)).astype(np.int64)
+    """bitshift: bit tran bi cat ("Any overflow bits are truncated"); lop co dau theo mau bit bu hai"""
+    U, cls, nbits = _bits_u64(a)
     K = np.asarray(_n(k), float).astype(np.int64)
-    r = np.where(K >= 0, A << np.abs(K), A >> np.abs(K))
-    return _to_int(r.astype(float), cls) if cls else _r(r.astype(float))
+    U, K = np.broadcast_arrays(U, K)
+    S = np.minimum(np.abs(K), 64).astype(np.uint64)
+    big = np.abs(K) >= 64
+    left = np.where(big, np.uint64(0), U << np.where(big, np.uint64(0), S))
+    right = np.where(big, np.uint64(0), U >> np.where(big, np.uint64(0), S))
+    r = np.where(K >= 0, left, right).astype(np.uint64)
+    return _bits_back(r, cls, nbits)
 
 @bi('bitcmp')
 def _b_bitcmp(a, nargout=1):
@@ -21474,7 +21766,31 @@ def _b_bitcmp(a, nargout=1):
 def _b_bitget(a, bit, nargout=1):
     A = (a.a if type(a) is MInt else np.asarray(_n(a), float)).astype(np.int64)
     B = np.asarray(_n(bit), float).astype(np.int64)
-    return _r(((A >> (B - 1)) & 1).astype(float))
+    r = ((A >> (B - 1)) & 1).astype(float)
+    if type(a) is MInt:  # "b is the same data type as A"
+        return _to_int(r, a.cls)
+    return _r(r)
+
+def _int64lit(V, cls, text):
+    """int64(<literal nguyen lon>) tao chinh xac; neu ten bi che (bien/ham nguoi dung) thi goi nhu thuong"""
+    if (V is not None and cls in V) or _lookup(cls) is not _BI.get(cls):
+        return _ci(V, cls, [float(text)], 1)
+    lo, hi, dt = _INTR[cls]
+    v = int(text)
+    v = hi if v > hi else (lo if v < lo else v)
+    return MInt(np.array([[v]], dtype=dt), cls)
+
+@bi('bitset')
+def _b_bitset(a, bit, v=1.0, nargout=1):
+    """bitset(A, bit, V): dat bit thu 'bit' (1 = bit thap nhat) bang V; cung lop voi A"""
+    U, cls, nbits = _bits_u64(a)
+    B = np.asarray(_n(bit), float).astype(np.int64)
+    if np.any(B < 1) or np.any(B > nbits):
+        raise MError('Bit position must be between 1 and %d.' % nbits)
+    Vv = np.asarray(_n(v), float) != 0
+    m = np.left_shift(np.uint64(1), (B - 1).astype(np.uint64))
+    r = np.where(Vv, U | m, U & ~m).astype(np.uint64)
+    return _bits_back(r, cls, nbits)
 
 @bi('cast')
 def _b_cast(x, cls, *a, nargout=1):
@@ -21503,7 +21819,7 @@ def _b_typecast(x, cls, nargout=1):
 _n_int0 = _n
 def _n(x):
     if type(x) is MInt:
-        return x.a.astype(float)
+        return _mif(x)
     return _n_int0(x)
 
 _f_int0 = _f
@@ -21517,13 +21833,13 @@ def _f(x):
 _arr_int0 = _arr
 def _arr(x):
     if type(x) is MInt:
-        return x.a.astype(float)
+        return _mif(x)
     return _arr_int0(x)
 
 _na_int0 = _na
 def _na(x):
     if type(x) is MInt:
-        return x.a.astype(float)
+        return _mif(x)
     return _na_int0(x)
 
 _shape_int0 = _shape
@@ -21579,9 +21895,39 @@ for _iop, _iso in (('_plus', False), ('_minus', False), ('_times', False), ('_rd
                    ('_mtimes', True), ('_mrdiv', True), ('_mldiv', True), ('_mpow', True)):
     _int_binop(_iop, _iso)
 
+_CMP_PY = {'_eq': _op.eq, '_ne': _op.ne, '_lt': _op.lt, '_le': _op.le, '_gt': _op.gt, '_ge': _op.ge}
+def _cmp_obj(x):
+    """mang object: so nguyen Python cho int, float Python cho double (Python so int/float chinh xac)"""
+    if type(x) is MInt:
+        return x.a.astype(object) if x.cls != 'single' else x.a.astype(float).astype(object)
+    v = np.asarray(_n(x))
+    if v.dtype.kind == 'c':
+        return None
+    v = v.reshape(1, 1) if v.ndim == 0 else v
+    return v.astype(float).astype(object)
 def _int_cmp(opname):
     base = globals()[opname]
+    pyop = _CMP_PY[opname]
     def w(a, b):
+        if ((type(a) is MInt and a.cls in ('int64', 'uint64')) or (type(b) is MInt and b.cls in ('int64', 'uint64'))):
+            if type(a) is MInt and type(b) is MInt and a.cls == b.cls:
+                try:
+                    return _r(pyop(a.a, b.a))
+                except ValueError:
+                    raise _err_sizes(a, b)
+            big = False
+            for x in (a, b):
+                if type(x) is MInt and x.cls in ('int64', 'uint64') and x.a.size and \
+                        (int(x.a.max()) >= 2 ** 53 or int(x.a.min()) <= -2 ** 53):
+                    big = True
+            if big:
+                A, B = _cmp_obj(a), _cmp_obj(b)
+                if A is not None and B is not None:
+                    try:
+                        r = pyop(A, B)
+                    except ValueError:
+                        raise _err_sizes(a, b)
+                    return _r(np.asarray(r, dtype=bool))
         if type(a) is MInt or type(b) is MInt:
             return base(_n(a) if type(a) is MInt else a, _n(b) if type(b) is MInt else b)
         return base(a, b)
@@ -21592,12 +21938,17 @@ for _icm in ('_eq', '_ne', '_lt', '_le', '_gt', '_ge'):
 _neg_int0 = _neg
 def _neg(a):
     if type(a) is MInt:
-        return _to_int(-a.a.astype(float), a.cls)
+        if a.cls == 'single':
+            return MInt(-a.a, 'single')
+        lo, hi, dt = _INTR[a.cls]
+        if lo == 0:
+            return MInt(np.zeros_like(a.a), a.cls)
+        return MInt(np.where(a.a == lo, np.array(hi, dtype=dt), -np.where(a.a == lo, 0, a.a)).astype(dt), a.cls)
     return _neg_int0(a)
 
 def _int_cat(items, axis):
     if any(type(x) is str for x in items):
-        conv = [_r(x.a.astype(float)) if type(x) is MInt else x for x in items]
+        conv = [_r(_mif(x)) if type(x) is MInt else x for x in items]
         return (_hcat_int0 if axis == 1 else _vcat_int0)(conv)
     ints = [x.cls for x in items if type(x) is MInt and x.cls != 'single']
     cls = ints[0] if ints else 'single'
@@ -21639,7 +21990,7 @@ _assign_val_int0 = _assign_val
 def _assign_val(A, args, rhs, own):
     if type(A) is MInt:
         R = _n(rhs) if type(rhs) is MInt else rhs
-        r = _assign_val_int0(A.a.astype(float), args, R, True)
+        r = _assign_val_int0(_mif(A), args, R, True)
         return _to_int(r, A.cls)
     if type(rhs) is MInt and (A is None or (type(A) is np.ndarray and A.size == 0) or type(A) in (float, int)):
         r = _assign_val_int0(np.zeros((0, 0)) if A is None else A, args, _n(rhs), True)
@@ -21669,7 +22020,7 @@ def _int_str(x):
 _dispstr_int0 = _dispstr
 def _dispstr(name, x):
     if type(x) is MInt and x.cls == 'single':
-        d = _r(x.a.astype(float))
+        d = _r(_mif(x))
         if x.a.size == 1:
             return '%s = \n\n  single\n\n    %s\n\n' % (name, _summ_int0(d))
         txt = _dispstr_int0(name, d)
@@ -21690,7 +22041,7 @@ def _dispstr(name, x):
 _summ_int0 = _summ
 def _summ(v, inner=False):
     if type(v) is MInt and v.cls == 'single':
-        return _summ_int0(_r(v.a.astype(float)), inner) if v.a.size == 1 else '%d×%d single' % v.a.shape
+        return _summ_int0(_r(_mif(v)), inner) if v.a.size == 1 else '%d×%d single' % v.a.shape
     if type(v) is MInt:
         if v.a.size == 1:
             return str(int(v.a.flat[0]))
@@ -21709,15 +22060,15 @@ _disp_int0 = _BI['disp']
 @bi('disp')
 def _b_disp_i(x, nargout=0):
     if type(x) is MInt and x.cls == 'single':
-        return _disp_int0(_r(x.a.astype(float)), nargout=nargout)
+        return _disp_int0(_r(_mif(x)), nargout=nargout)
     if type(x) is MInt:
         _out(_int_str(x) + '\n')
         return None
     return _disp_int0(x, nargout=nargout)
 
 # built-ins: integers go in as doubles; these give the integer class back
-_INT_KEEP = set('sum cumsum prod cumprod min max abs sort unique reshape repmat transpose ctranspose fliplr flipud circshift diff mod rem round floor ceil fix sign squeeze permute cat horzcat vertcat cummax cummin'.split())
-_INT_RAW = set('class isa isinteger isnumeric isfloat isreal intmax intmin idivide bitand bitor bitxor bitshift bitcmp bitget cast typecast int8 uint8 int16 uint16 int32 uint32 int64 uint64 disp display double single numel size length isempty ndims'.split())
+_INT_KEEP = set('sum cumsum prod cumprod min max abs sort unique reshape repmat transpose ctranspose fliplr flipud circshift diff mod rem round floor ceil fix sign squeeze permute ipermute cat horzcat vertcat cummax cummin'.split())
+_INT_RAW = set('class isa isinteger isnumeric isfloat isreal intmax intmin idivide bitand bitor bitxor bitshift bitcmp bitget bitset randi cast typecast int8 uint8 int16 uint16 int32 uint32 int64 uint64 disp display double single numel size length isempty ndims'.split())
 
 _call_int0 = _call
 def _call(name, args, nargout=1):
@@ -21727,10 +22078,14 @@ def _call(name, args, nargout=1):
             cls = next(x.cls for x in args if type(x) is MInt)
             plain = [_n(x) if type(x) is MInt else x for x in args]
             r = f(*plain, nargout=nargout)
+            if name in ('sum', 'prod', 'cumsum', 'cumprod') and any(type(v) is str and v.lower() == 'double' for v in args[1:]):
+                return r
             if cls == 'single' and name not in _SGL_DOUBLE and all(type(x) is not MInt or x.cls == 'single' for x in args):
+                def fl(v):
+                    return type(v) in (float, complex) or (type(v) is np.ndarray and v.dtype.kind in 'fc')
                 if type(r) is tuple:
-                    return (_to_single(r[0]) if (type(r[0]) is float or (type(r[0]) is np.ndarray and r[0].dtype.kind == 'f')) else r[0],) + tuple(r[1:])
-                if type(r) is float or (type(r) is np.ndarray and r.dtype.kind == 'f'):
+                    return (_to_single(r[0]) if fl(r[0]) else r[0],) + tuple(r[1:])
+                if fl(r):
                     return _to_single(r)
                 return r
             if name in _INT_KEEP and name not in ('sort', 'unique', 'min', 'max') or (name in ('sort', 'unique', 'min', 'max') and type(args[0]) is MInt):
@@ -21748,11 +22103,11 @@ def _int_raw(name, fn):
             return fn(*a, nargout=nargout)
         return base(*a, nargout=nargout)
     _BI[name] = w
-_int_raw('double', lambda x, nargout=1: _r(x.a.astype(float)))
+_int_raw('double', lambda x, nargout=1: _r(_mif(x)))
 _int_raw('isnumeric', lambda x, nargout=1: True)
 _int_raw('isfloat', lambda x, nargout=1: x.cls == 'single')
 _int_raw('isinteger', lambda x, nargout=1: x.cls != 'single')
-_int_raw('isreal', lambda x, nargout=1: True)
+_int_raw('isreal', lambda x, nargout=1: x.a.dtype.kind != 'c')
 _int_raw('numel', lambda x, *a, nargout=1: float(x.a.size))
 _int_raw('length', lambda x, nargout=1: float(max(x.a.shape) if x.a.size else 0))
 _int_raw('isempty', lambda x, nargout=1: x.a.size == 0)
@@ -21929,6 +22284,18 @@ for _rname in ('rand', 'randn'):
             return base(*a, nargout=nargout)
         return w
     _BI[_rname] = _mkrsg(_BI[_rname])
+for _nn in ('NaN', 'nan', 'Inf', 'inf'):
+    def _mknan(base):
+        def w(*a, nargout=1):
+            if a and type(a[-1]) is str and a[-1] in ('single', 'double'):
+                r = base(*a[:-1], nargout=1)
+                return _to_single(r) if a[-1] == 'single' else r
+            if len(a) >= 2 and type(a[-2]) is str and a[-2].lower() == 'like':
+                r = base(*a[:-2], nargout=1)
+                return _to_single(r) if type(a[-1]) is MInt and a[-1].cls == 'single' else r
+            return base(*a, nargout=nargout)
+        return w
+    _BI[_nn] = _mknan(_BI[_nn])
 _INT_RAW.add('eps')
 _init_ns()
 

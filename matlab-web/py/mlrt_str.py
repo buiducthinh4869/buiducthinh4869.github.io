@@ -773,15 +773,17 @@ _init_ns()
 _NS['MStr'] = MStr
 
 for _trn in ('_ctr', '_tr'):
-    def _mktr_s(base):
+    def _mktr_s(base, cj):
         def w(a):
             if type(a) is MStr:
                 return MStr(a.a.T.copy())
             if type(a).__name__ == 'MInt':
+                if cj and a.a.dtype.kind == 'c':
+                    return type(a)(np.conj(a.a.T), a.cls)   # z' lay lien hop (single phuc)
                 return type(a)(a.a.T.copy(), a.cls)
             return base(a)
         return w
-    globals()[_trn] = _mktr_s(globals()[_trn])
+    globals()[_trn] = _mktr_s(globals()[_trn], _trn == '_ctr')
 _init_ns()
 _NS['MStr'] = MStr
 

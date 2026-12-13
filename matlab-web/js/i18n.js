@@ -133,8 +133,10 @@
     b.title = lang === 'en' ? 'Tiếng Việt' : 'English';
     b.addEventListener('click', () => {
       const nl = lang === 'en' ? 'vi' : 'en';
-      try { localStorage.setItem('mlweb.lang', JSON.stringify(nl)); } catch (e) { /* */ }
-      const u = new URL(location.href); u.searchParams.delete('lang');
+      let ok = false;
+      try { localStorage.setItem('mlweb.lang', JSON.stringify(nl)); ok = JSON.parse(localStorage.getItem('mlweb.lang')) === nl; } catch (e) { /* */ }
+      const u = new URL(location.href);
+      if (ok) u.searchParams.delete('lang'); else u.searchParams.set('lang', nl); // no storage: keep the choice in the URL
       location.href = u.pathname + u.search + u.hash;
     });
     box.insertBefore(b, box.firstChild);

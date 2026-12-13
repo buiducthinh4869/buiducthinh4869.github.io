@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '2.4.0';
+  const APP_VERSION = '2.4.1';
   const DISCLAIMER_VERSION = '1';
   const VQ = '?v=' + APP_VERSION;
   const $ = (s, r) => (r || document).querySelector(s);
@@ -1603,10 +1603,30 @@
       appendOut(L(`Đã mở ví dụ ${file}. Bấm Run (F5) để chạy cả tệp, hoặc Ctrl+Enter để chạy từng section.\n`, `Opened the example ${file}. Press Run (F5) to run the whole file, or Ctrl+Enter to run one section at a time.\n`), 'info');
     } catch (e) { printErr(L('Lỗi: ', 'Error: ') + e.message + '\n'); }
   }
+  // Example files seeded in one language are swapped for the other language's copy when the
+  // language changes, but only if the user has not edited them (text equals the old original).
+  async function relangExamples() {
+    const prev = store.get('exlang', 'vi'), cur = window.ML_LANG === 'en' ? 'en' : 'vi';
+    if (prev === cur) return;
+    const files = new Set();
+    for (const e of EXAMPLES) { files.add(e.file); for (const d of e.needs || []) files.add(d); }
+    let changed = false;
+    for (const f of files) {
+      const st = state.files[f]; if (!st || typeof st.text !== 'string') continue;
+      try {
+        const r = await fetch('examples/' + (prev === 'en' ? 'en/' : '') + f + VQ); if (!r.ok) continue;
+        if ((await r.text()) !== st.text) continue;
+        const t = await fetchExample(f); st.text = t; state.saved[f] = t; changed = true;
+      } catch (err) { return; } // offline: try again next time
+    }
+    store.set('exlang', cur);
+    if (changed) { persistAll(); renderFiles(); }
+  }
   async function seedExamples() {
     for (const e of EXAMPLES) {
       try { const t = await fetchExample(e.file); state.files[e.file] = { text: t }; state.saved[e.file] = t; } catch (err) { /* offline */ }
     }
+    store.set('exlang', window.ML_LANG === 'en' ? 'en' : 'vi');
     persistAll(); renderFiles();
   }
 
@@ -1891,7 +1911,7 @@
     initSplitters();
     renderExamplesMenu();
     const had = loadFilesFromStore();
-    if (!had) await seedExamples();
+    if (!had) await seedExamples(); else await relangExamples();
     renderFiles();
     // reopen tabs + drafts
     const drafts = store.get('drafts', {});

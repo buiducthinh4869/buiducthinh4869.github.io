@@ -1,8 +1,9 @@
-/* Trade atlas hero (trade.html), part 1 of 5: shared core on TA.H (data, palette, text, dot allocation).
+/* Trade atlas hero (trade.html), part 1 of 6: shared core on TA.H (data, palette, text, dot allocation).
    The hero replaces the opening skyline on trade.html (research.html keeps trade_skyline.js). Data: data/trade_hero/,
    written by D:\Trade Atlas\scripts\s13-s16 (never edit by hand). Values in the hero files are million US$.
-   Files: trade_hero_core.js (this), trade_hero_globe.js (three.js globe), trade_hero_story.js (scroll story),
-   trade_hero_look.js (look-back scatter), trade_hero_panel.js (explore panel). Text in TA.add (EN, VI). */
+   Files: trade_hero_core.js (this), trade_hero_globe.js (three.js globe), trade_hero_story.js (steps, buttons, land
+   and legend), trade_hero_shock.js (index chart and Before | After | Change of steps 1 to 4), trade_hero_look.js
+   (look-back chart, step 5), trade_hero_panel.js (explore, step 6; hover and tap). Text in TA.add (EN, VI). */
 (function () {
   "use strict";
   var T = window.TA;
@@ -10,8 +11,16 @@
   var X = T.H = { D: "data/trade_hero/" };
   X.G = ["agri", "fuel", "tex", "metal", "mach", "veh", "oth"];
   // Okabe-Ito based, lightened for the dark ocean (contrast 6.1 to 13.2 against #0d1b26; min dE76 10.6 under
-  // deutan, protan and tritan simulation; checked 2026-12-13, see notes_hero.md)
-  X.GCOL = ["#33c08d", "#e69f00", "#e48bbd", "#56b4e9", "#f0e442", "#8f8cff", "#d9d2c3"];
+  // deutan, protan and tritan simulation; see notes_hero.md). Round 2: the two largest groups sit on opposite sides of
+  // the colour wheel: machinery and electronics sky blue, fuels orange (metals took the yellow).
+  X.GCOL = ["#33c08d", "#e69f00", "#e48bbd", "#f0e442", "#56b4e9", "#8f8cff", "#d9d2c3"];
+  // land: five quiet blue-grey tones (political colouring, data/trade_hero/country_tone.json); the lightest has
+  // contrast 3.3 against the darkest dot colour. Exports: one hue, log scale.
+  X.TONES = ["#1d2931", "#203237", "#2e3841", "#314148", "#3d4851"];
+  X.EXPR = ["#18262a", "#245a5c"];
+  // change: blue = rose, orange = fell (safe for colour blindness), grey near zero
+  X.DIV = d3.scaleLinear().domain([-0.6, -0.3, 0, 0.3, 0.6]).range(["#f28e2b", "#c98a5a", "#8d98a3", "#5d9ccc", "#3f8fe0"]).clamp(true);
+  X.LCOL = ["#f4f1e8", "#e8a33d", "#56b4e9", "#cc79a7", "#33c08d", "#8f8cff"];   // key lines of a shock (index chart and globe)
   X.TARGET = "#ff4b4b"; X.COMP = "#f4f1e8"; X.REF = "#6c7883";
   X.OCEAN = "#0d1b26"; X.SPACE = "#081118"; X.LAND = "#1c2c39"; X.BORDER = "#8397aa"; X.NAME = "#cbd6df"; X.SHARE = "#9cc3d6";
   X.YEARS = d3.range(2012, 2025); X.Y0 = 2012; X.Y1 = 2024;
@@ -114,8 +123,8 @@
     R.ver = (R.ver || 0) + 1;
     return keys.length;
   }
-  X.ready = Promise.all([X.load("hero_routes"), X.load("hero_shocks"), X.load("hero_country"), T.ready]).then(function (a) {
-    addRoutes(a[0]); X.PTS = a[0].pts; X.SH = a[1]; X.CT = a[2];
+  X.ready = Promise.all([X.load("hero_routes"), X.load("hero_shocks"), X.load("hero_country"), T.ready, X.load("hero_index")]).then(function (a) {
+    addRoutes(a[0]); X.PTS = a[0].pts; X.SH = a[1]; X.CT = a[2]; X.IX = a[4];
     return X;
   });
   var moreP = null;
@@ -154,6 +163,57 @@
     return out;
   };
   X.yi = function (y) { return y - X.Y0; };
+
+  // ------------------------------------------------------------------ country names painted on the earth texture
+  // They turn with the globe and fade on the far side. Size by land area; a name is drawn only where it fits its
+  // country (the 30 largest exporters may run past their borders) and does not touch another name; countries named
+  // by a callout are left out (hide). The globe widens a name by 1/cos(latitude), the Equal Earth map by the inverse
+  // of its local aspect (asp).
+  X.nameDrawer = function (feats, proj, TW, phone, asp) {
+    var RAD = Math.PI / 180, NAME_AT = { VNM: [109.6, 15.2, 1] };   // Vietnam is too narrow: its name sits in the sea to its east
+    var FS = phone ? [14, 19] : [14, 23], FSF = phone ? [40, 50] : [32, 42], nameList = null;
+    function nameOrder() {
+      var rank = {}, CX = T.C && T.C.X;
+      if (nameList && nameList.ranked) return nameList;
+      if (CX) Object.keys(CX).map(function (k) { var a = CX[k]; return [k, a[a.length - 1] || 0]; })
+        .sort(function (a, b) { return b[1] - a[1]; }).slice(0, 30).forEach(function (r, n) { rank[r[0]] = n + 1; });
+      nameList = feats.map(function (f) {
+        var g = f.geometry, polys = !g ? [] : g.type === "MultiPolygon" ? g.coordinates : [g.coordinates], best = null, ba = -1;
+        polys.forEach(function (c) { var pf = { type: "Polygon", coordinates: c }, a = d3.geoArea(pf); if (a > ba && a < 6) { ba = a; best = pf; } });
+        return { k: f.properties.k, a: ba, b: best ? d3.geoBounds(best) : null, big: rank[f.properties.k] || 0 };
+      }).filter(function (o) { return o.b && (X.PTS[o.k] || NAME_AT[o.k]); });
+      nameList.ranked = !!CX;
+      nameList.sort(function (p, q) {
+        return (q.k === "VNM") - (p.k === "VNM") || (!!q.big - !!p.big) || (p.big && q.big ? p.big - q.big : q.a - p.a);
+      });
+      return nameList;
+    }
+    return function (tx, flat, hide) {
+      var boxes = [], deg = TW / 360;
+      nameOrder().forEach(function (o) {
+        if (hide[o.k]) return;
+        var at = NAME_AT[o.k], pt = at || X.PTS[o.k], name = T.cname(o.k);
+        if (!pt || !name || name === o.k) return;
+        var F = flat ? FSF : FS, cs = flat ? asp(pt[1]) : Math.max(0.3, Math.cos(pt[1] * RAD)), w = ((o.b[1][0] - o.b[0][0]) + 360) % 360 || 360, h = o.b[1][1] - o.b[0][1];
+        var t = Math.max(0, Math.min(1, (Math.sqrt(o.a) - 0.08) / 0.45)), fs = Math.round(F[0] + (F[1] - F[0]) * t), tw = 0, ok = false;
+        for (var tries = 0; tries < 2 && !ok; tries++, fs = F[0]) {
+          tx.font = "500 " + fs + 'px "Be Vietnam Pro", system-ui, "Segoe UI", sans-serif';
+          tw = tx.measureText(name).width / cs;
+          ok = at || (tw / deg <= w * (o.big ? 2.6 : 1.1) && (o.big || fs / deg <= h * 1.3));
+        }
+        if (!ok) return;
+        var c = proj([pt[0], pt[1]]), x0 = at ? c[0] : c[0] - tw / 2, pad = fs * 0.25;
+        var bx = [x0 - pad, c[1] - fs * 0.6 - pad, x0 + tw + pad, c[1] + fs * 0.6 + pad];
+        if (boxes.some(function (q) { return bx[0] < q[2] && bx[2] > q[0] && bx[1] < q[3] && bx[3] > q[1]; })) return;
+        boxes.push(bx);
+        tx.save(); tx.translate(x0, c[1]); tx.scale(1 / cs, 1);
+        tx.textBaseline = "middle"; tx.textAlign = "left"; tx.lineJoin = "round";
+        tx.globalAlpha = 0.9; tx.lineWidth = fs * 0.3; tx.strokeStyle = "rgba(8, 17, 24, 0.9)"; tx.strokeText(name, 0, 0);
+        tx.fillStyle = X.NAME; tx.fillText(name, 0, 0);
+        tx.restore();
+      });
+    };
+  };
 
   // ------------------------------------------------------------------ page-wide year: the hero's bar leads the others
   var yFns = [];

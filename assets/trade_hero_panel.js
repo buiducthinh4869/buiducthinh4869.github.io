@@ -1,14 +1,11 @@
-/* Trade atlas hero, part 5 of 5: the explore view (figure.th-explore, data-ta="sky" so section 11's product links
-   still land here). Globe on the left (about 65%), on the right the ten largest shares plus Vietnam (bars slide when
-   the year changes, colour = SPP percentile; export-weighted over products for all goods) and the share of China,
-   Vietnam and the rest of the world over the chosen years with the four shocks marked. On top: All goods or one HS6
-   product, Exports | Imports (the page's shared switch). One-product mode reads the site's fl/ (largest flows),
-   p/ and pi/ files and colours countries by share in one light tone. The year, the countries and Exports | Imports
-   come from the bar at the top of the page (trade_bar.js: TA.timebar returns a view of the page year); the figure
-   keeps its own range of years (.th-range, hash hr=), which sets the share lines, the start year of every change and
-   the look back's years. The chosen countries join the ranking and the share lines; the active one leads the summary.
-   Hover a country: only its flows stay; hover a flow: value, share of the buyer's imports, change since the range's
-   first year. */
+/* Trade atlas hero, part 6 of 6: Explore (step 6 of the hero figure, data-ta="sky" so section 11's product links
+   still land here; a product picked there opens this step). The left column holds the product picker, the range of
+   years, the ten largest shares plus the chosen countries (bars slide when the year changes, colour = SPP percentile;
+   export-weighted over products for all goods) and the share of China, the chosen countries and the rest over the
+   range with the four shocks marked. One-product mode reads the site's fl/, p/ and pi/ files and colours countries by
+   share in one light tone. The year, the countries and Exports | Imports come from the page bar (trade_bar.js).
+   Also here: hover and tap on the globe for every step. Hover never hides a flow: over a flow or a country with data
+   for the year shown, a tooltip with numbers; elsewhere nothing. A click on a country brings its flows forward. */
 (function () {
   "use strict";
   var T = window.TA, X = T && T.H;
@@ -25,7 +22,8 @@
     ex_isumk: "In {y}, {c} bought {s} of world imports of {p}.",
     ex_rk: " {n} ranked {r} with {v}.", ex_novn: " {n} was not among the countries listed.",
     ex_from: "Years", ex_to: "to", ex_fromh: "First year of the range", ex_toh: "Last year of the range",
-    ex_noflow: "None of {c}'s sales of this product is among its largest flows; the globe shows the product's largest flows."
+    ex_noflow: "None of {c}'s sales of this product is among its largest flows; the globe shows the product's largest flows.",
+    ex_clk: "Click to bring its flows forward.", ex_tap: "Tap again elsewhere to close."
   }, {
     ex_all: "Tất cả hàng hóa", ex_find: "Tìm sản phẩm: mã HS hoặc tên", ex_prod: "Sản phẩm:",
     ex_rank: "Thị phần xuất khẩu thế giới lớn nhất, {y}", ex_irank: "Thị phần nhập khẩu thế giới lớn nhất, {y}",
@@ -38,9 +36,10 @@
     ex_isumk: "Năm {y}, {c} mua {s} nhập khẩu {p} của thế giới.",
     ex_rk: " {n} đứng thứ {r} với {v}.", ex_novn: " {n} không có trong danh sách các nước.",
     ex_from: "Khoảng năm", ex_to: "đến", ex_fromh: "Năm đầu của khoảng", ex_toh: "Năm cuối của khoảng",
-    ex_noflow: "Không dòng hàng nào của {c} ở sản phẩm này nằm trong các luồng lớn nhất; quả cầu cho thấy các luồng lớn nhất của sản phẩm."
+    ex_noflow: "Không dòng hàng nào của {c} ở sản phẩm này nằm trong các luồng lớn nhất; quả cầu cho thấy các luồng lớn nhất của sản phẩm.",
+    ex_clk: "Bấm để làm nổi các luồng của nước này.", ex_tap: "Chạm vào chỗ khác để đóng."
   });
-  var fig = document.querySelector(".th-explore");
+  var fig = X.fig || document.querySelector(".th-fig");
   if (!fig) return;
   var side = fig.querySelector(".th-side"), sumEl = fig.querySelector(".th-sum"), prodEl = fig.querySelector(".th-prod"), rangeEl = fig.querySelector(".th-range");
   var Pn = { k: null, on: false, built: false, tb: null, y: X.Y1, a: X.Y0, b: X.Y1, G: null };
@@ -71,17 +70,14 @@
       }
       var u = X.unit(unitK[k]);
       var items = (fl[y] || []).map(function (r) { return { key: r[0] + "-" + r[1] + "|k" + k, e: r[0], i: r[1], g: g, v: r[2] / 1e3, route: X.route(r[0], r[1]), role: 0 }; });
-      G.setItems(items, u, spec.ms);
+      G.setItems(items, u, spec.ms); G.setArcs([]);
       var rows = imp() ? ((a[2] && a[2].y[y]) || []).map(T.irow) : ((a[1] && a[1].y[y]) || []).map(T.row), sh = {};
       rows.forEach(function (r) { sh[r.i] = r.s; });
       G.setShare(sh);
       var top = rows.slice().sort(function (p, q) { return q.s - p.s; }).filter(function (r) { return r.i !== act(); }).slice(0, 3);
       var vn = rows.filter(function (r) { return r.i === act(); });
       G.setLabels(top.concat(vn).map(function (r) { return { iso: r.i, h: T.cname(r.i), s: T.pct(r.s, 1) }; }));
-      var kk = G.key; kk.textContent = "";
-      var s1 = T.el("span", "th-ki"), d = T.el("i"); d.style.background = X.GCOL[g]; s1.appendChild(d); s1.appendChild(document.createTextNode(X.gname(g))); kk.appendChild(s1);
-      var s2 = T.el("span", "th-ki"), d2 = T.el("i", "th-kr"); s2.appendChild(d2); s2.appendChild(document.createTextNode(T.t(imp() ? "ex_iline" : "ex_line"))); kk.appendChild(s2);
-      kk.appendChild(T.el("p", "th-ku", T.t("h_unitk", { u: X.m(u) })));
+      X.setKey([["dot", X.GCOL[g], X.gname(g)], ["grad", [X.LAND, X.SHARE], [], T.t(imp() ? "ex_iline" : "ex_line")], ["p", T.t("h_unitk", { u: X.m(u) }), 1]]);
       X.flK = fl;
     }).catch(function (e) { T.warn(e); });
   };
@@ -130,7 +126,7 @@
     function lab() { all.textContent = T.t("ex_all"); all.setAttribute("aria-pressed", String(!Pn.k)); cur.textContent = Pn.k ? Pn.k + " · " + T.pshort(Pn.k, 60) : ""; if (srch._relabel) srch._relabel(); }
     Pn.lab = lab; lab();
     T.onLang(function () { lab(); refresh(true); });
-    T.on("k", function (k) { Pn.k = k; refresh(true); });
+    T.on("k", function (k) { Pn.k = k; if (X.go && X.step !== 6) X.go(6); refresh(true); });
     T.on("tm", function () { refresh(true); });
     T.on("cs", function () { refresh(true); }); T.on("c", function () { refresh(true); });
     Pn.tb = T.timebar(fig, { id: "sky", min: X.Y0, max: X.Y1, onChange: function (st, why) {
@@ -229,7 +225,7 @@
     if (!Pn.on) return;
     var my = ++rq;
     if (Pn.lab) Pn.lab();
-    if (X.gl && X.mode === "explore") X.show(Pn.k ? { kind: "k", k: Pn.k, y: Pn.y, ms: 500 } : { kind: "all", y: Pn.y, ms: 500 });
+    if (X.gl && X.step === 6) X.show(Pn.k ? { kind: "k", k: Pn.k, y: Pn.y, ms: 500 } : { kind: "all", y: Pn.y, ms: 500 });
     rowsFor(Pn.y).then(function (rs) { if (my === rq) drawRank(rs); }).catch(T.warn);
     seriesFor().then(function (se) { if (my === rq) drawLine(se); }).catch(T.warn);
   }
@@ -238,72 +234,81 @@
     if (!Pn.k && T.hs.get("k")) Pn.k = T.st.k;
     X.ready.then(function () { build(); refresh(true); });
   };
-  Pn.leave = function () { /* the panel stays drawn under the story */ };
+  Pn.leave = function () { /* the panel stays drawn */ };
+  // from a point of the look back: Explore on that product, the exporter's flows brought forward
   Pn.openPair = function (iso, k, y) {
     Pn.k = k; T.hs.set("k", k);
+    if (X.go) X.go(6);
     if (Pn.tb) Pn.tb.set({ y: y }, "y");
-    fig.scrollIntoView({ behavior: "auto", block: "start" });
-    setTimeout(function () {
-      if (!X.gl) return;
-      X.show({ kind: "k", k: k, y: Pn.y, ms: 300 }).then(function () {
-        X.gl.hover(iso);
-        var has = X.flK && (X.flK[Pn.y] || []).some(function (r) { return r[0] === iso; });
-        sumEl.textContent = has ? T.t("h_only", { c: T.cname(iso) }) : T.t("ex_noflow", { c: T.cname(iso) });
-      });
-    }, 120);
+    Pn.y = y;
+    if (!X.gl) return;
+    X.show({ kind: "k", k: k, y: Pn.y, ms: 300 }).then(function () {
+      X.gl.focus(iso);
+      var has = X.flK && (X.flK[Pn.y] || []).some(function (r) { return r[0] === iso; });
+      sumEl.textContent = has ? T.t("h_focus", { c: T.cname(iso) }) : T.t("ex_noflow", { c: T.cname(iso) });
+    });
   };
 
   // ---------------------------------------------------------------- hover and tap on the globe
-  function flowCard(it, ev) {
-    var f = X.flowYear, y = X.scene ? X.scene.y : Pn.y, a = Pn.a, rows = [[T.t("h_val"), X.m(it.v)]];
-    if (X.scene && X.scene.kind === "k") {
+  // rows of a flow's tooltip: always numbers, never a dash; a row without a number is left out
+  function flowCard(it) {
+    if (it.tip) return Promise.resolve(it.tip);
+    var f = X.flowYear, sc = X.scene || {}, y = sc.y || Pn.y, head = { h: T.t("h_flow", { e: T.cname(it.e), i: T.cname(it.i) }) };
+    var rows = [[T.t("h_val"), X.m(it.v)]], a = X.step === 6 ? Pn.a : X.Y0;
+    if (sc.kind === "k") {
+      head.m = Pn.k + " · " + T.pshort(Pn.k, 50);
       var r0 = ((X.flK && X.flK[a]) || []).find(function (r) { return r[0] === it.e && r[1] === it.i; });
       return T.loadKI(Pn.k).then(function (pi) {
         var b = pi && (pi.y[y] || []).map(T.irow).find(function (r) { return r.i === it.i; });
         if (b && b.x > 0) rows.push([T.t("h_shrk", { i: T.cname(it.i) }), T.pct(it.v * 1e3 / b.x, 1)]);
-        rows.push([T.t("h_chg", { a: a }), r0 ? X.sg(it.v / (r0[2] / 1e3) - 1) : T.t("h_new", { a: a })]);
-        return rows;
+        if (a !== y) rows.push([T.t("h_chg", { a: a }), r0 ? X.sg(it.v / (r0[2] / 1e3) - 1) : T.t("h_new", { a: a })]);
+        head.rows = rows; return head;
       });
     }
+    head.m = X.gname(it.g);
     var im = f && f.imp[it.i] && f.imp[it.i][it.g];
-    if (im) rows.push([T.t("h_shr", { i: T.cname(it.i) }), T.pct(it.v / im, 1)]);
+    if (im > 0 && !(it.a < 1)) rows.push([T.t("h_shr", { i: T.cname(it.i) }), T.pct(it.v / im, 1)]);
+    head.rows = rows;
+    if (sc.kind !== "all" || a === y) return Promise.resolve(head);
     return X.flows(a).then(function (fa) {
       var r = fa.f.find(function (q) { return q[0] === it.e && q[1] === it.i; }), v0 = r ? r[2 + it.g] : 0;
-      if (it.role && it.role < 4 && X.SH.shocks[X.scene.id]) {
-        var fl = X.SH.shocks[X.scene.id].flows.find(function (q) { return q.i === it.e && q.j === it.i && (q.role === "target" ? 1 : q.role === "compare" ? 2 : 3) === it.role; });
-        v0 = fl ? fl.v[a - X.Y0][it.g] : 0;
-      } else if (it.role === 4 && X.scene.kind === "shock" && X.shockSub) {
-        v0 = Math.max(0, v0 - X.shockSub(X.scene.id, it.e, it.i, a - X.Y0, it.g));   // the same remainder in the start year
-      }
       rows.push([T.t("h_chg", { a: a }), v0 > 0 ? X.sg(it.v / v0 - 1) : T.t("h_new", { a: a })]);
-      return rows;
+      return head;
     });
   }
+  var tipFor = null;
   function showFlow(it, ev) {
-    var e = { clientX: ev.clientX, clientY: ev.clientY };
-    flowCard(it, ev).then(function (rows) {
-      T.tip.show(e, T.card({ h: T.t("h_flow", { e: T.cname(it.e), i: T.cname(it.i) }), sw: it.role ? [0, X.TARGET, X.COMP, X.REF, X.GCOL[it.g]][it.role] : X.GCOL[it.g],
-        rows: rows, m: [X.scene && X.scene.kind === "k" ? Pn.k + " · " + T.pshort(Pn.k, 50) : X.gname(it.g)] }));
+    var e = { clientX: ev.clientX, clientY: ev.clientY }; tipFor = it;
+    flowCard(it).then(function (o) {
+      if (tipFor !== it) return;
+      T.tip.show(e, T.card({ h: o.h, sw: it.col || X.GCOL[it.g], rows: o.rows, m: [o.m] }));
     }).catch(T.warn);
   }
+  // a country: a tooltip only when it has exports or imports in the year shown
   function showC(iso, ev) {
-    var y = X.scene ? X.scene.y : Pn.y, yi = y - X.Y0, x = T.C.X[iso], mm = T.C.M && T.C.M[iso];
-    T.tip.show(ev, T.card({ h: T.t("h_cty", { c: T.cname(iso), y: y }), rows: [[T.t("h_x"), x ? T.usd(x[yi]) : "–"], [T.t("h_m"), mm ? T.usd(mm[yi]) : "–"]],
-      m: [T.t("h_only", { c: T.cname(iso) })] }));
+    var y = X.scene ? X.scene.y : Pn.y, yi = y - X.Y0, x = T.C.X[iso], mm = T.C.M && T.C.M[iso], rows = [];
+    if (x && x[yi] > 0) rows.push([T.t("h_x"), T.usd(x[yi])]);
+    if (mm && mm[yi] > 0) rows.push([T.t("h_m"), T.usd(mm[yi])]);
+    tipFor = iso;
+    if (!rows.length) { T.tip.hide(); return false; }
+    T.tip.show(ev, T.card({ h: T.t("h_cty", { c: T.cname(iso), y: y }), rows: rows, m: [T.t(X.touch() ? "ex_tap" : "ex_clk")] }));
+    return true;
   }
   X.onPick = function (p, ev) {
     if (!X.gl) return;
-    if (p.scatter != null) { if (X.look) X.look.hover(p.scatter, ev); return; }
     if (p.flow) { X.gl.hover(null); showFlow(p.flow, ev); return; }
     if (p.iso) { X.gl.hover(p.iso); showC(p.iso, ev); return; }
-    X.gl.hover(null); T.tip.hide();
+    X.gl.hover(null); tipFor = null; T.tip.hide();
   };
-  var lastTap = null;
+  // click or tap: a country is brought forward (again: all flows back); a flow shows its numbers
   X.onTap = function (p, ev) {
-    if (p.scatter != null) {
-      if (ev.pointerType === "mouse" || lastTap === p.scatter) { lastTap = null; if (X.look) X.look.click(p.scatter); return; }
-      lastTap = p.scatter; if (X.look) X.look.hover(p.scatter, ev); return;
+    if (!X.gl) return;
+    if (p.iso) {
+      X.gl.focus(X.gl.focused() === p.iso ? null : p.iso);
+      if (ev.pointerType !== "mouse") { X.gl.hover(p.iso); showC(p.iso, ev); }
+      return;
     }
-    lastTap = null; X.onPick(p, ev);
+    if (p.flow) { showFlow(p.flow, ev); return; }
+    X.gl.hover(null); T.tip.hide();
   };
 })();

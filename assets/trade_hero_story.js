@@ -1,270 +1,289 @@
-/* Trade atlas hero, part 3 of 5: scenes and the scroll story (TA.H.show, steps 0 to 5, skip, keys).
-   Scroll drives the story, never a clock: each .th-step's progress picks the year shown. Step 0 runs 2012 to 2017;
-   steps 1 to 4 (Section 301, COVID-19, Russia, chips) open with a 0.8 s flash on the flows each shock targets (a ring
-   for COVID-19) and then step through the years named in the spec; step 5 hands over to the look-back chart
-   (trade_hero_look.js). Every caption is one sentence whose numbers come from hero_shocks.json (look back: from
-   hero_lookback.json). Below the story, the explore figure takes the globe (trade_hero_panel.js). */
+/* Trade atlas hero, part 3 of 6: steps and buttons (TA.H.go, TA.H.show), the corner controls, land colours, legend.
+   Round 2 (2026-12-14): no scroll story. The reader moves between steps 0 to 6 with the numbered chips, Previous and
+   Next, or the left and right arrow keys while the hero has focus; nothing changes on its own and nothing listens to
+   the page's scroll or wheel. Step 0 has Play (2012 to 2017) and year buttons, run only when pressed. Steps 1 to 4
+   belong to trade_hero_shock.js, step 5 to trade_hero_look.js, step 6 to trade_hero_panel.js. All text sits in the
+   left column; on the canvas only the corner controls, at most four country labels and the tooltip. */
 (function () {
   "use strict";
   var T = window.TA, X = T && T.H;
   if (!X) return;
   T.add({
-    c301_0: "In 2017, US imports from China of goods later put on the Section 301 lists were worth {a}.",
-    c301_y: "US imports from China of goods on the Section 301 lists went from {a} in 2017 to {b} in {y}. Vietnam's sales of the same goods to the United States went from {c} to {d}.",
-    ccov_0: "World trade was worth {w} in 2019.",
-    ccov_1a: "World trade fell from {w0} in 2019 to {w1} in 2020. {Gm} fell the most ({cm}) and {gl} fell the least ({cl}).",
-    ccov_1b: "World trade fell from {w0} in 2019 to {w1} in 2020. {Gm} fell the most ({cm}), while {gl} rose ({cl}).",
-    ccov_2: "World trade rose to {w} in 2021, {p} more than in 2020.",
-    crus_0: "In 2021, Russia sold {a} of fuels, minerals, chemicals and plastics to the EU.",
-    crus_y: "Russia's sales of fuels, minerals, chemicals and plastics to the EU went from {a} in 2021 to {b} in {y}. Its sales of the same group to India, China and Turkey went from {c} to {d}.",
-    cchip_0: "In 2021, the United States, Japan, the Netherlands, South Korea and Taiwan sold {a} of semiconductor devices, chips and chip-making machines to China.",
-    cchip_y: "Their sales of semiconductor devices, chips and chip-making machines to China went from {a} in 2021 to {b} in {y}. The US part went from {c} to {d}.",
-    k_301t: "China to the United States, goods on the lists", k_301c: "The same goods: Vietnam and Mexico to the United States, China to Vietnam",
-    k_301r: "China to the United States, goods left off the lists", k_rust: "Russia to the 27 EU members: fuels, minerals, chemicals, plastics", k_rusc: "Russia to India, China and Turkey: the same group",
-    k_chipt: "Semiconductor devices, chips and chip-making machines to China"
+    n_0: "World", n_1: "Section 301", n_2: "COVID-19", n_3: "Russia", n_4: "Chips", n_5: "Look back", n_6: "Explore", n_nav: "Steps of the story",
+    h_play: "Play", h_pause: "Pause", h_yprev: "Previous year", h_ynext: "Next year",
+    h_land: "Land:", h_lmap: "Map", h_lexp: "Exports", h_lmapk: "Land: five tones tell neighbours apart; they carry no data.",
+    h_lexpk: "Land: total exports in {y}, log scale",
+    h_auto2d: "2D: the flows of this step span more than 150° of longitude.", h_ctr: "Centre of the map",
+    c_ap: "Asia–Pacific", c_ea: "Europe–Africa", c_am: "Americas",
+    h_focus: "Only the flows of {c} are bright.", h_all: "Show all flows",
+    h_next: "Next", h_prev: "Previous", h_skip: "Skip to explore"
   }, {
-    c301_0: "Năm 2017, nhập khẩu của Mỹ từ Trung Quốc ở các mặt hàng sau này bị đưa vào danh sách Section 301 đạt {a}.",
-    c301_y: "Nhập khẩu của Mỹ từ Trung Quốc ở các mặt hàng trong danh sách Section 301 đi từ {a} năm 2017 đến {b} năm {y}. Việt Nam bán cùng các mặt hàng đó sang Mỹ đi từ {c} lên {d}.",
-    ccov_0: "Thương mại thế giới năm 2019 đạt {w}.",
-    ccov_1a: "Thương mại thế giới giảm từ {w0} năm 2019 xuống {w1} năm 2020. Nhóm {gm} giảm nhiều nhất ({cm}) và nhóm {gl} giảm ít nhất ({cl}).",
-    ccov_1b: "Thương mại thế giới giảm từ {w0} năm 2019 xuống {w1} năm 2020. Nhóm {gm} giảm nhiều nhất ({cm}), còn nhóm {gl} tăng ({cl}).",
-    ccov_2: "Thương mại thế giới tăng lên {w} năm 2021, cao hơn năm 2020 {p}.",
-    crus_0: "Năm 2021, Nga bán cho EU {a} nhiên liệu, khoáng sản, hóa chất và nhựa.",
-    crus_y: "Nga bán nhiên liệu, khoáng sản, hóa chất và nhựa cho EU đi từ {a} năm 2021 đến {b} năm {y}. Nga bán cùng nhóm hàng này cho Ấn Độ, Trung Quốc và Thổ Nhĩ Kỳ đi từ {c} đến {d}.",
-    cchip_0: "Năm 2021, Mỹ, Nhật Bản, Hà Lan, Hàn Quốc và Đài Loan bán cho Trung Quốc {a} linh kiện bán dẫn, chip và máy làm chip.",
-    cchip_y: "Các nước này bán linh kiện bán dẫn, chip và máy làm chip cho Trung Quốc đi từ {a} năm 2021 đến {b} năm {y}. Phần của Mỹ đi từ {c} đến {d}.",
-    k_301t: "Trung Quốc sang Mỹ, hàng trong danh sách", k_301c: "Cùng loại hàng: Việt Nam và Mexico sang Mỹ, Trung Quốc sang Việt Nam",
-    k_301r: "Trung Quốc sang Mỹ, hàng ngoài danh sách", k_rust: "Nga sang 27 nước EU: nhiên liệu, khoáng sản, hóa chất, nhựa", k_rusc: "Nga sang Ấn Độ, Trung Quốc và Thổ Nhĩ Kỳ: cùng nhóm hàng",
-    k_chipt: "Linh kiện bán dẫn, chip và máy làm chip sang Trung Quốc"
+    n_0: "Thế giới", n_1: "Section 301", n_2: "COVID-19", n_3: "Nga", n_4: "Chip", n_5: "Nhìn lại", n_6: "Khám phá", n_nav: "Các bước của câu chuyện",
+    h_play: "Chạy", h_pause: "Dừng", h_yprev: "Năm trước", h_ynext: "Năm sau",
+    h_land: "Màu đất:", h_lmap: "Bản đồ", h_lexp: "Xuất khẩu", h_lmapk: "Màu đất: năm tông giúp phân biệt các nước kề nhau, không mang số liệu.",
+    h_lexpk: "Màu đất: tổng xuất khẩu năm {y}, thang log",
+    h_auto2d: "2D: các luồng của bước này trải rộng hơn 150° kinh độ.", h_ctr: "Tâm bản đồ",
+    c_ap: "Châu Á – Thái Bình Dương", c_ea: "Châu Âu – Châu Phi", c_am: "Châu Mỹ",
+    h_focus: "Chỉ các luồng của {c} được làm nổi.", h_all: "Hiện tất cả luồng",
+    h_next: "Tiếp", h_prev: "Trước", h_skip: "Bỏ qua, khám phá ngay"
   });
-  var hero = document.querySelector(".th-hero");
-  if (!hero) return;
-  var steps = [].slice.call(hero.querySelectorAll(".th-step")), slotS = hero.querySelector(".th-slot-story"),
-    slotX = hero.querySelector(".th-slot-x"), xfig = hero.querySelector(".th-explore"), stage = hero.querySelector(".th-stage");
-  var SUBY = { 1: [2017, 2019, 2021], 2: [2019, 2020, 2021], 3: [2021, 2023, 2024], 4: [2021, 2023, 2024] };
-  var SID = { 1: "s301", 2: "covid", 3: "rus", 4: "chip" };
-  var VIEW = { 0: [60, 24], 1: [175, 28], 2: [20, 25], 3: [50, 44], 4: [128, 30] };
-  var LABS = { s301: ["CHN", "USA", "MEX", "VNM"], rus: ["RUS", "IND", "CHN", "DEU"], chip: ["CHN", "USA", "KOR", "TWN"] };
-  X.mode = "story";
-  var G = null, sceneKey = "", stepNow = -1, subNow = -1, hint = null;
+  var hero = document.querySelector(".th-hero"), fig = hero && hero.querySelector(".th-fig");
+  if (!fig) return;
+  var panels = [].slice.call(fig.querySelectorAll(".th-step")), nav = fig.querySelector(".th-nav"), pn = fig.querySelector(".th-pn"),
+    skip = fig.querySelector(".th-skip"), yearEl = fig.querySelector(".th-gyear"), slot = fig.querySelector(".th-slot"),
+    keyEl = fig.querySelector(".th-gkey"), landEl = fig.querySelector(".th-landsw"), playEl = fig.querySelector(".th-play");
+  var NSTEP = 7;
+  X.step = -1; X.mode = "story";
+  var G = null, sceneKey = "", y0 = 2012, pref2d = T.hs.get("sv") === "2d", landMode = "map", playT = 0, ctl = {};
+  X.fig = fig;
+
+  // ---------------------------------------------------------------- legend (left column)
+  // rows: ["dot" | "line", colour, text] | ["grad", [colours], [tick texts], title] | ["p", text, strong]
+  X.setKey = function (rows) { X.keyRows = rows || []; drawKey(); };
+  function grad(title, cols, ticks) {
+    var w = T.el("div", "th-kg"); w.appendChild(T.el("p", "th-kh", title));
+    var bar = T.el("i", "th-kgb"); bar.style.background = "linear-gradient(90deg," + cols.join(",") + ")"; w.appendChild(bar);
+    var tk = T.el("span", "th-kgt"); ticks.forEach(function (t) { var e = T.el("span", null, t[0]); e.style.left = t[1] + "%"; tk.appendChild(e); }); w.appendChild(tk);
+    return w;
+  }
+  X.grad = grad;
+  function drawKey() {
+    var k = keyEl; k.textContent = "";
+    (X.keyRows || []).forEach(function (r) {
+      if (r[0] === "p") { k.appendChild(T.el("p", r[2] ? "th-ku" : "th-kh", r[1])); return; }
+      if (r[0] === "grad") { k.appendChild(grad(r[3], r[1], r[2])); return; }
+      var s = T.el("span", "th-ki"), d = T.el("i", r[0] === "line" ? "th-kl" : null); d.style.background = r[1];
+      s.appendChild(d); s.appendChild(document.createTextNode(r[2])); k.appendChild(s);
+    });
+    if (!G || X.step === 5) return;
+    if (landMode === "exp") {
+      var y = X.scene ? X.scene.y : X.Y1, es = G.expScale(y), L = Math.log(es.hi / es.lo);
+      k.appendChild(grad(T.t("h_lexpk", { y: y }), X.EXPR, [1e5, 1e6, 1e7, 1e8, 1e9].filter(function (v) { return v <= es.hi; }).map(function (v) { return [X.m(v / 1e3), 100 * Math.log(v / es.lo) / L]; })));
+    } else k.appendChild(T.el("p", "th-kh th-kland", T.t("h_lmapk")));
+    if (X.selRows) X.selRows(k);
+    var fo = G.focused();
+    if (fo) {
+      var fp = T.el("p", "th-kf", T.t("h_focus", { c: T.cname(fo) }) + " "), b = T.el("button", "se-btn th-allf", T.t("h_all")); b.type = "button";
+      b.addEventListener("click", function () { G.focus(null); });
+      fp.appendChild(b); k.appendChild(fp);
+    }
+    if (X.reduced()) k.appendChild(T.el("p", "th-kh", T.t("h_rm")));
+  }
+  X.drawKey = drawKey;
+  X.yearText = function (t) { yearEl.textContent = t; };
 
   // ---------------------------------------------------------------- scenes
-  function labelsAll(f) {
-    var by = {};
-    f.f.forEach(function (r) { var s = 0; for (var g = 0; g < 7; g++) s += r[2 + g]; by[r[0]] = (by[r[0]] || 0) + s; });
-    var me = X.mode === "explore" && X.act ? X.act() : "VNM";   // the story names Vietnam; explore, the page's active country
-    var top = Object.keys(by).sort(function (a, b) { return by[b] - by[a]; }).filter(function (c) { return c !== me; }).slice(0, 3).concat([me]);
-    return top.map(function (c) { return { iso: c, h: T.cname(c), s: X.m(by[c] || 0) }; });
+  // labels: three largest exporters and the active country (Vietnam in the story), value = total exports of the year
+  // from the site's country file (BACI totals), set in the same call as the year
+  function labelsAll(y) {
+    var CX = (T.C && T.C.X) || {}, yi = y - X.Y0, me = X.step === 6 && X.act ? X.act() : "VNM";
+    var top = Object.keys(CX).filter(function (c) { return CX[c][yi] > 0 && c !== me && X.PTS[c]; }).sort(function (a, b) { return CX[b][yi] - CX[a][yi]; }).slice(0, 3).concat([me]);
+    return top.map(function (c) { return { iso: c, h: T.cname(c), s: CX[c] && CX[c][yi] > 0 ? X.m(CX[c][yi] / 1e3) : "" }; });
   }
-  function keyGroups(G, u, extra) {
-    var k = G.key; k.textContent = "";
-    k.appendChild(T.el("p", "th-kh", T.t("h_col")));
-    X.G.forEach(function (g, i) { var s = T.el("span", "th-ki"); var d = T.el("i"); d.style.background = X.GCOL[i]; s.appendChild(d); s.appendChild(document.createTextNode(X.gname(i))); k.appendChild(s); });
-    k.appendChild(T.el("p", "th-ku", T.t(extra || "h_unit", { u: X.m(u) })));
+  X.labelsAll = labelsAll;
+  function keyGroups(u, extra) {
+    X.setKey([["p", T.t("h_col")]].concat(X.G.map(function (g, i) { return ["dot", X.GCOL[i], X.gname(i)]; })).concat([["p", T.t(extra || "h_unit", { u: X.m(u) }), 1]]));
   }
-  function keyRoles(G, u, roles) {
-    var k = G.key; k.textContent = "";
-    roles.forEach(function (r) { var s = T.el("span", "th-ki"); var d = T.el("i"); d.style.background = r[0]; s.appendChild(d); s.appendChild(document.createTextNode(T.t(r[1]))); k.appendChild(s); });
-    k.appendChild(T.el("p", "th-ku", T.t("h_unit", { u: X.m(u) })));
-  }
-  // spec: {kind: "all" | "shock" | "k", y, id, k, ms}
+  X.keyGroups = keyGroups;
+  // spec: {kind: "all" | "shock" | "k", y, ...}; the year, the labels and the land colours change in this call, the
+  // dots once the year's flows have loaded
   X.show = function (spec) {
     if (!G) return Promise.resolve();
-    var key = JSON.stringify(spec) + T.lang() + (X.mode === "explore" && X.act ? X.act() : "");   // explore labels name the active country
+    var key = JSON.stringify(spec) + T.lang() + (X.step === 6 && X.act ? X.act() : "");
     if (key === sceneKey && !spec.force) return Promise.resolve();
-    sceneKey = key;
-    X.scene = spec; G.year.textContent = spec.y; G.cv.setAttribute("aria-label", T.t("h_alt", { y: spec.y }));
+    sceneKey = key; X.scene = spec;
+    G.cv.setAttribute("aria-label", T.t("h_alt", { y: spec.y }));
+    G.setLand(landMode, spec.y);
+    var live = function () { return sceneKey === key; };
+    if (spec.kind === "shock") return X.SHK.scene(G, spec, live);
+    yearEl.textContent = spec.y;
     if (spec.kind === "k") return X.showK ? X.showK(G, spec) : Promise.resolve();
+    G.setLabels(labelsAll(spec.y)); G.setArcs([]); G.setShare(null);
+    if (landMode === "exp") drawKey();
     return X.flows(spec.y).then(function (f) {
-      if (sceneKey !== key) return;
-      var items = X.allItems(f), u = X.unit(f.u);
-      if (spec.kind === "shock" && spec.id !== "covid") {
-        var S = X.SH.shocks[spec.id], yi = X.yi(spec.y);
-        // each pair and group: the shock's subset in its role colour, the rest of that cell as background
-        items = items.map(function (it) {
-          var sub = X.shockSub(spec.id, it.e, it.i, yi, it.g), v = Math.max(0, it.v - sub);
-          return Object.assign({}, it, { role: 4, key: it.key + "|bg", v: v, rest: sub > 0 });
-        }).filter(function (it) { return it.v > 0; });
-        S.flows.forEach(function (fl) {
-          var role = fl.role === "target" ? 1 : fl.role === "compare" ? 2 : 3, ri = X.route(fl.i, fl.j);
-          fl.v[yi].forEach(function (v, g) { if (v > 0 && X.shockG(spec.id, g)) items.push({ key: fl.i + "-" + fl.j + "|" + fl.part + "|" + g + "|" + role, e: fl.i, i: fl.j, g: g, v: v, route: ri, role: role }); });
-        });
-        var R = spec.id === "s301" ? [[X.TARGET, "k_301t"], [X.COMP, "k_301c"], [X.REF, "k_301r"]] : spec.id === "rus" ? [[X.TARGET, "k_rust"], [X.COMP, "k_rusc"]] : [[X.TARGET, "k_chipt"]];
-        keyRoles(G, u, R.concat([["#56697a", "k_o"]]));
-        G.setLabels(LABS[spec.id].map(function (c) { return { iso: c, h: T.cname(c) }; }));
-      } else {
-        keyGroups(G, u);
-        G.setLabels(labelsAll(f));
-      }
-      G.setItems(items, u, spec.ms);
-      G.setShare(null);
-      if (spec.flash) {
-        if (spec.id === "covid") G.ring(G.st.lon0, G.st.lat0);
-        else G.flash(G.items.filter(function (it) { return it.role === 1; }));
-      }
+      if (!live()) return;
+      var u = X.unit(f.u);
+      keyGroups(u); G.setItems(X.allItems(f), u, spec.ms);
       X.flowYear = f;
     });
   };
-  X.redraw = function () { if (X.scene) { var s = Object.assign({}, X.scene, { force: true, flash: false }); X.show(s); } };
+  X.redraw = function () { if (X.scene) X.show(Object.assign({}, X.scene, { force: true, flash: false })); };
 
-  // ---------------------------------------------------------------- captions
-  function cap(step, sub) {
-    var id = SID[step], S = id && X.SH.shocks[id], n = S && S.nums, y = SUBY[step] && SUBY[step][sub], m = X.m;
-    if (!S) return "";
-    if (id === "s301") return sub === 0 ? T.t("c301_0", { a: m(n.cu_t_2017) }) :
-      T.t("c301_y", { a: m(n.cu_t_2017), b: m(n["cu_t_" + y]), y: y, c: m(n.vu_t_2017), d: m(n["vu_t_" + y]) });
-    if (id === "covid") {
-      if (sub === 0) return T.t("ccov_0", { w: m(n.w_2019) });
-      if (sub === 2) return T.t("ccov_2", { w: m(n.w_2021), p: T.nf(n.w_chg_21 * 100, 1) + "%" });
-      var lc = function (t) { return t.charAt(0).toLocaleLowerCase() + t.slice(1); };   // group names are common nouns in both languages
-      return T.t(n.g_least_chg < 0 ? "ccov_1a" : "ccov_1b", { w0: m(n.w_2019), w1: m(n.w_2020), gm: lc(X.gname(n.g_most)), Gm: X.gname(n.g_most), cm: X.sg(n.g_most_chg),
-        gl: lc(X.gname(n.g_least)), cl: X.sg(n.g_least_chg) });
+  // ---------------------------------------------------------------- steps
+  function setBar(y) { if (T.gtb && T.gtb.st.y !== y) T.gtb.set({ y: y }, "story"); }
+  X.setBar = setBar;
+  // view of a step: 3D turned to the middle of the key countries, or 2D when they span more than 150 degrees
+  var KEYC = { 1: ["CHN", "USA", "VNM", "MEX", "TWN"], 3: ["RUS", "DEU", "FRA", "ITA", "POL", "ESP", "IND", "CHN", "TUR", "USA"], 4: ["USA", "JPN", "KOR", "TWN", "NLD", "CHN"] };
+  var CTR = { 1: 150, 3: 20, 4: 150 };
+  X.KEYC = KEYC;
+  function frame(step) {
+    var ks = KEYC[step], note = false;
+    if (ks) {
+      var lo = ks.map(function (c) { return X.PTS[c][0]; }).sort(function (a, b) { return a - b; }), gap = 0, at = 0;
+      lo.forEach(function (v, i) { var d = i ? v - lo[i - 1] : v + 360 - lo[lo.length - 1]; if (d > gap) { gap = d; at = i; } });
+      var span = 360 - gap, mid = lo[at] + span / 2, la = d3.mean(ks, function (c) { return X.PTS[c][1]; });
+      X.span = span;
+      if (span > 150) { G.view2d(true); G.goTo(CTR[step] != null ? CTR[step] : mid, 0, null, 1); note = true; }
+      else { G.view2d(pref2d); G.goTo(mid, Math.max(-30, Math.min(55, la)), null, Math.max(0.9, Math.min(1.6, 1.9 - span / 110))); }
+    } else {
+      G.view2d(pref2d);
+      var v = step === 2 ? [20, 25] : step === 0 ? [60, 24] : null;
+      if (v) G.goTo(v[0], v[1], null, 1);
     }
-    if (id === "rus") return sub === 0 ? T.t("crus_0", { a: m(n.eu_f_2021) }) :
-      T.t("crus_y", { a: m(n.eu_f_2021), b: m(n["eu_f_" + y]), y: y, c: m(n.ict_f_2021), d: m(n["ict_f_" + y]) });
-    return sub === 0 ? T.t("cchip_0", { a: m(n.al_2021) }) :
-      T.t("cchip_y", { a: m(n.al_2021), b: m(n["al_" + y]), y: y, c: m(n.usa_2021), d: m(n["usa_" + y]) });
+    ctl.note.hidden = !note; ctl.sync();
   }
-  X.cap = cap;
-  // the part of a shock drawn in role colours: Russia only for its fuels, minerals, chemicals and plastics group
-  X.shockG = function (id, g) { return id !== "rus" || X.G[g] === "fuel"; };
-  X.shockSub = function (id, e, i, yi, g) {
-    var S = X.SH.shocks[id], t = 0;
-    if (!S || !S.flows || !X.shockG(id, g)) return 0;
-    S.flows.forEach(function (fl) { if (fl.i === e && fl.j === i) t += fl.v[yi][g]; });
-    return t;
-  };
+  function go(step) {
+    step = Math.max(0, Math.min(NSTEP - 1, step));
+    if (!G || step === X.step) return;
+    stopPlay();
+    var was = X.step; X.step = step;
+    T.tip.hide(); G.hover(null);
+    panels.forEach(function (p) { p.hidden = +p.getAttribute("data-step") !== step; });
+    nav.querySelectorAll("button").forEach(function (b, i) { b.setAttribute("aria-current", i === step ? "step" : "false"); });
+    ctl.prev.disabled = step === 0; ctl.next.disabled = step === NSTEP - 1;
+    fig.querySelector(".th-mode").hidden = !(step >= 1 && step <= 4);
+    landEl.hidden = step === 5; fig.classList.toggle("th-on-look", step === 5);
+    if (was === 5 && X.look) X.look.leave(G);
+    X.mode = step === 6 ? "explore" : "story";
+    if (step === 5) { G.pause(true); G.box.hidden = true; if (X.look) X.look.enter(G); return; }
+    G.box.hidden = false; G.pause(false);
+    frame(step);
+    if (step === 0) { X.show({ kind: "all", y: y0, ms: 450 }); setBar(y0); playUI(); }
+    else if (step <= 4) X.SHK.enter(step);
+    else if (X.panel) X.panel.enter(G);
+  }
+  X.go = go;
 
-  // ---------------------------------------------------------------- scroll
-  function go(step, p) {
-    if (step === 5) {
-      if (stepNow !== 5) { stepNow = 5; subNow = -1; if (X.look) X.look.enter(G); }
-      return;
-    }
-    if (stepNow === 5 && X.look) X.look.leave(G);
-    var sub, y, spec;
-    if (step === 0) { y = Math.max(2012, Math.min(2017, 2012 + Math.floor(p * 6.2))); sub = y; spec = { kind: "all", y: y, ms: 450 }; }
-    else {
-      sub = p < 0.34 ? 0 : p < 0.67 ? 1 : 2; y = SUBY[step][sub];
-      spec = { kind: "shock", id: SID[step], y: y, flash: step !== stepNow };
-    }
-    if (step === stepNow && sub === subNow) return;
-    if (step !== stepNow && VIEW[step]) G.goTo(VIEW[step][0], VIEW[step][1]);
-    // the page's year bar (trade_bar.js) follows the story, and with it every other figure
-    if (T.gtb && T.gtb.st.y !== spec.y) T.gtb.set({ y: spec.y }, "story");
-    stepNow = step; subNow = sub;
-    steps.forEach(function (s, i) { s.classList.toggle("on", i === step); });
-    var c = steps[step] && steps[step].querySelector(".th-cap");
-    if (c && step > 0) c.textContent = cap(step, sub);
-    X.show(spec);
-  }
-  var ticking = false;
-  function onScroll() {
-    if (ticking) return; ticking = true;
-    requestAnimationFrame(function () {
-      ticking = false;
-      if (!G) return;
-      var vh = window.innerHeight, mid = vh * 0.55, xr = xfig.getBoundingClientRect();
-      if (xr.top < vh * 0.45) { if (X.mode !== "explore") explore(true); return; }
-      if (X.mode === "explore") explore(false);
-      for (var i = 0; i < steps.length; i++) {
-        var r = steps[i].getBoundingClientRect();
-        if (r.top <= mid && r.bottom > mid) { go(+steps[i].getAttribute("data-step"), (mid - r.top) / r.height); return; }
-      }
-      if (steps[0].getBoundingClientRect().top > mid) go(0, 0);
+  // ---------------------------------------------------------------- step 0: Play and year buttons (only when pressed)
+  function stopPlay() { if (playT) { clearTimeout(playT); playT = 0; playUI(); } }
+  function setY0(y) { y0 = Math.max(2012, Math.min(2017, y)); X.show({ kind: "all", y: y0, ms: 450 }); setBar(y0); playUI(); }
+  function tick() { if (y0 >= 2017) { playT = 0; playUI(); return; } setY0(y0 + 1); playT = y0 < 2017 ? setTimeout(tick, 1600) : 0; playUI(); }
+  function playUI() {
+    playEl.textContent = "";
+    var b0 = T.el("button", "se-btn", "‹"), bp = T.el("button", "se-btn th-pl", (playT ? "❚❚ " + T.t("h_pause") : "▶ " + T.t("h_play"))), b1 = T.el("button", "se-btn", "›");
+    [b0, bp, b1].forEach(function (b) { b.type = "button"; playEl.appendChild(b); });
+    b0.setAttribute("aria-label", T.t("h_yprev")); b1.setAttribute("aria-label", T.t("h_ynext"));
+    b0.disabled = y0 <= 2012; b1.disabled = y0 >= 2017;
+    playEl.appendChild(T.el("span", "th-py", String(y0)));
+    b0.addEventListener("click", function () { stopPlay(); setY0(y0 - 1); });
+    b1.addEventListener("click", function () { stopPlay(); setY0(y0 + 1); });
+    bp.addEventListener("click", function () {
+      if (playT) { stopPlay(); return; }
+      if (y0 >= 2017) setY0(2012);
+      playT = setTimeout(tick, 1600); playUI();
     });
   }
-  function explore(on) {
-    X.mode = on ? "explore" : "story";
-    if (on) {
-      if (stepNow === 5 && X.look) X.look.leave(G); stepNow = -1; subNow = -1; slotX.appendChild(G.box); G.touchOK(true); if (X.panel) X.panel.enter(G);
-      if (X.touch() && !hint) { var gr = xfig.querySelector(".th-xgrid"); hint = T.el("p", "th-hint", T.t("h_hint")); gr.parentNode.insertBefore(hint, gr); }
-    }
-    else { slotS.appendChild(G.box); G.touchOK(false); G.hover(null); if (X.panel) X.panel.leave(G); }
-    G.box.classList.toggle("th-in-x", on);
-    G.setShift(!on && X.phone() ? 0.12 : 0);
-    G.resize();
-  }
-  X.explore = explore;
 
-  // ---------------------------------------------------------------- controls inside the globe box
+  // ---------------------------------------------------------------- header: chips 0 to 6, Previous, Next, Skip
+  function navUI() {
+    nav.textContent = ""; nav.setAttribute("aria-label", T.t("n_nav"));
+    for (var i = 0; i < NSTEP; i++) (function (i) {
+      var b = T.el("button", "th-chip"); b.type = "button";
+      b.appendChild(T.el("b", null, String(i))); b.appendChild(T.el("span", "th-cl", T.t("n_" + i)));
+      b.setAttribute("aria-label", i + " " + T.t("n_" + i)); b.setAttribute("aria-current", i === X.step ? "step" : "false");
+      b.addEventListener("click", function () { go(i); });
+      nav.appendChild(b);
+    })(i);
+    pn.textContent = "";
+    ctl.prev = T.el("button", "se-btn th-pv", "← " + T.t("h_prev")); ctl.next = T.el("button", "se-btn th-nx", T.t("h_next") + " →");
+    [ctl.prev, ctl.next].forEach(function (b) { b.type = "button"; pn.appendChild(b); });
+    ctl.prev.addEventListener("click", function () { go(X.step - 1); });
+    ctl.next.addEventListener("click", function () { go(X.step + 1); });
+    ctl.prev.disabled = X.step <= 0; ctl.next.disabled = X.step === NSTEP - 1;
+    skip.textContent = T.t("h_skip");
+  }
+  skip.addEventListener("click", function () { go(6); });
+  // arrow keys while focus is inside the hero (not in a field, a list or a slider)
+  fig.addEventListener("keydown", function (ev) {
+    if (ev.altKey || ev.ctrlKey || ev.metaKey || ev.target.closest("input, select, textarea, [role=slider]")) return;
+    if (ev.key === "ArrowRight") { ev.preventDefault(); go(X.step + 1); }
+    else if (ev.key === "ArrowLeft") { ev.preventDefault(); go(X.step - 1); }
+  });
+
+  // ---------------------------------------------------------------- land: Map | Exports
+  function landUI() {
+    landEl.textContent = "";
+    landEl.appendChild(T.el("span", "th-ll0", T.t("h_land")));
+    var sg = T.el("span", "se-seg"); sg.setAttribute("role", "group"); sg.setAttribute("aria-label", T.t("h_land")); landEl.appendChild(sg);
+    T.seg(sg, [["map", T.t("h_lmap")], ["exp", T.t("h_lexp")]], landMode, function (v) {
+      landMode = v; if (G) { G.setLand(v, X.scene ? X.scene.y : X.Y1); drawKey(); }
+    });
+  }
+  X.land = function () { return landMode; };
+
+  // ---------------------------------------------------------------- corner controls on the globe
   function controls(G) {
     var c = T.el("div", "th-ctl se-text"), seg = T.el("span", "se-seg th-view"); seg.setAttribute("role", "group");
     c.appendChild(seg);
     var turn = T.el("label", "th-turn"), tl = T.el("span", null, ""), rng = T.el("input");
     rng.type = "range"; rng.min = -180; rng.max = 180; rng.step = 5; rng.value = Math.round(G.st.lon0 / 5) * 5;
     turn.appendChild(tl); turn.appendChild(rng); c.appendChild(turn);
-    var zi = T.el("button", "se-btn th-z", "+"), zo = T.el("button", "se-btn th-z", "−"); zi.type = zo.type = "button";
-    c.appendChild(zi); c.appendChild(zo); G.box.appendChild(c);
-    var v2 = T.hs.get("sv") === "2d";
-    function seg2() {
-      seg.textContent = "";
-      T.seg(seg, [["3d", T.t("h_3d")], ["2d", T.t("h_2d")]], v2 ? "2d" : "3d", function (v) { v2 = v === "2d"; G.view2d(v2); T.hs.set("sv", v2 ? "2d" : null); turn.hidden = false; });
-      seg.setAttribute("aria-label", T.t("h_view")); tl.textContent = T.t("h_turn"); rng.setAttribute("aria-label", T.t("h_turn"));
-      zi.setAttribute("aria-label", T.t("h_zin")); zo.setAttribute("aria-label", T.t("h_zout"));
+    var ctr = T.el("span", "se-seg th-ctr"); ctr.setAttribute("role", "group"); c.appendChild(ctr);
+    var zz = T.el("span", "th-zz"), zi = T.el("button", "se-btn th-z", "+"), zo = T.el("button", "se-btn th-z", "−"); zi.type = zo.type = "button";
+    zz.appendChild(zi); zz.appendChild(zo); c.appendChild(zz);
+    var note = T.el("p", "th-a2d"); note.hidden = true; c.appendChild(note); ctl.note = note;
+    G.box.appendChild(c);
+    function sync() {
+      var on = G.is2d();
+      seg.querySelectorAll("button").forEach(function (b, i) { b.setAttribute("aria-pressed", String(on === (i === 1))); });
+      turn.hidden = on; ctr.hidden = !on;
+      var lon = G.st.lon0;
+      ctr.querySelectorAll("button").forEach(function (b, i) { b.setAttribute("aria-pressed", String(Math.abs(((X.CENTRES[i][1] - lon + 540) % 360) - 180) < 2)); });
     }
-    seg2(); T.onLang(seg2);
-    if (v2) G.view2d(true);
+    function lab() {
+      seg.textContent = "";
+      T.seg(seg, [["3d", T.t("h_3d")], ["2d", T.t("h_2d")]], G.is2d() ? "2d" : "3d", function (v) {
+        pref2d = v === "2d"; G.view2d(pref2d); T.hs.set("sv", pref2d ? "2d" : null); note.hidden = true; sync();
+      });
+      seg.setAttribute("aria-label", T.t("h_view")); tl.textContent = T.t("h_turn"); rng.setAttribute("aria-label", T.t("h_turn"));
+      ctr.textContent = "";
+      T.seg(ctr, X.CENTRES.map(function (q) { return [q[0], X.phone() ? Math.abs(q[1]) + "°" + (q[1] < 0 ? "W" : "E") : T.t("c_" + q[0])]; }), null, function (v) {
+        var q = X.CENTRES.filter(function (z) { return z[0] === v; })[0]; G.goTo(q[1], 0, 700); setTimeout(sync, 750);
+      });
+      ctr.setAttribute("aria-label", T.t("h_ctr"));
+      ctr.querySelectorAll("button").forEach(function (bt, i) { bt.setAttribute("title", T.t("c_" + X.CENTRES[i][0])); });
+      zi.setAttribute("aria-label", T.t("h_zin")); zo.setAttribute("aria-label", T.t("h_zout"));
+      note.textContent = T.t("h_auto2d"); sync();
+    }
+    ctl.sync = sync;
+    lab(); T.onLang(lab);
     rng.addEventListener("input", function () { G.turn(+rng.value); });
-    G.onTurn = function (lon) { rng.value = Math.round(lon / 5) * 5; };
+    var tq = 0;
+    G.onTurn = function (lon) { rng.value = Math.round(lon / 5) * 5; if (!tq) tq = setTimeout(function () { tq = 0; sync(); }, 120); };
     zi.addEventListener("click", function () { G.zoom(G.st.zoom * 1.3); });
     zo.addEventListener("click", function () { G.zoom(G.st.zoom / 1.3); });
-    G.key = T.el("div", "th-gkey se-text"); G.box.appendChild(G.key);
-    G.year = T.el("div", "th-gyear"); G.year.setAttribute("aria-hidden", "true"); G.box.appendChild(G.year);
-    if (X.reduced()) G.box.appendChild(T.el("p", "th-rm se-text", T.t("h_rm")));
+    G.box.tabIndex = 0;
   }
 
   // ---------------------------------------------------------------- start
-  function nextStep(i, d) {
-    var j = Math.max(0, Math.min(steps.length, i + d));
-    var el = j === steps.length ? xfig : steps[j];
-    el.scrollIntoView({ behavior: X.reduced() ? "auto" : "smooth", block: j === steps.length ? "start" : "center" });
-    if (el.focus) el.focus({ preventScroll: true });
-  }
-  steps.forEach(function (s, i) {
-    s.addEventListener("keydown", function (ev) {
-      if (ev.target.closest("button, input, select, a")) return;
-      if (ev.key === "ArrowDown" || ev.key === "PageDown" || ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); nextStep(i, 1); }
-      else if (ev.key === "ArrowUp" || ev.key === "PageUp") { ev.preventDefault(); nextStep(i, -1); }
-    });
-    var card = s.querySelector(".th-card"), nb = T.el("button", "se-btn th-nx"); nb.type = "button";
-    nb.addEventListener("click", function () { nextStep(i, 1); });
-    card.appendChild(nb);
-    function lab() { nb.textContent = "↓ " + T.t("h_next"); }
-    lab(); T.onLang(lab);
-  });
-  var skip = hero.querySelector(".th-skip");
-  function skipLab() { skip.textContent = T.t("h_skip"); }
-  skipLab(); T.onLang(skipLab);
-  skip.addEventListener("click", function () { xfig.scrollIntoView({ behavior: "auto", block: "start" }); var b = xfig.querySelector("button, input"); if (b) b.focus({ preventScroll: true }); });
-
-  // the page bar (trade_bar.js) stays at the top: the stage and the cards sit below it
+  // the page bar (trade_bar.js) sticks to the top: the figure's height and scroll margin leave room for it
   var gbar = document.querySelector(".ta-gbar");
   function topOff() { hero.style.setProperty("--th-top", (gbar ? gbar.offsetHeight : 0) + "px"); }
   topOff();
-  if (gbar && window.ResizeObserver) new ResizeObserver(function () { topOff(); }).observe(gbar);
-  T.lazy(hero, function () {
+  if (gbar && window.ResizeObserver) new ResizeObserver(topOff).observe(gbar);
+  navUI(); landUI(); playUI();
+  T.onLang(function () { navUI(); landUI(); playUI(); drawKey(); });
+  T.lazy(fig, function () {
     if (!X.glOK()) {
-      hero.classList.add("th-nogl"); slotS.appendChild(T.el("p", "th-nogl-m se-text", T.t("h_nogl")));
-      X.ready.then(function () { if (X.panel) X.panel.enter(null); });
+      fig.classList.add("th-nogl"); slot.appendChild(T.el("p", "th-nogl-m se-text", T.t("h_nogl")));
+      X.ready.then(function () { X.step = 6; panels.forEach(function (p) { p.hidden = p.getAttribute("data-step") !== "6"; }); if (X.panel) X.panel.enter(null); });
       return;
     }
-    X.globe(slotS).then(function (g) {
+    X.globe(slot).then(function (g) {
       G = X.gl = g; controls(G);
+      G.box.setAttribute("aria-label", T.t("h_alt", { y: X.Y1 }));
       G.onPick = function (p, ev) { if (X.onPick) X.onPick(p, ev); };
       G.onTap = function (p, ev) { if (X.onTap) X.onTap(p, ev); };
-      window.addEventListener("scroll", onScroll, { passive: true });
-      window.addEventListener("resize", onScroll);
-      // a year chosen on the page bar during the story: the same scene in that year (the caption keeps its own years)
-      if (T.onYear) T.onYear(hero, function (st, why) {
-        if (why === "story" || X.mode !== "story" || stepNow < 0 || stepNow > 4 || !X.scene || X.scene.y === st.y) return;
-        X.show(Object.assign({}, X.scene, { y: st.y, flash: false, ms: 450 }));
+      G.onFocus = function () { drawKey(); };
+      // a year chosen on the page bar: step 0 shows it, steps 1 to 4 take it as the year before or after (shock.js)
+      if (T.onYear) T.onYear(fig, function (st, why) {
+        if (why === "story") return;
+        if (X.step === 0) { if (st.y !== y0 && st.y >= 2012 && st.y <= 2017) { stopPlay(); y0 = st.y; X.show({ kind: "all", y: y0, ms: 450 }); playUI(); } }
+        else if (X.step >= 1 && X.step <= 4) X.SHK.onYear(st.y);
       });
-      T.onLang(function () { if (hint) hint.textContent = T.t("h_hint"); });
-      T.onLang(function () { if (X.mode === "story" && stepNow > 0 && stepNow < 5) { var c = steps[stepNow].querySelector(".th-cap"); if (c) c.textContent = cap(stepNow, subNow); } X.redraw(); });
-      G.setShift(X.phone() ? 0.12 : 0);
-      stepNow = -1; onScroll();
-      if (stepNow < 0 && X.mode === "story") go(0, 0);
-    }).catch(function (e) { T.warn(e); hero.classList.add("th-nogl"); slotS.appendChild(T.el("p", "th-nogl-m se-text", T.t("fail"))); if (X.panel) X.ready.then(function () { X.panel.enter(null); }); });
+      T.onLang(function () { if (X.step !== 5) X.redraw(); });
+      if (X.selInit) X.selInit(G);
+      go(0);
+    }).catch(function (e) { T.warn(e); fig.classList.add("th-nogl"); slot.appendChild(T.el("p", "th-nogl-m se-text", T.t("fail"))); if (X.panel) X.ready.then(function () { X.panel.enter(null); }); });
   });
 })();

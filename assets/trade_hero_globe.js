@@ -21,7 +21,8 @@
     threeP.catch(function () { threeP = null; });
     return threeP;
   };
-  X.glOK = function () { try { return !!document.createElement("canvas").getContext("webgl2"); } catch (e) { return false; } };
+  // the probe context is given back at once: Chrome keeps about 16 live WebGL contexts per page
+  X.glOK = function () { try { var g = document.createElement("canvas").getContext("webgl2"), x = g && g.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); return !!g; } catch (e) { return false; } };
   // Equal Earth (Savric, Patterson and Jenny 2018), the same formula as d3.geoEqualEarthRaw, half scale
   var EE = "vec2 ee(float lr, float la){ float l = asin(.8660254 * sin(radians(la))), l2 = l * l, l6 = l2 * l2 * l2;" +
     " return .5 * vec2(radians(lr) * cos(l) / (.8660254 * (1.340264 - .243318 * l2 + l6 * (.006251 + .034164 * l2))), l * (1.340264 - .081106 * l2 + l6 * (.000893 + .003796 * l2))); }\n";

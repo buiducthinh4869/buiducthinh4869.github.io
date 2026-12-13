@@ -10,11 +10,11 @@
   T.add({
     tz_alt: "Globe of world trade in {y}: each dot is part of the trade between two countries, coloured by product group. Vietnam is outlined.",
     tz_unit: "{y}. 1 dot ≈ {u} of trade.", tz_turn: "Turn", tz_flow: "{e} → {i}, {y}", tz_val: "Value", tz_grp: "Group",
-    tz_cty: "{c}, {y}", tz_x: "Exports", tz_vn: "Vietnam (outlined)", tz_nogl: "This browser cannot draw the globe (WebGL 2 is off)."
+    tz_cty: "{c}, {y}", tz_x: "Exports", tz_vn: "Vietnam (outlined)", tz_nogl: "The browser did not give the globe WebGL 2 just now. Reload the page to try again."
   }, {
     tz_alt: "Quả địa cầu thương mại thế giới năm {y}: mỗi chấm là một phần dòng hàng giữa hai nước, tô màu theo nhóm hàng. Việt Nam có viền.",
     tz_unit: "Năm {y}. 1 chấm ≈ {u} thương mại.", tz_turn: "Xoay", tz_flow: "{e} → {i}, {y}", tz_val: "Giá trị", tz_grp: "Nhóm",
-    tz_cty: "{c}, {y}", tz_x: "Xuất khẩu", tz_vn: "Việt Nam (có viền)", tz_nogl: "Trình duyệt này không vẽ được quả địa cầu (WebGL 2 đang tắt)."
+    tz_cty: "{c}, {y}", tz_x: "Xuất khẩu", tz_vn: "Việt Nam (có viền)", tz_nogl: "Trình duyệt chưa cấp WebGL 2 cho quả địa cầu. Hãy tải lại trang để thử lại."
   });
   var slot = fig.querySelector(".th-slot"), key = fig.querySelector(".th-tzkey"), G = null, Y = X.Y1, u = 0, rng = null;
 
@@ -56,10 +56,21 @@
     G.hover(null); T.tip.hide();
   }
 
-  T.lazy(fig, function () {
-    if (!X.glOK()) { fig.classList.add("th-nogl"); slot.appendChild(T.el("p", "th-nogl-m se-text", T.t("tz_nogl"))); return; }
+  // WebGL 2 can be refused for a moment: try again after 1.5 s and when the tab comes back to the front
+  var noGl = null, busy = false;
+  function vis() { if (!document.hidden) start(); }
+  function start() {
+    if (G || busy) return;
+    if (!X.glOK()) {
+      if (noGl) return;
+      fig.classList.add("th-nogl"); noGl = T.el("p", "th-nogl-m se-text", T.t("tz_nogl")); slot.appendChild(noGl);
+      document.addEventListener("visibilitychange", vis); setTimeout(start, 1500);
+      return;
+    }
+    if (noGl) { noGl.remove(); noGl = null; fig.classList.remove("th-nogl"); document.removeEventListener("visibilitychange", vis); }
+    busy = true;
     X.globe(slot).then(function (g) {
-      G = g;
+      busy = false; G = g;
       G.onPick = pick;
       G.box.addEventListener("pointerleave", function () { G.hover(null); T.tip.hide(); });
       G.setLand("map", Y);
@@ -78,7 +89,8 @@
         G.setItems(X.allItems(f), u, 0);
         drawKey();
       });
-    }).catch(function (e) { T.warn(e); fig.classList.add("th-nogl"); slot.appendChild(T.el("p", "th-nogl-m se-text", T.t("tz_nogl"))); });
-  });
+    }).catch(function (e) { busy = false; T.warn(e); fig.classList.add("th-nogl"); slot.appendChild(T.el("p", "th-nogl-m se-text", T.t("tz_nogl"))); });
+  }
+  T.lazy(fig, start);
   T.onLang(text);
 })();

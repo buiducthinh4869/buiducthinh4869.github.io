@@ -1954,6 +1954,9 @@ html:not(.js) .tl-lab { display: none; }
 .th-iln { font-weight: 500; }
 .th-rm { font-size: 0.75rem; color: #dfe6ea; }
 .th-nogl-m { color: #f4f1e8; padding: 2rem; font-family: var(--sans); }
+.th-nogl-m p { margin: 0 0 0.75rem; }
+.th-retry { font: inherit; color: #f4f1e8; background: none; border: 1px solid #6b6f72; border-radius: 999px; padding: 0.35rem 0.9rem; cursor: pointer; }
+.th-retry:hover, .th-retry:focus-visible { border-color: #f4f1e8; }
 /* look back */
 .th-look { position: absolute; inset: 0; background: #081118; }
 .th-look[hidden] { display: none; }

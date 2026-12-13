@@ -283,13 +283,28 @@
   if (gbar && window.ResizeObserver) new ResizeObserver(topOff).observe(gbar);
   navUI(); landUI(); playUI();
   T.onLang(function () { navUI(); landUI(); playUI(); drawKey(); });
-  T.lazy(fig, function () {
-    if (!X.glOK()) {
-      fig.classList.add("th-nogl"); slot.appendChild(T.el("p", "th-nogl-m se-text", T.t("h_nogl")));
-      X.ready.then(function () { X.step = 6; panels.forEach(function (p) { p.hidden = p.getAttribute("data-step") !== "6"; }); if (X.panel) X.panel.enter(null); });
-      return;
-    }
+  // WebGL 2 can be refused for a moment (GPU process restarting, too many contexts in other tabs, the machine
+  // waking up): the note offers Try again, and the page tries again by itself after 1.5 s and when the tab comes back
+  var noGl = null, busy = false;
+  function vis() { if (!document.hidden) start(); }
+  function noGL() {
+    if (noGl) return;
+    fig.classList.add("th-nogl");
+    noGl = T.el("div", "th-nogl-m se-text");
+    noGl.appendChild(T.el("p", null, T.t("h_nogl")));
+    var b = T.el("button", "th-retry", T.t("h_retry")); b.type = "button"; b.addEventListener("click", start);
+    noGl.appendChild(b); slot.appendChild(noGl);
+    document.addEventListener("visibilitychange", vis); setTimeout(start, 1500);
+    X.ready.then(function () { if (G) return; X.step = 6; panels.forEach(function (p) { p.hidden = p.getAttribute("data-step") !== "6"; }); if (X.panel) X.panel.enter(null); });
+  }
+  function start() {
+    if (G || busy) return;
+    if (!X.glOK()) { noGL(); return; }
+    var back = !!noGl;
+    if (noGl) { noGl.remove(); noGl = null; fig.classList.remove("th-nogl"); document.removeEventListener("visibilitychange", vis); }
+    busy = true;
     X.globe(slot).then(function (g) {
+      busy = false;
       G = X.gl = g; controls(G);
       G.box.setAttribute("aria-label", T.t("h_alt", { y: X.Y1 }));
       G.onPick = function (p, ev) { if (X.onPick) X.onPick(p, ev); };
@@ -303,7 +318,9 @@
       });
       T.onLang(function () { if (X.step !== 5) X.redraw(); });
       if (X.selInit) X.selInit(G);
-      go(0);
-    }).catch(function (e) { T.warn(e); fig.classList.add("th-nogl"); slot.appendChild(T.el("p", "th-nogl-m se-text", T.t("fail"))); if (X.panel) X.ready.then(function () { X.panel.enter(null); }); });
-  });
+      // back from the note: the reader was on Explore, so the globe opens there
+      if (back && X.step === 6) { X.step = -1; go(6); } else go(0);
+    }).catch(function (e) { busy = false; T.warn(e); fig.classList.add("th-nogl"); slot.appendChild(T.el("p", "th-nogl-m se-text", T.t("fail"))); if (X.panel) X.ready.then(function () { X.panel.enter(null); }); });
+  }
+  T.lazy(fig, start);
 })();

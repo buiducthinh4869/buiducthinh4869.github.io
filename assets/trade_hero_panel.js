@@ -16,7 +16,7 @@
   T.add({
     ex_all: "All goods", ex_find: "Find a product: HS code or name", ex_prod: "Product:",
     ex_rank: "Largest shares of world exports, {y}", ex_irank: "Largest shares of world imports, {y}",
-    ex_line: "Share of world exports", ex_iline: "Share of world imports", ex_rest: "Rest of the world", ex_log: "log scale",
+    ex_line: "Share of world exports", ex_iline: "Share of world imports", ex_rest: "All others", ex_log: "log scale",
     ex_marks: "1 Section 301 · 2 COVID-19 · 3 Russia · 4 Chips", ex_bar: "Bar colour: SPP percentile ({w})", ex_barw: "export-weighted over products",
     ex_bari: "Bar colour: grey; SPP describes sellers, not buyers",
     ex_sum: "In {y}, {c} had the largest share of world exports ({s}).",
@@ -29,7 +29,7 @@
   }, {
     ex_all: "Tất cả hàng hóa", ex_find: "Tìm sản phẩm: mã HS hoặc tên", ex_prod: "Sản phẩm:",
     ex_rank: "Thị phần xuất khẩu thế giới lớn nhất, {y}", ex_irank: "Thị phần nhập khẩu thế giới lớn nhất, {y}",
-    ex_line: "Thị phần xuất khẩu thế giới", ex_iline: "Thị phần nhập khẩu thế giới", ex_rest: "Phần còn lại của thế giới", ex_log: "thang log",
+    ex_line: "Thị phần xuất khẩu thế giới", ex_iline: "Thị phần nhập khẩu thế giới", ex_rest: "Các nước khác", ex_log: "thang log",
     ex_marks: "1 Section 301 · 2 COVID-19 · 3 Nga · 4 Chip", ex_bar: "Màu thanh: phân vị SPP ({w})", ex_barw: "bình quân theo giá trị xuất khẩu các sản phẩm",
     ex_bari: "Màu thanh: xám; SPP mô tả người bán, không mô tả người mua",
     ex_sum: "Năm {y}, {c} có thị phần xuất khẩu thế giới lớn nhất ({s}).",
@@ -199,7 +199,7 @@
     sumEl.textContent = t;
   }
   function drawLine(se) {
-    var W = Math.max(260, side.clientWidth || 300), H = 190, m = { l: 44, r: 128, t: 22, b: 26 };
+    var W = Math.max(260, side.clientWidth || 300), H = 190, m = { l: 44, r: 138, t: 22, b: 26 };
     var s = d3.select(lineSvg).attr("width", W).attr("height", H).attr("viewBox", "0 0 " + W + " " + H); s.selectAll("*").remove();
     lineH.textContent = T.t(imp() ? "ex_iline" : "ex_line") + " (" + T.t("ex_log") + ")";
     var vals = se.cs.reduce(function (a, c) { return a.concat(se[c]); }, se.rest.slice()).map(function (q) { return q[1]; }).filter(function (v) { return v > 0; });

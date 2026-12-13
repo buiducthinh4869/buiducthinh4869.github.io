@@ -116,8 +116,9 @@
     if (id === "covid") {
       if (sub === 0) return T.t("ccov_0", { w: m(n.w_2019) });
       if (sub === 2) return T.t("ccov_2", { w: m(n.w_2021), p: T.nf(n.w_chg_21 * 100, 1) + "%" });
-      return T.t(n.g_least_chg < 0 ? "ccov_1a" : "ccov_1b", { w0: m(n.w_2019), w1: m(n.w_2020), gm: T.lc(X.gname(n.g_most)), Gm: X.gname(n.g_most), cm: X.sg(n.g_most_chg),
-        gl: T.lc(X.gname(n.g_least)), cl: X.sg(n.g_least_chg) });
+      var lc = function (t) { return t.charAt(0).toLocaleLowerCase() + t.slice(1); };   // group names are common nouns in both languages
+      return T.t(n.g_least_chg < 0 ? "ccov_1a" : "ccov_1b", { w0: m(n.w_2019), w1: m(n.w_2020), gm: lc(X.gname(n.g_most)), Gm: X.gname(n.g_most), cm: X.sg(n.g_most_chg),
+        gl: lc(X.gname(n.g_least)), cl: X.sg(n.g_least_chg) });
     }
     if (id === "rus") return sub === 0 ? T.t("crus_0", { a: m(n.eu_f_2021) }) :
       T.t("crus_y", { a: m(n.eu_f_2021), b: m(n["eu_f_" + y]), y: y, c: m(n.ict_f_2021), d: m(n["ict_f_" + y]) });

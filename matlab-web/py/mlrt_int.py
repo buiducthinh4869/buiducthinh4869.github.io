@@ -14,12 +14,19 @@ class MInt(object):
         self.a = a          # 2-D numpy integer array
         self.cls = cls      # 'int32', ...
 
+def _mif(x):
+    """du lieu MInt -> mang double (complex128 neu la single phuc)"""
+    return x.a.astype(np.complex128) if x.a.dtype.kind == 'c' else x.a.astype(float)
+
 def _to_single(x):
     if type(x) is MInt:
         X = x.a
     else:
         X = np.asarray(_n(x) if type(x) is not np.ndarray or x.dtype.kind not in 'fiub' else x)
         if X.dtype.kind == 'c':
+            if np.any(X.imag):
+                X = X.reshape(1, 1) if X.ndim == 0 else (X.reshape(1, -1) if X.ndim == 1 else X)
+                return MInt(X.astype(np.complex64), 'single')
             X = X.real
     if X.ndim == 0:
         X = X.reshape(1, 1)
@@ -33,7 +40,7 @@ def _to_int(x, cls):
         return _to_single(x)
     lo, hi, dt = _INTR[cls]
     if type(x) is MInt:
-        X = x.a.astype(float) if x.cls != cls else x.a
+        X = _mif(x) if x.cls != cls else x.a
         if x.cls == cls:
             return MInt(x.a.copy(), cls)
     else:
@@ -58,7 +65,7 @@ def _to_int(x, cls):
 
 def _int_f(x):
     """integer array -> double array"""
-    return x.a.astype(float)
+    return _mif(x)
 
 for _icls in _INTR:
     def _mkintcls(cls):
@@ -117,7 +124,18 @@ def _b_bitshift(a, k, nargout=1):
     A = (a.a if cls else np.asarray(_n(a), float)).astype(np.int64)
     K = np.asarray(_n(k), float).astype(np.int64)
     r = np.where(K >= 0, A << np.abs(K), A >> np.abs(K))
-    return _to_int(r.astype(float), cls) if cls else _r(r.astype(float))
+    if cls and cls != 'single':
+        lo, hi, dt = _INTR[cls]
+        nbits = np.iinfo(dt).bits
+        if lo == 0:
+            # MATLAB: "Any overflow bits are truncated"
+            r = r & ((1 << nbits) - 1) if nbits < 64 else r
+        else:
+            r = np.where(r > hi, r & hi, r)
+        return _to_int(r.astype(float), cls)
+    if not cls:
+        r = r & ((1 << 53) - 1)
+    return _r(r.astype(float))
 
 @bi('bitcmp')
 def _b_bitcmp(a, nargout=1):
@@ -129,7 +147,31 @@ def _b_bitcmp(a, nargout=1):
 def _b_bitget(a, bit, nargout=1):
     A = (a.a if type(a) is MInt else np.asarray(_n(a), float)).astype(np.int64)
     B = np.asarray(_n(bit), float).astype(np.int64)
-    return _r(((A >> (B - 1)) & 1).astype(float))
+    r = ((A >> (B - 1)) & 1).astype(float)
+    if type(a) is MInt:  # "b is the same data type as A"
+        return _to_int(r, a.cls)
+    return _r(r)
+
+def _int64lit(V, cls, text):
+    """int64(<literal nguyen lon>) tao chinh xac; neu ten bi che (bien/ham nguoi dung) thi goi nhu thuong"""
+    if (V is not None and cls in V) or _lookup(cls) is not _BI.get(cls):
+        return _ci(V, cls, [float(text)], 1)
+    lo, hi, dt = _INTR[cls]
+    v = int(text)
+    v = hi if v > hi else (lo if v < lo else v)
+    return MInt(np.array([[v]], dtype=dt), cls)
+
+@bi('bitset')
+def _b_bitset(a, bit, v=1.0, nargout=1):
+    """bitset(A, bit, V): dat bit thu 'bit' (1 = bit thap nhat) bang V; cung lop voi A"""
+    A = (a.a if type(a) is MInt else np.asarray(_n(a), float)).astype(np.int64)
+    B = np.asarray(_n(bit), float).astype(np.int64)
+    Vv = np.asarray(_n(v), float) != 0
+    m = np.left_shift(np.int64(1), B - 1)
+    r = np.where(Vv, A | m, A & ~m).astype(float)
+    if type(a) is MInt:
+        return _to_int(r, a.cls)
+    return _r(r)
 
 @bi('cast')
 def _b_cast(x, cls, *a, nargout=1):
@@ -158,7 +200,7 @@ def _b_typecast(x, cls, nargout=1):
 _n_int0 = _n
 def _n(x):
     if type(x) is MInt:
-        return x.a.astype(float)
+        return _mif(x)
     return _n_int0(x)
 
 _f_int0 = _f
@@ -172,13 +214,13 @@ def _f(x):
 _arr_int0 = _arr
 def _arr(x):
     if type(x) is MInt:
-        return x.a.astype(float)
+        return _mif(x)
     return _arr_int0(x)
 
 _na_int0 = _na
 def _na(x):
     if type(x) is MInt:
-        return x.a.astype(float)
+        return _mif(x)
     return _na_int0(x)
 
 _shape_int0 = _shape
@@ -234,9 +276,29 @@ for _iop, _iso in (('_plus', False), ('_minus', False), ('_times', False), ('_rd
                    ('_mtimes', True), ('_mrdiv', True), ('_mldiv', True), ('_mpow', True)):
     _int_binop(_iop, _iso)
 
+_CMP_PY = {'_eq': _op.eq, '_ne': _op.ne, '_lt': _op.lt, '_le': _op.le, '_gt': _op.gt, '_ge': _op.ge}
+def _int64_ints(x):
+    """mang so nguyen Python (object) cho so sanh chinh xac; None neu khong duoc"""
+    if type(x) is MInt:
+        if x.cls == 'single':
+            return None
+        return np.vectorize(int, otypes=[object])(x.a)
+    v = np.asarray(_n(x))
+    if v.dtype.kind not in 'fiub' or not np.all(np.isfinite(v)) or not np.all(v == np.round(v)):
+        return None
+    v = v.reshape(v.shape if v.ndim == 2 else (1, -1)) if v.ndim != 2 else v
+    return np.vectorize(int, otypes=[object])(v)
 def _int_cmp(opname):
     base = globals()[opname]
     def w(a, b):
+        if ((type(a) is MInt and a.cls in ('int64', 'uint64')) or (type(b) is MInt and b.cls in ('int64', 'uint64'))):
+            A, B = _int64_ints(a), _int64_ints(b)
+            if A is not None and B is not None:
+                try:
+                    r = np.vectorize(_CMP_PY[opname], otypes=[bool])(A, B)
+                except ValueError:
+                    raise _err_sizes(a, b)
+                return _r(r)
         if type(a) is MInt or type(b) is MInt:
             return base(_n(a) if type(a) is MInt else a, _n(b) if type(b) is MInt else b)
         return base(a, b)
@@ -247,12 +309,12 @@ for _icm in ('_eq', '_ne', '_lt', '_le', '_gt', '_ge'):
 _neg_int0 = _neg
 def _neg(a):
     if type(a) is MInt:
-        return _to_int(-a.a.astype(float), a.cls)
+        return _to_int(-_mif(a), a.cls)
     return _neg_int0(a)
 
 def _int_cat(items, axis):
     if any(type(x) is str for x in items):
-        conv = [_r(x.a.astype(float)) if type(x) is MInt else x for x in items]
+        conv = [_r(_mif(x)) if type(x) is MInt else x for x in items]
         return (_hcat_int0 if axis == 1 else _vcat_int0)(conv)
     ints = [x.cls for x in items if type(x) is MInt and x.cls != 'single']
     cls = ints[0] if ints else 'single'
@@ -294,7 +356,7 @@ _assign_val_int0 = _assign_val
 def _assign_val(A, args, rhs, own):
     if type(A) is MInt:
         R = _n(rhs) if type(rhs) is MInt else rhs
-        r = _assign_val_int0(A.a.astype(float), args, R, True)
+        r = _assign_val_int0(_mif(A), args, R, True)
         return _to_int(r, A.cls)
     if type(rhs) is MInt and (A is None or (type(A) is np.ndarray and A.size == 0) or type(A) in (float, int)):
         r = _assign_val_int0(np.zeros((0, 0)) if A is None else A, args, _n(rhs), True)
@@ -324,7 +386,7 @@ def _int_str(x):
 _dispstr_int0 = _dispstr
 def _dispstr(name, x):
     if type(x) is MInt and x.cls == 'single':
-        d = _r(x.a.astype(float))
+        d = _r(_mif(x))
         if x.a.size == 1:
             return '%s = \n\n  single\n\n    %s\n\n' % (name, _summ_int0(d))
         txt = _dispstr_int0(name, d)
@@ -345,7 +407,7 @@ def _dispstr(name, x):
 _summ_int0 = _summ
 def _summ(v, inner=False):
     if type(v) is MInt and v.cls == 'single':
-        return _summ_int0(_r(v.a.astype(float)), inner) if v.a.size == 1 else '%d×%d single' % v.a.shape
+        return _summ_int0(_r(_mif(v)), inner) if v.a.size == 1 else '%d×%d single' % v.a.shape
     if type(v) is MInt:
         if v.a.size == 1:
             return str(int(v.a.flat[0]))
@@ -364,7 +426,7 @@ _disp_int0 = _BI['disp']
 @bi('disp')
 def _b_disp_i(x, nargout=0):
     if type(x) is MInt and x.cls == 'single':
-        return _disp_int0(_r(x.a.astype(float)), nargout=nargout)
+        return _disp_int0(_r(_mif(x)), nargout=nargout)
     if type(x) is MInt:
         _out(_int_str(x) + '\n')
         return None
@@ -372,7 +434,7 @@ def _b_disp_i(x, nargout=0):
 
 # built-ins: integers go in as doubles; these give the integer class back
 _INT_KEEP = set('sum cumsum prod cumprod min max abs sort unique reshape repmat transpose ctranspose fliplr flipud circshift diff mod rem round floor ceil fix sign squeeze permute cat horzcat vertcat cummax cummin'.split())
-_INT_RAW = set('class isa isinteger isnumeric isfloat isreal intmax intmin idivide bitand bitor bitxor bitshift bitcmp bitget cast typecast int8 uint8 int16 uint16 int32 uint32 int64 uint64 disp display double single numel size length isempty ndims'.split())
+_INT_RAW = set('class isa isinteger isnumeric isfloat isreal intmax intmin idivide bitand bitor bitxor bitshift bitcmp bitget bitset cast typecast int8 uint8 int16 uint16 int32 uint32 int64 uint64 disp display double single numel size length isempty ndims'.split())
 
 _call_int0 = _call
 def _call(name, args, nargout=1):
@@ -387,6 +449,8 @@ def _call(name, args, nargout=1):
                     return (_to_single(r[0]) if (type(r[0]) is float or (type(r[0]) is np.ndarray and r[0].dtype.kind == 'f')) else r[0],) + tuple(r[1:])
                 if type(r) is float or (type(r) is np.ndarray and r.dtype.kind == 'f'):
                     return _to_single(r)
+                return r
+            if name in ('sum', 'prod', 'cumsum', 'cumprod') and any(type(v) is str and v.lower() == 'double' for v in args[1:]):
                 return r
             if name in _INT_KEEP and name not in ('sort', 'unique', 'min', 'max') or (name in ('sort', 'unique', 'min', 'max') and type(args[0]) is MInt):
                 if type(r) is tuple:
@@ -403,11 +467,11 @@ def _int_raw(name, fn):
             return fn(*a, nargout=nargout)
         return base(*a, nargout=nargout)
     _BI[name] = w
-_int_raw('double', lambda x, nargout=1: _r(x.a.astype(float)))
+_int_raw('double', lambda x, nargout=1: _r(_mif(x)))
 _int_raw('isnumeric', lambda x, nargout=1: True)
 _int_raw('isfloat', lambda x, nargout=1: x.cls == 'single')
 _int_raw('isinteger', lambda x, nargout=1: x.cls != 'single')
-_int_raw('isreal', lambda x, nargout=1: True)
+_int_raw('isreal', lambda x, nargout=1: x.a.dtype.kind != 'c')
 _int_raw('numel', lambda x, *a, nargout=1: float(x.a.size))
 _int_raw('length', lambda x, nargout=1: float(max(x.a.shape) if x.a.size else 0))
 _int_raw('isempty', lambda x, nargout=1: x.a.size == 0)
@@ -584,5 +648,17 @@ for _rname in ('rand', 'randn'):
             return base(*a, nargout=nargout)
         return w
     _BI[_rname] = _mkrsg(_BI[_rname])
+for _nn in ('NaN', 'nan', 'Inf', 'inf'):
+    def _mknan(base):
+        def w(*a, nargout=1):
+            if a and type(a[-1]) is str and a[-1] in ('single', 'double'):
+                r = base(*a[:-1], nargout=1)
+                return _to_single(r) if a[-1] == 'single' else r
+            if len(a) >= 2 and type(a[-2]) is str and a[-2].lower() == 'like':
+                r = base(*a[:-2], nargout=1)
+                return _to_single(r) if type(a[-1]) is MInt and a[-1].cls == 'single' else r
+            return base(*a, nargout=nargout)
+        return w
+    _BI[_nn] = _mknan(_BI[_nn])
 _INT_RAW.add('eps')
 _init_ns()

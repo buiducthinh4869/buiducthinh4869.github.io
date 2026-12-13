@@ -124,7 +124,7 @@
       var es = land.mode === "exp" ? G.expScale(land.y) : null, CX = (T.C && T.C.X) || {}, yi = land.y - X.Y0;
       feats.forEach(function (f, i) {
         var k = f.properties.k, c;
-        if (es) { var v = CX[k] && CX[k][yi]; c = v > 0 ? es.f(Math.max(v, 1e5)) : "#121c22"; }
+        if (es) { var v = CX[k] && CX[k][yi]; c = v > 0 ? es.f(Math.max(v, 1e5)) : X.NOEX; }
         else c = (G.landFill && G.landFill(k)) || (G.selFill && G.selFill.indexOf(k) >= 0 ? X.SELF : X.TONES[(toneOf[k] || 0) % 5]);
         tx.fillStyle = c; tx.fill(paths[i]);
       });
@@ -325,7 +325,7 @@
         var segs = project(routeLL(o.route, 0, 1)), dim = focIso && o.e !== focIso && o.i !== focIso ? 0.2 : 1;
         var h = o.h0 + ((o.halo || 0) - o.h0) * k, w = o.w0 + (o.w - o.w0) * k;
         if (w < 0.3 && h < 0.3) return;
-        if (h > 0.5) { ctx.globalAlpha = 0.3 * dim; ctx.strokeStyle = "#dfe6ea"; ctx.lineWidth = h; stroke(segs, 0.5); }
+        if (h > 0.5) { ctx.globalAlpha = 0.3 * dim; ctx.strokeStyle = X.HALO; ctx.lineWidth = h; stroke(segs, 0.5); }
         ctx.globalAlpha = (o.a == null ? 0.9 : o.a) * dim; ctx.strokeStyle = o.col; ctx.lineWidth = Math.max(0.6, w); stroke(segs, 0.5);
         if (!o.gone) drawn.push({ it: o.info, segs: segs, w: Math.max(w, h) });
       });
@@ -340,7 +340,7 @@
         bgKey = key; bgC.width = ov.width; bgC.height = ov.height;
         var keep = ctx, seen = {}; ctx = bgC.getContext("2d");
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.lineWidth = 0.7; ctx.strokeStyle = "#a9bccb"; ctx.globalAlpha = 0.14;
+        ctx.lineWidth = 0.7; ctx.strokeStyle = X.BGR; ctx.globalAlpha = 0.14;
         Object.keys(cur).forEach(function (k) { var it = cur[k]; if (seen[it.route] || !it.n) return; seen[it.route] = 1; stroke(project(routeLL(it.route, 0, 1))); });
         ctx = keep;
       }
@@ -427,10 +427,11 @@
         }
         if (!ok) { el.hidden = true; return; }
         boxes.push(ok); el.style.transform = "translate(" + Math.round(ok[0]) + "px," + Math.round(ok[1]) + "px)";
-        ctx.globalAlpha = 0.8; ctx.strokeStyle = "#f4f1e8"; ctx.lineWidth = 1;
         var ax = ok[0] > q.x ? ok[0] : ok[2], ay = Math.max(ok[1], Math.min(ok[3], q.y));
-        ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(ax, ay); ctx.stroke();
-        ctx.beginPath(); ctx.arc(q.x, q.y, 2.5, 0, 7); ctx.fillStyle = "#f4f1e8"; ctx.fill(); ctx.globalAlpha = 1;
+        [[X.OVD, 3, 3.5, 0.6], [X.OVL, 1, 2.5, 0.85]].forEach(function (s) {   // dark under light: readable on the globe and on the page
+          ctx.globalAlpha = s[3]; ctx.strokeStyle = ctx.fillStyle = s[0]; ctx.lineWidth = s[1];
+          ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(ax, ay); ctx.stroke(); ctx.beginPath(); ctx.arc(q.x, q.y, s[2], 0, 7); ctx.fill();
+        }); ctx.globalAlpha = 1;
       });
       G.labelBoxes = boxes.slice(nObs);
     }
@@ -438,9 +439,9 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
       drawn = [];
       bgRoutes();
-      selSet.forEach(function (s) { outline(s[0], "rgba(8,17,24,.95)", 3); });
+      selSet.forEach(function (s) { outline(s[0], X.OVD, 3); });
       selSet.forEach(function (s) { outline(s[0], s[1], 1.5); });
-      if (hovIso) outline(hovIso, "#f4f1e8", 1.6);
+      if (hovIso) outline(hovIso, X.OVL, 1.6);
       if (reduced) staticLines();
       drawArcs(now);
       fx = fx.filter(function (e) { return now - e.t0 < e.dur; });
@@ -454,10 +455,10 @@
             var lo2 = c[0] * RAD + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(la1), Math.cos(d) - Math.sin(la1) * Math.sin(la2));
             pts.push([lo2 / RAD, la2 / RAD]);
           }
-          ctx.lineWidth = 2.5; ctx.strokeStyle = "#f4f1e8"; ctx.globalAlpha = (1 - t) * 0.9; stroke(project(pts), 0.5);
+          ctx.lineWidth = 2.5; ctx.strokeStyle = X.OVL; ctx.globalAlpha = (1 - t) * 0.9; stroke(project(pts), 0.5);
         } else {
           var head = Math.min(1, t * 1.25), tail = Math.max(0, head - 0.35);
-          ctx.lineCap = "round"; ctx.shadowColor = X.TARGET; ctx.shadowBlur = 10; ctx.strokeStyle = "#fff1e6";
+          ctx.lineCap = "round"; ctx.shadowColor = X.TARGET; ctx.shadowBlur = 10; ctx.strokeStyle = X.FLASH;
           ctx.globalAlpha = t < 0.8 ? 1 : (1 - t) * 5; ctx.lineWidth = 2.6;
           e.routes.forEach(function (r) { stroke(project(routeLL(r, tail, head)), 0.5); });
           ctx.shadowBlur = 0;

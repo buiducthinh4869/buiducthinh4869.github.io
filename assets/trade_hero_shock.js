@@ -115,15 +115,15 @@
     var labs = [];
     L.slice().sort(function (a, b) { return (a.ref ? 0 : 1) - (b.ref ? 0 : 1); }).forEach(function (o) {
       var pts = X.YEARS.map(function (yy) { return [yy, ix(o, yy)]; }).filter(function (d) { return d[1]; });
-      sv.append("path").attr("class", "th-il" + (o.ref ? " th-iref" : "")).attr("stroke", o.col)
+      sv.append("path").attr("class", "th-il" + (o.ref ? " th-iref" : "")).attr("stroke", X.pc(o.col))
         .attr("d", d3.line().x(function (d) { return x(d[0]); }).y(function (d) { return y(d[1]); })(pts));
-      var vq = ix(o, q); if (vq) sv.append("circle").attr("cx", x(q)).attr("cy", y(vq)).attr("r", 2.6).attr("fill", o.col);
+      var vq = ix(o, q); if (vq) sv.append("circle").attr("cx", x(q)).attr("cy", y(vq)).attr("r", 2.6).attr("fill", X.pc(o.col));
       var last = pts[pts.length - 1];
       labs.push({ y: y(last[1]), o: o });
     });
     T.spread(labs, 23, m.t + 4, H - m.b + 6).forEach(function (L2) {
       var o = L2.o, a = o.v[yi(p)], b = o.v[yi(q)], g = sv.append("text").attr("class", "th-ilab").attr("x", W - m.r + 6).attr("y", L2.ly - 2);
-      g.append("tspan").attr("fill", o.col).attr("class", "th-iln").text(o.name);
+      g.append("tspan").attr("fill", X.pc(o.col)).attr("class", "th-iln").text(o.name);
       g.append("tspan").attr("x", W - m.r + 6).attr("dy", 11).text(q + ": " + X.m(b) + " · " + X.sg(chg(a, b), 0));
     });
   }

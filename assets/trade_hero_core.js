@@ -24,6 +24,11 @@
   X.LCOL = ["#f4f1e8", "#e8a33d", "#56b4e9", "#cc79a7", "#33c08d", "#8f8cff"];   // key lines of a shock (index chart and globe)
   X.TARGET = "#ff4b4b"; X.COMP = "#f4f1e8"; X.REF = "#6c7883";
   X.OCEAN = "#0d1b26"; X.SPACE = "#081118"; X.LAND = "#1c2c39"; X.BORDER = "#8397aa"; X.NAME = "#cbd6df"; X.SHARE = "#9cc3d6";
+  // overlay on the globe: light strokes, dark halo, background routes, flash, land without exports
+  X.OVL = "#f4f1e8"; X.OVD = "rgba(8,17,24,.95)"; X.HALO = "#dfe6ea"; X.BGR = "#a9bccb"; X.FLASH = "#fff1e6"; X.NOEX = "#121c22";
+  X.INK = "#f4f1e8";
+  // a colour drawn in a chart on the page (look back, shock index); identity on the dark stage
+  X.pc = function (c) { return c; };
   X.YEARS = d3.range(2012, 2025); X.Y0 = 2012; X.Y1 = 2024;
   X.SPEED = 1500;                      // km per second: the same speed for every dot
   X.SHOCKS = ["s301", "covid", "rus", "chip"];

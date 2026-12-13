@@ -180,7 +180,7 @@
       e.classList.toggle("th-vn", cs.indexOf(r.i) >= 0);
       var rank = top.indexOf(r) + 1;
       e.querySelector(".th-rn").textContent = rank + ". " + T.cname(r.i);
-      var b = e.querySelector(".th-rb"); b.style.width = (100 * r.s / mx) + "%"; b.style.background = imp() ? "#b9b5aa" : T.sppCol(r.pct);
+      var b = e.querySelector(".th-rb"); b.style.width = (100 * r.s / mx) + "%"; b.style.background = imp() ? "#8a8f93" : T.sppCol(r.pct);
       e.querySelector(".th-rv").textContent = T.pct(r.s, r.s < 0.01 ? 2 : 1);
       requestAnimationFrame(function () { e.style.transform = "translateY(" + (n * RH) + "px)"; });
     });

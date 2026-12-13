@@ -79,10 +79,10 @@
   function paint() {
     var c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, R.W, R.H);
     L.pts.forEach(function (q, i) {
-      c.globalAlpha = sel < 0 ? 0.45 : i === sel ? 1 : 0.15; c.fillStyle = q.col;
+      c.globalAlpha = sel < 0 ? 0.45 : i === sel ? 1 : 0.15; c.fillStyle = X.pc(q.col);
       c.beginPath(); c.arc(q.x, q.y, q.r, 0, 7); c.fill();
     });
-    c.globalAlpha = 1; c.strokeStyle = "#f4f1e8"; c.lineWidth = 1.4;
+    c.globalAlpha = 1; c.strokeStyle = X.INK; c.lineWidth = 1.4;
     L.pts.forEach(function (q, i) { if (q.p[0] === "VNM" || i === sel) { c.beginPath(); c.arc(q.x, q.y, q.r + 2, 0, 7); c.stroke(); } });
   }
   function build() {

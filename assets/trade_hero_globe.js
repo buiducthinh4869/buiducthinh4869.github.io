@@ -4,11 +4,11 @@
    - 3D globe by default; 2D morphs the sphere into an Equal Earth map in the same shader, fitted to the frame, cut at
      the meridian opposite its centre (Asia-Pacific 150E, Europe-Africa 20E or the Americas 90W).
    - Land: five quiet tones (no two neighbours alike, country_tone.json) or exports of the year shown (one hue, log).
-   - The page scrolls over the globe: the plain wheel never zooms. Zoom: + / -, Ctrl or Cmd + wheel, two fingers.
-   - Hover never hides or filters flows: it lights the border of the country under the pointer. A click on a country
-     keeps its flows bright and dims the others to 20% (G.focus).
-   - Overlay canvas: arcs of the key flows of a shock (width = value), the 0.8 s flash, the COVID ring, label leader
-     lines, faint route lines on the 2D map, outlines of the chosen countries, static lines under reduced motion. */
+   - The plain wheel never zooms (+ / -, Ctrl or Cmd + wheel, two fingers). Hover lights a border; a click on a
+     country keeps its flows bright and dims the others to 20% (G.focus).
+   - Overlay canvas: key-flow arcs, flash, COVID ring, leaders, 2D route lines, chosen outlines, reduced-motion lines.
+   - GPU safety (2026-12-14, a laptop lost WebGL after several countries were chosen): default power preference (no
+     switch to a second GPU), the land texture on a CPU canvas (no GPU read-back on upload), context loss handled. */
 (function () {
   "use strict";
   var T = window.TA, X = T && T.H;
@@ -32,8 +32,8 @@
     "void main() { vec2 ll = vec2(aLL.x + uLon0, aLL.y); vec3 ps = uRot * sph(ll); vec3 pf = vec3(ee(aLL.x, aLL.y), 0.);",
     "  vUv = vec2((ll.x + 180.) / 360., (ll.y + 90.) / 180.); vZ = ps.z;",
     "  gl_Position = projectionMatrix * modelViewMatrix * vec4(mix(ps, pf, uMorph), 1.); }"].join("\n");
-  var FS_E = "uniform sampler2D uTex; uniform float uMorph, uHz; varying vec2 vUv; varying float vZ;\n" +
-    "void main() { vec4 c = texture2D(uTex, vUv); float rim = mix(smoothstep(uHz - .02, uHz + .5, vZ), 1., uMorph); gl_FragColor = vec4(c.rgb * mix(.55, 1., rim), 1.); }";
+  var FS_E = "uniform sampler2D uTex; uniform float uMorph, uHz, uRim; varying vec2 vUv; varying float vZ;\n" +
+    "void main() { vec4 c = texture2D(uTex, vUv); float rim = mix(smoothstep(uHz - .02, uHz + .5, vZ), 1., uMorph); gl_FragColor = vec4(c.rgb * mix(uRim, 1., rim), 1.); }";
   var VS_D = SPH + [
     "uniform highp sampler2D uR; uniform mat3 uRot; uniform float uT, uMix, uMorph, uLon0, uHz, uFoc, uDpr, uFade, uSz2;",
     "in float aRoute, aPhase, aSpeed, aA0, aA1, aE, aI, aSz; in vec3 aCol; out vec4 vC;",
@@ -85,12 +85,14 @@
     var G = { THREE: THREE }, phone = X.phone(), dpr = Math.min(window.devicePixelRatio || 1, 2);
     var reduced = X.reduced();
     var box = T.el("div", "th-gl"); host.appendChild(box);
-    var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
+    var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
     renderer.setPixelRatio(dpr); renderer.setClearColor(X.SPACE, 1);
     var cv = renderer.domElement; cv.className = "th-cv"; cv.setAttribute("role", "img"); box.appendChild(cv);
     var ov = T.el("canvas", "th-ov"); box.appendChild(ov); var ctx = ov.getContext("2d");
     var labs = T.el("div", "th-labs"); box.appendChild(labs);
     G.box = box; G.cv = cv;
+    cv.addEventListener("webglcontextlost", function () { G.lost = true; if (G.onLost) G.onLost(); });   // three.js prevents the default
+    cv.addEventListener("webglcontextrestored", function () { G.lost = false; tex.needsUpdate = true; st.dirty = true; kick(); if (G.onLost) G.onLost(); });
     var scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 0.05, 50);
     cam.position.set(0, 0, 4);
     var st = { lon0: 60, lat0: 22, shift: 0, zoom: 1, panY: 0, morph: 0, morphTo: 0, dirty: true };
@@ -100,7 +102,7 @@
 
     // ---------------------------------------------------------------- earth texture (Canvas 2D, equirectangular)
     var TW = phone ? 2048 : 4096, tc = document.createElement("canvas"); tc.width = TW; tc.height = TW / 2;
-    var tx = tc.getContext("2d"), proj = d3.geoEquirectangular().scale(TW / (2 * Math.PI)).translate([TW / 2, TW / 4]);
+    var tx = tc.getContext("2d", { willReadFrequently: true }), proj = d3.geoEquirectangular().scale(TW / (2 * Math.PI)).translate([TW / 2, TW / 4]);
     var feats = topojson.feature(topo, topo.objects.geo).features.filter(function (f) { return f.properties && f.properties.t === "c"; });
     X.rewound = rewind(feats); G.feats = feats;
     var gp = d3.geoPath(proj), paths = feats.map(function (f) { return new Path2D(gp(f) || ""); });
@@ -141,6 +143,7 @@
     };
     G.land = function () { return land.mode; };
     G.repaint = function () { paintTex(); };
+    G.retheme = function () { renderer.setClearColor(X.SPACE, 1); G.rim.value = X.RIM; paintTex(); st.dirty = true; };   // after X.setTheme
 
     var flatNames = false, hideNames = {}, names = X.nameDrawer(feats, proj, TW, phone, eeAsp);
     function drawNames() { names(tx, flatNames, hideNames); }
@@ -159,7 +162,7 @@
     for (j = 0; j < NY - 1; j++) for (i = 0; i < NX - 1; i++) { var q = j * NX + i; idx.push(q, q + 1, q + NX, q + 1, q + NX + 1, q + NX); }
     gg.setAttribute("position", new THREE.BufferAttribute(new Float32Array(NX * NY * 3), 3));
     gg.setAttribute("aLL", new THREE.BufferAttribute(ll, 2)); gg.setIndex(idx);
-    var earth = new THREE.Mesh(gg, new THREE.ShaderMaterial({ uniforms: Object.assign({ uTex: { value: tex } }, U), vertexShader: VS_E, fragmentShader: FS_E, side: THREE.DoubleSide }));
+    var earth = new THREE.Mesh(gg, new THREE.ShaderMaterial({ uniforms: Object.assign({ uTex: { value: tex }, uRim: G.rim = { value: X.RIM } }, U), vertexShader: VS_E, fragmentShader: FS_E, side: THREE.DoubleSide }));
     earth.frustumCulled = false; scene.add(earth);
 
     // ---------------------------------------------------------------- routes texture and dots
@@ -331,7 +334,7 @@
       });
       ctx.globalAlpha = 1;
     }
-    // 2D map: every drawn route as a faint line under the dots (cached until the view or the flows change)
+    // 2D map: drawn routes as faint lines under the dots (cached)
     var bgC = document.createElement("canvas"), bgKey = "";
     function bgRoutes() {
       if (st.morph < 0.99 || reduced) return;
@@ -382,7 +385,7 @@
       }
       return null;
     }
-    // country outlines on the overlay: the hovered one (light), the chosen ones (their colour over a dark edge)
+    // outlines: hovered (light), chosen (their colour over a dark edge)
     function outline(iso, col, w) {
       (fIdx[iso] || []).forEach(function (fi) {
         var g = feats[fi].geometry, polys = g.type === "Polygon" ? [g.coordinates] : g.coordinates;
@@ -507,7 +510,7 @@
     }
     cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
     cv.addEventListener("pointerleave", function (ev) { if (!drag && ev.pointerType === "mouse") { G.hover(null); T.tip.hide(); } });
-    // Ctrl or Cmd + wheel (and a trackpad pinch, which sends the same) zooms; the plain wheel is left to the page
+    // Ctrl or Cmd + wheel (or a trackpad pinch) zooms
     cv.addEventListener("wheel", function (ev) {
       if (!(ev.ctrlKey || ev.metaKey)) return;
       ev.preventDefault(); G.zoom(st.zoom * Math.exp(-ev.deltaY * 0.0025));

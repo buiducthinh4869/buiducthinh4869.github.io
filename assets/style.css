@@ -1543,17 +1543,13 @@ html:not(.js) .housing-teaser > :not(figcaption), .housing-failed .housing-tease
 .trade-teaser { margin: 0 0 3.5rem; }
 .trade-teaser figcaption { margin-top: 0.8rem; max-width: 40rem; }
 /* since 2026-12-14 the teaser is the trade.html globe (trade_hero_teaser.js): dots, land tones, Vietnam outlined, Turn only */
-.trade-teaser .th-tzbox { position: relative; height: min(68vh, 560px); min-height: 380px; background: #faf9f5; overflow: hidden; }
+.trade-teaser .th-tzbox { position: relative; height: min(68vh, 560px); min-height: 380px; background: #081118; border-radius: 20px 20px 0 0; overflow: hidden; }
 .trade-teaser .th-slot { position: absolute; inset: 0; }
-.trade-teaser .th-tzkey { display: flex; flex-wrap: wrap; gap: 0.25rem 0.9rem; margin: 0; padding: 0.5rem 0 0.6rem; max-width: none; background: #faf9f5; color: #4a4f53; font-size: 0.78rem; border-top: 1px solid #e4e1d8; }
+.trade-teaser .th-tzkey { display: flex; flex-wrap: wrap; gap: 0.25rem 0.9rem; margin: 0; padding: 0.5rem 1rem 0.8rem; max-width: none; background: #081118; color: #c9d3da; font-size: 0.78rem; border-radius: 0 0 20px 20px; border-top: 1px solid #1c2c39; }
 .trade-teaser .th-tzk { display: inline-flex; align-items: center; gap: 0.3rem; }
 .trade-teaser .th-tzk i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
-.trade-teaser .th-tzo i { width: 13px; height: 9px; border-radius: 2px; background: #46535c; border: 1.5px solid; box-shadow: none; }
-.trade-teaser .th-tzu { flex-basis: 100%; margin: 0.1rem 0 0; color: #23272b; }
-/* the navy globe on the paper of the page (2026-12-14): controls and notes in ink, as on trade.html */
-.trade-teaser .th-gl { background: #faf9f5; color: #23272b; }
-.trade-teaser .th-ctl, .trade-teaser .th-nogl-m { color: #23272b; }
-.trade-teaser .th-ctl input[type="range"] { accent-color: #1f5f7a; }
+.trade-teaser .th-tzo i { width: 13px; height: 9px; border-radius: 2px; background: #46535c; border: 1.5px solid; box-shadow: 0 0 0 1px #081118; }
+.trade-teaser .th-tzu { flex-basis: 100%; margin: 0.1rem 0 0; color: #f4f1e8; }
 .trade-teaser.th-nogl .th-tzbox { height: auto; min-height: 0; padding: 1rem; }
 html:not(.js) .trade-teaser .th-tzbox, html:not(.js) .trade-teaser .th-tzkey, .trade-teaser.th-nogl .th-tzkey { display: none; }
 @media (max-width: 599px) { .trade-teaser .th-tzbox { height: 56vh; min-height: 320px; } }
@@ -2025,36 +2021,52 @@ html:not(.js) .tl-lab { display: none; }
 }
 
 /* ---------- Trade hero on paper (Thinh, 2026-12-14): the stage, panel and controls take the page's paper and ink;
-   only the navy globe keeps its own colours. Specific through .th-hero so it wins over the dark rules above. */
-.th-hero .th-fig { background: #faf9f5; color: #23272b; border-top: 1px solid #e4e1d8; border-bottom: 1px solid #e4e1d8; padding-left: 0; padding-right: 0; }
-.th-hero .th-fig figcaption, .th-hero .th-fig figcaption .cp-src { color: #6b6f72; }
-.th-hero .th-chip { color: #23272b; border-color: #d3cec2; }
-.th-hero .th-chip b { background: #ebe8df; }
-.th-hero .th-chip[aria-current="step"] { background: #23272b; color: #faf9f5; border-color: #23272b; }
-.th-hero .th-chip[aria-current="step"] b { background: #faf9f5; color: #23272b; }
-.th-hero .th-chip:hover { border-color: #1f5f7a; }
-.th-hero .th-fig .se-btn, .th-hero .th-fig .se-seg button { background: #faf9f5; color: #23272b; border-color: #d3cec2; }
-.th-hero .th-fig .se-seg button[aria-pressed="true"] { background: #23272b; color: #faf9f5; border-color: #23272b; }
-.th-hero .th-text, .th-hero .th-text h3, .th-hero .th-fig .th-cap, .th-hero .th-gyear, .th-hero .th-ctl, .th-hero .th-ku, .th-hero .th-kf, .th-hero .th-sh, .th-hero .th-nogl-m { color: #23272b; }
-.th-hero .th-text { scrollbar-color: #d3cec2 transparent; }
-.th-hero .th-kk, .th-hero .th-landsw, .th-hero .th-a2d, .th-hero .th-kh, .th-hero .th-kgt, .th-hero .th-yrs, .th-hero .th-rm, .th-hero .th-range, .th-hero .th-note { color: #6b6f72; }
-.th-hero .th-slot, .th-hero .th-gl, .th-hero .th-look { background: #faf9f5; }
-.th-hero .th-gl { color: #23272b; }
-.th-hero .th-gl:focus-visible { outline-color: #1f5f7a; }
-.th-hero .th-ctl input[type="range"] { accent-color: #1f5f7a; }
-.th-hero .th-gkey { border-top-color: #e4e1d8; color: #23272b; }
-.th-hero .th-ksel { color: #23272b; }
-.th-hero .th-ksel i { border-color: #23272b; box-shadow: none; }
-.th-hero .th-yrs select, .th-hero .th-fig .th-range select, .th-hero .th-prod input { background: #faf9f5; color: #23272b; border-color: #d3cec2; }
-.th-hero .th-cur { color: #23272b; }
-.th-hero .th-it, .th-hero .th-iax text, .th-hero .th-markl, .th-hero .th-line .th-lax text, .th-hero .th-qn, .th-hero .th-ax .th-axs { fill: #6b6f72; }
-.th-hero .th-iax path, .th-hero .th-iax line, .th-hero .th-line .th-lax path, .th-hero .th-line .th-lax line, .th-hero .th-ax path, .th-hero .th-ax line { stroke: #c9c4b8; }
-.th-hero .th-i100, .th-hero .th-mark { stroke: #9a9a92; }
-.th-hero .th-ishk, .th-hero .th-ax .th-zero { stroke: #6b6f72; }
-.th-hero .th-ishl, .th-hero .th-ax .th-axl, .th-hero .th-qv { fill: #23272b; }
-.th-hero .th-ilab, .th-hero .th-ax text { fill: #4a4f53; }
-.th-hero .th-ax .th-qsep { stroke: #e4e1d8; }
-.th-hero .th-qbg { fill: #ebe8df; }
-.th-hero .th-qbar { fill: #6b8fa3; }
-.th-hero .th-rt { background: #ebe8df; }
-.th-hero .th-retry { color: #23272b; border-color: #d3cec2; }
+   only the navy globe keeps its own colours. Specific through .th-hero.th-light so it wins over the dark rules above. */
+.th-hero.th-light .th-fig { background: #f3f0e8; color: #23272b; box-shadow: inset 0 0 0 1px #e4e1d8; }
+.th-hero.th-light .th-fig figcaption, .th-hero.th-light .th-fig figcaption .cp-src { color: #6b6f72; }
+.th-hero.th-light .th-chip { color: #23272b; border-color: #d3cec2; }
+.th-hero.th-light .th-chip b { background: #ebe8df; }
+.th-hero.th-light .th-chip[aria-current="step"] { background: #23272b; color: #f3f0e8; border-color: #23272b; }
+.th-hero.th-light .th-chip[aria-current="step"] b { background: #f3f0e8; color: #23272b; }
+.th-hero.th-light .th-chip:hover { border-color: #1f5f7a; }
+.th-hero.th-light .th-fig .se-btn, .th-hero.th-light .th-fig .se-seg button { background: #f3f0e8; color: #23272b; border-color: #d3cec2; }
+.th-hero.th-light .th-fig .se-seg button[aria-pressed="true"] { background: #23272b; color: #f3f0e8; border-color: #23272b; }
+.th-hero.th-light .th-text, .th-hero.th-light .th-text h3, .th-hero.th-light .th-fig .th-cap, .th-hero.th-light .th-gyear, .th-hero.th-light .th-ctl, .th-hero.th-light .th-ku, .th-hero.th-light .th-kf, .th-hero.th-light .th-sh, .th-hero.th-light .th-nogl-m { color: #23272b; }
+.th-hero.th-light .th-text { scrollbar-color: #d3cec2 transparent; }
+.th-hero.th-light .th-kk, .th-hero.th-light .th-landsw, .th-hero.th-light .th-a2d, .th-hero.th-light .th-kh, .th-hero.th-light .th-kgt, .th-hero.th-light .th-yrs, .th-hero.th-light .th-rm, .th-hero.th-light .th-range, .th-hero.th-light .th-note { color: #6b6f72; }
+.th-hero.th-light .th-slot, .th-hero.th-light .th-gl, .th-hero.th-light .th-look { background: #f3f0e8; }
+.th-hero.th-light .th-gl { color: #23272b; }
+.th-hero.th-light .th-gl:focus-visible { outline-color: #1f5f7a; }
+.th-hero.th-light .th-ctl input[type="range"] { accent-color: #1f5f7a; }
+.th-hero.th-light .th-gkey { border-top-color: #e4e1d8; color: #23272b; }
+.th-hero.th-light .th-ksel { color: #23272b; }
+.th-hero.th-light .th-ksel i { border-color: #23272b; box-shadow: none; }
+.th-hero.th-light .th-yrs select, .th-hero.th-light .th-fig .th-range select, .th-hero.th-light .th-prod input { background: #faf9f5; color: #23272b; border-color: #d3cec2; }
+.th-hero.th-light .th-cur { color: #23272b; }
+.th-hero.th-light .th-it, .th-hero.th-light .th-iax text, .th-hero.th-light .th-markl, .th-hero.th-light .th-line .th-lax text, .th-hero.th-light .th-qn, .th-hero.th-light .th-ax .th-axs { fill: #6b6f72; }
+.th-hero.th-light .th-iax path, .th-hero.th-light .th-iax line, .th-hero.th-light .th-line .th-lax path, .th-hero.th-light .th-line .th-lax line, .th-hero.th-light .th-ax path, .th-hero.th-light .th-ax line { stroke: #c9c4b8; }
+.th-hero.th-light .th-i100, .th-hero.th-light .th-mark { stroke: #9a9a92; }
+.th-hero.th-light .th-ishk, .th-hero.th-light .th-ax .th-zero { stroke: #6b6f72; }
+.th-hero.th-light .th-ishl, .th-hero.th-light .th-ax .th-axl, .th-hero.th-light .th-qv { fill: #23272b; }
+.th-hero.th-light .th-ilab, .th-hero.th-light .th-ax text { fill: #4a4f53; }
+.th-hero.th-light .th-ax .th-qsep { stroke: #e4e1d8; }
+.th-hero.th-light .th-qbg { fill: #ebe8df; }
+.th-hero.th-light .th-qbar { fill: #6b8fa3; }
+.th-hero.th-light .th-rt { background: #ebe8df; }
+.th-hero.th-light .th-retry { color: #23272b; border-color: #d3cec2; }
+.th-hero.th-light .th-lab { color: #23272b; background: rgba(250, 249, 245, 0.94); border-left-color: #23272b; box-shadow: 0 0 0 1px #e4e1d8; }
+.th-hero.th-light .th-lab span { color: #4a4f53; }
+
+/* ---------- Trade hero frame, both themes (Thinh, 2026-12-14): one soft rounded block with room above and below;
+   the source line sits under it on the page's paper (p.th-src). The radius needs no overflow clip (the stage is sticky). */
+.th-hero { margin: 1.75rem 0 2.25rem; }
+.th-fig { border-radius: 20px; padding: 0.9rem 1.1rem 1.1rem; }
+.th-fig .th-gl, .th-fig .th-slot { border-radius: 12px; }
+.th-head .th-theme { margin-left: 0.25rem; }
+.th-src { margin: 0.75rem 0 0; max-width: 40rem; color: var(--muted); font-family: var(--sans); font-size: 0.8rem; line-height: 1.45; }
+/* dark theme: easier long reading in the panel */
+.th-text { font-size: 0.9rem; line-height: 1.5; }
+.th-kk, .th-fig .th-note { color: #c9d3da; }
+@media (max-width: 599px) { .th-fig { border-radius: 14px; padding: 0.7rem 0.7rem 0.9rem; } }
+.th-lost { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); z-index: 4; margin: 0; padding: 0.6rem 0.9rem; max-width: 22rem; font-family: var(--sans); font-size: 0.85rem; color: #f4f1e8; background: rgba(8, 17, 24, 0.92); border-radius: 10px; }
+.th-lost[hidden] { display: none; }

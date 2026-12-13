@@ -13,26 +13,45 @@
   // Okabe-Ito based, lightened for the dark ocean (contrast 6.1 to 13.2 against #0d1b26; min dE76 10.6 under
   // deutan, protan and tritan simulation; see notes_hero.md). Round 2: the two largest groups sit on opposite sides of
   // the colour wheel: machinery and electronics sky blue, fuels orange (metals took the yellow).
-  X.GCOL = ["#33c08d", "#e69f00", "#e48bbd", "#f0e442", "#56b4e9", "#8f8cff", "#d9d2c3"];
-  // land: five quiet blue-grey tones (political colouring, data/trade_hero/country_tone.json); the lightest has
-  // contrast 3.3 against the darkest dot colour. Exports: one hue, log scale.
-  X.TONES = ["#1d2931", "#203237", "#2e3841", "#314148", "#3d4851"];
-  X.EXPR = ["#18262a", "#245a5c"];
-  X.SELF = "#46535c";   // land of the chosen countries: one step lighter than the lightest tone, still darker than every dot colour
-  // change: blue = rose, orange = fell (safe for colour blindness), grey near zero
-  X.DIV = d3.scaleLinear().domain([-0.6, -0.3, 0, 0.3, 0.6]).range(["#f28e2b", "#c98a5a", "#8d98a3", "#5d9ccc", "#3f8fe0"]).clamp(true);
-  X.LCOL = ["#f4f1e8", "#e8a33d", "#56b4e9", "#cc79a7", "#33c08d", "#8f8cff"];   // key lines of a shock (index chart and globe)
-  X.TARGET = "#ff4b4b"; X.COMP = "#f4f1e8"; X.REF = "#6c7883";
-  // the navy globe sits on the paper of the page (Thinh, 2026-12-14): only the space around it changed
-  X.OCEAN = "#0d1b26"; X.SPACE = "#faf9f5"; X.LAND = "#1c2c39"; X.BORDER = "#8397aa"; X.NAME = "#cbd6df"; X.SHARE = "#9cc3d6";
-  // overlay on the globe: light strokes, dark halo, background routes, flash, land without exports
-  X.OVL = "#f4f1e8"; X.OVD = "rgba(8,17,24,.95)"; X.HALO = "#dfe6ea"; X.BGR = "#a9bccb"; X.FLASH = "#fff1e6"; X.NOEX = "#121c22";
-  X.INK = "#23272b";
-  // a colour drawn in a chart on the page (look back, shock index); identity on the dark stage
-  X.GCOLP = ["#0e7f5c", "#b35f00", "#b8407f", "#7a6a00", "#1f6fb0", "#5a4ac4", "#5e5a52"];
-  var PM = { "#f4f1e8": "#23272b", "#e8a33d": "#a8650a", "#56b4e9": "#1f6fb0", "#cc79a7": "#a8457f", "#33c08d": "#0e7f5c", "#8f8cff": "#5a4ac4", "#6c7883": "#8a8f93", "#ff4b4b": "#d62f2f" };
-  X.GCOL.forEach(function (c, i) { PM[c] = X.GCOLP[i]; });
-  X.pc = function (c) { return PM[c] || c; };
+  // Two themes (Thinh, 2026-12-14): dark (default, the navy stage) and light (paper tones), switched by the reader
+  // (Dark | Light in the hero's header; hash th=light; remembered in localStorage). The research teaser is always dark.
+  // Dark: land in five quiet blue-grey tones (political colouring, data/trade_hero/country_tone.json); the lightest has
+  // contrast 3.3 against the darkest dot colour. Exports: one hue, log scale. Change: blue = rose, orange = fell, grey near 0.
+  // Light: product colours found by search so that each has contrast >= 3 on every land and sea tone and every pair stays
+  // apart (CIELAB distance >= 16) for normal vision and under deutan, protan and tritan simulation (the dark set: >= 15).
+  X.THEMES = {
+    dark: {
+      GCOL: ["#33c08d", "#e69f00", "#e48bbd", "#f0e442", "#56b4e9", "#8f8cff", "#d9d2c3"],
+      TONES: ["#1d2931", "#203237", "#2e3841", "#314148", "#3d4851"], EXPR: ["#18262a", "#245a5c"], SELF: "#46535c",
+      DIVR: ["#f28e2b", "#c98a5a", "#8d98a3", "#5d9ccc", "#3f8fe0"], NEWC: "#5b6773", BGC: "#56616b",
+      LCOL: ["#f4f1e8", "#e8a33d", "#56b4e9", "#cc79a7", "#33c08d", "#8f8cff"], TARGET: "#ff4b4b", COMP: "#f4f1e8", REF: "#6c7883",
+      OCEAN: "#0d1b26", SPACE: "#081118", LAND: "#1c2c39", BORDER: "#8397aa", NAME: "#cbd6df", SHARE: "#9cc3d6",
+      OVL: "#f4f1e8", OVD: "rgba(8,17,24,.95)", HALO: "#dfe6ea", BGR: "#a9bccb", FLASH: "#fff1e6", NOEX: "#121c22",
+      INK: "#f4f1e8", NHALO: "rgba(8, 17, 24, 0.9)", RIM: 0.55
+    },
+    light: {
+      GCOL: ["#237c3f", "#a66419", "#a92c8b", "#444f57", "#1a6dc4", "#602cbe", "#716e65"],
+      TONES: ["#ebe6da", "#e5dfd1", "#efeadf", "#e1dccf", "#e8e2d5"], EXPR: ["#ece7dc", "#5f9799"], SELF: "#d6cebc",
+      DIVR: ["#c25e00", "#a87650", "#8a8f93", "#3f7fb5", "#1f5fb0"], NEWC: "#6b6f72", BGC: "#a39d8f",
+      LCOL: ["#23272b", "#a8650a", "#1f6fb0", "#a8457f", "#0e7f5c", "#5a4ac4"], TARGET: "#d62f2f", COMP: "#23272b", REF: "#8a8f93",
+      OCEAN: "#d5e2e8", SPACE: "#f3f0e8", LAND: "#ebe6da", BORDER: "#b3ac9c", NAME: "#5e5a52", SHARE: "#2f6f8a",
+      OVL: "#23272b", OVD: "rgba(250,249,245,.95)", HALO: "#23272b", BGR: "#6b6f72", FLASH: "#d62f2f", NOEX: "#e2ddd0",
+      INK: "#23272b", NHALO: "rgba(239, 234, 223, 0.9)", RIM: 0.85
+    }
+  };
+  var thFns = [];
+  X.onTheme = function (fn) { thFns.push(fn); };
+  X.setTheme = function (k, quiet) {
+    k = X.THEMES[k] ? k : "dark"; Object.assign(X, X.THEMES[k]); X.theme = k;
+    X.DIV = d3.scaleLinear().domain([-0.6, -0.3, 0, 0.3, 0.6]).range(X.DIVR).clamp(true);
+    if (!quiet) thFns.forEach(function (fn) { fn(k); });
+  };
+  X.pc = function (c) { return c; };   // charts in the panel share the stage's background, so they take the dot colours as they are
+  X.savedTheme = function () {
+    var h = T.hs && T.hs.get("th"); if (h) return h;
+    try { return localStorage.getItem("ta-hero-theme") || "dark"; } catch (e) { return "dark"; }
+  };
+  X.setTheme(document.getElementById("ta-hero") ? X.savedTheme() : "dark", true);
   X.YEARS = d3.range(2012, 2025); X.Y0 = 2012; X.Y1 = 2024;
   X.SPEED = 1500;                      // km per second: the same speed for every dot
   X.SHOCKS = ["s301", "covid", "rus", "chip"];
@@ -49,7 +68,7 @@
     h_skip: "Skip, explore now", h_next: "Next step", h_prev: "Previous step", h_restart: "Back to the story",
     h_rm: "Moving dots are off: your device asks for less motion. Line width shows the value.",
     h_nogl: "The browser did not give this view WebGL 2 just now. Try again or reload the page. The panel beside it shows the same shares.", h_retry: "Try again",
-    h_2d: "2D", h_3d: "3D", h_turn: "Turn", h_zin: "Zoom in", h_zout: "Zoom out", h_view: "View",
+    h_2d: "2D", h_3d: "3D", h_turn: "Turn", h_zin: "Zoom in", h_zout: "Zoom out", h_view: "View", h_theme: "Background", h_lost: "The graphics card was reset. The globe comes back by itself in a moment.", h_dark: "Dark", h_light: "Light",
     h_hint: "One finger turns the globe. Two fingers zoom. Tap a flow or a country for its values.",
     h_flow: "{e} → {i}", h_val: "Value:", h_shr: "Share of {i} imports of this group:", h_shrk: "Share of {i} imports of this product:",
     h_chg: "Change since {a}:", h_new: "new since {a}", h_cty: "{c}, {y}", h_x: "Exports:", h_m: "Imports:",
@@ -64,7 +83,7 @@
     h_skip: "Bỏ qua, khám phá ngay", h_next: "Bước sau", h_prev: "Bước trước", h_restart: "Quay lại câu chuyện",
     h_rm: "Chấm chạy đã tắt: thiết bị của bạn yêu cầu giảm chuyển động. Độ dày đường thể hiện giá trị.",
     h_nogl: "Trình duyệt chưa cấp WebGL 2 cho hình này. Hãy thử lại hoặc tải lại trang. Bảng bên cạnh cho thấy cùng các thị phần.", h_retry: "Thử lại",
-    h_2d: "2D", h_3d: "3D", h_turn: "Xoay", h_zin: "Phóng to", h_zout: "Thu nhỏ", h_view: "Kiểu xem",
+    h_2d: "2D", h_3d: "3D", h_turn: "Xoay", h_zin: "Phóng to", h_zout: "Thu nhỏ", h_view: "Kiểu xem", h_theme: "Nền", h_lost: "Card đồ họa vừa khởi động lại. Quả cầu sẽ tự hiện lại sau giây lát.", h_dark: "Tối", h_light: "Sáng",
     h_hint: "Một ngón tay để xoay quả cầu. Hai ngón tay để phóng to. Chạm vào một luồng hoặc một nước để xem số liệu.",
     h_flow: "{e} → {i}", h_val: "Giá trị:", h_shr: "Thị phần trong nhập khẩu nhóm hàng này của {i}:", h_shrk: "Thị phần trong nhập khẩu sản phẩm này của {i}:",
     h_chg: "Thay đổi so với {a}:", h_new: "mới so với {a}", h_cty: "{c}, {y}", h_x: "Xuất khẩu:", h_m: "Nhập khẩu:",
@@ -218,7 +237,7 @@
         boxes.push(bx);
         tx.save(); tx.translate(x0, c[1]); tx.scale(1 / cs, 1);
         tx.textBaseline = "middle"; tx.textAlign = "left"; tx.lineJoin = "round";
-        tx.globalAlpha = 0.9; tx.lineWidth = fs * 0.3; tx.strokeStyle = "rgba(8, 17, 24, 0.9)"; tx.strokeText(name, 0, 0);
+        tx.globalAlpha = 0.9; tx.lineWidth = fs * 0.3; tx.strokeStyle = X.NHALO; tx.strokeText(name, 0, 0);
         tx.fillStyle = X.NAME; tx.fillText(name, 0, 0);
         tx.restore();
       });

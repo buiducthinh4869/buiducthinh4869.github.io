@@ -41,7 +41,6 @@
   var DEFPOST = { s301: 2019, covid: 2020, rus: 2023, chip: 2023 };
   var LABS = { s301: ["CHN", "USA", "MEX", "VNM"], rus: ["RUS", "IND", "CHN", "DEU"], chip: ["CHN", "USA", "KOR", "TWN"] };
   var SHORT = { en: ["Food", "Fuels, chemicals", "Textiles", "Metals", "Machinery", "Transport", "Other"], vi: ["Nông sản", "Nhiên liệu, hóa chất", "Dệt may", "Kim loại", "Máy móc", "Vận tải", "Khác"] };
-  var NEW = "#5b6773", BG = "#56616b";   // BG darker than the 0 % grey of the change scale
   var SH = X.SHK = { step: 0, id: null, mode: "chg", yrs: {} };
   var fig = X.fig || document.querySelector(".th-fig"), modeEl = fig && fig.querySelector(".th-mode");
   if (!fig) return;
@@ -161,6 +160,7 @@
     SH.yrs[SH.id] = yr; draw(false);
   };
   T.onLang(function () { if (ok()) draw(false); });
+  X.onTheme(function () { if (ok()) draw(false); });   // the lines take the colours of the theme
   window.addEventListener("resize", function () { if (ok()) chart(lines(), SH.yrs[SH.id][0], SH.yrs[SH.id][1]); });
 
   // ---------------------------------------------------------------- globe
@@ -168,7 +168,6 @@
   // colour of a change: blue rose, orange fell; the scale ends at +-60% (+-25% for COVID-19, whose changes are smaller)
   function divS(id) { var m = id === "covid" ? 0.25 : 0.6; return d3.scaleLinear().domain([-m, -m / 2, 0, m / 2, m]).range(X.DIV.range()).clamp(true); }
   function divTicks(id) { var m = id === "covid" ? 25 : 60; return [["−" + m + "%", 0], ["−" + m / 2 + "%", 25], ["0", 50], ["+" + m / 2 + "%", 75], ["+" + m + "%", 100]]; }
-  var DIVC = X.DIV.range();
   SH.scene = function (G, spec, live) {
     var p = spec.pre, q = spec.post, y = spec.y, md = spec.mode, id = spec.id;
     X.yearText(md === "chg" ? p + " → " + q : String(y));
@@ -182,10 +181,10 @@
           var pv = {}; fp.f.forEach(function (r) { var s = 0; for (var g = 0; g < 7; g++) s += r[2 + g]; pv[r[0] + "-" + r[1]] = s; });
           var tot = {}; fq.f.forEach(function (r) { var s = 0; for (var g = 0; g < 7; g++) s += r[2 + g]; tot[r[0] + "-" + r[1]] = s; });
           items.forEach(function (it) {
-            var k = it.e + "-" + it.i, c = chg(pv[k], tot[k]); it.col = c == null ? NEW : DV(c);
+            var k = it.e + "-" + it.i, c = chg(pv[k], tot[k]); it.col = c == null ? X.NEWC : DV(c);
             it.tip = { h: T.t("h_flow", { e: T.cname(it.e), i: T.cname(it.i) }), m: X.gname(it.g), rows: [[T.t("s_val", { y: q }), X.m(it.v)]].concat(c == null ? [] : [[T.t("s_ch", { p: p, q: q }) + " " + T.t("s_pair"), X.sg(c)]]) };
           });
-          X.setKey([["grad", DIVC, divTicks(id), T.t("s_kcov", { p: p, q: q })], ["dot", NEW, T.t("s_knew", { p: p })], ["p", T.t("h_unit", { u: X.m(u) }), 1]]);
+          X.setKey([["grad", X.DIVR, divTicks(id), T.t("s_kcov", { p: p, q: q })], ["dot", X.NEWC, T.t("s_knew", { p: p })], ["p", T.t("h_unit", { u: X.m(u) }), 1]]);
         } else X.keyGroups(u);
       } else {
         var sub = {}, keyIt = [];
@@ -196,20 +195,20 @@
             pr.v[yi(y)].forEach(function (v, g) {
               sub[pr.i + "-" + pr.j + "|" + g] = (sub[pr.i + "-" + pr.j + "|" + g] || 0) + v;
               if (v > 0 && ri >= 0) keyIt.push({ key: o.ln.id + "|" + pr.i + "-" + pr.j + "|" + g, e: pr.i, i: pr.j, g: g, v: v, route: ri, big: 1.15,
-                a: o.ref ? 0.7 : 1, col: o.ref ? X.REF : md === "chg" ? (c == null ? NEW : DV(c)) : o.col, tip: tip });
+                a: o.ref ? 0.7 : 1, col: o.ref ? X.REF : md === "chg" ? (c == null ? X.NEWC : DV(c)) : o.col, tip: tip });
             });
             if (o.ref || ri < 0 || Math.max(vp, vq) < u / 2) return;
             var info = { e: pr.i, i: pr.j, g: 0, v: vy, tip: tip };
-            arcs.push(md === "chg" ? { key: o.ln.id + pr.i + pr.j, route: ri, e: pr.i, i: pr.j, w: arcW(vq, u), halo: arcW(vp, u) + 2, col: c == null ? NEW : DV(c), a: 0.95, info: info }
+            arcs.push(md === "chg" ? { key: o.ln.id + pr.i + pr.j, route: ri, e: pr.i, i: pr.j, w: arcW(vq, u), halo: arcW(vp, u) + 2, col: c == null ? X.NEWC : DV(c), a: 0.95, info: info }
               : { key: o.ln.id + pr.i + pr.j, route: ri, e: pr.i, i: pr.j, w: arcW(vy, u), halo: 0, col: o.col, a: 0.5, info: info });
           });
         });
         items = items.map(function (it) {
           var v = Math.max(0, it.v - (sub[it.e + "-" + it.i + "|" + it.g] || 0));
-          return Object.assign({}, it, { key: it.key + "|bg", v: v, a: 0.15, col: md === "chg" ? BG : null, rest: v < it.v });
+          return Object.assign({}, it, { key: it.key + "|bg", v: v, a: 0.15, col: md === "chg" ? X.BGC : null, rest: v < it.v });
         }).filter(function (it) { return it.v > 0; }).concat(keyIt);
-        var rows = md === "chg" ? [["grad", DIVC, divTicks(id), T.t("s_kchg", { p: p, q: q })], ["p", T.t("s_kw", { p: p, q: q })], ["dot", BG, T.t("s_kgrey")]]
-          : [["p", T.t("s_kpre", { y: y })]].concat(L.map(function (o) { return ["line", o.col, o.name]; })).concat([["dot", BG, T.t("s_kbg")]]);
+        var rows = md === "chg" ? [["grad", X.DIVR, divTicks(id), T.t("s_kchg", { p: p, q: q })], ["p", T.t("s_kw", { p: p, q: q })], ["dot", X.BGC, T.t("s_kgrey")]]
+          : [["p", T.t("s_kpre", { y: y })]].concat(L.map(function (o) { return ["line", o.col, o.name]; })).concat([["dot", X.BGC, T.t("s_kbg")]]);
         X.setKey(rows.concat([["p", T.t("h_unit", { u: X.m(u) }), 1]]));
       }
       G.setItems(items, u, spec.ms); G.setArcs(arcs, spec.ms);

@@ -213,6 +213,24 @@
     skip.textContent = T.t("h_skip");
   }
   skip.addEventListener("click", function () { go(6); });
+  // Dark | Light at the end of the header (hash th=light, remembered in localStorage; dark by default)
+  var thEl = T.el("span", "se-seg th-theme"); thEl.setAttribute("role", "group"); skip.parentNode.appendChild(thEl);
+  function themeUI() {
+    thEl.setAttribute("aria-label", T.t("h_theme"));
+    T.seg(thEl, [["dark", T.t("h_dark")], ["light", T.t("h_light")]], X.theme, function (v) {
+      if (v === X.theme) return;
+      X.setTheme(v); T.hs.set("th", v === "dark" ? null : v);
+      try { localStorage.setItem("ta-hero-theme", v); } catch (e) { /* private mode: the hash still carries it */ }
+    });
+  }
+  hero.classList.toggle("th-light", X.theme === "light");
+  X.onTheme(function (k) {
+    hero.classList.toggle("th-light", k === "light");
+    if (!G) return;
+    G.retheme();
+    if (X.step === 5) { if (X.look) { X.look.leave(G); X.look.enter(G); } } else X.redraw();
+    drawKey();
+  });
   // arrow keys while focus is inside the hero (not in a field, a list or a slider)
   fig.addEventListener("keydown", function (ev) {
     if (ev.defaultPrevented || ev.altKey || ev.ctrlKey || ev.metaKey || ev.target.closest("input, select, textarea, [role=slider], [data-time]")) return;
@@ -281,8 +299,8 @@
   function topOff() { hero.style.setProperty("--th-top", (gbar ? gbar.offsetHeight : 0) + "px"); }
   topOff();
   if (gbar && window.ResizeObserver) new ResizeObserver(topOff).observe(gbar);
-  navUI(); landUI(); playUI();
-  T.onLang(function () { navUI(); landUI(); playUI(); drawKey(); });
+  navUI(); landUI(); playUI(); themeUI();
+  T.onLang(function () { navUI(); landUI(); playUI(); themeUI(); drawKey(); });
   // WebGL 2 can be refused for a moment (GPU process restarting, too many contexts in other tabs, the machine
   // waking up): the note offers Try again, and the page tries again by itself after 1.5 s and when the tab comes back
   var noGl = null, busy = false;
@@ -306,6 +324,8 @@
     X.globe(slot).then(function (g) {
       busy = false;
       G = X.gl = g; controls(G);
+      var lostEl = T.el("p", "th-lost se-text"); lostEl.hidden = true; G.box.appendChild(lostEl);
+      G.onLost = function () { lostEl.textContent = T.t("h_lost"); lostEl.hidden = !G.lost; };
       G.box.setAttribute("aria-label", T.t("h_alt", { y: X.Y1 }));
       G.onPick = function (p, ev) { if (X.onPick) X.onPick(p, ev); };
       G.onTap = function (p, ev) { if (X.onTap) X.onTap(p, ev); };

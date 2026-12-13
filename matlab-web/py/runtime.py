@@ -754,6 +754,8 @@ def _aidx(A, args):
             if k is COLON:
                 sl.append(slice(None)); oshape.append(shp[d])
             elif type(k) is float:
+                if not (k >= 1 and k < 9e15):
+                    raise _badidx(k, d + 1)
                 kk = int(k)
                 if kk != k or kk < 1:
                     raise _badidx(k, d + 1)
@@ -807,14 +809,14 @@ def _idx(A, args, nargout=1):
         n = len(args)
         if n == 2 and A.ndim == 2:
             i, j = args
-            if type(i) is float and type(j) is float:
+            if type(i) is float and type(j) is float and 1.0 <= i < 9e15 and 1.0 <= j < 9e15:
                 ii = int(i)
                 jj = int(j)
                 if ii == i and jj == j and 1 <= ii <= A.shape[0] and 1 <= jj <= A.shape[1]:
                     return A.item(ii - 1, jj - 1)
         elif n == 1:
             k = args[0]
-            if type(k) is float:
+            if type(k) is float and 1.0 <= k < 9e15:
                 kk = int(k)
                 if kk == k and 1 <= kk <= A.size:
                     if A.ndim == 2:
@@ -1206,7 +1208,7 @@ def _assign_val(A, args, rhs, own):
     if type(R) is float and A.dtype == float:
         if n == 2 and A.ndim == 2:
             i, j = args
-            if type(i) is float and type(j) is float:
+            if type(i) is float and type(j) is float and 1.0 <= i < 9e15 and 1.0 <= j < 9e15:
                 ii, jj = int(i), int(j)
                 if ii == i and jj == j and 1 <= ii <= A.shape[0] and 1 <= jj <= A.shape[1]:
                     if not own:
@@ -1215,7 +1217,7 @@ def _assign_val(A, args, rhs, own):
                     return A
         elif n == 1 and A.ndim == 2:
             k = args[0]
-            if type(k) is float:
+            if type(k) is float and 1.0 <= k < 9e15:
                 kk = int(k)
                 if kk == k and 1 <= kk <= A.size:
                     if not own:
@@ -1762,7 +1764,7 @@ def _fmt_cplx(z):
         if v != v:
             return 'NaN'
         if abs(v) == math.inf:
-            return 'Inf'
+            return 'Inf' if v > 0 else '-Inf'
         if abs(v) >= 1e5 or (abs(v) < 1e-3 and v != 0):
             return _fmt_e(v, d)
         return ('%.' + str(d) + 'f') % v
@@ -2645,7 +2647,7 @@ def _b_mod(a, b, nargout=1):
     with np.errstate(all='ignore'):
         r = A - np.floor(A / B) * B
         r = np.where(B == 0, A, r)
-        r = np.where(np.isinf(B) & np.isfinite(A), np.where(np.sign(A) == np.sign(B), A, B) if True else r, r)
+        r = np.where(np.isinf(B) & np.isfinite(A), np.where((np.sign(A) == np.sign(B)) | (A == 0), A, B), r)
     return _r(np.asarray(r))
 @bi('rem')
 def _b_rem(a, b, nargout=1):
@@ -4299,7 +4301,7 @@ def _b_version(*a, nargout=1): return '9.14 (MATLAB Web simulator, NumPy/SciPy e
 @bi('ver')
 def _b_ver(*a, nargout=1):
     import scipy
-    _out('-----------------------------------------------------------------\nMATLAB Web (trình mô phỏng phục vụ nghiên cứu — kết quả tham khảo, không thay thế MATLAB của MathWorks)\nEngine: Python %s, NumPy %s, SciPy %s (Pyodide/WebAssembly)\n-----------------------------------------------------------------\n' % (sys.version.split()[0], np.__version__, scipy.__version__))
+    _out('-----------------------------------------------------------------\nMATLAB Web (a free learning simulator for MATLAB-language code; results for reference only; not affiliated with MathWorks)\nEngine: Python %s, NumPy %s, SciPy %s (Pyodide/WebAssembly)\n-----------------------------------------------------------------\n' % (sys.version.split()[0], np.__version__, scipy.__version__))
 @bi('computer')
 def _b_computer(*a, nargout=1): return 'WASM'
 @bi('ispc')
@@ -4977,7 +4979,11 @@ def _b_feof(fid, nargout=1):
 @bi('fileread')
 def _b_fileread(name, nargout=1): return _fs_read_text(name)
 @bi('isfile')
-def _b_isfile(name, nargout=1): return _s(name).split('/')[-1] in _FS
+def _b_isfile(name, nargout=1):
+    n = _s(name).replace('\\', '/')
+    for pre in ('/MATLAB Drive/', './'):
+        if n.startswith(pre): n = n[len(pre):]
+    return n in _FS
 @bi('save')
 def _b_save(*a, nargout=1):
     from scipy import io as sio
@@ -7220,7 +7226,7 @@ def _sp_body(x):
     for r_, c_, s_ in zip(rows[:limit], cols[:limit], cells):
         out.append('   ' + ('(%d,%d)' % (r_ + 1, c_ + 1)).ljust(w) + s_.rjust(width) + '\n')
     if m.nnz > limit:
-        out.append('   ... (%d phần tử khác 0, chỉ hiển thị %d phần tử đầu)\n' % (m.nnz, limit))
+        out.append('   ... (%d nonzeros, showing the first %d)\n' % (m.nnz, limit))
     return ''.join(out)
 
 # ---- sparse builtins
@@ -7721,7 +7727,7 @@ def _b_path(*a, nargout=1):
     s = ';'.join(['/MATLAB Drive'] + ['/MATLAB Drive/' + p for p in _PATH])
     if nargout >= 1 and nargout != 0:
         return s
-    _out('\n\t\tMATLAB PATH\n\n' + ''.join('\t/MATLAB Drive/%s\n' % p for p in _PATH) + '\t/MATLAB Drive (thư mục hiện tại)\n\t<hàm dựng sẵn của trình mô phỏng>\n\n')
+    _out('\n\t\tMATLAB PATH\n\n' + ''.join('\t/MATLAB Drive/%s\n' % p for p in _PATH) + '\t/MATLAB Drive (current folder)\n\t<built-in functions of the simulator>\n\n')
     return None
 
 @bi('restoredefaultpath')
@@ -9843,7 +9849,22 @@ def _dyn_parse(src, fname):
                 block = None
                 continue
             if block == 'model':
-                t = re.sub(r'^\s*\[[^\]]*\]\s*', '', t)
+                mt = re.match(r'^\s*\[([^\]]*)\]\s*', t)
+                tags = {}
+                if mt:
+                    tags = {k.lower(): v for k, v in re.findall(r"(\w+)\s*=\s*['\"]([^'\"]*)['\"]", mt.group(1))}
+                    t = t[mt.end():]
+                if tags.get('bind') or tags.get('relax'):
+                    if not tags.get('name'):
+                        _dyn_err('an equation with a bind or relax tag needs a name tag, e.g. [name=\'taylor\', bind=\'zlb\']', line)
+                    if not hasattr(M, 'occ_vars'):
+                        M.occ_vars = []
+                    bs = [x.strip() for x in tags.get('bind', '').split(',') if x.strip()]
+                    rs = [x.strip() for x in tags.get('relax', '').split(',') if x.strip()]
+                    M.occ_vars.append({'name': tags['name'], 'bind': bs, 'relax': rs, 'text': t, 'line': line})
+                    if bs:
+                        continue
+                    M.occ_vars[-1]['eq'] = len(M.eqs)
                 if t.startswith('#'):
                     m = re.match(r'^#\s*([A-Za-z_]\w*)\s*=\s*(.+)$', t, flags=re.S)
                     if not m:
@@ -9908,7 +9929,7 @@ def _dyn_parse(src, fname):
         if re.match(r'^shocks\s*(\([^)]*\))?$', low):
             block = 'shocks'
             continue
-        if re.match(r'^(optim_weights|osr_params_bounds)$', low):
+        if re.match(r'^(optim_weights|osr_params_bounds|occbin_constraints|matched_moments)$', low):
             block = low
             continue
         if re.match(r'^estimated_params\s*(\([^)]*\))?$', low):
@@ -10068,6 +10089,7 @@ def _dyn_build(M):
             prev = ak
     if sub:
         res = [e.xreplace(sub) for e in res]
+    M._llsub, M._loc = sub, loc
     M.dyn_endo = endo
     M.res = res + aux_eqs
     M.naux = len(endo) - len(M.endo)
@@ -10288,6 +10310,10 @@ def _dyn_sigma(M):
         m = re.match(r'^var\s+([A-Za-z_]\w*)\s*(=\s*(.+))?$', t, flags=re.S)
         if m:
             cur = m.group(1)
+            if cur not in idx and cur in M.endo:
+                if m.group(3):
+                    M.meas_err = getattr(M, 'meas_err', {}); M.meas_err[cur] = math.sqrt(max(_dyn_num(m.group(3), pv, M, line), 0.0))
+                continue
             if cur not in idx:
                 _dyn_err("'%s' in the shocks block is not an exogenous variable" % cur, line)
             if m.group(3):
@@ -10299,6 +10325,9 @@ def _dyn_sigma(M):
             S[i, j] = S[j, i] = _dyn_num(m.group(3), pv, M, line)
             continue
         m = re.match(r'^stderr\s+(.+)$', t, flags=re.S)
+        if m and cur is not None and cur not in idx:
+            M.meas_err = getattr(M, 'meas_err', {}); M.meas_err[cur] = _dyn_num(m.group(1), pv, M, line)
+            continue
         if m and cur is not None:
             sd = _dyn_num(m.group(1), pv, M, line)
             S[idx[cur], idx[cur]] = sd * sd
@@ -10441,6 +10470,12 @@ def _dyn_stoch_simul(M, opts, varlist):
     L = _dyn_chol(S)
     irfs = {}
     shocks_irf = [j for j in range(len(M.exo)) if np.any(L[:, j] != 0)]
+    if opts.get('irf_shocks'):
+        want = _dyn_names(str(opts['irf_shocks']).strip('()'))
+        for w in want:
+            if w not in M.exo:
+                _dyn_err("irf_shocks: '%s' is not an exogenous variable" % w)
+        shocks_irf = [j for j in shocks_irf if M.exo[j] in want]
     for j in shocks_irf:
         resp = np.zeros((len(M.dyn_endo), irf))
         x = Qm @ L[:, j]
@@ -10816,9 +10851,17 @@ def _b_dynare(name=None, *a, nargout=0):
             _dyn_shock_decomposition(M, _dyn_opts(opts), varlist, line)
         elif kind in ('osr', 'osr_params', 'ramsey_model', 'ramsey_policy', 'discretionary_policy', 'planner_objective', 'evaluate_planner_objective'):
             _dyn_policy_cmd(M, kind, opts, varlist, line)
+        elif kind == 'method_of_moments':
+            _dyn_mom(M, _dyn_opts(opts), line)
+        elif kind in ('occbin_setup', 'occbin_solver', 'occbin_graph', 'occbin_write_regimes'):
+            _dyn_occbin_cmd(M, kind, opts, varlist, line)
+        elif kind == 'irf_shocks':
+            continue
         elif kind == 'identification':
             _dyn_err("'identification' is not available in this simulator.", line)
-        elif kind in ('write_latex_dynamic_model', 'write_latex_static_model', 'model_diagnostics', 'model_info', 'options_'):
+        elif kind == 'model_diagnostics':
+            _dyn_model_diagnostics(M)
+        elif kind in ('write_latex_dynamic_model', 'write_latex_static_model', 'model_info', 'options_'):
             continue
         else:
             _dyn_err("unknown command '%s'" % kind, line)
@@ -13770,8 +13813,9 @@ def _dyn_parse_estparams(M):
             kind, name = 'stderr', m.group(1)
             if name not in M.exo:
                 if name in M.endo:
-                    _dyn_err('measurement errors (stderr on observed variables) are not supported in this simulator', line)
-                _dyn_err("stderr: '%s' is not an exogenous variable" % name, line)
+                    kind = 'meas'
+                else:
+                    _dyn_err("stderr: '%s' is not an exogenous variable" % name, line)
         elif re.match(r'^corr\b', head):
             _dyn_err('estimating correlations of shocks is not supported in this simulator', line)
         else:
@@ -13801,7 +13845,7 @@ def _dyn_load_data(M, opts):
     if fname is None:
         _dyn_err("estimation needs the datafile option, e.g. estimation(datafile='data.csv');")
     fname = fname.strip().strip("'\"")
-    cand = [fname] if '.' in fname else [fname + '.csv', fname + '.mat', fname + '.txt']
+    cand = [fname] if '.' in fname else [fname + '.csv', fname + '.mat', fname + '.txt', fname + '.xlsx']
     data = None
     for f in cand:
         if f in _FS or f.split('/')[-1] in _FS:
@@ -13818,7 +13862,7 @@ def _dyn_load_data(M, opts):
                         data[nm] = c.astype(float).ravel()
             break
     if data is None:
-        _dyn_err("could not find the data file '%s' in the Current Folder (CSV with a header row, or .mat)" % fname)
+        _dyn_err("could not find the data file '%s' in the Current Folder (CSV or .xlsx with a header row, or .mat)" % fname)
     missing = [v for v in M.varobs if v not in data]
     if missing:
         _dyn_err('the data file has no column for %s' % ', '.join(missing))
@@ -13931,7 +13975,7 @@ class _DynLik(object):
             return None
         return ys, P, Q
 
-def _kalman_loglik(P, Q, S, ys, obs_idx, Y, presample=0, prefilter=False):
+def _kalman_loglik(P, Q, S, ys, obs_idx, Y, presample=0, prefilter=False, Hm=None):
     from scipy.linalg import solve_discrete_lyapunov
     n = P.shape[0]
     QSQ = Q @ S @ Q.T
@@ -13968,6 +14012,8 @@ def _kalman_loglik(P, Q, S, ys, obs_idx, Y, presample=0, prefilter=False):
             idx = oi[ok]
             v = y[ok] - mu[ok] - a[idx]
             F = Pt[np.ix_(idx, idx)]
+            if Hm is not None:
+                F = F + np.diag(Hm[ok] ** 2)
             try:
                 L = np.linalg.cholesky(F)
             except np.linalg.LinAlgError:
@@ -13986,6 +14032,8 @@ def _kalman_loglik(P, Q, S, ys, obs_idx, Y, presample=0, prefilter=False):
         if ok.all() and K is not None and np.max(np.abs(Pnext - Pt)) < 1e-11 * max(1.0, np.max(np.abs(Pt))):
             steady = True
             Fs = Pnext[np.ix_(oi, oi)]
+            if Hm is not None:
+                Fs = Fs + np.diag(Hm ** 2)
             Ls = np.linalg.cholesky(Fs)
             Linv = np.linalg.inv(Ls)
             const_ss = -0.5 * (nobs * math.log(2 * math.pi) + 2 * np.sum(np.log(np.diag(Ls))))
@@ -14015,7 +14063,9 @@ def _dyn_estimation(M, opts, varlist, line):
     if getattr(M, 'exo_lead', False):
         _dyn_err('models with leads of exogenous variables cannot be estimated')
     items = _dyn_parse_estparams(M)
-    if len(M.varobs) > len(M.exo):
+    _dyn_sigma(M)
+    nme = len(set(getattr(M, 'meas_err', {}).keys()) | {it['name'] for it in items if it['kind'] == 'meas'})
+    if len(M.varobs) > len(M.exo) + nme:
         _dyn_err('there are %d observed variables but only %d shocks (stochastic singularity). Observe at most as many variables as there are shocks.' % (len(M.varobs), len(M.exo)), line)
     Y = _dyn_load_data(M, opts)
     prefilter = int(float(opts.get('prefilter', 0))) == 1
@@ -14040,6 +14090,11 @@ def _dyn_estimation(M, opts, varlist, line):
     base_p = np.array(_dyn_params_vector(M), dtype=float)
     pidx = {p: i for i, p in enumerate(M.params)}
     base_S = _dyn_sigma(M).copy()
+    me = getattr(M, 'meas_err', {})
+    for it in items:
+        if it['kind'] == 'meas' and it['name'] not in M.varobs:
+            _dyn_err("measurement error on '%s', which is not in varobs" % it['name'], line)
+    base_H = np.array([float(me.get(v, 0.0)) for v in M.varobs])
     k = len(items)
 
     def unpack(theta):
@@ -14048,7 +14103,7 @@ def _dyn_estimation(M, opts, varlist, line):
         for it, v in zip(items, theta):
             if it['kind'] == 'param':
                 pv[pidx[it['name']]] = v
-            else:
+            elif it['kind'] == 'stderr':
                 sds[M.exo.index(it['name'])] = v
         old = np.sqrt(np.diag(base_S))
         with np.errstate(invalid='ignore', divide='ignore'):
@@ -14057,6 +14112,11 @@ def _dyn_estimation(M, opts, varlist, line):
         sd = old.copy()
         for i, v in sds.items():
             sd[i] = v
+        Hm = base_H.copy()
+        for it, v in zip(items, theta):
+            if it['kind'] == 'meas':
+                Hm[M.varobs.index(it['name'])] = v
+        unpack.H = Hm if np.any(Hm != 0) else None
         return pv, C * np.outer(sd, sd)
 
     def logprior(theta):
@@ -14076,7 +14136,7 @@ def _dyn_estimation(M, opts, varlist, line):
         if sol is None:
             return -np.inf, -np.inf
         ys, P, Q = sol
-        ll = _kalman_loglik(P, Q, S, ys, obs_idx, Y, presample, prefilter)
+        ll = _kalman_loglik(P, Q, S, ys, obs_idx, Y, presample, prefilter, unpack.H)
         if not np.isfinite(ll):
             return -np.inf, -np.inf
         return ll + lp, ll
@@ -14138,7 +14198,7 @@ def _dyn_estimation(M, opts, varlist, line):
         m_ = it['prior'].mean
         return '%.3f' % m_ if m_ is not None else 'NaN'
     lines = ['', 'RESULTS FROM POSTERIOR ESTIMATION']
-    for kind, title in (('param', 'parameters'), ('stderr', 'standard deviation of shocks')):
+    for kind, title in (('param', 'parameters'), ('stderr', 'standard deviation of shocks'), ('meas', 'standard deviation of measurement errors')):
         rows = []
         for i, it in enumerate(items):
             if it['kind'] != kind:
@@ -14155,6 +14215,8 @@ def _dyn_estimation(M, opts, varlist, line):
     def mkstruct(vals):
         d = {'parameters': MStruct({it['name']: float(vals[i]) for i, it in names_by_kind('param')}),
              'shocks_std': MStruct({it['name']: float(vals[i]) for i, it in names_by_kind('stderr')})}
+        if names_by_kind('meas'):
+            d['measurement_errors_std'] = MStruct({it['name']: float(vals[i]) for i, it in names_by_kind('meas')})
         return MStruct(d)
     res = {'posterior_mode': mkstruct(mode), 'posterior_std_at_mode': mkstruct(sd_mode),
            'MarginalDensity': {'LaplaceApproximation': float(laplace)}}
@@ -14216,7 +14278,7 @@ def _dyn_estimation(M, opts, varlist, line):
         except Exception:
             pass
         lines = ['', 'ESTIMATION RESULTS', '', 'Log data density is %.6f.' % mhm, '']
-        for kind, title in (('param', 'parameters'), ('stderr', 'standard deviation of shocks')):
+        for kind, title in (('param', 'parameters'), ('stderr', 'standard deviation of shocks'), ('meas', 'standard deviation of measurement errors')):
             rows = []
             for i, it in enumerate(items):
                 if it['kind'] != kind:
@@ -14264,6 +14326,8 @@ def _dyn_estimation(M, opts, varlist, line):
     for it, v in zip(items, final):
         if it['kind'] == 'param':
             M.pvals[it['name']] = float(v)
+        elif it['kind'] == 'meas':
+            M.meas_err = getattr(M, 'meas_err', {}); M.meas_err[it['name']] = float(v)
         else:
             if not hasattr(M, 'sd_override'):
                 M.sd_override = {}
@@ -17320,6 +17384,641 @@ _init_ns()
 
 
 # =====================================================================================
+# DYNARE OCCBIN: occasionally binding constraints, piecewise-linear solution
+# (Guerrieri and Iacoviello 2015, the guess-and-verify algorithm Dynare's occbin_solver uses).
+# Equations tagged [name='..', bind='c'] / [name='..', relax='c'], an occbin_constraints block,
+# shocks(surprise), occbin_setup, occbin_solver(simul_periods=..), occbin_graph.
+# Also model_diagnostics.
+# =====================================================================================
+
+def _occ_constraints(M):
+    cons = []
+    cur = None
+    for t, line in M.blocks.get('occbin_constraints', []):
+        m = re.match(r"^name\s+['\"]([^'\"]+)['\"]\s*$", t)
+        if m:
+            cur = {'name': m.group(1), 'bind': None, 'relax': None, 'line': line}
+            cons.append(cur)
+            continue
+        m = re.match(r'^(bind|relax|error_bind|error_relax)\s+(.+)$', t, flags=re.S)
+        if m:
+            if cur is None:
+                _dyn_err('occbin_constraints: start each constraint with name \'...\';', line)
+            if m.group(1) in ('bind', 'relax'):
+                cur[m.group(1)] = (m.group(2).strip(), line)
+            continue
+        _dyn_err('occbin_constraints: could not read "%s"' % t[:60], line)
+    for c in cons:
+        if c['bind'] is None:
+            _dyn_err("occbin_constraints: constraint '%s' has no bind condition" % c['name'], c['line'])
+    return cons
+
+def _occ_cond(text, M, line):
+    """a constraint condition (levels of the variables) -> python function of a dict of values"""
+    known = set(M.endo) | set(M.exo)
+    def rep(m):
+        n, k = m.group(1), int(m.group(2).replace(' ', ''))
+        return _dyn_symname(n, k) if n in known else m.group(0)
+    t = re.sub(r'\b([A-Za-z_]\w*)\s*\(\s*([+-]?\s*\d+)\s*\)', rep, text)
+    t = t.replace('^', '**').replace('&&', ' and ').replace('||', ' or ').replace('~=', '!=')
+    t = re.sub(r'(?<![<>=!])!(?!=)', ' not ', t)
+    t = re.sub(r'~', ' not ', t)
+    for w in set(re.findall(r'\b[A-Za-z_]\w*\b', t)):
+        base = re.sub(r'__[pm]\d+$', '', w)
+        if w in ('and', 'or', 'not', 'exp', 'log', 'sqrt', 'abs', 'max', 'min'):
+            continue
+        if not (base in known or w in M.params):
+            _dyn_err("occbin_constraints: unknown name '%s'" % w, line)
+    try:
+        code = compile(t, '<occbin>', 'eval')
+    except SyntaxError:
+        _dyn_err('occbin_constraints: could not read the condition "%s"' % text, line)
+    env = {'__builtins__': {}, 'exp': math.exp, 'log': math.log, 'sqrt': math.sqrt, 'abs': abs, 'max': max, 'min': min}
+    return lambda vals: bool(eval(code, env, vals))
+
+def _occ_regime_res(M, regime):
+    """residual list of the model in a regime (dict constraint -> bool binds)"""
+    sp = _sy()
+    res = list(M.res)
+    groups = {}
+    for v in getattr(M, 'occ_vars', []):
+        groups.setdefault(v['name'], []).append(v)
+    for nm, vs in groups.items():
+        ref = [v for v in vs if 'eq' in v]
+        if not ref:
+            _dyn_err("the equation named '%s' has no reference (relax) version" % nm)
+        idx = ref[0]['eq']
+        ok = [v for v in vs if all(regime.get(c, False) for c in v['bind']) and not any(regime.get(c, False) for c in v['relax'])]
+        if not ok:
+            _dyn_err("no version of equation '%s' fits the regime %s" % (nm, ', '.join('%s %s' % (c, 'binds' if b else 'relaxed') for c, b in regime.items())))
+        ok.sort(key=lambda v: -(len(v['bind']) + len(v['relax'])))
+        v = ok[0]
+        if v is ref[0]:
+            continue
+        text, line = v['text'], v['line']
+        if re.search(r'(?<![<>=~!])=(?!=)', text):
+            lhs, rhs = re.split(r'(?<![<>=~!])=(?!=)', text, maxsplit=1)
+            ex = _dyn_expr(lhs, M, line) - _dyn_expr(rhs, M, line)
+        else:
+            ex = _dyn_expr(text, M, line)
+        for a, b in reversed(M._loc):
+            ex = ex.subs(sp.Symbol(a), b)
+        if M._llsub:
+            ex = ex.xreplace(M._llsub)
+        allowed = set(M.sym_p + M.sym_0 + M.sym_m + M.sym_e + M.sym_par)
+        bad = ex.free_symbols - allowed
+        if bad:
+            _dyn_err('unknown name(s) in equation %s: %s' % (nm, ', '.join(sorted(map(str, bad)))), line)
+        res[idx] = ex
+    return res
+
+def _occ_linear(M, res):
+    sp = _sy()
+    pv = {sp.Symbol(k): v for k, v in zip(M.params, _dyn_params_vector(M))}
+    pt = {}
+    for i in range(len(M.dyn_endo)):
+        for s_ in (M.sym_p[i], M.sym_0[i], M.sym_m[i]):
+            pt[s_] = M.ys[i]
+    for e in M.sym_e:
+        pt[e] = 0.0
+    F = sp.Matrix([e.xreplace(pv) for e in res])
+    keys, vals = list(pt.keys()), list(pt.values())
+    def jac(syms):
+        if not syms:
+            return np.zeros((F.shape[0], 0))
+        fn = sp.lambdify([keys], F.jacobian(syms), modules='numpy')
+        with np.errstate(all='ignore'):
+            return np.asarray(fn(vals), dtype=float).reshape(F.shape[0], len(syms))
+    c = np.asarray(sp.lambdify([keys], F, modules='numpy')(vals), dtype=float).reshape(-1)
+    out = (jac(M.sym_p), jac(M.sym_0), jac(M.sym_m), jac(M.sym_e), c)
+    for x in out:
+        if not np.all(np.isfinite(x)):
+            _dyn_err('occbin: the derivatives of a regime are not finite at the reference steady state')
+    return out
+
+def _occ_setup(M):
+    if not getattr(M, 'occ_vars', None):
+        _dyn_err('occbin_setup: the model has no equations tagged with bind or relax')
+    cons = _occ_constraints(M)
+    if not cons:
+        _dyn_err('occbin_setup needs an occbin_constraints block')
+    names = [c['name'] for c in cons]
+    for v in M.occ_vars:
+        for c in v['bind'] + v['relax']:
+            if c not in names:
+                _dyn_err("equation '%s' refers to constraint '%s', which is not in occbin_constraints" % (v['name'], c), v['line'])
+    if len(cons) > 3:
+        _dyn_err('occbin in this simulator handles at most 3 constraints')
+    if not hasattr(M, 'ys'):
+        _dyn_steady(M, quiet=True)
+    if getattr(M, 'P', None) is None:
+        if _dyn_solve(M) is None:
+            _dyn_err('occbin: the reference regime (all constraints relaxed) has no unique stable solution (%s)' % M.bk)
+    for c in cons:
+        c['fb'] = _occ_cond(c['bind'][0], M, c['bind'][1])
+        c['fr'] = _occ_cond(c['relax'][0], M, c['relax'][1]) if c['relax'] else None
+    M.occ = {'cons': cons, 'lin': {}}
+    return M.occ
+
+def _occ_mats(M, key):
+    L = M.occ['lin']
+    if key not in L:
+        reg = {c['name']: bool(key >> i & 1) for i, c in enumerate(M.occ['cons'])}
+        L[key] = _occ_linear(M, _occ_regime_res(M, reg))
+    return L[key]
+
+def _occ_path(M, y0, e, regs):
+    """path y_1..y_H (deviations) from state y0 with a surprise shock e in period 1, given regimes"""
+    n = len(M.dyn_endo)
+    H = len(regs)
+    last = max([k for k in range(H) if regs[k]] + [-1])
+    Pn, Rn = M.P, np.zeros(n)
+    Ps, Rs, Gs = [None] * (last + 1), [None] * (last + 1), [None] * (last + 1)
+    for k in range(last, -1, -1):
+        A, B, C, D, c = _occ_mats(M, regs[k])
+        G = A @ Pn + B
+        try:
+            Gi = np.linalg.inv(G)
+        except np.linalg.LinAlgError:
+            _dyn_err('occbin: singular system in period %d of the regime guess' % (k + 1))
+        Ps[k], Rs[k], Gs[k] = -Gi @ C, -Gi @ (c + A @ Rn), Gi
+        Pn, Rn = Ps[k], Rs[k]
+    Y = np.zeros((n, H))
+    y = y0
+    for k in range(H):
+        if k <= last:
+            y = Ps[k] @ y + Rs[k]
+            if k == 0 and e is not None:
+                D = _occ_mats(M, regs[0])[3]
+                y = y - Gs[0] @ (D @ e)
+        else:
+            y = M.P @ y + (M.Q @ e if (k == 0 and e is not None) else 0.0)
+        Y[:, k] = y
+    return Y
+
+def _occ_check(M, Y, y0, regs):
+    """new regime sequence from a path (levels checked against the constraints)"""
+    cons = M.occ['cons']
+    names = M.dyn_endo
+    pv = dict(zip(M.params, _dyn_params_vector(M)))
+    new = []
+    H = Y.shape[1]
+    for k in range(H):
+        vals = dict(pv)
+        yk = Y[:, k] + M.ys
+        ym = (Y[:, k - 1] if k > 0 else y0) + M.ys
+        yp = (Y[:, k + 1] if k + 1 < H else M.P @ Y[:, k]) + M.ys
+        for i, v in enumerate(names):
+            vals[v] = yk[i]; vals[v + '__m1'] = ym[i]; vals[v + '__p1'] = yp[i]
+        for v in M.exo:
+            vals[v] = 0.0
+        key = 0
+        for i, c in enumerate(cons):
+            was = bool(regs[k] >> i & 1)
+            if not was:
+                b = c['fb'](vals)
+            else:
+                b = (not c['fr'](vals)) if c['fr'] is not None else c['fb'](vals)
+            if b:
+                key |= 1 << i
+        new.append(key)
+    return new
+
+def _occ_solve(M, T, shocks, H, maxit=30, quiet=False):
+    """shocks: T x ne surprise shocks; returns piecewise and linear paths (n x T) and the regime history"""
+    n = len(M.dyn_endo)
+    y = np.zeros(n)
+    yl = np.zeros(n)
+    Yp, Yl = np.zeros((n, T)), np.zeros((n, T))
+    hist = []
+    guess = [0] * H
+    for t in range(T):
+        e = shocks[t] if shocks.shape[1] else np.zeros(0)
+        regs = list(guess)
+        conv = False
+        seen = set()
+        for it in range(maxit):
+            Y = _occ_path(M, y, e, regs)
+            new = _occ_check(M, Y, y, regs)
+            if new == regs:
+                conv = True
+                break
+            sig = tuple(new)
+            if sig in seen:
+                break
+            seen.add(tuple(regs))
+            regs = new
+        if not conv:
+            _out('Warning: occbin did not find a consistent regime sequence in period %d (last guess kept).\n' % (t + 1))
+        y = Y[:, 0]
+        Yp[:, t] = y
+        yl = M.P @ yl + (M.Q @ e if e.size else 0.0)
+        Yl[:, t] = yl
+        hist.append(regs)
+        guess = regs[1:] + [0]
+    return Yp, Yl, hist
+
+def _occ_spells(row):
+    """[(start, end), ...] 1-based periods where a constraint binds"""
+    out, s = [], None
+    for k, b in enumerate(row):
+        if b and s is None:
+            s = k + 1
+        if not b and s is not None:
+            out.append((s, k)); s = None
+    if s is not None:
+        out.append((s, len(row)))
+    return out
+
+def _dyn_occbin_cmd(M, kind, opts, varlist, line):
+    o = _dyn_opts(opts)
+    if kind == 'occbin_setup':
+        _occ_setup(M)
+        M.occ_opts = o
+        return
+    if kind == 'occbin_solver':
+        if getattr(M, 'occ', None) is None:
+            _occ_setup(M)
+        T = int(float(o.get('simul_periods', 100)))
+        H = T + int(float(o.get('check_ahead_periods', 60)))
+        maxit = int(float(o.get('simul_maxit', o.get('maxit', 30))))
+        X = np.zeros((T, len(M.exo)))
+        for j, groups, vals in _dyn_det_shocks(M):
+            for g, v in zip(groups, vals):
+                for t in g:
+                    if 1 <= t <= T:
+                        X[t - 1, j] = v
+        import time as _time
+        t0 = _time.time()
+        Yp, Yl, hist = _occ_solve(M, T, X, H, maxit=maxit)
+        cons = M.occ['cons']
+        R = np.array([[float(h[0] >> i & 1) for i in range(len(cons))] for h in hist])
+        M.occ_res = {'piecewise': Yp, 'linear': Yl, 'regime': R, 'shocks': X, 'hist': hist}
+        _out('\nOccbin: piecewise-linear simulation of %d periods (%s, %.2f s)\n' % (T, ', '.join(c['name'] for c in cons), _time.time() - t0))
+        for i, c in enumerate(cons):
+            sp_ = _occ_spells(R[:, i])
+            if sp_:
+                _out('  constraint %-12s binds in periods %s\n' % (c['name'], ', '.join(('%d' % a) if a == b else ('%d-%d' % (a, b)) for a, b in sp_)))
+            else:
+                _out('  constraint %-12s never binds\n' % c['name'])
+        _out('Results are in oo_.occbin.simul (piecewise, linear, regime_history).\n\n')
+        return
+    if kind == 'occbin_graph':
+        if getattr(M, 'occ_res', None) is None:
+            _dyn_err('occbin_graph needs occbin_solver first', line)
+        names = _dyn_names((varlist or '').strip()) or [v for v in M.endo][:6]
+        r = M.occ_res
+        T = r['piecewise'].shape[1]
+        t = np.arange(1, T + 1, dtype=float).reshape(1, -1)
+        rows, cols = _pltorg(len(names))
+        _BI['figure']('Name', 'Occbin: piecewise linear vs linear', nargout=0)
+        for k, v in enumerate(names):
+            if v not in M.dyn_endo:
+                _dyn_err("'%s' in occbin_graph is not an endogenous variable" % v, line)
+            i = M.dyn_endo.index(v)
+            _BI['subplot'](float(rows), float(cols), float(k + 1), nargout=0)
+            _BI['plot'](t, (r['piecewise'][i] + M.ys[i]).reshape(1, -1), '-', 'LineWidth', 1.5, nargout=0)
+            _BI['hold']('on', nargout=0)
+            _BI['plot'](t, (r['linear'][i] + M.ys[i]).reshape(1, -1), '--', 'LineWidth', 1.0, nargout=0)
+            _BI['hold']('off', nargout=0)
+            _BI['title'](v.replace('_', '\\_'), nargout=0)
+            _BI['xlim'](np.array([[1.0, float(T)]]), nargout=0)
+            if k == 0:
+                _BI['legend'](MCell(np.array([['piecewise', 'linear']], dtype=object)), nargout=0)
+        return
+    if kind == 'occbin_write_regimes':
+        if getattr(M, 'occ_res', None) is None:
+            _dyn_err('occbin_write_regimes needs occbin_solver first', line)
+        R = M.occ_res['regime']
+        _out('\nRegime history (periods where the regime changes; 1 = binds)\n  period ' + ' '.join('%8s' % c['name'][:8] for c in M.occ['cons']) + '\n')
+        for k in range(R.shape[0]):
+            if k == 0 or np.any(R[k] != R[k - 1]):
+                _out('  %6d ' % (k + 1) + ' '.join('%8d' % int(x) for x in R[k]) + '\n')
+        _out('\n')
+        return
+
+def _dyn_model_diagnostics(M):
+    if not hasattr(M, 'ys'):
+        try:
+            _dyn_steady(M, quiet=True)
+        except MError as ex:
+            _out('\nMODEL_DIAGNOSTICS: the steady state could not be computed (%s)\n' % str(ex).split('\n')[0])
+            return
+    fp, f0, fm, fe = _dyn_jacobians(M)
+    J = fp + f0 + fm
+    n = J.shape[0]
+    _out('\nMODEL_DIAGNOSTICS\n')
+    rk = np.linalg.matrix_rank(J, tol=1e-8 * max(1.0, np.abs(J).max()))
+    if rk < n:
+        _out('  The Jacobian of the static model is singular (rank %d of %d).\n' % (rk, n))
+        U, S, Vt = np.linalg.svd(J)
+        for k in range(n - rk):
+            v = Vt[-1 - k]
+            idx = np.where(np.abs(v) > 1e-6)[0]
+            _out('  Collinear variables: %s\n' % ', '.join(M.dyn_endo[i] for i in idx))
+            w = U[:, -1 - k]
+            idx = np.where(np.abs(w) > 1e-6)[0]
+            _out('  Collinear equations: %s\n' % ', '.join(str(i + 1) for i in idx))
+    else:
+        _out('  The Jacobian of the static model is nonsingular (rank %d).\n' % n)
+    zero_rows = [i + 1 for i in range(n) if not np.any(np.hstack([fp[i], f0[i], fm[i]]) != 0)]
+    if zero_rows:
+        _out('  Equations with no endogenous variable: %s\n' % ', '.join(map(str, zero_rows)))
+    unused = [M.dyn_endo[j] for j in range(n) if not np.any(np.vstack([fp[:, j], f0[:, j], fm[:, j]]) != 0)]
+    if unused:
+        _out('  Variables that appear in no equation: %s\n' % ', '.join(unused))
+    if not zero_rows and not unused and rk == n:
+        _out('  No obvious problem found.\n')
+    _out('\n')
+
+_dyn_workspace_occ0 = _dyn_workspace
+def _dyn_workspace(M):
+    _dyn_workspace_occ0(M)
+    r = getattr(M, 'occ_res', None)
+    if r is None:
+        return
+    n = len(M.endo)
+    ys = np.asarray(M.ys)[:n].reshape(-1, 1)
+    oo = _BASE['oo_']
+    reg = r['regime']
+    oo.f['occbin'] = MStruct({'simul': MStruct({
+        'piecewise': _r((r['piecewise'][:n] + ys).T), 'linear': _r((r['linear'][:n] + ys).T),
+        'regime_history': _r(reg), 'shocks_sequence': _r(r['shocks']), 'ys': _r(ys)})})
+
+_init_ns()
+
+
+# =====================================================================================
+# DYNARE method_of_moments (GMM with the model's analytic first and second moments, order 1)
+#   matched_moments; y; y*y; y*y(-1); c*y; end;
+#   estimated_params; rho, 0.5, 0, 0.99; stderr e, 0.01, 0, 1; end;
+#   method_of_moments(mom_method=GMM, datafile='data.csv');
+# Two steps: diagonal weighting, then the optimal weighting matrix (Newey-West long-run variance
+# of the moment conditions); standard errors and Hansen's J test as in Dynare.
+# =====================================================================================
+
+def _mom_parse_moments(M):
+    mm = []
+    for t, line in M.blocks.get('matched_moments', []):
+        txt = t.replace(' ', '')
+        if not txt:
+            continue
+        terms = []
+        for fac in txt.split('*'):
+            m = re.match(r'^([A-Za-z_]\w*)(?:\(([+-]?\d+)\))?(?:\^(\d+))?$', fac)
+            if not m:
+                _dyn_err("matched_moments: could not read '%s' (write products like y*y(-1) or y^2)" % fac, line)
+            v, lag, pw = m.group(1), int(m.group(2) or 0), int(m.group(3) or 1)
+            if v not in M.endo:
+                _dyn_err("matched_moments: '%s' is not an endogenous variable" % v, line)
+            if v not in M.varobs:
+                _dyn_err("matched_moments: '%s' must be an observed variable (varobs)" % v, line)
+            if lag > 0:
+                _dyn_err('matched_moments: use lags, not leads (%s)' % fac, line)
+            terms += [(v, lag)] * pw
+        if len(terms) > 2:
+            _dyn_err('matched_moments: only first and second moments are available at order 1 (%s)' % t, line)
+        mm.append((terms, t.strip()))
+    if not mm:
+        _dyn_err('method_of_moments needs a matched_moments block')
+    return mm
+
+def _mom_parse_params(M):
+    pv = dict(zip(M.params, _dyn_params_vector(M)))
+    items = []
+    for t, line in M.estparams:
+        parts = [x.strip() for x in t.split(',')]
+        head = parts[0]
+        m = re.match(r'^stderr\s+([A-Za-z_]\w*)$', head)
+        if m:
+            kind, name = 'stderr', m.group(1)
+            if name not in M.exo:
+                _dyn_err("stderr: '%s' is not an exogenous variable (measurement errors are not available in method_of_moments here)" % name, line)
+        elif re.match(r'^corr\b', head):
+            _dyn_err('estimating correlations of shocks is not supported in this simulator', line)
+        else:
+            kind, name = 'param', head
+            if name not in M.params:
+                _dyn_err("'%s' in estimated_params is not a parameter" % name, line)
+        rest = [x for x in parts[1:]]
+        if any(x.lower().endswith('_pdf') for x in rest):
+            k = next(i for i, x in enumerate(rest) if x.lower().endswith('_pdf'))
+            rest = rest[:k]
+        num = lambda x, d: d if (x is None or x == '') else (np.inf if x.lower() in ('inf', '+inf') else (-np.inf if x.lower() == '-inf' else float(_dyn_num(x, pv, M, line))))
+        g = lambda i: rest[i] if i < len(rest) else None
+        cur = pv.get(name, 0.5) if kind == 'param' else 0.01
+        init = num(g(0), cur)
+        lb = num(g(1), 0.0 if kind == 'stderr' else -np.inf)
+        ub = num(g(2), np.inf)
+        items.append({'kind': kind, 'name': name, 'init': init, 'lb': lb, 'ub': ub})
+    if not items:
+        _dyn_err('method_of_moments needs an estimated_params block')
+    return items
+
+def _mom_model(M, P, Q, S, ys, mm, maxlag):
+    from scipy.linalg import solve_discrete_lyapunov
+    n = P.shape[0]
+    Om = Q @ S @ Q.T
+    G0 = solve_discrete_lyapunov(P, Om)
+    G = [G0]
+    Pk = np.eye(n)
+    for k in range(1, maxlag + 1):
+        Pk = P @ Pk
+        G.append(Pk @ G0)
+    out = []
+    for terms, _ in mm:
+        if len(terms) == 1:
+            out.append(ys[M.dyn_endo.index(terms[0][0])])
+        else:
+            (a, la), (b, lb) = terms
+            i, j = M.dyn_endo.index(a), M.dyn_endo.index(b)
+            d = la - lb                       # E[a_{t+la} b_{t+lb}] = Cov(a_t, b_{t-d}) + means
+            c = G[d][i, j] if d >= 0 else G[-d][j, i]
+            out.append(c + ys[i] * ys[j])
+    return np.array(out)
+
+def _mom_data(M, Y, mm, maxlag):
+    T = Y.shape[0]
+    rows = range(maxlag, T)
+    g = np.zeros((T - maxlag, len(mm)))
+    for k, (terms, _) in enumerate(mm):
+        col = np.ones(T - maxlag)
+        for v, lag in terms:
+            j = M.varobs.index(v)
+            col = col * Y[maxlag + lag:T + lag, j]
+        g[:, k] = col
+    return g
+
+def _mom_nw(g, lags):
+    T = g.shape[0]
+    u = g - g.mean(axis=0)
+    S = u.T @ u / T
+    for l in range(1, lags + 1):
+        w = 1 - l / (lags + 1)
+        Gl = u[l:].T @ u[:-l] / T
+        S += w * (Gl + Gl.T)
+    return S
+
+def _dyn_mom(M, opts, line):
+    from scipy.optimize import minimize
+    from scipy import stats as _st
+    import time as _time
+    meth = str(opts.get('mom_method', 'GMM')).strip("'\"").upper()
+    if meth != 'GMM':
+        _dyn_err('mom_method=%s is not available in this simulator; use mom_method=GMM (analytic moments)' % meth, line)
+    if int(float(opts.get('order', 1))) != 1:
+        _dyn_err('method_of_moments: only order=1 is available in this simulator', line)
+    if not M.varobs:
+        _dyn_err('method_of_moments needs a varobs declaration', line)
+    mm = _mom_parse_moments(M)
+    items = _mom_parse_params(M)
+    Y = _dyn_load_data(M, opts)
+    if np.any(~np.isfinite(Y)):
+        _dyn_err('method_of_moments: the data contain missing values', line)
+    if int(float(opts.get('prefilter', 0))) == 1:
+        Y = Y - Y.mean(axis=0)
+    maxlag = max([-l for terms, _ in mm for _, l in terms] + [0])
+    g = _mom_data(M, Y, mm, maxlag)
+    T = g.shape[0]
+    mdata = g.mean(axis=0)
+    q, k = len(mm), len(items)
+    if q < k:
+        _dyn_err('method_of_moments: %d moments for %d parameters; give at least as many moments as parameters' % (q, k), line)
+    nwlag = int(float(opts.get('bartlett_kernel_lag', 20)))
+    _dyn_sigma(M)
+    lik = _DynLik(M)
+    base_p = np.array(_dyn_params_vector(M), dtype=float)
+    pidx = {p: i for i, p in enumerate(M.params)}
+    base_S = _dyn_sigma(M).copy()
+
+    def unpack(theta):
+        pv = base_p.copy()
+        sd = np.sqrt(np.diag(base_S)).copy()
+        with np.errstate(invalid='ignore', divide='ignore'):
+            C = np.where(np.outer(sd, sd) > 0, base_S / np.outer(sd, sd), 0.0)
+        np.fill_diagonal(C, 1.0)
+        for it, v in zip(items, theta):
+            if it['kind'] == 'param':
+                pv[pidx[it['name']]] = v
+            else:
+                sd[M.exo.index(it['name'])] = v
+        return pv, C * np.outer(sd, sd)
+
+    def model_m(theta):
+        pv, S = unpack(theta)
+        sol = lik.solve(pv)
+        if sol is None:
+            return None
+        ys, P, Q = sol
+        try:
+            m = _mom_model(M, P, Q, S, ys, mm, maxlag)
+        except Exception:
+            return None
+        return m if np.all(np.isfinite(m)) else None
+
+    def obj(theta, W):
+        for it, v in zip(items, theta):
+            if not (it['lb'] <= v <= it['ub']):
+                return 1e10
+        m = model_m(theta)
+        if m is None:
+            return 1e10
+        d = mdata - m
+        return float(d @ W @ d)
+
+    bounds = [(None if not np.isfinite(it['lb']) else it['lb'], None if not np.isfinite(it['ub']) else it['ub']) for it in items]
+    th0 = np.array([it['init'] for it in items], dtype=float)
+    if model_m(th0) is None:
+        _dyn_err('method_of_moments: the model has no stable solution at the initial values', line)
+    t0 = _time.time()
+    vg = np.var(g, axis=0)
+    W1 = np.diag(1.0 / np.where(vg > 0, vg, 1.0))
+    def run(W, start):
+        best = None
+        for meth_ in ('Nelder-Mead', 'L-BFGS-B'):
+            kw = {'bounds': bounds} if meth_ == 'L-BFGS-B' else {'options': {'xatol': 1e-8, 'fatol': 1e-14, 'maxiter': 4000 * k, 'maxfev': 8000 * k}}
+            r = minimize(obj, start if best is None else best.x, args=(W,), method=meth_, **kw)
+            if best is None or r.fun <= best.fun:
+                best = r
+        return best
+    r1 = run(W1, th0)
+    S_hat = _mom_nw(g, nwlag)
+    try:
+        W2 = np.linalg.inv(S_hat)
+    except np.linalg.LinAlgError:
+        W2 = np.linalg.pinv(S_hat)
+    r2 = run(W2, r1.x)
+    theta = r2.x
+    m_hat = model_m(theta)
+    # Jacobian of model moments
+    D = np.zeros((q, k))
+    for j in range(k):
+        h = 1e-6 * max(1.0, abs(theta[j]))
+        tp, tm = theta.copy(), theta.copy()
+        tp[j] += h; tm[j] -= h
+        mp, mmn = model_m(tp), model_m(tm)
+        if mp is None or mmn is None:
+            mp = model_m(tp) if mp is not None else m_hat
+            mmn = m_hat if mmn is None else mmn
+            D[:, j] = (mp - mmn) / h
+        else:
+            D[:, j] = (mp - mmn) / (2 * h)
+    with np.errstate(all='ignore'):
+        V = np.linalg.pinv(D.T @ W2 @ D) / T
+    se = np.sqrt(np.maximum(np.diag(V), 0))
+    J = T * float((mdata - m_hat) @ W2 @ (mdata - m_hat))
+    df = q - k
+    pval = float(1 - _st.chi2.cdf(J, df)) if df > 0 else float('nan')
+    _out('\nMETHOD OF MOMENTS (GMM, %d moments, %d parameters, T = %d, %.1f s)\n' % (q, k, T, _time.time() - t0))
+    _out('Two steps: diagonal weighting, then the optimal weighting matrix (Newey-West, %d lags).\n\n' % nwlag)
+    _out('%-16s %12s %12s %10s\n' % ('', 'Estimate', 's.d.', 't-stat'))
+    for it, v, s_ in zip(items, theta, se):
+        nm = it['name'] if it['kind'] == 'param' else 'stderr ' + it['name']
+        _out('%-16s %12.4f %12.4f %10.4f\n' % (nm[:16], v, s_, v / s_ if s_ > 0 else float('nan')))
+    _out('\n%-24s %12s %12s\n' % ('Moment', 'Data', 'Model'))
+    for (terms, txt), a, b in zip(mm, mdata, m_hat):
+        _out('%-24s %12.6f %12.6f\n' % (txt[:24], a, b))
+    if df > 0:
+        _out('\nHansen J test: J = %.4f, degrees of freedom %d, p-value %.4f\n\n' % (J, df, pval))
+    else:
+        _out('\nExactly identified: no J test.\n\n')
+    est = MStruct({it['name']: float(v) for it, v in zip(items, theta) if it['kind'] == 'param'})
+    ses = MStruct({it['name']: float(s_) for it, s_ in zip(items, se) if it['kind'] == 'param'})
+    sh = MStruct({it['name']: float(v) for it, v in zip(items, theta) if it['kind'] == 'stderr'})
+    shs = MStruct({it['name']: float(s_) for it, s_ in zip(items, se) if it['kind'] == 'stderr'})
+    M.mom_res = MStruct({
+        'mom_method': 'GMM', 'parameters': est, 'parameters_std': ses, 'shocks_std': sh, 'shocks_std_std': shs,
+        'data_moments': _r(mdata.reshape(-1, 1)), 'model_moments': _r(m_hat.reshape(-1, 1)),
+        'Variance_correction_factor': 1.0,
+        'J_test': MStruct({'j_stat': J, 'degrees_freedom': float(df), 'p_val': pval}),
+        'Sw': _r(W2), 'covariance': _r(V)})
+    # estimated values become the calibration, as Dynare does
+    for it, v in zip(items, theta):
+        if it['kind'] == 'param':
+            M.pvals[it['name']] = float(v)
+        else:
+            if not hasattr(M, 'sd_override'):
+                M.sd_override = {}
+            M.sd_override[M.exo.index(it['name'])] = float(v)
+    for attr in ('ys', 'P', 'Q'):
+        if hasattr(M, attr):
+            try:
+                delattr(M, attr)
+            except AttributeError:
+                pass
+    M.P = None
+
+_dyn_workspace_mom0 = _dyn_workspace
+def _dyn_workspace(M):
+    _dyn_workspace_mom0(M)
+    r = getattr(M, 'mom_res', None)
+    if r is not None:
+        _BASE['oo_'].f['mom'] = r
+
+_init_ns()
+
+
+# =====================================================================================
 # ECONOMETRICS II: gjr / egarch, Johansen (jcitest) and Engle-Granger (egcitest) tests,
 # vecm, business-cycle filters (bkfilter, cffilter, hfilter), Markov chains (dtmc)
 # =====================================================================================
@@ -18123,7 +18822,7 @@ def _new_obj(cls):
     d = _cls_defaults(cls)
     return MObj(cls, {k: _cp(v) for k, v in d.items()})
 
-def _classdef(name, supers, props, methods, attrs, folder=''):
+def _classdef(name, supers, props, methods, attrs, folder='', enums=None):
     md = {}
     at_super = False
     for (mn, fn, mat, has_at) in methods:
@@ -18132,6 +18831,8 @@ def _classdef(name, supers, props, methods, attrs, folder=''):
             at_super = has_at
     cls = MClass(name, supers, props, md, attrs, folder)
     cls.ctor_calls_super = at_super
+    cls.enums = list(enums or [])
+    cls.enum_objs = {}
     _CLS[name] = cls
     for s in supers:
         if s not in _CLS and s not in ('handle', 'matlab.mixin.Copyable', 'dynamicprops', 'matlab.mixin.SetGet'):
@@ -18235,6 +18936,8 @@ def _fld(S, name):
         nm = name if type(name) is str else _s(name)
         cls = S.cls
         pr = cls.props()
+        if any(e[0] == nm for e in getattr(cls, 'enums', [])):
+            return _enum_member(cls, nm)
         if nm in pr and 'Constant' in pr[nm][1]:
             _cls_defaults(cls)
             return cls.consts[nm]
@@ -18501,7 +19204,7 @@ _obj_only('isstruct', lambda x, nargout=1: False)
 _obj_only('isobject', lambda x, nargout=1: True)
 _obj_only('isvalid', lambda x, nargout=1: True)
 _obj_only('delete', lambda x, nargout=0: None)
-_obj_only('struct', lambda x, nargout=1: MStruct({k: v for k, v in x.p.items()}))
+_obj_only('struct', lambda x, nargout=1: MStruct({k: v for k, v in x.p.items() if not k.startswith('\x00')}))
 _obj_only('numel', lambda x, *a, nargout=1: 1.0)
 _obj_only('isempty', lambda x, nargout=1: False)
 _obj_only('length', lambda x, nargout=1: 1.0)
@@ -19335,9 +20038,12 @@ _init_ns()
 import sys as _sys_dbg
 _SYNC = [None]
 _TICKT = [0.0]
-_DBG = {'bps': {}, 'mode': None, 'depth': 0, 'quit': False}
+_DBG = {'bps': {}, 'conds': {}, 'iferr': False, 'files': {}, 'mode': None, 'depth': 0, 'quit': False}
+_TRY = [0]
+_CONDC = {}
 _TRANSLATE = [None]
 
+_TCK = [0]
 def _tick():
     t = time.time()
     if t < _TICKT[0]:
@@ -19347,20 +20053,50 @@ def _tick():
     if s is not None:
         if s('flag', 'intr', None) == '1':
             raise KeyboardInterrupt()
+        nb = s('flag', 'bps', None)
+        if nb:
+            dbg_set_bps(nb)
 
 _bindargs_dbg0 = _bindargs
 def _bindargs(V, a, params, fname):
     _tick()
     return _bindargs_dbg0(V, a, params, fname)
 
+def _dbg_parse_bps(d):
+    bps, conds = {}, {}
+    iferr = False
+    for k, v in d.items():
+        if k == '\x00iferr':
+            iferr = bool(v)
+            continue
+        ls = set()
+        for x in v:
+            if isinstance(x, list):
+                ls.add(int(x[0]))
+                if len(x) > 1 and str(x[1]).strip():
+                    conds[(k, int(x[0]))] = str(x[1])
+            else:
+                ls.add(int(x))
+        bps[k] = ls
+    _DBG['bps'], _DBG['conds'], _DBG['iferr'] = bps, conds, iferr
+
 def dbg_set_json(js):
     try:
         d = json.loads(js)
     except ValueError:
         d = {}
-    _DBG['bps'] = {k: set(int(x) for x in v) for k, v in d.items()}
+    _dbg_parse_bps(d if isinstance(d, dict) else {})
     _DBG['mode'] = None
     _DBG['quit'] = False
+    _TRY[0] = 0
+
+def dbg_set_bps(js):
+    try:
+        d = json.loads(js)
+        if isinstance(d, dict):
+            _dbg_parse_bps(d)
+    except (ValueError, TypeError):
+        pass
 
 def _mframes():
     """MATLAB frames on the Python stack (functions, methods, scripts), innermost first."""
@@ -19396,20 +20132,55 @@ def _dbg_eval(V, src):
     if main is not None:
         main(V)
 
-def _dbg_pause(V, L, F):
+def _dbg_stack(V0):
+    """[(name, file, line, V)] innermost first"""
+    frames = _mframes()
+    out = []
+    name, line = _LN[0], _LN[1]
+    for i, f in enumerate(frames):
+        Vf = f.f_locals.get('V')
+        if i == 0 or Vf is None:
+            Vf = Vf if Vf is not None else V0
+        out.append((name or 'command', _DBG['files'].get(name, (name or 'command') + '.m'), line, Vf))
+        sv = f.f_locals.get('_sv')
+        if sv is None or len(sv) < 2:
+            break
+        name, line = sv[0], sv[1]
+    if out:
+        out[0] = (out[0][0], out[0][1], out[0][2], V0)
+    return out
+
+def _dbg_pause(V, L, F, reason=None):
     s = _SYNC[0]
     if s is None:
         return
     _flush_figs()
     fn = _LN[0]
-    _EMIT[0]('dbstop', json.dumps({'file': F, 'line': L, 'fn': fn, 'ws': _frame_ws_json(V)}))
+    stack = _dbg_stack(V)
+    stk = [{'fn': a, 'file': b, 'line': c} for a, b, c, _ in stack]
+    _DBG['pstack'] = stack
+    _EMIT[0]('dbstop', json.dumps({'file': F, 'line': L, 'fn': fn, 'ws': _frame_ws_json(V), 'stack': stk, 'reason': reason or ''}))
+    V_top = V
+    cur = 0
     while True:
         cmd = s('wait', 'dbg', None)
+        if cmd is not None and (cmd in ('up', 'down') or cmd.startswith('frame:')):
+            k = cur + 1 if cmd == 'up' else (cur - 1 if cmd == 'down' else int(cmd[6:] or 0))
+            if 0 <= k < len(stack):
+                cur = k
+                V = stack[k][3]
+                _EMIT[0]('dbframe', json.dumps({'file': stack[k][1], 'line': stack[k][2], 'fn': stack[k][0], 'ws': _frame_ws_json(V), 'k': k}))
+            else:
+                _EMIT[0]('err', 'In %s workspace already.\n' % ('top' if cmd == 'up' else 'bottom'))
+            continue
         if cmd is None or cmd.startswith('\x00INTR') or cmd == 'quit':
             _DBG['quit'] = True
             _DBG['mode'] = None
             raise KeyboardInterrupt()
         if cmd.startswith('\x00'):
+            continue
+        if cmd.startswith('bps:'):
+            dbg_set_bps(cmd[4:])
             continue
         if cmd.startswith('eval:'):
             saved = list(_LN)
@@ -19436,13 +20207,32 @@ def _dbg_pause(V, L, F):
             _DBG['mode'] = 'out'; _DBG['depth'] = depth
         return
 
+_PROF = {'on': False, 'last': None, 't': 0.0, 'lines': {}, 'funcs': {}, 'calls': {}, 't0': 0.0, 'total': 0.0}
+
 def _dbg(V, L, F):
     _LN[1] = L
+    if _PROF['on']:
+        now = time.perf_counter()
+        last = _PROF['last']
+        if last is not None:
+            dt = now - _PROF['t']
+            rec = _PROF['lines'].get(last)
+            if rec is None:
+                _PROF['lines'][last] = [dt, 1]
+            else:
+                rec[0] += dt; rec[1] += 1
+            fn = last[2]
+            _PROF['funcs'][fn] = _PROF['funcs'].get(fn, 0.0) + dt
+        _PROF['last'] = (F, L, _LN[0])
+        _PROF['t'] = now
     _tick()
+    _DBG['files'][_LN[0]] = F
     m = _DBG['mode']
     if m is None:
         b = _DBG['bps'].get(F)
         if b is None or L not in b:
+            return
+        if (F, L) in _DBG['conds'] and not _dbg_cond(V, _DBG['conds'][(F, L)]):
             return
         return _dbg_pause(V, L, F)
     if m == 'in':
@@ -19451,7 +20241,7 @@ def _dbg(V, L, F):
     if (m == 'step' and d <= _DBG['depth']) or (m == 'out' and d < _DBG['depth']):
         return _dbg_pause(V, L, F)
     b = _DBG['bps'].get(F)
-    if b is not None and L in b:
+    if b is not None and L in b and ((F, L) not in _DBG['conds'] or _dbg_cond(V, _DBG['conds'][(F, L)])):
         return _dbg_pause(V, L, F)
 
 _run_python_dbg0 = run_python
@@ -19623,6 +20413,142 @@ for _dbnm in ('dbcont', 'dbstep', 'dbquit', 'dbstop', 'dbclear', 'dbstatus', 'db
 _init_ns()
 
 
+def _prof_flush():
+    if _PROF['last'] is not None:
+        now = time.perf_counter()
+        dt = now - _PROF['t']
+        last = _PROF['last']
+        rec = _PROF['lines'].setdefault(last, [0.0, 0])
+        rec[0] += dt; rec[1] += 1
+        _PROF['funcs'][last[2]] = _PROF['funcs'].get(last[2], 0.0) + dt
+        _PROF['last'] = None
+
+def profiling():
+    return bool(_PROF['on'])
+
+_bindargs_prof0 = _bindargs
+def _bindargs(V, a, params, fname):
+    if _PROF['on']:
+        _PROF['calls'][fname] = _PROF['calls'].get(fname, 0) + 1
+    return _bindargs_prof0(V, a, params, fname)
+
+def _prof_src_line(F, L):
+    try:
+        txt = _FS.get(F)
+        if txt is None:
+            return ''
+        lines = txt.decode('utf-8', errors='replace').split('\n')
+        return lines[L - 1].strip() if 0 < L <= len(lines) else ''
+    except Exception:
+        return ''
+
+@bi('profile')
+def _b_profile(*a, nargout=0):
+    cmd = _s(a[0]).lower() if a else 'on'
+    if cmd in ('on', 'resume'):
+        if cmd == 'on':
+            _PROF.update({'lines': {}, 'funcs': {}, 'calls': {}, 'last': None})
+        _PROF['on'] = True; _PROF['t0'] = time.perf_counter()
+        return None
+    if cmd == 'off':
+        _prof_flush(); _PROF['on'] = False
+        return None
+    if cmd == 'clear':
+        _PROF.update({'lines': {}, 'funcs': {}, 'calls': {}, 'last': None})
+        return None
+    if cmd == 'status':
+        return 'on' if _PROF['on'] else 'off'
+    _prof_flush()
+    lines = sorted(_PROF['lines'].items(), key=lambda kv: -kv[1][0])
+    tot = sum(v[0] for v in _PROF['lines'].values()) or 1e-12
+    if cmd == 'info' or nargout:
+        ft = [MStruct({'FunctionName': fn, 'TotalTime': float(t), 'NumCalls': float(_PROF['calls'].get(fn, 1))}) for fn, t in sorted(_PROF['funcs'].items(), key=lambda kv: -kv[1])]
+        lt = [MStruct({'File': k[0], 'Line': float(k[1]), 'Time': float(v[0]), 'Count': float(v[1])}) for k, v in lines]
+        mk = lambda rows: (MStructArr(np.array(rows, dtype=object).reshape(-1, 1), list(rows[0].f.keys())) if len(rows) > 1 else (rows[0] if rows else MStruct({})))
+        return MStruct({'FunctionTable': mk(ft), 'LineTable': mk(lt), 'TotalTime': float(tot)})
+    # viewer / report: text report in the Command Window
+    out = ['', 'Profile Summary (MATLAB Web)  Total time %.3f s' % tot, '',
+           '  Function                       Calls   Total time    % time', '  -----------------------------------------------------------']
+    for fn, t in sorted(_PROF['funcs'].items(), key=lambda kv: -kv[1])[:15]:
+        out.append('  %-30s %6d %11.4f s  %6.1f%%' % (fn[:30], _PROF['calls'].get(fn, 1), t, 100 * t / tot))
+    out += ['', '  Lines where the most time was spent', '  File : line                Calls     Time     %   Code', '  -----------------------------------------------------------------------']
+    for (F, L, fn), (t, c) in lines[:15]:
+        out.append('  %-26s %6d %8.4f %5.1f%%  %s' % (('%s : %d' % (F, L))[:26], c, t, 100 * t / tot, _prof_src_line(F, L)[:60]))
+    out.append('')
+    _out('\n'.join(out) + '\n')
+    return None
+
+_init_ns()
+
+
+def _dbg_cond(V, cond):
+    """value of a breakpoint condition in the frame V (an error counts as true, as in MATLAB)"""
+    cb = _TRANSLATE[0]
+    if cb is None:
+        return True
+    names = tuple(sorted(k for k in V if not k.startswith('_')))
+    key = (cond, names)
+    code = _CONDC.get(key)
+    try:
+        if code is None:
+            code = compile(cb('mlwebcond__ = ' + cond + ';', json.dumps(list(names))), '<cond>', 'exec')
+            if len(_CONDC) > 200:
+                _CONDC.clear()
+            _CONDC[key] = code
+        g = _NS
+        exec(code, g)
+        main = g.pop('__main__', None)
+        tmp = V if type(V) is dict else dict(V.items())
+        had = 'mlwebcond__' in tmp
+        saved = list(_LN)
+        try:
+            main(tmp)
+        finally:
+            _LN[:] = saved
+        r = tmp.pop('mlwebcond__', False) if not had else tmp.get('mlwebcond__')
+        return bool(_t(r))
+    except KeyboardInterrupt:
+        raise
+    except Exception as e:
+        _EMIT[0]('warn', 'Warning: error in the breakpoint condition "%s" (%s); stopping.\n' % (cond, str(e).split('\n')[0]))
+        return True
+
+def _dbg_err(V, ex):
+    """dbstop if error: pause in the frame where an uncaught error happened"""
+    if not _DBG['iferr'] or _TRY[0] > 0 or _SYNC[0] is None:
+        return
+    if isinstance(ex, (KeyboardInterrupt, _SRet)) or getattr(ex, '_mlweb_dbg', False):
+        return
+    try:
+        ex._mlweb_dbg = True
+    except Exception:
+        pass
+    txt, msg = _format_error(ex)
+    _EMIT[0]('err', msg.rstrip('\n') + '\n')
+    F = _DBG['files'].get(_LN[0], (_LN[0] or 'command') + '.m')
+    _dbg_pause(V, _LN[1], F, 'error')
+
+_dbg_pause_inner = _dbg_pause
+def _dbg_pause(V, L, F, reason=None):
+    try:
+        return _dbg_pause_inner(V, L, F, reason)
+    finally:
+        _DBG['pstack'] = None
+
+@bi('dbstack')
+def _b_dbstack(*a, nargout=0):
+    frames = _DBG.get('pstack') or _dbg_stack(None)
+    if nargout:
+        rows = [MStruct({'file': f, 'name': n, 'line': float(l)}) for n, f, l, _ in frames]
+        if not rows:
+            return MStruct({'file': np.zeros((0, 0)), 'name': np.zeros((0, 0)), 'line': np.zeros((0, 0))})
+        return MStructArr(np.array(rows, dtype=object).reshape(-1, 1), ['file', 'name', 'line']) if len(rows) > 1 else rows[0]
+    for n, f, l, _ in frames:
+        _out('> In %s (line %d)\n' % (n, l))
+    return None
+_init_ns()
+
+
 # =====================================================================================
 # STRING ARRAYS ("double quotes"): class string with concatenation by +, element-wise
 # comparison, string arrays from [ ], indexing (), {}, display, and the modern text functions.
@@ -19738,7 +20664,7 @@ _STR_RAW = set('''string strings isstring isStringScalar class isa numel size le
 char cellstr double struct cell disp display isequal isequaln horzcat vertcat cat repmat reshape transpose ctranspose fliplr flipud rot90
 sort unique ismember convertStringsToChars convertCharsToStrings iscellstr ischar isnumeric islogical isfloat isreal iscell isstruct
 isobject ismissing missing fieldnames setfield getfield jsonencode strings newline squeeze permute circshift flip numArgumentsFromSubscript
-containers.Map num2cell cellfun arrayfun table array2table cell2table splitlines strjoin plus eq ne lt gt le ge isrow iscolumn isvector isscalar
+num2cell cellfun arrayfun table array2table cell2table splitlines strjoin plus eq ne lt gt le ge isrow iscolumn isvector isscalar
 startsWith endsWith contains count replace erase strip pad reverse extractBefore extractAfter extractBetween insertAfter insertBefore upper lower
 strtrim strrep strcat sprintf compose regexprep matches deblank'''.split())
 # text built-ins that give a string back when a string went in
@@ -20409,6 +21335,14 @@ for _trn in ('_ctr', '_tr'):
 _init_ns()
 _NS['MStr'] = MStr
 
+_mcall_str0 = _mcall
+def _mcall(S, name, args, nargout=1):
+    if type(args) is list and type(S) is not MObj and type(S) is not MClassRef and (type(S) is not MStruct or (name == 'Map' and type(S.f.get('Map')) is MFunc)) and _has_mstr(args):
+        args = [_arg_plain(x) for x in args]
+    return _mcall_str0(S, name, args, nargout)
+_init_ns()
+_NS['MStr'] = MStr
+
 
 # =====================================================================================
 # INTEGER CLASSES: int8 ... uint64 keep their class, arithmetic rounds to the nearest integer
@@ -20425,7 +21359,23 @@ class MInt(object):
         self.a = a          # 2-D numpy integer array
         self.cls = cls      # 'int32', ...
 
+def _to_single(x):
+    if type(x) is MInt:
+        X = x.a
+    else:
+        X = np.asarray(_n(x) if type(x) is not np.ndarray or x.dtype.kind not in 'fiub' else x)
+        if X.dtype.kind == 'c':
+            X = X.real
+    if X.ndim == 0:
+        X = X.reshape(1, 1)
+    elif X.ndim == 1:
+        X = X.reshape(1, -1)
+    with np.errstate(over='ignore'):
+        return MInt(X.astype(np.float32), 'single')
+
 def _to_int(x, cls):
+    if cls == 'single':
+        return _to_single(x)
     lo, hi, dt = _INTR[cls]
     if type(x) is MInt:
         X = x.a.astype(float) if x.cls != cls else x.a
@@ -20480,7 +21430,7 @@ def _b_intmin(cls='int32', nargout=1):
 
 @bi('isinteger')
 def _b_isinteger(x, nargout=1):
-    return type(x) is MInt
+    return type(x) is MInt and x.cls != 'single'
 
 @bi('idivide')
 def _b_idivide(a, b, opt='fix', nargout=1):
@@ -20545,6 +21495,8 @@ def _b_typecast(x, cls, nargout=1):
     src = x.a if type(x) is MInt else np.asarray(_n(x), dtype=float)
     dt = _INTR[c][2] if c in _INTR else (np.float64 if c == 'double' else np.float32)
     r = np.frombuffer(np.ascontiguousarray(src.ravel(order='F')).tobytes(), dtype=dt).reshape(1, -1)
+    if c == 'single':
+        return MInt(r.copy(), 'single')
     return MInt(r.copy(), c) if c in _INTR else _r(r.astype(float))
 
 # ---- type hooks
@@ -20601,6 +21553,10 @@ def _t(x):
 def _int_cls2(a, b):
     ca = a.cls if type(a) is MInt else None
     cb = b.cls if type(b) is MInt else None
+    if ca == 'single' and cb:
+        return cb
+    if cb == 'single' and ca:
+        return ca
     if ca and cb and ca != cb:
         raise MError('Integers can only be combined with integers of the same class, or scalar doubles.')
     return ca or cb
@@ -20612,7 +21568,7 @@ def _int_binop(opname, scalar_only=False):
             cls = _int_cls2(a, b)
             if type(a) not in (MInt, float, int, bool) and not (type(a) is np.ndarray and a.dtype.kind in 'fb'):
                 return base(_n(a) if type(a) is MInt else a, _n(b) if type(b) is MInt else b)
-            if scalar_only and type(a) is MInt and type(b) is MInt and a.a.size > 1 and b.a.size > 1:
+            if scalar_only and cls != 'single' and type(a) is MInt and type(b) is MInt and a.a.size > 1 and b.a.size > 1:
                 raise MError('MTIMES (*) is not fully supported for integer classes. At least one argument must be scalar.')
             A = _n(a) if type(a) is MInt else a
             B = _n(b) if type(b) is MInt else b
@@ -20640,7 +21596,11 @@ def _neg(a):
     return _neg_int0(a)
 
 def _int_cat(items, axis):
-    cls = next(x.cls for x in items if type(x) is MInt)
+    if any(type(x) is str for x in items):
+        conv = [_r(x.a.astype(float)) if type(x) is MInt else x for x in items]
+        return (_hcat_int0 if axis == 1 else _vcat_int0)(conv)
+    ints = [x.cls for x in items if type(x) is MInt and x.cls != 'single']
+    cls = ints[0] if ints else 'single'
     parts = []
     for x in items:
         if type(x) is np.ndarray and x.size == 0:
@@ -20708,6 +21668,16 @@ def _int_str(x):
 
 _dispstr_int0 = _dispstr
 def _dispstr(name, x):
+    if type(x) is MInt and x.cls == 'single':
+        d = _r(x.a.astype(float))
+        if x.a.size == 1:
+            return '%s = \n\n  single\n\n    %s\n\n' % (name, _summ_int0(d))
+        txt = _dispstr_int0(name, d)
+        head, sep, rest = txt.partition('\n')
+        if x.a.size == 0:
+            return txt
+        kind = 'row vector' if x.a.shape[0] == 1 else ('column vector' if x.a.shape[1] == 1 else 'matrix')
+        return head + sep + '\n  %d×%d single %s\n' % (x.a.shape[0], x.a.shape[1], kind) + rest
     if type(x) is MInt:
         if x.a.size == 1:
             return '%s = \n\n  %s\n\n%s\n\n' % (name, x.cls, _int_str(x))
@@ -20719,6 +21689,8 @@ def _dispstr(name, x):
 
 _summ_int0 = _summ
 def _summ(v, inner=False):
+    if type(v) is MInt and v.cls == 'single':
+        return _summ_int0(_r(v.a.astype(float)), inner) if v.a.size == 1 else '%d×%d single' % v.a.shape
     if type(v) is MInt:
         if v.a.size == 1:
             return str(int(v.a.flat[0]))
@@ -20736,6 +21708,8 @@ def _ws_value(v):
 _disp_int0 = _BI['disp']
 @bi('disp')
 def _b_disp_i(x, nargout=0):
+    if type(x) is MInt and x.cls == 'single':
+        return _disp_int0(_r(x.a.astype(float)), nargout=nargout)
     if type(x) is MInt:
         _out(_int_str(x) + '\n')
         return None
@@ -20753,6 +21727,12 @@ def _call(name, args, nargout=1):
             cls = next(x.cls for x in args if type(x) is MInt)
             plain = [_n(x) if type(x) is MInt else x for x in args]
             r = f(*plain, nargout=nargout)
+            if cls == 'single' and name not in _SGL_DOUBLE and all(type(x) is not MInt or x.cls == 'single' for x in args):
+                if type(r) is tuple:
+                    return (_to_single(r[0]) if (type(r[0]) is float or (type(r[0]) is np.ndarray and r[0].dtype.kind == 'f')) else r[0],) + tuple(r[1:])
+                if type(r) is float or (type(r) is np.ndarray and r.dtype.kind == 'f'):
+                    return _to_single(r)
+                return r
             if name in _INT_KEEP and name not in ('sort', 'unique', 'min', 'max') or (name in ('sort', 'unique', 'min', 'max') and type(args[0]) is MInt):
                 if type(r) is tuple:
                     return (_to_int(r[0], cls),) + tuple(r[1:])
@@ -20769,9 +21749,9 @@ def _int_raw(name, fn):
         return base(*a, nargout=nargout)
     _BI[name] = w
 _int_raw('double', lambda x, nargout=1: _r(x.a.astype(float)))
-_int_raw('single', lambda x, nargout=1: _r(x.a.astype(float)))
 _int_raw('isnumeric', lambda x, nargout=1: True)
-_int_raw('isfloat', lambda x, nargout=1: False)
+_int_raw('isfloat', lambda x, nargout=1: x.cls == 'single')
+_int_raw('isinteger', lambda x, nargout=1: x.cls != 'single')
 _int_raw('isreal', lambda x, nargout=1: True)
 _int_raw('numel', lambda x, *a, nargout=1: float(x.a.size))
 _int_raw('length', lambda x, nargout=1: float(max(x.a.shape) if x.a.size else 0))
@@ -20784,6 +21764,8 @@ _isa_int0 = _BI['isa']
 def _b_isa_i(x, c, nargout=1):
     if type(x) is MInt:
         cc = _s(c)
+        if x.cls == 'single':
+            return cc in ('single', 'numeric', 'float')
         return cc == x.cls or cc in ('numeric', 'integer')
     return _isa_int0(x, c, nargout=nargout)
 
@@ -20836,6 +21818,118 @@ def _csassign(cur, kind, arg, vals):
     if shape is not None and int(np.prod(shape)) == len(vals):
         out = out.reshape(shape, order='F') if len(shape) == 2 else out
     return _setv(C, False, [('()', arg)], MCell(out))
+_init_ns()
+
+# ---- exact 64-bit integer arithmetic (+ - *), integer colon ranges, zeros/ones/eye with a class name, mat2str
+def _int64_exact(op, a, b, cls):
+    lo, hi, dt = _INTR[cls]
+    def ints(x):
+        if type(x) is MInt:
+            return np.vectorize(int, otypes=[object])(x.a)
+        v = np.asarray(_n(x), dtype=float)
+        if not np.all(v == np.round(v)):
+            return None
+        return np.vectorize(lambda t: int(t), otypes=[object])(v.reshape(v.shape if v.ndim == 2 else (1, -1)))
+    A, B = ints(a), ints(b)
+    if A is None or B is None:
+        return None
+    try:
+        R = op(A, B)
+    except ValueError:
+        raise _err_sizes(a, b)
+    R = np.vectorize(lambda t: hi if t > hi else (lo if t < lo else t), otypes=[object])(R)
+    out = np.empty(R.shape, dtype=dt)
+    for idx in np.ndindex(*R.shape):
+        out[idx] = R[idx]
+    return MInt(out, cls)
+
+for _i64op, _pyop in (('_plus', _op.add), ('_minus', _op.sub), ('_times', _op.mul)):
+    def _mk64(base, pyop):
+        def w(a, b):
+            if (type(a) is MInt and a.cls in ('int64', 'uint64')) or (type(b) is MInt and b.cls in ('int64', 'uint64')):
+                cls = _int_cls2(a, b)
+                r = _int64_exact(pyop, a, b, cls)
+                if r is not None:
+                    return r
+            return base(a, b)
+        return w
+    globals()[_i64op] = _mk64(globals()[_i64op], _pyop)
+
+_dispint64_str = _int_str
+def _int_str(x):
+    return _dispint64_str(x)
+
+_rng_int0 = _rng
+def _rng(a, b):
+    if type(a) is MInt or type(b) is MInt:
+        cls = a.cls if type(a) is MInt else b.cls
+        return _to_int(_rng_int0(_n(a) if type(a) is MInt else a, _n(b) if type(b) is MInt else b), cls)
+    return _rng_int0(a, b)
+
+_rng3_int0 = _rng3
+def _rng3(a, s, b):
+    if any(type(v) is MInt for v in (a, s, b)):
+        cls = next(v.cls for v in (a, s, b) if type(v) is MInt)
+        return _to_int(_rng3_int0(*[(_n(v) if type(v) is MInt else v) for v in (a, s, b)]), cls)
+    return _rng3_int0(a, s, b)
+
+for _zname in ('zeros', 'ones', 'eye'):
+    def _mkzi(base):
+        def w(*a, nargout=1):
+            if a and type(a[-1]) is str and (a[-1] in _INTR or a[-1] == 'single'):
+                return _to_int(base(*a[:-1], nargout=1), a[-1])
+            if len(a) >= 2 and type(a[-2]) is str and a[-2].lower() == 'like' and type(a[-1]) is MInt:
+                return _to_int(base(*a[:-2], nargout=1), a[-1].cls)
+            return base(*a, nargout=nargout)
+        return w
+    _BI[_zname] = _mkzi(_BI[_zname])
+
+_mat2str_i0 = _BI['mat2str']
+@bi('mat2str')
+def _b_mat2str_i(x, *a, nargout=1):
+    if type(x) is MInt:
+        if x.cls == 'single' and not a:
+            a = (8.0,)
+        return '%s(%s)' % (x.cls, _mat2str_i0(_n(x), *a, nargout=1))
+    return _mat2str_i0(x, *a, nargout=nargout)
+_INT_RAW.add('mat2str')
+_init_ns()
+_NS['MInt'] = MInt
+
+# ---- single precision (an MInt with cls 'single' and float32 data)
+_SGL_DOUBLE = set('find size numel length ndims nnz sub2ind ind2sub histc histcounts strfind num2str sprintf fprintf mat2str disp display int2str class isa'.split())
+@bi('single')
+def _b_single(x=0.0, nargout=1):
+    if type(x) is str:
+        x = _n(x)
+    return _to_single(x)
+_int_raw('single', lambda x, nargout=1: _to_single(x))
+_eps_s0 = _BI['eps']
+@bi('eps')
+def _b_eps_s(*a, nargout=1):
+    if a and type(a[0]) is str and a[0] == 'single':
+        return _to_single(float(np.finfo(np.float32).eps))
+    if a and type(a[0]) is MInt and a[0].cls == 'single':
+        return MInt(np.spacing(np.abs(a[0].a)), 'single')
+    return _eps_s0(*a, nargout=nargout)
+for _rn, _rv in (('realmax', float(np.finfo(np.float32).max)), ('realmin', float(np.finfo(np.float32).tiny)), ('flintmax', 16777216.0)):
+    def _mkrs(base, val):
+        def w(*a, nargout=1):
+            if a and type(a[0]) is str and a[0] == 'single':
+                return _to_single(val)
+            return base(*a, nargout=nargout)
+        return w
+    if _rn in _BI:
+        _BI[_rn] = _mkrs(_BI[_rn], _rv)
+for _rname in ('rand', 'randn'):
+    def _mkrsg(base):
+        def w(*a, nargout=1):
+            if a and type(a[-1]) is str and a[-1] == 'single':
+                return _to_single(base(*a[:-1], nargout=1))
+            return base(*a, nargout=nargout)
+        return w
+    _BI[_rname] = _mkrsg(_BI[_rname])
+_INT_RAW.add('eps')
 _init_ns()
 
 
@@ -21092,6 +22186,8 @@ def _b_pole(s, nargout=1):
         p = np.linalg.eigvals(s.A) if s.A.size else np.zeros(0)
     else:
         p = np.roots(s.den)
+    p = np.asarray(p, dtype=complex)
+    p = np.where(np.abs(p.imag) <= 1e-9 * np.maximum(1, np.abs(p)), p.real + 0j, p)
     return _r(np.real_if_close(p).reshape(-1, 1)) if p.size else np.zeros((0, 1))
 
 @bi('zero')
@@ -21784,7 +22880,7 @@ def _fit_eval_fn(info):
     cache = info.setdefault('_fn', [None])
     if cache[0] is None:
         args = ','.join(info['coeffs'] + [info['indep']])
-        src = '@(%s) %s' % (args, re.sub(r'(?<![.\w])([\^*/])', r'.\1', info['expr']))
+        src = '@(%s) %s' % (args, re.sub(r'(?<!\.)([\^*/])', r'.\1', info['expr']))
         cache[0] = _BI['str2func'](src)
     return cache[0]
 
@@ -22097,11 +23193,35 @@ def _b_dec2base(d, base, n=None, nargout=1):
 def _b_base2dec(s, base, nargout=1):
     return float(int(_s(s), int(_f(base))))
 
+def _cfrac(x, tol):
+    # continued fraction expansion as MATLAB's rat: terms rounded to nearest integer
+    terms = []
+    y = x
+    p0, p1, q0, q1 = 1, 0, 0, 1
+    for _ in range(20):
+        a = int(np.round(y)) if np.isfinite(y) else 0
+        terms.append(a)
+        p0, p1 = a * p0 + p1, p0
+        q0, q1 = a * q0 + q1, q0
+        if abs(x - p0 / q0) <= tol or y == a:
+            break
+        y = 1.0 / (y - a)
+    return terms, p0, q0
+
 @bi('rat')
 def _b_rat(x, tol=None, nargout=1):
     from fractions import Fraction
     v = _flat(x).astype(float)
     t = 1e-6 * np.linalg.norm(v, 1) if tol is None else float(_f(tol))
+    if nargout <= 1:
+        outs = []
+        for a in v:
+            terms, _, _ = _cfrac(a, t)
+            s_ = str(terms[-1])
+            for k in reversed(terms[:-1]):
+                s_ = '%d + 1/(%s)' % (k, s_) if s_ != str(terms[-1]) or len(terms) > 2 and False else '%d + 1/%s' % (k, s_) if not s_.startswith('-') else '%d + 1/(%s)' % (k, s_)
+            outs.append(s_)
+        return outs[0] if len(outs) == 1 else MCell(np.array(outs, dtype=object).reshape(-1, 1))
     fr = [Fraction(float(a)).limit_denominator(int(max(1, 1 / max(t, 1e-15)))) for a in v]
     if nargout >= 2:
         A = np.asarray(_n(x), dtype=float)
@@ -22544,7 +23664,7 @@ def _b_conv2(*a, nargout=1):
 @bi('filter2')
 def _b_filter2(b, x, shape='same', nargout=1):
     B = np.atleast_2d(np.asarray(_n(b), float))
-    return _b_conv2(_r(np.rot90(B, 2)), x, shape)
+    return _b_conv2(x, _r(np.rot90(B, 2)), shape)
 
 @bi('moment')
 def _b_moment(x, order, *a, nargout=1):
@@ -22828,4 +23948,1497 @@ for _stk in ('laplace', 'ilaplace', 'fourier', 'ifourier', 'ztrans', 'laplacian'
     def _mksymtr(k):
         return lambda f, *a, nargout=1: _symtrans(k, f, *a)
     _BI[_stk] = _mksymtr(_stk)
+_init_ns()
+
+_ws_value_cf0 = _ws_value
+def _ws_value(v):
+    if _is_cfit(v) or _is_fittype(v):
+        return '1×1 %s' % _class(v)
+    return _ws_value_cf0(v)
+_init_ns()
+
+
+# =====================================================================================
+# HETEROGENEOUS-AGENT TOOLKIT (MATLAB Web additions; the usual hand-written helpers of
+# HA macro, with the common signatures): tauchen, rouwenhorst, markov_stationary,
+# young_transition, markov_simulate.
+# =====================================================================================
+
+@bi('tauchen')
+def _b_tauchen(N, mu, rho, sigma, m=None, nargout=1):
+    """[Z, P] = tauchen(N, mu, rho, sigma, m): y' = mu + rho*y + e, e ~ N(0, sigma^2)
+    (Kopecky's signature; m = width in unconditional standard deviations, default 3)"""
+    from scipy.stats import norm
+    N = int(_f(N)); mu, rho, sigma = _f(mu), _f(rho), _f(sigma)
+    m = 3.0 if m is None else _f(m)
+    if N < 2:
+        raise MError('tauchen: N must be at least 2.')
+    if abs(rho) >= 1:
+        raise MError('tauchen: |rho| must be below 1.')
+    sy = sigma / math.sqrt(1 - rho * rho)
+    Z = np.linspace(-m * sy, m * sy, N)
+    w = Z[1] - Z[0]
+    P = np.zeros((N, N))
+    for j in range(N):
+        c = rho * Z[j]
+        P[j, 0] = norm.cdf((Z[0] - c + w / 2) / sigma)
+        P[j, -1] = 1 - norm.cdf((Z[-1] - c - w / 2) / sigma)
+        if N > 2:
+            P[j, 1:-1] = norm.cdf((Z[1:-1] - c + w / 2) / sigma) - norm.cdf((Z[1:-1] - c - w / 2) / sigma)
+    Z = Z + mu / (1 - rho)
+    return (Z.reshape(-1, 1), P) if nargout > 1 else Z.reshape(-1, 1)
+
+@bi('rouwenhorst')
+def _b_rouwenhorst(rho, sigma, N, mu=None, nargout=1):
+    """[Z, P] = rouwenhorst(rho, sigma_eps, N): Kopecky and Suen's signature, grid centred on 0
+    (or on mu/(1-rho) when a 4th argument mu is given)"""
+    rho, sigma, N = _f(rho), _f(sigma), int(_f(N))
+    if N < 2:
+        raise MError('rouwenhorst: N must be at least 2.')
+    p = (1 + rho) / 2
+    P = np.array([[p, 1 - p], [1 - p, p]])
+    for n in range(3, N + 1):
+        z = np.zeros((n, n))
+        A = np.zeros((n, n)); A[:n - 1, :n - 1] = p * P; A[:n - 1, 1:] += (1 - p) * P
+        A[1:, :n - 1] += (1 - p) * P; A[1:, 1:] += p * P
+        A[1:-1] /= 2
+        P = A
+    sy = sigma / math.sqrt(1 - rho * rho)
+    psi = sy * math.sqrt(N - 1)
+    Z = np.linspace(-psi, psi, N)
+    if mu is not None:
+        Z = Z + _f(mu) / (1 - rho)
+    return (Z.reshape(-1, 1), P) if nargout > 1 else Z.reshape(-1, 1)
+
+def _ha_mat(P):
+    if type(P) is MSparse:
+        return P.m.tocsr(), True
+    return np.asarray(_n(P), dtype=float), False
+
+@bi('markov_stationary')
+def _b_markov_stationary(P, tol=None, nargout=1):
+    """pi = markov_stationary(P): stationary distribution (column) of a row-stochastic matrix, dense or
+    sparse. Dense: left eigenvector; sparse: power iteration to tol (default 1e-12)."""
+    A, sp_ = _ha_mat(P)
+    n = A.shape[0]
+    if A.shape[0] != A.shape[1]:
+        raise MError('markov_stationary: P must be square.')
+    rs = np.asarray(A.sum(axis=1)).reshape(-1)
+    if np.max(np.abs(rs - 1)) > 1e-8:
+        raise MError('markov_stationary: the rows of P must sum to 1.')
+    tol = 1e-12 if tol is None else _f(tol)
+    if not sp_ and n <= 400:
+        w, V = np.linalg.eig(A.T)
+        k = int(np.argmin(np.abs(w - 1)))
+        v = np.real(V[:, k]); v = v / v.sum()
+        v[np.abs(v) < 1e-300] = 0.0
+        return _r(np.clip(v, 0, None).reshape(-1, 1) / np.clip(v, 0, None).sum())
+    AT = A.T.tocsr() if sp_ else A.T
+    v = np.full(n, 1.0 / n)
+    for it in range(200000):
+        v2 = AT @ v
+        if np.max(np.abs(v2 - v)) < tol:
+            v = v2
+            break
+        v = v2
+    else:
+        _warn('markov_stationary: no convergence after 200000 iterations.')
+    return _r((v / v.sum()).reshape(-1, 1))
+
+@bi('young_transition')
+def _b_young_transition(apol, agrid, P, nargout=1):
+    """T = young_transition(apol, agrid, P): sparse transition matrix over (a, z) for a savings policy
+    apol (Na x Nz) on agrid, with Young (2010) lotteries; states ordered with a fastest, so
+    dist = markov_stationary(T) reshaped to Na x Nz."""
+    from scipy import sparse
+    ap = np.asarray(_n(apol), dtype=float)
+    g = np.asarray(_n(agrid), dtype=float).reshape(-1)
+    Pz = np.asarray(_n(P), dtype=float)
+    Na, Nz = g.size, Pz.shape[0]
+    if ap.shape != (Na, Nz):
+        raise MError('young_transition: apol must be %d x %d (numel(agrid) x size(P,1)).' % (Na, Nz))
+    x = np.clip(ap, g[0], g[-1])
+    j = np.clip(np.searchsorted(g, x, side='right') - 1, 0, Na - 2)
+    wl = (g[j + 1] - x) / (g[j + 1] - g[j])
+    rows, cols, vals = [], [], []
+    ia = np.arange(Na)
+    for iz in range(Nz):
+        src = ia + iz * Na
+        for jz in range(Nz):
+            p = Pz[iz, jz]
+            if p == 0:
+                continue
+            rows += [src, src]
+            cols += [j[:, iz] + jz * Na, j[:, iz] + 1 + jz * Na]
+            vals += [p * wl[:, iz], p * (1 - wl[:, iz])]
+    T = sparse.csr_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(Na * Nz, Na * Nz))
+    return MSparse(T.tocsc())
+
+@bi('markov_simulate')
+def _b_markov_simulate(P, T, s0=None, nargout=1):
+    """s = markov_simulate(P, T, s0): a simulated chain of state indices (T x 1) using rand"""
+    Pz = np.asarray(_n(P), dtype=float)
+    T = int(_f(T))
+    s = int(_f(s0)) - 1 if s0 is not None else 0
+    C = np.cumsum(Pz, axis=1)
+    u = np.asarray(_n(_BI['rand'](float(T), 1.0, nargout=1)), dtype=float).reshape(-1)
+    out = np.zeros(T)
+    for t in range(T):
+        out[t] = s + 1
+        s = int(min(np.searchsorted(C[s], u[t], side='right'), Pz.shape[0] - 1))
+    return out.reshape(-1, 1)
+
+_init_ns()
+
+
+# =====================================================================================
+# EXCEL (.xlsx/.xlsm) through openpyxl and STATA (.dta) through pandas.
+# Readers turn a sheet into CSV text and reuse the CSV readers (same type detection);
+# writers write CSV with the existing writers and convert it.
+# =====================================================================================
+import csv as _csv
+
+_XL_RE = re.compile(r'\.(xlsx|xlsm|xltx)$', re.I)
+_DTA_RE = re.compile(r'\.dta$', re.I)
+_XL_TMP = '__mlweb_tmp__.csv'
+
+def _xl_need(mod):
+    try:
+        return __import__(mod)
+    except ImportError:
+        raise MError('%s files need the Python package %s, which could not be loaded. Check the internet connection and run the code again.' % ('Excel' if mod == 'openpyxl' else 'Stata', mod))
+
+def _xl_bytes(name):
+    n = _norm_dir(name) if '_norm_dir' in globals() else _s(name)
+    if n not in _FS:
+        b = n.split('/')[-1]
+        if b in _FS:
+            n = b
+        else:
+            raise MError("Unable to find or open '%s'. Check the path and filename or file permissions." % _s(name))
+    return _FS[n]
+
+def _xl_split_opts(a, keys=('sheet', 'range', 'usecols')):
+    """remove Sheet/Range name-value pairs from an argument list"""
+    rest, opts = [], {}
+    k = 0
+    a = list(a)
+    while k < len(a):
+        x = a[k]
+        if _class(x) in ('char', 'string') and _s(x).lower() in keys and k + 1 < len(a):
+            opts[_s(x).lower()] = a[k + 1]
+            k += 2
+            continue
+        rest.append(x)
+        k += 1
+    return rest, opts
+
+def _xl_cellval(v):
+    import datetime as _dt
+    if v is None:
+        return None
+    if isinstance(v, bool):
+        return 1.0 if v else 0.0
+    if isinstance(v, (int, float)):
+        return float(v)
+    if isinstance(v, _dt.datetime):
+        return v.strftime('%Y-%m-%d %H:%M:%S') if (v.hour or v.minute or v.second) else v.strftime('%Y-%m-%d')
+    if isinstance(v, _dt.date):
+        return v.strftime('%Y-%m-%d')
+    return str(v)
+
+def _xl_rows(name, sheet=None, rng=None):
+    """list of rows (lists) of python values (float, str or None)"""
+    if _DTA_RE.search(_s(name)):
+        pd = _xl_need('pandas')
+        df = pd.read_stata(io.BytesIO(_xl_bytes(name)), convert_categoricals=True)
+        rows = [[str(c) for c in df.columns]]
+        for rec in df.itertuples(index=False):
+            r = []
+            for v in rec:
+                if v is None or (isinstance(v, float) and v != v):
+                    r.append(None)
+                elif hasattr(v, 'strftime'):
+                    r.append(_xl_cellval(v.to_pydatetime() if hasattr(v, 'to_pydatetime') else v))
+                elif isinstance(v, (int, float, np.integer, np.floating)):
+                    r.append(float(v))
+                else:
+                    r.append(str(v))
+            rows.append(r)
+        return rows
+    if re.search(r'\.xls$', _s(name), re.I):
+        raise MError('Old Excel 97-2003 (.xls) files are not supported. Save the file as .xlsx and try again.')
+    opx = _xl_need('openpyxl')
+    wb = opx.load_workbook(io.BytesIO(_xl_bytes(name)), data_only=True, read_only=True)
+    try:
+        if sheet is None:
+            ws = wb.worksheets[0]
+        elif _class(sheet) in ('char', 'string'):
+            sn = _s(sheet)
+            if sn not in wb.sheetnames:
+                raise MError("Worksheet '%s' not found. The file has: %s." % (sn, ', '.join(wb.sheetnames)))
+            ws = wb[sn]
+        else:
+            k = int(_f(sheet))
+            if not 1 <= k <= len(wb.worksheets):
+                raise MError('Sheet index %d is out of range (the file has %d sheets).' % (k, len(wb.worksheets)))
+            ws = wb.worksheets[k - 1]
+        if rng is not None:
+            r = _s(rng).replace('$', '')
+            if ':' not in r:
+                from openpyxl.utils.cell import coordinate_from_string, column_index_from_string
+                col, row = coordinate_from_string(r)
+                it = ws.iter_rows(min_row=row, min_col=column_index_from_string(col), values_only=True)
+            else:
+                from openpyxl.utils.cell import range_boundaries
+                c1, r1, c2, r2 = range_boundaries(r)
+                it = ws.iter_rows(min_row=r1, max_row=r2, min_col=c1, max_col=c2, values_only=True)
+        else:
+            it = ws.iter_rows(values_only=True)
+        rows = [[_xl_cellval(v) for v in row] for row in it]
+    finally:
+        wb.close()
+    while rows and all(v is None for v in rows[-1]):
+        rows.pop()
+    if rng is None:
+        while rows and all(v is None for v in rows[0]):
+            rows.pop(0)
+        if rows:
+            c0 = min((min([j for j, v in enumerate(r) if v is not None] + [10 ** 9]) for r in rows))
+            if 0 < c0 < 10 ** 9:
+                rows = [r[c0:] for r in rows]
+    if rows:
+        w = max((max([j + 1 for j, v in enumerate(r) if v is not None] + [0]) for r in rows), default=0)
+        rows = [(r + [None] * w)[:w] for r in rows]
+    return rows
+
+def _xl_csvtext(rows):
+    buf = io.StringIO()
+    wr = _csv.writer(buf, lineterminator='\n')
+    for r in rows:
+        wr.writerow(['' if v is None else (_g(v, 17) if type(v) is float else v) for v in r])
+    return buf.getvalue()
+
+def _xl_is_file(name):
+    return _class(name) in ('char', 'string') and (_XL_RE.search(_s(name)) or _DTA_RE.search(_s(name)) or re.search(r'\.xls$', _s(name), re.I))
+
+def _xl_via_csv(base, name, rest, opts, nargout):
+    rows = _xl_rows(name, opts.get('sheet'), opts.get('range'))
+    _FS[_XL_TMP] = _xl_csvtext(rows).encode('utf-8')
+    try:
+        return base(_XL_TMP, *rest, nargout=nargout)
+    finally:
+        _FS.pop(_XL_TMP, None)
+
+_readtable_xl0 = _BI['readtable']
+@bi('readtable')
+def _b_readtable_xl(fname, *a, nargout=1):
+    if _xl_is_file(fname):
+        rest, opts = _xl_split_opts(a)
+        return _xl_via_csv(_readtable_xl0, fname, rest, opts, nargout)
+    return _readtable_xl0(fname, *a, nargout=nargout)
+
+_XL_SPECIAL = {'inf': np.inf, '+inf': np.inf, '-inf': -np.inf, 'nan': np.nan}
+def _xl_numeric(rows, skip_header=True):
+    rows = [[(_XL_SPECIAL[v.strip().lower()] if type(v) is str and v.strip().lower() in _XL_SPECIAL else v) for v in r] for r in rows]
+    X = [[(v if type(v) is float else np.nan) for v in r] for r in rows]
+    if skip_header:
+        while X and rows and all(type(v) is not float for v in rows[len(rows) - len(X)]):
+            X = X[1:]
+    return np.array(X, dtype=float) if X and X[0] else np.zeros((0, 0))
+
+_readmatrix_xl0 = _BI['readmatrix']
+@bi('readmatrix')
+def _b_readmatrix_xl(fname, *a, nargout=1):
+    if _xl_is_file(fname):
+        rest, opts = _xl_split_opts(a)
+        return _r(_xl_numeric(_xl_rows(fname, opts.get('sheet'), opts.get('range'))))
+    return _readmatrix_xl0(fname, *a, nargout=nargout)
+
+_readcell_xl0 = _BI['readcell']
+@bi('readcell')
+def _b_readcell_xl(fname, *a, nargout=1):
+    if _xl_is_file(fname):
+        rest, opts = _xl_split_opts(a)
+        rows = _xl_rows(fname, opts.get('sheet'), opts.get('range'))
+        w = max((len(r) for r in rows), default=0)
+        C = np.empty((len(rows), w), dtype=object)
+        for i, r in enumerate(rows):
+            for j in range(w):
+                v = r[j] if j < len(r) else None
+                C[i, j] = np.nan if v is None else v
+        return MCell(C)
+    return _readcell_xl0(fname, *a, nargout=nargout)
+
+@bi('xlsread')
+def _b_xlsread(fname, sheet=None, rng=None, *a, nargout=1):
+    if sheet is not None and _class(sheet) in ('char', 'string') and rng is None and re.match(r'^\$?[A-Za-z]+\$?\d+(:\$?[A-Za-z]+\$?\d+)?$', _s(sheet)):
+        sheet, rng = None, sheet
+    rows = _xl_rows(fname, sheet, rng)
+    num = np.array([[(v if type(v) is float else np.nan) for v in r] for r in rows], dtype=float) if rows and rows[0] else np.zeros((0, 0))
+    # numeric block: trim all-NaN leading/trailing rows and columns (as xlsread does)
+    if num.size:
+        ok_r = np.where(~np.all(np.isnan(num), axis=1))[0]
+        ok_c = np.where(~np.all(np.isnan(num), axis=0))[0]
+        num = num[ok_r[0]:ok_r[-1] + 1, ok_c[0]:ok_c[-1] + 1] if ok_r.size and ok_c.size else np.zeros((0, 0))
+    if nargout <= 1:
+        return _r(num)
+    txt = np.empty((len(rows), len(rows[0]) if rows else 0), dtype=object)
+    raw = np.empty(txt.shape, dtype=object)
+    for i, r in enumerate(rows):
+        for j, v in enumerate(r):
+            txt[i, j] = v if type(v) is str else ''
+            raw[i, j] = v if v is not None else np.nan
+    if txt.size:
+        keep_r = [i for i in range(txt.shape[0]) if any(x != '' for x in txt[i])]
+        keep_c = [j for j in range(txt.shape[1]) if any(x != '' for x in txt[:, j])]
+        txt = txt[keep_r[0]:keep_r[-1] + 1, keep_c[0]:keep_c[-1] + 1] if keep_r and keep_c else np.empty((0, 0), dtype=object)
+    return (_r(num), MCell(txt), MCell(raw))[:max(nargout, 1)]
+
+@bi('sheetnames')
+def _b_sheetnames(fname, nargout=1):
+    opx = _xl_need('openpyxl')
+    wb = opx.load_workbook(io.BytesIO(_xl_bytes(fname)), read_only=True)
+    names = list(wb.sheetnames)
+    wb.close()
+    return _BI['string'](MCell(np.array(names, dtype=object).reshape(-1, 1)), nargout=1)
+
+# ------------------------------------------------------------------ writers
+def _xl_parse_csv_cells(text):
+    rows = list(_csv.reader(io.StringIO(text)))
+    out = []
+    for r in rows:
+        rr = []
+        for v in r:
+            if v == '':
+                rr.append(None)
+                continue
+            try:
+                f = float(v)
+                rr.append(int(f) if f.is_integer() and abs(f) < 2 ** 53 else f)
+            except ValueError:
+                rr.append(v)
+        out.append(rr)
+    return out
+
+def _xl_write(name, rows, sheet=None, start=None, mode=None):
+    nm = _s(name)
+    if _DTA_RE.search(nm):
+        pd = _xl_need('pandas')
+        head, body = rows[0], rows[1:]
+        cols = [re.sub(r'\W', '_', str(h))[:32] or 'v%d' % (j + 1) for j, h in enumerate(head)]
+        df = pd.DataFrame(body, columns=cols)
+        for c in df.columns:
+            if all(isinstance(v, (int, float)) or v is None for v in df[c]):
+                df[c] = pd.to_numeric(df[c])
+            else:
+                df[c] = df[c].fillna('').astype(str)
+        b = io.BytesIO()
+        df.to_stata(b, write_index=False, version=118)
+        _fs_write(nm, b.getvalue())
+        return
+    opx = _xl_need('openpyxl')
+    if nm.split('/')[-1] in _FS or nm in _FS:
+        try:
+            wb = opx.load_workbook(io.BytesIO(_xl_bytes(nm)))
+        except Exception:
+            wb = opx.Workbook()
+    else:
+        wb = opx.Workbook()
+    if sheet is None:
+        ws = wb.worksheets[0]
+    elif _class(sheet) in ('char', 'string'):
+        sn = _s(sheet)
+        ws = wb[sn] if sn in wb.sheetnames else wb.create_sheet(sn)
+        if len(wb.worksheets) > 1 and wb.worksheets[0].title == 'Sheet' and wb.worksheets[0].max_row == 1 and wb.worksheets[0]['A1'].value is None:
+            wb.remove(wb.worksheets[0])
+    else:
+        k = int(_f(sheet))
+        while len(wb.worksheets) < k:
+            wb.create_sheet('Sheet%d' % (len(wb.worksheets) + 1))
+        ws = wb.worksheets[k - 1]
+    r0, c0 = 1, 1
+    mode = (_s(mode).lower() if mode is not None else 'inplace')
+    if mode == 'overwritesheet':
+        for row in list(ws.iter_rows()):
+            for cell in row:
+                cell.value = None
+    if mode == 'append':
+        used = 0
+        for row in ws.iter_rows():
+            if any(c.value is not None for c in row):
+                used = row[0].row
+        r0 = used + 1
+    if start is not None and mode != 'append':
+        from openpyxl.utils.cell import coordinate_from_string, column_index_from_string
+        cell = _s(start).replace('$', '').split(':')[0]
+        col, r0 = coordinate_from_string(cell)
+        c0 = column_index_from_string(col)
+    for i, r in enumerate(rows):
+        for j, v in enumerate(r):
+            if v is None or (type(v) is float and v != v):
+                continue
+            if type(v) is float and abs(v) == float('inf'):
+                v = 'Inf' if v > 0 else '-Inf'
+            ws.cell(row=r0 + i, column=c0 + j, value=v)
+    b = io.BytesIO()
+    wb.save(b)
+    _fs_write(nm, b.getvalue())
+
+def _xl_write_via(base, data, fname, a, keys=('sheet', 'range')):
+    rest, opts = _xl_split_opts(a, keys + ('writemode',))
+    base(data, _XL_TMP, *rest, nargout=0)
+    try:
+        text = _FS[_XL_TMP].decode('utf-8')
+    finally:
+        _FS.pop(_XL_TMP, None)
+        if '_FS_DIRTY' in globals():
+            _FS_DIRTY.discard(_XL_TMP)
+    _xl_write(fname, _xl_parse_csv_cells(text), opts.get('sheet'), opts.get('range'), opts.get('writemode'))
+
+def _xl_num(v):
+    v = float(v)
+    if v != v:
+        return None
+    if abs(v) == float('inf'):
+        return v
+    return int(v) if v.is_integer() and abs(v) < 2 ** 53 else v
+
+def _xl_cellrow(x):
+    """python value for one cell element"""
+    if type(x) is str:
+        return x
+    if _class(x) == 'string':
+        return _s(x)
+    a = np.asarray(_n(x)).ravel() if not isinstance(x, (MCell, MStruct)) else np.zeros(0)
+    if a.size == 0:
+        return None
+    if a.dtype.kind == 'b':
+        return bool(a[0])
+    return _xl_num(np.real(a[0]))
+
+def _xl_rows_from(data, write_names=True):
+    """rows of python values from a matrix, cell array or table, or None to fall back to CSV"""
+    if type(data) is MCell:
+        return [[_xl_cellrow(v) for v in r] for r in data.a]
+    if type(data) in (np.ndarray, float, int, bool) or type(data).__name__ == 'MInt':
+        X = np.asarray(_n(data))
+        if X.ndim < 2:
+            X = X.reshape(1, -1)
+        if X.dtype.kind == 'b':
+            return [[bool(v) for v in r] for r in X]
+        if X.dtype.kind in 'fiu':
+            return [[_xl_num(v) for v in r] for r in X.astype(float)]
+        return None
+    if type(data) is MTable:
+        head, cols = [], []
+        for nm, c in zip(data.names, data.cols):
+            if type(c) is MCell:
+                head.append(nm)
+                cols.append([_xl_cellrow(v) for v in c.a[:, 0]])
+            elif type(c) is np.ndarray and c.dtype.kind in 'fiub':
+                k = c.shape[1] if c.ndim == 2 else 1
+                C = c.reshape(c.shape[0], -1)
+                for j in range(k):
+                    head.append(nm if k == 1 else '%s_%d' % (nm, j + 1))
+                    cols.append([(bool(v) if C.dtype.kind == 'b' else _xl_num(v)) for v in C[:, j]])
+            elif _class(c) == 'string':
+                head.append(nm)
+                cols.append([None if v is None else str(v) for v in np.asarray(c.a).reshape(-1)])
+            else:
+                return None
+        n = len(cols[0]) if cols else 0
+        rows = [[col[i] for col in cols] for i in range(n)]
+        if data.rownames:
+            head = ['Row'] + head
+            rows = [[rn] + r for rn, r in zip(data.rownames, rows)]
+        return ([head] if write_names else []) + rows
+    return None
+
+def _xl_write_direct(base, data, fname, a):
+    rest, opts = _xl_split_opts(a, ('sheet', 'range', 'writemode', 'writevariablenames'))
+    mode = opts.get('writemode')
+    wn = opts.get('writevariablenames')
+    write_names = (_t(wn) if wn is not None else True) and not (mode is not None and _s(mode).lower() == 'append' and _xl_sheet_used(fname, opts.get('sheet')))
+    rows = _xl_rows_from(data, write_names)
+    if rows is None:
+        return _xl_write_via(base, data, fname, a)
+    _xl_write(fname, rows, opts.get('sheet'), opts.get('range'), mode)
+
+def _xl_sheet_used(fname, sheet):
+    nm = _s(fname)
+    if not (nm in _FS or nm.split('/')[-1] in _FS) or _DTA_RE.search(nm):
+        return False
+    try:
+        rows = _xl_rows(nm, sheet)
+        return bool(rows)
+    except MError:
+        return False
+
+_writetable_xl0 = _BI['writetable']
+@bi('writetable')
+def _b_writetable_xl(T, fname=None, *a, nargout=0):
+    if fname is not None and _xl_is_file(fname):
+        _xl_write_direct(_writetable_xl0, T, fname, a)
+        return None
+    if fname is None:
+        return _writetable_xl0(T, nargout=nargout)
+    return _writetable_xl0(T, fname, *a, nargout=nargout)
+
+_writematrix_xl0 = _BI['writematrix']
+@bi('writematrix')
+def _b_writematrix_xl(M, fname=None, *a, nargout=0):
+    if fname is not None and _xl_is_file(fname):
+        _xl_write_direct(_writematrix_xl0, M, fname, a)
+        return None
+    if fname is None:
+        return _writematrix_xl0(M, nargout=nargout)
+    return _writematrix_xl0(M, fname, *a, nargout=nargout)
+
+_writecell_xl0 = _BI['writecell']
+@bi('writecell')
+def _b_writecell_xl(C, fname=None, *a, nargout=0):
+    if fname is not None and _xl_is_file(fname):
+        _xl_write_direct(_writecell_xl0, C, fname, a)
+        return None
+    return _writecell_xl0(C, fname, *a, nargout=nargout)
+
+@bi('xlswrite')
+def _b_xlswrite(fname, M, sheet=None, rng=None, nargout=0):
+    if sheet is not None and _class(sheet) in ('char', 'string') and rng is None and re.match(r'^\$?[A-Za-z]+\$?\d+', _s(sheet)):
+        sheet, rng = None, sheet
+    if type(M) is MCell:
+        rows = [[(None if (type(v) is float and v != v) else (v if type(v) is str else float(np.asarray(_n(v)).ravel()[0]) if np.asarray(_n(v)).size else None)) for v in r] for r in M.a]
+    else:
+        X = np.asarray(_n(M), dtype=float)
+        if X.ndim < 2:
+            X = X.reshape(1, -1)
+        rows = [[(None if v != v else (int(v) if float(v).is_integer() and abs(v) < 2 ** 53 else float(v))) for v in r] for r in X]
+    _xl_write(fname, rows, sheet, rng)
+    return (True, '') if nargout > 1 else (True if nargout else None)
+
+_init_ns()
+
+
+# =====================================================================================
+# LANGUAGE: function argument validation (arguments ... end blocks)
+# =====================================================================================
+
+def _arg_convert(v, cls, what):
+    if not cls:
+        return v
+    c = cls
+    k = _class(v)
+    if c == k:
+        return v
+    if c in ('double', 'single'):
+        if k in ('logical', 'char') or k.startswith('int') or k.startswith('uint') or k == 'single' or k == 'double':
+            return _BI['double'](v, nargout=1)
+        if k == 'string':
+            return _BI['double'](v, nargout=1)
+    elif c == 'logical':
+        if k in ('double', 'single') or k.startswith('int') or k.startswith('uint'):
+            a = _n(v)
+            if np.any(np.isnan(np.asarray(a, dtype=float))):
+                raise MError('%s NaN''s cannot be converted to logicals.' % what)
+            return _BI['logical'](v, nargout=1)
+    elif c == 'char':
+        if k in ('string', 'cell'):
+            return _BI['char'](v, nargout=1)
+    elif c == 'string':
+        if k in ('char', 'cell') or k in ('double', 'logical'):
+            return _BI['string'](v, nargout=1)
+    elif c in ('int8', 'int16', 'int32', 'int64', 'uint8', 'uint16', 'uint32', 'uint64'):
+        if k in ('double', 'single', 'logical', 'char') or k.startswith('int') or k.startswith('uint'):
+            return _BI[c](v, nargout=1)
+    elif c == 'cell':
+        pass
+    elif c == 'function_handle' or c == 'struct':
+        pass
+    else:
+        if _f(_BI['isa'](v, c, nargout=1)):
+            return v
+    raise MError('%s Unable to convert %s to %s.' % (what, k, c) if c in ('double', 'single', 'logical', 'char', 'string') or c.startswith('int') or c.startswith('uint') else '%s Value must be of class %s.' % (what, c))
+
+def _arg_size(v, dims, what):
+    if dims is None:
+        return v
+    sh = list(_shape(v))
+    while len(sh) < len(dims):
+        sh.append(1)
+    ok = len(sh) == len(dims) and all(d < 0 or d == s_ for d, s_ in zip(dims, sh))
+    if ok:
+        return v
+    # scalar expansion to a fixed size
+    if all(x == 1 for x in sh) and all(d >= 0 for d in dims) and _class(v) in ('double', 'logical', 'single') and len(dims) == 2:
+        return _r(np.full((dims[0], dims[1]), _n(v), dtype=(bool if _class(v) == 'logical' else float)))
+    # vector orientation (1,:) <-> (:,1)
+    nonone = [s_ for s_ in sh if s_ != 1]
+    if len(dims) == 2 and len(nonone) <= 1 and ((dims[0] == 1 and dims[1] < 0) or (dims[1] == 1 and dims[0] < 0)):
+        n = int(np.prod(sh))
+        return _BI['reshape'](v, float(1 if dims[0] == 1 else n), float(n if dims[0] == 1 else 1), nargout=1)
+    want = '(' + ','.join(':' if d < 0 else str(d) for d in dims) + ')'
+    if dims == [1, 1]:
+        raise MError('%s Value must be scalar.' % what)
+    raise MError('%s Value must be of size %s.' % (what, want.replace('(', '').replace(')', '').replace(',', 'x').replace(':', 'any')))
+
+def _arg_validate(V, name, val, vals, what):
+    for vf in vals:
+        try:
+            if isinstance(vf, str):
+                _call(vf, [val], 0)
+            else:
+                vf(V)
+        except MError as ex:
+            msg = str(ex).split('\n')[0]
+            raise MError('%s %s' % (what, msg))
+
+def _argcheck(V, name, pos, dims, cls, vals, default):
+    what = 'Invalid argument at position %d.' % pos
+    if name not in V:
+        if default is None:
+            raise MError('Not enough input arguments.')
+        V[name] = default(V)
+        return
+    v = _arg_convert(V[name], cls, what)
+    v = _arg_size(v, dims, what)
+    V[name] = v
+    _arg_validate(V, name, v, vals, what)
+
+def _argnv(V, sname, rest, items):
+    rest = list(rest)
+    V['nargin'] = V.get('nargin', 0.0) + float(len(rest))
+    if len(rest) % 2:
+        raise MError('Invalid argument list. Function requires an even number of name-value arguments.')
+    S = {}
+    names = [it[0] for it in items]
+    low = {n.lower(): n for n in names}
+    given = {}
+    for k in range(0, len(rest), 2):
+        key = _s(rest[k]) if _class(rest[k]) in ('char', 'string') else None
+        if key is None:
+            raise MError('Invalid name-value argument at position %d. Name must be a text scalar.' % (k + 1))
+        hit = low.get(key.lower())
+        if hit is None:
+            # MATLAB accepts unique partial names
+            cand = [n for n in names if n.lower().startswith(key.lower())]
+            if len(cand) == 1:
+                hit = cand[0]
+            else:
+                raise MError("Invalid name-value argument '%s'. Name must be %s." % (key, ', '.join("'" + n + "'" for n in names)))
+        given[hit] = rest[k + 1]
+    for nm, dims, cls, vals, default in items:
+        what = "Invalid value for '%s' argument." % nm
+        if nm in given:
+            v = _arg_size(_arg_convert(given[nm], cls, what), dims, what)
+            S[nm] = v
+            V[sname] = MStruct(dict(S))
+            _arg_validate(V, nm, v, vals, what)
+        elif default is not None:
+            V[sname] = MStruct(dict(S))
+            S[nm] = default(V)
+    V[sname] = MStruct(S)
+
+_init_ns()
+
+# =====================================================================================
+# NESTED FUNCTIONS: a nested function's workspace shares the names its parent uses
+# =====================================================================================
+class _NestV(dict):
+    __slots__ = ('pv', 'own')
+    def __init__(self, pv, own):
+        dict.__init__(self)
+        self.pv = pv
+        self.own = frozenset(own)
+    def __getitem__(self, k):
+        return dict.__getitem__(self, k) if k in self.own else self.pv[k]
+    def __setitem__(self, k, v):
+        if k in self.own:
+            dict.__setitem__(self, k, v)
+        else:
+            self.pv[k] = v
+    def __delitem__(self, k):
+        if k in self.own:
+            dict.__delitem__(self, k)
+        else:
+            del self.pv[k]
+    def __contains__(self, k):
+        return dict.__contains__(self, k) if k in self.own else (k in self.pv)
+    def get(self, k, d=None):
+        return dict.get(self, k, d) if k in self.own else self.pv.get(k, d)
+    def pop(self, k, *d):
+        return dict.pop(self, k, *d) if k in self.own else self.pv.pop(k, *d)
+    def setdefault(self, k, d=None):
+        return dict.setdefault(self, k, d) if k in self.own else self.pv.setdefault(k, d)
+    def keys(self):
+        return list(dict.keys(self)) + [k for k in self.pv.keys() if k not in self.own]
+    def __iter__(self):
+        return iter(self.keys())
+    def items(self):
+        return [(k, self[k]) for k in self.keys()]
+    def values(self):
+        return [self[k] for k in self.keys()]
+    def __len__(self):
+        return len(self.keys())
+    def clear(self):
+        dict.clear(self)
+        self.pv.clear()
+    def copy(self):
+        return dict(self.items())
+
+_NSTK = []
+
+_call_nest0 = _call
+def _call(name, args, nargout=1):
+    if _NSTK:
+        fn = _NSTK[-1].get(name)
+        if fn is not None:
+            return fn(*args, nargout=nargout)
+    return _call_nest0(name, args, nargout)
+
+_fh_nest0 = _fh
+def _fh(name):
+    if _NSTK:
+        fn = _NSTK[-1].get(name)
+        if fn is not None:
+            return MFunc(lambda *a, nargout=1: fn(*a, nargout=nargout), '@' + name)
+    return _fh_nest0(name)
+
+_init_ns()
+
+# =====================================================================================
+# ENUMERATIONS (classdef ... enumeration Red, Green (args) ... end)
+# =====================================================================================
+_EKEY = '\x00enum'
+
+def _enum_member(cls, nm):
+    o = cls.enum_objs.get(nm)
+    if o is None:
+        lam = next(e[1] for e in cls.enums if e[0] == nm)
+        args = lam({})
+        has_ctor = cls.own_methods.get(cls.name) is not None
+        o = _construct(cls, list(args)) if (args or has_ctor) else _new_obj(cls)
+        o.p[_EKEY] = nm
+        cls.enum_objs[nm] = o
+    return o
+
+def _enum_name(x):
+    return x.p.get(_EKEY) if type(x) is MObj else None
+
+def _enum_cmp(opname, neg):
+    base = globals()[opname]
+    def w(a, b):
+        ea, eb = _enum_name(a), _enum_name(b)
+        if ea is not None or eb is not None:
+            if ea is not None and eb is not None:
+                r = (ea == eb and a.cls is b.cls)
+            else:
+                o, other = (a, b) if ea is not None else (b, a)
+                if _class(other) in ('char', 'string'):
+                    r = _enum_name(o) == _s(other)
+                else:
+                    raise MError('Comparison between %s and %s is not allowed.' % (_class(a), _class(b)))
+            return (not r) if neg else r
+        return base(a, b)
+    globals()[opname] = w
+_enum_cmp('_eq', False)
+_enum_cmp('_ne', True)
+
+_sw_enum0 = _sw
+def _sw(v, c):
+    if _enum_name(v) is not None:
+        cs = list(c.a.ravel(order='F')) if type(c) is MCell else [c]
+        for x in cs:
+            if _enum_name(x) is not None:
+                if _enum_name(x) == _enum_name(v) and x.cls is v.cls:
+                    return True
+            elif _class(x) in ('char', 'string') and _s(x) == _enum_name(v):
+                return True
+        return False
+    return _sw_enum0(v, c)
+
+_dispstr_enum0 = _dispstr
+def _dispstr(name, x):
+    if _enum_name(x) is not None:
+        return '%s = \n\n  %s enumeration\n\n    %s\n\n' % (name, x.cls.name, _enum_name(x))
+    return _dispstr_enum0(name, x)
+
+_summ_enum0 = _summ
+def _summ(v, inner=False):
+    if _enum_name(v) is not None:
+        return _enum_name(v)
+    return _summ_enum0(v, inner)
+
+_ws_value_enum0 = _ws_value
+def _ws_value(v):
+    if _enum_name(v) is not None:
+        return _enum_name(v)
+    return _ws_value_enum0(v)
+
+def _enum_wrap(name, fn):
+    base = _BI.get(name)
+    def w(*a, nargout=1):
+        if a and _enum_name(a[0]) is not None:
+            return fn(*a, nargout=nargout)
+        return base(*a, nargout=nargout)
+    _BI[name] = w
+_enum_wrap('char', lambda x, nargout=1: _enum_name(x))
+_enum_wrap('string', lambda x, nargout=1: _S(_enum_name(x)))
+_enum_wrap('disp', lambda x, nargout=0: _out('    %s\n' % _enum_name(x)))
+_enum_wrap('cellstr', lambda x, nargout=1: MCell(np.array([[_enum_name(x)]], dtype=object)))
+
+@bi('enumeration')
+def _b_enumeration(x, nargout=0):
+    cls = x.cls if type(x) is MObj else _CLS.get(_s(x))
+    if cls is None or not getattr(cls, 'enums', None):
+        if nargout:
+            return (MCell(np.empty((0, 1), dtype=object)), MCell(np.empty((0, 1), dtype=object))) if nargout > 1 else MCell(np.empty((0, 1), dtype=object))
+        _out("No enumeration members for class '%s'.\n" % (cls.name if cls else _s(x)))
+        return None
+    names = [e[0] for e in cls.enums]
+    if nargout == 0:
+        _out('\nEnumeration members for class \'%s\':\n\n%s\n\n' % (cls.name, '\n'.join('    ' + n for n in names)))
+        return None
+    m = np.empty((len(names), 1), dtype=object)
+    for i, n in enumerate(names):
+        m[i, 0] = _enum_member(cls, n)
+    s_ = np.empty((len(names), 1), dtype=object)
+    for i, n in enumerate(names):
+        s_[i, 0] = n
+    return (MCell(m), MCell(s_)) if nargout > 1 else MCell(m)
+_init_ns()
+
+# =====================================================================================
+# CURRENT FOLDER: cd changes where functions, scripts and data files are found first
+# =====================================================================================
+_CWD = ['']
+
+class _FSDict(dict):
+    """file store; a relative name is looked up in the current folder first, then as given"""
+    __slots__ = ()
+    def _k(self, k):
+        c = _CWD[0]
+        if c and type(k) is str and not dict.__contains__(self, k):
+            kk = c + '/' + k
+            if dict.__contains__(self, kk):
+                return kk
+        return k
+    def __getitem__(self, k):
+        return dict.__getitem__(self, self._k(k))
+    def __contains__(self, k):
+        return dict.__contains__(self, self._k(k))
+    def get(self, k, d=None):
+        return dict.get(self, self._k(k), d)
+_FS_old = _FS
+_FS = _FSDict(_FS_old)
+
+_on_path_cwd0 = _on_path
+def _on_path(name, table):
+    c = _CWD[0]
+    if c:
+        d = table.get(name)
+        if d and c in d:
+            return d[c]
+    return _on_path_cwd0(name, table)
+
+def _cwd_resolve(p):
+    raw = _s(p).replace('\\', '/').strip()
+    if raw.startswith('/MATLAB Drive') or raw.startswith('/'):
+        parts = []
+        rest = _norm_dir(raw)
+    else:
+        parts = [x for x in _CWD[0].split('/') if x]
+        rest = raw
+    for seg in rest.split('/'):
+        if seg in ('', '.'):
+            continue
+        if seg == '..':
+            if parts:
+                parts.pop()
+            continue
+        parts.append(seg)
+    return '/'.join(parts)
+
+@bi('cd')
+def _b_cd(p=None, nargout=0):
+    old = '/MATLAB Drive' + ('/' + _CWD[0] if _CWD[0] else '')
+    if p is None:
+        if nargout:
+            return old
+        _out('\n    \'%s\'\n\n' % old)
+        return None
+    new = _cwd_resolve(p)
+    if not _folder_exists(new):
+        raise MError("Unable to change current folder to '%s' (Name is nonexistent or not a directory)." % _s(p))
+    _CWD[0] = new
+    return old if nargout else None
+
+@bi('pwd')
+def _b_pwd_cwd(nargout=1):
+    return '/MATLAB Drive' + ('/' + _CWD[0] if _CWD[0] else '')
+
+def cwd_get():
+    return _CWD[0]
+
+_init_ns()
+
+# isequaln: NaN equals NaN (also inside cells and structs)
+_isequaln_base = _BI['isequal']
+def _eqn(x, y):
+    num = (float, bool, int, complex, np.ndarray)
+    if (type(x) in num or type(x) is MInt) and (type(y) in num or type(y) is MInt):
+        if tuple(_shape(x)) != tuple(_shape(y)):
+            return False
+        ax = np.asarray(x.a if type(x) is MInt else x); ay = np.asarray(y.a if type(y) is MInt else y)
+        if ax.dtype.kind in 'fc' or ay.dtype.kind in 'fc':
+            return bool(np.array_equal(ax.astype(complex).ravel(order='F'), ay.astype(complex).ravel(order='F'), equal_nan=True))
+        return bool(np.array_equal(ax.ravel(order='F'), ay.ravel(order='F')))
+    if type(x) is MCell and type(y) is MCell:
+        return x.a.shape == y.a.shape and all(_eqn(p, q) for p, q in zip(x.a.ravel(order='F'), y.a.ravel(order='F')))
+    if type(x) is MStruct and type(y) is MStruct:
+        return set(x.f) == set(y.f) and all(_eqn(x.f[k], y.f[k]) for k in x.f)
+    return bool(_isequaln_base(x, y, nargout=1))
+@bi('isequaln')
+def _b_isequaln(a, b, *more, nargout=1):
+    return all(_eqn(a, y) for y in (b,) + more)
+_INT_RAW.add('isequaln')
+_STR_RAW.add('isequaln') if '_STR_RAW' in globals() and hasattr(_STR_RAW, 'add') else None
+_init_ns()
+
+# =====================================================================================
+# OBJECT ARRAYS: [o1 o2], o(k), o(k) = x, o(k).Prop = v, [o.Prop], for, methods on arrays,
+# Class.empty, enumeration members as an array
+# =====================================================================================
+class MObjArr(object):
+    __slots__ = ('a', 'cls')
+    def __init__(self, a, cls):
+        self.a = a          # object ndarray of MObj (2-D)
+        self.cls = cls
+
+def _oa_norm(x):
+    if type(x) is MObjArr and x.a.size == 1:
+        return x.a.reshape(-1)[0]
+    return x
+
+def _oa_arr(x):
+    if type(x) is MObjArr:
+        return x.a
+    a = np.empty((1, 1), dtype=object)
+    a[0, 0] = x
+    return a
+
+def _oa_default(cls):
+    try:
+        return _construct(cls, [])
+    except MError:
+        return _new_obj(cls)
+
+def _oa_cat(items, axis):
+    objs = [x for x in items if not (type(x) is np.ndarray and x.size == 0) and not (type(x) is MObjArr and x.a.size == 0)]
+    if not objs:
+        cl = next((x.cls for x in items if type(x) is MObjArr), None)
+        return MObjArr(np.empty((0, 0), dtype=object), cl)
+    cls = objs[0].cls
+    for x in objs:
+        if type(x) not in (MObj, MObjArr):
+            raise MError('Unable to concatenate %s objects with values of class %s.' % (cls.name, _class(x)))
+        if x.cls is not cls and not _cls_isa(x.cls, cls.name) and not _cls_isa(cls, x.cls.name):
+            raise MError('Unable to concatenate objects of class %s and %s.' % (cls.name, x.cls.name))
+    try:
+        a = np.concatenate([_oa_arr(x) for x in objs], axis=axis)
+    except ValueError:
+        raise MError('Dimensions of arrays being concatenated are not consistent.')
+    return _oa_norm(MObjArr(a, cls))
+
+def _cls_isa(cls, name):
+    try:
+        return bool(cls.isa(name))
+    except Exception:
+        return cls.name == name
+
+def _has_obj(items):
+    return any(type(x) in (MObj, MObjArr) for x in items)
+
+_mat_oa0 = _mat
+def _mat(rows):
+    if any(_has_obj(r) for r in rows):
+        if len(rows) == 1 and len(rows[0]) == 1:
+            return rows[0][0]
+        return _oa_cat([_oa_cat(list(r), 1) for r in rows], 0)
+    return _mat_oa0(rows)
+
+_hcat_oa0 = _hcat
+def _hcat(items):
+    if _has_obj(items) and len(items) > 1:
+        return _oa_cat(list(items), 1)
+    return _hcat_oa0(items)
+
+_vcat_oa0 = _vcat
+def _vcat(items):
+    if _has_obj(items) and len(items) > 1:
+        return _oa_cat(list(items), 0)
+    return _vcat_oa0(items)
+
+_idx_oa0 = _idx
+def _idx(A, args, nargout=1):
+    if type(A) is MObjArr:
+        if type(args) is not list:
+            args = args(A)
+        r = _aidx(A.a, args)
+        return _oa_norm(MObjArr(r, A.cls))
+    return _idx_oa0(A, args, nargout)
+
+_shape_oa0 = _shape
+def _shape(x):
+    if type(x) is MObjArr:
+        return x.a.shape
+    return _shape_oa0(x)
+
+_class_oa0 = _class
+def _class(x):
+    if type(x) is MObjArr:
+        return x.cls.name
+    return _class_oa0(x)
+
+_cp_oa0 = _cp
+def _cp(x):
+    if type(x) is MObjArr:
+        if x.cls.is_handle():
+            return MObjArr(x.a.copy(), x.cls)
+        a = np.empty(x.a.shape, dtype=object)
+        for i, el in enumerate(x.a.ravel()):
+            a.reshape(-1)[i] = _cp(el)
+        return MObjArr(a, x.cls)
+    return _cp_oa0(x)
+
+_for_oa0 = _for
+def _for(v):
+    if type(v) is MObjArr:
+        a = v.a
+        if a.shape[0] == 1:
+            return [a[0, j] for j in range(a.shape[1])]
+        return [_oa_norm(MObjArr(a[:, j:j + 1].copy(), v.cls)) for j in range(a.shape[1])]
+    return _for_oa0(v)
+
+_fcsl_oa0 = _fcsl
+def _fcsl(S, name):
+    if type(S) is MObjArr:
+        nm = name if type(name) is str else _s(name)
+        return [_fld(el, nm) for el in S.a.ravel(order='F')]
+    return _fcsl_oa0(S, name)
+
+_fld_oa0 = _fld
+def _fld(S, name):
+    if type(S) is MObjArr:
+        n = S.a.size
+        if n == 1:
+            return _fld(S.a.reshape(-1)[0], name)
+        raise MError('Expected one output from a curly brace or dot indexing expression, but there were %d results.' % n)
+    return _fld_oa0(S, name)
+
+def _oa_assign(A, args, rhs):
+    cls = A.cls if type(A) in (MObj, MObjArr) else rhs.cls
+    C = MCell(_oa_arr(A).copy() if type(A) in (MObj, MObjArr) else np.empty((0, 0), dtype=object))
+    if type(rhs) is np.ndarray and rhs.size == 0:
+        R = rhs                                   # deletion
+    elif type(rhs) in (MObj, MObjArr):
+        R = MCell(_oa_arr(rhs))
+    else:
+        raise MError('Unable to perform assignment: the value must be a %s object.' % cls.name)
+    out = _assign_val(C, args, R, True)
+    a = out.a
+    flat = a.reshape(-1)
+    for i in range(flat.size):
+        el = flat[i]
+        if type(el) is not MObj:
+            flat[i] = _oa_default(cls)
+    return _oa_norm(MObjArr(a, cls))
+
+_assign_val_oa0 = _assign_val
+def _assign_val(A, args, rhs, own):
+    tA, tR = type(A), type(rhs)
+    if tA is MObjArr or (tA is MObj and tR in (MObj, MObjArr)) or (tR in (MObj, MObjArr) and (A is None or (tA is np.ndarray and A.size == 0))):
+        if not (tA is MObj and len(args) and all((k is not COLON) and _numel(k) == 1 and _f(k) == 1.0 for k in args)) or tA is MObjArr or A is None or tA is np.ndarray:
+            return _oa_assign(A, args, rhs)
+    if tA is MObj and tR is np.ndarray and rhs.size == 0 and args:
+        return _oa_assign(A, args, rhs)
+    return _assign_val_oa0(A, args, rhs, own)
+
+_setv_oa0 = _setv
+def _setv(cur, own, path, rhs):
+    kind, arg = path[0]
+    if kind == '()' and len(path) > 1 and (type(cur) is MObjArr or (type(cur) is MObj)):
+        args = arg(cur) if (callable(arg) and type(arg) is not list) else arg
+        try:
+            el = _idx(cur, args)
+        except MError as ex:
+            if 'exceeds' not in str(ex) and 'must not exceed' not in str(ex):
+                raise
+            el = _oa_default(cur.cls)                # growing: A(end+1).x = v
+            new = _setv(el, True, path[1:], rhs)
+            return _oa_assign(cur, args, new)
+        if type(el) is MObjArr:
+            raise MError('Expected one output from a curly brace or dot indexing expression, but there were %d results.' % el.a.size)
+        if type(cur) is MObj:
+            if all((k is not COLON) and _f(k) == 1.0 for k in args):
+                return _setv(cur, own, path[1:], rhs)
+        el = _cp(el) if not el.cls.is_handle() else el
+        new = _setv(el, True, path[1:], rhs)
+        return _oa_assign(cur, args, new)
+    return _setv_oa0(cur, own, path, rhs)
+
+def _numel_oa(x):
+    return int(np.prod(_shape(x)))
+
+_dispstr_oa0 = _dispstr
+def _dispstr(name, x):
+    if type(x) is MObjArr:
+        sh = x.a.shape
+        en = [_enum_name(e) for e in x.a.ravel(order='F')] if x.a.size else []
+        if en and all(e is not None for e in en):
+            body = '\n'.join('    ' + '    '.join(_enum_name(x.a[i, j]) for j in range(sh[1])) for i in range(sh[0]))
+            return '%s = \n\n  %d×%d %s enumeration array\n\n%s\n\n' % (name, sh[0], sh[1], x.cls.name, body)
+        props = [p for p in x.cls.props() if not str(p).startswith('\x00')]
+        return '%s = \n\n  %d×%d %s array with properties:\n\n%s\n\n' % (name, sh[0], sh[1], x.cls.name, '\n'.join('    ' + p for p in props))
+    return _dispstr_oa0(name, x)
+
+_summ_oa0 = _summ
+def _summ(v, inner=False):
+    if type(v) is MObjArr:
+        return '%d×%d %s' % (v.a.shape[0], v.a.shape[1], v.cls.name)
+    return _summ_oa0(v, inner)
+
+_ws_value_oa0 = _ws_value
+def _ws_value(v):
+    if type(v) is MObjArr:
+        return '%d×%d %s' % (v.a.shape[0], v.a.shape[1], v.cls.name)
+    return _ws_value_oa0(v)
+
+_call_oa0 = _call
+def _call(name, args, nargout=1):
+    if type(args) is list and args and type(args[0]) is MObj and name in ('repmat', 'reshape') and args[0].cls.method(name) is None:
+        args = [MObjArr(_oa_arr(args[0]), args[0].cls)] + list(args[1:])
+    if type(args) is list and args and any(type(a) is MObjArr for a in args):
+        first = next(a for a in args if type(a) is MObjArr)
+        m = first.cls.method(name)
+        if m is not None and 'Static' not in m[1]:
+            return m[0](*args, nargout=nargout)
+        if name in ('isa',):
+            c = _s(args[1])
+            return _cls_isa(first.cls, c) or c in ('handle',) and first.cls.is_handle()
+        if name in ('class',):
+            return first.cls.name
+        if name in ('numel', 'length', 'size', 'isempty', 'ndims', 'isscalar', 'isvector', 'isrow', 'iscolumn'):
+            proxy = np.zeros(first.a.shape)
+            return _call_oa0(name, [proxy] + list(args[1:]), nargout)
+        if name in ('properties', 'fieldnames', 'methods'):
+            if first.a.size:
+                return _call_oa0(name, [first.a.reshape(-1)[0]] + list(args[1:]), nargout)
+        if name in ('reshape', 'transpose', 'ctranspose', 'fliplr', 'flipud', 'repmat', 'circshift', 'squeeze'):
+            proxy = np.arange(first.a.size, dtype=float).reshape(first.a.shape, order='F') + 1
+            idx = _call_oa0(name, [proxy] + list(args[1:]), nargout)
+            idx = np.asarray(idx, dtype=float)
+            flat = first.a.ravel(order='F')
+            out = np.empty(idx.shape, dtype=object)
+            for i, k in np.ndenumerate(idx):
+                out[i] = flat[int(k) - 1]
+            return _oa_norm(MObjArr(out, first.cls))
+        if name in ('arrayfun',):
+            conv = [MCell(a.a.copy()) if type(a) is MObjArr else (MCell(_oa_arr(a)) if type(a) is MObj else a) for a in args]
+            return _call_oa0('cellfun', conv, nargout)
+        if name in ('isequal', 'isequaln'):
+            A, B = args[0], args[1]
+            if type(A) is MObjArr and type(B) is MObjArr and A.a.shape == B.a.shape:
+                return all(bool(_call_oa0('isequal', [x, y], 1)) for x, y in zip(A.a.ravel(), B.a.ravel()))
+            return False
+        if name == 'num2cell':
+            return MCell(first.a.copy())
+    return _call_oa0(name, args, nargout)
+
+_mcall_oa0 = _mcall
+def _mcall(S, name, args, nargout=1):
+    if type(S) is MObjArr and not (callable(args) and type(args) is not list):
+        m = S.cls.method(name)
+        if m is not None and name not in S.cls.props():
+            if 'Static' in m[1]:
+                return m[0](*args, nargout=nargout)
+            return m[0](S, *args, nargout=nargout)
+    if type(S) is MClassRef and name == 'empty' and S.cls.method('empty') is None:
+        dims = [int(_f(x)) for x in args] if type(args) is list else []
+        if len(dims) == 1 and np.asarray(_n(args[0])).size > 1:
+            dims = [int(v) for v in np.asarray(_n(args[0])).ravel()]
+        if len(dims) >= 2 and 0 not in dims:
+            raise MError('At least one dimension must be zero.')
+        shape = (dims[0], dims[1]) if len(dims) >= 2 else (0, 0)
+        return MObjArr(np.empty(shape, dtype=object), S.cls)
+    return _mcall_oa0(S, name, args, nargout)
+
+_fld_oa_empty0 = _fld
+def _fld(S, name):
+    if type(S) is MClassRef and name == 'empty' and S.cls.method('empty') is None:
+        return MObjArr(np.empty((0, 0), dtype=object), S.cls)
+    return _fld_oa_empty0(S, name)
+
+# enumeration members as an array, and == between arrays and members
+def _enum_arr_cmp(opname, neg):
+    base = globals()[opname]
+    def w(a, b):
+        if type(a) is MObjArr or type(b) is MObjArr:
+            A = a.a if type(a) is MObjArr else None
+            B = b.a if type(b) is MObjArr else None
+            if A is not None and B is not None:
+                if A.shape != B.shape:
+                    raise MError('Arrays have incompatible sizes for this operation.')
+                r = np.array([[bool(base(A[i, j], B[i, j])) for j in range(A.shape[1])] for i in range(A.shape[0])], dtype=bool).reshape(A.shape)
+            else:
+                X, y, flip = (A, b, False) if A is not None else (B, a, True)
+                r = np.array([[bool(base(y, X[i, j]) if flip else base(X[i, j], y)) for j in range(X.shape[1])] for i in range(X.shape[0])], dtype=bool).reshape(X.shape)
+            return r
+        return base(a, b)
+    globals()[opname] = w
+_enum_arr_cmp('_eq', False)
+_enum_arr_cmp('_ne', True)
+
+_enumeration_oa0 = _BI['enumeration']
+@bi('enumeration')
+def _b_enumeration_oa(x, nargout=0):
+    r = _enumeration_oa0(x, nargout=nargout)
+    if nargout and r is not None:
+        m = r[0] if type(r) is tuple else r
+        if type(m) is MCell and m.a.size:
+            arr = _oa_norm(MObjArr(m.a.copy(), m.a.reshape(-1)[0].cls))
+            return (arr,) + tuple(r[1:]) if type(r) is tuple else arr
+    return r
+
+@bi('isenum')
+def _b_isenum(x, nargout=1):
+    if type(x) is MObj:
+        return _enum_name(x) is not None
+    if type(x) is MObjArr:
+        return bool(getattr(x.cls, 'enums', None))
+    return False
+
+_isobject_oa0 = _BI.get('isobject')
+@bi('isobject')
+def _b_isobject_oa(x, nargout=1):
+    if type(x) is MObjArr:
+        return True
+    return _isobject_oa0(x, nargout=1) if _isobject_oa0 else type(x) is MObj
+
+_NS['MObjArr'] = MObjArr
+_init_ns()
+_NS['MObjArr'] = MObjArr
+
+for _tn in ('_ctr', '_tr'):
+    def _mk_oa_tr(base):
+        def w(x):
+            if type(x) is MObjArr:
+                return MObjArr(x.a.T.copy(), x.cls)
+            return base(x)
+        return w
+    globals()[_tn] = _mk_oa_tr(globals()[_tn])
+_init_ns()
+_NS['MObjArr'] = MObjArr
+
+_var_json_oa0 = var_json
+def var_json(name, maxr=1000, maxc=200):
+    v = _BASE.get(name)
+    if type(v) is MObjArr:
+        a = v.a[:maxr, :maxc]
+        rows = [[(_enum_name(x) or '1×1 ' + v.cls.name) for x in r] for r in a]
+        return json.dumps({'kind': 'cell', 'rows': rows, 'size': list(v.a.shape), 'truncated': bool(v.a.shape[0] > maxr or v.a.shape[1] > maxc)})
+    return _var_json_oa0(name, maxr, maxc)
+
+# table(...) with string-array arguments: string columns become cellstr columns
+_table_str0 = _BI['table']
+@bi('table')
+def _b_table_str(*a, nargout=1):
+    conv = []
+    for x in a:
+        if type(x).__name__ == 'MStr':
+            if x.a.size == 1:
+                conv.append(_s(x))
+            else:
+                conv.append(MCell(np.array([('' if v is None else str(v)) for v in x.a.ravel(order='F')], dtype=object).reshape(x.a.shape, order='F')))
+        else:
+            conv.append(x)
+    return _table_str0(*conv, nargout=nargout)
+_STR_RAW.add('table')
+_init_ns()
+
+
+# =====================================================================================
+# FAST PATHS (loaded last): plain double scalars skip the chain of type hooks that the
+# string, integer, object, LTI and symbolic layers add to every operator; also scalar
+# indexing of real vectors and matrices. Results are identical to the full path.
+# =====================================================================================
+_FL = float
+
+def _fast_bin(opname, fn, guard=None):
+    base = globals()[opname]
+    if guard is None:
+        def w(a, b):
+            if type(a) is _FL and type(b) is _FL:
+                return fn(a, b)
+            return base(a, b)
+    else:
+        def w(a, b):
+            if type(a) is _FL and type(b) is _FL and guard(a, b):
+                return fn(a, b)
+            return base(a, b)
+    w.__name__ = opname
+    globals()[opname] = w
+
+_fast_bin('_plus', lambda a, b: a + b)
+_fast_bin('_minus', lambda a, b: a - b)
+_fast_bin('_times', lambda a, b: a * b)
+_fast_bin('_mtimes', lambda a, b: a * b)
+_fast_bin('_rdiv', lambda a, b: a / b, lambda a, b: b != 0.0)
+_fast_bin('_mrdiv', lambda a, b: a / b, lambda a, b: b != 0.0)
+_fast_bin('_ldiv', lambda a, b: b / a, lambda a, b: a != 0.0)
+_fast_bin('_mldiv', lambda a, b: b / a, lambda a, b: a != 0.0)
+def _fast_pow(opname):
+    base = globals()[opname]
+    def w(a, b):
+        if type(a) is _FL and type(b) is _FL and (a > 0.0 or (abs(b) < 1e9 and b == int(b) and (a != 0.0 or b >= 0))):
+            try:
+                return a ** b
+            except OverflowError:
+                pass
+        return base(a, b)
+    globals()[opname] = w
+_fast_pow('_pow')
+_fast_pow('_mpow')
+_fast_bin('_lt', lambda a, b: a < b)
+_fast_bin('_le', lambda a, b: a <= b)
+_fast_bin('_gt', lambda a, b: a > b)
+_fast_bin('_ge', lambda a, b: a >= b)
+_fast_bin('_eq', lambda a, b: a == b)
+_fast_bin('_ne', lambda a, b: a != b)
+
+_neg_fast0 = _neg
+def _neg(a):
+    if type(a) is _FL:
+        return -a
+    return _neg_fast0(a)
+
+_t_fast0 = _t
+def _t(x):
+    tx = type(x)
+    if tx is bool:
+        return x
+    if tx is _FL:
+        if x != x:
+            return _t_fast0(x)          # NaN: let the full path raise
+        return x != 0.0
+    return _t_fast0(x)
+
+_ND = np.ndarray
+_idx_fast0 = _idx
+def _idx(A, args, nargout=1):
+    if type(A) is _ND and type(args) is list and A.ndim == 2 and A.dtype.kind in 'fb':
+        n = len(args)
+        if n == 1:
+            k = args[0]
+            if type(k) is _FL and 1.0 <= k < 9e15:
+                i = int(k)
+                if i == k and (A.shape[0] == 1 or A.shape[1] == 1) and i <= A.size:
+                    return A.item(i - 1)
+        elif n == 2:
+            k1, k2 = args
+            if type(k1) is _FL and type(k2) is _FL and 1.0 <= k1 < 9e15 and 1.0 <= k2 < 9e15:
+                i, j = int(k1), int(k2)
+                if i == k1 and j == k2 and 1 <= i <= A.shape[0] and 1 <= j <= A.shape[1]:
+                    return A.item(i - 1, j - 1)
+    return _idx_fast0(A, args, nargout)
+
+_init_ns()
+
+# ---- scalar built-ins called with plain doubles (skipped when a user function shadows the name)
+def _fmax(a, b=None):
+    if b is None:
+        return a
+    if a != a:
+        return b
+    if b != b:
+        return a
+    return a if a >= b else b
+def _fmin(a, b=None):
+    if b is None:
+        return a
+    if a != a:
+        return b
+    if b != b:
+        return a
+    return a if a <= b else b
+def _fround(a):
+    if a != a or abs(a) == float('inf'):
+        return a
+    r = float(math.floor(abs(a)))
+    if abs(a) - r >= 0.5:
+        r += 1.0
+    return r if a >= 0 else -r
+def _ffix(a):
+    return float(math.trunc(a)) if a == a and abs(a) != float('inf') else a
+def _fmod(a, b):
+    if b == 0.0:
+        return a
+    if abs(b) == float('inf') and abs(a) != float('inf') and a == a:
+        return a if (a == 0 or (a > 0) == (b > 0)) else b
+    return a - math.floor(a / b) * b if (a == a and b == b and abs(a) != float('inf')) else float('nan')
+def _frem(a, b):
+    if b == 0.0 or a != a or b != b or abs(a) == float('inf'):
+        return float('nan')
+    if abs(b) == float('inf'):
+        return a
+    return a - math.trunc(a / b) * b
+def _fsqrt(a):
+    if a < 0:
+        raise ValueError
+    return math.sqrt(a)
+def _flog(a):
+    if a <= 0:
+        raise ValueError
+    return math.log(a)
+def _fsign(a):
+    return 1.0 if a > 0 else (-1.0 if a < 0 else (0.0 if a == 0 else a))
+_SCALAR_FAST = {'max': _fmax, 'min': _fmin, 'abs': abs, 'sqrt': _fsqrt, 'exp': math.exp, 'log': _flog,
+                'floor': lambda a: float(math.floor(a)) if a == a and abs(a) != float('inf') else a,
+                'ceil': lambda a: float(math.ceil(a)) if a == a and abs(a) != float('inf') else a,
+                'round': _fround, 'fix': _ffix, 'mod': _fmod, 'rem': _frem, 'sin': math.sin, 'cos': math.cos,
+                'tan': math.tan, 'atan': math.atan, 'tanh': math.tanh, 'sign': _fsign}
+_FAST_BI = {k: _BI.get(k) for k in _SCALAR_FAST}
+
+_call_fast0 = _call
+def _call(name, args, nargout=1):
+    sf = _SCALAR_FAST.get(name)
+    if sf is not None and nargout <= 1 and type(args) is list and 0 < len(args) <= 2 and name not in _UF:
+        a0 = args[0]
+        if type(a0) is _FL and (len(args) == 1 or type(args[1]) is _FL) and _BI.get(name) is _FAST_BI[name]:
+            try:
+                return sf(*args)
+            except (ValueError, OverflowError, TypeError, ZeroDivisionError):
+                pass
+    return _call_fast0(name, args, nargout)
+_init_ns()
+
+# ---- x(k) = scalar into an owned real vector/matrix inside its bounds
+_asgn_fast0 = _asgn
+def _asgn(V, name, args, rhs):
+    A = V.get(name)
+    rc = sys.getrefcount(A)
+    if type(A) is _ND and type(rhs) is _FL and type(args) is list and A.dtype.kind == 'f' and A.ndim == 2 and _owned(A, rc):
+        n = len(args)
+        if n == 1 and type(args[0]) is _FL and 1.0 <= args[0] < 9e15 and (A.shape[0] == 1 or A.shape[1] == 1):
+            i = int(args[0])
+            if i == args[0] and 1 <= i <= A.size:
+                A.flat[i - 1] = rhs
+                return A
+        elif n == 2 and type(args[0]) is _FL and type(args[1]) is _FL and 1.0 <= args[0] < 9e15 and 1.0 <= args[1] < 9e15:
+            i, j = int(args[0]), int(args[1])
+            if i == args[0] and j == args[1] and 1 <= i <= A.shape[0] and 1 <= j <= A.shape[1]:
+                A[i - 1, j - 1] = rhs
+                return A
+    A = None
+    return _asgn_fast0(V, name, args, rhs)
 _init_ns()

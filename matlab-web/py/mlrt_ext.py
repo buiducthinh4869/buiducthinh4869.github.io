@@ -838,7 +838,7 @@ def _sp_body(x):
     for r_, c_, s_ in zip(rows[:limit], cols[:limit], cells):
         out.append('   ' + ('(%d,%d)' % (r_ + 1, c_ + 1)).ljust(w) + s_.rjust(width) + '\n')
     if m.nnz > limit:
-        out.append('   ... (%d phần tử khác 0, chỉ hiển thị %d phần tử đầu)\n' % (m.nnz, limit))
+        out.append('   ... (%d nonzeros, showing the first %d)\n' % (m.nnz, limit))
     return ''.join(out)
 
 # ---- sparse builtins
@@ -1339,7 +1339,7 @@ def _b_path(*a, nargout=1):
     s = ';'.join(['/MATLAB Drive'] + ['/MATLAB Drive/' + p for p in _PATH])
     if nargout >= 1 and nargout != 0:
         return s
-    _out('\n\t\tMATLAB PATH\n\n' + ''.join('\t/MATLAB Drive/%s\n' % p for p in _PATH) + '\t/MATLAB Drive (thư mục hiện tại)\n\t<hàm dựng sẵn của trình mô phỏng>\n\n')
+    _out('\n\t\tMATLAB PATH\n\n' + ''.join('\t/MATLAB Drive/%s\n' % p for p in _PATH) + '\t/MATLAB Drive (current folder)\n\t<built-in functions of the simulator>\n\n')
     return None
 
 @bi('restoredefaultpath')

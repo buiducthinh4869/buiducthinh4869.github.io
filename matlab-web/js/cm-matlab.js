@@ -201,7 +201,8 @@
     out.sort((a, b) => (a.name.length === prefix.length) - (b.name.length === prefix.length) || rank[a.kind] - rank[b.kind] || a.name.length - b.name.length || a.name.localeCompare(b.name));
     return out.slice(0, 40);
   }
-  const KIND = { var: ['x', 'Biến'], fn: ['ƒ', 'Hàm của bạn'], kw: ['k', 'Từ khóa'], bi: ['ƒ', 'Hàm'] };
+  const LL = (vi, en) => (window.L ? window.L(vi, en) : vi);
+  const KIND = { var: ['x', LL('Biến', 'Variable')], fn: ['ƒ', LL('Hàm của bạn', 'Your function')], kw: ['k', LL('Từ khóa', 'Keyword')], bi: ['ƒ', LL('Hàm', 'Function')] };
 
   const popState = { items: [], sel: 0, accept: null, open: false };
   function renderPop(ctx) {

@@ -4,6 +4,8 @@ Trình mô phỏng môi trường MATLAB **chạy hoàn toàn trong trình duy�
 
 > **Miễn trừ trách nhiệm.** MATLAB Web chỉ là **trình mô phỏng MATLAB** phục vụ các nhà nghiên cứu và người học. Đây không phải MATLAB® của MathWorks và **không thay thế được MATLAB thật**. Mọi kết quả **chỉ mang tính tham khảo**; người dùng tự chịu trách nhiệm khi đưa kết quả vào nghiên cứu, luận án hay công bố. Với kết quả cần công bố, hãy chạy lại bằng MATLAB hoặc GNU Octave. MATLAB® là thương hiệu của The MathWorks, Inc.; dự án không liên kết với MathWorks.
 
+> **English.** MATLAB Web is a free, non-commercial simulator that runs MATLAB-language code in the browser (NumPy/SciPy via Pyodide) for teaching and learning economic theory models. It is not MATLAB®, is not affiliated with or endorsed by The MathWorks, Inc., and does not replace MATLAB; results are for reference only. Open it in English with `?lang=en`. MATLAB® is a registered trademark of The MathWorks, Inc.
+
 ## Tính năng
 
 - **Giao diện giống MATLAB:** toolstrip HOME / PLOTS / EDITOR, Current Folder, Editor nhiều thẻ (tô màu cú pháp, section `%%`, thụt lề tự động), Command Window (lịch sử lệnh, Tab gợi ý), Workspace (bảng biến, trình xem biến), Figures (dock thành thẻ hoặc tách cửa sổ nổi, xoay 3D, lưu PNG).
@@ -18,6 +20,11 @@ Trình mô phỏng môi trường MATLAB **chạy hoàn toàn trong trình duy�
   - Tệp: `readmatrix`, `writematrix`, `save`/`load` (.mat đọc được bằng MATLAB thật), `fopen`/`fprintf`
 - **7 mô hình mẫu có chú thích tiếng Việt:** làm quen; Solow–Ramsey (sơ đồ pha, đường yên ngựa); VFI tăng trưởng ngẫu nhiên (Tauchen); RBC giải bằng QZ theo Klein (2000); tối ưu hóa & cân bằng tổng quát tĩnh; Aiyagari (1994); Huggett thời gian liên tục theo Achdou–Han–Lasry–Lions–Moll (ma trận thưa).
 - Riêng tư: mã và dữ liệu không rời khỏi máy người dùng. Tệp được lưu trong trình duyệt (localStorage); trên Chrome/Edge có thể mở trực tiếp một thư mục trên máy.
+
+## Bản tiếng Anh (từ 2.4.0)
+
+- Giao diện, thông báo, trợ giúp hàm (336 mục), hướng dẫn nhanh, phím tắt, giới thiệu và 31 tệp ví dụ (`examples/en/`) đều có bản tiếng Anh. Ngôn ngữ chọn theo `?lang=en|vi`, lựa chọn đã lưu, hoặc ngôn ngữ trình duyệt; nút **EN/VI** ở góc trên bên phải để chuyển.
+- Thương hiệu: biểu tượng trang (favicon) mới, trung tính, không dùng màu hay hình của MathWorks; ghi rõ dự án không liên kết và không được MathWorks bảo trợ, MATLAB® là thương hiệu đã đăng ký của The MathWorks, Inc.; trang phi thương mại, chỉ phục vụ giảng dạy và học tập.
 
 ## Excel, Stata, gỡ lỗi nâng cao, mảng đối tượng, GMM (từ 2.3.0)
 

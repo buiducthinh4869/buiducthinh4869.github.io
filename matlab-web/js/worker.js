@@ -6,6 +6,7 @@ const PYODIDE_VERSION = '0.26.4';
 const PYODIDE_URL = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
 const RUNTIME_PARTS = ['../py/mlrt.py', '../py/mlrt_lib.py', '../py/mlrt_plot.py', '../py/mlrt_ext.py', '../py/mlrt_sym.py', '../py/mlrt_stats.py', '../py/mlrt_dynare.py', '../py/mlrt_table.py', '../py/mlrt_ts.py', '../py/mlrt_dynest.py', '../py/mlrt_dyn2.py', '../py/mlrt_opt2.py', '../py/mlrt_htest.py', '../py/mlrt_dynsd.py', '../py/mlrt_dynopt.py', '../py/mlrt_occbin.py', '../py/mlrt_mom.py', '../py/mlrt_econ2.py', '../py/mlrt_oop.py', '../py/mlrt_data2.py', '../py/mlrt_dbg.py', '../py/mlrt_str.py', '../py/mlrt_int.py', '../py/mlrt_ctrl.py', '../py/mlrt_tb3.py', '../py/mlrt_ha.py', '../py/mlrt_xl.py', '../py/mlrt_lang.py', '../py/mlrt_fast.py'];
 const VERSION_TAG = self.location.search || '';
+const WL = (vi, en) => (new URLSearchParams(self.location.search).get('lang') === 'en' ? en : vi);
 
 importScripts(PYODIDE_URL + 'pyodide.js');
 importScripts('transpiler.js' + VERSION_TAG);
@@ -57,15 +58,15 @@ function emit(stream, text) {
 
 async function init() {
   try {
-    post('status', { text: 'Đang tải Python (Pyodide)…', progress: 5 });
+    post('status', { text: WL('Đang tải Python (Pyodide)…', 'Loading Python (Pyodide)…'), progress: 5 });
     py = await loadPyodide({ indexURL: PYODIDE_URL });
-    post('status', { text: 'Đang tải NumPy…', progress: 35 });
+    post('status', { text: WL('Đang tải NumPy…', 'Loading NumPy…'), progress: 35 });
     await py.loadPackage(['numpy']);
-    post('status', { text: 'Đang tải SciPy (lần đầu khá lâu, sau đó được lưu cache)…', progress: 55 });
+    post('status', { text: WL('Đang tải SciPy (lần đầu khá lâu, sau đó được lưu cache)…', 'Loading SciPy (slow the first time, cached afterwards)…'), progress: 55 });
     await py.loadPackage(['scipy']);
-    post('status', { text: 'Đang khởi tạo bộ máy MATLAB…', progress: 85 });
+    post('status', { text: WL('Đang khởi tạo bộ máy MATLAB…', 'Starting the engine…'), progress: 85 });
     const parts = await Promise.all(RUNTIME_PARTS.map(p => fetch(p + VERSION_TAG).then(r => {
-      if (!r.ok) throw new Error('Không tải được ' + p);
+      if (!r.ok) throw new Error(WL('Không tải được ', 'Could not load ') + p);
       return r.text();
     })));
     const src = parts.join('\n');
@@ -142,14 +143,14 @@ function handle(msg) {
     case 'run': {
       const texts = [msg.code || '', ...Object.values(msg.files || {})];
       const want = [];
-      if (!symLoaded && texts.some(t => /\b(syms|sym|str2sym|dynare)\b/.test(t))) want.push(['sympy', 'SymPy cho Symbolic Math']);
-      if (!lazyLoaded.openpyxl && texts.some(t => /\.xls[xm]?\b|\bxlsread\b|\bxlswrite\b|\bsheetnames\b/i.test(t))) want.push(['openpyxl', 'openpyxl để đọc/ghi Excel']);
-      if (!lazyLoaded.pandas && texts.some(t => /\.dta\b/i.test(t))) want.push(['pandas', 'pandas để đọc/ghi tệp Stata .dta']);
+      if (!symLoaded && texts.some(t => /\b(syms|sym|str2sym|dynare)\b/.test(t))) want.push(['sympy', WL('SymPy cho Symbolic Math', 'SymPy for Symbolic Math')]);
+      if (!lazyLoaded.openpyxl && texts.some(t => /\.xls[xm]?\b|\bxlsread\b|\bxlswrite\b|\bsheetnames\b/i.test(t))) want.push(['openpyxl', WL('openpyxl để đọc/ghi Excel', 'openpyxl for Excel files')]);
+      if (!lazyLoaded.pandas && texts.some(t => /\.dta\b/i.test(t))) want.push(['pandas', WL('pandas để đọc/ghi tệp Stata .dta', 'pandas for Stata .dta files')]);
       if (!want.length) return doRun(msg);
       ready = false;
       (async () => {
         for (const [pkg, label] of want) {
-          post('status', { text: 'Đang tải ' + label + ' (chỉ lần đầu)…', progress: 50 });
+          post('status', { text: WL('Đang tải ', 'Loading ') + label + WL(' (chỉ lần đầu)…', ' (first time only)…'), progress: 50 });
           try { await py.loadPackage([pkg]); if (pkg === 'sympy') symLoaded = true; else lazyLoaded[pkg] = true; }
           catch (e) { post('out', { stream: 'warn', text: 'Warning: could not load ' + pkg + ' (' + e + ').\n' }); }
         }

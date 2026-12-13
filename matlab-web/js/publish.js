@@ -125,7 +125,7 @@ div.content ul{padding-left:20px} img{max-width:100%;margin:6px 0;border:0} tt{f
       for (const im of p.imgs) html.push('<img src="' + im + '" alt="figure">');
     });
     const stamp = new Date().toISOString().slice(0, 10);
-    html.push('<p class="footer">Published with MATLAB Web (trình mô phỏng, kết quả tham khảo) — ' + stamp + '</p>');
+    html.push('<p class="footer">Published with MATLAB Web (a learning simulator; results for reference only; not affiliated with MathWorks) — ' + stamp + '</p>');
     html.push('</div></body></html>');
     const doc = html.join('\n');
     const path = 'html/' + ctx.name.replace(/\.m$/, '') + '.html';

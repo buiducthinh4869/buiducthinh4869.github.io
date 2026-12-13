@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MATLAB Web — Trình mô phỏng MATLAB (tham khảo, không thay thế MATLAB)</title>
 <meta name="description" content="Trình mô phỏng MATLAB chạy trong trình duyệt (NumPy/SciPy qua WebAssembly) phục vụ các nhà nghiên cứu. Kết quả chỉ mang tính tham khảo, không thay thế MATLAB thật.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 22 L12 9 L17 15 L22 6 L29 24 Z' fill='%23E16737'/%3E%3Cpath d='M3 22 L12 9 L17 15 Z' fill='%230076A8'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23264653'/%3E%3Cpath d='M10 8H7v16h3M22 8h3v16h-3' stroke='%23fff' stroke-width='2.4' fill='none'/%3E%3Ccircle cx='13' cy='13' r='1.6' fill='%23E9C46A'/%3E%3Ccircle cx='19' cy='13' r='1.6' fill='%23fff'/%3E%3Ccircle cx='13' cy='19' r='1.6' fill='%23fff'/%3E%3Ccircle cx='19' cy='19' r='1.6' fill='%23E9C46A'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/dialog/dialog.css">
 <link rel="stylesheet" href="css/style.css">
@@ -170,7 +170,7 @@
           <button class="big run" data-act="run" title="Chạy (F5)"><svg viewBox="0 0 32 32"><use href="#i-run"/></svg><span>Run</span></button>
           <button class="big" data-act="stop" title="Dừng" disabled><svg viewBox="0 0 32 32"><use href="#i-stop"/></svg><span>Stop</span></button>
           <button class="big" data-act="liveview" title="Live View: chạy script và hiển thị lời giải thích, kết quả, đồ thị và công thức LaTeX ($...$) xen kẽ code, như Live Editor"><svg viewBox="0 0 32 32"><use href="#i-section"/></svg><span>Live<br>View</span></button>
-          <button class="big" data-act="sharelink" title="Tạo đường link chứa code của tệp đang mở để gửi cho người khác"><svg viewBox="0 0 32 32"><use href="#i-open"/></svg><span>Chia sẻ<br>link</span></button>
+          <button class="big" data-act="sharelink" title="Tạo đường link chứa code của tệp đang mở để gửi cho người khác"><svg viewBox="0 0 32 32"><use href="#i-open"/></svg><span data-en="Share<br>link">Chia sẻ<br>link</span></button>
         </div>
         <div class="ts-label">RUN</div>
       </div>
@@ -179,16 +179,16 @@
     <div class="ts-body hidden" id="ts-help">
       <div class="ts-group">
         <div class="ts-row">
-          <button class="big" data-act="quickstart"><svg viewBox="0 0 32 32"><use href="#i-book32"/></svg><span>Hướng dẫn<br>nhanh</span></button>
-          <button class="big" data-act="helpbrowser"><svg viewBox="0 0 32 32"><use href="#i-help32"/></svg><span>Danh sách<br>hàm</span></button>
-          <button class="big" data-act="shortcuts"><svg viewBox="0 0 32 32"><use href="#i-keys"/></svg><span>Phím<br>tắt</span></button>
-          <button class="big" data-act="about"><svg viewBox="0 0 32 32"><use href="#i-info32"/></svg><span>Giới thiệu &amp;<br>miễn trừ</span></button>
+          <button class="big" data-act="quickstart"><svg viewBox="0 0 32 32"><use href="#i-book32"/></svg><span data-en="Quick<br>start">Hướng dẫn<br>nhanh</span></button>
+          <button class="big" data-act="helpbrowser"><svg viewBox="0 0 32 32"><use href="#i-help32"/></svg><span data-en="Function<br>list">Danh sách<br>hàm</span></button>
+          <button class="big" data-act="shortcuts"><svg viewBox="0 0 32 32"><use href="#i-keys"/></svg><span data-en="Keyboard<br>shortcuts">Phím<br>tắt</span></button>
+          <button class="big" data-act="about"><svg viewBox="0 0 32 32"><use href="#i-info32"/></svg><span data-en="About &amp;<br>disclaimer">Giới thiệu &amp;<br>miễn trừ</span></button>
         </div>
         <div class="ts-label">TÀI LIỆU</div>
       </div>
       <div class="ts-group">
         <div class="ts-row">
-          <div class="ts-note">Trình mô phỏng chạy <b>hoàn toàn trên trình duyệt của bạn</b>: mã và dữ liệu không được gửi đi đâu. Bộ máy tính toán: NumPy/SciPy (Pyodide/WebAssembly).</div>
+          <div class="ts-note" data-en="The simulator runs &lt;b&gt;entirely in your browser&lt;/b&gt;: your code and data are not sent anywhere. Engine: NumPy/SciPy (Pyodide/WebAssembly).">Trình mô phỏng chạy <b>hoàn toàn trên trình duyệt của bạn</b>: mã và dữ liệu không được gửi đi đâu. Bộ máy tính toán: NumPy/SciPy (Pyodide/WebAssembly).</div>
         </div>
         <div class="ts-label">THÔNG TIN</div>
       </div>
@@ -205,7 +205,7 @@
   <!-- ================= DISCLAIMER (always visible) ================= -->
   <div id="disclaimer-bar" role="note">
     <svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-info"/></svg>
-    <span><b>Lưu ý:</b> Đây chỉ là <b>trình mô phỏng MATLAB</b> phục vụ các nhà nghiên cứu và người học. Kết quả <b>chỉ mang tính tham khảo</b> và <b>không thay thế được MATLAB® thật</b>. Với kết quả đưa vào nghiên cứu hay công bố, hãy kiểm tra lại bằng MATLAB hoặc GNU Octave.</span>
+    <span data-en="&lt;b&gt;Note:&lt;/b&gt; this is a free, non-commercial &lt;b&gt;simulator for MATLAB-language code&lt;/b&gt;, made for teaching and learning. Results are &lt;b&gt;for reference only&lt;/b&gt; and it is &lt;b&gt;not a substitute for MATLAB®&lt;/b&gt;. Not affiliated with or endorsed by MathWorks. Check results you publish with MATLAB or GNU Octave."><b>Lưu ý:</b> Đây chỉ là <b>trình mô phỏng MATLAB</b> phục vụ các nhà nghiên cứu và người học. Kết quả <b>chỉ mang tính tham khảo</b> và <b>không thay thế được MATLAB® thật</b>. Với kết quả đưa vào nghiên cứu hay công bố, hãy kiểm tra lại bằng MATLAB hoặc GNU Octave.</span>
     <a href="#" data-act="about">Chi tiết</a>
   </div>
 
@@ -252,7 +252,7 @@
       <div class="splitter h" data-split="cmd"></div>
       <section id="pane-cmd" class="pane">
         <div class="pane-head"><span>Command Window</span><div class="pane-tools"><button title="Xóa (clc)" data-act="clearcmd">⌫</button></div></div>
-        <div id="cmd-banner">Bạn mới dùng? Xem <a href="#" data-act="quickstart">Hướng dẫn nhanh</a> hoặc mở <a href="#" data-act="examplesmenu2">mô hình mẫu</a>.</div>
+        <div id="cmd-banner" data-en="New here? See the &lt;a href=&quot;#&quot; data-act=&quot;quickstart&quot;&gt;Quick start&lt;/a&gt; or open an &lt;a href=&quot;#&quot; data-act=&quot;examplesmenu2&quot;&gt;example model&lt;/a&gt;.">Bạn mới dùng? Xem <a href="#" data-act="quickstart">Hướng dẫn nhanh</a> hoặc mở <a href="#" data-act="examplesmenu2">mô hình mẫu</a>.</div>
         <div id="cmd" class="pane-body" tabindex="-1">
           <div id="cmd-out"></div>
           <div id="cmd-line"><span class="fx" title="Gõ lệnh MATLAB rồi Enter. ↑/↓: lịch sử lệnh, Tab: gợi ý tên hàm/biến">fx</span><span class="prompt">&gt;&gt;</span><textarea id="cmd-input" rows="1" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea></div>
@@ -266,7 +266,7 @@
       <div id="hist-wrap" class="pane-body hidden"><div id="hist-list" tabindex="0"></div><div class="hist-foot">Nhấp để đưa vào Command Window · nhấp đúp để chạy lại · <a href="#" data-act="clearhist">xóa lịch sử</a></div></div>
       <div class="ws-table-wrap pane-body">
         <table id="ws-table"><thead><tr><th>Name ▲</th><th>Value</th><th>Size</th><th>Class</th></tr></thead><tbody></tbody></table>
-        <div id="ws-empty">Workspace trống.<br><span>Biến tạo ra khi chạy code sẽ xuất hiện ở đây. Nhấp đúp để xem dạng bảng.</span></div>
+        <div id="ws-empty" data-en="Workspace is empty.&lt;br&gt;&lt;span&gt;Variables you create appear here. Double-click one to open it as a table.&lt;/span&gt;">Workspace trống.<br><span>Biến tạo ra khi chạy code sẽ xuất hiện ở đây. Nhấp đúp để xem dạng bảng.</span></div>
       </div>
     </section>
   </main>
@@ -352,10 +352,12 @@
 <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/search/search.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/search/jump-to-line.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<script src="js/i18n.js"></script>
 <script src="js/cm-matlab.js"></script>
 <script src="js/analyzer.js"></script>
 <script src="js/transpiler.js"></script>
 <script src="js/helpdata.js"></script>
+<script src="js/helpdata_en.js"></script>
 <script src="js/figures.js"></script>
 <script src="js/publish.js"></script>
 <script src="js/app.js"></script>

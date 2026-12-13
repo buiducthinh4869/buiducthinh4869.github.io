@@ -12,7 +12,7 @@ const flags = new Map();     // key -> value (read and cleared by the worker)
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(
-  caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('mlweb-') && k !== 'mlweb-cdn-v1' && k !== 'mlweb-app-v2').map(k => caches.delete(k)))).then(() => self.clients.claim())));
+  caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('mlweb-') && k !== 'mlweb-cdn-v1' && k !== 'mlweb-app-v3').map(k => caches.delete(k)))).then(() => self.clients.claim())));
 
 function reply(text) {
   return new Response(text, { status: 200, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
@@ -26,7 +26,7 @@ function deliver(id, msg) {
 }
 
 const CDN_CACHE = 'mlweb-cdn-v1';
-const APP_CACHE = 'mlweb-app-v2';
+const APP_CACHE = 'mlweb-app-v3';
 const CDN_HOSTS = new Set(['cdn.jsdelivr.net', 'cdnjs.cloudflare.com', 'unpkg.com', 'fonts.googleapis.com', 'fonts.gstatic.com']);
 
 async function cdnFirst(req) {

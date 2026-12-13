@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '2.3.0';
+  const APP_VERSION = '2.4.0';
   const DISCLAIMER_VERSION = '1';
   const VQ = '?v=' + APP_VERSION;
   const $ = (s, r) => (r || document).querySelector(s);
@@ -16,37 +16,37 @@
   const MKEYWORDS = ['if', 'elseif', 'else', 'end', 'for', 'while', 'switch', 'case', 'otherwise', 'try', 'catch', 'function', 'return', 'break', 'continue', 'global', 'persistent'];
 
   const EXAMPLES = [
-    { file: 'gioi_thieu.m', title: 'Làm quen: ma trận, vòng lặp, hàm, đồ thị', desc: 'Các thao tác cơ bản trong 10 phút' },
-    { file: 'solow_ramsey.m', title: 'Solow & Ramsey: trạng thái dừng, sơ đồ pha, shooting', desc: 'fzero, ode45, quiver, đường k̇ = 0 và ċ = 0' },
-    { file: 'vfi_growth.m', title: 'Value Function Iteration: tăng trưởng ngẫu nhiên', desc: 'Tauchen, VFI vector hóa, hàm chính sách, mô phỏng' },
-    { file: 'rbc_klein.m', title: 'RBC tuyến tính hóa: giải bằng QZ (Klein 2000)', desc: 'fsolve trạng thái dừng, ordqz, IRF, mô men' },
-    { file: 'consumer_ge.m', title: 'Tối ưu & cân bằng tổng quát tĩnh', desc: 'fmincon, fsolve, fminsearch, Cournot, nền kinh tế trao đổi' },
-    { file: 'aiyagari.m', title: 'Aiyagari (1994): tiết kiệm phòng ngừa & cân bằng', desc: 'Hộ gia đình không đồng nhất, phân phối dừng, fzero theo lãi suất' },
-    { file: 'symbolic_growth.m', title: 'Tăng trưởng tân cổ điển bằng Symbolic Math', desc: 'syms, solve, jacobian, subs, latex: trạng thái dừng và tuyến tính hóa bằng biểu tượng' },
-    { file: 'rbc_dynare.mod', title: 'Dynare-mini: RBC có lao động (.mod)', desc: 'var/varexo/model/steady_state_model/shocks; steady, check, stoch_simul: IRF, mô men' },
-    { file: 'nk_dynare.mod', title: 'Dynare-mini: New Keynesian 3 phương trình', desc: 'model(linear), nguyên tắc Taylor và điều kiện Blanchard–Kahn' },
-    { file: 'ramsey_pf.mod', title: 'Dynare-mini: Ramsey perfect foresight', desc: 'initval/endval, cú sốc vĩnh viễn và tạm thời, perfect_foresight_solver, rplot' },
-    { file: 'bang_du_lieu.m', title: 'Bảng dữ liệu (table) và hồi quy theo công thức', desc: 'readtable, lọc/sắp xếp, groupsummary, fitlm(T, \'y ~ x1*x2 + nhom\')' },
-    { file: 'chuoi_thoi_gian.m', title: 'Chuỗi thời gian: datetime, VAR, ARIMA', desc: 'Trục thời gian theo quý, varm/estimate/irf/forecast, arima và khoảng dự báo' },
-    { file: 'uoc_luong_bayes.m', needs: ['nk_mo_phong.mod', 'nk_uoc_luong.mod'], title: 'Dynare-mini: ước lượng Bayes mô hình NK', desc: 'Mô phỏng dữ liệu, varobs, estimated_params, mode hậu nghiệm và Metropolis-Hastings' },
-    { file: 'nk_mo_phong.mod', title: 'Dynare-mini: NK để mô phỏng dữ liệu', desc: 'Dùng trong ví dụ ước lượng Bayes (tạo dữ liệu)' },
-    { file: 'nk_uoc_luong.mod', title: 'Dynare-mini: NK để ước lượng', desc: 'varobs, estimated_params, estimation(datafile=...)' },
-    { file: 'rbc_bac2.mod', title: 'Dynare-mini: RBC xấp xỉ bậc 2', desc: 'order=2: hiệu chỉnh rủi ro, hệ số bậc hai, IRF tổng quát, mô phỏng có pruning' },
-    { file: 'kiem_dinh.m', title: 'Kiểm định thống kê, nghiệm đơn vị và GARCH', desc: 'ttest2, ranksum, anova1, fitnlm, jbtest, adftest, kpsstest, archtest, garch; thử publish(\'kiem_dinh.m\')' },
-    { file: 'ramsey_bvp.m', title: 'Ramsey thời gian liên tục (bvp4c) và tối ưu toàn cục', desc: 'bvp4c/bvpinit/deval cho đường yên ngựa; MultiStart, particleswarm' },
-    { file: 'lap_trinh_doi_tuong.m', needs: ['MoHinhSolow.m'], title: 'Lập trình hướng đối tượng: lớp MoHinhSolow (classdef)', desc: 'properties, Dependent, methods, Static, lớp giá trị; lớp nằm trong MoHinhSolow.m' },
-    { file: 'MoHinhSolow.m', title: 'classdef MoHinhSolow', desc: 'Tệp định nghĩa lớp dùng trong ví dụ hướng đối tượng' },
-    { file: 'chinh_sach_toi_uu.m', needs: ['nk_ramsey.mod', 'nk_discretion.mod'], title: 'Chính sách tiền tệ tối ưu: cam kết và tùy nghi', desc: 'ramsey_policy, discretionary_policy, planner_objective; so sánh IRF' },
-    { file: 'nk_ramsey.mod', title: 'Dynare-mini: Ramsey (cam kết)', desc: 'planner_objective, ramsey_policy(planner_discount, instruments)' },
-    { file: 'nk_discretion.mod', title: 'Dynare-mini: chính sách tùy nghi', desc: 'discretionary_policy, conditional_variance_decomposition' },
-    { file: 'dong_lien_ket.m', title: 'Đồng liên kết, VECM, EGARCH, chuỗi Markov, bộ lọc chu kỳ', desc: 'jcitest, egcitest, vecm, egarch, dtmc, bkfilter, hfilter, yyaxis' },
-    { file: 'hoc_may.m', title: 'Học máy cho kinh tế: PCA, k-means, LASSO', desc: 'pca, kmeans, gscatter, lasso với CV, fillmissing, jsonencode' },
-    { file: 'dieu_khien_toi_uu.m', title: 'Điều khiển tối ưu: hàm truyền, LQR, biên ổn định', desc: 'tf, feedback, step, stepinfo, bode, margin, dlqr' },
-    { file: 'chuoi_va_so_nguyen.m', title: 'Kiểu string, số nguyên và deal', desc: 'mảng string, + nối chuỗi, split/join; int8/int32 bão hòa và làm tròn; [s.f] = deal(...)' },
-    { file: 'go_loi.m', title: 'Trình gỡ lỗi: breakpoint, K>>, Step, input', desc: 'Bấm lề trái để đặt breakpoint rồi Run; input() hỏi giá trị từ Command Window' },
-    { file: 'aiyagari_egm.m', title: 'Aiyagari bằng EGM và phân phối Young', desc: 'rouwenhorst, điểm lưới nội sinh, young_transition, markov_stationary, hệ số Gini; thử profile on' },
-    { file: 'zlb_occbin.mod', title: 'Dynare-mini: cận dưới lãi suất 0 (occbin)', desc: 'Phương trình có nhãn bind/relax, occbin_constraints, shocks(surprise), occbin_solver, occbin_graph' },
-    { file: 'huggett_hact.m', title: 'Huggett thời gian liên tục (Achdou–Moll, HACT)', desc: 'Ma trận thưa: spdiags, speye, A\\b, phân phối dừng A\'g = 0, spy' },
+    { file: 'gioi_thieu.m', title: 'Làm quen: ma trận, vòng lặp, hàm, đồ thị', desc: 'Các thao tác cơ bản trong 10 phút', title_en: 'Getting started: matrices, loops, functions, plots', desc_en: 'The basics in 10 minutes' },
+    { file: 'solow_ramsey.m', title: 'Solow & Ramsey: trạng thái dừng, sơ đồ pha, shooting', desc: 'fzero, ode45, quiver, đường k̇ = 0 và ċ = 0', title_en: 'Solow & Ramsey: steady state, phase diagram, shooting', desc_en: 'fzero, ode45, quiver, the k̇ = 0 and ċ = 0 loci' },
+    { file: 'vfi_growth.m', title: 'Value Function Iteration: tăng trưởng ngẫu nhiên', desc: 'Tauchen, VFI vector hóa, hàm chính sách, mô phỏng', title_en: 'Value function iteration: stochastic growth', desc_en: 'Tauchen, vectorized VFI, policy functions, simulation' },
+    { file: 'rbc_klein.m', title: 'RBC tuyến tính hóa: giải bằng QZ (Klein 2000)', desc: 'fsolve trạng thái dừng, ordqz, IRF, mô men', title_en: 'Linearized RBC solved with QZ (Klein 2000)', desc_en: 'fsolve for the steady state, ordqz, IRFs, moments' },
+    { file: 'consumer_ge.m', title: 'Tối ưu & cân bằng tổng quát tĩnh', desc: 'fmincon, fsolve, fminsearch, Cournot, nền kinh tế trao đổi', title_en: 'Optimization & static general equilibrium', desc_en: 'fmincon, fsolve, fminsearch, Cournot, an exchange economy' },
+    { file: 'aiyagari.m', title: 'Aiyagari (1994): tiết kiệm phòng ngừa & cân bằng', desc: 'Hộ gia đình không đồng nhất, phân phối dừng, fzero theo lãi suất', title_en: 'Aiyagari (1994): precautionary saving & equilibrium', desc_en: 'Heterogeneous households, stationary distribution, fzero on the interest rate' },
+    { file: 'symbolic_growth.m', title: 'Tăng trưởng tân cổ điển bằng Symbolic Math', desc: 'syms, solve, jacobian, subs, latex: trạng thái dừng và tuyến tính hóa bằng biểu tượng', title_en: 'Neoclassical growth with Symbolic Math', desc_en: 'syms, solve, jacobian, subs, latex: symbolic steady state and linearization' },
+    { file: 'rbc_dynare.mod', title: 'Dynare-mini: RBC có lao động (.mod)', desc: 'var/varexo/model/steady_state_model/shocks; steady, check, stoch_simul: IRF, mô men', title_en: 'Dynare-mini: RBC with labour (.mod)', desc_en: 'var/varexo/model/steady_state_model/shocks; steady, check, stoch_simul: IRFs, moments' },
+    { file: 'nk_dynare.mod', title: 'Dynare-mini: New Keynesian 3 phương trình', desc: 'model(linear), nguyên tắc Taylor và điều kiện Blanchard–Kahn', title_en: 'Dynare-mini: three-equation New Keynesian model', desc_en: 'model(linear), Taylor principle and the Blanchard–Kahn conditions' },
+    { file: 'ramsey_pf.mod', title: 'Dynare-mini: Ramsey perfect foresight', desc: 'initval/endval, cú sốc vĩnh viễn và tạm thời, perfect_foresight_solver, rplot', title_en: 'Dynare-mini: Ramsey under perfect foresight', desc_en: 'initval/endval, permanent and temporary shocks, perfect_foresight_solver, rplot' },
+    { file: 'bang_du_lieu.m', title: 'Bảng dữ liệu (table) và hồi quy theo công thức', desc: 'readtable, lọc/sắp xếp, groupsummary, fitlm(T, \'y ~ x1*x2 + nhom\')', title_en: 'Tables and formula regressions', desc_en: 'readtable, filtering/sorting, groupsummary, fitlm(T, \'y ~ x1*x2 + group\')' },
+    { file: 'chuoi_thoi_gian.m', title: 'Chuỗi thời gian: datetime, VAR, ARIMA', desc: 'Trục thời gian theo quý, varm/estimate/irf/forecast, arima và khoảng dự báo', title_en: 'Time series: datetime, VAR, ARIMA', desc_en: 'Quarterly time axis, varm/estimate/irf/forecast, arima with forecast intervals' },
+    { file: 'uoc_luong_bayes.m', needs: ['nk_mo_phong.mod', 'nk_uoc_luong.mod'], title: 'Dynare-mini: ước lượng Bayes mô hình NK', desc: 'Mô phỏng dữ liệu, varobs, estimated_params, mode hậu nghiệm và Metropolis-Hastings', title_en: 'Dynare-mini: Bayesian estimation of an NK model', desc_en: 'Simulated data, varobs, estimated_params, posterior mode and Metropolis–Hastings' },
+    { file: 'nk_mo_phong.mod', title: 'Dynare-mini: NK để mô phỏng dữ liệu', desc: 'Dùng trong ví dụ ước lượng Bayes (tạo dữ liệu)', title_en: 'Dynare-mini: NK model that simulates the data', desc_en: 'Used by the Bayesian estimation example (data generation)' },
+    { file: 'nk_uoc_luong.mod', title: 'Dynare-mini: NK để ước lượng', desc: 'varobs, estimated_params, estimation(datafile=...)', title_en: 'Dynare-mini: NK model to estimate', desc_en: 'varobs, estimated_params, estimation(datafile=...)' },
+    { file: 'rbc_bac2.mod', title: 'Dynare-mini: RBC xấp xỉ bậc 2', desc: 'order=2: hiệu chỉnh rủi ro, hệ số bậc hai, IRF tổng quát, mô phỏng có pruning', title_en: 'Dynare-mini: second-order RBC', desc_en: 'order=2: risk correction, second-order terms, generalized IRFs, pruned simulation' },
+    { file: 'kiem_dinh.m', title: 'Kiểm định thống kê, nghiệm đơn vị và GARCH', desc: 'ttest2, ranksum, anova1, fitnlm, jbtest, adftest, kpsstest, archtest, garch; thử publish(\'kiem_dinh.m\')', title_en: 'Statistical tests, unit roots and GARCH', desc_en: 'ttest2, ranksum, anova1, fitnlm, jbtest, adftest, kpsstest, archtest, garch; try publish(\'kiem_dinh.m\')' },
+    { file: 'ramsey_bvp.m', title: 'Ramsey thời gian liên tục (bvp4c) và tối ưu toàn cục', desc: 'bvp4c/bvpinit/deval cho đường yên ngựa; MultiStart, particleswarm', title_en: 'Continuous-time Ramsey (bvp4c) and global optimization', desc_en: 'bvp4c/bvpinit/deval for the saddle path; MultiStart, particleswarm' },
+    { file: 'lap_trinh_doi_tuong.m', needs: ['MoHinhSolow.m'], title: 'Lập trình hướng đối tượng: lớp MoHinhSolow (classdef)', desc: 'properties, Dependent, methods, Static, lớp giá trị; lớp nằm trong MoHinhSolow.m', title_en: 'Object-oriented programming: the MoHinhSolow class (classdef)', desc_en: 'properties, Dependent, methods, Static, value classes; the class is in MoHinhSolow.m' },
+    { file: 'MoHinhSolow.m', title: 'classdef MoHinhSolow', desc: 'Tệp định nghĩa lớp dùng trong ví dụ hướng đối tượng', title_en: 'classdef MoHinhSolow (Solow model class)', desc_en: 'Class definition used by the object-oriented example' },
+    { file: 'chinh_sach_toi_uu.m', needs: ['nk_ramsey.mod', 'nk_discretion.mod'], title: 'Chính sách tiền tệ tối ưu: cam kết và tùy nghi', desc: 'ramsey_policy, discretionary_policy, planner_objective; so sánh IRF', title_en: 'Optimal monetary policy: commitment and discretion', desc_en: 'ramsey_policy, discretionary_policy, planner_objective; IRF comparison' },
+    { file: 'nk_ramsey.mod', title: 'Dynare-mini: Ramsey (cam kết)', desc: 'planner_objective, ramsey_policy(planner_discount, instruments)', title_en: 'Dynare-mini: Ramsey policy (commitment)', desc_en: 'planner_objective, ramsey_policy(planner_discount, instruments)' },
+    { file: 'nk_discretion.mod', title: 'Dynare-mini: chính sách tùy nghi', desc: 'discretionary_policy, conditional_variance_decomposition', title_en: 'Dynare-mini: discretionary policy', desc_en: 'discretionary_policy, conditional_variance_decomposition' },
+    { file: 'dong_lien_ket.m', title: 'Đồng liên kết, VECM, EGARCH, chuỗi Markov, bộ lọc chu kỳ', desc: 'jcitest, egcitest, vecm, egarch, dtmc, bkfilter, hfilter, yyaxis', title_en: 'Cointegration, VECM, EGARCH, Markov chains, cycle filters', desc_en: 'jcitest, egcitest, vecm, egarch, dtmc, bkfilter, hfilter, yyaxis' },
+    { file: 'hoc_may.m', title: 'Học máy cho kinh tế: PCA, k-means, LASSO', desc: 'pca, kmeans, gscatter, lasso với CV, fillmissing, jsonencode', title_en: 'Machine learning for economics: PCA, k-means, LASSO', desc_en: 'pca, kmeans, gscatter, cross-validated lasso, fillmissing, jsonencode' },
+    { file: 'dieu_khien_toi_uu.m', title: 'Điều khiển tối ưu: hàm truyền, LQR, biên ổn định', desc: 'tf, feedback, step, stepinfo, bode, margin, dlqr', title_en: 'Optimal control: transfer functions, LQR, stability margins', desc_en: 'tf, feedback, step, stepinfo, bode, margin, dlqr' },
+    { file: 'chuoi_va_so_nguyen.m', title: 'Kiểu string, số nguyên và deal', desc: 'mảng string, + nối chuỗi, split/join; int8/int32 bão hòa và làm tròn; [s.f] = deal(...)', title_en: 'Strings, integers and deal', desc_en: 'string arrays, + concatenation, split/join; saturating int8/int32 and rounding; [s.f] = deal(...)' },
+    { file: 'go_loi.m', title: 'Trình gỡ lỗi: breakpoint, K>>, Step, input', desc: 'Bấm lề trái để đặt breakpoint rồi Run; input() hỏi giá trị từ Command Window', title_en: 'The debugger: breakpoints, K>>, Step, input', desc_en: 'Click the left margin to set a breakpoint, then Run; input() asks for a value in the Command Window' },
+    { file: 'aiyagari_egm.m', title: 'Aiyagari bằng EGM và phân phối Young', desc: 'rouwenhorst, điểm lưới nội sinh, young_transition, markov_stationary, hệ số Gini; thử profile on', title_en: 'Aiyagari with EGM and the Young distribution', desc_en: 'rouwenhorst, endogenous grid points, young_transition, markov_stationary, Gini; try profile on' },
+    { file: 'zlb_occbin.mod', title: 'Dynare-mini: cận dưới lãi suất 0 (occbin)', desc: 'Phương trình có nhãn bind/relax, occbin_constraints, shocks(surprise), occbin_solver, occbin_graph', title_en: 'Dynare-mini: the zero lower bound (occbin)', desc_en: 'bind/relax equation tags, occbin_constraints, shocks(surprise), occbin_solver, occbin_graph' },
+    { file: 'huggett_hact.m', title: 'Huggett thời gian liên tục (Achdou–Moll, HACT)', desc: 'Ma trận thưa: spdiags, speye, A\\b, phân phối dừng A\'g = 0, spy', title_en: 'Continuous-time Huggett (Achdou–Moll, HACT)', desc_en: 'Sparse matrices: spdiags, speye, A\\b, stationary distribution A\'g = 0, spy' },
   ];
 
   // ======================================================== state
@@ -103,7 +103,7 @@
     setPrompt(j.kind === 'pause' ? '' : '');
     setWaiting(true);
     const ta = cmdInputEl();
-    ta.placeholder = j.kind === 'pause' ? 'Nhấn Enter để tiếp tục…' : 'Nhập giá trị rồi nhấn Enter';
+    ta.placeholder = j.kind === 'pause' ? L('Nhấn Enter để tiếp tục…', 'Press Enter to continue…') : L('Nhập giá trị rồi nhấn Enter', 'Type a value and press Enter');
     ta.focus();
   }
   function answerInput(v) {
@@ -120,7 +120,7 @@
   state.bps = store.get('bps', {});
   state.bpcond = store.get('bpcond', {});
   state.dbIfErr = store.get('dbiferr', false);
-  function bpMarker(cond) { const d = document.createElement('div'); d.className = 'ml-bp-dot' + (cond ? ' cond' : ''); if (cond) d.dataset.cond = cond; d.title = cond ? 'Breakpoint có điều kiện: ' + cond + ' (nhấp phải để sửa, nhấp để bỏ)' : 'Breakpoint (bấm để bỏ; nhấp phải để đặt điều kiện)'; return d; }
+  function bpMarker(cond) { const d = document.createElement('div'); d.className = 'ml-bp-dot' + (cond ? ' cond' : ''); if (cond) d.dataset.cond = cond; d.title = cond ? L('Breakpoint có điều kiện: ', 'Conditional breakpoint: ') + cond + L(' (nhấp phải để sửa, nhấp để bỏ)', ' (right-click to edit, click to remove)') : L('Breakpoint (bấm để bỏ; nhấp phải để đặt điều kiện)', 'Breakpoint (click to remove; right-click to add a condition)'); return d; }
   function bpsJSON() {
     const o = {};
     for (const [n, l] of Object.entries(state.bps)) if (l.length) o[n] = l.map(x => (state.bpcond[n] && state.bpcond[n][x]) ? [x, state.bpcond[n][x]] : x);
@@ -132,9 +132,9 @@
     if (!t || t.kind !== 'file' || !t.name.endsWith('.m')) return;
     const n = t.name;
     const old = (state.bpcond[n] || {})[line + 1] || '';
-    const c = preset != null ? preset : prompt('Điều kiện dừng (biểu thức MATLAB, ví dụ k == 10 hoặc any(isnan(x))). Để trống: breakpoint thường.', old);
+    const c = preset != null ? preset : prompt(L('Điều kiện dừng (biểu thức MATLAB, ví dụ k == 10 hoặc any(isnan(x))). Để trống: breakpoint thường.', 'Stop condition (a MATLAB expression, e.g. k == 10 or any(isnan(x))). Leave empty for a plain breakpoint.'), old);
     if (c === null) return;
-    if (!cm.getLine(line).trim()) { appendOut('Không đặt được breakpoint ở dòng trống.\n', 'info'); return; }
+    if (!cm.getLine(line).trim()) { appendOut(L('Không đặt được breakpoint ở dòng trống.\n', 'A breakpoint cannot be set on an empty line.\n'), 'info'); return; }
     state.bpcond[n] = state.bpcond[n] || {};
     if (c.trim()) state.bpcond[n][line + 1] = c.trim(); else delete state.bpcond[n][line + 1];
     cm.setGutterMarker(line, 'ml-bp', bpMarker(c.trim()));
@@ -183,7 +183,7 @@
       while (l < cm.lineCount() && /^\s*(end|else|otherwise|catch|function\b.*|%.*|\.\.\..*)?\s*[;,]?\s*$/.test(cm.getLine(l)) && !/^\s*$/.test(cm.getLine(line))) l++;
       if (l < cm.lineCount() && l !== line) { line = l; info = cm.lineInfo(line); has = info.gutterMarkers && info.gutterMarkers['ml-bp']; }
     }
-    if (!has && !cm.getLine(line).trim()) { appendOut('Không đặt được breakpoint ở dòng trống.\n', 'info'); return; }
+    if (!has && !cm.getLine(line).trim()) { appendOut(L('Không đặt được breakpoint ở dòng trống.\n', 'A breakpoint cannot be set on an empty line.\n'), 'info'); return; }
     cm.setGutterMarker(line, 'ml-bp', has ? null : bpMarker());
     saveBps();
   }
@@ -205,7 +205,7 @@
       if (h) { cm.addLineClass(h, 'background', 'ml-dbline'); const a = document.createElement('div'); a.className = 'ml-dbarrow'; a.textContent = '➜'; cm.setGutterMarker(h, 'ml-lint', a); dbLineHandle = { h }; }
     }
     state.dbStack = j.stack || []; state.dbFrame = 0;
-    appendOut(j.reason === 'error' ? `Dừng vì lỗi ở ${j.file} dòng ${j.line} (dbstop if error). Xem biến ở dấu nhắc K>>; Continue hoặc Quit sẽ kết thúc với lỗi này.\n` : `Dừng ở ${j.file} dòng ${j.line}${j.fn && j.fn !== j.file.replace(/\.m$/, '').split('/').pop() ? ' (hàm ' + j.fn + ')' : ''}. Gõ lệnh ở dấu nhắc K>> hoặc dùng nút Continue / Step.\n`, 'info');
+    appendOut(j.reason === 'error' ? L(`Dừng vì lỗi ở ${j.file} dòng ${j.line} (dbstop if error). Xem biến ở dấu nhắc K>>; Continue hoặc Quit sẽ kết thúc với lỗi này.\n`, `Stopped on an error in ${j.file} at line ${j.line} (dbstop if error). Inspect variables at the K>> prompt; Continue or Quit ends with this error.\n`) : L(`Dừng ở ${j.file} dòng ${j.line}${j.fn && j.fn !== j.file.replace(/\.m$/, '').split('/').pop() ? ' (hàm ' + j.fn + ')' : ''}. Gõ lệnh ở dấu nhắc K>> hoặc dùng nút Continue / Step.\n`, `Stopped in ${j.file} at line ${j.line}${j.fn && j.fn !== j.file.replace(/\.m$/, '').split('/').pop() ? ' (function ' + j.fn + ')' : ''}. Type commands at the K>> prompt or use Continue / Step.\n`), 'info');
     try { renderWorkspace(JSON.parse(j.ws)); } catch (e) { /* */ }
     setPrompt('K>>'); setWaiting(true); renderDbgBar();
     cmdInputEl().focus();
@@ -238,19 +238,19 @@
     const nb = Object.values(state.bps).reduce((a, l) => a + l.length, 0) + (state.dbIfErr ? 1 : 0);
     if (state.debug) {
       const stk = state.dbStack || [];
-      const sel = stk.length > 1 ? `<label class="dbg-stk">Function Call Stack: <select id="dbg-stack">${stk.map((f, k) => `<option value="${k}"${k === (state.dbFrame || 0) ? ' selected' : ''}>${esc(f.fn)} (dòng ${f.line})</option>`).join('')}</select></label>` : '';
+      const sel = stk.length > 1 ? `<label class="dbg-stk">Function Call Stack: <select id="dbg-stack">${stk.map((f, k) => L(`<option value="${k}"${k === (state.dbFrame || 0) ? ' selected' : ''}>${esc(f.fn)} (dòng ${f.line})</option>`, `<option value="${k}"${k === (state.dbFrame || 0) ? ' selected' : ''}>${esc(f.fn)} (${L('dòng', 'line')} ${f.line})</option>`)).join('')}</select></label>` : '';
       bar.innerHTML = '<button data-dbg="cont" title="Continue (F5)">▶ Continue</button><button data-dbg="step" title="Step (F10)">↷ Step</button><button data-dbg="in" title="Step In (F11)">↓ Step In</button><button data-dbg="out" title="Step Out (Shift+F11)">↑ Step Out</button><button data-dbg="quit" title="Quit Debugging (Shift+F5)">■ Quit</button>' + sel;
     } else if (nb) {
-      bar.innerHTML = `<span class="dbg-n">● ${nb - (state.dbIfErr ? 1 : 0)} breakpoint${state.dbIfErr ? ' · dừng khi có lỗi' : ''}</span><button data-dbg="clear" title="Xóa mọi breakpoint">Xóa</button>`;
+      bar.innerHTML = `<span class="dbg-n">● ${nb - (state.dbIfErr ? 1 : 0)} breakpoint${state.dbIfErr ? L(' · dừng khi có lỗi', ' · stop on errors') : ''}</span><button data-dbg="clear" title="${L('Xóa mọi breakpoint', 'Clear all breakpoints')}">${L('Xóa', 'Clear')}</button>`;
     } else bar.innerHTML = '';
   }
 
   function startWorker() {
     state.ready = false;
-    setStatus('Đang khởi động bộ máy…', true);
-    worker = new Worker('js/worker.js' + VQ);
+    setStatus(L('Đang khởi động bộ máy…', 'Starting the engine…'), true);
+    worker = new Worker('js/worker.js' + VQ + '&lang=' + (window.ML_LANG || 'vi'));
     worker.onmessage = (ev) => onWorker(ev.data);
-    worker.onerror = (e) => { printErr('Lỗi bộ máy: ' + (e.message || e) + '\n'); };
+    worker.onerror = (e) => { printErr(L('Lỗi bộ máy: ', 'Engine error: ') + (e.message || e) + '\n'); };
   }
   function onWorker(m) {
     switch (m.type) {
@@ -266,8 +266,8 @@
         pump();
         break;
       case 'fatal':
-        setStatus('Không khởi động được bộ máy', false);
-        printErr('Không khởi động được bộ máy tính toán: ' + m.text + '\nHãy kiểm tra kết nối mạng (lần đầu cần tải khoảng 30 MB) rồi tải lại trang.\n');
+        setStatus(L('Không khởi động được bộ máy', 'The engine could not start'), false);
+        printErr(L('Không khởi động được bộ máy tính toán: ', 'The computing engine could not start: ') + m.text + L('\nHãy kiểm tra kết nối mạng (lần đầu cần tải khoảng 30 MB) rồi tải lại trang.\n', '\nCheck your internet connection (the first visit downloads about 30 MB) and reload the page.\n'));
         break;
       case 'out': appendOut(m.text, m.stream); break;
       case 'inputreq': onInputReq(JSON.parse(m.json)); break;
@@ -378,7 +378,7 @@
     state.busy = false;
     state.queue = [];
     setBusy(false);
-    appendOut('\nOperation terminated by user. (Bộ máy được khởi động lại — Workspace đã bị xóa.)\n', 'warn');
+    appendOut(L('\nOperation terminated by user. (Bộ máy được khởi động lại — Workspace đã bị xóa.)\n', '\nOperation terminated by user. (The engine was restarted; the Workspace was cleared.)\n'), 'warn');
     renderWorkspace([]);
     startWorker();
   }
@@ -527,7 +527,7 @@
     if (!/\.m$/.test(n)) n += '.m';
     if (!state.files[n]) { appendOut(`Error using publish\nFile '${n}' not found.\n\n`, 'err'); return; }
     if (!window.MPublish) { appendOut('Error using publish\nThe publish module did not load.\n\n', 'err'); return; }
-    appendOut('Đang xuất báo cáo, chạy từng section...\n');
+    appendOut(L('Đang xuất báo cáo, chạy từng section...\n', 'Publishing: running each section...\n'));
     const base = n.split('/').pop().replace(/\.m$/, '');
     try {
       const r = await MPublish.run({
@@ -537,7 +537,7 @@
         save: (path, html) => { state.files[path] = { text: html }; state.saved[path] = html; persistFile(path); renderFiles(); },
       });
       const url = URL.createObjectURL(new Blob([r.html], { type: 'text/html' }));
-      appendOut(`\nĐã tạo ${r.path} (mở trong tab mới; tải về từ cửa sổ Current Folder).\n\n`);
+      appendOut(L(`\nĐã tạo ${r.path} (mở trong tab mới; tải về từ cửa sổ Current Folder).\n\n`, `\nCreated ${r.path} (opened in a new tab; download it from the Current Folder).\n\n`));
       window.open(url, '_blank');
     } catch (e) {
       appendOut('Error using publish\n' + (e && e.message || e) + '\n\n', 'err');
@@ -576,7 +576,7 @@
   }
   function persistAll() {
     try { localStorage.setItem('mlweb.files', JSON.stringify(state.files)); return true; }
-    catch (e) { if (!state.quotaWarned) { state.quotaWarned = true; appendOut('Lưu ý: bộ nhớ trình duyệt đã đầy, các thay đổi tệp chỉ giữ trong phiên này. Hãy tải các tệp quan trọng về máy (chuột phải → Tải xuống).\n', 'warn'); } return false; }
+    catch (e) { if (!state.quotaWarned) { state.quotaWarned = true; appendOut(L('Lưu ý: bộ nhớ trình duyệt đã đầy, các thay đổi tệp chỉ giữ trong phiên này. Hãy tải các tệp quan trọng về máy (chuột phải → Tải xuống).\n', 'Note: browser storage is full; file changes are kept for this session only. Download important files (right-click → Download).\n'), 'warn'); } return false; }
   }
   function persistFile() { persistAll(); }
   function isScriptOrFunction(n) { return n.endsWith('.m'); }
@@ -591,7 +591,7 @@
   }
   function templateFor(name) {
     const fn = name.replace(/\.m$/, '');
-    return `function out = ${fn}(in)\n%${fn.toUpperCase()} Mô tả ngắn gọn hàm (dòng H1)\n%   out = ${fn}(in) ...\n\nout = in;\nend\n`;
+    return L(`function out = ${fn}(in)\n%${fn.toUpperCase()} Mô tả ngắn gọn hàm (dòng H1)\n%   out = ${fn}(in) ...\n\nout = in;\nend\n`, `function out = ${fn}(in)\n%${fn.toUpperCase()} One-line summary of the function (H1 line)\n%   out = ${fn}(in) ...\n\nout = in;\nend\n`);
   }
   function createFile(name, text) {
     state.files[name] = { text };
@@ -612,7 +612,7 @@
   }
   function saveAllDirty() { for (const n of Object.keys(state.docs)) if (isDirty(n)) saveFile(n); }
   function deleteFile(name) {
-    if (!confirm(`Xóa tệp "${name}" khỏi Current Folder?`)) return;
+    if (!confirm(L(`Xóa tệp "${name}" khỏi Current Folder?`, `Delete "${name}" from the Current Folder?`))) return;
     closeTabByName(name, true);
     delete state.files[name]; delete state.saved[name]; delete state.docs[name];
     persistAll(); state.fsVersion++;
@@ -620,10 +620,10 @@
     renderFiles();
   }
   function renameFile(name) {
-    const nn = prompt('Tên mới:', name);
+    const nn = prompt(L('Tên mới:', 'New name:'), name);
     if (!nn || nn === name) return;
-    if (!validName(nn)) { alert('Tên tệp không hợp lệ. Dùng chữ cái, số, dấu gạch dưới; bắt đầu bằng chữ cái; có đuôi .m/.csv/.txt.'); return; }
-    if (state.files[nn]) { alert('Đã có tệp trùng tên.'); return; }
+    if (!validName(nn)) { alert(L('Tên tệp không hợp lệ. Dùng chữ cái, số, dấu gạch dưới; bắt đầu bằng chữ cái; có đuôi .m/.csv/.txt.', 'Invalid file name. Use letters, digits and underscores, start with a letter, and end with .m/.csv/.txt.')); return; }
+    if (state.files[nn]) { alert(L('Đã có tệp trùng tên.', 'A file with that name already exists.')); return; }
     state.files[nn] = state.files[name]; state.saved[nn] = state.saved[name];
     if (state.docs[name]) { state.docs[nn] = state.docs[name]; delete state.docs[name]; }
     delete state.files[name]; delete state.saved[name];
@@ -662,7 +662,7 @@
     renderFiles();
   }
   async function openFolder() {
-    if (!window.showDirectoryPicker) { alert('Trình duyệt này chưa hỗ trợ mở thư mục trực tiếp. Hãy dùng Chrome hoặc Edge, hoặc dùng nút Open để tải tệp lên.'); return; }
+    if (!window.showDirectoryPicker) { alert(L('Trình duyệt này chưa hỗ trợ mở thư mục trực tiếp. Hãy dùng Chrome hoặc Edge, hoặc dùng nút Open để tải tệp lên.', 'This browser cannot open a folder directly. Use Chrome or Edge, or upload files with the Open button.')); return; }
     try {
       const dir = await window.showDirectoryPicker({ mode: 'readwrite' });
       state.dirHandle = dir;
@@ -685,14 +685,14 @@
       await walk(dir, '', 0);
       state.fsVersion++; persistAll(); renderFiles();
       $('#crumb-folder').textContent = dir.name;
-      appendOut(`Đã mở thư mục "${dir.name}" (${count} tệp). Khi bấm Save, tệp sẽ được ghi trực tiếp vào thư mục này.\n`, 'info');
-    } catch (e) { if (e.name !== 'AbortError') alert('Không mở được thư mục: ' + e.message); }
+      appendOut(L(`Đã mở thư mục "${dir.name}" (${count} tệp). Khi bấm Save, tệp sẽ được ghi trực tiếp vào thư mục này.\n`, `Opened the folder "${dir.name}" (${count} files). Save writes files directly into this folder.\n`), 'info');
+    } catch (e) { if (e.name !== 'AbortError') alert(L('Không mở được thư mục: ', 'Could not open the folder: ') + e.message); }
   }
   async function writeToDir(name, text) {
     try {
       const h = await state.dirHandle.getFileHandle(name, { create: true });
       const w = await h.createWritable(); await w.write(text); await w.close();
-    } catch (e) { appendOut('Không ghi được ' + name + ' vào thư mục: ' + e.message + '\n', 'warn'); }
+    } catch (e) { appendOut(L('Không ghi được ', 'Could not write ') + name + L(' vào thư mục: ', ' to the folder: ') + e.message + '\n', 'warn'); }
   }
 
   function fileIcon(n) {
@@ -709,7 +709,7 @@
       const pa = a.toLowerCase(), pb = b.toLowerCase();
       return pa.localeCompare(pb);
     });
-    if (!names.length) { box.innerHTML = '<div class="folder-hint">Thư mục trống. Bấm <b>New Script</b>, kéo-thả tệp .m/.csv vào đây, hoặc <b>Tải thư mục lên</b>.</div>'; return; }
+    if (!names.length) { box.innerHTML = L('<div class="folder-hint">Thư mục trống. Bấm <b>New Script</b>, kéo-thả tệp .m/.csv vào đây, hoặc <b>Tải thư mục lên</b>.</div>', '<div class="folder-hint">The folder is empty. Click <b>New Script</b>, drop .m/.csv files here, or use <b>Upload folder</b>.</div>'); return; }
     // build tree
     const tree = { dirs: {}, files: [] };
     for (const n of names) {
@@ -768,20 +768,20 @@
     for (const r of roots) state.openDirs.add(r);
     renderFiles();
     const rootList = [...roots];
-    appendOut(`<span class="help">Đã tải <b>${count}</b> tệp (${(bytes / 1024).toFixed(0)} KB) từ thư mục <code>${esc(rootList.join(', '))}</code>${skipped ? `; bỏ qua ${skipped} tệp không phải .m/.csv/.txt/.mat` : ''}. Để dùng các hàm trong thư mục, gõ <code>addpath(genpath('${esc(rootList[0] || '')}'))</code>.${ok ? '' : ' <b>Lưu ý:</b> thư mục quá lớn để lưu trong trình duyệt; các tệp vẫn dùng được trong phiên này nhưng sẽ mất khi tải lại trang.'}</span>`, 'html');
+    appendOut(L(`<span class="help">Đã tải <b>${count}</b> tệp (${(bytes / 1024).toFixed(0)} KB) từ thư mục <code>${esc(rootList.join(', '))}</code>${skipped ? `; bỏ qua ${skipped} tệp không phải .m/.csv/.txt/.mat` : ''}. Để dùng các hàm trong thư mục, gõ <code>addpath(genpath('${esc(rootList[0] || '')}'))</code>.${ok ? '' : ' <b>Lưu ý:</b> thư mục quá lớn để lưu trong trình duyệt; các tệp vẫn dùng được trong phiên này nhưng sẽ mất khi tải lại trang.'}</span>`, `<span class="help">Uploaded <b>${count}</b> files (${(bytes / 1024).toFixed(0)} KB) from <code>${esc(rootList.join(', '))}</code>${skipped ? `; skipped ${skipped} files that are not code or data` : ''}. To use its functions, type <code>addpath(genpath('${esc(rootList[0] || '')}'))</code>.${ok ? '' : ' <b>Note:</b> the folder is too large to keep in the browser; the files work in this session but are lost when the page reloads.'}</span>`), 'html');
   }
   function fileDetails(n) {
     const f = state.files[n];
-    if (!f && state.openDirs) { $('#filedetails').innerHTML = `<b>${esc(n)}</b> (thư mục)<br>addpath(genpath('${esc(n)}')) để dùng các hàm bên trong.`; return; }
+    if (!f && state.openDirs) { $('#filedetails').innerHTML = L(`<b>${esc(n)}</b> (thư mục)<br>addpath(genpath('${esc(n)}')) để dùng các hàm bên trong.`, `<b>${esc(n)}</b> (folder)<br>addpath(genpath('${esc(n)}')) to use the functions inside.`); return; }
     const box = $('#filedetails');
-    if (!f) { box.textContent = 'Chọn tệp để xem mô tả'; return; }
+    if (!f) { box.textContent = L('Chọn tệp để xem mô tả', 'Select a file to see its details'); return; }
     if (n.endsWith('.m')) {
       const text = f.text || '';
       const h1 = /^\s*(?:function[^\n]*\n)?\s*%+\s*([^\n]*)/.exec(text);
       const kind = isFunctionFile(text) ? 'Function' : 'Script';
-      box.innerHTML = `<b>${esc(n)}</b> (${kind})<br>${h1 ? esc(h1[1]) : '<i>Không có dòng mô tả</i>'}`;
-    } else if (n.endsWith('.mod')) box.innerHTML = `<b>${esc(n)}</b><br>Mô hình Dynare — bấm Run hoặc gõ dynare ${esc(n.split('/').pop().slice(0, -4))}`;
-    else box.innerHTML = `<b>${esc(n)}</b><br>${f.b64 != null ? (/\.mat$/i.test(n) ? 'Tệp nhị phân (.mat) — dùng load(\'' + esc(n) + '\')' : 'Tệp dữ liệu — dùng readtable(\'' + esc(n) + '\')') : (f.text || '').split('\n').length + ' dòng — dùng readmatrix(\'' + esc(n) + '\')'}`;
+      box.innerHTML = `<b>${esc(n)}</b> (${kind})<br>${h1 ? esc(h1[1]) : L('<i>Không có dòng mô tả</i>', '<i>No description line</i>')}`;
+    } else if (n.endsWith('.mod')) box.innerHTML = L(`<b>${esc(n)}</b><br>Mô hình Dynare — bấm Run hoặc gõ dynare ${esc(n.split('/').pop().slice(0, -4))}`, `<b>${esc(n)}</b><br>Dynare model: press Run or type dynare ${esc(n.split('/').pop().slice(0, -4))}`);
+    else box.innerHTML = `<b>${esc(n)}</b><br>${f.b64 != null ? (/\.mat$/i.test(n) ? L('Tệp nhị phân (.mat) — dùng load(\'', 'Binary file (.mat): use load(\'') + esc(n) + '\')' : L('Tệp dữ liệu — dùng readtable(\'', 'Data file: use readtable(\'') + esc(n) + '\')') : (f.text || '').split('\n').length + L(' dòng — dùng readmatrix(\'', ' lines: use readmatrix(\'') + esc(n) + '\')'}`;
   }
 
   // ======================================================== editor
@@ -944,7 +944,7 @@
   function activeTab() { return state.tabs[state.active] || null; }
   function openFile(name, line) {
     if (!state.files[name]) return;
-    if (!name.endsWith('.m') && !/\.(mod|csv|txt|dat|json)$/i.test(name)) { appendOut(`Tệp ${name} là tệp dữ liệu nhị phân. Dùng load('${name}') trong Command Window.\n`, 'info'); return; }
+    if (!name.endsWith('.m') && !/\.(mod|csv|txt|dat|json)$/i.test(name)) { appendOut(L(`Tệp ${name} là tệp dữ liệu nhị phân. Dùng load('${name}') trong Command Window.\n`, `${name} is a binary data file. Use load('${name}') or readtable('${name}') in the Command Window.\n`), 'info'); return; }
     if (!state.docs[name]) state.docs[name] = CodeMirror.Doc(state.files[name].text || '', name.endsWith('.m') ? 'matlab' : name.endsWith('.mod') ? 'dynare' : 'text/plain');
     let k = state.tabs.findIndex(t => t.kind === 'file' && t.name === name);
     if (k < 0) { state.tabs.push({ kind: 'file', name }); k = state.tabs.length - 1; }
@@ -977,7 +977,7 @@
     const t = state.tabs[k];
     if (!t) return;
     if (t.kind === 'file' && isDirty(t.name) && !force) {
-      const r = confirm(`Lưu thay đổi của ${t.name} trước khi đóng?\n\nOK = Lưu, Cancel = Bỏ thay đổi`);
+      const r = confirm(L(`Lưu thay đổi của ${t.name} trước khi đóng?\n\nOK = Lưu, Cancel = Bỏ thay đổi`, `Save changes to ${t.name} before closing?\n\nOK = Save, Cancel = Discard changes`));
       if (r) saveFile(t.name); else { delete state.docs[t.name]; }
     }
     state.tabs.splice(k, 1);
@@ -991,7 +991,7 @@
     box.innerHTML = state.tabs.map((t, k) => {
       const icon = t.kind === 'file' ? fileIcon(t.name) : 'v-mat';
       const dirty = t.kind === 'file' && isDirty(t.name);
-      return `<div class="doc-tab${k === state.active ? ' active' : ''}${dirty ? ' dirty' : ''}" data-tab="${k}" title="${esc(t.name)}"><svg viewBox="0 0 16 16"><use href="#${icon}"/></svg><span class="tn">${t.kind === 'live' ? 'Live: ' : ''}${esc(t.name.split('/').pop())}</span><button class="x" data-closetab="${k}" title="Đóng">×</button></div>`;
+      return `<div class="doc-tab${k === state.active ? ' active' : ''}${dirty ? ' dirty' : ''}" data-tab="${k}" title="${esc(t.name)}"><svg viewBox="0 0 16 16"><use href="#${icon}"/></svg><span class="tn">${t.kind === 'live' ? 'Live: ' : ''}${esc(t.name.split('/').pop())}</span><button class="x" data-closetab="${k}" title="${L('Đóng', 'Close')}">×</button></div>`;
     }).join('');
   }
   function saveActive() {
@@ -1003,19 +1003,19 @@
   function runActive() {
     if (state.debug) { dbCommand('cont'); return; }
     const t = activeTab();
-    if (!t || t.kind !== 'file') { appendOut('Hãy mở một script trong Editor trước khi bấm Run.\n', 'info'); return; }
+    if (!t || t.kind !== 'file') { appendOut(L('Hãy mở một script trong Editor trước khi bấm Run.\n', 'Open a script in the Editor before pressing Run.\n'), 'info'); return; }
     const name = t.name;
     if (name.endsWith('.mod')) {
       saveAllDirty();
       const mb = name.split('/').pop().slice(0, -4);
-      if (name.includes('/')) { printErr('Hãy đặt tệp .mod ở thư mục gốc của Current Folder để chạy dynare.\n'); return; }
+      if (name.includes('/')) { printErr(L('Hãy đặt tệp .mod ở thư mục gốc của Current Folder để chạy dynare.\n', 'Put the .mod file in the top level of the Current Folder to run dynare.\n')); return; }
       submit({ mode: 'command', code: 'dynare ' + mb, echo: '>> dynare ' + mb + '\n' });
       return;
     }
-    if (!name.endsWith('.m')) { appendOut('Chỉ chạy được tệp .m hoặc .mod (Dynare).\n', 'info'); return; }
+    if (!name.endsWith('.m')) { appendOut(L('Chỉ chạy được tệp .m hoặc .mod (Dynare).\n', 'Only .m files and .mod (Dynare) files can be run.\n'), 'info'); return; }
     saveAllDirty();
     const base = name.split('/').pop().slice(0, -2);
-    if (!/^[A-Za-z]\w*$/.test(base)) { printErr(`Tên tệp "${name}" không hợp lệ cho MATLAB: tên phải bắt đầu bằng chữ cái và chỉ gồm chữ, số, dấu gạch dưới (đổi tên tệp để chạy).\n`); return; }
+    if (!/^[A-Za-z]\w*$/.test(base)) { printErr(L(`Tên tệp "${name}" không hợp lệ cho MATLAB: tên phải bắt đầu bằng chữ cái và chỉ gồm chữ, số, dấu gạch dưới (đổi tên tệp để chạy).\n`, `The file name "${name}" is not a valid MATLAB name: it must start with a letter and contain only letters, digits and underscores (rename the file to run it).\n`)); return; }
     submit({ mode: 'script', code: currentText(name), name: base, path: name, echo: '>> ' + (name.includes('/') ? "run('" + name + "')" : base) + '\n' });
   }
   function currentSection() {
@@ -1069,11 +1069,11 @@
   }
   function updatePlotSel() {
     const sel = [...state.wsSel];
-    $('#plot-selected').innerHTML = sel.length ? 'Đã chọn: ' + sel.map(s => '<b>' + esc(s) + '</b>').join(', ') : 'Chọn biến trong Workspace<br>(Ctrl+click để chọn 2–3 biến)';
+    $('#plot-selected').innerHTML = sel.length ? L('Đã chọn: ', 'Selected: ') + sel.map(s => '<b>' + esc(s) + '</b>').join(', ') : L('Chọn biến trong Workspace<br>(Ctrl+click để chọn 2–3 biến)', 'Select variables in the Workspace<br>(Ctrl+click to select 2–3)');
   }
   function plotSelected(kind) {
     const sel = [...state.wsSel];
-    if (!sel.length) { appendOut('Hãy chọn biến trong Workspace trước (nhấp vào tên biến; Ctrl+click để chọn nhiều biến), rồi bấm loại đồ thị.\n', 'info'); return; }
+    if (!sel.length) { appendOut(L('Hãy chọn biến trong Workspace trước (nhấp vào tên biến; Ctrl+click để chọn nhiều biến), rồi bấm loại đồ thị.\n', 'Select variables in the Workspace first (click a name; Ctrl+click for several), then pick a plot type.\n'), 'info'); return; }
     const newfig = $('#plot-newfig').checked ? 'figure; ' : '';
     const cmd = `${newfig}${kind}(${sel.join(',')})`;
     submit({ mode: 'command', code: cmd, echo: '>> ' + cmd + '\n' });
@@ -1099,7 +1099,7 @@
     const t = activeTab();
     if (!t || t.kind !== 'var' || t.name !== name) return;
     const box = $('#var-view');
-    if (d.error) { box.innerHTML = `<div class="var-head">Biến <b>${esc(name)}</b> không còn trong Workspace.</div>`; return; }
+    if (d.error) { box.innerHTML = L(`<div class="var-head">Biến <b>${esc(name)}</b> không còn trong Workspace.</div>`, `<div class="var-head">The variable <b>${esc(name)}</b> is no longer in the Workspace.</div>`); return; }
     if (d.kind === 'text') { box.innerHTML = `<div class="var-head"><b>${esc(name)}</b></div><pre style="padding:8px 12px;font-family:var(--mono)">${esc(d.text)}</pre>`; return; }
     if (d.kind === 'structarr') {
       box.innerHTML = `<div class="var-head"><b>${esc(name)}</b> — ${esc(d.shape.join('×'))} struct array</div><table class="var-table"><thead><tr><th class="rh"></th>${d.fields.map(f => `<th>${esc(f)}</th>`).join('')}</tr></thead><tbody>${d.rows.map((r, i) => `<tr><th class="rh">${i + 1}</th>${r.map(v => `<td class="l">${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
@@ -1111,7 +1111,7 @@
     }
     const rows = d.rows;
     const nc = rows.length ? rows[0].length : 0;
-    let h = `<div class="var-head"><b>${esc(name)}</b> — ${esc(d.shape.join('×'))} ${d.kind === 'cell' ? 'cell' : d.kind === 'table' ? 'table' : ''}${d.truncated ? ' (chỉ hiển thị 1000 hàng × 200 cột đầu)' : ''}</div>`;
+    let h = `<div class="var-head"><b>${esc(name)}</b> — ${esc(d.shape.join('×'))} ${d.kind === 'cell' ? 'cell' : d.kind === 'table' ? 'table' : ''}${d.truncated ? L(' (chỉ hiển thị 1000 hàng × 200 cột đầu)', ' (showing the first 1000 rows × 200 columns)') : ''}</div>`;
     h += '<table class="var-table"><thead><tr><th class="rh"></th>';
     for (let j = 0; j < nc; j++) h += `<th>${d.colnames ? esc(d.colnames[j]) : j + 1}</th>`;
     h += '</tr></thead><tbody>';
@@ -1124,7 +1124,7 @@
   // ======================================================== 2.2: live view, history, variable editing, sharing, GitHub, zip
   function renderLive(t) {
     const box = $('#live-view');
-    const bar = `<div class="live-bar"><b>${esc(t.name)}</b><span>${t.running ? 'Đang chạy từng section…' : (t.html ? 'Kết quả của lần chạy gần nhất' : '')}</span><span style="flex:1"></span><button data-act="liverun"${t.running ? ' disabled' : ''}>Chạy lại</button><button data-act="liveopen"${t.html ? '' : ' disabled'}>Mở trong tab mới</button></div>`;
+    const bar = `<div class="live-bar"><b>${esc(t.name)}</b><span>${t.running ? L('Đang chạy từng section…', 'Running section by section…') : (t.html ? L('Kết quả của lần chạy gần nhất', 'Output of the latest run') : '')}</span><span style="flex:1"></span><button data-act="liverun"${t.running ? ' disabled' : ''}>${L('Chạy lại', 'Run again')}</button><button data-act="liveopen"${t.html ? '' : ' disabled'}>${L('Mở trong tab mới', 'Open in a new tab')}</button></div>`;
     box.innerHTML = bar;
     if (t.html) {
       const fr = document.createElement('iframe');
@@ -1134,8 +1134,8 @@
     }
   }
   async function liveView(n) {
-    if (!n || !/\.m$/.test(n) || !state.files[n]) { appendOut('Live View: hãy mở một script .m trong Editor trước.\n', 'info'); return; }
-    if (!window.MPublish) { appendOut('Live View: không tải được mô-đun publish.\n', 'err'); return; }
+    if (!n || !/\.m$/.test(n) || !state.files[n]) { appendOut(L('Live View: hãy mở một script .m trong Editor trước.\n', 'Live View: open a .m script in the Editor first.\n'), 'info'); return; }
+    if (!window.MPublish) { appendOut(L('Live View: không tải được mô-đun publish.\n', 'Live View: the publish module could not be loaded.\n'), 'err'); return; }
     let k = state.tabs.findIndex(x => x.kind === 'live' && x.name === n);
     if (k < 0) { state.tabs.push({ kind: 'live', name: n, html: '' }); k = state.tabs.length - 1; }
     const t = state.tabs[k];
@@ -1157,7 +1157,7 @@
     const box = $('#hist-list');
     if (!box) return;
     const H = state.hist.slice(-300);
-    box.innerHTML = `<div class="h-sess">%-- lịch sử lệnh (${H.length}) --%</div>` + H.map((c, i) => `<div class="h-item" data-h="${state.hist.length - H.length + i}" title="${esc(c)}">${esc(c)}</div>`).join('');
+    box.innerHTML = L(`<div class="h-sess">%-- lịch sử lệnh (${H.length}) --%</div>`, `<div class="h-sess">%-- command history (${H.length}) --%</div>`) + H.map((c, i) => `<div class="h-item" data-h="${state.hist.length - H.length + i}" title="${esc(c)}">${esc(c)}</div>`).join('');
     box.scrollTop = box.scrollHeight;
   }
   function initExtras() {
@@ -1212,14 +1212,14 @@
   const unb64u = (s) => { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const b = atob(s); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
   async function shareLink() {
     const t = activeTab();
-    if (!t || t.kind !== 'file') { appendOut('Chia sẻ link: hãy mở tệp cần chia sẻ trong Editor.\n', 'info'); return; }
-    if (typeof CompressionStream === 'undefined') { appendOut('Trình duyệt này chưa hỗ trợ nén (CompressionStream); hãy dùng Chrome, Edge hoặc Firefox mới.\n', 'err'); return; }
+    if (!t || t.kind !== 'file') { appendOut(L('Chia sẻ link: hãy mở tệp cần chia sẻ trong Editor.\n', 'Share link: open the file to share in the Editor.\n'), 'info'); return; }
+    if (typeof CompressionStream === 'undefined') { appendOut(L('Trình duyệt này chưa hỗ trợ nén (CompressionStream); hãy dùng Chrome, Edge hoặc Firefox mới.\n', 'This browser does not support compression (CompressionStream); use a recent Chrome, Edge or Firefox.\n'), 'err'); return; }
     const payload = JSON.stringify({ n: t.name.split('/').pop(), t: currentText(t.name) });
     const enc = b64u(await gz(payload, 'c'));
     const url = location.origin + location.pathname + '#code=' + enc;
-    if (url.length > 60000) { appendOut('Tệp quá dài để đưa vào một đường link (giới hạn khoảng 60 000 ký tự sau khi nén). Hãy gửi tệp .m trực tiếp.\n', 'err'); return; }
-    try { await navigator.clipboard.writeText(url); appendOut(`Đã sao chép link chia sẻ ${t.name} vào clipboard (${url.length} ký tự). Người nhận mở link sẽ thấy tệp trong Current Folder; code nằm trong link, không được tải lên máy chủ nào.\n`, 'info'); }
-    catch (e) { appendOut('Link chia sẻ (sao chép thủ công):\n' + url + '\n', 'info'); }
+    if (url.length > 60000) { appendOut(L('Tệp quá dài để đưa vào một đường link (giới hạn khoảng 60 000 ký tự sau khi nén). Hãy gửi tệp .m trực tiếp.\n', 'The file is too long for a link (about 60,000 characters after compression). Send the .m file instead.\n'), 'err'); return; }
+    try { await navigator.clipboard.writeText(url); appendOut(L(`Đã sao chép link chia sẻ ${t.name} vào clipboard (${url.length} ký tự). Người nhận mở link sẽ thấy tệp trong Current Folder; code nằm trong link, không được tải lên máy chủ nào.\n`, `Copied a share link for ${t.name} to the clipboard (${url.length} characters). Whoever opens it gets the file in their Current Folder; the code travels inside the link and is not uploaded to any server.\n`), 'info'); }
+    catch (e) { appendOut(L('Link chia sẻ (sao chép thủ công):\n', 'Share link (copy it by hand):\n') + url + '\n', 'info'); }
   }
   async function loadSharedFromHash() {
     const m = /#code=([A-Za-z0-9_-]+)/.exec(location.hash);
@@ -1233,30 +1233,30 @@
       if (!state.files[n]) { state.files[n] = { text: o.t }; state.saved[n] = o.t; state.fsVersion++; persistAll(); renderFiles(); }
       openFile(n);
       history.replaceState(null, '', location.pathname + location.search);
-      appendOut(`Đã mở ${n} từ link chia sẻ. Hãy đọc code trước khi chạy.\n`, 'info');
-    } catch (e) { appendOut('Không đọc được link chia sẻ (link bị cắt hoặc hỏng).\n', 'err'); }
+      appendOut(L(`Đã mở ${n} từ link chia sẻ. Hãy đọc code trước khi chạy.\n`, `Opened ${n} from a shared link. Read the code before you run it.\n`), 'info');
+    } catch (e) { appendOut(L('Không đọc được link chia sẻ (link bị cắt hoặc hỏng).\n', 'The shared link could not be read (it is cut or damaged).\n'), 'err'); }
   }
   function addImported(path, text) {
     path = path.split('/').map(seg => seg.replace(/[^\w.+@-]/g, '_')).join('/');
     state.files[path] = { text }; state.saved[path] = text;
   }
   async function openGithub() {
-    const s = prompt('Nhập kho GitHub công khai (vd. owner/repo, owner/repo/thu_muc hoặc link github.com/...):');
+    const s = prompt(L('Nhập kho GitHub công khai (vd. owner/repo, owner/repo/thu_muc hoặc link github.com/...):', 'Public GitHub repository (e.g. owner/repo, owner/repo/folder or a github.com/... link):'));
     if (!s) return;
     let m = /github\.com\/([\w.-]+)\/([\w.-]+)(?:\/tree\/([^/]+)\/?(.*))?/.exec(s) || /^\s*([\w.-]+)\/([\w.-]+)(?:\/(.*))?\s*$/.exec(s);
-    if (!m) { appendOut('Không hiểu địa chỉ kho GitHub.\n', 'err'); return; }
+    if (!m) { appendOut(L('Không hiểu địa chỉ kho GitHub.\n', 'That GitHub address was not understood.\n'), 'err'); return; }
     const owner = m[1], repo = m[2].replace(/\.git$/, '');
     let branch = m[4] !== undefined ? m[3] : null, sub = (m[4] !== undefined ? m[4] : m[3]) || '';
     sub = sub.replace(/^\/+|\/+$/g, '');
-    appendOut(`Đang đọc danh sách tệp của ${owner}/${repo}…\n`, 'info');
+    appendOut(L(`Đang đọc danh sách tệp của ${owner}/${repo}…\n`, `Reading the file list of ${owner}/${repo}…\n`), 'info');
     try {
-      if (!branch) { const r = await fetch(`https://api.github.com/repos/${owner}/${repo}`); if (!r.ok) throw new Error('không tìm thấy kho (hoặc kho riêng tư) — mã ' + r.status); branch = (await r.json()).default_branch; }
+      if (!branch) { const r = await fetch(`https://api.github.com/repos/${owner}/${repo}`); if (!r.ok) throw new Error(L('không tìm thấy kho (hoặc kho riêng tư) — mã ', 'repository not found (or private), code ') + r.status); branch = (await r.json()).default_branch; }
       const tr = await fetch(`https://api.github.com/repos/${owner}/${repo}/git/trees/${encodeURIComponent(branch)}?recursive=1`);
-      if (!tr.ok) throw new Error('không đọc được cây thư mục — mã ' + tr.status);
+      if (!tr.ok) throw new Error(L('không đọc được cây thư mục — mã ', 'could not read the file tree, code ') + tr.status);
       const tree = (await tr.json()).tree || [];
       const want = tree.filter(x => x.type === 'blob' && /\.(m|mod|csv|txt|json|dat|tsv|mat|xlsx|xlsm|dta)$/i.test(x.path) && (!sub || x.path.startsWith(sub + '/')) && x.size < 2e7);
-      if (!want.length) { appendOut('Không có tệp .m/.mod/.csv nào trong phần đã chọn.\n', 'err'); return; }
-      if (want.length > 300 && !confirm(`Kho có ${want.length} tệp phù hợp. Tải tất cả?`)) return;
+      if (!want.length) { appendOut(L('Không có tệp .m/.mod/.csv nào trong phần đã chọn.\n', 'No .m/.mod/.csv files in the chosen part.\n'), 'err'); return; }
+      if (want.length > 300 && !confirm(L(`Kho có ${want.length} tệp phù hợp. Tải tất cả?`, `The repository has ${want.length} matching files. Download all?`))) return;
       const root = repo + (sub ? '_' + sub.split('/').pop() : '');
       let k = 0;
       for (const f of want) {
@@ -1272,11 +1272,11 @@
         addImported(root + '/' + rel, await r.text()); k++;
       }
       state.fsVersion++; persistAll(); renderFiles();
-      appendOut(`Đã tải ${k} tệp vào thư mục ${root}/. Dùng cd('${root}') hoặc addpath(genpath('${root}')).\n`, 'info');
-    } catch (e) { appendOut('Mở từ GitHub thất bại: ' + (e && e.message || e) + '\n', 'err'); }
+      appendOut(L(`Đã tải ${k} tệp vào thư mục ${root}/. Dùng cd('${root}') hoặc addpath(genpath('${root}')).\n`, `Downloaded ${k} files into ${root}/. Use cd('${root}') or addpath(genpath('${root}')).\n`), 'info');
+    } catch (e) { appendOut(L('Mở từ GitHub thất bại: ', 'Opening from GitHub failed: ') + (e && e.message || e) + '\n', 'err'); }
   }
   function loadScript(url) {
-    return new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = url; sc.onload = res; sc.onerror = () => rej(new Error('không tải được ' + url)); document.head.appendChild(sc); });
+    return new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = url; sc.onload = res; sc.onerror = () => rej(new Error(L('không tải được ', 'could not load ') + url)); document.head.appendChild(sc); });
   }
   async function exportZip() {
     try {
@@ -1294,8 +1294,8 @@
       const name = `MATLAB_Drive_${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}.zip`;
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-      appendOut(`Đã tạo ${name} với ${k} tệp. Mở lại bằng "Mở tệp .zip…".\n`, 'info');
-    } catch (e) { appendOut('Không tạo được tệp zip: ' + (e && e.message || e) + '\n', 'err'); }
+      appendOut(L(`Đã tạo ${name} với ${k} tệp. Mở lại bằng "Mở tệp .zip…".\n`, `Created ${name} with ${k} files. Reopen it with "Open .zip…".\n`), 'info');
+    } catch (e) { appendOut(L('Không tạo được tệp zip: ', 'Could not create the zip file: ') + (e && e.message || e) + '\n', 'err'); }
   }
   function openZip() {
     const inp = document.createElement('input');
@@ -1314,8 +1314,8 @@
           const txt = await z.files[n].async('string'); if (txt.length > 5e6) { skipped++; continue; } addImported(root + '/' + n, txt); k++;
         }
         state.fsVersion++; persistAll(); renderFiles();
-        appendOut(`Đã giải nén ${k} tệp (.m, .mod, .mat, .xlsx, .dta, dữ liệu văn bản) vào thư mục ${root}/${skipped ? `; bỏ qua ${skipped} tệp quá lớn` : ''}. Các tệp khác (.pdf, ảnh, .do) không được nhập.\n`, 'info');
-      } catch (e) { appendOut('Không mở được tệp zip: ' + (e && e.message || e) + '\n', 'err'); }
+        appendOut(L(`Đã giải nén ${k} tệp (.m, .mod, .mat, .xlsx, .dta, dữ liệu văn bản) vào thư mục ${root}/${skipped ? `; bỏ qua ${skipped} tệp quá lớn` : ''}. Các tệp khác (.pdf, ảnh, .do) không được nhập.\n`, `Extracted ${k} files (.m, .mod, .mat, .xlsx, .dta, text data) into ${root}/${skipped ? `; skipped ${skipped} files that are too large` : ''}. Other files (.pdf, images, .do) are not imported.\n`), 'info');
+      } catch (e) { appendOut(L('Không mở được tệp zip: ', 'Could not open the zip file: ') + (e && e.message || e) + '\n', 'err'); }
     };
     inp.click();
   }
@@ -1365,7 +1365,7 @@
   function renderFigTabs() {
     $('#fig-tabs').innerHTML = state.figOrder.filter(id => !state.figs[id].float).map(id => {
       const f = state.figs[id].data;
-      return `<div class="doc-tab${id === state.activeFig ? ' active' : ''}" data-fig="${id}"><svg viewBox="0 0 16 16"><use href="#i-figure"/></svg><span>${esc(figTitle(f))}</span><button class="x" data-closefig="${id}" title="Đóng">×</button></div>`;
+      return `<div class="doc-tab${id === state.activeFig ? ' active' : ''}" data-fig="${id}"><svg viewBox="0 0 16 16"><use href="#i-figure"/></svg><span>${esc(figTitle(f))}</span><button class="x" data-closefig="${id}" title="${L('Đóng', 'Close')}">×</button></div>`;
     }).join('');
   }
   function showFig(id) {
@@ -1389,7 +1389,7 @@
     win.className = 'fig-float';
     const n = document.querySelectorAll('.fig-float').length;
     win.style.left = (120 + 30 * n) + 'px'; win.style.top = (110 + 30 * n) + 'px';
-    win.innerHTML = `<div class="fh"><span class="ttl">${esc(figTitle(F.data))}</span><span><button data-dock="${id}" title="Gắn lại vào khung Figures">⇲</button><button data-png="${id}" title="Lưu PNG">PNG</button><button data-closefig="${id}" title="Đóng">✕</button></span></div><div class="fb"></div>`;
+    win.innerHTML = L(`<div class="fh"><span class="ttl">${esc(figTitle(F.data))}</span><span><button data-dock="${id}" title="Gắn lại vào khung Figures">⇲</button><button data-png="${id}" title="Lưu PNG">PNG</button><button data-closefig="${id}" title="Đóng">✕</button></span></div><div class="fb"></div>`, `<div class="fh"><span class="ttl">${esc(figTitle(F.data))}</span><span><button data-dock="${id}" title="Dock into the Figures pane">⇲</button><button data-png="${id}" title="Save PNG">PNG</button><button data-closefig="${id}" title="Close">✕</button></span></div><div class="fb"></div>`);
     document.body.appendChild(win);
     win.querySelector('.fb').appendChild(F.panel);
     F.panel.style.visibility = 'visible';
@@ -1435,7 +1435,7 @@
   // ======================================================== help
   function printHelp(name) {
     if (!name) {
-      appendOut(`<span class="help"><b>Trợ giúp.</b> Gõ <code>help tên_hàm</code> (vd. <code>help fsolve</code>) để xem cú pháp, hoặc <a href="#" data-act="helpbrowser">mở danh sách hàm</a>. Có ${state.builtins.length} hàm được hỗ trợ.</span>`, 'html');
+      appendOut(L(`<span class="help"><b>Trợ giúp.</b> Gõ <code>help tên_hàm</code> (vd. <code>help fsolve</code>) để xem cú pháp, hoặc <a href="#" data-act="helpbrowser">mở danh sách hàm</a>. Có ${state.builtins.length} hàm được hỗ trợ.</span>`, `<span class="help"><b>Help.</b> Type <code>help name</code> (e.g. <code>help fsolve</code>) for the syntax, or <a href="#" data-act="helpbrowser">open the function list</a>. ${state.builtins.length} functions are supported.</span>`), 'html');
       return;
     }
     const h = MHelp[name];
@@ -1445,23 +1445,23 @@
       let i = 0; if (/^\s*function/.test(lines[0])) i = 1;
       const doc = [];
       while (i < lines.length && /^\s*%/.test(lines[i])) { doc.push(lines[i].replace(/^\s*%\s?/, '')); i++; }
-      appendOut('\n' + (doc.length ? doc.map(l => ' ' + l).join('\n') : ` ${name}.m không có chú thích mô tả.`) + '\n\n');
+      appendOut('\n' + (doc.length ? doc.map(l => ' ' + l).join('\n') : L(` ${name}.m không có chú thích mô tả.`, ` ${name}.m has no help comments.`)) + '\n\n');
       return;
     }
     if (h) {
-      appendOut(`<span class="help"><b><code>${esc(name)}</code></b> — ${esc(h[0])}<br>Cú pháp: <code>${esc(h[1])}</code><br>${esc(h[2])}</span>`, 'html');
+      appendOut(L(`<span class="help"><b><code>${esc(name)}</code></b> — ${esc(h[0])}<br>Cú pháp: <code>${esc(h[1])}</code><br>${esc(h[2])}</span>`, `<span class="help"><b><code>${esc(name)}</code></b> — ${esc(h[0])}<br>Syntax: <code>${esc(h[1])}</code><br>${esc(h[2])}</span>`), 'html');
     } else if (state.builtins.includes(name)) {
-      appendOut(`<span class="help"><b><code>${esc(name)}</code></b> được hỗ trợ trong trình mô phỏng. Cú pháp giống MATLAB; xem tài liệu MathWorks để biết chi tiết.</span>`, 'html');
+      appendOut(L(`<span class="help"><b><code>${esc(name)}</code></b> được hỗ trợ trong trình mô phỏng. Cú pháp giống MATLAB; xem tài liệu MathWorks để biết chi tiết.</span>`, `<span class="help"><b><code>${esc(name)}</code></b> is supported by the simulator with the usual MATLAB syntax; see the MathWorks documentation for details.</span>`), 'html');
     } else {
-      appendOut(`<span class="help"><b><code>${esc(name)}</code></b> chưa được hỗ trợ trong trình mô phỏng (hoặc không phải hàm MATLAB). <a href="#" data-act="helpbrowser">Xem danh sách hàm được hỗ trợ</a>.</span>`, 'html');
+      appendOut(L(`<span class="help"><b><code>${esc(name)}</code></b> chưa được hỗ trợ trong trình mô phỏng (hoặc không phải hàm MATLAB). <a href="#" data-act="helpbrowser">Xem danh sách hàm được hỗ trợ</a>.</span>`, `<span class="help"><b><code>${esc(name)}</code></b> is not supported by the simulator (or is not a MATLAB function). <a href="#" data-act="helpbrowser">See the supported functions</a>.</span>`), 'html');
     }
   }
   function openHelpBrowser(query) {
     const cats = {};
     for (const [k, v] of Object.entries(MHelp)) (cats[v[0]] = cats[v[0]] || []).push(k);
     const other = state.builtins.filter(b => !MHelp[b]);
-    const html = `<div class="help-layout"><div class="help-cats"><input id="help-q" placeholder="Tìm hàm…" value="${esc(query || '')}"><div id="help-list"></div></div><div class="help-main" id="help-main"></div></div>`;
-    showModal('Trợ giúp — các hàm được hỗ trợ', html);
+    const html = `<div class="help-layout"><div class="help-cats"><input id="help-q" placeholder="${L('Tìm hàm…', 'Find a function…')}" value="${esc(query || '')}"><div id="help-list"></div></div><div class="help-main" id="help-main"></div></div>`;
+    showModal(L('Trợ giúp — các hàm được hỗ trợ', 'Help: supported functions'), html);
     const renderList = (q) => {
       q = (q || '').toLowerCase();
       let h = '';
@@ -1470,20 +1470,21 @@
         if (f.length) h += `<div class="cat">${esc(c)}</div>` + f.map(n => `<span class="fnlink" data-fn="${n}">${n}</span>`).join('');
       }
       const o = other.filter(n => !q || n.toLowerCase().includes(q));
-      if (o.length) h += `<div class="cat">Các hàm khác (${o.length})</div>` + o.map(n => `<span class="fnlink" data-fn="${n}">${n}</span>`).join('');
-      $('#help-list').innerHTML = h || '<i>Không tìm thấy.</i>';
+      if (o.length) h += L(`<div class="cat">Các hàm khác (${o.length})</div>`, `<div class="cat">Other functions (${o.length})</div>`) + o.map(n => `<span class="fnlink" data-fn="${n}">${n}</span>`).join('');
+      $('#help-list').innerHTML = h || L('<i>Không tìm thấy.</i>', '<i>Nothing found.</i>');
     };
     const showFn = (n) => {
       const h = MHelp[n];
       $('#help-main').innerHTML = h
-        ? `<div class="fnname">${esc(n)}</div><p><i>${esc(h[0])}</i></p><table><tr><td><b>Cú pháp</b></td><td><code>${esc(h[1])}</code></td></tr><tr><td><b>Mô tả</b></td><td>${esc(h[2])}</td></tr></table><p style="margin-top:12px;color:#6B7280">Gõ <code>help ${esc(n)}</code> trong Command Window để xem nhanh.</p>`
-        : `<div class="fnname">${esc(n)}</div><p>Hàm được hỗ trợ với cú pháp như MATLAB. Xem tài liệu MathWorks để biết đầy đủ các dạng gọi.</p>`;
+        ? `<div class="fnname">${esc(n)}</div><p><i>${esc(h[0])}</i></p><table><tr><td><b>${L('Cú pháp', 'Syntax')}</b></td><td><code>${esc(h[1])}</code></td></tr><tr><td><b>${L('Mô tả', 'Description')}</b></td><td>${esc(h[2])}</td></tr></table><p style="margin-top:12px;color:#6B7280">${L(`Gõ <code>help ${esc(n)}</code> trong Command Window để xem nhanh.`, `Type <code>help ${esc(n)}</code> in the Command Window for a quick look.`)}</p>`
+        : L(`<div class="fnname">${esc(n)}</div><p>Hàm được hỗ trợ với cú pháp như MATLAB. Xem tài liệu MathWorks để biết đầy đủ các dạng gọi.</p>`, `<div class="fnname">${esc(n)}</div><p>Supported with the usual MATLAB syntax. See the MathWorks documentation for every calling form.</p>`);
     };
     $('#help-q').addEventListener('input', (e) => renderList(e.target.value));
     $('#help-list').addEventListener('click', (e) => { const f = e.target.closest('[data-fn]'); if (f) showFn(f.dataset.fn); });
     renderList(query);
     if (query && (MHelp[query] || state.builtins.includes(query))) showFn(query);
-    else $('#help-main').innerHTML = `<p>Trình mô phỏng hỗ trợ <b>${state.builtins.length || 'hơn 500'}</b> hàm MATLAB phổ biến cho mô hình lý thuyết: đại số tuyến tính, tối ưu hóa (<code>fsolve</code>, <code>fmincon</code>, <code>fminsearch</code>), phương trình vi phân (<code>ode45</code>), nội suy, thống kê, cell/struct, đồ thị 2D/3D.</p><p>Chọn một hàm ở cột trái để xem cú pháp.</p><div class="warnbox">Kết quả số được tính bằng NumPy/SciPy, nên có thể khác MATLAB ở chữ số thập phân cuối, ở số ngẫu nhiên <code>randn</code>, và ở các thuật toán lặp (fmincon, fsolve) khi bài toán có nhiều nghiệm.</div>`;
+    else $('#help-main').innerHTML = L(`<p>Trình mô phỏng hỗ trợ <b>${state.builtins.length || 'hơn 500'}</b> hàm MATLAB phổ biến cho mô hình lý thuyết: đại số tuyến tính, tối ưu hóa (<code>fsolve</code>, <code>fmincon</code>, <code>fminsearch</code>), phương trình vi phân (<code>ode45</code>), nội suy, thống kê, cell/struct, đồ thị 2D/3D.</p><p>Chọn một hàm ở cột trái để xem cú pháp.</p><div class="warnbox">Kết quả số được tính bằng NumPy/SciPy, nên có thể khác MATLAB ở chữ số thập phân cuối, ở số ngẫu nhiên <code>randn</code>, và ở các thuật toán lặp (fmincon, fsolve) khi bài toán có nhiều nghiệm.</div>`,
+      `<p>The simulator supports <b>${state.builtins.length || 'more than 500'}</b> common MATLAB-language functions for theory models: linear algebra, optimization (<code>fsolve</code>, <code>fmincon</code>, <code>fminsearch</code>), differential equations (<code>ode45</code>), interpolation, statistics, cells and structs, 2-D and 3-D graphics.</p><p>Pick a function on the left to see its syntax.</p><div class="warnbox">Numbers are computed with NumPy/SciPy, so they can differ from MATLAB in the last digits, in <code>randn</code> random numbers, and in iterative algorithms (fmincon, fsolve) when a problem has several solutions.</div>`);
   }
 
   // ======================================================== modals
@@ -1493,26 +1494,42 @@
     $('#modal').classList.remove('hidden');
   }
   function closeModal() { $('#modal').classList.add('hidden'); }
-  const DISCLAIMER = `<div class="warnbox"><b>Miễn trừ trách nhiệm.</b> MATLAB Web chỉ là <b>trình mô phỏng MATLAB</b>, xây dựng để <b>phục vụ các nhà nghiên cứu và người học</b>. Đây không phải MATLAB® của MathWorks và <b>không thay thế được MATLAB thật</b>. Mọi kết quả <b>chỉ mang tính tham khảo</b>: thuật toán số, số ngẫu nhiên và cách xử lý một số trường hợp có thể khác MATLAB. Người dùng tự chịu trách nhiệm khi đưa kết quả vào nghiên cứu, luận án hay công bố; trang web không chịu trách nhiệm về bất kỳ sai lệch nào. Với kết quả cần công bố, hãy chạy lại bằng MATLAB hoặc GNU Octave.</div>`;
+  const DISCLAIMER = L(`<div class="warnbox"><b>Miễn trừ trách nhiệm.</b> MATLAB Web là <b>trình mô phỏng miễn phí, phi thương mại</b> chạy mã viết bằng ngôn ngữ MATLAB, xây dựng để <b>phục vụ giảng dạy, học tập và nghiên cứu</b>. Đây không phải MATLAB® của MathWorks, <b>không liên kết và không được MathWorks bảo trợ</b>, và <b>không thay thế được MATLAB thật</b>. Mọi kết quả <b>chỉ mang tính tham khảo</b>: thuật toán số, số ngẫu nhiên và cách xử lý một số trường hợp có thể khác MATLAB. Người dùng tự chịu trách nhiệm khi đưa kết quả vào nghiên cứu, luận án hay công bố; trang web không chịu trách nhiệm về bất kỳ sai lệch nào. Với kết quả cần công bố, hãy chạy lại bằng MATLAB hoặc GNU Octave.</div>`,
+    `<div class="warnbox"><b>Disclaimer.</b> MATLAB Web is a <b>free, non-commercial simulator</b> that runs code written in the MATLAB language, built for <b>teaching, learning and research</b>. It is not MATLAB® from MathWorks, it is <b>not affiliated with or endorsed by MathWorks</b>, and it is <b>not a substitute for MATLAB</b>. All results are <b>for reference only</b>: numerical algorithms, random numbers and some edge cases can differ from MATLAB. You are responsible for any result you use in research, a thesis or a publication; the site accepts no liability for differences. Rerun results you publish in MATLAB or GNU Octave.</div>`);
+  const TM_NOTE = L('MATLAB® là thương hiệu đã đăng ký của The MathWorks, Inc. Trang này là công cụ học tập độc lập, phi thương mại, không liên kết và không được MathWorks bảo trợ; tên MATLAB chỉ dùng để mô tả ngôn ngữ mà trình mô phỏng chạy được.',
+    'MATLAB® is a registered trademark of The MathWorks, Inc. This site is an independent, non-commercial learning tool, not affiliated with or endorsed by MathWorks; the name MATLAB is used only to describe the language the simulator runs.');
   function showAbout() {
-    showModal('Giới thiệu & miễn trừ trách nhiệm', `
-      <p><b>MATLAB Web</b> là trình mô phỏng môi trường MATLAB chạy hoàn toàn trên trình duyệt, phục vụ các nhà nghiên cứu, nghiên cứu sinh và học viên làm mô hình lý thuyết kinh tế (tăng trưởng, DSGE, quy hoạch động, cân bằng tổng quát) khi chưa có giấy phép MATLAB.</p>
+    showModal(L('Giới thiệu & miễn trừ trách nhiệm', 'About & disclaimer'), L(`
+      <p><b>MATLAB Web</b> là trình mô phỏng chạy mã ngôn ngữ MATLAB hoàn toàn trên trình duyệt, phục vụ giảng dạy, học tập và nghiên cứu: các nhà nghiên cứu, nghiên cứu sinh và học viên làm mô hình lý thuyết kinh tế (tăng trưởng, DSGE, quy hoạch động, cân bằng tổng quát, tác nhân không đồng nhất) khi chưa có giấy phép MATLAB.</p>
       ${DISCLAIMER}
       <h4>Cách hoạt động</h4>
-      <p>Mã MATLAB được dịch sang Python rồi chạy bằng <b>NumPy/SciPy</b> trong trình duyệt qua Pyodide (WebAssembly). Các thuật toán số là các thư viện đã được kiểm chứng lâu năm: MINPACK (fsolve), LAPACK (đại số tuyến tính, QZ), Dormand–Prince (ode45), Brent (fzero), Nelder–Mead (fminsearch), SLSQP (fmincon). Mã và dữ liệu không rời khỏi máy của bạn.</p>
+      <p>Mã MATLAB được dịch sang Python rồi chạy bằng <b>NumPy/SciPy/SymPy</b> trong trình duyệt qua Pyodide (WebAssembly). Các thuật toán số là các thư viện đã được kiểm chứng lâu năm: MINPACK (fsolve), LAPACK (đại số tuyến tính, QZ), Dormand–Prince (ode45), Brent (fzero), Nelder–Mead (fminsearch), SLSQP (fmincon). Mã và dữ liệu không rời khỏi máy của bạn.</p>
       <h4>Khác biệt chính so với MATLAB</h4>
       <ul>
         <li><code>rand</code> cho cùng chuỗi số với MATLAB sau <code>rng(seed)</code>; <code>randn</code> thì khác (MATLAB dùng Ziggurat).</li>
-        <li>Chưa hỗ trợ: mảng struct (<code>s(2).x</code>), lớp/đối tượng (classdef), kiểu số nguyên thật (int32 trả về double), Symbolic Toolbox, Simulink, Dynare.</li>
+        <li>Dynare-mini chỉ là một phần của Dynare: nghiệm bậc 1 và 2, ước lượng Bayes, occbin, GMM; chưa có bậc 3 và identification.</li>
+        <li>Chưa có: Simulink, App Designer, mảng nhiều hơn 2 chiều cho mọi hàm, tệp .mlx.</li>
         <li>Vòng lặp vô hướng chậm hơn MATLAB (không có JIT): nên vector hóa (xem ví dụ VFI).</li>
-        <li>Nút Stop khởi động lại bộ máy nên Workspace sẽ bị xóa.</li>
       </ul>
-      <p style="color:#6B7280">MATLAB® là thương hiệu đã đăng ký của The MathWorks, Inc. Trang này không liên kết với MathWorks. Phiên bản ${APP_VERSION}.</p>
-      <div class="btnrow"><button class="btn primary" data-act="closemodal">Đóng</button></div>`);
+      <p style="color:#6B7280">${TM_NOTE} Phiên bản ${APP_VERSION}.</p>
+      <div class="btnrow"><button class="btn primary" data-act="closemodal">Đóng</button></div>`, `
+      <p><b>MATLAB Web</b> runs code written in the MATLAB language entirely in your browser, for teaching, learning and research: for researchers, PhD students and students who build economic theory models (growth, DSGE, dynamic programming, general equilibrium, heterogeneous agents) without a MATLAB licence.</p>
+      ${DISCLAIMER}
+      <h4>How it works</h4>
+      <p>MATLAB code is translated to Python and run with <b>NumPy/SciPy/SymPy</b> in the browser through Pyodide (WebAssembly). The numerical routines are long-tested libraries: MINPACK (fsolve), LAPACK (linear algebra, QZ), Dormand–Prince (ode45), Brent (fzero), Nelder–Mead (fminsearch), SLSQP (fmincon). Your code and data never leave your computer.</p>
+      <h4>Main differences from MATLAB</h4>
+      <ul>
+        <li><code>rand</code> gives the same numbers as MATLAB after <code>rng(seed)</code>; <code>randn</code> does not (MATLAB uses the Ziggurat method).</li>
+        <li>Dynare-mini covers part of Dynare: first- and second-order solutions, Bayesian estimation, occbin, GMM; no third order or identification.</li>
+        <li>Not available: Simulink, App Designer, .mlx files, and N-dimensional arrays in every function.</li>
+        <li>Scalar loops are slower than in MATLAB (no JIT compiler): vectorize where you can (see the VFI example).</li>
+      </ul>
+      <p style="color:#6B7280">${TM_NOTE} Version ${APP_VERSION}.</p>
+      <div class="btnrow"><button class="btn primary" data-act="closemodal">Close</button></div>`));
   }
   function showQuickstart(first) {
-    showModal(first ? 'Chào mừng đến với MATLAB Web' : 'Hướng dẫn nhanh', `
-      <p>Giao diện được thiết kế giống MATLAB để bạn chuyển sang MATLAB thật dễ dàng:</p>
+    showModal(first ? L('Chào mừng đến với MATLAB Web', 'Welcome to MATLAB Web') : L('Hướng dẫn nhanh', 'Quick start'), L(`
+      <p>Giao diện được thiết kế giống môi trường MATLAB để bạn chuyển sang MATLAB thật dễ dàng:</p>
       <ul>
         <li><b>Current Folder</b> (trái): các tệp của bạn, được lưu trong trình duyệt. Nhấp đúp để mở; chuột phải để chạy, đổi tên, tải về.</li>
         <li><b>Editor</b> (giữa trên): soạn script <code>.m</code>. <kbd>F5</kbd> chạy cả tệp, <kbd>Ctrl</kbd>+<kbd>Enter</kbd> chạy section hiện tại (các đoạn bắt đầu bằng <code>%%</code>), <kbd>F9</kbd> chạy đoạn đang chọn.</li>
@@ -1522,10 +1539,24 @@
       </ul>
       <h4>Bắt đầu</h4>
       <p>Mở <b>HOME → Ví dụ</b> và chọn <i>Làm quen</i> hoặc một mô hình (Solow–Ramsey, VFI, RBC, Aiyagari), rồi bấm <b>Run</b>.</p>
-      <p>Lần đầu mở trang, trình duyệt cần tải bộ máy tính toán (~30 MB), những lần sau sẽ nhanh hơn nhờ cache.</p>
+      <p>Lần đầu mở trang, trình duyệt cần tải bộ máy tính toán (~30 MB), những lần sau sẽ nhanh hơn nhờ cache. Nút <b>EN</b> ở góc trên bên phải chuyển sang tiếng Anh.</p>
       ${DISCLAIMER}
-      ${first ? '<label class="ackrow"><input type="checkbox" id="ack-disclaimer"> Tôi hiểu đây là trình mô phỏng, kết quả chỉ mang tính tham khảo và không thay thế được MATLAB thật.</label>' : ''}
-      <div class="btnrow"><button class="btn" data-act="openexample" data-file="gioi_thieu.m" ${first ? 'disabled' : ''}>Mở ví dụ Làm quen</button><button class="btn primary" data-act="${first ? 'ackdisclaimer' : 'closemodal'}" ${first ? 'disabled' : ''}>Đã hiểu</button></div>`);
+      ${first ? '<label class="ackrow"><input type="checkbox" id="ack-disclaimer"> Tôi hiểu đây là trình mô phỏng phục vụ học tập, kết quả chỉ mang tính tham khảo và không thay thế được MATLAB thật.</label>' : ''}
+      <div class="btnrow"><button class="btn" data-act="openexample" data-file="gioi_thieu.m" ${first ? 'disabled' : ''}>Mở ví dụ Làm quen</button><button class="btn primary" data-act="${first ? 'ackdisclaimer' : 'closemodal'}" ${first ? 'disabled' : ''}>Đã hiểu</button></div>`, `
+      <p>The interface follows the layout of the MATLAB desktop, so moving to real MATLAB later is easy:</p>
+      <ul>
+        <li><b>Current Folder</b> (left): your files, stored in the browser. Double-click to open; right-click to run, rename or download.</li>
+        <li><b>Editor</b> (top middle): write <code>.m</code> scripts. <kbd>F5</kbd> runs the file, <kbd>Ctrl</kbd>+<kbd>Enter</kbd> runs the current section (blocks starting with <code>%%</code>), <kbd>F9</kbd> runs the selection.</li>
+        <li><b>Command Window</b> (bottom middle): type a command and press <kbd>Enter</kbd>. <kbd>↑</kbd>/<kbd>↓</kbd> recall earlier commands, <kbd>Tab</kbd> completes names. Type <code>help fsolve</code> for help.</li>
+        <li><b>Workspace</b> (right): your variables. Double-click one to open it as a table; select variables and use the <b>PLOTS</b> tab for a quick plot.</li>
+        <li><b>Figures</b>: plots open as tabs next to the Editor; zoom, rotate in 3-D, save as PNG or undock them.</li>
+      </ul>
+      <h4>Getting started</h4>
+      <p>Open <b>HOME → Examples</b>, pick <i>Getting started</i> or a model (Solow–Ramsey, VFI, RBC, Aiyagari), then press <b>Run</b>.</p>
+      <p>On the first visit the browser downloads the engine (about 30 MB); later visits are faster thanks to the cache. The <b>VI</b> button at the top right switches to Vietnamese.</p>
+      ${DISCLAIMER}
+      ${first ? '<label class="ackrow"><input type="checkbox" id="ack-disclaimer"> I understand this is a learning simulator: results are for reference only and it is not a substitute for MATLAB.</label>' : ''}
+      <div class="btnrow"><button class="btn" data-act="openexample" data-file="gioi_thieu.m" ${first ? 'disabled' : ''}>Open the Getting started example</button><button class="btn primary" data-act="${first ? 'ackdisclaimer' : 'closemodal'}" ${first ? 'disabled' : ''}>I understand</button></div>`));
     if (first) {
       const cb = $('#ack-disclaimer');
       cb.addEventListener('change', () => { $$('#modal-body .btnrow .btn').forEach(b => { b.disabled = !cb.checked; }); });
@@ -1534,30 +1565,32 @@
     store.set('seen', APP_VERSION);
   }
   function showShortcuts() {
-    showModal('Phím tắt', `<table>
-      <tr><td><kbd>F5</kbd></td><td>Chạy script (Run)</td></tr>
-      <tr><td><kbd>Ctrl</kbd>+<kbd>Enter</kbd></td><td>Chạy section hiện tại</td></tr>
-      <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd></td><td>Chạy section và chuyển xuống section kế</td></tr>
-      <tr><td><kbd>F9</kbd></td><td>Chạy đoạn đang chọn (hoặc dòng hiện tại)</td></tr>
-      <tr><td><kbd>Ctrl</kbd>+<kbd>C</kbd> (khi đang chạy)</td><td>Dừng chương trình</td></tr>
-      <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Lưu tệp</td></tr>
-      <tr><td><kbd>Ctrl</kbd>+<kbd>N</kbd></td><td>Script mới</td></tr>
-      <tr><td><kbd>Ctrl</kbd>+<kbd>R</kbd> / <kbd>Ctrl</kbd>+<kbd>T</kbd></td><td>Comment / Uncomment</td></tr>
-      <tr><td><kbd>Ctrl</kbd>+<kbd>I</kbd></td><td>Thụt lề tự động</td></tr>
-      <tr><td><kbd>Ctrl</kbd>+<kbd>F</kbd> / <kbd>Ctrl</kbd>+<kbd>G</kbd></td><td>Tìm / Đi tới dòng</td></tr>
-      <tr><td><kbd>Ctrl</kbd>+<kbd>0</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>0</kbd></td><td>Chuyển tới Command Window / Editor</td></tr>
-      <tr><td><kbd>↑</kbd> <kbd>↓</kbd> (Command Window)</td><td>Lịch sử lệnh (gõ vài ký tự rồi ↑ để lọc)</td></tr>
-      <tr><td><kbd>Tab</kbd> (Command Window)</td><td>Gợi ý tên biến/hàm</td></tr>
-    </table><div class="btnrow"><button class="btn primary" data-act="closemodal">Đóng</button></div>`);
+    const rows = [
+      ['<kbd>F5</kbd>', 'Chạy script (Run)', 'Run the script'],
+      ['<kbd>Ctrl</kbd>+<kbd>Enter</kbd>', 'Chạy section hiện tại', 'Run the current section'],
+      ['<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd>', 'Chạy section và chuyển xuống section kế', 'Run the section and move to the next'],
+      ['<kbd>F9</kbd>', 'Chạy đoạn đang chọn (hoặc dòng hiện tại)', 'Run the selection (or the current line)'],
+      ['<kbd>Ctrl</kbd>+<kbd>C</kbd> ' + L('(khi đang chạy)', '(while running)'), 'Dừng chương trình', 'Stop the program'],
+      ['<kbd>Ctrl</kbd>+<kbd>S</kbd>', 'Lưu tệp', 'Save the file'],
+      ['<kbd>Ctrl</kbd>+<kbd>N</kbd>', 'Script mới', 'New script'],
+      ['<kbd>Ctrl</kbd>+<kbd>R</kbd> / <kbd>Ctrl</kbd>+<kbd>T</kbd>', 'Comment / Uncomment', 'Comment / Uncomment'],
+      ['<kbd>Ctrl</kbd>+<kbd>I</kbd>', 'Thụt lề tự động', 'Smart indent'],
+      ['<kbd>Ctrl</kbd>+<kbd>F</kbd> / <kbd>Ctrl</kbd>+<kbd>G</kbd>', 'Tìm / Đi tới dòng', 'Find / Go to line'],
+      ['<kbd>Ctrl</kbd>+<kbd>0</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>0</kbd>', 'Chuyển tới Command Window / Editor', 'Go to the Command Window / Editor'],
+      ['<kbd>F5</kbd> <kbd>F10</kbd> <kbd>F11</kbd> ' + L('(khi dừng ở breakpoint)', '(at a breakpoint)'), 'Continue / Step / Step In', 'Continue / Step / Step In'],
+      ['<kbd>↑</kbd> <kbd>↓</kbd> (Command Window)', 'Lịch sử lệnh (gõ vài ký tự rồi ↑ để lọc)', 'Command history (type a few letters, then ↑ to filter)'],
+      ['<kbd>Tab</kbd>', 'Gợi ý tên biến, hàm, trường của struct (s.<Tab>)', 'Complete variable, function and struct field names (s.<Tab>)'],
+    ];
+    showModal(L('Phím tắt', 'Keyboard shortcuts'), '<table>' + rows.map(r => `<tr><td>${r[0]}</td><td>${esc(L(r[1], r[2]))}</td></tr>`).join('') + `</table><div class="btnrow"><button class="btn primary" data-act="closemodal">${L('Đóng', 'Close')}</button></div>`);
   }
 
   // ======================================================== examples
   function renderExamplesMenu() {
-    $('#menu-examples').innerHTML = EXAMPLES.map(e => `<div data-act="openexample" data-file="${e.file}"><b>${esc(e.title)}</b><small>${esc(e.desc)} — ${e.file}</small></div>`).join('');
+    $('#menu-examples').innerHTML = EXAMPLES.map(e => `<div data-act="openexample" data-file="${e.file}"><b>${esc(L(e.title, e.title_en))}</b><small>${esc(L(e.desc, e.desc_en))} — ${e.file}</small></div>`).join('');
   }
   async function fetchExample(file) {
-    const r = await fetch('examples/' + file + VQ);
-    if (!r.ok) throw new Error('không tải được ' + file);
+    const r = await fetch('examples/' + (window.ML_LANG === 'en' ? 'en/' : '') + file + VQ);
+    if (!r.ok) throw new Error(L('không tải được ', 'could not load ') + file);
     return r.text();
   }
   async function openExample(file) {
@@ -1567,8 +1600,8 @@
       const ex = EXAMPLES.find(e => e.file === file);
       for (const dep of (ex && ex.needs) || []) if (!state.files[dep]) createFile(dep, await fetchExample(dep));
       openFile(file);
-      appendOut(`Đã mở ví dụ ${file}. Bấm Run (F5) để chạy cả tệp, hoặc Ctrl+Enter để chạy từng section.\n`, 'info');
-    } catch (e) { printErr('Lỗi: ' + e.message + '\n'); }
+      appendOut(L(`Đã mở ví dụ ${file}. Bấm Run (F5) để chạy cả tệp, hoặc Ctrl+Enter để chạy từng section.\n`, `Opened the example ${file}. Press Run (F5) to run the whole file, or Ctrl+Enter to run one section at a time.\n`), 'info');
+    } catch (e) { printErr(L('Lỗi: ', 'Error: ') + e.message + '\n'); }
   }
   async function seedExamples() {
     for (const e of EXAMPLES) {
@@ -1599,7 +1632,7 @@
       case 'newfunction': closeMenus(); newScript(true); break;
       case 'newmenu': toggleMenu('menu-new'); break;
       case 'examplesmenu': toggleMenu('menu-examples'); break;
-      case 'examplesmenu2': showModal('Mô hình mẫu', EXAMPLES.map(e => `<p><a href="#" data-act="openexample" data-file="${e.file}"><b>${esc(e.title)}</b></a><br><span style="color:#6B7280">${esc(e.desc)} — <code>${e.file}</code></span></p>`).join('')); break;
+      case 'examplesmenu2': showModal(L('Mô hình mẫu', 'Example models'), EXAMPLES.map(e => `<p><a href="#" data-act="openexample" data-file="${e.file}"><b>${esc(L(e.title, e.title_en))}</b></a><br><span style="color:#6B7280">${esc(L(e.desc, e.desc_en))} — <code>${e.file}</code></span></p>`).join('')); break;
       case 'openexample': openExample(el.dataset.file); break;
       case 'open': case 'import': $('#file-input').click(); break;
       case 'openfolder': openFolder(); break;
@@ -1616,13 +1649,13 @@
       case 'clearcmd': clearCmd(); break;
       case 'closefigs': runCommand('close all'); break;
       case 'clearworkspace': runCommand('clear'); break;
-      case 'saveworkspace': { const n = prompt('Lưu Workspace vào tệp:', 'workspace.mat'); if (n) runCommand(`save('${n.replace(/'/g, '')}')`); break; }
+      case 'saveworkspace': { const n = prompt(L('Lưu Workspace vào tệp:', 'Save the Workspace to file:'), 'workspace.mat'); if (n) runCommand(`save('${n.replace(/'/g, '')}')`); break; }
       case 'comment': commentSel(true); break;
       case 'uncomment': commentSel(false); break;
       case 'indent': smartIndent(); break;
       case 'find': cm.execCommand('findPersistent'); break;
       case 'gotoline': cm.execCommand('jumpToLine'); break;
-      case 'insertsection': { const c = cm.getCursor(); cm.replaceRange('\n%% Section mới\n', { line: c.line, ch: cm.getLine(c.line).length }); cm.focus(); break; }
+      case 'insertsection': { const c = cm.getCursor(); cm.replaceRange(L('\n%% Section mới\n', '\n%% New section\n'), { line: c.line, ch: cm.getLine(c.line).length }); cm.focus(); break; }
       case 'helpbrowser': closeMenus(); openHelpBrowser(''); break;
       case 'quickstart': showQuickstart(false); break;
       case 'about': showAbout(); break;
@@ -1647,7 +1680,7 @@
       case 'maxeditor': { const p = $('#pane-cmd'); p.classList.toggle('hidden'); $('.splitter.h').classList.toggle('hidden'); cm.refresh(); resizeFigs(); break; }
       case 'foldermenu': {
         const r = el.getBoundingClientRect();
-        ctxMenu(r.left, r.bottom, [['Script mới', () => newScript(false)], ['Function mới', () => newScript(true)], ['Tải tệp lên…', () => $('#file-input').click()], ['Tải thư mục lên…', () => $('#folder-input').click()], ['Mở thư mục trên máy… (Chrome/Edge)', openFolder], '-', ['Khôi phục các ví dụ mẫu', seedExamples]]);
+        ctxMenu(r.left, r.bottom, [[L('Script mới', 'New script'), () => newScript(false)], [L('Function mới', 'New function'), () => newScript(true)], [L('Tải tệp lên…', 'Upload files…'), () => $('#file-input').click()], [L('Tải thư mục lên…', 'Upload folder…'), () => $('#folder-input').click()], [L('Mở thư mục trên máy… (Chrome/Edge)', 'Open a folder on this computer… (Chrome/Edge)'), openFolder], '-', [L('Khôi phục các ví dụ mẫu', 'Restore the example files'), seedExamples]]);
         break;
       }
     }
@@ -1745,18 +1778,18 @@
       const dd = e.target.closest('[data-dir]');
       if (dd) {
         const k = dd.dataset.dir;
-        ctxMenu(e.clientX, e.clientY, [['Thêm vào path (addpath)', () => runCommand(`addpath('${k}')`)], ['Thêm cả thư mục con (addpath(genpath))', () => runCommand(`addpath(genpath('${k}'))`)], ['Bỏ khỏi path (rmpath)', () => runCommand(`rmpath(genpath('${k}'))`)], '-',
-          ['Xóa thư mục', () => { const ks = Object.keys(state.files).filter(n => n.startsWith(k + '/')); if (!confirm(`Xóa thư mục "${k}" (${ks.length} tệp)?`)) return; for (const n of ks) { closeTabByName(n, true); delete state.files[n]; delete state.saved[n]; delete state.docs[n]; } state.fsVersion++; persistAll(); renderFiles(); }]]);
+        ctxMenu(e.clientX, e.clientY, [[L('Thêm vào path (addpath)', 'Add to path (addpath)'), () => runCommand(`addpath('${k}')`)], [L('Thêm cả thư mục con (addpath(genpath))', 'Add with subfolders (addpath(genpath))'), () => runCommand(`addpath(genpath('${k}'))`)], [L('Bỏ khỏi path (rmpath)', 'Remove from path (rmpath)'), () => runCommand(`rmpath(genpath('${k}'))`)], '-',
+          [L('Xóa thư mục', 'Delete folder'), () => { const ks = Object.keys(state.files).filter(n => n.startsWith(k + '/')); if (!confirm(L(`Xóa thư mục "${k}" (${ks.length} tệp)?`, `Delete the folder "${k}" (${ks.length} files)?`))) return; for (const n of ks) { closeTabByName(n, true); delete state.files[n]; delete state.saved[n]; delete state.docs[n]; } state.fsVersion++; persistAll(); renderFiles(); }]]);
         return;
       }
-      if (!f) { ctxMenu(e.clientX, e.clientY, [['Script mới', () => newScript(false)], ['Function mới', () => newScript(true)], ['Tải tệp lên…', () => $('#file-input').click()]]); return; }
+      if (!f) { ctxMenu(e.clientX, e.clientY, [[L('Script mới', 'New script'), () => newScript(false)], [L('Function mới', 'New function'), () => newScript(true)], [L('Tải tệp lên…', 'Upload files…'), () => $('#file-input').click()]]); return; }
       const n = f.dataset.file;
-      const items = [['Mở', () => openFile(n)]];
-      if (n.endsWith('.m') && !isFunctionFile(state.files[n].text)) items.push(['Chạy', () => { openFile(n); runActive(); }]);
-      if (/\.(csv|txt|dat)$/i.test(n)) items.push(['Nhập vào Workspace (readmatrix)', () => runCommand(`${n.replace(/\.\w+$/, '').replace(/\W/g, '_')} = readmatrix('${n}');`)]);
-      if (/\.mat$/i.test(n)) items.push(['Nạp vào Workspace (load)', () => runCommand(`load('${n}')`)]);
-      if (/\.(xlsx|xlsm|dta|csv)$/i.test(n)) items.push(['Đọc thành bảng (readtable)', () => runCommand(`T = readtable('${n}')`)]);
-      items.push('-', ['Đổi tên…', () => renameFile(n)], ['Tải xuống', () => downloadFile(n)], ['Xóa', () => deleteFile(n)]);
+      const items = [[L('Mở', 'Open'), () => openFile(n)]];
+      if (n.endsWith('.m') && !isFunctionFile(state.files[n].text)) items.push([L('Chạy', 'Run'), () => { openFile(n); runActive(); }]);
+      if (/\.(csv|txt|dat)$/i.test(n)) items.push([L('Nhập vào Workspace (readmatrix)', 'Import to the Workspace (readmatrix)'), () => runCommand(`${n.replace(/\.\w+$/, '').replace(/\W/g, '_')} = readmatrix('${n}');`)]);
+      if (/\.mat$/i.test(n)) items.push([L('Nạp vào Workspace (load)', 'Load into the Workspace (load)'), () => runCommand(`load('${n}')`)]);
+      if (/\.(xlsx|xlsm|dta|csv)$/i.test(n)) items.push([L('Đọc thành bảng (readtable)', 'Read as a table (readtable)'), () => runCommand(`T = readtable('${n}')`)]);
+      items.push('-', [L('Đổi tên…', 'Rename…'), () => renameFile(n)], [L('Tải xuống', 'Download'), () => downloadFile(n)], [L('Xóa', 'Delete'), () => deleteFile(n)]);
       ctxMenu(e.clientX, e.clientY, items);
     });
     fl.addEventListener('dragover', (e) => { e.preventDefault(); });
@@ -1778,8 +1811,8 @@
       const r = e.target.closest('[data-var]'); if (!r) return;
       e.preventDefault();
       const n = r.dataset.var;
-      ctxMenu(e.clientX, e.clientY, [['Mở dạng bảng', () => openVar(n)], ['Hiển thị trong Command Window', () => runCommand(n)], ['plot(' + n + ')', () => runCommand(`figure; plot(${n})`)], '-',
-        ['Lưu ra tệp .mat', () => runCommand(`save('${n}.mat','${n}')`)], ['Xóa biến', () => runCommand(`clear ${n}`)]]);
+      ctxMenu(e.clientX, e.clientY, [[L('Mở dạng bảng', 'Open as a table'), () => openVar(n)], [L('Hiển thị trong Command Window', 'Display in the Command Window'), () => runCommand(n)], ['plot(' + n + ')', () => runCommand(`figure; plot(${n})`)], '-',
+        [L('Lưu ra tệp .mat', 'Save to a .mat file'), () => runCommand(`save('${n}.mat','${n}')`)], [L('Xóa biến', 'Clear variable'), () => runCommand(`clear ${n}`)]]);
     });
     // command window
     const ta = cmdInputEl();
@@ -1868,7 +1901,7 @@
     store.set('drafts', {});
     if (!state.tabs.length) activateTab(-1);
     renderTabs();
-    appendOut(`<span class="help"><b>MATLAB Web</b> — trình mô phỏng MATLAB phục vụ các nhà nghiên cứu. <b>Kết quả chỉ mang tính tham khảo, không thay thế được MATLAB thật</b> (<a href="#" data-act="about">chi tiết</a>). Gõ <code>help</code> để xem trợ giúp.</span>`, 'html');
+    appendOut(L(`<span class="help"><b>MATLAB Web</b> — trình mô phỏng MATLAB phục vụ các nhà nghiên cứu. <b>Kết quả chỉ mang tính tham khảo, không thay thế được MATLAB thật</b> (<a href="#" data-act="about">chi tiết</a>). Gõ <code>help</code> để xem trợ giúp.</span>`, `<span class="help"><b>MATLAB Web</b>: a free simulator for MATLAB-language code, for teaching and learning. <b>Results are for reference only; it is not MATLAB® and not affiliated with MathWorks</b> (<a href="#" data-act="about">details</a>). Type <code>help</code> for help.</span>`), 'html');
     renderHist();
     initExtras();
     await registerSync();

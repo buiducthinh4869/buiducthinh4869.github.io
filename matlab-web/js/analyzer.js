@@ -176,7 +176,8 @@
       if (badge) {
         const e = issues.filter(i => i.sev === 'error').length, w = issues.filter(i => i.sev !== 'error').length;
         badge.className = 'ml-badge ' + (e ? 'ml-badge-error' : w ? 'ml-badge-warning' : 'ml-badge-ok');
-        badge.title = e ? `${e} lỗi cú pháp, ${w} cảnh báo — bấm để tới vấn đề tiếp theo` : w ? `${w} cảnh báo (Code Analyzer) — bấm để tới cảnh báo tiếp theo` : 'Code Analyzer: không phát hiện vấn đề';
+        const LL = (typeof window !== 'undefined' && window.L) ? window.L : ((vi) => vi);
+        badge.title = e ? LL(`${e} lỗi cú pháp, ${w} cảnh báo — bấm để tới vấn đề tiếp theo`, `${e} syntax errors, ${w} warnings: click to go to the next one`) : w ? LL(`${w} cảnh báo (Code Analyzer) — bấm để tới cảnh báo tiếp theo`, `${w} warnings (Code Analyzer): click to go to the next one`) : LL('Code Analyzer: không phát hiện vấn đề', 'Code Analyzer: no problems found');
         badge.textContent = e ? `✖ ${e}` + (w ? ` ⚠ ${w}` : '') : w ? `⚠ ${w}` : '✓';
       }
     };

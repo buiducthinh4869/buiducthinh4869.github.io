@@ -194,6 +194,12 @@
     else if (vn > 0) t += T.t("ex_rk", { n: T.cname(act()), r: vn + 1, v: T.pct(vr.s, vr.s < 0.01 ? 2 : 1) });
     sumEl.textContent = t;
   }
+  // year ticks at least 40 px apart (a four-digit year is about 28 px wide): first and last year always, an even step from the first
+  function yTicks(a, b, w) {
+    var n = Math.max(1, Math.floor(w / 40)), st = [1, 2, 4, 5, 10].find(function (k) { return (b - a) / k <= n; }) || 10, v = [a];
+    for (var y = a + st; y < b; y += st) if ((y - a) / (b - a) * w >= 40 && (b - y) / (b - a) * w >= 40) v.push(y);
+    v.push(b); return v;
+  }
   function drawLine(se) {
     var W = Math.max(260, side.clientWidth || 300), H = 190, m = { l: 44, r: 138, t: 22, b: 26 };
     var s = d3.select(lineSvg).attr("width", W).attr("height", H).attr("viewBox", "0 0 " + W + " " + H); s.selectAll("*").remove();
@@ -201,7 +207,7 @@
     var vals = se.cs.reduce(function (a, c) { return a.concat(se[c]); }, se.rest.slice()).map(function (q) { return q[1]; }).filter(function (v) { return v > 0; });
     var lo = Math.max(1e-4, (d3.min(vals) || 0.001) * 0.7), x = d3.scaleLinear().domain([Pn.a, Math.max(Pn.b, Pn.a + 1)]).range([m.l, W - m.r]);
     var yv = d3.scaleLog().domain([lo, 1]).range([H - m.b, m.t]).clamp(true);
-    s.append("g").attr("class", "th-lax").attr("transform", "translate(0," + (H - m.b) + ")").call(d3.axisBottom(x).ticks(Math.min(6, Pn.b - Pn.a)).tickFormat(d3.format("d")));
+    s.append("g").attr("class", "th-lax").attr("transform", "translate(0," + (H - m.b) + ")").call(d3.axisBottom(x).tickValues(yTicks(Pn.a, Math.max(Pn.b, Pn.a + 1), W - m.l - m.r)).tickFormat(d3.format("d")));
     s.append("g").attr("class", "th-lax").attr("transform", "translate(" + m.l + ",0)").call(d3.axisLeft(yv).ticks(4, function (v) { return T.pct(v, v < 0.01 ? 1 : 0); }));
     [["s301", 1], ["covid", 2], ["rus", 3], ["chip", 4]].forEach(function (q) {
       var t = X.SHOCKY[q[0]]; if (t < Pn.a || t > Pn.b) return;

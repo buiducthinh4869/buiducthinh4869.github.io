@@ -72,10 +72,23 @@ def _b_randn(*a, nargout=1):
 def _b_randi(lim, *a, nargout=1):
     L = _flat(lim)
     lo, hi = (1, int(L[0])) if L.size == 1 else (int(L[0]), int(L[1]))
+    ints = ('int8', 'uint8', 'int16', 'uint16', 'int32', 'uint32', 'int64', 'uint64', 'single')
+    cls = None
+    a = list(a)
+    for k in range(len(a) - 1):
+        if type(a[k]) is str and a[k].lower() == 'like':
+            c = _class(a[k + 1])
+            cls = c if c in ints else None
+            a = a[:k] + a[k + 2:]
+            break
     shp, opts = _sizeargs(a)
+    if opts and opts[-1] in ints:
+        cls = opts[-1]
     v = _R.rs.randint(lo, hi + 1, size=int(np.prod(shp))).reshape(shp, order='F').astype(float)
-    if opts and opts[-1] != 'double' and '_to_int' in globals():
-        return _to_int(v, opts[-1])
+    if cls is not None and '_to_int' in globals():
+        if cls != 'single' and (lo < _INTR[cls][0] or hi > _INTR[cls][1]):
+            raise MError('IMAX must be within the range of the output class.')
+        return _to_int(v, cls)
     return _r(v)
 @bi('randperm')
 def _b_randperm(n, k=None, nargout=1):
@@ -767,15 +780,16 @@ def _b_sortrows(A, col=None, *a, nargout=1):
 @bi('unique')
 def _b_unique(x, *a, nargout=1):
     stable = any(type(v) is str and v.lower() == 'stable' for v in a)
-    if any(type(v) is str and v.lower() == 'last' for v in a) and nargout >= 2 and type(x) is not MCell \
-            and not any(type(v) is str and v.lower() == 'rows' for v in a):
-        # 'last': ia la vi tri xuat hien cuoi cung (MATLAB unique, occurrence "last")
-        X = _na(x); flat = X.ravel(order='F')
-        u, ia_r, ic = np.unique(flat[::-1], return_index=True, return_inverse=True)
-        ia = flat.size - 1 - ia_r
-        ic = np.asarray(ic).ravel()[::-1]
-        U = u.reshape(1, -1) if (X.ndim == 2 and X.shape[0] == 1) else u.reshape(-1, 1)
-        return (_r(U), _r(ia.reshape(-1, 1).astype(float) + 1), _r(ic.reshape(-1, 1).astype(float) + 1))[:nargout]
+    if any(type(v) is str and v.lower() in ('last', 'first') for v in a):
+        rest = [v for v in a if not (type(v) is str and v.lower() in ('last', 'first'))]
+        if nargout < 2 or not any(type(v) is str and v.lower() == 'last' for v in a):
+            return _b_unique(x, *rest, nargout=nargout)
+        # 'last': ia(g) = vi tri cuoi cung co ic == g (dung cho so, cell, 'rows', 'stable')
+        C, ia, ic = _b_unique(x, *rest, nargout=3)
+        g = _flat(ic).astype(int) - 1
+        last = np.zeros(int(g.max()) + 1 if g.size else 0)
+        last[g] = np.arange(g.size) + 1.0     # gan theo thu tu: phan tu sau ghi de
+        return (C, _r(last.reshape(-1, 1)), ic)[:nargout]
     if type(x) is MCell:
         items = [_s(v) for v in x.a.ravel(order='F')]
         if stable:
@@ -1039,17 +1053,18 @@ def _b_trace(x, nargout=1): return _r(np.trace(_na(x)))
 @bi('nthroot')
 def _b_nthroot(x, n, nargout=1):
     X, N = _n(x), _n(n)
-    Xa, Na = np.asarray(X, dtype=float), np.asarray(N, dtype=float)
     if np.iscomplexobj(X) or np.iscomplexobj(N):
         raise MError('Both X and N are required to be real.')
+    Xa, Na = np.asarray(X, dtype=float), np.asarray(N, dtype=float)
     bad = (Xa < 0) & ~((np.mod(Na, 2) == 1) & (Na == np.round(Na)))
     if np.any(bad):
         raise MError('If X is negative, N must be an odd integer.')
-    with np.errstate(divide='ignore', invalid='ignore'):
-        y = np.sign(Xa) * np.abs(Xa) ** (1.0 / Na)
-        # mot buoc Newton de dung nhu x^(1/n) chinh xac (vd nthroot(27,3) = 3)
-        fin = np.isfinite(y) & (y != 0)
-        yn = np.where(fin, y - (y ** Na - Xa) / (Na * np.where(fin, y, 1.0) ** (Na - 1)), y)
+    with np.errstate(divide='ignore', invalid='ignore', over='ignore'):
+        y = np.copysign(np.abs(Xa) ** (1.0 / Na), Xa)
+        # mot buoc Newton (nhu nthroot.m) chi khi an toan, de nthroot(27,3) = 3 dung
+        ok = (y != 0) & np.isfinite(y) & (np.abs(Xa) < 1.0 / np.finfo(float).eps) & np.isfinite(Na) & (Na != 0)
+        ys = np.where(ok, y, 1.0)
+        yn = np.where(ok, ys - (ys ** Na - Xa) / (Na * ys ** (Na - 1)), y)
     return _r(yn)
 @bi('cond')
 def _b_cond(x, p=None, nargout=1):
@@ -2936,9 +2951,13 @@ def _nio_of(f, which):
     if type(f) is MFunc:
         src = f.src or ''
         if src.startswith('@('):
-            if which == 0:
-                return float(f.nparams) if f.nparams is not None and f.nparams >= 0 else -1.0
-            return 1.0
+            if which == 1:
+                return -1.0   # ham an danh: nargout = -1 (nhu MATLAB/Octave)
+            plist = src[2:src.index(')')] if ')' in src else ''
+            ps = [t.strip() for t in plist.split(',') if t.strip()]
+            if ps and ps[-1] == 'varargin':
+                return -float(len(ps))
+            return float(len(ps))
         f = src.lstrip('@')
     if type(f) is str:
         fn = _lookup(f)
@@ -2973,6 +2992,10 @@ def _b_histc(x, edges, dim=None, nargout=1):
     """histc: n(k) dem edges(k) <= x < edges(k+1); phan tu cuoi dem x == edges(end)"""
     X = _na(x)
     E = _flat(edges).astype(float)
+    if np.any(np.diff(E) < 0):
+        raise MError('Edge vector must be monotonically non-decreasing.')
+    if X.size == 0:
+        return _r(np.zeros((1, E.size) if X.shape[0] <= 1 else (E.size, 1)))
     def cnt(v):
         v = v[~np.isnan(v)]
         n = np.zeros(E.size)

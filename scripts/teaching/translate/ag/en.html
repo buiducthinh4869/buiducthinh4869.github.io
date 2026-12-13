@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The draft lottery and lifetime earnings · Angrist (1990) · An IV example</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1C1E1A; --ink2:#4E5148; --ink3:#7D7F73;
+  --paper:#F7F2E6;
+  --rust:#A8442A; --rust-l:#F0CFC2; --rust-xl:#F9E7DF;
+  --olive:#56663A; --olive-l:#D9E1C6;
+  --navy:#2F4560; --navy-l:#D7DFEA;
+  --gold:#C98E2B; --gold-l:#F3E1B8;
+  --chalk:#22302A;
+  --serif:"Playfair Display","Noto Serif",Georgia,serif;
+  --sans:"Be Vietnam Pro","Segoe UI",system-ui,sans-serif;
+  --hand:"Caveat","Segoe Print",cursive;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#1b1c18;font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased}
+.sky{position:fixed;inset:0;transition:opacity 1.4s ease}
+#skyB{opacity:0}
+#dust{position:fixed;inset:0;pointer-events:none;z-index:5}
+#stage{position:fixed;left:50%;top:50%;width:1600px;height:900px;z-index:3}
+.scene{position:absolute;inset:0;opacity:0;visibility:hidden;transform:scale(1.03);filter:blur(8px);
+  transition:opacity 1s ease,transform 1.3s cubic-bezier(.2,.7,.2,1),filter 1s ease,visibility 0s 1.1s}
+.scene.active{opacity:1;visibility:visible;transform:none;filter:none;transition:opacity 1.1s ease .15s,transform 1.4s cubic-bezier(.2,.7,.2,1) .1s,filter 1s ease .15s,visibility 0s}
+.dark{color:#F5F0E4}
+.dark .muted{color:#CFC6B2}
+.rv{opacity:0;transform:translateY(18px);transition:opacity .9s ease,transform 1s cubic-bezier(.2,.7,.2,1)}
+.scene.active .rv{opacity:1;transform:none}
+.scene.active .d1{transition-delay:.3s}.scene.active .d2{transition-delay:.55s}
+.scene.active .d3{transition-delay:.8s}.scene.active .d4{transition-delay:1.05s}
+.scene.active .d5{transition-delay:1.3s}.scene.active .d6{transition-delay:1.55s}
+
+/* TYPE: larger than template for projection */
+.kicker{font:600 17px/1 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--rust)}
+.dark .kicker{color:#F2B08F}
+h1{font:400 96px/1.04 var(--serif);letter-spacing:-.01em}
+h2{font:400 62px/1.08 var(--serif);letter-spacing:-.005em}
+h2 em,h1 em{font-style:italic;color:var(--rust)}
+.dark h2 em,.dark h1 em{color:#F2B08F}
+.lead{font:400 25px/1.5 var(--sans);color:var(--ink2)}
+.dark .lead{color:#ECE4D4}
+.muted{color:var(--ink3)}
+.src{position:absolute;left:140px;bottom:50px;font:400 15px/1.45 var(--sans);color:var(--ink3);max-width:1000px}
+.dark .src{color:#ADA592}
+b{font-weight:600}
+
+#hud{position:fixed;left:0;right:0;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:22px 34px;pointer-events:none;transition:color 1s}
+#clock{display:flex;gap:14px;align-items:baseline}
+#clock .t{font:400 30px/1 var(--serif)}
+#clock .p{font:400 15px/1 var(--sans);letter-spacing:.08em;opacity:.75}
+#chap{font:500 13px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;opacity:.75}
+body.night #hud{color:#F4EEE2}
+#nav{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:20;display:flex;gap:7px;align-items:center}
+#nav button{width:9px;height:9px;border-radius:50%;border:0;background:rgba(28,30,26,.22);cursor:pointer;transition:all .4s}
+#nav button.on{width:30px;border-radius:6px;background:var(--rust)}
+body.night #nav button{background:rgba(255,255,255,.28)}
+body.night #nav button.on{background:#F2B08F}
+#hint{position:fixed;right:34px;bottom:18px;z-index:20;font:400 13px/1 var(--sans);letter-spacing:.1em;opacity:.55}
+body.night #hint,body.night #pg{color:#fff}
+#pg{position:fixed;left:34px;bottom:18px;z-index:20;font:400 13px/1 var(--sans);letter-spacing:.12em;opacity:.55}
+
+#tip{position:fixed;z-index:50;pointer-events:none;max-width:420px;padding:16px 18px;border-radius:14px;
+  background:rgba(255,253,248,.97);color:var(--ink);box-shadow:0 18px 50px -12px rgba(40,30,15,.4),0 0 0 1px rgba(28,30,26,.06);
+  font:400 17px/1.5 var(--sans);opacity:0;transform:translateY(6px);transition:opacity .18s,transform .18s}
+#tip.show{opacity:1;transform:none}
+#tip .tt{font:400 22px/1.25 var(--serif);margin-bottom:5px}
+#tip .sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}
+#tip .ar{color:var(--rust);font-weight:600}
+[data-tip]{cursor:help}
+.ix{cursor:pointer}
+
+.card{background:rgba(255,253,248,.84);border-radius:24px;box-shadow:0 30px 80px -40px rgba(70,50,20,.35),0 0 0 1px rgba(28,30,26,.05);backdrop-filter:blur(10px)}
+.stat{padding:26px 28px}
+.stat .n{font:400 66px/1 var(--serif)}
+.stat .l{margin-top:12px;font-size:19px;line-height:1.45;color:var(--ink2)}
+.qbox{border-left:5px solid var(--rust);padding:26px 30px}
+.qbox .lab{font:600 14px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--ink3)}
+.qbox .q{font:400 29px/1.38 var(--serif);margin-top:12px}
+.note{padding:22px 26px;font:400 19px/1.55 var(--sans);color:var(--ink2)}
+.note .lab{font:600 14px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--ink3);margin-bottom:10px}
+
+.seg{display:inline-flex;padding:5px;border-radius:999px;background:rgba(255,255,255,.8);box-shadow:0 0 0 1px rgba(28,30,26,.08)}
+.seg button{border:0;background:transparent;padding:13px 22px;border-radius:999px;font:500 18px/1 var(--sans);color:var(--ink2);cursor:pointer;transition:all .3s}
+.seg button.on{background:var(--ink);color:#fff}
+.dark .seg{background:rgba(255,255,255,.1);box-shadow:0 0 0 1px rgba(255,255,255,.16)}
+.dark .seg button{color:#ECE4D4}
+.dark .seg button.on{background:#F5F0E4;color:var(--chalk)}
+.segrow{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+
+.board{position:absolute;border-radius:20px;background:radial-gradient(120% 120% at 30% 20%,#2F4A3D,#1F3029);box-shadow:inset 0 0 0 14px #6B4A2E,inset 0 0 0 16px #4E3420,0 40px 80px -30px rgba(0,0,0,.5)}
+.eq{font:400 48px/1.3 var(--serif);color:#F6F1E6}
+.eq .t{padding:2px 6px;border-radius:8px;transition:background .25s;cursor:help}
+.eq .t:hover{background:rgba(255,255,255,.12)}
+.eq sub,.eq sup{font-size:.55em}
+.chalknote{font:600 30px/1.25 var(--hand);color:#F3D9A4}
+
+table.kc{border-collapse:separate;border-spacing:0 10px;width:100%;font:400 20px/1.42 var(--sans)}
+table.kc th{text-align:left;font:600 14px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);padding:0 20px 2px}
+table.kc td{background:rgba(255,255,255,.82);padding:17px 22px;vertical-align:middle}
+table.kc td:first-child{border-radius:14px 0 0 14px;font:400 23px/1.25 var(--serif)}
+table.kc td:last-child{border-radius:0 14px 14px 0}
+table.kc tr{opacity:0;transform:translateX(-14px);transition:all .7s}
+.scene.active table.kc tr{opacity:1;transform:none}
+
+.flip{perspective:1400px;cursor:pointer}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .9s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:22px;padding:28px 26px}
+.flip .b{transform:rotateY(180deg);background:#FFFDF8}
+.flip .f{display:flex;flex-direction:column;justify-content:space-between}
+.flip .ico{font:400 52px/1 var(--serif);opacity:.85}
+.flip h3{font:400 28px/1.2 var(--serif)}
+.flip .b p{font:400 17px/1.5 var(--sans);color:var(--ink2);margin-top:10px}
+
+.grow{transform-box:fill-box;transform-origin:50% 100%;animation:grow .9s cubic-bezier(.2,.7,.2,1) both}
+.growd{transform-box:fill-box;transform-origin:50% 0%;animation:grow .9s cubic-bezier(.2,.7,.2,1) both}
+.growx{transform-box:fill-box;transform-origin:0% 50%;animation:growx .9s cubic-bezier(.2,.7,.2,1) both}
+.fadein{animation:fadein .8s ease both}
+@keyframes grow{from{transform:scaleY(0)}}
+@keyframes growx{from{transform:scaleX(0)}}
+@keyframes fadein{from{opacity:0}}
+.drawline{stroke-dasharray:4000;stroke-dashoffset:4000;animation:draw 2s cubic-bezier(.4,0,.2,1) .2s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.stamp{animation:stamp .5s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes stamp{from{transform:scale(2.2) rotate(-12deg);opacity:0}}
+svg text{font-family:var(--sans)}
+.mv{transition:transform 1s cubic-bezier(.2,.7,.2,1),opacity .6s}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:8px 15px;border-radius:999px;font:600 16px/1 var(--sans);white-space:nowrap}
+.pill.ok{background:var(--olive-l);color:#34431E}
+.pill.no{background:var(--rust-xl);color:#88311A}
+.apx{position:absolute;left:120px;top:100px;width:1360px}
+.apcard{padding:24px 28px;font:400 18px/1.55 var(--sans);color:var(--ink2)}
+.apcard.sm{font-size:16px;line-height:1.5;padding:22px 26px}
+.apcard h3{font:400 25px/1.25 var(--serif);color:var(--ink);margin-bottom:10px}
+.apcard.sm h3{font-size:22px;margin-bottom:8px}
+.apcard p+p{margin-top:8px}
+.apcard .f{font:400 21px/1.5 var(--serif);color:var(--ink);background:rgba(28,30,26,.05);border-radius:10px;padding:8px 14px;margin:10px 0}
+.apcard.sm .f{font-size:18px;margin:8px 0}
+table.est{border-collapse:collapse;width:100%;font:400 16px/1.35 var(--sans)}
+table.est th{text-align:left;font:600 13px/1.2 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);padding:6px 8px;border-bottom:1px solid rgba(28,30,26,.2)}
+table.est td{padding:6px 8px;border-bottom:1px solid rgba(28,30,26,.07);color:var(--ink)}
+.rowt .h{font:600 12.5px/1.3 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);padding:0 10px 10px;border-bottom:1px solid rgba(28,30,26,.15)}
+.rowt .v{padding:12px 10px 0;font:400 19px/1.3 var(--serif);color:var(--ink)}
+.icard{padding:24px 28px;height:282px}
+.icard h3{font:400 26px/1.2 var(--serif);margin-top:14px}
+.icard p{margin-top:10px;font:400 17.5px/1.5 var(--sans);color:var(--ink2)}
+</style>
+</head>
+<body>
+
+<div class="sky" id="skyA"></div>
+<div class="sky" id="skyB"></div>
+<canvas id="dust"></canvas>
+
+<div id="hud"><div id="clock"><span class="t">1969</span><span class="p">United States</span></div><div id="chap"></div></div>
+<div id="nav"></div>
+<div id="pg"></div>
+<div id="hint">Click · ← → · F fullscreen</div>
+<div id="tip"></div>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="bowl" viewBox="0 0 300 300">
+      <path d="M70 40 H230 V70 Q290 110 290 180 Q290 280 150 290 Q10 280 10 180 Q10 110 70 70Z" fill="currentColor" opacity=".18" stroke="currentColor" stroke-width="5"/>
+      <rect x="60" y="28" width="180" height="18" rx="6" fill="currentColor" opacity=".55"/>
+    </symbol>
+    <symbol id="man" viewBox="0 0 40 80">
+      <circle cx="20" cy="13" r="11" fill="currentColor"/>
+      <path d="M5 78 L8 36 Q20 26 32 36 L35 78Z" fill="currentColor"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div id="stage">
+
+<!-- 0 TITLE -->
+<section class="scene dark" id="s-title" data-time="1969–1984" data-place="United States" data-chap="" data-sky="dusk">
+  <svg id="titleBowl" class="rv d2" style="position:absolute;left:150px;top:200px;width:520px;height:540px" viewBox="0 0 300 310"></svg>
+  <div style="position:absolute;right:120px;top:180px;width:820px;text-align:right">
+    <div class="kicker rv d1">Causal inference · An instrumental variables (IV) example</div>
+    <h1 class="rv d2" style="margin-top:28px">Did military service <em>lower earnings</em> for life?</h1>
+    <p class="lead rv d4" style="margin:30px 0 0 auto;max-width:720px">Joshua D. Angrist (1990). <i>Lifetime Earnings and the Vietnam Era Draft Lottery: Evidence from Social Security Administrative Records.</i> American Economic Review 80(3): 313–336.</p>
+    <div class="rv d5" style="margin-top:26px;font:400 19px/1.6 var(--sans);color:#D9CFBC">Draft lotteries 1970–1972 · Social Security earnings records 1964–1984 · Men born 1950–1953</div>
+  </div>
+</section>
+
+<!-- 1 HOOK: LOTTERY -->
+<section class="scene dark" id="s-hook" data-time="Dec 1, 1969" data-place="Washington D.C. · live television" data-chap="Opening · One evening's draw" data-sky="tv">
+  <div style="position:absolute;left:120px;top:130px;width:500px">
+    <div class="kicker rv d1">Evening of December 1, 1969</div>
+    <h2 class="rv d2" style="margin-top:16px">366 capsules.<br>Your birthday <em>draws which number</em>?</h2>
+    <p class="lead rv d3" style="margin-top:22px;font-size:22px">All 366 birthdays were drawn in one evening; the draw order gave the random sequence number (RSN). The military called numbers from 1 upward until it had enough men; the last number called was the <b>ceiling</b>. A number ≤ the ceiling <b>could be called</b>, but did not necessarily serve.</p>
+    <div class="segrow rv d4" style="margin-top:26px">
+      <div class="seg ix" id="hookSeg"><button class="on" data-m="195">Born 1950 · ceiling 195</button><button data-m="125">1951 · 125</button><button data-m="95">1952 · 95</button></div>
+    </div>
+    <div id="hookMsg" class="rv d5" style="margin-top:22px;font:400 20px/1.55 var(--sans);color:#ECE4D4;min-height:90px"></div>
+  </div>
+  <div class="card rv d3" style="position:absolute;left:660px;top:120px;width:840px;height:660px;padding:22px 24px;background:rgba(255,253,248,.93)"><svg id="hookSvg" viewBox="0 0 800 620" style="width:100%;height:100%"></svg></div>
+  <div class="src" style="left:660px;bottom:58px">The numbers in the grid are <b>a random illustration</b>, not the actual draw. Ceilings from the paper: RSN 195 (1970), 125 (1971), 95 (1972).</div>
+</section>
+
+<!-- 2 CONTEXT -->
+<section class="scene" id="s-ctx" data-time="1970–1973" data-place="The Vietnam War era" data-chap="Background" data-sky="morning">
+  <div style="position:absolute;left:140px;top:120px;width:1000px">
+    <div class="kicker rv d1">Background</div>
+    <h2 class="rv d2" style="margin-top:14px">Were veterans <em>adequately compensated</em>?</h2>
+    <p class="lead rv d3" style="margin-top:22px;max-width:1000px">The United States spends heavily on veterans' programs: health, education, housing. The policy question: how much does a few years of service cost a man in his civilian career, and is the compensation enough? Earlier studies disagreed: some found veterans earn less, others found they earn more.</p>
+  </div>
+  <div style="position:absolute;left:140px;top:470px;width:1320px;display:grid;grid-template-columns:repeat(4,1fr);gap:22px">
+    <div class="card stat rv d3" data-tip="<div class='tt'>The draws</div>Selective Service records 7 draws (1969–1975); the paper counts 5 during the war period. The first covered men born 1944–1950, each later draw one birth year. The last induction call was December 1972; draft authority expired in mid-1973."><div class="n">3</div><div class="l">lotteries that actually led to induction calls (1970–1972)</div></div>
+    <div class="card stat rv d4" data-tip="<div class='tt'>Ceiling</div>The ceiling was announced late in the year, once manpower needs were known. Many men with low numbers therefore volunteered early to obtain better terms of service."><div class="n">195 · 125 · 95</div><div class="l">RSN ceilings called in 1970, 1971, 1972</div></div>
+    <div class="card stat rv d5" data-tip="<div class='tt'>Screening after the lottery</div>In 1970, half of registrants failed the pre-induction exam; another 20% of those who passed were rejected at induction. Only the initial priority step was random."><div class="n">50%</div><div class="l">of 1970 registrants failed the physical and mental exams</div></div>
+    <div class="card stat rv d6" data-tip="<div class='tt'>Analysis sample</div>Keeps only men who turned 19 in their year of draft risk. Men born 1944–1949 who served had mostly entered before the 1970 draw."><div class="n">1950–53</div><div class="l">birth cohorts in the analysis sample</div></div>
+  </div>
+  <div class="src">Source: Angrist (1990), introduction and Section I.A. Hover over each card for details.</div>
+</section>
+
+<!-- 3 RQ + SELECTION -->
+<section class="scene" id="s-rq" data-time="Question" data-place="The selection problem" data-chap="Part 1 · Research question" data-sky="noon">
+  <div style="position:absolute;left:140px;top:110px;width:640px">
+    <div class="kicker rv d1">Research question</div>
+    <div class="card qbox rv d2" style="margin-top:22px">
+      <div class="lab">Main question</div>
+      <div class="q">How did military service in the Vietnam era affect the <b>civilian earnings</b> of veterans, ten years after discharge?</div>
+    </div>
+    <p class="lead rv d3" style="margin-top:26px;font-size:23px">A direct comparison of veterans with non-veterans is biased, because men who served <b>differ from</b> men who did not, from the start. Click to see two kinds of selection.</p>
+    <div class="seg ix rv d4" id="rqSeg" style="margin-top:20px"><button class="on" data-m="neg">Few opportunities → volunteer</button><button data-m="pos">Medical exam → screens out the weak</button></div>
+  </div>
+  <div class="board rv d3" style="left:850px;top:120px;width:640px;height:300px;padding:28px 34px">
+    <div style="font:400 25px/1.45 var(--serif);color:#F6F1E6">Observed earnings gap</div>
+    <div style="font:400 25px/1.45 var(--serif);color:#F3D9A4;margin-top:8px">= True cost of service <span style="font:600 25px var(--hand)">← the target</span></div>
+    <div style="font:400 25px/1.45 var(--serif);color:#F2A98A;margin-top:8px">+ Pre-existing difference between groups <span style="font:600 25px var(--hand)">← selection</span></div>
+    <div style="margin-top:16px;font:400 18px/1.5 var(--sans);color:#D8D0BE">The size and sign of the pre-existing difference are unknown. The full formula is in Appendix A1.</div>
+  </div>
+  <svg class="rv d4" id="rqSvg" style="position:absolute;left:850px;top:450px;width:640px;height:360px" viewBox="0 0 640 360"></svg>
+</section>
+
+<!-- 4 IV LOGIC -->
+<section class="scene dark" id="s-iv" data-time="Idea" data-place="A natural experiment" data-chap="Part 1 · The idea: a natural experiment" data-sky="chalk">
+  <div style="position:absolute;left:120px;top:100px;width:1360px">
+    <div class="kicker rv d1">The idea · a natural experiment</div>
+    <h2 class="rv d2" style="margin-top:14px">The lottery chose no one for service, but it <em>pushed</em> some men into service</h2>
+  </div>
+  <svg class="rv d3" id="ivSvg" style="position:absolute;left:100px;top:270px;width:900px;height:520px" viewBox="0 0 900 520"></svg>
+  <div class="rv d3" style="position:absolute;left:1040px;top:280px;width:440px">
+    <div class="muted" style="font-size:15px;letter-spacing:.16em;text-transform:uppercase">Three questions that must be answered yes</div>
+    <div class="seg ix" id="ivSeg" style="margin-top:14px;display:flex;flex-direction:column;border-radius:22px;padding:6px">
+      <button class="on" data-m="rel" style="text-align:left">1 · Does the lottery push men into service?</button>
+      <button data-m="ind" style="text-align:left">2 · Is the lottery truly random?</button>
+      <button data-m="exc" style="text-align:left">3 · Only through service?</button>
+    </div>
+    <div id="ivMsg" style="margin-top:22px;font:400 20px/1.55 var(--sans);color:#ECE4D4;min-height:220px"></div>
+  </div>
+</section>
+
+<!-- 5 DATA -->
+<section class="scene" id="s-data" data-time="1964–1984" data-place="Three data sources" data-chap="Part 2 · Data" data-sky="morning">
+  <div style="position:absolute;left:140px;top:110px;width:1320px">
+    <div class="kicker rv d1">Data</div>
+    <h2 class="rv d2" style="margin-top:14px;font-size:52px">Earnings and service come from <em>two different sources</em></h2>
+  </div>
+  <svg class="rv d3" id="dataSvg" style="position:absolute;left:120px;top:250px;width:1360px;height:560px" viewBox="0 0 1360 560"></svg>
+  <div class="src">Hover over each block. Source: Section I.B, Section III and the paper's appendix. Data processing: next slide.</div>
+</section>
+
+<!-- DATA PROCESSING -->
+<section class="scene" id="s-proc" data-time="Data processing" data-place="From tax records to an analysis file" data-chap="Part 2 · How the author processed the data" data-sky="morning">
+  <div style="position:absolute;left:120px;top:110px;width:500px">
+    <div class="kicker rv d1">Data processing</div>
+    <h2 class="rv d2" style="margin-top:14px;font-size:50px">Five tasks before <em>running a regression</em></h2>
+    <div class="seg ix rv d3" id="procSeg" style="margin-top:26px;display:flex;flex-direction:column;border-radius:22px;padding:6px">
+      <button class="on" data-m="0" style="text-align:left">1 · Link birthdays → lottery numbers</button>
+      <button data-m="1" style="text-align:left">2 · Group into cells for confidentiality</button>
+      <button data-m="2" style="text-align:left">3 · Check against another source</button>
+      <button data-m="3" style="text-align:left">4 · Fix the tax ceiling problem</button>
+      <button data-m="4" style="text-align:left">5 · Measure service from two sources</button>
+    </div>
+  </div>
+  <div class="card rv d3" id="procBox" style="position:absolute;left:660px;top:110px;width:820px;height:410px;padding:32px 38px"></div>
+  <div class="card rv d4" style="position:absolute;left:660px;top:540px;width:820px;height:250px;padding:22px 28px">
+    <div style="font:600 14px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--ink3)">One row of the analysis file · illustrative numbers</div>
+    <div class="rowt" style="margin-top:16px;display:grid;grid-template-columns:2.4fr 1fr 1.3fr 1.1fr 1fr 1.1fr">
+      <div class="h">Cell</div><div class="h">Count</div><div class="h">Mean earnings</div><div class="h">% at ceiling</div><div class="h">% zero</div><div class="h">% veterans*</div>
+      <div class="v">White · born 1951 · year 1984 · RSN 11–15</div><div class="v">231</div><div class="v">19,400 $</div><div class="v">10%</div><div class="v">22%</div><div class="v">21%</div>
+    </div>
+    <div style="margin-top:14px;font:400 15px/1.5 var(--sans);color:var(--ink3)">* Merged from military records. Not in the data: names, schooling, occupation, or which men in a cell are veterans.</div>
+  </div>
+  <div class="src" style="left:660px;bottom:46px">Source: Section I.B, Section III.B and Appendix Tables 1–7. Technical details in Appendix A5.</div>
+</section>
+
+<!-- 6 REDUCED FORM -->
+<section class="scene" id="s-rf" data-time="1966 → 1984" data-place="Earnings by lottery group" data-chap="Part 3 · Step 1: compare two lottery groups" data-sky="afternoon">
+  <div style="position:absolute;left:120px;top:110px;width:440px">
+    <div class="kicker rv d1">Step 1 · Compare two lottery groups</div>
+    <h2 class="rv d2" style="margin-top:14px;font-size:50px">Before the lottery <em>equal</em>, after the lottery they split</h2>
+    <p class="lead rv d3" style="margin-top:18px;font-size:21px">Earnings of men with low numbers (draft-eligible) minus men with high numbers, same birth year. Nothing yet about who served: only a comparison of the two groups the lottery created.</p>
+    <div class="rv d4" style="margin-top:20px;display:flex;flex-direction:column;gap:12px">
+      <div class="seg ix" id="rfRace"><button class="on" data-m="w">White men</button><button data-m="n">Nonwhite men</button></div>
+      <div class="seg ix" id="rfCoh"><button class="on" data-m="1950">1950</button><button data-m="1951">1951</button><button data-m="1952">1952</button><button data-m="1953">1953</button></div>
+    </div>
+    <div id="rfMsg" class="rv d5" style="margin-top:18px;font:400 19px/1.55 var(--sans);color:var(--ink2);min-height:120px"></div>
+  </div>
+  <div class="card rv d3" style="position:absolute;left:600px;top:110px;width:880px;height:690px;padding:20px"><svg id="rfSvg" viewBox="0 0 840 650" style="width:100%;height:100%"></svg></div>
+  <div class="src" style="left:600px;bottom:46px">Source: Table 1 (FICA taxable earnings, 1978 dollars). Band = 95% confidence interval. Hover over each point.</div>
+</section>
+
+<!-- 7 FIRST STAGE -->
+<section class="scene" id="s-fs" data-time="1970–1973" data-place="Who actually served?" data-chap="Part 3 · Step 2: who actually served" data-sky="afternoon">
+  <div style="position:absolute;left:120px;top:110px;width:450px">
+    <div class="kicker rv d1">Step 2 · Who actually served?</div>
+    <h2 class="rv d2" style="margin-top:14px;font-size:54px">A low number raised the probability of service by <em>~15 percentage points</em></h2>
+    <p class="lead rv d3" style="margin-top:18px;font-size:21px">Not every man with a low number served (failed exams, deferments), and many with high numbers volunteered. The lottery only <b>shifted the probability</b>.</p>
+    <div class="rv d4" style="margin-top:20px;display:flex;flex-direction:column;gap:12px">
+      <div class="seg ix" id="fsRace"><button class="on" data-m="w">White men</button><button data-m="n">Nonwhite men</button></div>
+      <div class="seg ix" id="fsSrc"><button class="on" data-m="sipp">SIPP survey</button><button data-m="dmdc">Military records</button></div>
+    </div>
+  </div>
+  <div class="card rv d3" style="position:absolute;left:610px;top:110px;width:870px;height:690px;padding:20px"><svg id="fsSvg" viewBox="0 0 830 650" style="width:100%;height:100%"></svg></div>
+  <div class="src" style="left:610px;bottom:46px">Source: Table 2. Share of Vietnam-era veterans in the low-number and high-number groups. SIPP figures average 3 adjacent birth years because of small samples.</div>
+</section>
+
+<!-- 8 WALD -->
+<section class="scene dark" id="s-wald" data-time="Estimation" data-place="Combine two steps" data-chap="Part 3 · Step 3: combine" data-sky="chalk">
+  <div style="position:absolute;left:120px;top:100px">
+    <div class="kicker rv d1">Step 3 · Combine the two steps</div>
+    <h2 class="rv d2" style="margin-top:14px">One <em>division</em> is enough</h2>
+  </div>
+  <div class="board rv d3" style="left:120px;top:250px;width:760px;height:540px;padding:40px 46px">
+    <div style="font:400 27px/1.3 var(--serif);color:#F6F1E6;text-align:center">Cost per man who served =</div>
+    <div class="eq" style="font-size:27px;line-height:1.45;text-align:center;margin-top:12px">
+      <span class="t" style="display:inline-block;color:#F3D9A4;border-bottom:3px solid #F6F1E6;padding:0 12px 8px" data-tip="<div class='tt'>From Step 1</div>Mean earnings of the low-number group minus the high-number group. These are the lines in Step 1.">Earnings gap between lottery groups</span><br>
+      <span class="t" style="display:inline-block;color:#A8D5B4;padding:6px 12px 0" data-tip="<div class='tt'>From Step 2</div>Veteran share of the low-number group minus the high-number group. This is the black row in Step 2.">Gap in service rates between groups</span>
+    </div>
+    <div class="chalknote" style="margin-top:22px;font-size:30px">Intuition</div>
+    <div style="margin-top:6px;font:400 20px/1.55 var(--sans);color:#ECE4D4">If a low number adds only 15% more veterans, the earnings gap between the groups comes from that 15%. Scale it up: multiply by 1/0.15 ≈ <b style="color:#F3D9A4">6⅔</b>.</div>
+    <div style="margin-top:14px;font:400 17px/1.5 var(--sans);color:#C7BFAD">Identifying assumption: apart from the probability of service, nothing else makes earnings differ between the groups. Textbooks call this ratio the <b>Wald estimator</b> (Appendix A2).</div>
+  </div>
+  <div class="rv d4" style="position:absolute;left:930px;top:250px;width:550px">
+    <div class="muted" style="font-size:15px;letter-spacing:.16em;text-transform:uppercase">Try it · white men</div>
+    <div class="segrow" style="margin-top:12px">
+      <div class="seg ix" id="wCoh"><button class="on" data-m="1950">1950</button><button data-m="1951">1951</button><button data-m="1952">1952</button></div>
+      <div class="seg ix" id="wYr"><button data-m="81">1981</button><button data-m="82">82</button><button data-m="83">83</button><button class="on" data-m="84">84</button></div>
+    </div>
+    <div id="wCalc" style="margin-top:26px"></div>
+  </div>
+</section>
+
+<!-- 9 TABLE 3 -->
+<section class="scene" id="s-t3" data-time="1981–1984" data-place="Ten years after discharge" data-chap="Part 4 · Main result" data-sky="afternoon">
+  <div style="position:absolute;left:120px;top:110px;width:450px">
+    <div class="kicker rv d1">Main result · Table 3</div>
+    <h2 class="rv d2" style="margin-top:14px;font-size:56px">A loss of about <em>$2,000</em> per year</h2>
+    <p class="lead rv d3" style="margin-top:20px;font-size:22px">In 1978 dollars; about $3,500 in early-1980s dollars, or <b>~15% of wage earnings</b> per year for white men, almost ten years after discharge.</p>
+    <div class="card note rv d4" style="margin-top:24px;border-left:5px solid var(--gold)">
+      <div class="lab">Read the chart carefully</div>
+      The twelve estimates are similar across cohorts and years. Each one alone is imprecise (wide intervals); the evidence comes from their <b>consistency</b>. Pooled: <b>−$1,920</b>, much more precise (next slide).
+    </div>
+  </div>
+  <div class="card rv d3" style="position:absolute;left:620px;top:110px;width:860px;height:690px;padding:20px"><svg id="t3Svg" viewBox="0 0 820 650" style="width:100%;height:100%"></svg></div>
+  <div class="src" style="left:620px;bottom:46px">Source: Table 3, column 5 (earnings adjusted for the tax ceiling, 1978 dollars). Bars = 95% confidence intervals. Dashed line = pooled estimate from Table 4.</div>
+</section>
+
+<!-- 11 TABLE 4 -->
+<section class="scene" id="s-t4" data-time="1981–1984" data-place="All cohorts pooled" data-chap="Part 4 · Pooled, by race" data-sky="afternoon">
+  <div style="position:absolute;left:120px;top:110px;width:450px">
+    <div class="kicker rv d1">Pooled · Table 4</div>
+    <h2 class="rv d2" style="margin-top:14px;font-size:54px">White men: a loss of <em>$1,500–2,100</em>. Nonwhite men: unclear.</h2>
+    <div class="rv d3" style="margin-top:22px;display:flex;flex-direction:column;gap:12px">
+      <div class="seg ix" id="t4Race"><button class="on" data-m="w">White men</button><button data-m="n">Nonwhite men</button></div>
+      <div class="muted" style="font-size:14px;letter-spacing:.14em;text-transform:uppercase;margin-top:4px">Three earnings measures</div>
+      <div class="seg ix" id="t4Y"><button data-m="0">FICA taxable</button><button class="on" data-m="1">Ceiling-adjusted</button><button data-m="2">W-2 wages</button></div>
+    </div>
+    <div class="card note rv d4" id="t4Note" style="margin-top:22px;border-left:5px solid var(--olive)"></div>
+  </div>
+  <div class="card rv d3" style="position:absolute;left:610px;top:110px;width:870px;height:690px;padding:20px"><svg id="t4Svg" viewBox="0 0 830 650" style="width:100%;height:100%"></svg></div>
+  <div class="src" style="left:610px;bottom:46px">Source: Table 4. Estimates use all 73 lottery groups (method in Appendices A3–A4); mean earnings 1981–1984, 1978 dollars. Bars = 95% confidence intervals, arrows = beyond the frame.</div>
+</section>
+
+<!-- 12 LATE / COMPLIERS -->
+<section class="scene" id="s-late" data-time="Interpretation" data-place="Whom does it describe?" data-chap="Part 4 · Whom the result describes" data-sky="noon">
+  <div style="position:absolute;left:120px;top:110px;width:470px">
+    <div class="kicker rv d1">Whom does this result describe?</div>
+    <h2 class="rv d2" style="margin-top:14px;font-size:54px">The cost is measured for men <em>who served because of the lottery</em></h2>
+    <p class="lead rv d3" style="margin-top:18px;font-size:21px">True volunteers served whatever their number. Men who failed the exam did not serve whatever their number. The lottery changed only the behavior of the middle group.</p>
+    <div class="seg ix rv d4" id="lateSeg" style="margin-top:22px"><button class="on" data-m="z">By lottery group</button><button data-m="t">By type of man</button></div>
+    <div id="lateMsg" class="rv d5" style="margin-top:18px;font:400 19px/1.55 var(--sans);color:var(--ink2);min-height:120px"></div>
+  </div>
+  <div class="card rv d3" style="position:absolute;left:630px;top:110px;width:850px;height:690px;padding:20px"><svg id="lateSvg" viewBox="0 0 810 650" style="width:100%;height:100%"></svg></div>
+  <div class="src" style="left:630px;bottom:46px">100 illustrative men in SIPP proportions, white men born 1950: p<sup>e</sup> = 0,353, p<sup>n</sup> = 0.193 (Table 2). The three group labels follow the LATE framework of Imbens & Angrist (1994), which came after this paper.</div>
+</section>
+
+<!-- 13 MECHANISM -->
+<section class="scene" id="s-exp" data-time="Mechanism" data-place="Lost labor market experience" data-chap="Part 5 · Why: lost experience" data-sky="afternoon">
+  <div style="position:absolute;left:120px;top:110px;width:450px">
+    <div class="kicker rv d1">Why lower earnings? · Table 5</div>
+    <h2 class="rv d2" style="margin-top:14px;font-size:54px">Like losing <em>about 2 years</em> of experience</h2>
+    <p class="lead rv d3" style="margin-top:18px;font-size:21px">While they served, their peers worked, trained and were promoted. Veterans started civilian careers later, and military experience compensated only in part.</p>
+    <div style="margin-top:22px;display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="card stat rv d4" style="padding:20px 22px" data-tip="<div class='tt'>The paper's estimate</div>Civilian experience lost: 2.08 years (standard error 0.38). Median service for veterans of this period was 37 months."><div class="n" style="font-size:54px">2.08</div><div class="l" style="font-size:17px">years of experience lost (SE 0.38)</div></div>
+      <div class="card stat rv d4" style="padding:20px 22px" data-tip="<div class='tt'>Compared with time served</div>2 years is less than the 37-month median service. This is consistent with military experience partly substituting for civilian experience."><div class="n" style="font-size:54px">37</div><div class="l" style="font-size:17px">months of median service</div></div>
+    </div>
+    <p class="rv d5" style="margin-top:18px;font:400 18px/1.55 var(--sans);color:var(--ink2)"><b>Why does the gap narrow?</b> Early in a career, each year of experience raises wages quickly; later, slowly. Missing 2 years therefore costs more at 25 than at 34.</p>
+  </div>
+  <div class="card rv d3" style="position:absolute;left:610px;top:110px;width:870px;height:690px;padding:20px"><svg id="expSvg" viewBox="0 0 830 650" style="width:100%;height:100%"></svg></div>
+  <div class="src" style="left:610px;bottom:46px">Source: Table 5, column 3 (white men born 1950–1952, earnings 1975–1984). Age = earnings year − birth year. Detailed model in Appendix A6.</div>
+</section>
+
+<!-- 15 CONCLUSION -->
+<section class="scene" id="s-concl" data-time="Conclusion" data-place="Against other studies" data-chap="Part 5 · Conclusion and comparison" data-sky="noon">
+  <div style="position:absolute;left:120px;top:110px;width:480px">
+    <div class="kicker rv d1">Conclusion · relative to earlier studies</div>
+    <h2 class="rv d2" style="margin-top:14px;font-size:56px">White veterans bore a <em>lasting</em> earnings loss</h2>
+    <p class="lead rv d3" style="margin-top:20px;font-size:22px">Ten years after discharge, white veterans earned about 15% less. For nonwhite men, the estimate is not statistically significant.</p>
+    <div class="card note rv d4" style="margin-top:22px;border-left:5px solid var(--navy)">
+      <div class="lab">What the comparison shows</div>
+      Conventional comparisons (OLS) range from −19% to 0. On the same NLS data, OLS gives 0 while the lottery approach gives a clear loss: consistent with selection masking part of the loss.
+    </div>
+  </div>
+  <div class="card rv d3" style="position:absolute;left:650px;top:110px;width:830px;height:690px;padding:20px"><svg id="conSvg" viewBox="0 0 790 650" style="width:100%;height:100%"></svg></div>
+  <div class="src" style="left:650px;bottom:46px">Source: Section VI. Figures for other studies are as cited in the paper, measured on different earnings variables (annual, weekly, hourly), so comparisons are only relative.</div>
+</section>
+
+<!-- IMPLICATIONS -->
+<section class="scene" id="s-impl" data-time="Implications" data-place="The economics" data-chap="Part 5 · Economic implications" data-sky="noon">
+  <div style="position:absolute;left:140px;top:105px;width:1320px;display:flex;justify-content:space-between;align-items:flex-end">
+    <div><div class="kicker rv d1">Economic implications</div><h2 class="rv d2" style="margin-top:14px">What does <em>15% say</em>?</h2></div>
+    <div class="rv d3" style="display:flex;gap:10px"><span class="pill ok">Paper concludes</span><span class="pill no">For discussion</span></div>
+  </div>
+  <div style="position:absolute;left:140px;top:250px;width:1320px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px">
+    <div class="card icard rv d3"><span class="pill ok">Paper concludes</span><h3>A lasting, not temporary, loss</h3><p>Ten years after discharge, white veterans still earned about 15% less per year. Service left a long-lasting mark on civilian careers.</p></div>
+    <div class="card icard rv d3"><span class="pill ok">Paper concludes</span><h3>Experience is a form of capital</h3><p>The loss equals about 2 years of work experience. Military experience substitutes only partly for civilian experience.</p></div>
+    <div class="card icard rv d4"><span class="pill ok">Paper concludes</span><h3>Draftees differ from volunteers</h3><p>The author suggests volunteers may lose less than draftees. The results do not carry over directly to the all-volunteer force after 1973.</p></div>
+    <div class="card icard rv d4"><span class="pill ok">Paper concludes</span><h3>Conventional comparisons can mislead</h3><p>Earlier estimates range from −19% to 0. Service is not random, so selection can mask or exaggerate the loss.</p></div>
+    <div class="card icard rv d5"><span class="pill ok">Paper concludes</span><h3>What about World War II veterans?</h3><p>Conventional comparisons show they earned more. Using birth dates as a similar instrument, Angrist & Krueger find an effect no greater than zero.</p></div>
+    <div class="card icard rv d5"><span class="pill no">For discussion</span><h3>Conscription as a hidden tax</h3><p>The cost of the draft is not only in the budget: men with low numbers also paid with earnings years later. Should veterans' compensation include this cost?</p></div>
+  </div>
+  <div class="src" style="bottom:36px">Source: Sections II, IV, VI. Cards marked For discussion are interpretations for class discussion, not the author's conclusions.</div>
+</section>
+
+<!-- 14 CAVEATS -->
+<section class="scene" id="s-cav" data-time="Limitations" data-place="Reading the results carefully" data-chap="Part 6 · Reading the results carefully" data-sky="morning">
+  <div style="position:absolute;left:140px;top:110px;display:flex;justify-content:space-between;width:1320px;align-items:flex-end">
+    <div><div class="kicker rv d1">Section V of the paper and beyond</div><h2 class="rv d2" style="margin-top:14px">Six <em>caveats</em></h2></div>
+    <div class="muted rv d3" style="font-size:18px">Click a card to flip it</div>
+  </div>
+  <div id="cavGrid" style="position:absolute;left:140px;top:270px;width:1320px;height:540px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:22px"></div>
+</section>
+
+<!-- 16 LESSONS -->
+<section class="scene dark" id="s-less" data-time="Lessons" data-place="For PhD students" data-chap="Closing · Lessons" data-sky="chalk">
+  <div style="position:absolute;left:120px;top:100px">
+    <div class="kicker rv d1">Lessons</div>
+    <h2 class="rv d2" style="margin-top:14px">What does this paper <em>teach</em>?</h2>
+  </div>
+  <div style="position:absolute;left:120px;top:240px;width:880px;display:grid;grid-template-columns:1fr 1fr;gap:20px 36px" id="lessGrid"></div>
+  <div class="board rv d4" style="left:1040px;top:240px;width:450px;height:560px;padding:34px 34px">
+    <div class="chalknote" style="font-size:34px">Discussion questions</div>
+    <ol style="margin-top:16px;padding-left:24px;font:400 19px/1.55 var(--sans);color:#EDE5D6;display:flex;flex-direction:column;gap:14px">
+      <li>Why can this question not be answered by comparing veterans with non-veterans, even with many controls?</li>
+      <li>If men with low numbers enrolled in college to obtain deferments, in which direction would the estimate be biased?</li>
+      <li>For whom does the measured effect hold? Does it apply to volunteers?</li>
+      <li>In Vietnam, what similar source of random variation could serve as an instrument?</li>
+    </ol>
+  </div>
+</section>
+
+<!-- 17 END -->
+<section class="scene dark" id="s-end" data-time="1990" data-place="AER 80(3)" data-chap="Closing" data-sky="night">
+  <div style="position:absolute;left:150px;top:290px;width:1000px">
+    <div class="kicker rv d1">Take-home message</div>
+    <h1 class="rv d2" style="margin-top:22px;font-size:62px;line-height:1.18">When treatment cannot be randomized, look for <em>a random source</em> that pushes people into treatment.</h1>
+    <p class="lead rv d4" style="margin-top:28px;max-width:860px">The draft lottery turns a heavily selected question into a natural experiment. The price: the effect is measured only for the group whose behavior the lottery changes.</p>
+    <div class="rv d5" style="margin-top:44px;font:300 22px var(--sans);color:#D6CCBD">Thank you · Questions and discussion</div>
+  </div>
+  <svg class="rv d3" style="position:absolute;right:170px;bottom:150px;width:300px;height:300px;color:#F3D9A4;opacity:.5"><use href="#bowl"/></svg>
+</section>
+
+<!-- APPENDIX DIVIDER -->
+<section class="scene dark" id="s-apx" data-time="Appendix" data-place="Reading after class" data-chap="Technical appendix" data-sky="chalk">
+  <div style="position:absolute;left:150px;top:170px;width:1300px">
+    <div class="kicker rv d1">Technical appendix</div>
+    <h1 class="rv d2" style="margin-top:20px;font-size:70px">For PhD students <em>further reading</em></h1>
+    <div class="rv d3" style="margin-top:44px;display:grid;grid-template-columns:1fr 1fr;gap:18px 60px;font:400 22px/1.45 var(--sans);color:#ECE4D4">
+      <div><b style="color:#F3D9A4">A1</b> · Selection bias and IV assumptions in notation</div>
+      <div><b style="color:#F3D9A4">A2</b> · The Wald estimator, standard errors and 2SLS</div>
+      <div><b style="color:#F3D9A4">A3</b> · IV with 73 lottery groups: reading Figure 3</div>
+      <div><b style="color:#F3D9A4">A4</b> · Two-sample IV and the overidentification test</div>
+      <div><b style="color:#F3D9A4">A5</b> · Data processing: coverage, tax ceiling, cross-checks</div>
+      <div><b style="color:#F3D9A4">A6</b> · The lost-experience model (Table 5)</div>
+      <div><b style="color:#F3D9A4">A7</b> · Heterogeneous effects, LATE and threats</div>
+    </div>
+  </div>
+</section>
+
+<!-- A1 -->
+<section class="scene" id="s-a1" data-time="Appendix A1" data-place="Notation and assumptions" data-chap="Appendix A1 · Selection bias and IV assumptions" data-sky="noon">
+  <div class="apx">
+    <div class="kicker rv d1">Appendix A1</div>
+    <h2 class="rv d2" style="margin-top:12px;font-size:48px">Selection bias and IV assumptions <em>in notation</em></h2>
+  </div>
+  <div class="board rv d3" style="left:120px;top:250px;width:680px;height:540px;padding:34px 38px">
+    <div class="chalknote">Direct comparison</div>
+    <div style="margin-top:12px;font:400 26px/1.7 var(--serif);color:#F6F1E6">
+      E[Y|D=1] − E[Y|D=0]<br>
+      <span style="color:#F3D9A4">= E[Y₁ − Y₀ | D=1]</span> <span style="font:600 24px var(--hand);color:#F3D9A4">← effect on those who served</span><br>
+      <span style="color:#F2A98A">+ E[Y₀|D=1] − E[Y₀|D=0]</span> <span style="font:600 24px var(--hand);color:#F2A98A">← selection bias</span>
+    </div>
+    <div style="margin-top:18px;font:400 18px/1.6 var(--sans);color:#D8D0BE">Y₁, Y₀: potential earnings with and without service. D = 1 for veterans. The paper gives two reasons why service correlates with the earnings residual: military screening criteria correlate with earnings, and self-selection on unobserved traits. The sign of the bias is not known in advance.</div>
+  </div>
+  <div class="card apcard rv d4" style="position:absolute;left:840px;top:250px;width:640px;height:540px">
+    <h3>Model and assumptions</h3>
+    <div class="f">y<sub>cti</sub> = β<sub>c</sub> + δ<sub>t</sub> + s<sub>i</sub>α + u<sub>it</sub> <span style="font:400 15px var(--sans);color:var(--ink3)">&nbsp;(equation 1)</span></div>
+    <p><b>Relevance:</b> the instrument correlates with s, i.e. pᵉ ≠ pⁿ. Testable (Table 2).</p>
+    <p><b>Independence:</b> the instrument is uncorrelated with u, guaranteed by the draw. Indirect evidence: equal earnings before the lottery.</p>
+    <p><b>Exclusion:</b> the instrument affects y only through s. Not directly testable; the overidentification test (A4) is only an indirect check.</p>
+    <p><b>Monotonicity</b> (needed for the LATE interpretation, see A7): no one serves with a high number but not with a low number.</p>
+    <p style="color:var(--ink3);font-size:16px">Any function of RSN, such as an eligibility dummy or 73 group dummies, is in principle a valid instrument.</p>
+  </div>
+</section>
+
+<!-- A2 -->
+<section class="scene" id="s-a2" data-time="Appendix A2" data-place="The Wald estimator" data-chap="Appendix A2 · The Wald estimator" data-sky="noon">
+  <div class="apx">
+    <div class="kicker rv d1">Appendix A2</div>
+    <h2 class="rv d2" style="margin-top:12px;font-size:48px">The Wald estimator, standard errors and 2SLS</h2>
+  </div>
+  <div style="position:absolute;left:120px;top:240px;width:1360px;display:grid;grid-template-columns:1fr 1fr;gap:20px">
+    <div class="card apcard rv d3"><h3>Equation (2) of the paper</h3>
+      <div class="f">α̂ = (ȳᵉ − ȳⁿ) / (p̂ᵉ − p̂ⁿ)</div>
+      <p>Within a birth cohort, using the eligibility dummy d<sub>i</sub> and a constant as instruments for s<sub>i</sub> gives exactly this estimate. With one binary instrument and no controls, Wald equals 2SLS. The name follows Wald's (1940) grouping method.</p></div>
+    <div class="card apcard rv d3"><h3>Standard errors (footnote 7)</h3>
+      <div class="f">SE(α̂) ≈ SE(ȳᵉ − ȳⁿ) / (pᵉ − pⁿ)</div>
+      <p>The numerator has a nondegenerate limiting distribution, while the denominator converges to a constant. Consequence: the weaker the first stage, the larger the error. The paper's rule of thumb: pᵉ − pⁿ ≈ 0.15, so multiply the lottery effect by 1/0.15 ≈ 6⅔.</p></div>
+    <div class="card apcard rv d4"><h3>Example: white men born 1950, year 1984</h3>
+      <p>Numerator (adjusted FICA, current dollars): −638.7 (SE 336.5). Denominator (SIPP): 0.159 (SE 0.040). Ratio ≈ −$4,017 current; in 1978 dollars: <b>−2,517.7 (SE 1,326.5)</b>.</p>
+      <p>Of the 12 estimates in Table 3, only the 1950/1981 cell has |t| &gt; 1.96 (−2,195.8 / 1,069.5 ≈ 2.05).</p></div>
+    <div class="card apcard rv d4"><h3>Why this sample?</h3>
+      <p>Table 3 uses only white men born 1950–52 because the first stage is strong enough (Table 2), and the years 1981–84 because these are long-run effects, when FICA and W-2 are both more reliable.</p>
+      <p>Table 3 has three numerators (FICA, adjusted FICA, W-2) but reports Wald estimates only for the adjusted series, which usually lies between the other two.</p></div>
+  </div>
+</section>
+
+<!-- 10 VISUAL IV -->
+<section class="scene" id="s-viv" data-time="1981–1984" data-place="73 lottery cells" data-chap="Appendix A3 · IV with 73 lottery groups" data-sky="afternoon">
+  <div style="position:absolute;left:120px;top:110px;width:450px">
+    <div class="kicker rv d1">Appendix A3 · Figure 3</div>
+    <h2 class="rv d2" style="margin-top:14px;font-size:54px">Using <em>every</em> lottery number, not just two groups</h2>
+    <p class="lead rv d3" style="margin-top:18px;font-size:21px">73 groups of 5 numbers per birth cohort. Each group has a service probability and an earnings level. The slope of the line through the points is α.</p>
+    <div class="seg ix rv d4" id="vivSeg" style="margin-top:22px"><button class="on" data-m="w">Wald: 2 groups</button><button data-m="g">73 cells / cohort</button></div>
+    <div id="vivMsg" class="rv d5" style="margin-top:18px;font:400 17px/1.5 var(--sans);color:var(--ink2);min-height:110px"></div>
+  </div>
+  <div class="card rv d3" style="position:absolute;left:610px;top:110px;width:870px;height:690px;padding:20px"><svg id="vivSvg" viewBox="0 0 830 650" style="width:100%;height:100%"></svg></div>
+  <div class="src" style="left:610px;bottom:46px">The points are an <b>illustrative simulation</b> following the structure of Figure 3 (221 points, residuals after removing cohort and year effects); the slope −2,384 (SE 778) is the paper's number. Per the AER 80(5) errata, the labels of Figures 1 and 3 were swapped in print.</div>
+</section>
+
+<!-- A4 -->
+<section class="scene" id="s-a4" data-time="Appendix A4" data-place="Table 4" data-chap="Appendix A4 · Two-sample IV and tests" data-sky="noon">
+  <div class="apx">
+    <div class="kicker rv d1">Appendix A4</div>
+    <h2 class="rv d2" style="margin-top:12px;font-size:48px">Two-sample IV (TSIV) and the overidentification test</h2>
+  </div>
+  <div style="position:absolute;left:120px;top:235px;width:1360px;display:grid;grid-template-columns:1fr 1fr;gap:18px">
+    <div class="card apcard sm rv d3"><h3>Two-sample IV</h3>
+      <p>Mean cell earnings ȳ<sub>ctj</sub> come from the CWHS; veteran probabilities p̂<sub>cj</sub> come from DMDC/CWHS (born 1951–53) or SIPP (born 1950). The two samples are assumed independent. Equation (3): ȳ<sub>ctj</sub> = β<sub>c</sub> + δ<sub>t</sub> + p<sub>cj</sub>α + u<sub>ctj</sub>.</p>
+      <div class="f">min<sub>θ</sub> u(θ)′ [V(ȳ) + α²V(p̂)]⁻¹ u(θ)</div>
+      <p>Also the GLS objective function for (3); the weights include the sampling error of p̂. The printed title of Table 4 says Two-Stage, but the content and notes are Two-Sample IV.</p></div>
+    <div class="card apcard sm rv d3"><h3>Counting instruments and degrees of freedom</h3>
+      <p>Per race: 4 years × (3 cohorts × 73 groups + 2 cells for the 1950 cohort) = <b>884 cells = 884 instruments</b>.</p>
+      <p>Model 1 (cohort-specific effects): 4 cohort effects + 3 year effects + 4 effects = 11 parameters → 873 degrees of freedom. Model 2 (common effect): 8 parameters → 876 degrees of freedom.</p>
+      <p>Pooled results (white men, Model 2): FICA −1,562.9 (521.8); adjusted FICA −1,920.4 (575.9); W-2 −2,094.5 (646.3).</p></div>
+    <div class="card apcard sm rv d4"><h3>Overidentification test</h3>
+      <p>The minimized objective function is χ² with the degrees of freedom above. White men: 569.5–631.0, all below 873/876 → the hypothesis that lottery groups act only through service is not rejected. The author notes that with so many degrees of freedom the test may have <b>low power</b>.</p>
+      <p>Test of equal effects across cohorts: χ²(Model 2) − χ²(Model 1), 3 degrees of freedom. All differences are below 3 → not rejected.</p></div>
+    <div class="card apcard sm rv d4"><h3>Covariances, and why Figure 3 ≠ Table 4</h3>
+      <p>Cell data contain only variances. Correlations across years within a cell are estimated assuming the same correlation structure across lottery groups (using 73 cells per cohort × race). Variance of p̂: the binomial formula, with n from SIPP (1950) or CWHS (1951–53).</p>
+      <p>Figure 3: unweighted OLS on 4-year means → −2,384 (778). Table 4 (W-2, Model 2): optimally weighted TSIV → −2,094.5 (646.3).</p></div>
+  </div>
+</section>
+
+<!-- A5 -->
+<section class="scene" id="s-a5" data-time="Appendix A5" data-place="The paper's data appendix" data-chap="Appendix A5 · Detailed data processing" data-sky="morning">
+  <div class="apx">
+    <div class="kicker rv d1">Appendix A5</div>
+    <h2 class="rv d2" style="margin-top:12px;font-size:48px">Detailed data processing</h2>
+  </div>
+  <div style="position:absolute;left:120px;top:230px;width:1360px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px">
+    <div class="card apcard sm rv d3"><h3>FICA coverage</h3>
+      <p>Not covered: most federal civilian employees, some state and local government workers, some agricultural, domestic and nonprofit workers. In 1981 about 58% of civilian civil servants were covered. After 1981, over 90% of wages and over 75% of self-employment income were reported to SSA.</p></div>
+    <div class="card apcard sm rv d3"><h3>The W-2 series</h3>
+      <p>Not censored but excludes self-employment income (~6.4% of men born 1944–53 had only self-employment income in 1984). Poor quality in early years: the 1978 standard deviation is 6 times the mean and does not fall below the mean until 1981; nominal earnings even fall in 1978–80; more zeros than FICA.</p></div>
+    <div class="card apcard sm rv d3"><h3>Checking the share of zeros</h3>
+      <p>CPS: ~90% have wage income; assume 12% of these work in uncovered sectors → ~79%; add ~5% with only self-employment income → expect ~16% zeros. Observed 14–18% (1973–80): plausible. Later years are higher because of late filing (Card & Sullivan 1988). Nonwhite men: ~34% versus ~15% in the CPS.</p></div>
+    <div class="card apcard sm rv d4"><h3>Tax ceiling adjustment</h3>
+      <div class="f">ȳ<sub>true</sub> = ȳ<sub>censored</sub> + p·(μ<sub>above the ceiling</sub> − L)</div>
+      <p>μ from the March CPS by year, race and cohort (assigned by age in 1985); the CPS is itself topcoded at $75,000 (1981–83) and $100,000 (1984). μ is constant across lottery groups; only p varies. Standard errors by the delta method. Footnote 20: censored data bias estimates toward zero.</p></div>
+    <div class="card apcard sm rv d4"><h3>Measuring veteran status</h3>
+      <p><b>SIPP:</b> The Census Bureau used an internal file with birth dates to create the eligibility variable, then merged it into the public file. Vietnam-era veterans are coded from veteran status and period of service; 3-cohort averages; sample weights applied.</p>
+      <p><b>DMDC:</b> inductions (July 1970–December 1973) divided by 100 × CWHS cell size. Example: 119,062 / 574,900 ≈ 0.21.</p></div>
+    <div class="card apcard sm rv d4"><h3>Sample selection and normalization</h3>
+      <p>Cohorts 1950–53 (men who turned 19 in their year of risk). Deflated to 1978 dollars with the CPI. Main results: 1981–84. Cohort 1950: 73 groups collapsed into 2 cells because SIPP is small. Table 5 starts in the fifth year after the lottery and drops the 1953 cohort. Counts fall over time because of mortality; a few records missing sex, race or birth date are dropped.</p></div>
+  </div>
+</section>
+
+<!-- A6 -->
+<section class="scene" id="s-a6" data-time="Appendix A6" data-place="Table 5" data-chap="Appendix A6 · The lost-experience model" data-sky="afternoon">
+  <div class="apx">
+    <div class="kicker rv d1">Appendix A6</div>
+    <h2 class="rv d2" style="margin-top:12px;font-size:48px">The lost-experience model (Section IV, Table 5)</h2>
+  </div>
+  <div class="card apcard sm rv d3" style="position:absolute;left:120px;top:235px;width:660px;height:560px">
+    <h3>Human capital earnings function (Mincer)</h3>
+    <div class="f">log y<sub>ict</sub> = δ<sub>t</sub> + β₀x + γx² + …</div>
+    <p>Civilian experience x = t − (c + 18) − w<sub>i</sub> − s<sub>i</sub>·l, where w is the deviation of schooling from the mean and l is the years of experience veterans lose.</p>
+    <p>Model (5): veterans lose only l years. Model (6): adds a difference in earnings growth β₁. Both share the reduced form (7) for each cell:</p>
+    <div class="f">ȳ<sub>ctj</sub> = δ<sub>t</sub> + β₀x<sub>ct</sub> + γx²<sub>ct</sub> + π₁p<sub>cj</sub> + π₂(p<sub>cj</sub>·x<sub>ct</sub>)</div>
+    <p>The effect of service at experience x is π₁ + π₂x. Because γ &lt; 0 (concave earnings profile), losing l years causes a shrinking loss, so π₂ &gt; 0 is expected.</p>
+    <p>Assumption: schooling does not vary with lottery number and does not depend on cohort.</p>
+  </div>
+  <div class="card apcard sm rv d4" style="position:absolute;left:810px;top:235px;width:670px;height:560px">
+    <h3>Estimates (white men born 1950–52, FICA)</h3>
+    <table class="est">
+      <tr><th>Parameter</th><th>(5)</th><th>(6)</th><th>(7) reduced form</th></tr>
+      <tr><td>β₀ experience</td><td>0.1022 (0.007)</td><td>0.1016 (0.007)</td><td>0.1016 (0.007)</td></tr>
+      <tr><td>γ experience²</td><td>−0.0027 (0.0003)</td><td>−0.0025 (0.0003)</td><td>−0.0025 (0.0003)</td></tr>
+      <tr><td>β₁ slope difference</td><td></td><td>−0.0035 (0.0023)</td><td></td></tr>
+      <tr><td>l years lost</td><td><b>2.08 (0.38)</b></td><td>1.84 (0.43)</td><td></td></tr>
+      <tr><td>π₁</td><td></td><td></td><td>−0.189 (0.052)</td></tr>
+      <tr><td>π₂</td><td></td><td></td><td>0.006 (0.004)</td></tr>
+      <tr><td>Age at which effect = 0</td><td></td><td></td><td>50.1 (15.9)</td></tr>
+      <tr><td>χ² (degrees of freedom)</td><td>1.41 (1)</td><td></td><td>813.57 (1247)</td></tr>
+    </table>
+    <p style="margin-top:14px">χ²(1) = 1.41 tests β₁ = 0: not rejected; both χ² statistics are below their degrees of freedom, so the simple model fits. The dependent variable is the log of the cell mean, a good approximation if earnings are near log-normal. Optimally weighted TSIV.</p>
+  </div>
+</section>
+
+<!-- A7 -->
+<section class="scene" id="s-a7" data-time="Appendix A7" data-place="Section V and beyond" data-chap="Appendix A7 · Heterogeneity, LATE, threats" data-sky="noon">
+  <div class="apx">
+    <div class="kicker rv d1">Appendix A7</div>
+    <h2 class="rv d2" style="margin-top:12px;font-size:48px">Heterogeneous effects, LATE and threats</h2>
+  </div>
+  <div style="position:absolute;left:120px;top:235px;width:1360px;display:grid;grid-template-columns:1fr 1fr;gap:18px">
+    <div class="card apcard sm rv d3"><h3>Random coefficients (Section V.A)</h3>
+      <div class="f">y<sub>cti</sub> = β<sub>c</sub> + δ<sub>t</sub> + s<sub>i</sub>α<sub>i</sub> + u<sub>it</sub>, &nbsp;α<sub>i</sub> = α₀ + ε<sub>i</sub></div>
+      <p>If ε is uncorrelated with the instrument, IV identifies α₀ + E(ε<sub>i</sub> | s<sub>i</sub> = 1), not α₀ (Heckman & Robb 1985). For true volunteers: α<sub>i</sub>s<sub>i</sub> = α<sub>f</sub>f<sub>i</sub> + α<sub>g</sub>g<sub>i</sub>; the instrument correlates only with f<sub>i</sub> so IV identifies α<sub>f</sub>.</p></div>
+    <div class="card apcard sm rv d3"><h3>LATE (Imbens & Angrist 1994, after this paper)</h3>
+      <p>With a binary instrument satisfying independence, exclusion and <b>monotonicity</b> (no defiers), Wald = E[Y₁ − Y₀ | compliers].</p>
+      <p>Complier share = pᵉ − pⁿ ≈ 16% (white men born 1950, SIPP); always-takers ≈ pⁿ ≈ 19%; never-takers ≈ 1 − pᵉ ≈ 65%.</p></div>
+    <div class="card apcard sm rv d4"><h3>Omitted controls (V.B) and draft avoidance (V.C)</h3>
+      <div class="f">α̃ = [E(x|s=1) − E(x|s=0)]δ + α</div>
+      <p>IV measures the total effect, including channels through x (for example schooling through the GI Bill). Draft avoidance: college enrollment was reportedly 6–7% above normal (Baskir & Strauss 1978). If a low number → more schooling → higher earnings, the estimate is pulled toward zero. Counterpoint: tests on micro data (Angrist 1989a) find no link between lottery numbers and other characteristics.</p></div>
+    <div class="card apcard sm rv d4"><h3>Beyond the paper: worth knowing</h3>
+      <p>The 1969 draw was criticized for poor mixing: late-year birthdays tended to get lower numbers (Fienberg 1971); from 1970 two drums and permutations prepared by the National Bureau of Standards were used. This matters only if birth month itself correlates with potential earnings; balance before 1970 is reassuring evidence.</p>
+      <p>Errata (AER 80(5)): the labels of Figures 1 and 3 were swapped in print.</p></div>
+  </div>
+</section>
+
+</div>
+
+<script>
+/* ================= HELPERS ================= */
+const NS="http://www.w3.org/2000/svg";
+const el=(tag,attrs={},parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e};
+const tx=(p,x,y,str,a={})=>{const t=el("text",Object.assign({x,y},a),p);t.textContent=str;return t};
+const C={rust:"#A8442A",olive:"#56663A",navy:"#2F4560",gold:"#C98E2B",ink:"#1C1E1A",ink2:"#4E5148",ink3:"#7D7F73",grid:"rgba(28,30,26,.09)",rustl:"#E3A58E",navyl:"#AFBED2",olivel:"#B9C79A"};
+const vn=(v,d=2)=>{let s=Math.abs(v).toFixed(d);let [a,b]=s.split(".");a=a.replace(/\B(?=(\d{3})+(?!\d))/g,",");return (v<0?"−":"")+a+(b?"."+b:"")};
+const sgn=(v,d=2)=>(v>0?"+":"")+vn(v,d);
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){const u=r()||1e-9,v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(6.2832*v)}
+const clear=s=>{while(s.firstChild)s.removeChild(s.firstChild)};
+function segInit(id,fn){const seg=document.getElementById(id);seg.querySelectorAll("button").forEach(b=>b.onclick=e=>{e.stopPropagation();seg.querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on");fn(b.dataset.m)});return seg}
+function segReset(id,val){document.querySelectorAll("#"+id+" button").forEach(b=>b.classList.toggle("on",b.dataset.m===val))}
+const ENTER={};
+
+/* ================= STAGE ================= */
+const stage=document.getElementById("stage");
+function fit(){const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`translate(-50%,-50%) scale(${s})`}
+fit();addEventListener("resize",fit);
+
+const SKIES={
+  morning:"linear-gradient(180deg,#ECE6D6 0%,#F6F1E4 55%,#FCF9F1 100%)",
+  noon:"linear-gradient(180deg,#F1EEE3 0%,#F9F6EE 60%,#FFFDF8 100%)",
+  afternoon:"linear-gradient(180deg,#EADFC9 0%,#F4ECDC 55%,#FBF5EA 100%)",
+  dusk:"linear-gradient(180deg,#1E2430 0%,#3A3A44 30%,#7A4A36 60%,#C27A45 82%,#E2A866 100%)",
+  tv:"radial-gradient(120% 100% at 50% 30%,#2D3A44 0%,#1C252C 60%,#12181C 100%)",
+  night:"linear-gradient(180deg,#0F1312 0%,#192019 55%,#252E26 100%)",
+  chalk:"radial-gradient(120% 100% at 30% 20%,#2C4136 0%,#1C2A23 60%,#151F1A 100%)"
+};
+let skyTop="A";
+function setSky(name){const a=document.getElementById("skyA"),b=document.getElementById("skyB");
+  const next=skyTop==="A"?b:a,cur=skyTop==="A"?a:b;next.style.background=SKIES[name];next.style.opacity=1;cur.style.opacity=0;skyTop=skyTop==="A"?"B":"A";
+  document.body.classList.toggle("night",["dusk","night","chalk","tv"].includes(name))}
+
+const cv=document.getElementById("dust"),cx=cv.getContext("2d");let P=[];
+function rs(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio}rs();addEventListener("resize",rs);
+for(let i=0;i<40;i++)P.push({x:Math.random(),y:Math.random(),s:1.2+Math.random()*2.4,v:.00012+Math.random()*.0003,w:Math.random()*6.28,a:.25+Math.random()*.5,ph:Math.random()*6.28});
+(function loop(){cx.clearRect(0,0,cv.width,cv.height);const night=document.body.classList.contains("night"),d=devicePixelRatio;
+  for(const p of P){p.y-=p.v;p.w+=.006;p.ph+=.03;p.x+=Math.sin(p.w)*.00035;if(p.y<-.03){p.y=1.03;p.x=Math.random()}
+    const al=p.a*(night?(.45+.55*Math.sin(p.ph)):.6);cx.beginPath();cx.arc(p.x*cv.width,p.y*cv.height,p.s*d,0,6.283);
+    cx.fillStyle=night?`rgba(255,214,140,${Math.max(0,al)})`:`rgba(170,140,90,${al*.4})`;if(night){cx.shadowBlur=10*d;cx.shadowColor="rgba(255,200,120,.8)"}else cx.shadowBlur=0;cx.fill()}
+  requestAnimationFrame(loop)})();
+
+const tip=document.getElementById("tip");
+function showTip(html,e){tip.innerHTML=html;tip.classList.add("show");let x=e.clientX+18,y=e.clientY+18;const w=tip.offsetWidth,h=tip.offsetHeight;
+  if(x+w>innerWidth-12)x=e.clientX-w-18;if(y+h>innerHeight-12)y=e.clientY-h-18;tip.style.left=x+"px";tip.style.top=y+"px"}
+document.addEventListener("mousemove",e=>{const t=e.target.closest&&e.target.closest("[data-tip]");
+  if(t&&t.closest(".scene.active"))showTip(t.dataset.tip,e);else tip.classList.remove("show")});
+
+/* ================= DATA FROM THE PAPER ================= */
+// Table 1, FICA taxable earnings, draft-eligibility effect [year, est, se]
+const T1={
+ w:{1950:[[66,-21.8,14.9],[67,-8.0,18.2],[68,-14.9,24.2],[69,-2.0,34.5],[70,-233.8,39.7],[71,-325.9,46.6],[72,-203.5,55.4],[73,-226.6,67.8],[74,-243.0,81.4],[75,-295.2,94.4],[76,-314.2,106.6],[77,-262.6,117.9],[78,-205.3,132.7],[79,-263.6,160.5],[80,-339.1,183.2],[81,-435.8,210.5],[82,-320.2,235.8],[83,-349.5,261.6],[84,-484.3,286.8]],
+    1951:[[67,13.1,16.4],[68,12.3,19.5],[69,18.7,26.4],[70,-44.8,36.7],[71,-298.2,41.7],[72,-197.4,51.1],[73,-228.8,61.6],[74,-155.4,75.3],[75,-99.2,89.7],[76,-86.8,102.9],[77,-274.2,112.2],[78,-203.8,127.0],[79,-60.5,152.3],[80,-267.9,175.3],[81,-358.3,203.6],[82,-117.3,229.1],[83,-314.0,253.2],[84,-398.4,279.2]],
+    1952:[[68,-8.9,19.2],[69,11.4,22.7],[70,-5.0,29.3],[71,-29.4,40.2],[72,-261.6,46.8],[73,-357.7,56.2],[74,-402.7,68.3],[75,-304.5,85.0],[76,-370.7,98.2],[77,-396.9,111.1],[78,-467.1,127.3],[79,-236.8,153.9],[80,-312.1,178.2],[81,-342.8,206.8],[82,-235.1,232.3],[83,-437.7,257.5],[84,-436.0,281.9]],
+    1953:[[69,-4.0,18.3],[70,32.9,24.2],[71,27.6,30.3],[72,2.1,42.9],[73,-56.5,54.8],[74,-15.0,68.1],[75,-28.3,79.6],[76,-145.5,93.0],[77,-85.5,107.1],[78,-65.3,123.1],[79,89.2,148.7],[80,-93.8,170.7],[81,34.3,199.0],[82,29.4,222.6],[83,-96.3,248.7],[84,-228.6,272.2]]},
+ n:{1950:[[66,-11.8,27.6],[67,12.9,34.2],[68,-29.5,44.5],[69,-5.1,66.8],[70,-99.8,78.5],[71,-164.8,92.7],[72,-188.8,113.6],[73,-85.7,137.7],[74,-179.3,165.0],[75,-190.3,189.3],[76,-105.3,214.7],[77,112.4,238.5],[78,163.6,272.6],[79,187.0,317.2],[80,203.2,363.1],[81,534.5,413.5],[82,285.1,461.2],[83,96.0,512.6],[84,-76.8,548.2]],
+    1951:[[67,-4.0,30.6],[68,-6.2,37.3],[69,67.8,53.4],[70,62.2,75.7],[71,-144.3,86.4],[72,-156.7,105.7],[73,-134.8,127.0],[74,-96.7,160.1],[75,-236.1,186.8],[76,-333.7,215.4],[77,-206.8,240.4],[78,-108.6,269.2],[79,-210.3,323.0],[80,4.8,368.4],[81,313.2,419.1],[82,175.4,471.6],[83,419.5,538.1],[84,-223.1,562.8]],
+    1952:[[68,-12.0,35.0],[69,3.4,43.4],[70,24.7,62.2],[71,-25.0,85.1],[72,-208.2,104.2],[73,-175.6,129.0],[74,-181.4,155.6],[75,-183.7,185.8],[76,-308.9,216.5],[77,-251.1,248.5],[78,-424.9,279.4],[79,-391.7,324.8],[80,-212.6,372.5],[81,-305.8,429.1],[82,-262.5,476.7],[83,-177.3,531.5],[84,-123.3,568.5]],
+    1953:[[69,-42.4,36.4],[70,-9.0,44.9],[71,18.2,60.7],[72,60.4,92.8],[73,115.5,119.4],[74,216.5,145.1],[75,111.6,166.9],[76,-46.4,199.3],[77,153.5,233.5],[78,381.9,275.7],[79,312.0,326.3],[80,344.0,370.3],[81,717.8,433.7],[82,810.4,486.3],[83,543.6,523.2],[84,641.3,568.2]]}};
+// Table 2 [pe, pn, diff, se_diff]
+const T2={w:{sipp:{1950:[.3527,.1933,.1594,.0400],1951:[.2831,.1468,.1362,.0429],1952:[.2310,.1257,.1053,.0495],1953:[.1581,.1153,.0427,.0372]},
+            dmdc:{1950:[.0936,.0279,.0657,.0037],1951:[.2071,.0708,.1362,.0059],1952:[.2683,.1102,.1581,.0071],1953:[.1548,.1268,.0280,.0060]}},
+          n:{sipp:{1950:[.1957,.1354,.0603,.0854],1951:[.2014,.1514,.0500,.0940],1952:[.1449,.1287,.0161,.1105],1953:[.1980,.1612,.0367,.0984]},
+            dmdc:{1950:[.0548,.0271,.0276,.0053],1951:[.1173,.0599,.0574,.0086],1952:[.1439,.0794,.0644,.0104],1953:[.0984,.0904,.0080,.0092]}}};
+// Table 3 whites: [FICA, adjFICA(se), W2, effect1978(se)]
+const T3={1950:{p:[.159,.040],81:[-435.8,-487.8,237.6,-589.6,-2195.8,1069.5],82:[-320.2,-396.1,281.7,-305.5,-1678.3,1193.6],83:[-349.5,-450.1,302.0,-512.9,-1795.6,1204.8],84:[-484.3,-638.7,336.5,-1143.3,-2517.7,1326.5]},
+          1951:{p:[.136,.043],81:[-358.3,-428.7,224.5,-71.6,-2261.3,1184.2],82:[-117.3,-278.5,264.1,-72.7,-1386.6,1312.1],83:[-314.0,-452.2,289.2,-896.5,-2181.8,1395.3],84:[-398.4,-573.3,331.1,-809.1,-2647.9,1529.2]},
+          1952:{p:[.105,.050],81:[-342.8,-392.6,228.6,-440.5,-2502.3,1556.7],82:[-235.1,-255.2,264.5,-514.7,-1626.5,1685.8],83:[-437.7,-500.0,294.7,-915.7,-3103.5,1829.2],84:[-436.0,-560.0,330.1,-767.2,-3323.8,1959.3]}};
+// Table 4: [est, se] for FICA, adjFICA, W2
+const T4={w:{m1:{1950:[[-1709.2,946.8],[-2093.7,1108.8],[-1895.0,1333.1]],1951:[[-1457.1,959.3],[-1983.7,1036.1],[-2431.4,1152.1]],1952:[[-1724.0,863.1],[-1943.0,927.2],[-2058.7,1001.9]],1953:[[1223.8,3232.1],[900.7,3505.3],[-488.6,3936.0]]},
+             m2:[[-1562.9,521.8],[-1920.4,575.9],[-2094.5,646.3]],chi1:[578.3,630.3,569.5],chi2:[579.1,631.0,569.7]},
+          n:{m1:{1950:[[3893.7,5358.5],[3891.9,6244.5],[5711.8,7206.0]],1951:[[-891.3,4397.1],[-333.4,4664.2],[2609.0,4894.6]],1952:[[-3182.9,3997.4],[-3457.7,4195.2],[-3068.0,4229.2]],1953:[[-5928.3,10296.3],[-8571.4,10697.1],[-6325.8,11410.6]]},
+             m2:[[-643.3,2407.5],[-999.7,2602.5],[366.7,2734.2]],chi1:[616.7,681.7,693.6],chi2:[618.4,683.4,695.6]}};
+
+/* ================= TITLE BOWL ================= */
+(function(){const s=document.getElementById("titleBowl");const r=rng(19);
+  el("use",{href:"#bowl",x:0,y:10,width:300,height:300,style:"color:#F3D9A4"},s);
+  for(let i=0;i<70;i++){const a=r()*6.28,rad=Math.sqrt(r())*105;const x=150+Math.cos(a)*rad,y=205+Math.sin(a)*rad*.62;
+    el("rect",{x:x-9,y:y-4.5,width:18,height:9,rx:4.5,fill:["#F3D9A4","#E8B98A","#F6EEDC","#D99A6A"][i%4],opacity:.85,transform:`rotate(${r()*180} ${x} ${y})`},s)}
+  const g=el("g",{transform:"translate(196 30) rotate(14)"},s);
+  el("rect",{x:-34,y:-15,width:68,height:30,rx:15,fill:"#F6EEDC"},g);tx(g,0,7,"258",{"text-anchor":"middle","font-size":19,"font-weight":700,fill:"#7A4A36"});
+})();
+
+/* ================= HOOK: LOTTERY GRID ================= */
+(function(){const s=document.getElementById("hookSvg"),msg=document.getElementById("hookMsg");
+  const months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],dim=[31,28,31,30,31,30,31,31,30,31,30,31];
+  const days=[];months.forEach((m,mi)=>{for(let d=1;d<=dim[mi];d++)days.push([mi,d])});
+  const r=rng(1969),perm=[...days.keys()];for(let i=perm.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[perm[i],perm[j]]=[perm[j],perm[i]]}
+  const rsn=[];perm.forEach((k,i)=>rsn[k]=i+1);
+  const L=70,T=40,cw=22.6,ch=36;
+  tx(s,L,24,"Each cell is a birthday · number in the cell = RSN",{"font-size":16,fill:C.ink2,"font-weight":600});
+  months.forEach((m,mi)=>tx(s,L-12,T+mi*ch+ch/2+5,m,{"text-anchor":"end","font-size":15,fill:C.ink3}));
+  for(let d=1;d<=31;d+=5)tx(s,L+(d-1)*cw+cw/2,T+12*ch+20,d,{"text-anchor":"middle","font-size":13,fill:C.ink3});
+  const cells=days.map(([mi,d],k)=>{const g=el("g",{"data-tip":""},s);
+    const rc=el("rect",{x:L+(d-1)*cw+1,y:T+mi*ch+2,width:cw-2,height:ch-4,rx:4,fill:"#E6E1D4",style:"transition:fill .5s"},g);
+    const t=tx(g,L+(d-1)*cw+cw/2,T+mi*ch+ch/2+4,rsn[k],{"text-anchor":"middle","font-size":10,fill:"#fff","font-weight":600,opacity:0,style:"transition:opacity .4s"});
+    return {g,rc,t,k,mi,d}});
+  // legend + counter
+  const lg=el("g",{transform:`translate(${L} ${T+12*ch+52})`},s);
+  el("rect",{x:0,y:-14,width:18,height:18,rx:4,fill:C.rust},lg);tx(lg,26,1,"draft-eligible (RSN ≤ ceiling)",{"font-size":16,fill:C.ink2});
+  el("rect",{x:350,y:-14,width:18,height:18,rx:4,fill:"#C9CFD6"},lg);tx(lg,376,1,"exempt (RSN > ceiling)",{"font-size":16,fill:C.ink2});
+  const big=tx(s,L,T+12*ch+100,"",{"font-size":22,"font-family":"Playfair Display,serif",fill:C.ink});
+  let timer=[];
+  function set(ceil){ceil=+ceil;timer.forEach(clearTimeout);timer=[];
+    cells.forEach(c=>{c.rc.setAttribute("fill","#E6E1D4");c.t.setAttribute("opacity",0)});
+    const order=[...cells].sort((a,b)=>rsn[a.k]-rsn[b.k]);
+    order.forEach((c,i)=>timer.push(setTimeout(()=>{const elig=rsn[c.k]<=ceil;c.rc.setAttribute("fill",elig?C.rust:"#C9CFD6");c.t.setAttribute("opacity",1);
+      c.g.setAttribute("data-tip",`<div class='tt'>Born ${c.d}/${c.mi+1}</div>RSN = <b>${rsn[c.k]}</b><br>${elig?"<span class='ar'>Draft-eligible</span>":"Exempt"}`)},i*4)));
+    big.textContent=`${ceil}/365 birthdays ≈ ${Math.round(ceil/365*100)}% eligible`;
+    const yr={195:"1950 (drawn December 1969)",125:"1951 (drawn 1970)",95:"1952 (drawn 1971)"}[ceil];
+    msg.innerHTML=`Born in ${yr}: ceiling <b>RSN ${ceil}</b>. Red and grey cells differ <b>only in their birthday</b>: a random difference.`}
+  segInit("hookSeg",set);ENTER["s-hook"]=()=>{segReset("hookSeg","195");set(195)};
+})();
+
+/* ================= RQ: SELECTION ================= */
+(function(){const s=document.getElementById("rqSvg");
+  function set(m){clear(s);
+    const r=rng(m==="neg"?4:9);
+    tx(s,0,22,"Earnings WITHOUT service",{"font-size":17,"font-weight":600,fill:C.ink});
+    const L=40,R=620,X=v=>L+(v+2.6)/5.2*(R-L);
+    el("line",{x1:L,x2:R,y1:300,y2:300,stroke:"rgba(28,30,26,.3)"},s);
+    tx(s,L,330,"low",{"font-size":15,fill:C.ink3});tx(s,R,330,"cao",{"text-anchor":"end","font-size":15,fill:C.ink3});
+    let vet=[],non=[];for(let i=0;i<90;i++){const y0=gauss(r);let pv=m==="neg"?1/(1+Math.exp(2.2*y0+1.2)):1/(1+Math.exp(-1.8*y0+1.4));(r()<pv?vet:non).push(y0)}
+    const row=(arr,y,col,lab)=>{tx(s,0,y-30,lab,{"font-size":16,fill:col,"font-weight":600});arr.forEach((v,i)=>el("circle",{cx:X(Math.max(-2.5,Math.min(2.5,v))),cy:y+(i%3-1)*10,r:7,fill:col,opacity:.75,class:"fadein",style:`animation-delay:${i*.01}s`},s));
+      const mu=arr.reduce((a,b)=>a+b,0)/arr.length;el("line",{x1:X(mu),x2:X(mu),y1:y-22,y2:y+22,stroke:C.ink,"stroke-width":3},s);tx(s,X(mu)+8,y-14,"TB",{"font-size":14,fill:C.ink,"font-weight":600});return mu};
+    const a=row(vet,110,C.rust,"Veterans"),b=row(non,230,C.navy,"Non-veterans");
+    tx(s,R,22,m==="neg"?"→ a direct comparison overstates the loss":"→ a direct comparison masks the loss",{"text-anchor":"end","font-size":17,"font-weight":700,fill:C.rust});
+  }
+  segInit("rqSeg",set);ENTER["s-rq"]=()=>{segReset("rqSeg","neg");set("neg")};
+})();
+
+/* ================= IV DAG ================= */
+(function(){const s=document.getElementById("ivSvg"),msg=document.getElementById("ivMsg");
+  const df=el("defs",{},s);["#F6F1E6","#F3D9A4","#F2A98A","rgba(246,241,230,.35)"].forEach((c,i)=>{const mk=el("marker",{id:"ia"+i,viewBox:"0 0 10 10",refX:8,refY:5,markerWidth:7,markerHeight:7,orient:"auto"},df);el("path",{d:"M0 0 L10 5 L0 10z",fill:c},mk)});
+  const node=(x,y,t,sub,col)=>{const g=el("g",{},s);el("circle",{cx:x,cy:y,r:70,fill:"rgba(255,255,255,.06)",stroke:col,"stroke-width":3},g);tx(g,x,y+14,t,{"text-anchor":"middle","font-size":46,fill:col,"font-family":"Playfair Display,serif"});tx(g,x,y+112,sub,{"text-anchor":"middle","font-size":19,fill:"#D8D0BE"});return g};
+  const Z=[120,260],D=[450,260],Y=[780,260],U=[615,70];
+  const arrows={};
+  const ar=(id,a,b,curve)=>{const p=el("path",{d:curve||`M${a[0]+76} ${a[1]} L${b[0]-80} ${b[1]}`,stroke:"#F6F1E6","stroke-width":4,fill:"none","marker-end":"url(#ia0)",style:"transition:all .5s"},s);arrows[id]=p;return p};
+  ar("zd",Z,D);ar("dy",D,Y);
+  ar("ud",U,D,`M${U[0]-55} ${U[1]+40} Q 500 120 ${D[0]+25} ${D[1]-72}`);ar("uy",U,Y,`M${U[0]+55} ${U[1]+40} Q 730 120 ${Y[0]-25} ${Y[1]-72}`);
+  const zy=el("path",{d:`M${Z[0]+40} ${Z[1]+60} Q 450 470 ${Y[0]-40} ${Y[1]+62}`,stroke:"#F2A98A","stroke-width":4,fill:"none","stroke-dasharray":"10 9","marker-end":"url(#ia2)",opacity:0,style:"transition:opacity .5s"},s);
+  const zu=el("path",{d:`M${Z[0]+50} ${Z[1]-55} Q 300 90 ${U[0]-75} ${U[1]}`,stroke:"#F2A98A","stroke-width":4,fill:"none","stroke-dasharray":"10 9","marker-end":"url(#ia2)",opacity:0,style:"transition:opacity .5s"},s);
+  const cross=(x,y)=>{const g=el("g",{opacity:0,style:"transition:opacity .5s"},s);el("circle",{cx:x,cy:y,r:24,fill:"#2A3A31",stroke:"#F2A98A","stroke-width":3},g);el("path",{d:`M${x-10} ${y-10} L${x+10} ${y+10} M${x+10} ${y-10} L${x-10} ${y+10}`,stroke:"#F2A98A","stroke-width":4},g);return g};
+  const c1=cross(450,424),c2=cross(330,118);
+  node(...Z,"Z","Low lottery number","#F3D9A4");node(...D,"D","Veteran","#F6F1E6");node(...Y,"Y","Civilian earnings","#F6F1E6");
+  const ug=el("g",{},s);el("circle",{cx:U[0],cy:U[1],r:52,fill:"rgba(255,255,255,.04)",stroke:"rgba(246,241,230,.45)","stroke-width":3,"stroke-dasharray":"7 6"},ug);tx(ug,U[0],U[1]+12,"U",{"text-anchor":"middle","font-size":36,fill:"#CFC6B2","font-family":"Playfair Display,serif"});tx(ug,U[0]+70,U[1]-30,"ability, opportunity, health…",{"font-size":17,fill:"#CFC6B2"});
+  const M={rel:["<b style='color:#F3D9A4'>Yes.</b> Men with low numbers served more than men with high numbers by about <b>10–16 percentage points</b>. This is measured directly in the data.",["zd"]],
+    ind:["<b style='color:#F3D9A4'>Yes.</b> Numbers were drawn at random on television, so they are unrelated to ability, family background or job opportunities. Check: <b>before the lottery</b>, earnings of the two groups were equal.",["zu"]],
+    exc:["<b style='color:#F3D9A4'>Must be assumed.</b> The lottery may affect earnings only because it makes men serve, through no other path. Main concern: men with low numbers <b>enrolled in college to get deferments</b>, so the lottery may affect earnings through schooling.",["zy"]]};
+  function set(m){msg.innerHTML=M[m][0];
+    Object.values(arrows).forEach(p=>{p.setAttribute("stroke","rgba(246,241,230,.35)");p.setAttribute("marker-end","url(#ia3)");p.setAttribute("stroke-width",4)});
+    zy.setAttribute("opacity",0);zu.setAttribute("opacity",0);c1.setAttribute("opacity",0);c2.setAttribute("opacity",0);
+    if(m==="rel"){arrows.zd.setAttribute("stroke","#F3D9A4");arrows.zd.setAttribute("marker-end","url(#ia1)");arrows.zd.setAttribute("stroke-width",7)}
+    if(m==="ind"){zu.setAttribute("opacity",1);c2.setAttribute("opacity",1);["ud","uy"].forEach(k=>{arrows[k].setAttribute("stroke","#F6F1E6");arrows[k].setAttribute("marker-end","url(#ia0)")})}
+    if(m==="exc"){zy.setAttribute("opacity",1);c1.setAttribute("opacity",1);["zd","dy"].forEach(k=>{arrows[k].setAttribute("stroke","#F3D9A4");arrows[k].setAttribute("marker-end","url(#ia1)");arrows[k].setAttribute("stroke-width",6)})}}
+  segInit("ivSeg",set);ENTER["s-iv"]=()=>{segReset("ivSeg","rel");set("rel")};
+})();
+
+/* ================= DATA FLOW ================= */
+(function(){const s=document.getElementById("dataSvg");
+  const df=el("defs",{},s),mk=el("marker",{id:"da",viewBox:"0 0 10 10",refX:8,refY:5,markerWidth:8,markerHeight:8,orient:"auto"},df);el("path",{d:"M0 0 L10 5 L0 10z",fill:"rgba(28,30,26,.5)"},mk);
+  const box=(x,y,w,h,title,lines,col,fillc,tipTxt)=>{const g=el("g",{"data-tip":tipTxt},s);el("rect",{x,y,width:w,height:h,rx:18,fill:fillc,stroke:col,"stroke-width":3},g);
+    tx(g,x+26,y+44,title,{"font-size":25,"font-weight":600,fill:C.ink});lines.forEach((l,i)=>tx(g,x+26,y+82+i*32,l,{"font-size":19,fill:C.ink2}));return g};
+  const arr=(x1,y1,x2,y2)=>el("path",{d:`M${x1} ${y1} C ${(x1+x2)/2} ${y1}, ${(x1+x2)/2} ${y2}, ${x2} ${y2}`,stroke:"rgba(28,30,26,.4)","stroke-width":3,fill:"none","marker-end":"url(#da)"},s);
+  box(0,0,520,190,"Social Security records (CWHS)",["1% sample of Social Security records","Annual earnings 1964–1984","→ gives earnings (Y)"],C.rust,"#FBEDE6","<div class='tt'>Continuous Work History Sample</div>A 1% sample of all Social Security numbers. FICA earnings are censored at the taxable maximum; W-2 earnings are not censored but less reliable in early years. Birth dates were merged specially for this project.");
+  box(0,230,520,150,"SIPP 1984",["Household survey with birth dates","→ gives who is a veteran (D)"],C.navy,"#EDF1F6","<div class='tt'>Survey of Income and Program Participation</div>An internal Census Bureau file with birth dates, so eligibility can be merged. Small sample: 336–390 white men per cohort.");
+  box(0,410,520,150,"Induction records (DMDC)",["Inductions counted by lottery number","7/1970 – 12/1973 → also gives D"],C.navy,"#EDF1F6","<div class='tt'>Defense Manpower Data Center</div>Inductions counted by race, cohort and lottery number; divided by 100 times the CWHS cell size to give a probability. Not available before July 1970, so imprecise for the 1950 cohort.");
+  box(720,100,620,250,"Grouped analysis file",["No individual data (tax confidentiality law)","Each row: a group with the same race, cohort,","5 consecutive lottery numbers, in one earnings year","→ mean earnings, dispersion, % at ceiling, % zero"],C.gold,"#FBF3E2","<div class='tt'>Why no individual data?</div>The Internal Revenue Service restricts release of tax data, so the Social Security Administration may release only cell-level aggregates.");
+  arr(520,95,720,190);arr(520,305,720,250);arr(520,485,720,300);
+  const g=el("g",{"data-tip":"<div class='tt'>Two-sample IV (TSIV)</div>Y and D are not observed for the same person. The two samples need only come from the same population and share Z (birthday → lottery number)."},s);
+  el("rect",{x:720,y:390,width:620,height:150,rx:18,fill:C.ink},g);
+  tx(g,750,432,"Consequence",{"font-size":17,fill:"#C9C2B0","letter-spacing":"2","font-weight":600});
+  tx(g,750,474,"Earnings and service come from two different sources",{"font-size":22,fill:"#F6F1E6","font-weight":500});
+  tx(g,750,512,"→ linked through the only common element: the lottery number",{"font-size":19,fill:"#F3D9A4"});
+})();
+
+/* ================= GENERIC AXES ================= */
+function axesY(s,L,R,Y,ticks,fmt){ticks.forEach(v=>{el("line",{x1:L,x2:R,y1:Y(v),y2:Y(v),stroke:v===0?"rgba(28,30,26,.45)":C.grid,"stroke-width":v===0?1.6:1},s);tx(s,L-10,Y(v)+5,fmt(v),{"text-anchor":"end","font-size":15,fill:C.ink3})})}
+
+/* ================= REDUCED FORM ================= */
+(function(){const s=document.getElementById("rfSvg"),msg=document.getElementById("rfMsg");let race="w",coh="1950";
+  const lotYr={1950:70,1951:71,1952:72,1953:73};
+  function draw(){clear(s);const d=T1[race][coh];
+    const L=90,R=810,T=60,B=560;const lo=race==="w"?-1000:-1200,hi=race==="w"?500:1800;
+    const X=y=>L+(y-65.5)/19*(R-L),Y=v=>B-(v-lo)/(hi-lo)*(B-T);
+    const ticks=race==="w"?[-1000,-750,-500,-250,0,250,500]:[-1000,-500,0,500,1000,1500];
+    const ly=lotYr[coh];
+    el("rect",{x:L,y:T,width:X(ly-.5)-L,height:B-T,fill:"rgba(86,102,58,.08)"},s);
+    tx(s,(L+X(ly-.5))/2,T+26,"before the lottery",{"text-anchor":"middle","font-size":16,fill:C.olive,"font-weight":600});
+    axesY(s,L,R,Y,ticks,v=>vn(v,0));
+    for(let y=66;y<=84;y+=2)tx(s,X(y),B+26,"19"+y,{"text-anchor":"middle","font-size":14,fill:C.ink3});
+    tx(s,L,T-24,"Earnings gap: low numbers − high numbers (1978 dollars)",{"font-size":17,fill:C.ink,"font-weight":600});
+    el("line",{x1:X(ly-.5),x2:X(ly-.5),y1:T,y2:B,stroke:C.rust,"stroke-width":2,"stroke-dasharray":"6 6"},s);
+    tx(s,X(ly-.5)+8,B-14,coh==="1953"?"1972 lottery (no one called)":"year of draft risk",{"font-size":15,fill:C.rust,"font-weight":600});
+    const col=race==="w"?C.rust:C.navy;
+    let band="M"+d.map(p=>`${X(p[0])} ${Y(Math.min(hi,p[1]+1.96*p[2]))}`).join(" L")+" L"+d.slice().reverse().map(p=>`${X(p[0])} ${Y(Math.max(lo,p[1]-1.96*p[2]))}`).join(" L")+"Z";
+    el("path",{d:band,fill:col,opacity:.13,class:"fadein"},s);
+    el("path",{d:"M"+d.map(p=>`${X(p[0])} ${Y(p[1])}`).join(" L"),stroke:col,"stroke-width":4,fill:"none",class:"drawline","stroke-linejoin":"round"},s);
+    d.forEach((p,i)=>{const g=el("g",{"data-tip":`<div class='tt'>Year 19${p[0]} · sinh ${coh}</div>Gap: <b>$${vn(p[1],1)}</b> (SE ${vn(p[2],1)})<br>KTC 95%: [${vn(p[1]-1.96*p[2],0)}; ${vn(p[1]+1.96*p[2],0)}]`},s);
+      el("circle",{cx:X(p[0]),cy:Y(p[1]),r:16,fill:"transparent"},g);el("circle",{cx:X(p[0]),cy:Y(p[1]),r:6.5,fill:"#fff",stroke:col,"stroke-width":3,class:"fadein",style:`animation-delay:${.4+i*.06}s`},g)});
+    const MS={w:{1950:"No gap until 1970: <b>evidence that the lottery was truly random</b>. After that, the low-number group earned about <b>$200–480</b> less per year, and the gap <b>did not close</b> by 1984: a lasting loss, not only during service.",
+                 1951:"The same story: flat before 1971, then a drop that stays below 0 through 1984.",
+                 1952:"The gap appears from 1972, largest during service (~−$470 in 1978), and stays below 0 after discharge.",
+                 1953:"No one born in 1953 was drafted. The line hovers around 0: <b>no effect</b>, as expected. If the lottery number itself (rather than service) changed earnings, a gap would appear here: a <b>placebo test</b>."},
+             n:{1950:"Lower in the first few years, then catching up and in some years higher. Very wide confidence intervals.",1951:"Unclear; standard errors twice those for white men.",1952:"Similar to white men, but rarely beyond the standard error.",1953:"The low-number group even earned more in later years, but not significantly."}};
+    msg.innerHTML=MS[race][coh]}
+  segInit("rfRace",m=>{race=m;draw()});segInit("rfCoh",m=>{coh=m;draw()});
+  ENTER["s-rf"]=()=>{race="w";coh="1950";segReset("rfRace","w");segReset("rfCoh","1950");draw()};
+})();
+
+/* ================= FIRST STAGE ================= */
+(function(){const s=document.getElementById("fsSvg");let race="w",src="sipp";
+  function draw(){clear(s);const d=T2[race][src];
+    const L=80,R=800,T=70,B=480,Y=v=>B-v/.4*(B-T);
+    axesY(s,L,R,Y,[0,.1,.2,.3,.4],v=>Math.round(v*100)+"%");
+    tx(s,L,T-32,"Probability of being a Vietnam-era veteran",{"font-size":17,fill:C.ink,"font-weight":600});
+    const coh=["1950","1951","1952","1953"],gw=(R-L)/4,bw=62;
+    coh.forEach((c,i)=>{const v=d[c],x0=L+gw*i+gw/2;
+      [[v[0],C.rust,"Low number (eligible)"],[v[1],C.navyl,"High number (exempt)"]].forEach(([p,col,n],k)=>{const x=x0-bw-4+k*(bw+8);
+        const g=el("g",{"data-tip":`<div class='tt'>Born ${c} · ${n}</div><b>${vn(p*100,1)}%</b> are veterans`},s);
+        el("rect",{x,y:T,width:bw,height:B-T,fill:"transparent"},g);el("rect",{x,y:Y(p),width:bw,height:B-Y(p),rx:6,fill:col,class:"grow",style:`animation-delay:${.2+i*.12+k*.06}s`},g);
+        tx(g,x+bw/2,Y(p)-10,vn(p*100,1),{"text-anchor":"middle","font-size":16,"font-weight":600,fill:C.ink})});
+      tx(s,x0,B+30,"Born "+c,{"text-anchor":"middle","font-size":18,fill:C.ink2,"font-weight":500});
+      const dg=el("g",{"data-tip":`<div class='tt'>Lottery push · born ${c}</div><b>+${vn(v[2]*100,1)} pp</b> (standard error ${vn(v[3]*100,1)})`},s);
+      el("rect",{x:x0-58,y:B+50,width:116,height:46,rx:23,fill:v[2]>=.1?C.ink:"#B9B5A8"},dg);
+      tx(dg,x0,B+80,"+"+vn(v[2]*100,1)+" pp",{"text-anchor":"middle","font-size":19,"font-weight":700,fill:"#fff"})});
+    tx(s,L,B+130,"Black row = how many percentage points the lottery added to the service rate",{"font-size":15,fill:C.ink3});
+    const lg=el("g",{transform:`translate(${R-380} ${T-38})`},s);[[C.rust,"Low number"],[C.navyl,"High number"]].forEach(([c,n],i)=>{el("rect",{x:i*180,y:-12,width:16,height:16,rx:4,fill:c},lg);tx(lg,i*180+24,2,n,{"font-size":15,fill:C.ink2})});
+    if(src==="dmdc")tx(s,L+gw/2,Y(.32),"Military records missing before July 1970",{"text-anchor":"middle","font-size":14,fill:C.rust,"font-weight":600});
+  }
+  segInit("fsRace",m=>{race=m;draw()});segInit("fsSrc",m=>{src=m;draw()});
+  ENTER["s-fs"]=()=>{race="w";src="sipp";segReset("fsRace","w");segReset("fsSrc","sipp");draw()};
+})();
+
+/* ================= WALD CALCULATOR ================= */
+(function(){const box=document.getElementById("wCalc");let coh="1950",yr="84";
+  function draw(){const c=T3[coh],r=c[yr],p=c.p[0],q=r[1]/p;
+    const line=(lab,val,col,sub)=>`<div style="display:flex;justify-content:space-between;align-items:baseline;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.12)"><span style="font:400 19px/1.3 var(--sans);color:#D8D0BE">${lab}${sub?`<br><span style="font-size:15px;color:#A9A190">${sub}</span>`:""}</span><span style="font:400 40px/1 var(--serif);color:${col}">${val}</span></div>`;
+    box.innerHTML=line("Earnings gap (Step 1)",vn(r[1],1)+" $","#F3D9A4","ceiling-adjusted earnings, dollars of 19"+yr)+line("Service-rate gap (Step 2)",vn(p*100,1)+" pp","#A8D5B4","SIPP survey, born "+coh)+line("Cost per man who served",vn(q,0)+" $","#F6F1E6","dollars of 19"+yr)+
+      `<div style="margin-top:22px;padding:20px 24px;border-radius:16px;background:rgba(243,217,164,.12);box-shadow:inset 0 0 0 2px rgba(243,217,164,.4)"><div style="font:600 15px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#F3D9A4">In 1978 dollars · Table 3</div><div style="font:400 58px/1.1 var(--serif);color:#F6F1E6;margin-top:10px">${vn(r[4],1)} <span style="font-size:22px;color:#C7BFAD">(standard error ${vn(r[5],0)})</span></div></div>`}
+  segInit("wCoh",m=>{coh=m;draw()});segInit("wYr",m=>{yr=m;draw()});
+  ENTER["s-wald"]=()=>{coh="1950";yr="84";segReset("wCoh","1950");segReset("wYr","84");draw()};
+})();
+
+/* ================= TABLE 3 FOREST ================= */
+ENTER["s-t3"]=function(){const s=document.getElementById("t3Svg");clear(s);
+  const L=190,R=790,T=60,lo=-7600,hi=1600,X=v=>L+(v-lo)/(hi-lo)*(R-L),rh=40;
+  const rows=[];["1950","1951","1952"].forEach(c=>["81","82","83","84"].forEach(y=>rows.push([c,y,T3[c][y][4],T3[c][y][5]])));
+  [-6000,-4000,-2000,0].forEach(v=>{el("line",{x1:X(v),x2:X(v),y1:T-10,y2:T+rows.length*rh+20,stroke:v===0?"rgba(28,30,26,.5)":C.grid,"stroke-width":v===0?2:1},s);tx(s,X(v),T+rows.length*rh+46,vn(v,0),{"text-anchor":"middle","font-size":15,fill:C.ink3})});
+  el("line",{x1:X(-1920.4),x2:X(-1920.4),y1:T-10,y2:T+rows.length*rh+20,stroke:C.olive,"stroke-width":2.5,"stroke-dasharray":"7 6"},s);
+  tx(s,X(-1920.4),T-18,"pooled (Table 4): −1,920",{"text-anchor":"middle","font-size":15,fill:C.olive,"font-weight":700});
+  tx(s,(L+R)/2,T+rows.length*rh+76,"Effect of service on annual earnings (1978 dollars)",{"text-anchor":"middle","font-size":16,fill:C.ink2});
+  const cc={1950:C.rust,1951:C.gold,1952:C.navy};
+  rows.forEach((r,i)=>{const y=T+i*rh+rh/2+(Math.floor(i/4))*6;const a=r[2]-1.96*r[3],b=r[2]+1.96*r[3];
+    const g=el("g",{"data-tip":`<div class='tt'>Born ${r[0]} · earnings 19${r[1]}</div>Estimated loss: <b>$${vn(r[2],1)}</b> (SE ${vn(r[3],1)})<br>KTC 95%: [${vn(a,0)}; ${vn(b,0)}]<br><span class='muted'>${b<0?"Different from 0 at 5%":"Not different from 0 at 5%"}</span>`},s);
+    el("rect",{x:0,y:y-rh/2+3,width:800,height:rh-6,rx:8,fill:i%2?"transparent":"rgba(28,30,26,.03)"},g);
+    if(r[1]==="81")tx(g,10,y+6,"Born "+r[0],{"font-size":18,fill:cc[r[0]],"font-weight":700});
+    tx(g,L-20,y+6,"19"+r[1],{"text-anchor":"end","font-size":17,fill:C.ink2});
+    el("line",{x1:X(Math.max(lo,a)),x2:X(Math.min(hi,b)),y1:y,y2:y,stroke:cc[r[0]],"stroke-width":4,"stroke-linecap":"round",class:"growx",style:`animation-delay:${.2+i*.06}s`},g);
+    el("circle",{cx:X(r[2]),cy:y,r:9,fill:"#fff",stroke:cc[r[0]],"stroke-width":4,class:"fadein",style:`animation-delay:${.5+i*.06}s`},g)});
+};
+
+/* ================= VISUAL IV ================= */
+(function(){const s=document.getElementById("vivSvg"),msg=document.getElementById("vivMsg");
+  // simulate cells: 3 cohorts x 73 cells (DMDC p) + 1950 two cells (SIPP)
+  const r=rng(2384),pts=[],ceil={1951:125,1952:95,1953:95},P={1951:[.2071,.0708],1952:[.2683,.1102],1953:[.1548,.1268]};
+  Object.keys(ceil).forEach(c=>{const raw=[];for(let j=1;j<=73;j++){const el_=5*j<=ceil[c];let p=(el_?P[c][0]:P[c][1])+(el_?.03*(1-j/(ceil[c]/5)):0)+gauss(r)*.012;raw.push({c,j,el:el_,p})}
+    const m=raw.reduce((a,b)=>a+b.p,0)/73;raw.forEach(o=>{o.x=o.p-m;const sd=Math.max(250,1050-4200*Math.max(0,o.x));o.y=-2384*o.x+gauss(r)*sd;pts.push(o)})});
+  [[.3527,1],[.1933,0]].forEach(([p,e])=>{const x=e?.3527-.2730:.1933-.2730;pts.push({c:"1950",j:e?"eligible":"ineligible",el:!!e,p,x,y:-2384*x+gauss(r)*150})});
+  const L=90,R=800,T=60,B=560,lo=-.12,hi=.16,ylo=-2600,yhi=2600,X=v=>L+(v-lo)/(hi-lo)*(R-L),Y=v=>B-(v-ylo)/(yhi-ylo)*(B-T);
+  const cc={1950:C.olive,1951:C.gold,1952:C.navy,1953:C.rust};
+  function draw(m){clear(s);
+    axesY(s,L,R,Y,[-2000,-1000,0,1000,2000],v=>vn(v,0));
+    [-.1,-.05,0,.05,.1,.15].forEach(v=>tx(s,X(v),B+26,(v>0?"+":"")+vn(v,2),{"text-anchor":"middle","font-size":14,fill:C.ink3}));
+    tx(s,(L+R)/2,B+56,"Residual veteran probability of the cell",{"text-anchor":"middle","font-size":16,fill:C.ink2});
+    tx(s,L,T-26,"Residual mean W-2 earnings 1981–84 (1978 dollars)",{"font-size":17,fill:C.ink,"font-weight":600});
+    if(m==="g"){pts.forEach((o,i)=>{const g=el("g",{"data-tip":`<div class='tt'>Born ${o.c} · cell ${typeof o.j==="number"?`RSN ${5*o.j-4}–${5*o.j}`:o.j}</div>${o.el?"Eligible":"Ineligible"}<br><span class='muted'>Illustrative simulated point</span>`},s);
+        el("circle",{cx:X(o.x),cy:Y(Math.max(ylo,Math.min(yhi,o.y))),r:o.c==="1950"?9:5.5,fill:cc[o.c],opacity:.7,class:"fadein",style:`animation-delay:${i*.004}s`},g)})}
+    else{["1950","1951","1952","1953"].forEach((c,k)=>{const sub=pts.filter(o=>o.c===c);[true,false].forEach(e=>{const q=sub.filter(o=>o.el===e);if(!q.length)return;const mx=q.reduce((a,b)=>a+b.x,0)/q.length,my=q.reduce((a,b)=>a+b.y,0)/q.length;
+        const g=el("g",{"data-tip":`<div class='tt'>Born ${c} · ${e?"eligible":"ineligible"}</div>One of the two groups in the Wald estimate`},s);
+        el("circle",{cx:X(mx),cy:Y(my),r:13,fill:cc[c],stroke:"#fff","stroke-width":3,class:"fadein",style:`animation-delay:${.2+k*.15}s`},g)})});
+}
+    const lg=el("g",{transform:`translate(${R-120} ${T-8})`},s);el("rect",{x:-16,y:-16,width:116,height:112,rx:10,fill:"rgba(255,253,248,.92)"},lg);["1950","1951","1952","1953"].forEach((c,i)=>{el("circle",{cx:0,cy:i*26,r:8,fill:cc[c]},lg);tx(lg,16,i*26+5,"Born "+c,{"font-size":15,fill:C.ink2})});
+    el("line",{x1:X(lo),x2:X(hi),y1:Y(-2384*lo),y2:Y(-2384*hi),stroke:C.ink,"stroke-width":3,class:"drawline"},s);
+    const lab=el("g",{class:"fadein",style:"animation-delay:1.2s"},s);el("rect",{x:X(.07)-10,y:Y(-2384*.07)-80,width:250,height:50,rx:12,fill:C.ink},lab);
+    tx(lab,X(.07)+115,Y(-2384*.07)-48,"slope = −2,384 (SE 778)",{"text-anchor":"middle","font-size":17,fill:"#fff","font-weight":600});
+    msg.innerHTML=m==="w"?"Each cohort has only <b>2 points</b>: eligible and ineligible. The Wald estimate is the slope connecting them.":"Each cohort has <b>73 points</b> (1950 only: 2). Both axes are residuals after removing cohort and year effects (Frisch–Waugh–Lovell). The horizontal axis is the first stage: D predicted from lottery group dummies. Each pair of points is a Wald estimate; GLS is their minimum-variance combination (footnote 8). The line is OLS: −2,384 (SE 778). High-probability cells are less dispersed.";}
+  segInit("vivSeg",draw);ENTER["s-viv"]=()=>{segReset("vivSeg","w");draw("w")};
+})();
+
+/* ================= TABLE 4 ================= */
+(function(){const s=document.getElementById("t4Svg"),note=document.getElementById("t4Note");let race="w",k=1;
+  function draw(){clear(s);const d=T4[race];
+    const rows=[["Born 1950",...d.m1[1950][k]],["Born 1951",...d.m1[1951][k]],["Born 1952",...d.m1[1952][k]],["Born 1953",...d.m1[1953][k]],["Pooled 1950–53",...d.m2[k]]];
+    const L=210,R=800,T=70,lo=race==="w"?-6000:-16000,hi=race==="w"?6000:16000,X=v=>L+(v-lo)/(hi-lo)*(R-L),rh=88;
+    const ticks=race==="w"?[-6000,-4000,-2000,0,2000,4000,6000]:[-15000,-10000,-5000,0,5000,10000,15000];
+    ticks.forEach(v=>{el("line",{x1:X(v),x2:X(v),y1:T-10,y2:T+5*rh+10,stroke:v===0?"rgba(28,30,26,.5)":C.grid,"stroke-width":v===0?2:1},s);tx(s,X(v),T+5*rh+38,vn(v,0),{"text-anchor":"middle","font-size":14,fill:C.ink3})});
+    tx(s,(L+R)/2,T+5*rh+70,"Effect of service on annual earnings (1978 dollars)",{"text-anchor":"middle","font-size":16,fill:C.ink2});
+    tx(s,10,T-30,"Each cohort, and pooled",{"font-size":17,fill:C.ink,"font-weight":600});
+    const df=el("defs",{},s);const mk=el("marker",{id:"t4a",viewBox:"0 0 10 10",refX:5,refY:5,markerWidth:6,markerHeight:6,orient:"auto"},df);el("path",{d:"M0 0 L10 5 L0 10z",fill:C.ink2},mk);
+    rows.forEach((r,i)=>{const y=T+i*rh+rh/2+(i===4?16:0),a=r[1]-1.96*r[2],b=r[1]+1.96*r[2],col=i===4?C.olive:(race==="w"?C.rust:C.navy);
+      if(i===4)el("line",{x1:10,x2:R,y1:y-rh/2-2,y2:y-rh/2-2,stroke:"rgba(28,30,26,.2)"},s);
+      const g=el("g",{"data-tip":`<div class='tt'>${r[0]}</div><b>${vn(r[1],1)} USD</b> (SE ${vn(r[2],1)})<br>KTC 95%: [${vn(a,0)}; ${vn(b,0)}]`},s);
+      el("rect",{x:0,y:y-rh/2+6,width:810,height:rh-12,rx:10,fill:i===4?"rgba(86,102,58,.08)":"transparent"},g);
+      tx(g,10,y+7,r[0],{"font-size":20,fill:C.ink,"font-weight":i===4?700:500});
+      const ca=Math.max(lo,a),cb=Math.min(hi,b);
+      const ln=el("line",{x1:X(ca),x2:X(cb),y1:y,y2:y,stroke:col,"stroke-width":i===4?6:4,"stroke-linecap":"round",class:"growx",style:`animation-delay:${.2+i*.1}s`},g);
+      if(a<lo)ln.setAttribute("marker-start","url(#t4a)");if(b>hi)ln.setAttribute("marker-end","url(#t4a)");
+      if(a<lo){el("path",{d:`M${X(lo)+12} ${y-9} L${X(lo)} ${y} L${X(lo)+12} ${y+9}`,stroke:col,"stroke-width":3,fill:"none"},g)}
+      if(b>hi){el("path",{d:`M${X(hi)-12} ${y-9} L${X(hi)} ${y} L${X(hi)-12} ${y+9}`,stroke:col,"stroke-width":3,fill:"none"},g)}
+      el("circle",{cx:X(r[1]),cy:y,r:i===4?12:9,fill:"#fff",stroke:col,"stroke-width":4,class:"fadein",style:`animation-delay:${.5+i*.1}s`},g);
+      tx(g,X(r[1]),y-20,vn(r[1],0),{"text-anchor":"middle","font-size":15,"font-weight":600,fill:C.ink})});
+    const gp=d.m2[k];
+    note.innerHTML=race==="w"?`<div class="lab">Reading the results</div>Pooling cohorts: a loss of <b>${vn(-gp[0],0)} USD</b> per year (standard error ${vn(gp[1],0)}), much more precise than any single cohort. All three earnings measures agree: about $1,560–2,090. No one born in 1953 was drafted, so that cohort carries almost no information.`:`<div class="lab">Reading the results</div>The interval is too wide: <b>no conclusion</b>. This does not mean there is no loss: the sample is smaller, the lottery pushed fewer men into service, and tax records for this group are less complete.`}
+  segInit("t4Race",m=>{race=m;draw()});segInit("t4Y",m=>{k=+m;draw()});
+  ENTER["s-t4"]=()=>{race="w";k=1;segReset("t4Race","w");segReset("t4Y","1");draw()};
+})();
+
+/* ================= LATE ================= */
+(function(){const s=document.getElementById("lateSvg"),msg=document.getElementById("lateMsg");
+  // 100 people: AT 19, C 16, NT 65 (pn .193, pe-pn .159)
+  const types=[];for(let i=0;i<100;i++)types.push(i<19?"AT":i<35?"C":"NT");
+  const col={AT:C.navy,C:C.rust,NT:"#B9B5A8"},name={AT:"Always-takers (true volunteers)",C:"Compliers (who served because of the lottery)",NT:"Never-takers (failed exam, deferred)"};
+  const people=[];
+  function build(){clear(s);people.length=0;
+    ["Low number · draft-eligible","High number · exempt"].forEach((t,k)=>tx(s,k?430:20,40,t,{"font-size":19,fill:C.ink,"font-weight":600}));
+    [0,1].forEach(z=>types.forEach((ty,i)=>{const g=el("g",{class:"mv"},s);const u=el("use",{href:"#man",x:-11,y:-22,width:22,height:44,style:`color:${col[ty]};transition:color .6s`},g);people.push({g,u,ty,z,i})}));
+    const lg=el("g",{transform:"translate(20 600)"},s);["AT","C","NT"].forEach((t,i)=>{el("rect",{x:i*265,y:-14,width:18,height:18,rx:4,fill:col[t]},lg);tx(lg,i*265+26,1,{AT:"Always-takers",C:"Compliers",NT:"Never-takers"}[t],{"font-size":16,fill:C.ink2})});}
+  build();
+  const sum=[];
+  function set(m){sum.forEach(x=>x.remove());sum.length=0;
+    people.forEach(p=>{const vet=p.ty==="AT"||(p.ty==="C"&&p.z===0)?p.ty==="AT":p.ty==="AT"||(p.ty==="C"&&p.z===1);
+      const isVet=p.ty==="AT"||(p.ty==="C"&&p.z===1);let x,y;
+      const idx=p.i,cx0=p.z?20:430;x=cx0+30+(idx%10)*36;y=90+Math.floor(idx/10)*46;
+      p.g.style.transform=`translate(${x}px,${y}px)`;
+      if(m==="z"){p.u.style.color=isVet?C.ink:"#D4D0C4"}else{p.u.style.color=col[p.ty]}
+      p.g.setAttribute("data-tip",`<div class='tt'>${name[p.ty]}</div>${p.z?"Low number":"High number"} → ${isVet?"<b>served</b>":"did not serve"}`)});
+    const z1=types.filter(t=>t==="AT"||t==="C").length,z0=types.filter(t=>t==="AT").length;
+    [[20,`${z1}/100 men served`],[430,`${z0}/100 men served`]].forEach(([x,t])=>{sum.push(tx(s,x,560,t,{"font-size":20,fill:C.ink,"font-weight":600,"font-family":"Playfair Display,serif"}))});
+    msg.innerHTML=m==="z"?"Black marks men who served. The two groups differ by only <b>16 men</b>. The earnings gap between the groups comes from these 16 men.":"Only <b style='color:#A8442A'>compliers</b> change their decision because of the lottery. The ~$2,000 figure is the loss for <b>them</b>: draftees and men who volunteered for fear of the draft, not true volunteers. This is also the group a conscription policy affects. (Term: LATE.)";}
+  segInit("lateSeg",set);ENTER["s-late"]=()=>{segReset("lateSeg","z");set("z")};
+})();
+
+/* ================= EXPERIENCE ================= */
+ENTER["s-exp"]=function(){const s=document.getElementById("expSvg");clear(s);
+  const L=90,R=800,T=60,B=520,a0=22,a1=56,lo=-.25,hi=.08,X=a=>L+(a-a0)/(a1-a0)*(R-L),Y=v=>B-(v-lo)/(hi-lo)*(B-T);
+  const f=a=>-0.189+0.006*(a-18);
+  el("rect",{x:X(25),y:T,width:X(34)-X(25),height:B-T,fill:"rgba(201,142,43,.12)"},s);
+  tx(s,(X(25)+X(34))/2,T+26,"observed data",{"text-anchor":"middle","font-size":15,fill:"#8A6116","font-weight":600});
+  tx(s,(X(34)+X(56))/2,T+26,"extrapolated by functional form",{"text-anchor":"middle","font-size":15,fill:C.ink3,"font-weight":600});
+  axesY(s,L,R,Y,[-.2,-.15,-.1,-.05,0,.05],v=>(v>0?"+":"")+Math.round(v*100)+"%");
+  for(let a=25;a<=55;a+=5)tx(s,X(a),B+26,a,{"text-anchor":"middle","font-size":14,fill:C.ink3});
+  tx(s,(L+R)/2,B+56,"Age",{"text-anchor":"middle","font-size":16,fill:C.ink2});
+  tx(s,L,T-26,"How much less veterans earn, % (by age)",{"font-size":17,fill:C.ink,"font-weight":600});
+  el("path",{d:`M${X(23)} ${Y(f(23))} L${X(34)} ${Y(f(34))}`,stroke:C.rust,"stroke-width":5,fill:"none",class:"drawline"},s);
+  el("path",{d:`M${X(34)} ${Y(f(34))} L${X(55)} ${Y(f(55))}`,stroke:C.rust,"stroke-width":4,fill:"none","stroke-dasharray":"9 8",opacity:.7,class:"fadein",style:"animation-delay:1.2s"},s);
+  const z=18+0.189/0.006;
+  const g=el("g",{class:"fadein",style:"animation-delay:1.8s","data-tip":"<div class='tt'>Age at which the effect reaches 0</div>Estimated at 50.1 years, standard error 15.9 years. This point lies far outside the data, so it is very uncertain."},s);
+  el("circle",{cx:X(50.1),cy:Y(0),r:11,fill:"#fff",stroke:C.rust,"stroke-width":4},g);
+  tx(g,X(50.1)-18,Y(0)-18,"zero at ≈ 50? (very uncertain)",{"text-anchor":"end","font-size":17,fill:C.rust,"font-weight":700});
+  [25,30,34].forEach((a,i)=>{const gg=el("g",{"data-tip":`<div class='tt'>${a} age</div>Effect ≈ <b>${vn(f(a)*100,1)}%</b> log earnings<br><span class='muted'>Computed from Table 5, column 3</span>`},s);
+    el("circle",{cx:X(a),cy:Y(f(a)),r:16,fill:"transparent"},gg);el("circle",{cx:X(a),cy:Y(f(a)),r:7,fill:C.rust,class:"fadein",style:`animation-delay:${.8+i*.2}s`},gg);
+    tx(gg,X(a),Y(f(a))+30,vn(f(a)*100,0)+"%",{"text-anchor":"middle","font-size":16,"font-weight":600,fill:C.ink})});
+};
+
+/* ================= CAVEATS ================= */
+(function(){const box=document.getElementById("cavGrid");
+  const Lm=[["≠","Whom the number describes","Only men who served because of the lottery: draftees and men who volunteered for fear of the draft. True volunteers may experience a different effect."],
+    ["⇢","Draft avoidance through schooling","If men with low numbers enrolled in college for deferments, the lottery also affects earnings through schooling. More schooling raises earnings, so this bias pulls the estimate toward zero: the true loss may be larger."],
+    ["?","Channels not separated","Tax records contain only age and race. The number is the total loss, including whatever service changed (for example schooling through the GI Bill). For the compensation question, the total loss is exactly what is needed."],
+    ["%","Imperfect tax data","Incomplete coverage, censoring at the tax ceiling, late filing in recent years. The author corrects and cross-checks (Appendix A5); results hold across three earnings measures."],
+    ["∅","Nonwhite men","No conclusion: small samples, a weaker lottery push, less complete tax data. Not statistically significant does not mean no loss."],
+    ["→","Only observed through 1984","Data end when veterans are about 32–34. The prediction that the loss vanishes at 50 is an extrapolation and very uncertain."]];
+  Lm.forEach((p,i)=>{const f=document.createElement("div");f.className="flip ix rv d"+(3+Math.floor(i/3));
+    f.innerHTML=`<div class="in"><div class="f card" style="background:${i%2?"#FBF3E2":"#F9E7DF"}"><div class="ico" style="color:${i%2?C.gold:C.rust}">${p[0]}</div><div><h3>${p[1]}</h3></div></div><div class="b card"><div class="muted" style="letter-spacing:.2em;font-size:13px">0${i+1}</div><h3 style="font-size:24px">${p[1]}</h3><p>${p[2]}</p></div></div>`;
+    f.onclick=e=>{e.stopPropagation();f.classList.toggle("on")};box.appendChild(f)})})();
+
+/* ================= CONCLUSION ================= */
+ENTER["s-concl"]=function(){const s=document.getElementById("conSvg");clear(s);
+  const rows=[["Angrist (1990)","Lottery IV, W-2 earnings",-15,C.rust,"About 15% of annual wage earnings, white men, 1981–84."],["Rosen & Taubman (1982)","OLS, annual earnings",-19,C.navyl,"As cited: a loss of 19% of annual earnings."],["Crane & Wise (1987)","OLS, weekly earnings 1979",-11,C.navyl,"As cited: 11% lower weekly earnings in 1979."],["Berger & Hirsch (1983)","OLS, weekly earnings 1977",0,C.navyl,"As cited: almost no effect."],["Angrist (1989a), NLS","OLS, hourly wage",0,C.navyl,"OLS coefficient of 0; lottery IV on the same data gives a negative effect."]];
+  const L=330,R=760,T=70,lo=-22,hi=4,X=v=>L+(v-lo)/(hi-lo)*(R-L),rh=96;
+  tx(s,10,T-30,"Estimated effects on the earnings of Vietnam veterans",{"font-size":17,fill:C.ink,"font-weight":600});
+  [-20,-15,-10,-5,0].forEach(v=>{el("line",{x1:X(v),x2:X(v),y1:T,y2:T+5*rh,stroke:v===0?"rgba(28,30,26,.5)":C.grid,"stroke-width":v===0?2:1},s);tx(s,X(v),T+5*rh+28,v+"%",{"text-anchor":"middle","font-size":15,fill:C.ink3})});
+  rows.forEach((r,i)=>{const y=T+i*rh+rh/2,g=el("g",{"data-tip":`<div class='tt'>${r[0]}</div>${r[4]}`},s);
+    el("rect",{x:0,y:y-rh/2+6,width:780,height:rh-12,rx:12,fill:i===0?"rgba(168,68,42,.07)":"transparent"},g);
+    tx(g,10,y-4,r[0],{"font-size":20,fill:C.ink,"font-weight":i?500:700});tx(g,10,y+22,r[1],{"font-size":15,fill:C.ink3});
+    const w=X(r[2])-X(0);
+    if(r[2]!==0)el("rect",{x:X(r[2]),y:y-16,width:-w,height:32,rx:6,fill:r[3],class:"growx",style:`animation-delay:${.2+i*.12}s;transform-origin:100% 50%`},g);
+    else el("circle",{cx:X(0),cy:y,r:9,fill:r[3],class:"fadein",style:`animation-delay:${.2+i*.12}s`},g);
+    tx(g,X(r[2])-12,y+7,r[2]?"−"+Math.abs(r[2])+"%":"≈ 0",{"text-anchor":"end","font-size":18,"font-weight":700,fill:C.ink})});
+};
+
+/* ================= LESSONS ================= */
+(function(){const g=document.getElementById("lessGrid");
+  const Ls=[["Find a random source","The lottery created differences in service unrelated to ability or circumstances."],
+    ["Check before treatment","Earnings of the two groups were equal before the lottery: a valid comparison group."],
+    ["Start from a simple comparison","The core result is the gap between two lottery groups; everything else builds on it."],
+    ["One division","Cost per man who served = earnings gap ÷ service-rate gap."],
+    ["Understand the data before regressing","Link birthdays, cross-check with the CPS, fix the tax ceiling, reconcile two measures of service."],
+    ["Combine sources","Earnings and service come from two sources, linked through the lottery number."],
+    ["Know whom the number describes","The loss is measured for men who served because of the lottery, not for all veterans."],
+    ["Placebo test","No one born in 1953 was drafted: no effect appears, as expected."]];
+  Ls.forEach((l,i)=>{const d=document.createElement("div");d.className="rv d"+(2+Math.floor(i/2));d.style.cssText="display:flex;gap:16px;align-items:flex-start";
+    d.innerHTML=`<div style="flex:none;width:42px;height:42px;border-radius:50%;border:2px solid #F3D9A4;display:flex;align-items:center;justify-content:center;font:700 25px var(--hand);color:#F3D9A4">${i+1}</div><div><div style="font:400 24px/1.25 var(--serif);color:#F6EFE6">${l[0]}</div><div style="margin-top:6px;font:400 17px/1.5 var(--sans);color:#CFC6B2">${l[1]}</div></div>`;g.appendChild(d)})})();
+
+/* ================= DATA PROCESSING ================= */
+(function(){const box=document.getElementById("procBox");
+  const P=[["Link birthdays → lottery numbers","The original tax records <b>contain no birth dates</b>. The Social Security Administration merged birth dates from Social Security number applications, specially for this project. The author assigned lottery numbers from the official draw results and dropped a few records missing sex, race or birth date.","Good instruments are rarely ready-made: building one often requires work with the agency that holds the data."],
+    ["Group into cells for confidentiality","The IRS does not allow release of individual data. Each row is <b>a cell</b>: same race, same cohort, same 5 consecutive lottery numbers (73 groups per cohort), in one earnings year. Each cell holds about 230 white men or 70 nonwhite men.","Individual data are not required, provided the needed statistics for each cell are chosen in advance."],
+    ["Check against another source","15–22% of white men have zero earnings. Plausible? A back-of-the-envelope calculation from the CPS: about 10% do not work, and some work in sectors outside Social Security coverage, so expect ~<b>16%</b>. It matches. For nonwhite men: 34% versus ~15% in the CPS, <b>no match</b>, so data for this group are less reliable.","Every descriptive number should be checked against an independent source, even by mental arithmetic."],
+    ["Fix the tax ceiling problem","Earnings above the taxable maximum ($37,800 in 1984) are recorded at the maximum, which masks losses for high earners. The author imputes the censored part using mean earnings above the ceiling in the CPS, then compares with the uncensored W-2 series. The adjusted results lie <b>between</b> the two series.","Measure the same variable several ways; results are credible when the measures tell the same story."],
+    ["Measure service from two sources","The SIPP household survey (small sample) and military induction records (large sample). The two agree well, <b>except for the 1950 cohort</b>: military records start in July 1970 and miss early entrants. Hence: SIPP for the 1950 cohort, military records for 1951–1953.","When two sources disagree, find the reason before choosing; do not choose by the preferred result."]];
+  function set(m){const p=P[+m];box.innerHTML=`<div style="display:flex;gap:24px;align-items:flex-start"><div style="flex:none;font:400 76px/.9 var(--serif);color:var(--rust)">${+m+1}</div><div><div style="font:400 31px/1.2 var(--serif)">${p[0]}</div><p style="margin-top:12px;font:400 18.5px/1.58 var(--sans);color:var(--ink2)">${p[1]}</p><div style="margin-top:14px;padding:11px 16px;border-radius:12px;background:var(--olive-l);color:#34431E;font:500 17px/1.45 var(--sans)"><b>Lesson:</b> ${p[2]}</div></div></div>`}
+  segInit("procSeg",set);ENTER["s-proc"]=()=>{segReset("procSeg","0");set("0")};
+})();
+
+/* ================= NAVIGATION ================= */
+const scenes=[...document.querySelectorAll(".scene")],nav=document.getElementById("nav"),pg=document.getElementById("pg");let cur=-1;
+scenes.forEach((_,i)=>{const b=document.createElement("button");b.title=scenes[i].dataset.chap||"Opening";b.onclick=e=>{e.stopPropagation();go(i)};nav.appendChild(b)});
+function go(i){if(i<0||i>=scenes.length||i===cur)return;
+  if(cur>=0)scenes[cur].classList.remove("active");
+  cur=i;const s=scenes[i];s.classList.add("active");setSky(s.dataset.sky);
+  document.querySelector("#clock .t").textContent=s.dataset.time;document.querySelector("#clock .p").textContent=s.dataset.place;
+  document.getElementById("chap").textContent=s.dataset.chap;pg.textContent=`${i+1} / ${scenes.length}`;
+  [...nav.children].forEach((b,j)=>b.classList.toggle("on",j===i));
+  s.querySelectorAll(".flip.on").forEach(f=>f.classList.remove("on"));
+  if(ENTER[s.id])ENTER[s.id]();
+  tip.classList.remove("show");history.replaceState(null,"","#"+(i+1));
+}
+document.addEventListener("click",e=>{if(e.target.closest(".ix,#nav,button,[data-tip]"))return;go(cur+1)});
+document.addEventListener("contextmenu",e=>{e.preventDefault();go(cur-1)});
+document.addEventListener("keydown",e=>{
+  if(["ArrowRight","PageDown"," ","Enter"].includes(e.key)){e.preventDefault();go(cur+1)}
+  if(["ArrowLeft","PageUp","Backspace"].includes(e.key)){e.preventDefault();go(cur-1)}
+  if(e.key==="f"||e.key==="F"){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+  if(e.key==="Home")go(0);if(e.key==="End")go(scenes.length-1);
+});
+go(Math.max(0,Math.min(scenes.length-1,(parseInt(location.hash.slice(1))||1)-1)));
+</script>
+</body>
+</html>

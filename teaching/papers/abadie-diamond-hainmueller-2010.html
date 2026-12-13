@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiểm soát tổng hợp · Abadie, Diamond &amp; Hainmueller (2010)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,700&family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* IDEA: a pack of cigarettes on a desk of ash-coloured paper. Tax stamps as section badges,
+   warning labels as identification caveats, a burning cigarette as the progress bar, smoke rising from its tip.
+   COLOUR: ash paper #ECE6DA, charcoal #17130F, ember #C8401E (California), slate #3F5C78 (synthetic),
+   tobacco #8A6A4A (rest of U.S.), filter tan #D6A56B, ash grey #9A948C.
+   TYPE: Playfair Display (pack lettering) + Be Vietnam Pro + IBM Plex Mono. */
+:root{
+  --ink:#1D1915;--ink2:#433C35;--ink3:#6E665D;
+  --ember:#C8401E;--ember-l:#F2C8B8;--ember-xl:#F9E4DA;
+  --slate:#3F5C78;--slate-l:#CBD6E2;
+  --tob:#8A6A4A;--tob-l:#E4D5C2;
+  --filt:#D6A56B;--ash:#9A948C;--paper:#F7F3EC;--char:#17130F;
+  --leaf:#5C6B33;--leaf-l:#DDE3C8;
+  --disp:"Playfair Display",Georgia,serif;--sans:"Be Vietnam Pro","Segoe UI",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#100d0b;font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased}
+.sky{position:fixed;inset:0;transition:opacity 1.3s ease}#skyB{opacity:0}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:2;opacity:.35;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.25 0 0 0 0 0.2 0 0 0 .09 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>")}
+#smoke{position:fixed;inset:0;pointer-events:none;z-index:4}
+#stage{position:fixed;left:50%;top:50%;width:1600px;height:900px;z-index:3}
+.scene{position:absolute;inset:0;opacity:0;visibility:hidden;transform:translateY(14px);filter:blur(6px);transition:opacity .9s ease,transform 1.2s cubic-bezier(.2,.7,.2,1),filter .9s ease,visibility 0s 1s}
+.scene.active{opacity:1;visibility:visible;transform:none;filter:none;transition:opacity 1s ease .12s,transform 1.2s cubic-bezier(.2,.7,.2,1) .08s,filter .9s ease .12s,visibility 0s}
+.dark{color:#F1EBE1}.dark .muted{color:#CFC6B8}
+.rv{opacity:0;transform:translateY(16px);transition:opacity .8s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.scene.active .rv{opacity:1;transform:none}
+.scene.active .d1{transition-delay:.25s}.scene.active .d2{transition-delay:.45s}.scene.active .d3{transition-delay:.65s}.scene.active .d4{transition-delay:.85s}.scene.active .d5{transition-delay:1.05s}.scene.active .d6{transition-delay:1.25s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* tax-stamp kicker */
+.kicker{display:inline-block;font:600 16px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ember);padding:9px 14px;border:2px dashed currentColor;border-radius:3px;background:rgba(200,64,30,.05)}
+.dark .kicker{color:var(--filt);background:rgba(214,165,107,.06)}
+h1,h2,h3{font-family:var(--disp)}
+h1{font-size:82px;font-weight:900;line-height:1.04;letter-spacing:-.01em}
+h2{font-size:52px;font-weight:800;line-height:1.1}
+h2 em,h1 em{font-style:italic;color:var(--ember)}
+.dark h2 em,.dark h1 em{color:var(--filt)}
+.lead{font:400 24px/1.5 var(--sans);color:var(--ink2)}.dark .lead{color:#E9E1D4}
+.muted{color:var(--ink3)}
+.msg{font:400 21px/1.55 var(--sans);color:var(--ink2)}.dark .msg{color:#E9E1D4}
+.msg b,.lead b{color:var(--ink);font-weight:600}.dark .msg b{color:#fff}
+.src{position:absolute;left:120px;bottom:46px;font:400 15.5px/1.45 var(--sans);color:var(--ink3);max-width:1300px}.dark .src{color:#B5AC9E}
+
+.card{background:rgba(250,247,241,.96);border-radius:6px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 22px 50px -30px rgba(50,30,15,.45),0 0 0 1px rgba(29,25,21,.1)}
+.dark .card{color:var(--ink)}.dark .card .msg{color:var(--ink2)}
+/* warning label */
+.warn{border:5px solid var(--ink);background:#fff;padding:18px 22px;font:500 19px/1.45 var(--sans);color:var(--ink)}
+.warn .wh{font:800 17px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px;display:flex;gap:10px;align-items:center}
+.warn .wh i{font-style:normal;display:inline-grid;place-items:center;width:24px;height:24px;background:var(--ink);color:#fff;border-radius:50%;font-size:15px}
+.dark .warn{border-color:#F1EBE1;background:#17130F;color:#F1EBE1}.dark .warn .wh i{background:#F1EBE1;color:#17130F}
+
+#hud{position:fixed;left:0;right:0;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:20px 34px;pointer-events:none}
+#clock{display:flex;gap:14px;align-items:baseline}#clock .t{font:800 26px/1 var(--disp)}#clock .p{font:400 15px/1 var(--sans);letter-spacing:.06em;opacity:.8}
+#chap{font:500 13.5px/1 var(--sans);letter-spacing:.15em;text-transform:uppercase;opacity:.75}
+body.night #hud{color:#F1EBE1}
+/* cigarette progress bar */
+#cig{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:20;height:16px;width:560px;cursor:pointer}
+#cig .fl{position:absolute;left:0;top:0;height:16px;width:96px;border-radius:7px 2px 2px 7px;background:radial-gradient(circle at 30% 40%,rgba(140,80,30,.35) 1px,transparent 1.6px) 0 0/7px 6px,linear-gradient(#E3B57C,#C8904F);box-shadow:inset 0 -2px 0 rgba(0,0,0,.12)}
+#cig .fl::after{content:"";position:absolute;right:6px;top:0;bottom:0;width:3px;background:rgba(200,150,40,.7)}
+#cig .pp{position:absolute;left:96px;top:0;height:16px;background:linear-gradient(#FFFFFF,#E8E4DE);box-shadow:inset 0 -2px 0 rgba(0,0,0,.08);transition:width .9s cubic-bezier(.3,.7,.2,1)}
+#cig .em{position:absolute;top:0;height:16px;width:12px;border-radius:0 4px 4px 0;background:radial-gradient(circle at 40% 50%,#FFD27A 0,#FF7A2A 35%,#B8320F 70%,#5a2010 100%);box-shadow:0 0 14px 3px rgba(255,110,40,.55);transition:left .9s cubic-bezier(.3,.7,.2,1);animation:glow 2.4s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 22px 6px rgba(255,120,40,.75)}}
+#cig .ashb{position:absolute;top:1px;height:14px;width:22px;border-radius:0 6px 6px 0;background:linear-gradient(#bdb8b1,#8f8a83);opacity:.85;transition:left .9s cubic-bezier(.3,.7,.2,1)}
+#pg{position:fixed;left:34px;bottom:18px;z-index:20;font:500 14px/1 var(--mono);letter-spacing:.1em;opacity:.6}
+#hint{position:fixed;right:34px;bottom:18px;z-index:20;font:400 13.5px/1 var(--sans);letter-spacing:.08em;opacity:.55}
+body.night #pg,body.night #hint{color:#fff}
+#tip{position:fixed;z-index:50;pointer-events:none;max-width:460px;padding:14px 18px;border-radius:6px;background:rgba(253,251,247,.98);color:var(--ink);box-shadow:0 18px 50px -12px rgba(30,20,10,.5),0 0 0 1px rgba(29,25,21,.12);font:400 18.5px/1.5 var(--sans);opacity:0;transform:translateY(6px);transition:opacity .16s,transform .16s}
+#tip.show{opacity:1;transform:none}#tip .tt{font:700 20px/1.3 var(--disp);margin-bottom:5px}
+[data-tip]{cursor:help}.ix{cursor:pointer}
+
+.seg{display:inline-flex;padding:4px;border-radius:4px;background:rgba(255,253,249,.85);box-shadow:0 0 0 1.5px rgba(29,25,21,.2)}
+.seg button{border:0;background:transparent;padding:13px 20px;border-radius:3px;font:500 19px/1 var(--sans);color:var(--ink2);cursor:pointer;transition:all .25s}
+.seg button.on{background:var(--ink);color:#fff}
+.seg.col{display:flex;flex-direction:column}.seg.col button{text-align:left;line-height:1.3}
+.dark .seg{background:rgba(255,240,220,.06);box-shadow:0 0 0 1.5px rgba(214,165,107,.45)}.dark .seg button{color:#E9E1D4}.dark .seg button.on{background:var(--filt);color:var(--char)}
+.tog{display:flex;flex-wrap:wrap;gap:10px}
+.tog button{border:2px solid rgba(29,25,21,.25);background:rgba(255,253,249,.9);padding:11px 16px;border-radius:3px;font:500 18px/1 var(--sans);color:var(--ink2);cursor:pointer;transition:all .25s}
+.tog button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.board{position:absolute;border-radius:6px;background:linear-gradient(160deg,#241D17,#14100D);box-shadow:inset 0 0 0 1px rgba(214,165,107,.35),0 30px 70px -30px rgba(0,0,0,.6)}
+.chalknote{font:600 17px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--filt)}
+.chalk{font:400 20px/1.55 var(--sans);color:#E9E1D4}
+.flip{perspective:1400px;cursor:pointer}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .9s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:6px;padding:24px}
+.flip .b{transform:rotateY(180deg);background:#FDFBF7}
+.flip .f{display:flex;flex-direction:column;justify-content:space-between}
+.flip .ico{font:900 46px/1 var(--disp)}
+.flip h3{font:800 25px/1.22 var(--disp)}
+.flip .f .k{font:500 18px/1.4 var(--sans);color:var(--ink2);margin-top:8px}
+.flip .b p{font:400 18px/1.5 var(--sans);color:var(--ink2);margin-top:10px}
+.grow{transform-box:fill-box;transform-origin:50% 100%;animation:grow .8s cubic-bezier(.2,.7,.2,1) both}
+.growd{transform-box:fill-box;transform-origin:50% 0%;animation:grow .8s cubic-bezier(.2,.7,.2,1) both}
+.fadein{animation:fadein .7s ease both}
+@keyframes grow{from{transform:scaleY(0)}}@keyframes fadein{from{opacity:0}}
+.drawline{stroke-dasharray:4000;stroke-dashoffset:4000;animation:draw 1.8s cubic-bezier(.4,0,.2,1) .15s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+svg text{font-family:var(--sans)}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:3px;font:600 15px/1 var(--mono);white-space:nowrap}
+.pill.ok{background:var(--leaf-l);color:#3B4720}.pill.no{background:var(--ember-xl);color:#8C2A12}
+.ladder{position:absolute;left:120px;top:70px;width:1360px;display:flex;gap:8px}
+.ladder span{flex:1;min-width:0;font:600 13.5px/1 var(--mono);padding:10px;border-radius:3px;background:rgba(29,25,21,.06);color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ladder span.done{background:var(--leaf-l);color:#3B4720}.ladder span.on{background:var(--ink);color:#fff}
+.qcol{position:absolute;left:120px;top:124px;width:450px}
+.qh{font-size:40px;margin-top:14px}
+.ans{margin-top:18px;padding:18px 22px;background:var(--char);color:#F1EBE1;border-radius:4px;font:500 20px/1.45 var(--sans);border-left:6px solid var(--ember)}
+.ans .lab,.how .lab{font:600 13.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--filt);margin-bottom:9px}
+.how{margin-top:16px;font:400 18.5px/1.5 var(--sans);color:var(--ink2)}.how .lab{color:var(--ink3)}
+.qfig{position:absolute;left:610px;top:124px;width:870px;height:578px;padding:18px}
+.nextq{position:absolute;left:120px;top:722px;width:1360px;padding:16px 24px;border-radius:4px;background:rgba(200,64,30,.07);border-left:6px solid var(--ember);font:400 20.5px/1.4 var(--sans);color:var(--ink)}
+.nextq b{color:var(--ember)}
+table.qt{border-collapse:separate;border-spacing:0 6px;width:100%;font:400 16.5px/1.38 var(--sans)}
+table.qt th{text-align:left;font:600 13px/1.2 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--ink3);padding:4px 12px}
+table.qt td{background:#F1EBE1;padding:10px 12px;vertical-align:top;color:var(--ink2)}
+table.qt td:first-child{border-radius:4px 0 0 4px;font-weight:600;color:var(--ink);width:27%}
+table.qt td:last-child{border-radius:0 4px 4px 0;background:#E2E7D3;color:#3B4720;font-weight:500}
+table.qt.plain td:last-child{background:#F1EBE1;color:var(--ink2);font-weight:400}
+table.cf{border-collapse:separate;border-spacing:0 7px;width:100%;font:400 19px/1.35 var(--sans)}
+table.cf td{background:rgba(255,253,249,.92);padding:12px 16px}
+table.cf td:first-child{border-radius:4px 0 0 4px}table.cf td:last-child{border-radius:0 4px 4px 0;text-align:center;font:700 18px/1 var(--sans);width:190px}
+.y{color:#3B4720;font-weight:700}.n{color:#8C2A12;font-weight:700}.m{color:#8A6516;font-weight:700}
+pre.code{font:400 16px/1.5 var(--mono);background:var(--char);color:#E9E1D4;border-radius:6px;padding:20px 24px;white-space:pre;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(214,165,107,.3)}
+pre.code .c{color:#B39A78}
+.apx{position:absolute;left:120px;top:100px;width:1360px}
+.apcard{padding:22px 26px;font:400 19px/1.55 var(--sans);color:var(--ink2)}
+.apcard h3{font:800 24px/1.3 var(--disp);color:var(--ink);margin-bottom:10px}.apcard p+p{margin-top:8px}
+.icard{padding:22px 26px;height:272px}.icard h3{font:800 24px/1.22 var(--disp);margin-top:14px}.icard p{margin-top:10px;font:400 18px/1.5 var(--sans);color:var(--ink2)}
+.sl{display:grid;grid-template-columns:150px 1fr 64px;gap:12px;align-items:center;font:500 18px/1 var(--sans);margin-top:12px}
+.sl input{width:100%;accent-color:var(--ember)}
+.sl .v{font:600 17px/1 var(--mono);text-align:right}
+.mleg{display:grid;gap:8px;font:400 17px/1.3 var(--sans);color:var(--ink2)}.mleg div{display:flex;align-items:center;gap:10px}.mleg i{flex:none;width:22px;height:16px;border-radius:2px}
+.dark .card .seg{background:rgba(255,253,249,.85);box-shadow:0 0 0 1.5px rgba(29,25,21,.2)}.dark .card .seg button{color:var(--ink2)}.dark .card .seg button.on{background:var(--ink);color:#fff}
+.dark .card .msg b{color:var(--ink)}
+#r6Tab{font-size:15.5px}#r6Tab td{padding:8px 11px}
+/* pack */
+.pack text{font-family:var(--disp)}
+</style>
+</head>
+<body>
+<div class="sky" id="skyA"></div><div class="sky" id="skyB"></div><div class="grain"></div>
+<canvas id="smoke"></canvas>
+<div id="hud"><div id="clock"><span class="t">1988</span><span class="p"></span></div><div id="chap"></div></div>
+<div id="cig"><div class="fl"></div><div class="pp"></div><div class="ashb"></div><div class="em"></div></div>
+<div id="pg"></div><div id="hint" data-k="hint"></div><div id="tip"></div>
+
+<div id="stage">
+
+<!-- TITLE -->
+<section class="scene dark" id="s-title" data-sky="char">
+  <svg id="titleSvg" class="rv d2 pack" style="position:absolute;left:120px;top:120px;width:520px;height:660px" viewBox="0 0 520 660"></svg>
+  <div style="position:absolute;right:110px;top:150px;width:820px;text-align:right">
+    <div class="kicker rv d1" data-k="t_k"></div>
+    <h1 class="rv d2" style="margin-top:26px" data-k="t_h"></h1>
+    <p class="lead rv d4" style="margin:28px 0 0 auto;max-width:780px" data-k="t_cite"></p>
+    <div class="rv d5" style="margin-top:24px;font:400 20px/1.6 var(--sans);color:#CFC6B8" data-k="t_sub"></div>
+  </div>
+</section>
+
+<!-- HOOK -->
+<section class="scene" id="s-hook" data-sky="paper">
+  <div style="position:absolute;left:120px;top:120px;width:560px">
+    <div class="kicker rv d1" data-k="hk_k"></div>
+    <h2 class="rv d2" style="margin-top:18px" data-k="hk_h"></h2>
+    <p class="lead rv d3" style="margin-top:20px;font-size:22px" data-k="hk_l"></p>
+    <div class="seg ix rv d4" id="hkSeg" style="margin-top:22px"><button class="on" data-m="0"></button><button data-m="1"></button><button data-m="2"></button></div>
+    <div id="hkMsg" class="msg rv d5" style="margin-top:18px;min-height:150px"></div>
+  </div>
+  <div class="card rv d3" style="position:absolute;left:740px;top:110px;width:740px;height:680px;padding:16px"><svg id="hkSvg" viewBox="0 0 708 648" style="width:100%;height:100%"></svg></div>
+  <div class="src" style="left:740px" data-k="hk_src"></div>
+</section>
+
+<!-- RQ -->
+<section class="scene" id="s-rq" data-sky="paper">
+  <div style="position:absolute;left:120px;top:110px;width:640px">
+    <div class="kicker rv d1" data-k="rq_k"></div>
+    <div class="card rv d2" style="margin-top:22px;border-left:6px solid var(--ember);padding:24px 28px">
+      <div style="font:600 14px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)" data-k="rq_lab"></div>
+      <div style="font:500 27px/1.4 var(--sans);margin-top:12px" data-k="rq_q"></div>
+    </div>
+    <p class="lead rv d3" style="margin-top:22px;font-size:21px" data-k="rq_l"></p>
+    <div class="seg ix col rv d4" id="rqSeg" style="margin-top:14px"><button class="on" data-m="0"></button><button data-m="1"></button><button data-m="2"></button><button data-m="3"></button></div>
+  </div>
+  <div class="card rv d3" style="position:absolute;left:820px;top:110px;width:660px;height:690px;padding:22px 26px">
+    <svg id="rqSvg" viewBox="0 0 608 400" style="width:100%;height:400px"></svg>
+    <div id="rqMsg" class="msg" style="margin-top:12px;font-size:19.5px"></div>
+  </div>
+</section>
+
+<!-- WHY -->
+<section class="scene dark" id="s-why" data-sky="char">
+  <div style="position:absolute;left:120px;top:110px;width:600px">
+    <div class="kicker rv d1" data-k="wy_k"></div>
+    <h2 class="rv d2" style="margin-top:16px" data-k="wy_h"></h2>
+    <div class="seg ix col rv d3" id="wySeg" style="margin-top:22px"><button class="on" data-m="0"></button><button data-m="1"></button><button data-m="2"></button></div>
+    <div id="wyMsg" class="msg rv d4" style="margin-top:18px;min-height:200px"></div>
+  </div>
+  <div class="card rv d3" style="position:absolute;left:770px;top:110px;width:710px;height:690px;padding:18px"><svg id="wySvg" viewBox="0 0 674 654" style="width:100%;height:100%"></svg></div>
+</section>
+
+<!-- D1 comparison -->
+<section class="scene" id="s-d1" data-sky="paper">
+  <div style="position:absolute;left:120px;top:110px;width:540px">
+    <div class="kicker rv d1" data-k="d1_k"></div>
+    <h2 class="rv d2" style="margin-top:16px" data-k="d1_h"></h2>
+    <p class="lead rv d3" style="margin-top:16px;font-size:21px" data-k="d1_l"></p>
+    <div class="seg ix col rv d4" id="d1Seg" style="margin-top:18px"><button class="on" data-m="0"></button><button data-m="1"></button><button data-m="2"></button></div>
+    <div id="d1Msg" class="msg rv d5" style="margin-top:16px;font-size:19.5px;min-height:130px"></div>
+  </div>
+  <div class="card rv d3" style="position:absolute;left:720px;top:110px;width:760px;height:690px;padding:16px"><svg id="d1Svg" viewBox="0 0 728 658" style="width:100%;height:100%"></svg></div>
+</section>
+
+<!-- DONOR POOL MAP -->
+<section class="scene" id="s-pool" data-sky="paper2">
+  <div style="position:absolute;left:120px;top:110px;width:520px">
+    <div class="kicker rv d1" data-k="pl_k"></div>
+    <h2 class="rv d2" style="margin-top:16px" data-k="pl_h"></h2>
+    <p class="lead rv d3" style="margin-top:16px;font-size:21px" data-k="pl_l"></p>
+    <div class="seg ix col rv d4" id="plSeg" style="margin-top:18px"><button class="on" data-m="0"></button><button data-m="1"></button><button data-m="2"></button></div>
+    <div id="plMsg" class="msg rv d5" style="margin-top:16px;font-size:19.5px;min-height:150px"></div>
+  </div>
+  <div class="card rv d3" style="position:absolute;left:700px;top:110px;width:780px;height:690px;padding:18px"><svg id="plSvg" viewBox="0 0 744 654" style="width:100%;height:100%"></svg></div>
+</section>
+
+<!-- BUILD YOUR OWN -->
+<section class="scene" id="s-build" data-sky="paper">
+  <div style="position:absolute;left:120px;top:100px;width:540px">
+    <div class="kicker rv d1" data-k="bd_k"></div>
+    <h2 class="rv d2" style="margin-top:16px;font-size:46px" data-k="bd_h"></h2>
+    <p class="lead rv d3" style="margin-top:14px;font-size:20px" data-k="bd_l"></p>
+    <div class="rv d4 ix" id="bdSl" style="margin-top:8px"></div>
+    <div class="tog ix rv d4" id="bdPre" style="margin-top:18px"></div>
+    <div id="bdMsg" class="msg rv d5" style="margin-top:14px;font-size:19px;min-height:90px"></div>
+  </div>
+  <div class="card rv d3" style="position:absolute;left:720px;top:100px;width:760px;height:700px;padding:16px"><svg id="bdSvg" viewBox="0 0 728 668" style="width:100%;height:100%"></svg></div>
+</section>
+
+<!-- MODEL -->
+<section class="scene dark" id="s-model" data-sky="char">
+  <div style="position:absolute;left:120px;top:96px;width:1360px">
+    <div class="kicker rv d1" data-k="md_k"></div>
+    <h2 class="rv d2" style="margin-top:14px" data-k="md_h"></h2>
+  </div>
+  <div class="board rv d3" style="left:120px;top:240px;width:1360px;height:140px;display:flex;align-items:center;justify-content:center">
+    <div id="eq" style="font:600 38px/1.4 var(--disp);color:#F1EBE1;display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;justify-content:center"></div>
+  </div>
+  <div class="card rv d4" style="position:absolute;left:120px;top:408px;width:640px;height:392px;padding:26px 30px">
+    <div style="font:600 13.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)" data-k="md_click"></div>
+    <div id="eqT" style="font:800 27px/1.25 var(--disp);margin-top:12px"></div>
+    <div id="eqD" class="msg" style="margin-top:10px;font-size:19.5px"></div>
+  </div>
+  <div class="card rv d4" style="position:absolute;left:790px;top:408px;width:690px;height:392px;padding:16px 20px">
+    <div class="seg ix" id="mdSeg" style="transform:scale(.85);transform-origin:0 0"><button class="on" data-m="did"></button><button data-m="fac"></button></div>
+    <svg id="mdSvg" viewBox="0 0 650 300" style="width:100%;height:300px;margin-top:-6px"></svg>
+  </div>
+</section>
+
+<!-- OPTIMISATION -->
+<section class="scene" id="s-opt" data-sky="paper">
+  <div style="position:absolute;left:120px;top:100px;width:600px">
+    <div class="kicker rv d1" data-k="op_k"></div>
+    <h2 class="rv d2" style="margin-top:16px;font-size:46px" data-k="op_h"></h2>
+    <div class="board rv d3" style="position:relative;margin-top:22px;padding:22px 26px">
+      <div class="chalknote" data-k="op_n1"></div>
+      <div class="chalk" style="margin-top:8px;font:600 25px/1.5 var(--disp);color:#fff">W* = argmin<sub>W</sub> (X₁ − X₀W)′ V (X₁ − X₀W)</div>
+      <div class="chalk" style="margin-top:4px;font-size:18px" data-k="op_c1"></div>
+      <div class="chalknote" style="margin-top:16px" data-k="op_n2"></div>
+      <div class="chalk" style="margin-top:6px;font-size:18px" data-k="op_c2"></div>
+      <div class="chalknote" style="margin-top:16px" data-k="op_n3"></div>
+      <div class="chalk" style="margin-top:6px;font-size:18px" data-k="op_c3"></div>
+    </div>
+  </div>
+  <div class="card rv d3" style="position:absolute;left:760px;top:100px;width:720px;height:700px;padding:18px"><svg id="opSvg" viewBox="0 0 684 664" style="width:100%;height:100%"></svg></div>
+</section>
+
+<!-- INFERENCE IDEA -->
+<section class="scene" id="s-inf" data-sky="paper2">
+  <div style="position:absolute;left:120px;top:100px;width:560px">
+    <div class="kicker rv d1" data-k="if_k"></div>
+    <h2 class="rv d2" style="margin-top:16px;font-size:46px" data-k="if_h"></h2>
+    <p class="lead rv d3" style="margin-top:16px;font-size:20.5px" data-k="if_l"></p>
+    <div class="seg ix col rv d4" id="ifSeg" style="margin-top:18px"><button class="on" data-m="0"></button><button data-m="1"></button><button data-m="2"></button></div>
+    <div id="ifMsg" class="msg rv d5" style="margin-top:14px;font-size:19px;min-height:120px"></div>
+  </div>
+  <div class="card rv d3" style="position:absolute;left:740px;top:100px;width:740px;height:700px;padding:18px"><svg id="ifSvg" viewBox="0 0 704 664" style="width:100%;height:100%"></svg></div>
+</section>
+
+<!-- FIVE CHOICES -->
+<section class="scene dark" id="s-five" data-sky="char">
+  <div style="position:absolute;left:120px;top:96px;display:flex;justify-content:space-between;width:1360px;align-items:flex-end">
+    <div><div class="kicker rv d1" data-k="fv_k"></div><h2 class="rv d2" style="margin-top:14px" data-k="fv_h"></h2></div>
+    <div class="rv d3" style="font-size:18px;color:#CFC6B8" data-k="flipnote"></div>
+  </div>
+  <div id="fvGrid" style="position:absolute;left:120px;top:250px;width:1360px;height:550px;display:grid;grid-template-columns:repeat(5,1fr);gap:18px"></div>
+</section>
+
+<!-- DATA -->
+<section class="scene" id="s-data" data-sky="paper2">
+  <div style="position:absolute;left:120px;top:100px;width:1360px">
+    <div class="kicker rv d1" data-k="dt_k"></div>
+    <h2 class="rv d2" style="margin-top:14px" data-k="dt_h"></h2>
+  </div>
+  <svg class="rv d3" id="dtSvg" style="position:absolute;left:120px;top:236px;width:1360px;height:580px" viewBox="0 0 1360 580"></svg>
+</section>
+
+<!-- STORY -->
+<section class="scene" id="s-story" data-sky="paper">
+  <div style="position:absolute;left:120px;top:100px;width:1360px">
+    <div class="kicker rv d1" data-k="st_k"></div>
+    <h2 class="rv d2" style="margin-top:14px" data-k="st_h"></h2>
+  </div>
+  <svg id="stSvg" class="rv d3" style="position:absolute;left:120px;top:240px;width:1360px;height:330px" viewBox="0 0 1360 330"></svg>
+  <div class="card rv d4" style="position:absolute;left:120px;top:590px;width:1360px;height:200px;padding:22px 30px">
+    <div id="stT" style="font:800 24px/1.3 var(--disp)"></div><div id="stD" class="msg" style="margin-top:8px;font-size:19.5px"></div>
+  </div>
+</section>
+
+<!-- R1 -->
+<section class="scene" id="s-r1" data-sky="paper2">
+  <div class="ladder" data-q="1"></div>
+  <div class="qcol">
+    <div class="kicker rv d1" data-k="r1_k"></div>
+    <h2 class="rv d2 qh" data-k="r1_h"></h2>
+    <div class="ans rv d3"><div class="lab" data-k="lab_ans"></div><span data-k="r1_a"></span></div>
+    <div class="how rv d4"><div class="lab" data-k="lab_read"></div><span data-k="r1_how"></span><div id="r1Note" style="margin-top:10px;min-height:56px"></div></div>
+  </div>
+  <div class="card rv d3 qfig"><svg id="r1Svg" viewBox="0 0 834 542" style="width:100%;height:542px"></svg></div>
+  <div class="nextq rv d5" data-k="r1_next"></div>
+</section>
+
+<!-- R2 -->
+<section class="scene" id="s-r2" data-sky="paper2">
+  <div class="ladder" data-q="2"></div>
+  <div class="qcol">
+    <div class="kicker rv d1" data-k="r2_k"></div>
+    <h2 class="rv d2 qh" data-k="r2_h"></h2>
+    <div class="ans rv d3"><div class="lab" data-k="lab_ans"></div><span data-k="r2_a"></span></div>
+    <div class="how rv d4"><div class="lab" data-k="lab_read"></div>
+      <div class="seg ix" id="r2Seg" style="margin-top:4px;display:flex;width:max-content"><button class="on" data-m="p"></button><button data-m="r"></button></div>
+      <div id="r2Note" style="margin-top:10px"></div></div>
+  </div>
+  <div class="card rv d3 qfig"><svg id="r2Svg" viewBox="0 0 834 542" style="width:100%;height:542px"></svg></div>
+  <div class="nextq rv d5" data-k="r2_next"></div>
+</section>
+
+<!-- R3 -->
+<section class="scene" id="s-r3" data-sky="paper">
+  <div class="ladder" data-q="3"></div>
+  <div class="qcol">
+    <div class="kicker rv d1" data-k="r3_k"></div>
+    <h2 class="rv d2 qh" data-k="r3_h"></h2>
+    <div class="ans rv d3"><div class="lab" data-k="lab_ans"></div><span data-k="r3_a"></span></div>
+    <div class="how rv d4"><div class="lab" data-k="lab_read"></div><span data-k="r3_how"></span></div>
+  </div>
+  <div class="card rv d3 qfig"><svg id="r3Svg" viewBox="0 0 834 542" style="width:100%;height:542px"></svg></div>
+  <div class="nextq rv d5" data-k="r3_next"></div>
+</section>
+
+<!-- R4 -->
+<section class="scene" id="s-r4" data-sky="paper">
+  <div class="ladder" data-q="4"></div>
+  <div class="qcol">
+    <div class="kicker rv d1" data-k="r4_k"></div>
+    <h2 class="rv d2 qh" data-k="r4_h"></h2>
+    <div class="ans rv d3"><div class="lab" data-k="lab_ans"></div><span data-k="r4_a"></span></div>
+    <div class="how rv d4"><div class="lab" data-k="lab_read"></div><span data-k="r4_how"></span>
+      <div class="seg ix" id="r4Seg" style="margin-top:12px;display:flex;width:max-content"><button class="on" data-m="999">All</button><button data-m="20">20×</button><button data-m="5">5×</button><button data-m="2">2×</button></div>
+      <div id="r4Note" style="margin-top:10px;min-height:50px"></div></div>
+  </div>
+  <div class="card rv d3 qfig"><svg id="r4Svg" viewBox="0 0 834 542" style="width:100%;height:542px"></svg></div>
+  <div class="nextq rv d5" data-k="r4_next"></div>
+</section>
+
+<!-- R5 -->
+<section class="scene" id="s-r5" data-sky="paper2">
+  <div class="ladder" data-q="5"></div>
+  <div class="qcol">
+    <div class="kicker rv d1" data-k="r5_k"></div>
+    <h2 class="rv d2 qh" data-k="r5_h"></h2>
+    <div class="ans rv d3"><div class="lab" data-k="lab_ans"></div><span data-k="r5_a"></span></div>
+    <div class="how rv d4"><div class="lab" data-k="lab_read"></div><span data-k="r5_how"></span></div>
+  </div>
+  <div class="card rv d3 qfig"><svg id="r5Svg" viewBox="0 0 834 542" style="width:100%;height:542px"></svg></div>
+  <div class="nextq rv d5" data-k="r5_next"></div>
+</section>
+
+<!-- R6 -->
+<section class="scene" id="s-r6" data-sky="paper">
+  <div class="ladder" data-q="6"></div>
+  <div class="qcol" style="width:400px">
+    <div class="kicker rv d1" data-k="r6_k"></div>
+    <h2 class="rv d2 qh" data-k="r6_h"></h2>
+    <div class="ans rv d3"><div class="lab" data-k="lab_ans"></div><span data-k="r6_a"></span></div>
+    <div class="how rv d4"><div class="lab" data-k="lab_read"></div><span data-k="r6_how"></span></div>
+  </div>
+  <div class="card rv d3" style="position:absolute;left:560px;top:124px;width:920px;height:578px;padding:12px 16px"><table class="qt" id="r6Tab"></table></div>
+  <div class="nextq rv d5" data-k="r6_next"></div>
+</section>
+
+<!-- IMPLICATIONS -->
+<section class="scene" id="s-impl" data-sky="paper">
+  <div style="position:absolute;left:120px;top:100px;width:1360px">
+    <div class="kicker rv d1" data-k="im_k"></div><h2 class="rv d2" style="margin-top:14px" data-k="im_h"></h2>
+  </div>
+  <div id="imGrid" style="position:absolute;left:120px;top:240px;width:1360px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px"></div>
+  <div class="src" style="bottom:66px" data-k="im_src"></div>
+</section>
+
+<!-- CAVEATS -->
+<section class="scene" id="s-cav" data-sky="paper2">
+  <div style="position:absolute;left:120px;top:100px;display:flex;justify-content:space-between;width:1360px;align-items:flex-end">
+    <div><div class="kicker rv d1" data-k="cv_k"></div><h2 class="rv d2" style="margin-top:14px" data-k="cv_h"></h2></div>
+    <div class="muted rv d3" style="font-size:18px" data-k="flipnote"></div>
+  </div>
+  <div id="cvGrid" style="position:absolute;left:120px;top:255px;width:1360px;height:550px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:22px"></div>
+</section>
+
+<!-- LESSONS -->
+<section class="scene dark" id="s-less" data-sky="char">
+  <div style="position:absolute;left:120px;top:100px"><div class="kicker rv d1" data-k="ls_k"></div><h2 class="rv d2" style="margin-top:14px" data-k="ls_h"></h2></div>
+  <div id="lsGrid" style="position:absolute;left:120px;top:240px;width:880px;display:grid;grid-template-columns:1fr 1fr;gap:22px 36px"></div>
+  <div class="board rv d4" style="left:1040px;top:240px;width:450px;height:570px;padding:30px">
+    <div class="chalknote" style="font-size:19px" data-k="ls_qh"></div>
+    <ol id="lsQ" style="margin-top:14px;padding-left:24px;font:400 19px/1.5 var(--sans);color:#E9E1D4;display:flex;flex-direction:column;gap:13px"></ol>
+  </div>
+</section>
+
+<!-- END -->
+<section class="scene dark" id="s-end" data-sky="night">
+  <div style="position:absolute;left:150px;top:250px;width:1050px">
+    <div class="kicker rv d1" data-k="en_k"></div>
+    <h1 class="rv d2" style="margin-top:22px;font-size:58px;line-height:1.2" data-k="en_h"></h1>
+    <p class="lead rv d4" style="margin-top:26px;max-width:940px" data-k="en_l"></p>
+    <div class="rv d5" style="margin-top:42px;font:300 22px var(--sans);color:#CFC6B8" data-k="en_thanks"></div>
+  </div>
+  <svg class="rv d3" style="position:absolute;right:140px;top:300px;width:230px;height:230px" viewBox="0 0 230 230"><g transform="rotate(-8 115 115)"><rect x="12" y="12" width="206" height="206" fill="none" stroke="#C8401E" stroke-width="7" stroke-dasharray="2 9" stroke-linecap="round"/><rect x="28" y="28" width="174" height="174" fill="none" stroke="#C8401E" stroke-width="3"/><text x="115" y="88" text-anchor="middle" font-family="IBM Plex Mono" font-size="20" fill="#C8401E" letter-spacing="3">CALIFORNIA</text><text x="115" y="148" text-anchor="middle" font-family="Playfair Display" font-weight="900" font-size="62" fill="#C8401E">25¢</text><text x="115" y="180" text-anchor="middle" font-family="IBM Plex Mono" font-size="18" fill="#C8401E" letter-spacing="2">1989 · P99</text></g></svg>
+</section>
+
+<!-- A1 -->
+<section class="scene" id="s-a1" data-sky="paper">
+  <div class="apx"><div class="kicker rv d1" data-k="a1_k"></div><h2 class="rv d2" style="margin-top:12px;font-size:44px" data-k="a1_h"></h2></div>
+  <div class="card rv d3" style="position:absolute;left:120px;top:250px;width:1360px;height:550px;padding:20px 26px"><table class="qt plain" id="a1Tab"></table></div>
+</section>
+
+<!-- A2 -->
+<section class="scene" id="s-a2" data-sky="paper">
+  <div class="apx"><div class="kicker rv d1" data-k="a2_k"></div><h2 class="rv d2" style="margin-top:12px;font-size:44px" data-k="a2_h"></h2></div>
+  <div class="rv d3" style="position:absolute;left:120px;top:230px;width:880px"><pre class="code" id="a2Code"></pre></div>
+  <div class="card apcard rv d4" style="position:absolute;left:1030px;top:230px;width:450px;height:570px;font-size:17.5px" id="a2Card"></div>
+</section>
+
+<!-- A3 -->
+<section class="scene" id="s-a3" data-sky="paper">
+  <div class="apx"><div class="kicker rv d1" data-k="a3_k"></div><h2 class="rv d2" style="margin-top:12px;font-size:44px" data-k="a3_h"></h2></div>
+  <div class="board rv d3" style="left:120px;top:230px;width:660px;height:570px;padding:28px 32px" id="a3Board"></div>
+  <div class="card apcard rv d4" style="position:absolute;left:810px;top:230px;width:670px;height:570px;font-size:18px" id="a3Card"></div>
+</section>
+
+<!-- A4 -->
+<section class="scene" id="s-a4" data-sky="paper2">
+  <div class="apx"><div class="kicker rv d1" data-k="a4_k"></div><h2 class="rv d2" style="margin-top:12px;font-size:44px" data-k="a4_h"></h2></div>
+  <div class="card apcard rv d3" style="position:absolute;left:120px;top:240px;width:600px;height:560px;font-size:18px" id="a4Card"></div>
+  <div class="card rv d4" style="position:absolute;left:750px;top:240px;width:730px;height:560px;padding:16px"><svg id="a4Svg" viewBox="0 0 698 528" style="width:100%;height:100%"></svg></div>
+</section>
+
+</div>
+
+<script>
+const D={"avg38": [120.08, 123.86, 129.18, 131.54, 134.67, 136.93, 141.26, 141.09, 140.47, 138.09, 138.09, 137.99, 136.29, 131.25, 124.9, 123.12, 120.59, 117.59, 113.82, 109.66, 105.67, 104.34, 103.39, 102.69, 102.12, 103.16, 101.18, 101.79, 100.96, 97.59, 92.13], "best1": "Montana", "rm_best": 4.48, "rm_avg": 16.04, "rm_syn": 1.76, "meangap": -18.97, "meanpct": -24.55, "Y": {"California": [123.0, 121.0, 123.5, 124.4, 126.7, 127.1, 128.0, 126.4, 126.1, 121.9, 120.2, 118.6, 115.4, 110.8, 104.8, 102.8, 99.7, 97.5, 90.1, 82.4, 77.8, 68.7, 67.5, 63.4, 58.6, 56.4, 54.5, 53.8, 52.3, 47.2, 41.6], "Colorado": [124.8, 125.5, 134.3, 137.9, 132.8, 131.0, 134.2, 132.0, 129.2, 131.5, 131.0, 133.8, 130.5, 125.3, 119.7, 112.4, 109.9, 102.4, 94.6, 88.8, 87.4, 90.2, 88.3, 88.6, 89.1, 85.4, 83.1, 81.3, 81.2, 79.6, 73.0], "Connecticut": [120.0, 117.6, 110.8, 109.3, 112.4, 110.2, 113.4, 117.3, 117.5, 117.4, 118.0, 116.4, 114.7, 114.1, 112.5, 111.0, 108.5, 109.0, 104.8, 100.6, 91.5, 86.7, 83.5, 79.1, 76.6, 79.3, 76.0, 75.9, 75.5, 73.4, 71.4], "Montana": [111.2, 115.6, 122.2, 119.9, 121.9, 123.7, 124.9, 127.0, 127.2, 120.3, 122.0, 121.1, 122.4, 113.7, 110.1, 103.6, 97.8, 91.7, 87.1, 86.2, 84.7, 82.9, 86.6, 86.0, 88.2, 90.5, 87.3, 88.9, 89.1, 82.6, 75.5], "Nevada": [189.5, 190.5, 198.6, 201.5, 204.7, 205.2, 201.4, 190.8, 187.0, 183.3, 177.7, 171.9, 165.1, 159.2, 136.6, 146.7, 142.6, 147.7, 141.9, 137.9, 137.3, 115.5, 110.0, 108.1, 105.2, 100.9, 99.0, 95.6, 102.4, 103.9, 93.2], "Utah": [65.5, 67.7, 71.3, 72.7, 75.6, 75.8, 77.9, 78.0, 79.6, 79.1, 74.8, 77.6, 73.6, 69.0, 66.3, 66.5, 64.4, 67.7, 55.0, 57.0, 53.4, 53.5, 55.0, 56.2, 55.8, 52.0, 54.0, 57.0, 42.3, 43.9, 40.7]}, "wpaper": {"Colorado": 0.164, "Connecticut": 0.069, "Montana": 0.199, "Nevada": 0.234, "Utah": 0.334}, "gaps": {"Alabama": [-4.648, -3.732, -0.511, -1.574, 0.621, 0.773, 1.21, -0.198, 2.443, 1.918, 1.226, -0.923, -0.491, -1.49, -0.307, -0.795, 1.271, -0.122, 2.324, -2.778, 4.071, 1.975, -0.902, 3.879, 5.512, -1.56, -0.376, 1.816, 5.895, 4.542, 5.411], "Arkansas": [2.069, -0.09, -5.118, -0.303, -3.677, -1.256, -1.395, -0.358, 0.983, 0.613, 3.004, 1.645, -1.346, 1.949, 1.281, 1.258, 1.054, -2.584, 1.536, 0.322, -2.72, 2.508, 11.362, -0.926, -4.011, -3.144, -0.803, -3.17, -3.26, -3.429, -3.192], "California": [5.904, 2.11, -0.775, -1.05, -0.243, 0.062, 0.165, 0.686, 1.146, -1.018, -0.269, -1.617, -1.49, -0.547, 1.388, -0.448, -0.15, -2.236, -1.553, -7.565, -9.666, -13.468, -14.086, -17.768, -22.104, -22.065, -22.947, -23.87, -22.047, -26.332, -25.726], "Colorado": [1.533, -1.376, 0.638, 6.807, 1.322, -2.068, -1.971, -4.045, -6.434, 1.456, 0.246, 3.025, 1.302, 1.567, 2.398, -0.092, 1.016, -1.503, -4.017, -6.739, -3.907, 1.608, -2.247, -1.772, -2.598, -7.547, -8.001, -10.486, -11.539, -9.511, -8.787], "Connecticut": [9.496, 3.481, -3.002, -3.154, -0.912, -2.456, -2.203, 0.49, -2.029, -0.503, 0.433, -2.385, -3.563, 0.193, 2.074, 0.515, -0.477, -0.13, 2.012, 0.012, -5.501, -7.299, -10.898, -15.216, -18.044, -15.593, -18.14, -18.674, -15.316, -18.574, -18.056], "Delaware": [5.413, 6.819, -1.219, 3.616, 0.685, -3.146, -3.623, -3.248, -2.401, -4.468, -4.898, -1.748, -0.065, -0.073, 0.097, 3.665, 2.943, 3.021, 3.794, 2.922, 5.032, 0.016, 2.203, 7.752, 9.388, 7.085, 11.568, 3.397, 13.948, 22.983, 32.186], "Georgia": [-0.385, 0.326, -1.296, 2.109, 2.038, -0.616, -1.271, -1.374, -0.612, 0.506, 1.134, -0.068, -1.551, -1.317, 0.484, 0.447, 1.049, 0.791, -0.154, -4.787, -3.614, -5.403, -5.77, -4.584, -4.052, -16.499, -9.319, -10.862, -12.23, -12.734, -15.829], "Idaho": [-2.573, -1.754, 6.111, -0.768, 1.502, -1.435, -1.48, 0.698, 0.246, -1.484, -1.141, -1.489, -1.726, 3.847, 1.43, 1.324, -0.244, 0.652, -2.417, -6.663, 8.461, 4.324, 3.311, 4.934, 14.416, -1.62, -6.762, -5.01, 3.465, 3.781, 0.53], "Illinois": [0.48, 0.251, -0.019, -2.309, 2.286, 0.689, -0.209, -1.885, 0.958, 0.912, 0.525, -1.026, -2.114, 0.216, 1.724, 2.204, 1.118, -2.75, -0.625, 1.057, 0.27, 5.476, 5.954, 6.903, -0.253, -2.496, -2.766, -5.256, -4.019, -8.541, -7.083], "Indiana": [1.232, 0.172, -2.34, -0.28, 0.403, 0.894, 1.342, 10.256, -8.118, -4.559, -4.949, -0.3, -0.747, 0.853, 0.931, 0.117, 1.951, 2.293, 2.73, 7.439, 8.24, 9.265, 12.367, 8.202, 16.94, 16.245, 16.817, 17.513, 17.933, 20.745, 17.581], "Iowa": [0.751, 0.46, -1.09, -2.11, -0.069, -0.818, 0.333, 0.89, 2.142, -1.812, 1.048, 6.826, -6.64, -0.108, 0.81, 0.337, -1.753, -1.197, 1.415, -1.21, 5.37, 5.052, 2.809, 1.835, 2.314, -0.237, 3.405, 3.657, 7.047, 6.817, 10.76], "Kansas": [6.732, -5.592, -1.452, -0.672, -0.271, 1.684, -0.849, -0.32, -0.773, -1.201, -1.949, 1.641, 1.472, 1.266, 4.178, 0.296, -1.797, -1.779, -0.359, -4.05, -1.095, -5.587, -1.932, -2.305, -2.879, -2.473, 0.445, 2.936, 1.291, -0.463, -0.866], "Kentucky": [-32.11, -31.002, -30.801, -5.235, 6.746, 15.654, 5.307, 10.071, 13.375, 11.236, 14.359, 8.658, 12.93, 11.199, 6.587, 12.068, 19.071, 12.413, 20.904, 26.968, 45.375, 38.592, 33.25, 35.932, 34.511, 35.989, 51.17, 54.095, 39.249, 35.784, 40.647], "Louisiana": [-0.201, 0.016, 0.361, 0.176, -0.822, -0.487, -0.048, -0.693, 0.823, -1.202, 2.283, 0.971, 0.75, -2.371, 1.375, -0.378, -0.447, 0.455, -0.385, -2.757, 1.979, 8.021, 9.682, 9.171, 1.801, -0.381, 3.976, 2.722, 1.548, 1.495, 8.911], "Maine": [-0.816, 0.53, 0.616, -0.558, 1.384, 0.25, -0.457, -0.065, 0.241, -2.499, 0.296, -1.213, 0.073, 0.415, 5.223, -0.55, -6.786, 0.749, 3.391, 5.649, 5.914, 7.271, 6.654, 1.991, -2.662, -5.275, -5.092, -3.72, -11.443, -17.139, -16.453], "Minnesota": [-2.67, 8.521, -8.144, 0.212, 0.482, -1.322, -0.193, -0.766, 0.091, 0.412, -1.393, 1.914, 0.667, -1.092, 0.456, 4.156, -2.751, 4.173, -3.407, -4.598, -0.856, -5.934, -7.895, -8.789, -2.637, -3.761, -4.093, -0.832, -0.024, -3.002, -1.598], "Mississippi": [-4.323, 0.961, 1.805, 2.77, 1.111, -1.967, -2.363, -1.622, -0.908, 0.173, 1.109, 0.279, 0.941, 1.1, 1.053, 0.672, -1.111, -2.125, 1.366, 3.449, -0.423, 2.135, 3.954, 3.817, 5.427, 7.343, 10.411, 5.292, 4.458, 8.627, 7.289], "Missouri": [0.046, 0.352, -0.242, -0.192, 0.112, -0.648, -0.166, 0.642, -0.476, 0.472, 0.479, 0.399, 0.042, -0.602, -0.212, -0.471, -0.46, 0.277, 0.889, 0.423, 0.979, 3.506, 9.699, 10.017, 9.466, 14.816, 18.492, 7.47, 7.138, 12.522, 13.929], "Montana": [-0.133, 2.251, 1.952, -1.566, -0.542, -0.135, -2.601, 1.478, 2.708, -1.86, 0.724, -0.631, 2.824, -1.105, 2.548, 0.205, -2.419, -4.676, -1.305, 2.936, 4.035, 3.57, 10.698, 8.726, 11.936, 18.034, 16.298, 18.424, 19.403, 16.436, 14.848], "Nebraska": [1.086, -0.001, -0.099, -1.559, -0.698, 1.315, 1.083, -0.14, -0.718, -0.593, -0.111, -0.462, 1.168, -0.836, 0.286, -0.603, 1.387, 0.269, -0.943, 3.49, 4.409, 9.384, 10.744, 11.017, 7.409, 8.858, 8.292, 7.143, 6.601, 12.737, 7.339], "Nevada": [11.12, 4.66, -1.76, 1.592, 6.163, 7.111, -4.332, -6.826, -4.28, 0.495, 0.501, -1.274, -5.134, -4.327, -16.63, -0.465, -1.265, 6.189, 8.889, 12.215, 20.947, 5.245, 1.747, -0.199, 2.904, -5.709, -8.236, -14.597, -7.153, 1.104, 0.743], "New Hampshire": [104.939, 107.297, 106.429, 69.748, 52.947, 45.203, 59.809, 53.106, 50.638, 44.96, 40.719, 44.786, 38.644, 41.155, 38.654, 26.501, 23.691, 30.087, 15.329, 10.954, -15.515, -14.333, -12.334, -7.373, 0.855, -1.737, -6.266, 5.891, 16.039, 22.001, 5.207], "New Mexico": [-0.136, 0.668, 1.465, -0.495, -0.822, 1.433, -1.061, -0.879, -0.462, -1.545, 2.157, 0.503, -1.706, 1.903, -1.669, -0.482, 1.983, -2.638, 1.049, -0.378, -0.427, -1.331, 0.09, -2.324, -3.255, -1.131, -2.132, -7.663, 0.778, -1.529, -2.946], "North Carolina": [-19.206, -8.23, 6.772, 15.56, 13.542, 9.96, 11.599, 7.006, 0.259, -1.243, -6.277, -9.674, -5.043, -7.632, 3.64, -4.506, -2.447, -7.571, -6.362, -8.955, -13.639, 2.528, 2.858, 3.991, -12.662, 0.862, 6.295, 0.179, -0.49, -12.665, -4.388], "North Dakota": [-2.412, -2.34, -2.763, 0.028, -3.205, 1.462, 4.661, 0.56, -1.887, -1.868, 2.849, 2.267, 3.376, 3.194, 1.761, -2.079, -2.0, -5.57, -1.539, -1.407, -1.004, 6.452, -4.395, 4.371, -8.121, -10.229, -10.555, -15.188, -8.328, -12.917, -11.33], "Ohio": [0.668, 0.389, 2.194, -1.025, -1.055, -0.518, -2.687, -2.579, -0.725, 0.504, 1.124, 1.187, 2.098, 0.034, 0.971, -0.509, 0.298, -0.982, 0.665, 0.277, 2.75, 3.875, 1.983, 0.937, 2.114, 1.673, 0.277, 2.857, -1.929, -3.664, -4.78], "Oklahoma": [-3.02, 0.038, 2.366, -1.349, 0.372, -1.702, -2.444, -1.114, 1.647, 1.56, -1.001, 1.883, 3.516, 2.757, 1.772, 0.371, -1.268, -0.192, -3.424, -7.286, -11.372, -8.579, -5.54, -10.176, 9.92, 15.865, 16.978, 18.708, 20.935, 25.467, 24.143], "Pennsylvania": [0.268, -0.332, 0.005, 0.489, 1.155, -1.083, -0.285, -1.101, -0.709, 0.282, -0.793, 0.397, -0.599, 3.376, -1.466, -0.044, -0.008, -0.098, 0.347, 3.622, 2.602, 5.25, -2.033, -0.184, 2.636, 0.708, 1.088, 1.657, 1.048, 3.872, 4.623], "Rhode Island": [0.844, -3.742, 0.939, 1.638, 1.159, 6.397, -2.062, -5.583, -3.055, -1.933, 0.861, 3.573, 0.136, -3.967, 2.937, -0.942, 2.444, -6.943, 8.453, -5.533, -23.181, -18.18, -21.961, -25.654, -28.193, -30.9, -34.868, -33.175, -30.548, -28.385, -25.077], "South Carolina": [-2.05, 1.841, -1.488, 1.351, 0.712, -1.235, 0.443, 0.22, 1.171, -1.267, -0.351, 0.416, 0.015, -0.91, 0.467, -1.871, -0.549, 1.492, 1.544, 3.311, -0.414, 3.749, -4.864, -2.326, -3.843, -7.59, -12.813, 7.238, 10.495, -2.098, -1.707], "South Dakota": [-0.95, 0.256, 0.656, -1.351, -0.434, 1.939, -0.158, -0.759, -0.265, 1.592, -0.673, -0.746, -0.998, 0.427, 1.678, 1.917, -1.899, -1.1, 0.524, -0.796, 1.862, 4.51, 6.571, 4.83, 8.935, 15.096, 11.301, 7.469, 10.798, 8.949, 4.229], "Tennessee": [-3.873, -1.849, 2.998, -2.538, 0.103, -0.465, -0.048, -0.134, -1.439, -1.104, -2.425, -0.881, 2.446, 0.541, 0.727, 1.706, 1.816, 5.81, 2.756, 6.607, 8.221, 5.99, 0.409, 8.33, 10.112, 16.379, 10.903, 12.601, 12.957, 13.131, 12.736], "Texas": [2.408, 0.054, -0.075, -1.955, -1.485, -2.861, -2.759, -0.865, -0.458, 0.207, 2.427, 0.511, 2.376, 1.807, 0.572, 1.109, 2.647, -1.717, -3.824, -2.402, -4.698, -11.738, -10.869, -6.231, -13.449, -19.08, -18.962, -20.765, -20.036, -23.381, -18.549], "Utah": [-24.5, -24.9, -28.0, -26.2, -24.7, -27.3, -24.5, -24.4, -23.5, -21.9, -27.9, -25.4, -23.9, -27.3, -22.6, -21.5, -23.8, -14.6, -22.7, -17.4, -17.4, -16.4, -16.4, -12.8, -12.4, -15.0, -11.7, -4.8, -20.3, -15.8, -13.1], "Vermont": [-1.375, -1.711, 1.687, -0.677, -1.64, -5.495, 3.48, 2.951, -2.203, 0.555, 0.113, 2.742, 0.611, -1.012, 1.379, 5.006, -4.648, -0.94, 1.231, -3.203, -1.127, -1.257, 8.847, -2.747, -0.544, -0.358, -21.942, -29.059, -23.782, -21.843, -21.561], "Virginia": [0.392, -0.243, -0.524, -0.505, 0.736, 0.125, 0.392, -0.611, 0.68, 0.83, -2.054, 0.518, -0.956, 0.688, 0.691, -1.26, 0.79, 0.954, -0.442, -5.052, -8.405, -14.821, -13.944, -17.595, -14.626, -19.898, -21.064, -19.077, -18.076, -17.255, -16.672], "West Virginia": [2.995, -1.838, 0.631, -2.597, -3.021, -1.279, 1.952, 3.788, 5.911, -1.686, -0.682, -2.729, -0.32, -1.177, -0.955, -2.647, 1.052, -1.931, 3.475, 2.379, 5.613, 4.236, 2.284, 17.426, 11.728, 22.072, 20.452, 21.334, 22.936, 23.764, 24.118], "Wisconsin": [1.26, -0.74, 0.247, 0.064, -0.846, -0.907, -0.147, 0.726, -0.796, 0.325, 0.8, 2.057, 1.072, -3.722, -1.865, 0.121, -0.424, 1.611, 1.11, 3.44, 4.208, 7.166, 9.098, 6.558, 8.342, 10.074, 10.407, 8.808, 10.42, 7.15, 6.491], "Wyoming": [4.683, -1.462, -1.557, -5.603, -3.377, 4.865, -2.84, -0.116, 1.829, 14.151, 2.995, 7.68, 3.282, -6.09, -5.954, -3.842, -1.146, -9.278, -0.626, -0.074, -9.898, 0.815, 10.211, 2.045, 5.16, 7.955, 2.545, 0.062, -4.305, 1.699, -6.445]}, "pre": {"Alabama": 3.314, "Arkansas": 4.2, "California": 3.089, "Colorado": 8.385, "Connecticut": 8.687, "Delaware": 11.727, "Georgia": 1.193, "Idaho": 4.648, "Illinois": 2.082, "Indiana": 12.894, "Iowa": 6.05, "Kansas": 6.276, "Kentucky": 284.796, "Louisiana": 0.981, "Maine": 5.135, "Minnesota": 11.062, "Mississippi": 3.016, "Missouri": 0.192, "Montana": 4.078, "Nebraska": 0.711, "Nevada": 40.323, "New Hampshire": 3436.595, "New Mexico": 1.922, "North Carolina": 81.39, "North Dakota": 7.374, "Ohio": 1.698, "Oklahoma": 3.847, "Pennsylvania": 1.033, "Rhode Island": 14.392, "South Carolina": 1.402, "South Dakota": 1.271, "Tennessee": 5.179, "Texas": 3.676, "Utah": 593.764, "Vermont": 6.678, "Virginia": 0.666, "West Virginia": 6.338, "Wisconsin": 1.705, "Wyoming": 29.393}, "ratio": {"Alabama": 4.147, "Arkansas": 4.226, "California": 128.383, "Colorado": 6.062, "Connecticut": 24.807, "Delaware": 15.215, "Georgia": 82.114, "Idaho": 8.568, "Illinois": 11.813, "Indiana": 17.002, "Iowa": 4.261, "Kansas": 1.111, "Kentucky": 5.611, "Louisiana": 30.937, "Maine": 15.224, "Minnesota": 1.859, "Mississippi": 11.441, "Missouri": 572.375, "Montana": 44.307, "Nebraska": 101.836, "Nevada": 2.053, "New Hampshire": 0.039, "New Mexico": 4.086, "North Carolina": 0.694, "North Dakota": 10.853, "Ohio": 4.072, "Oklahoma": 66.032, "Pennsylvania": 8.106, "Rhode Island": 49.059, "South Carolina": 27.38, "South Dakota": 52.251, "Tennessee": 22.0, "Texas": 66.891, "Utah": 0.376, "Vermont": 36.596, "Virginia": 393.132, "West Virginia": 46.47, "Wisconsin": 37.407, "Wyoming": 1.039}, "card_vi": "<h3>Đối chiếu khi chạy</h3>\n<p>Trọng số Bảng 2: Utah 0,334; Nevada 0,234; Montana 0,199; Colorado 0,164; Connecticut 0,069.</p>\n<p>Tái lập trong bộ trình chiếu này: dùng trọng số Bảng 2 trên dữ liệu công khai, chênh lệch năm 2000 = <b>−25,7</b> gói; trung bình 1989–2000 = <b>−19,0</b> gói (−24,6%); MSPE trước can thiệp = <b>3,1</b> (bài: khoảng 3).</p>\n<p>Placebo trong Hình 4–8 ở đây được tính đơn giản hơn: trọng số khớp quỹ đạo doanh số 1970–1988, không tối ưu V. New Hampshire có MSPE 3.437, đúng như bài. Khác bài: California xếp thứ 3/39 theo tỷ số MSPE, sau Missouri và Virginia.</p>\n<p style=\"color:var(--ink3)\">Bài tập: chạy lại placebo với tùy chọn nested và so thứ hạng của California.</p>", "card_en": "<h3>Checks when running</h3>\n<p>Table 2 weights: Utah 0.334; Nevada 0.234; Montana 0.199; Colorado 0.164; Connecticut 0.069.</p>\n<p>Replication in this deck: with Table 2 weights on the public panel, the 2000 gap = <b>−25.7</b> packs; the 1989–2000 average = <b>−19.0</b> packs (−24.6%); pre-intervention MSPE = <b>3.1</b> (paper: about 3).</p>\n<p>Placebos in Figures 4–8 here use a simpler rule: weights fit the 1970–1988 sales path, with no V optimization. New Hampshire has an MSPE of 3,437, as in the paper. Unlike the paper, California ranks 3rd of 39 by the MSPE ratio, behind Missouri and Virginia.</p>\n<p style=\"color:var(--ink3)\">Exercise: rerun the placebos with the nested option and compare California's rank.</p>", "ab": {"Alabama": "AL", "Arkansas": "AR", "California": "CA", "Colorado": "CO", "Connecticut": "CT", "Delaware": "DE", "Georgia": "GA", "Idaho": "ID", "Illinois": "IL", "Indiana": "IN", "Iowa": "IA", "Kansas": "KS", "Kentucky": "KY", "Louisiana": "LA", "Maine": "ME", "Minnesota": "MN", "Mississippi": "MS", "Missouri": "MO", "Montana": "MT", "Nebraska": "NE", "Nevada": "NV", "New Hampshire": "NH", "New Mexico": "NM", "North Carolina": "NC", "North Dakota": "ND", "Ohio": "OH", "Oklahoma": "OK", "Pennsylvania": "PA", "Rhode Island": "RI", "South Carolina": "SC", "South Dakota": "SD", "Tennessee": "TN", "Texas": "TX", "Utah": "UT", "Vermont": "VT", "Virginia": "VA", "West Virginia": "WV", "Wisconsin": "WI", "Wyoming": "WY"}};
+const T={
+dec:",",
+hint:"Click · ← → · F toàn màn hình",
+flipnote:"Bấm vào từng thẻ để lật",
+lab_ans:"Trả lời",lab_read:"Cách đọc hình",
+lg_syn:"California tổng hợp",lg_rest:"Trung bình 38 bang đối chứng",u_packs:"gói",gap:"Chênh lệch",
+ax_packs:"gói thuốc lá / người / năm",ax_gap:"chênh lệch, gói / người",
+pack_sub:"CALIFORNIA · 1988",pack_w1:"CẢNH BÁO NHẬN DIỆN",pack_w2:"Phản thực không bao giờ quan sát được.",pack_w3:"Chỉ có thể xây dựng nó từ dữ liệu.",
+
+t_k:"Suy diễn nhân quả · Phương pháp kiểm soát tổng hợp",
+t_h:"Nếu California <em>không</em> thông qua Prop. 99, người dân sẽ hút bao nhiêu?",
+t_cite:"Alberto Abadie, Alexis Diamond &amp; Jens Hainmueller (2010). <i>Synthetic Control Methods for Comparative Case Studies: Estimating the Effect of California's Tobacco Control Program.</i> JASA 105(490): 493–505. Bản làm việc: NBER Technical WP 335 (2007).",
+t_sub:"Một bang bị can thiệp · 38 bang đối chứng · 31 năm doanh số thuốc lá, 1970–2000",
+
+hk_k:"Mở đầu · Hình 1 của bài",
+hk_h:"Doanh số giảm sau 1988. Nhưng nó <em>đã giảm từ trước</em>.",
+hk_l:"Proposition 99 có hiệu lực năm 1989. Bấm lần lượt ba nút để thấy vì sao một phép so sánh đơn giản không trả lời được câu hỏi.",
+hk_b:["California","+ phần còn lại của Mỹ","Câu hỏi thật"],
+hk_m:["Doanh số thuốc lá bình quân đầu người ở California đạt đỉnh cuối thập niên 1970, rồi giảm liên tục. Sau 1988 đường tiếp tục đi xuống. Chỉ nhìn một đường thì không biết phần giảm nào do Prop. 99.",
+ "Trung bình các bang khác cao hơn và giảm chậm hơn. Năm 1988 các bang còn lại bán nhiều hơn California khoảng 27%. Hai đường đã <b>tách nhau trước 1988</b>, nên chênh lệch sau 1988 trộn lẫn tác động chính sách với xu hướng sẵn có.",
+ "Câu hỏi thật là vùng có dấu hỏi: nếu không có Prop. 99, California sau 1988 sẽ đi theo đường nào? Đường này <b>không quan sát được</b>. Bài này đề xuất một cách có hệ thống để dựng nó."],
+hk_src:"Hình vẽ lại từ bảng dữ liệu công khai của bài (39 bang, 1970–2000). Đường nâu là trung bình không trọng số của 38 bang trong nhóm đối chứng, không phải toàn bộ phần còn lại của Mỹ như Hình 1 gốc.",
+hk_ct:"Doanh số thuốc lá bình quân đầu người",
+
+rq_k:"Câu hỏi nghiên cứu",rq_lab:"Câu hỏi chính",
+rq_q:"Prop. 99 làm doanh số thuốc lá bình quân đầu người ở California giảm bao nhiêu so với kịch bản <b>không có chương trình</b>?",
+rq_l:"Câu hỏi phương pháp đi kèm: khi chỉ có <b>một</b> đơn vị bị can thiệp, chọn nhóm đối chứng và làm suy diễn thế nào? Bấm để xem Prop. 99 gồm những gì.",
+rq_b:["1 · Thuế thêm 25¢ một gói","2 · Tiền thuế dành riêng cho y tế","3 · Truyền thông và luật không khói thuốc","4 · Các bang khác làm theo"],
+rq_c0t:"Một gói thuốc năm 1988 và thuế mới",rq_price:"giá bán lẻ trung bình ≈ 90¢ (1980–1988)",rq_c0n:"Giá trung bình California 1980–1988 = 89,4¢ (Bảng 1). Thuế mới = 25¢.",rq_c0b:"Thuế có hiệu lực từ tháng 1/1989.",rq_pr0:"",rq_pr1:"",
+rq_c1t:"Tiền thuế Prop. 99 được chia vào sáu tài khoản",
+rq_acc:[["Dịch vụ bác sĩ",35],["Giáo dục sức khoẻ",20],["Bệnh viện",10],["Nghiên cứu",5],["Tài nguyên công",5],["Chưa phân bổ",25]],
+rq_c2t:"Truyền thông và luật địa phương sau 1988",rq_c3t:"Các bang khác làm theo, nên bị loại khỏi nhóm đối chứng",
+rq_tl2:[[1989,"Thuế +25¢|tháng 1/1989",1],[1990,"Chiến dịch truyền thông|bắt đầu",0],[1992,"Thống đốc dừng|chiến dịch; ALA kiện",0],[1994,"Cấm hút thuốc|nơi làm việc kín",1],[1998,"Khoảng 140 luật địa phương|nhà hàng không khói",0]],
+rq_tl3:[[1993,"Massachusetts|thuế 26¢ → 51¢",0],[1995,"Arizona|+50¢",0],[1997,"Oregon|38¢ → 68¢",0],[1998.9,"MSA toàn quốc|giá +45¢",1]],
+rq_m:["Thuế tăng 25¢ một gói, tức khoảng 28% giá bán lẻ trung bình. Đây là kênh giá: cầu thuốc lá giảm khi giá tăng.",
+ "Bang dành riêng doanh thu thuế cho y tế và chống hút thuốc. Ban đầu chương trình tạo hơn 100 triệu USD mỗi năm cho các dự án chống thuốc lá, và gần 20 triệu USD cho nghiên cứu.",
+ "Ngoài giá, Prop. 99 tài trợ chiến dịch truyền thông và thúc đẩy luật không khói thuốc ở địa phương. Đến 1996, hơn 90% người lao động California được bảo vệ bởi chính sách nơi làm việc không khói. Can thiệp là <b>một gói</b>, không phải một biến số.",
+ "Thành công ban đầu khiến các bang khác làm theo. Bài loại khỏi nhóm đối chứng 4 bang có chương trình chống thuốc lá quy mô lớn và 7 bang tăng thuế từ 50¢ trở lên. Năm 1998, Thoả thuận MSA tăng giá 45¢ trên toàn quốc."],
+
+wy_k:"Vì sao quan trọng",
+wy_h:"Nhiều chính sách lớn chỉ xảy ra <em>ở một nơi</em>.",
+wy_b:["1 · Nghiên cứu tình huống so sánh","2 · Hai điểm yếu cũ","3 · Lời giải của bài"],
+wy_t0:"Ba nghiên cứu kinh điển, mỗi bài một đơn vị bị tác động",
+wy_cases:[["Card (1990) · Mariel Boatlift","Miami nhận người nhập cư Cuba: lực lượng lao động +7% trong vài tháng","Đối chứng: một nhóm thành phố miền Nam nước Mỹ"],["Card & Krueger (1994) · Lương tối thiểu","New Jersey tăng lương tối thiểu năm 1992","Đối chứng: Đông Pennsylvania, bên kia sông"],["Abadie & Gardeazabal (2003) · Khủng bố ETA","Xứ Basque chịu xung đột từ cuối thập niên 1960","Đối chứng: tổ hợp hai vùng khác của Tây Ban Nha"]],
+wy_t1:"Hai điểm yếu của nghiên cứu tình huống truyền thống",
+wy_pA:"A · Chọn đối chứng theo cảm nhận",wy_pA2:"Nhà nghiên cứu chọn vài đơn vị trông có vẻ giống",
+wy_pB:"B · Sai số chuẩn bỏ sót bất định chính",wy_pB2:"Nhóm đối chứng có tái tạo đúng phản thực không?",
+wy_t2:"Đối chứng tổng hợp: một bình quân có trọng số",wy_t2b:"Trọng số chọn bằng dữ liệu trước 1989,",wy_t2c:"không âm và cộng lại bằng 1",
+wy_m:["Rất nhiều câu hỏi kinh tế liên quan đến cú sốc ở <b>cấp tổng hợp</b>: một bang, một vùng, một quốc gia. Số đơn vị bị tác động thường chỉ là một. Hồi quy với hàng nghìn quan sát độc lập không phù hợp với cấu trúc này.",
+ "<b>A.</b> Nhóm đối chứng thường do nhà nghiên cứu tự chọn, dựa trên cảm nhận về độ giống nhau. <b>B.</b> Sai số chuẩn thông thường chỉ đo bất định do chọn mẫu. Nếu dùng dữ liệu tổng hợp đầy đủ, sai số này về 0, dù vẫn chưa biết nhóm đối chứng có đúng là phản thực hay không.",
+ "Bài đề xuất <b>để dữ liệu chọn tổ hợp đối chứng</b>: một bình quân có trọng số của các bang chưa can thiệp, sao cho giống California nhất trước 1989. Suy diễn dùng phép thử giả dược trên từng bang, tương tự kiểm định hoán vị."],
+
+d1_k:"Thiết kế 1 · Nhóm so sánh",
+d1_h:"Chọn đối chứng chỉ bằng <em>dữ liệu trước 1989</em>.",
+d1_l:"Ba ứng viên cho phản thực. Chỉ xét giai đoạn 1970–1988. Thước đo là sai số dự báo bình phương trung bình, lấy căn (RMSPE).",
+d1_b:["1 · Trung bình 38 bang","2 · Một bang giống nhất","3 · California tổng hợp"],
+d1_ct:"California và ứng viên đối chứng, 1970–1988",d1_rm:"RMSPE",
+d1_m:["Trung bình các bang cao hơn California hầu như mọi năm, và khoảng cách rộng dần. Đối chứng này sai cả về mức lẫn xu hướng.",
+ "Bang đơn lẻ có quỹ đạo gần California nhất trong nhóm đối chứng tốt hơn trung bình, nhưng vẫn lệch nhiều năm. Một bang đơn lẻ khó khớp cùng lúc mọi đặc điểm.",
+ "Tổ hợp 5 bang bám sát California suốt 19 năm. Quan trọng hơn, trọng số được chọn <b>trước khi nhìn</b> dữ liệu sau 1988. Rubin (2001) gọi đây là thiết kế mù với kết quả."],
+
+pl_k:"Thiết kế 2 · Nhóm đối chứng (donor pool)",
+pl_h:"Loại những bang đã <em>bị nhiễm</em> can thiệp tương tự.",
+pl_l:"Đối chứng tổng hợp chỉ hợp lệ nếu các bang trong nhóm đối chứng không trải qua một chính sách giống Prop. 99. Bấm để xem bài lọc thế nào.",
+pl_b:["1 · 50 bang và DC","2 · Lọc nhóm đối chứng","3 · Bang nhận trọng số dương"],
+pl_ct:["Toàn bộ Hoa Kỳ","Ai bị loại, ai được giữ","Năm bang tạo nên California tổng hợp"],
+pl_l50:"Các bang khác",pl_lp:"Chương trình chống thuốc lá lớn (4)",pl_lt:"Tăng thuế ≥ 50¢, 1989–2000 (7)",pl_ld:"Nhóm đối chứng (38)",pl_lw:"Trọng số dương (5)",
+pl_tip:{donor:"Trong nhóm đối chứng",ca:"Đơn vị bị can thiệp",prog:"Bị loại: có chương trình chống thuốc lá quy mô bang trong 1989–2000",tax:"Bị loại: tăng thuế thuốc lá từ 50¢ trở lên trong 1989–2000",dc:"Bị loại khỏi mẫu",w:"Trọng số W ="},
+pl_m:["Ứng viên ban đầu gồm 49 bang và DC.",
+ "Bài loại Massachusetts, Arizona, Oregon, Florida (chương trình lớn) và Alaska, Hawaii, Maryland, Michigan, New Jersey, New York, Washington (tăng thuế ≥ 50¢). Còn lại <b>38 bang</b>. Nếu một bang còn lại tăng thuế ít hơn, nó chỉ làm ước lượng <b>nhỏ đi</b>, theo lập luận của bài.",
+ "Utah 0,334, Nevada 0,234, Montana 0,199, Colorado 0,164, Connecticut 0,069. Mọi bang khác có trọng số 0. Trọng số hiện rõ, nên người đọc tự đánh giá được tổ hợp này có hợp lý hay không."],
+
+bd_k:"Thiết kế 3 · Tự tay pha một California",
+bd_h:"Đối chứng tổng hợp là một <em>công thức pha trộn</em>.",
+bd_l:"Kéo thanh trượt. Trọng số luôn được chuẩn hoá để cộng lại bằng 1. Phần sau 1988 bị che: thiết kế chỉ được dùng dữ liệu trước can thiệp.",
+bd_p:["Chia đều","Chỉ Utah","Chỉ Nevada","Trọng số của bài"],
+bd_ct:"California và hỗn hợp của bạn",bd_hidden:"sau 1988: không dùng khi chọn trọng số",bd_mix:"Hỗn hợp",
+bd_m:"Thử tìm tổ hợp có RMSPE nhỏ nhất. Mỗi bang đơn lẻ đều lệch: Utah quá thấp, Nevada quá cao. Pha trộn bù trừ các sai lệch đó.",
+bd_mp:"Trọng số của bài cho RMSPE khoảng 1,8 gói trong giai đoạn 1970–1988. Bài chọn trọng số bằng thuật toán tối ưu, không bằng tay, và còn khớp cả các biến dự báo như giá, thu nhập, bia.",
+
+md_k:"Thiết kế 4 · Mô hình biện minh",
+md_h:"Vì sao khớp quá khứ giúp đoán đúng <em>tương lai</em>?",
+md_click:"Bấm vào từng số hạng",
+md_terms:[["Y<sup>N</sup><sub>it</sub>","=","Kết quả khi không can thiệp","Doanh số của bang i năm t nếu không có Prop. 99. Với California sau 1988, đây là phản thực cần ước lượng. Tác động α<sub>1t</sub> = Y<sub>1t</sub> − Y<sup>N</sup><sub>1t</sub>."],
+ ["δ<sub>t</sub>","+","Cú sốc chung","Ảnh hưởng như nhau đến mọi bang, ví dụ xu hướng giảm hút thuốc toàn quốc. Mọi bình quân có tổng trọng số bằng 1 đều hấp thụ số hạng này."],
+ ["θ<sub>t</sub>Z<sub>i</sub>","+","Đặc điểm quan sát được","Giá, thu nhập, cơ cấu tuổi, tiêu dùng bia. Tác động θ<sub>t</sub> được phép thay đổi theo thời gian. Khớp Z giúp khớp phần này."],
+ ["λ<sub>t</sub>μ<sub>i</sub>","+","Nhân tố ẩn, tải trọng khác nhau","μ<sub>i</sub> là đặc điểm không quan sát được của bang (ví dụ văn hoá hút thuốc). λ<sub>t</sub> cho phép tác động của nó <b>thay đổi theo thời gian</b>. DID giả định λ<sub>t</sub> hằng số. SCM không cần giả định đó: nếu tổ hợp khớp được quỹ đạo kết quả dài trước can thiệp, nó cũng xấp xỉ khớp μ<sub>i</sub>."],
+ ["ε<sub>it</sub>","","Cú sốc tạm thời","Nhiễu trung bình bằng 0. Phụ lục C chứng minh sai lệch của ước lượng bị chặn bởi một hàm giảm về 0 khi số kỳ trước can thiệp T<sub>0</sub> lớn so với độ lớn của nhiễu."]],
+md_b:["λₜ hằng số: DID đúng","λₜ thay đổi: DID sai"],
+md_l:["Bang bị can thiệp","Tổng hợp (A+B)/2","DID dùng bang A","Bang A, B"],
+md_n0:"Mọi đường song song: DID và SCM đều đúng",md_n1:"μ khác nhau tác động mạnh dần: chỉ SCM bám được",
+
+op_k:"Thiết kế 5 · Chọn trọng số",
+op_h:"Hai lớp tối ưu: <em>W</em> cho các bang, <em>V</em> cho các biến.",
+op_n1:"Lớp trong · trọng số bang",op_c1:"với w<sub>j</sub> ≥ 0 và Σ w<sub>j</sub> = 1. X₁ là vector đặc điểm trước can thiệp của California, X₀ là ma trận tương ứng của 38 bang.",
+op_n2:"Lớp ngoài · trọng số biến V",op_c2:"V là ma trận chéo cho biết biến nào quan trọng. Bài chọn V để quỹ đạo doanh số 1970–1988 khớp tốt nhất, theo Abadie &amp; Gardeazabal (2003).",
+op_n3:"Biến dự báo",op_c3:"Giá bán lẻ, ln thu nhập, % dân 15–24 tuổi (trung bình 1980–1988), bia bình quân (1984–1988), doanh số thuốc lá năm 1975, 1980 và 1988.",
+op_ct:"Bảng 1: California tổng hợp khớp các biến dự báo",op_cs:"Mỗi hàng một thang riêng. Đỏ: California. Vòng xanh: tổng hợp. Vuông nâu: trung bình 38 bang.",op_avg:"Trung bình 38 bang",
+op_rows:[["ln(thu nhập/người)",10.08,9.86,9.86],["% dân 15–24 tuổi",17.40,17.40,17.29],["Giá bán lẻ (¢)",89.42,89.41,87.27],["Bia/người (gallon)",24.28,24.20,23.75],["Doanh số 1988",90.10,91.62,114.20],["Doanh số 1980",120.20,120.43,136.58],["Doanh số 1975",127.10,126.99,132.81]],
+op_foot:"Số liệu từ Bảng 1 của bài. Ngoại lệ: ln thu nhập của tổng hợp thấp hơn California 0,22.",
+
+if_k:"Thiết kế 6 · Suy diễn",
+if_h:"Nếu chọn <em>ngẫu nhiên</em> một bang, có thấy hiệu ứng lớn như vậy?",
+if_l:"Với một đơn vị bị can thiệp, định lý giới hạn trung tâm không giúp được. Bài dùng logic của kiểm định hoán vị.",
+if_b:["1 · 39 bang, 1 bang can thiệp","2 · Giả vờ bang khác bị can thiệp","3 · Xếp hạng California"],
+if_ct:["39 bang trong mẫu","Lần lượt gán can thiệp cho từng bang đối chứng","Xếp hạng tỷ số MSPE sau/trước"],
+if_tipr:"Tỷ số MSPE sau/trước =",if_rank:"Mỗi cột là một bang, xếp từ cao đến thấp. Cột đỏ: California.",
+if_m:["Trong dữ liệu thật, chỉ California bị can thiệp năm 1989.",
+ "Với mỗi bang trong 38 bang đối chứng, giả vờ bang đó thông qua chương trình năm 1988. Dựng đối chứng tổng hợp cho nó từ 38 bang còn lại, trong đó California được chuyển vào nhóm đối chứng. Ghi lại chênh lệch.",
+ "Nếu Prop. 99 không có tác động, California chỉ là một trong 39 bang, và xác suất nó đứng đầu là 1/39 ≈ 0,026. Đây là p-value hoán vị. Nó hợp lệ với bất kỳ số đơn vị và số kỳ nào."],
+
+fv_k:"Vì sao thiết kế này đẹp",fv_h:"Năm lựa chọn, <em>năm điểm yếu</em> được xử lý.",
+fv_cards:[["W","Đối chứng là công thức minh bạch","trọng số in ra trong Bảng 2","Người đọc biết chính xác mỗi bang đóng góp bao nhiêu vào phản thực. Hồi quy cũng ngầm gán trọng số cho đơn vị đối chứng, nhưng không cho thấy."],
+ ["≥0","Không ngoại suy","trọng số không âm, tổng bằng 1","Đối chứng nằm trong bao lồi của dữ liệu. Phương pháp không tạo ra một bang tưởng tượng nằm ngoài phạm vi các bang thật (King &amp; Zheng 2006)."],
+ ["T₀","Mù với kết quả","thiết kế xong trước khi nhìn sau 1988","Trọng số chỉ dùng dữ liệu 1970–1988. Nhà nghiên cứu không thể chỉnh thiết kế để có kết quả mong muốn, nếu tuân thủ quy trình (Rubin 2001)."],
+ ["λμ","Tổng quát hơn DID","nhân tố ẩn được thay đổi theo thời gian","DID là trường hợp đặc biệt khi λ<sub>t</sub> hằng số. Khớp quỹ đạo kết quả dài trước can thiệp kiểm soát cả các nhân tố ẩn có tác động biến thiên."],
+ ["π","Suy diễn không cần tiệm cận","placebo trên từng đơn vị","Phép thử giả dược cho phân phối hiệu ứng khi không có can thiệp. Hợp lệ khi chỉ có vài chục đơn vị và dùng dữ liệu tổng hợp."]],
+
+dt_k:"Dữ liệu · Mục III.B",dt_h:"Một bảng <em>39 bang × 31 năm</em>.",
+dt_note:"Rê chuột lên từng thanh và từng mốc. Biến kết quả: doanh số thuốc lá có đóng thuế / dân số (Orzechowski & Walker 2005).",
+dt_pre:"Trước can thiệp: 19 năm, 1970–1988",dt_post:"Sau can thiệp: 12 năm",
+dt_vars:[["Doanh số / người (kết quả)",1970,2000,"Tính từ doanh thu thuế thuốc lá cấp bang chia dân số. Có từ 1970 cho mọi bang đối chứng."],["Giá bán lẻ trung bình",1980,1988,"Gồm thuế bán hàng. Năm 1989 dao động từ 1,16 USD (Kentucky) đến 1,74 USD (Nevada)."],["ln thu nhập / người",1980,1988,"Quy về USD năm 1997 theo CPI."],["% dân 15–24 tuổi",1980,1988,"Cục Thống kê Dân số Hoa Kỳ."],["Bia / người",1984,1988,"Brewer's Almanac, gallon đồ uống mạch nha."],["Doanh số 1975",1975,1975,"Biến trễ của kết quả."],["Doanh số 1980",1980,1980,"Biến trễ của kết quả."],["Doanh số 1988",1988,1988,"Biến trễ của kết quả."]],
+dt_ev:[[1989,"Thuế +25¢","#C8401E","Prop. 99 thông qua tháng 11/1988, thuế có hiệu lực tháng 1/1989.",0],[1990,"Truyền thông","#3F5C78","Chiến dịch truyền thông chống thuốc lá do Prop. 99 tài trợ bắt đầu.",1],[1992,"Chiến dịch bị dừng","#8A6A4A","Thống đốc dừng chiến dịch truyền thông; Hiệp hội Phổi Hoa Kỳ kiện và thắng; chiến dịch trở lại cuối 1992 với ngân sách thấp hơn.",2],[1994,"Cấm nơi làm việc","#3F5C78","Luật bang cấm hút thuốc ở nơi làm việc kín.",0],[1995,"Bang khác làm theo","#6E665D","Massachusetts 1993, Arizona 1995, Oregon 1997. Cả ba bị loại khỏi nhóm đối chứng.",1],[1998.9,"MSA +45¢","#8A6A4A","Thoả thuận MSA giữa các hãng thuốc lá và các bang: giá tăng 45¢ trên toàn quốc. Tác động như nhau lên California và nhóm đối chứng.",2]],
+
+st_k:"Trước khi xem kết quả",st_h:"Chuỗi nhân quả. <em>Mắt xích nào</em> đo được?",
+st_foot:"Bấm vào từng ô. Viền đứt: không quan sát trực tiếp. Bài chỉ đo mắt xích cuối, và không tách các kênh.",
+st_nodes:[["Prop. 99","thuế, quỹ, truyền thông, luật",0,"can thiệp","Can thiệp: một gói chính sách","Thuế 25¢, doanh thu dành riêng cho y tế, chiến dịch truyền thông, khoảng 140 luật địa phương về nhà hàng không khói 1989–2000. Bài ước lượng tác động của <b>toàn bộ gói</b>."],
+ ["Giá tăng","kênh giá",2,"có số liệu giá","Kênh 1: giá","Thuế làm giá bán lẻ tăng. Với cầu có độ co giãn âm, lượng mua giảm. Giá là biến dự báo trước 1989 nhưng bài không tách kênh giá sau 1989."],
+ ["Thông tin|và chuẩn mực","truyền thông, luật cấm",1,"không quan sát","Kênh 2: thông tin và chuẩn mực xã hội","Truyền thông và luật không khói thuốc làm thay đổi chi phí xã hội của hút thuốc. Kênh này không có trong dữ liệu."],
+ ["Tiêu dùng giảm","số điếu thực sự hút",1,"không quan sát","Mắt xích ẩn: tiêu dùng thật","Lượng thuốc thực sự hút không đo trực tiếp. Doanh số đóng thuế có thể khác tiêu dùng nếu người dân mua ở bang khác hoặc mua lậu."],
+ ["Doanh số|có thuế","gói / người / năm",2,"biến kết quả","Quan sát được: doanh số đóng thuế","Đây là biến kết quả của bài. Nó có số liệu dài nhất và được dùng rộng rãi nhất trong nghiên cứu về thuốc lá, nhưng là thước đo gián tiếp của tiêu dùng."]],
+
+ladder:["Có lệch không?","Bao nhiêu?","Fit có tin được?","Có phải may rủi?","p-value?","Giải thích khác?"],
+r1_k:"Câu hỏi 1 · Hình 2",r1_h:"Sau 1988, California có <em>tách khỏi</em> bản tổng hợp?",
+r1_a:"Có. Hai đường gần như trùng nhau đến 1988, rồi tách ra ngay từ 1989 và khoảng cách rộng dần.",
+r1_how:"Đường đỏ: California thật. Đường xanh đứt: bình quân có trọng số của 5 bang theo Bảng 2. Vùng tô: tác động ước lượng. Rê chuột lên từng năm.",
+r1_note:"",
+r1_ct:"Doanh số thuốc lá: California và California tổng hợp",r1_foot:"Tính lại từ dữ liệu công khai với trọng số Bảng 2 của bài.",
+r1_next:"Hai đường tách nhau. → <b>Câu hỏi 2:</b> Khoảng cách lớn đến đâu, và thay đổi thế nào theo thời gian?",
+
+r2_k:"Câu hỏi 2 · Hình 3",r2_h:"Tác động <em>lớn đến đâu</em>?",
+r2_a:"Khoảng 26 gói/người vào năm 2000. Trung bình 1989–2000 gần 20 gói/người, tức giảm khoảng 25%.",
+r2_b:["Số gói","% so với tổng hợp"],r2_ctp:"Chênh lệch California − tổng hợp, gói/người",r2_ctr:"Chênh lệch so với mức tổng hợp, %",r2_mean:"Trung bình 1989–2000:",
+r2_np:"Tác động tăng dần: khoảng −8 gói năm 1989, khoảng −26 gói năm 2000. Trước 1989 các cột gần 0, phù hợp với fit tốt.",
+r2_nr:"Theo tỷ lệ, tác động trung bình 1989–2000 tương đương khoảng một phần tư mức doanh số tổng hợp.",
+r2_foot:"Tính lại từ dữ liệu công khai, trọng số Bảng 2. Bài in: −26 gói năm 2000; trung bình gần −20 gói.",
+r2_next:"Kết luận chỉ đứng vững nếu bản tổng hợp là phản thực đáng tin. → <b>Câu hỏi 3:</b> Fit trước 1989 có đủ tốt?",
+
+r3_k:"Câu hỏi 3 · Bảng 1, Hình 2",r3_h:"Fit trước can thiệp có <em>đủ tốt</em>?",
+r3_a:"Có. Chênh lệch trước 1989 dao động quanh 0. RMSPE khoảng 1,8 gói, so với hơn 15 gói nếu dùng trung bình các bang.",
+r3_how:"Nếu bản tổng hợp không khớp California trước 1989, khoảng cách sau 1989 có thể chỉ phản ánh fit kém. Hình so chênh lệch trước can thiệp của hai đối chứng.",
+r3_ct:"Chênh lệch trước can thiệp, 1970–1988",r3_l1:"vs trung bình 38 bang",r3_l2:"vs California tổng hợp",
+r3_next:"Fit tốt. → <b>Câu hỏi 4:</b> Một bang bất kỳ có thể cho ra khoảng cách lớn như vậy do may rủi không?",
+
+r4_k:"Câu hỏi 4 · Hình 4–7",r4_h:"Bang khác có cho <em>khoảng cách tương tự</em>?",
+r4_a:"Không. Trong số các bang được fit tốt, khoảng cách của California sau 1988 lớn bất thường.",
+r4_how:"Mỗi đường xám là một bang đối chứng giả vờ bị can thiệp năm 1988. Bấm để bỏ placebo có MSPE trước can thiệp lớn hơn k lần California.",
+r4_ct:"Chênh lệch của California và {n} placebo",r4_tip:"MSPE trước can thiệp =",
+r4_n:{all:"Tất cả {n} placebo. New Hampshire có doanh số cao nhất mẫu nên không tổ hợp lồi nào fit được.",t20:"Ngưỡng 20 lần: còn {n} bang. California thuộc nhóm bất thường nhất, rõ nhất từ giữa thập niên 1990.",t5:"Ngưỡng 5 lần: còn {n} bang. California gần như luôn là đường thấp nhất sau 1988.",t2:"Ngưỡng 2 lần: còn {n} bang. California thấp nhất. Xác suất ngẫu nhiên chọn trúng California là 1/({n}+1) ≈ {p}."},
+r4_foot:"Placebo tái lập: khớp quỹ đạo 1970–1988, không tối ưu V. Bài in còn 34, 29, 19 bang ở ba ngưỡng.",
+r4_next:"Kết quả phụ thuộc vào ngưỡng loại bỏ. → <b>Câu hỏi 5:</b> Có thước đo nào không cần chọn ngưỡng?",
+
+r5_k:"Câu hỏi 5 · Hình 8",r5_h:"Một p-value <em>không cần chọn ngưỡng</em>?",
+r5_a:"Có. Trong bài, tỷ số MSPE sau/trước của California khoảng 130, cao nhất trong 39 bang: p = 1/39 ≈ 0,026.",
+r5_how:"Tỷ số lớn khi khoảng cách sau can thiệp lớn <b>so với</b> độ khớp trước. Placebo fit kém tự động có tỷ số nhỏ. Lưu ý: trong bản tái lập, Missouri và Virginia có MSPE trước dưới 1, nên tỷ số phình to. Thứ hạng nhạy với cách chọn trọng số.",
+r5_ct:"Tỷ số MSPE sau / trước, 39 bang",r5_ax:"MSPE 1989–2000 / MSPE 1970–1988",
+r5_foot:"Tái lập đơn giản, không tối ưu V: California 128, hạng 3 sau Missouri và Virginia. Bài in: hạng 1/39.",
+r5_next:"Ước lượng nổi bật so với phân phối placebo. → <b>Câu hỏi 6:</b> Các nghi ngờ khác và các ước lượng trước?",
+
+r6_k:"Câu hỏi 6 · Mục III",r6_h:"Có <em>giải thích khác</em>?",
+r6_a:"Bài xử lý một số nghi ngờ bằng thiết kế. Một số nghi ngờ khác bài không kiểm.",
+r6_how:"Cột cuối nói rõ bài xử lý bằng cách nào, hay còn để ngỏ.",
+r6_th:["Nghi ngờ","Nếu đúng thì sao","Bài xử lý thế nào"],
+r6_rows:[["Bang đối chứng có chính sách tương tự","Đối chứng giảm theo, tác động bị thu nhỏ","Loại 4 bang có chương trình và 7 bang tăng thuế ≥ 50¢"],
+ ["Cú sốc toàn quốc (MSA 1998)","Tác động lẫn với cú sốc chung","Cú sốc chung tác động cả California lẫn đối chứng; số hạng δ<sub>t</sub> hấp thụ"],
+ ["Đối chứng chọn theo cảm nhận","Kết quả phụ thuộc vào người chọn","Trọng số tính từ dữ liệu trước 1989"],
+ ["Kết quả nhạy với biến dự báo","Đổi biến làm đổi kết luận","Bài báo cáo kết quả gần như không đổi khi thêm thất nghiệp, bất bình đẳng, nghèo, thuế, mật độ dân số…"],
+ ["So với ước lượng trước","Fichtenberg &amp; Glantz (2000): khoảng 14 gói vào 1997","SCM: khoảng 24 gói. Bài cho rằng đối chứng cũ chứa các bang có chương trình tương tự"],
+ ["Mua xuyên bang, mua lậu","Doanh số giảm nhiều hơn tiêu dùng","<span class='n'>Bài không kiểm trực tiếp</span>"],
+ ["Prop. 10 (1998) tăng thuế California thêm 50¢","Hiệu ứng năm 1999–2000 gồm cả chính sách mới","<span class='n'>Bài không tách riêng</span>"]],
+r6_next:"Thiết kế xử lý được nghi ngờ về đối chứng. → <b>Hàm ý kinh tế</b> và những gì bài <b>chưa</b> trả lời.",
+
+im_k:"Hàm ý kinh tế",im_h:"Từ một bang và một gói thuốc, <em>bài học</em> là gì?",im_ok:"Bài kết luận",im_no:"Gợi ý thảo luận",
+im_cards:[[1,"Chương trình làm giảm doanh số","Doanh số bình quân đầu người năm 2000 thấp hơn khoảng 26 gói so với kịch bản không có Prop. 99. Trung bình 1989–2000 thấp hơn khoảng 25%."],
+ [1,"Lớn hơn ước lượng trước","Bằng hồi quy, Fichtenberg &amp; Glantz (2000) ước lượng khoảng 14 gói vào 1997. SCM cho khoảng 24 gói. Lựa chọn đối chứng thay đổi đáng kể con số chính sách."],
+ [1,"Nghiên cứu tình huống có thể định lượng","Một đơn vị can thiệp vẫn cho phép suy diễn có quy tắc: đối chứng chọn bằng dữ liệu, trọng số minh bạch, p-value hoán vị."],
+ [1,"Áp dụng cho mọi cấp tổng hợp","Phụ lục B áp dụng cho Tây Đức: tái thống nhất 1990 làm GDP bình quân giảm khoảng 1.460 USD mỗi năm trong 1990–2003, khoảng 6%."],
+ [0,"Chính sách cấp tỉnh ở Việt Nam","Thí điểm cơ chế riêng cho một tỉnh, thành; một dự án hạ tầng lớn; một cú sốc thiên tai cục bộ. Niên giám 63 tỉnh có đủ dài để fit trước can thiệp không?"],
+ [0,"Thiết kế thuế thuốc lá","Prop. 99 kết hợp thuế với chi tiêu dành riêng. Bài không tách được phần nào do giá, phần nào do truyền thông. Thiết kế nào trả lời câu hỏi đó?"]],
+im_src:"Nguồn: Mục III–IV và Phụ lục B. Thẻ Gợi ý thảo luận là diễn giải để thảo luận, không phải kết luận của tác giả.",
+
+cv_k:"Những gì bài chưa trả lời",cv_h:"Sáu nhãn <em>cảnh báo</em>",cv_w:"Cảnh báo",
+cv_cards:[["Doanh số không phải tiêu dùng","Thuế cao hơn đẩy người mua sang bang khác","Người California có thể mua thuốc ở Nevada hoặc mua lậu. Doanh số California giảm nhiều hơn tiêu dùng thật. Nevada lại có trọng số 0,234, nên doanh số tăng ở Nevada đẩy bản tổng hợp lên. Cả hai đều làm ước lượng lớn hơn tác động lên tiêu dùng."],
+ ["Một gói, không phải một biến","Không tách được các kênh","Thuế, truyền thông, luật không khói, và Prop. 10 (1998, thêm 50¢) cùng xảy ra. Ước lượng là tác động của toàn bộ chương trình trong bối cảnh California, không phải độ co giãn của cầu theo giá."],
+ ["Nhiễm chéo nhóm đối chứng","Bang đối chứng cũng thay đổi","Một số bang còn lại tăng thuế dưới 50¢ hoặc có luật địa phương. Bài lập luận điều này chỉ thu nhỏ ước lượng, nhưng không đo mức thu nhỏ."],
+ ["Bậc tự do của nhà nghiên cứu","Chọn biến dự báo, năm trễ, V","Ferman, Pinto &amp; Possebom (2020) cho thấy thử nhiều đặc tả rồi chọn một có thể bóp méo kiểm định. Kaul và cộng sự (2022) chỉ ra dùng mọi năm trễ làm biến dự báo khiến các biến khác mất tác dụng."],
+ ["p-value hoán vị có giới hạn","Nhỏ nhất là 1/(J+1)","Với 38 bang, p không thể nhỏ hơn 0,026. Phép thử giả định đơn vị can thiệp có thể là bất kỳ bang nào, trong khi California không được chọn ngẫu nhiên. Bài không cung cấp khoảng tin cậy cho tác động."],
+ ["Fit tốt chưa đủ","Cần T₀ dài so với nhiễu","Phụ lục C: sai lệch giảm khi T₀ lớn. Với T₀ ngắn, fit tốt có thể chỉ là khớp nhiễu. Abadie (2021) khuyến nghị kiểm tra ngoài mẫu: chia giai đoạn trước can thiệp thành huấn luyện và kiểm định."]],
+
+ls_k:"Bài học",ls_h:"Paper này dạy chúng ta <em>điều gì</em>?",
+ls_items:[["Để dữ liệu chọn đối chứng","Trọng số đến từ tối ưu, không từ cảm nhận."],["Công bố trọng số","Bảng 2 cho người đọc tự đánh giá."],["Thiết kế trước, kết quả sau","W chỉ dùng dữ liệu 1970–1988."],["Lọc nhóm đối chứng kỹ","Bỏ đơn vị bị nhiễm can thiệp tương tự."],["Fit trước can thiệp là điều kiện","Fit kém thì không diễn giải khoảng cách."],["Suy diễn bằng giả dược","Hỏi kết quả hiếm đến đâu, không hỏi sai số mẫu."],["Giải thích chênh lệch với bài trước","14 gói hay 24 gói, và vì sao."],["Báo cáo cả placebo xấu","New Hampshire có MSPE 3.437 vẫn được báo cáo."]],
+ls_qh:"Câu hỏi thảo luận",
+ls_q:["Nếu người California mua thuốc ở Nevada, hệ số ước lượng lệch theo hướng nào, xét cả California lẫn bản tổng hợp?","Vì sao ràng buộc w ≥ 0 và Σw = 1 quan trọng? Hồi quy ngầm dùng trọng số nào?","Nếu chỉ có 5 năm trước can thiệp, kết quả còn đáng tin không? Phụ lục C nói gì?","Chính sách cấp tỉnh nào ở Việt Nam phù hợp với SCM, và nhóm đối chứng nên loại tỉnh nào?"],
+
+en_k:"Thông điệp mang về",
+en_h:"Phản thực không quan sát được. Nhưng nó có thể được <em>xây dựng minh bạch</em> từ dữ liệu.",
+en_l:"SCM biến một nghiên cứu tình huống thành một phép đo có quy tắc. Kỹ thuật không khó. Phần khó là chọn nhóm đối chứng sạch, có giai đoạn trước can thiệp đủ dài, và trung thực với các placebo.",
+en_thanks:"Cảm ơn các anh chị đã lắng nghe · Mời thảo luận",
+
+a1_k:"Phụ lục A1 · Nối với các buổi trước",a1_h:"DID, RD không gian và <em>SCM</em>",
+a1_th:["Tiêu chí","DID · Card &amp; Krueger (1994)","RD không gian · Dell và cộng sự (2018)","SCM · Abadie và cộng sự (2010)"],
+a1_rows:[["Số đơn vị can thiệp","Một bang, nhiều cửa hàng","Nhiều làng phía Đại Việt","Một bang"],["Đối chứng","Pennsylvania, chọn trước","Làng bên kia ranh giới, trong 25 km","Bình quân có trọng số, chọn bằng dữ liệu"],["Biến thiên dùng","Trước–sau × giữa hai bang","Hai bên ranh giới, một thời điểm","Quỹ đạo dài trước và sau"],["Giả định then chốt","Xu hướng song song","Liên tục tại ranh giới","Mô hình nhân tố; tổ hợp khớp quá khứ thì khớp tương lai"],["Nhân tố ẩn thay đổi theo thời gian","Không cho phép","Không liên quan, so tại một thời điểm","Cho phép (λ<sub>t</sub>μ<sub>i</sub>)"],["Suy diễn","Sai số chuẩn mẫu","Sai số cụm","Hoán vị, placebo"],["Mối đe doạ chính","Cú sốc riêng một bang","Yếu tố khác nhảy bậc; di cư chọn lọc","Nhiễm chéo đối chứng; fit kém; chọn đặc tả"]],
+
+a2_k:"Phụ lục A2 · Chạy thử",a2_h:"Tái lập trong <em>Stata</em> với gói synth",
+a2_code:`<span class="c">* ssc install synth, all   (all: tải kèm smoking.dta)</span>
+use smoking, clear
+tsset state year
+synth cigsale beer(1984(1)1988) lnincome retprice ///
+      age15to24 cigsale(1988) cigsale(1980)       ///
+      cigsale(1975),                             ///
+      trunit(3) trperiod(1989)                   ///
+      xperiod(1980(1)1988) mspeperiod(1970(1)1988) ///
+      nested fig keep(synth_ca) replace
+
+<span class="c">* trunit(3)     : California trong smoking.dta</span>
+<span class="c">* xperiod       : các biến dự báo lấy trung bình 1980–1988</span>
+<span class="c">* mspeperiod    : V chọn để khớp doanh số 1970–1988</span>
+<span class="c">* nested        : tối ưu lồng hai lớp W và V</span>
+
+<span class="c">* Placebo: lặp synth với trunit(j) cho mọi j ≠ 3,</span>
+<span class="c">*   lưu chênh lệch, tính MSPE trước và sau</span>
+<span class="c">* R: tidysynth (có sẵn dữ liệu smoking)</span>
+<span class="c">* Python: pysyncon</span>`,
+a2_card:"<h3>Đối chiếu khi chạy</h3>\n<p>Trọng số Bảng 2: Utah 0,334; Nevada 0,234; Montana 0,199; Colorado 0,164; Connecticut 0,069.</p>\n<p>Tái lập trong bộ trình chiếu này: dùng trọng số Bảng 2 trên dữ liệu công khai, chênh lệch năm 2000 = <b>−25,7</b> gói; trung bình 1989–2000 = <b>−19,0</b> gói (−24,6%); MSPE trước can thiệp = <b>3,1</b> (bài: khoảng 3).</p>\n<p>Placebo trong Hình 4–8 ở đây được tính đơn giản hơn: trọng số khớp quỹ đạo doanh số 1970–1988, không tối ưu V. New Hampshire có MSPE 3.437, đúng như bài. Khác bài: California xếp thứ 3/39 theo tỷ số MSPE, sau Missouri và Virginia.</p>\n<p style=\"color:var(--ink3)\">Bài tập: chạy lại placebo với tùy chọn nested và so thứ hạng của California.</p>",
+
+a3_k:"Phụ lục A3 · Phụ lục C của bài",a3_h:"Vì sao sai lệch <em>nhỏ</em> khi T₀ lớn",
+a3_board:`<div class="chalknote">Mô hình nhân tố</div><div class="chalk" style="margin-top:6px;font-family:var(--disp);font-size:22px;color:#fff">Y<sup>N</sup><sub>it</sub> = δ<sub>t</sub> + θ<sub>t</sub>Z<sub>i</sub> + λ<sub>t</sub>μ<sub>i</sub> + ε<sub>it</sub></div>
+<div class="chalknote" style="margin-top:18px">Nếu W* khớp chính xác</div><div class="chalk" style="margin-top:6px;font-size:18px">Σ w*<sub>j</sub> Z<sub>j</sub> = Z<sub>1</sub> và Σ w*<sub>j</sub> Ȳ<sup>K</sup><sub>j</sub> = Ȳ<sup>K</sup><sub>1</sub>, thì sai số chỉ còn các số hạng nhiễu: R<sub>1t</sub> + R<sub>2t</sub> + R<sub>3t</sub>. R<sub>2</sub>, R<sub>3</sub> có kỳ vọng 0.</div>
+<div class="chalknote" style="margin-top:18px">Chặn trên của R₁ (bất đẳng thức Hölder, Rosenthal)</div><div class="chalk" style="margin-top:6px;font-family:var(--disp);font-size:20px;color:#fff">E[Σ w*<sub>j</sub>|ε̄<sub>j</sub>|] ≤ C(p)<sup>1/p</sup> J<sup>1/p</sup> max{ μ̄<sub>p</sub><sup>1/p</sup>/T<sub>0</sub><sup>1−1/p</sup> , σ̄/T<sub>0</sub><sup>1/2</sup> }</div>
+<div class="chalk" style="margin-top:14px;font-size:17px;color:#D6A56B">Đọc: sai lệch giảm khi T₀ tăng, tăng nhẹ theo số đơn vị J, và tăng theo độ lớn nhiễu.</div>`,
+a3_card:`<h3>Ba điều cần nhớ</h3>
+<p><b>1. T₀ dài.</b> Khớp được quỹ đạo dài chỉ khi μ của tổ hợp gần μ của đơn vị can thiệp. Với T₀ ngắn, có thể khớp nhờ nhiễu.</p>
+<p><b>2. Khớp nhiều tổ hợp tiền can thiệp.</b> Dùng M tổ hợp tuyến tính của kết quả trước can thiệp để kiểm soát nhiều nhân tố ẩn. Sai lệch giảm khi M tăng, M ≤ T₀.</p>
+<p><b>3. Mô hình tự hồi quy.</b> Với Y<sub>t+1</sub> = α<sub>t</sub>Y<sub>t</sub> + β<sub>t+1</sub>Z<sub>t+1</sub> + u, chỉ cần khớp Y và Z tại kỳ T₀ là ước lượng không chệch, dù chỉ có một kỳ trước.</p>
+<p><b>Chọn V.</b> Chủ quan theo khả năng dự báo; tối ưu theo MSPE trước can thiệp; chia huấn luyện và kiểm định; hoặc chuẩn hoá theo phương sai (Mahalanobis). Suy diễn hợp lệ với mọi V; V chỉ ảnh hưởng sai số bình phương trung bình.</p>
+<p class="muted" style="font-size:16px">Đọc thêm: Abadie (2021, JEL); Ben-Michael, Feller &amp; Rothstein (2021, JASA) về SCM điều chỉnh; Arkhangelsky và cộng sự (2021, AER) về DID tổng hợp.</p>`,
+
+a4_k:"Phụ lục A4 · Phụ lục B của bài",a4_h:"Ứng dụng xuyên quốc gia: <em>tái thống nhất nước Đức</em>",
+a4_card:`<h3>Thiết kế</h3><p>Đơn vị can thiệp: Tây Đức, năm 1990. Nhóm đối chứng: 20 nước OECD. Kết quả: GDP bình quân đầu người (PPP, USD 2002), 1960–2003.</p><p>Biến dự báo: tỷ lệ đầu tư, học vấn, lạm phát, tỷ trọng công nghiệp, độ mở thương mại.</p>
+<h3 style="margin-top:14px">Kết quả</h3><p>Hai năm đầu, Tây Đức cao hơn bản tổng hợp một chút, phù hợp với bùng nổ cầu ban đầu. Từ 1992 hai đường tách ra. GDP bình quân thấp hơn khoảng 1.460 USD mỗi năm, khoảng 6%.</p>
+<h3 style="margin-top:14px">Placebo theo thời gian</h3><p>Ít đơn vị đối chứng, nên bài gán can thiệp giả vào năm 1980. Không thấy chênh lệch sau 1980. Điều này phù hợp với việc chênh lệch sau 1990 phản ánh tái thống nhất, không phải khả năng dự báo kém của bản tổng hợp.</p>`,
+a4_ct:"Bảng A.2: trọng số Tây Đức tổng hợp",a4_c:["Áo","Hoa Kỳ","Thuỵ Sĩ","Hà Lan","Nhật Bản"],
+a4_rows:[["GDP bình quân 1970–1989: Tây Đức / tổng hợp / OECD","10.775 / 10.808 / 10.162"],["Tỷ lệ đầu tư: Tây Đức / tổng hợp","27,0 / 27,0"],["Học vấn: Tây Đức / tổng hợp / OECD","29,2 / 31,2 / 22,4"],["Lạm phát: Tây Đức / tổng hợp / OECD","3,8 / 5,2 / 9,0"]],
+
+meta:{"s-title":["1988","California",""],"s-hook":["1970 → 2000","Hình 1","Mở đầu · Một đường doanh số"],"s-rq":["Câu hỏi","Prop. 99","Phần 1 · Câu hỏi nghiên cứu"],"s-why":["Vì sao","Nghiên cứu tình huống","Phần 2 · Vì sao câu hỏi này quan trọng"],"s-d1":["Thiết kế 1","Nhóm so sánh","Phần 3 · Thiết kế 1: so sánh với ai?"],"s-pool":["Thiết kế 2","Nhóm đối chứng","Phần 3 · Thiết kế 2: lọc nhóm đối chứng"],"s-build":["Thiết kế 3","Pha trộn","Phần 3 · Thiết kế 3: tự pha một California"],"s-model":["Thiết kế 4","Mô hình nhân tố","Phần 3 · Thiết kế 4: mô hình biện minh"],"s-opt":["Thiết kế 5","W và V","Phần 3 · Thiết kế 5: chọn trọng số"],"s-inf":["Thiết kế 6","Hoán vị","Phần 3 · Thiết kế 6: suy diễn"],"s-five":["Thiết kế","Tổng kết","Phần 3 · Sự tinh tế của thiết kế"],"s-data":["1970 → 2000","39 bang","Phần 3 · Dữ liệu"],"s-story":["Cơ chế","Chuỗi nhân quả","Phần 4 · Câu chuyện kinh tế"],"s-r1":["Câu hỏi 1","Hình 2","Kết quả · Câu hỏi 1/6"],"s-r2":["Câu hỏi 2","Hình 3","Kết quả · Câu hỏi 2/6"],"s-r3":["Câu hỏi 3","Bảng 1","Kết quả · Câu hỏi 3/6"],"s-r4":["Câu hỏi 4","Hình 4–7","Kết quả · Câu hỏi 4/6"],"s-r5":["Câu hỏi 5","Hình 8","Kết quả · Câu hỏi 5/6"],"s-r6":["Câu hỏi 6","Nghi ngờ","Kết quả · Câu hỏi 6/6"],"s-impl":["Hàm ý","Kinh tế","Phần 5 · Hàm ý kinh tế"],"s-cav":["Hạn chế","Cảnh báo","Phần 5 · Hạn chế"],"s-less":["Bài học","Nghiên cứu sinh","Phần 6 · Bài học và thảo luận"],"s-end":["2010","JASA 105(490)","Kết"],"s-a1":["Phụ lục A1","So sánh","Phụ lục A1 · DID, RD và SCM"],"s-a2":["Phụ lục A2","Stata","Phụ lục A2 · Mã tái lập"],"s-a3":["Phụ lục A3","Lý thuyết","Phụ lục A3 · Chặn trên sai lệch"],"s-a4":["Phụ lục A4","Tây Đức","Phụ lục A4 · Tái thống nhất nước Đức"]}
+};
+
+{
+const NS="http://www.w3.org/2000/svg";
+const el=(tag,a={},p)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const tx=(p,x,y,s,a={})=>{const t=el("text",Object.assign({x,y},a),p);t.textContent=s;return t};
+const C={em:"#C8401E",sl:"#3F5C78",tob:"#8A6A4A",ink:"#1D1915",ink2:"#433C35",ink3:"#6E665D",ash:"#9A948C",grid:"rgba(29,25,21,.1)",leaf:"#5C6B33",filt:"#D6A56B",eml:"#F2C8B8",sll:"#CBD6E2"};
+const DEC=T.dec; // decimal separator
+const nf=(v,d=1)=>{let s=Math.abs(v).toFixed(d);if(DEC===",")s=s.replace(".",",");return (v<0?"−":"")+s};
+const clear=s=>{while(s.firstChild)s.removeChild(s.firstChild)};
+const ENTER={};
+function segInit(id,fn,labels){const seg=document.getElementById(id);const bs=seg.querySelectorAll("button");if(labels)bs.forEach((b,i)=>{if(labels[i]!=null)b.innerHTML=labels[i]});bs.forEach(b=>b.onclick=e=>{e.stopPropagation();bs.forEach(x=>x.classList.remove("on"));b.classList.add("on");fn(b.dataset.m)});return seg}
+function segReset(id,v){document.querySelectorAll("#"+id+" button").forEach(b=>b.classList.toggle("on",b.dataset.m===v))}
+function arrow(s,id,col){const df=el("defs",{},s);const m=el("marker",{id,viewBox:"0 0 10 10",refX:8,refY:5,markerWidth:7,markerHeight:7,orient:"auto"},df);el("path",{d:"M0 0L10 5L0 10z",fill:col},m)}
+document.querySelectorAll("[data-k]").forEach(e=>{const v=T[e.dataset.k];if(v!=null)e.innerHTML=v});
+
+/* ===== stage ===== */
+const stage=document.getElementById("stage");
+function fit(){const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`translate(-50%,-50%) scale(${s})`}fit();addEventListener("resize",fit);
+const SK={paper:"radial-gradient(120% 90% at 30% 10%,#F4EFE6 0%,#ECE6DA 55%,#E1D8C8 100%)",paper2:"radial-gradient(120% 90% at 75% 0%,#F1EBE0 0%,#E7DFD1 60%,#DBD0BD 100%)",char:"radial-gradient(110% 90% at 22% 18%,#2B221B 0%,#1A1511 50%,#0E0B09 100%)",night:"radial-gradient(90% 80% at 50% 100%,#3A1A0E 0%,#1A110C 45%,#0B0807 100%)"};
+let top="A";function setSky(n){const a=document.getElementById("skyA"),b=document.getElementById("skyB"),nx=top==="A"?b:a,cu=top==="A"?a:b;nx.style.background=SK[n];nx.style.opacity=1;cu.style.opacity=0;top=top==="A"?"B":"A";document.body.classList.toggle("night",n==="char"||n==="night")}
+
+/* ===== smoke from the cigarette tip ===== */
+const cv=document.getElementById("smoke"),cx=cv.getContext("2d");let tipX=.5;
+function rs(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio}rs();addEventListener("resize",rs);
+const P=[];function spawn(){P.push({x:0,y:0,vx:(Math.random()-.5)*.25,vy:-(.35+Math.random()*.45),r:4+Math.random()*4,a:.5,ph:Math.random()*6.28,life:0})}
+let lastT=0;(function loop(t){const dt=Math.min(50,t-lastT||16);lastT=t;const d=devicePixelRatio,night=document.body.classList.contains("night");
+  cx.clearRect(0,0,cv.width,cv.height);if(Math.random()<.35)spawn();
+  const ox=tipX*innerWidth,oy=innerHeight-26;
+  for(let i=P.length-1;i>=0;i--){const p=P[i];p.life+=dt;p.ph+=.012;p.x+=p.vx+Math.sin(p.ph+p.life*.0012)*.35;p.y+=p.vy;p.r+=.11;p.a*=.9965;if(p.a<.02||p.y<-innerHeight){P.splice(i,1);continue}
+    const X=(ox+p.x)*d,Y=(oy+p.y)*d,R=p.r*d;const g=cx.createRadialGradient(X,Y,0,X,Y,R);const c=night?"225,215,205":"95,85,75";
+    g.addColorStop(0,`rgba(${c},${p.a*(night?.11:.07)})`);g.addColorStop(1,`rgba(${c},0)`);cx.fillStyle=g;cx.beginPath();cx.arc(X,Y,R,0,6.29);cx.fill()}
+  requestAnimationFrame(loop)})(0);
+
+/* ===== tooltip ===== */
+const tip=document.getElementById("tip");
+function showTip(h,e){tip.innerHTML=h;tip.classList.add("show");let x=e.clientX+18,y=e.clientY+18;const w=tip.offsetWidth,hh=tip.offsetHeight;if(x+w>innerWidth-12)x=e.clientX-w-18;if(y+hh>innerHeight-12)y=e.clientY-hh-18;tip.style.left=x+"px";tip.style.top=y+"px"}
+document.addEventListener("mousemove",e=>{const t=e.target.closest&&e.target.closest("[data-tip]");if(t&&t.closest(".scene.active"))showTip(t.dataset.tip,e);else tip.classList.remove("show")});
+
+/* ===== data ===== */
+const YR=[];for(let y=1970;y<=2000;y++)YR.push(y);
+const Ysyn=YR.map((_,i)=>Object.entries(D.wpaper).reduce((a,[s,w])=>a+w*D.Y[s][i],0));
+const Yca=D.Y["California"];const GAP=Yca.map((v,i)=>v-Ysyn[i]);
+
+/* generic year line chart */
+function chart(s,o){const L=o.L||80,R=o.R||810,T0=o.T||60,B=o.B||470,y0=o.y0,y1=o.y1,x0=o.x0||1970,x1=o.x1||2000;
+  const X=y=>L+(y-x0)/(x1-x0)*(R-L),Y=v=>B-(v-y0)/(y1-y0)*(B-T0);
+  o.yt.forEach(v=>{el("line",{x1:L,x2:R,y1:Y(v),y2:Y(v),stroke:v===0&&o.zero?"rgba(29,25,21,.55)":C.grid,"stroke-width":v===0&&o.zero?2:1},s);tx(s,L-10,Y(v)+5,o.yf?o.yf(v):String(v),{"text-anchor":"end","font-size":15,fill:C.ink3})});
+  (o.xt||[1970,1975,1980,1985,1990,1995,2000]).forEach(y=>{if(y<x0||y>x1)return;tx(s,X(y),B+24,String(y),{"text-anchor":"middle","font-size":15,fill:C.ink3})});
+  if(o.vl!=null){el("line",{x1:X(o.vl),x2:X(o.vl),y1:T0-14,y2:B,stroke:C.ink,"stroke-width":1.5,"stroke-dasharray":"5 5"},s);if(o.vlab)tx(s,X(o.vl)-8,T0-2,o.vlab,{"text-anchor":"end","font-size":14.5,fill:C.ink2,"font-style":"italic"})}
+  if(o.ylab)tx(s,L-58,(T0+B)/2,o.ylab,{"text-anchor":"middle","font-size":14.5,fill:C.ink3,transform:`rotate(-90 ${L-58} ${(T0+B)/2})`});
+  return {X,Y,L,R,T0,B}}
+const path=(xs,ys,X,Y)=>"M"+xs.map((x,i)=>X(x).toFixed(1)+" "+Y(ys[i]).toFixed(1)).join(" L");
+function hoverYears(s,ax,fn){const g=el("g",{},s);YR.forEach((y,i)=>{const r=el("rect",{x:ax.X(y)-ax.X(1970)/1e9-(ax.X(1971)-ax.X(1970))/2,y:ax.T0,width:ax.X(1971)-ax.X(1970),height:ax.B-ax.T0,fill:"transparent"},g);r.setAttribute("data-tip",fn(y,i))})}
+
+/* ===== TITLE: generic pack ===== */
+(function(){const s=document.getElementById("titleSvg");
+  el("rect",{x:40,y:30,width:420,height:600,rx:10,fill:"#F4EFE6"},s);
+  el("rect",{x:40,y:30,width:420,height:140,rx:10,fill:"#C8401E"},s);el("rect",{x:40,y:150,width:420,height:20,fill:"#C8401E"},s);
+  el("path",{d:"M40 170 L460 170",stroke:"#17130F","stroke-width":3},s);
+  tx(s,250,104,"PROP. 99",{"text-anchor":"middle","font-size":64,"font-weight":900,fill:"#F4EFE6","letter-spacing":2});
+  tx(s,250,142,T.pack_sub,{"text-anchor":"middle","font-size":17,fill:"#F9E4DA","font-family":"IBM Plex Mono","letter-spacing":3});
+  // gap chart on the pack
+  const ax={X:y=>70+(y-1970)/30*360,Y:v=>470-(v-40)/100*230};
+  el("line",{x1:ax.X(1988.5),x2:ax.X(1988.5),y1:220,y2:470,stroke:"#17130F","stroke-dasharray":"4 4"},s);
+  el("path",{d:path(YR,Ysyn,ax.X,ax.Y),fill:"none",stroke:"#3F5C78","stroke-width":4,"stroke-dasharray":"9 6"},s);
+  el("path",{d:path(YR,Yca,ax.X,ax.Y),fill:"none",stroke:"#C8401E","stroke-width":5,class:"drawline"},s);
+  tx(s,ax.X(1990),ax.Y(Ysyn[20])-30,T.lg_syn,{"text-anchor":"start","font-size":15,fill:"#3F5C78","font-family":"Be Vietnam Pro","font-weight":600});
+  tx(s,ax.X(2000)-2,ax.Y(Yca[30])+26,"California",{"text-anchor":"end","font-size":16,fill:"#C8401E","font-family":"Be Vietnam Pro","font-weight":600});
+  // warning label
+  el("rect",{x:66,y:500,width:368,height:106,fill:"#fff",stroke:"#17130F","stroke-width":5},s);
+  tx(s,250,530,T.pack_w1,{"text-anchor":"middle","font-size":15,"font-weight":800,fill:"#17130F","font-family":"Be Vietnam Pro","letter-spacing":1.5});
+  tx(s,250,560,T.pack_w2,{"text-anchor":"middle","font-size":16,fill:"#17130F","font-family":"Be Vietnam Pro"});
+  tx(s,250,584,T.pack_w3,{"text-anchor":"middle","font-size":16,fill:"#17130F","font-family":"Be Vietnam Pro"});
+  // tax stamp
+  const st=el("g",{transform:"translate(400 205) rotate(9)",class:"fadein",style:"animation-delay:1.4s"},s);
+  el("rect",{x:-46,y:-30,width:92,height:60,fill:"#E9D9A6",stroke:"#8A6A4A","stroke-width":2,"stroke-dasharray":"3 3"},st);
+  tx(st,0,-6,"CA TAX",{"text-anchor":"middle","font-size":13,"font-family":"IBM Plex Mono",fill:"#5a3d22"});tx(st,0,20,"+25¢",{"text-anchor":"middle","font-size":24,"font-weight":900,fill:"#5a3d22"});
+})();
+
+/* ===== HOOK (Fig 1) ===== */
+(function(){const s=document.getElementById("hkSvg"),msg=document.getElementById("hkMsg");
+  function draw(m){m=+m;clear(s);tx(s,12,30,T.hk_ct,{"font-size":19,"font-weight":700,fill:C.ink});
+    const ax=chart(s,{L:76,R:690,T:70,B:560,y0:0,y1:140,yt:[0,20,40,60,80,100,120,140],vl:1988.5,vlab:"Prop. 99",ylab:T.ax_packs});
+    if(m>=1){el("path",{d:path(YR,D.avg38,ax.X,ax.Y),fill:"none",stroke:C.tob,"stroke-width":3.5,"stroke-dasharray":"2 6","stroke-linecap":"round"},s);tx(s,ax.X(2000),ax.Y(D.avg38[30])-16,T.lg_rest,{"text-anchor":"end","font-size":16,fill:C.tob,"font-weight":600,stroke:"#FAF7F1","stroke-width":5,"paint-order":"stroke","stroke-linejoin":"round"})}
+    if(m===2){const pre=YR.indexOf(1988);el("path",{d:`M${ax.X(1988)} ${ax.Y(Yca[pre])} L${ax.X(2000)} ${ax.Y(Yca[pre]-8)} L${ax.X(2000)} ${ax.Y(Yca[pre]-60)} Z`,fill:"rgba(63,92,120,.12)",class:"fadein"},s);tx(s,ax.X(1995),ax.Y(Yca[pre]-22),"?",{"text-anchor":"middle","font-size":64,"font-family":"Playfair Display","font-weight":900,fill:C.sl,class:"fadein"})}
+    el("path",{d:path(YR,Yca,ax.X,ax.Y),fill:"none",stroke:C.em,"stroke-width":4.5,class:"drawline"},s);tx(s,ax.X(2000),ax.Y(Yca[30])+26,"California",{"text-anchor":"end","font-size":16,fill:C.em,"font-weight":700});
+    hoverYears(s,ax,(y,i)=>`<div class='tt'>${y}</div>California: <b>${nf(Yca[i])}</b>${m>=1?"<br>"+T.lg_rest+": <b>"+nf(D.avg38[i])+"</b>":""}`);
+    msg.innerHTML=T.hk_m[m]}
+  segInit("hkSeg",draw,T.hk_b);ENTER["s-hook"]=()=>{segReset("hkSeg","0");draw("0")};
+})();
+
+/* ===== RQ: Prop 99 components ===== */
+(function(){const s=document.getElementById("rqSvg"),msg=document.getElementById("rqMsg");
+  function draw(m){m=+m;clear(s);
+    if(m===0){tx(s,0,26,T.rq_c0t,{"font-size":19,"font-weight":700,fill:C.ink});
+      const P=[["1988",.25*0+0.0],[]];const bars=[[T.rq_pr0,26*0+0,C.ash],[T.rq_pr1,25,C.em]];
+      // stacked price: avg retail ~ $1.20 vs tax 25c
+      const X=v=>40+v*4.2;el("rect",{x:X(0),y:80,width:X(95)-X(0),height:70,fill:C.tob,opacity:.25},s);tx(s,X(47),122,T.rq_price,{"text-anchor":"middle","font-size":17,fill:C.ink2});
+      el("rect",{x:X(95),y:80,width:X(120)-X(95),height:70,fill:C.em,class:"fadein"},s);tx(s,X(107.5),122,"+25¢",{"text-anchor":"middle","font-size":20,"font-weight":800,fill:"#fff"});
+      tx(s,X(0),178,T.rq_c0n,{"font-size":16,fill:C.ink3});
+      [["1988",10],["1989",35]].forEach(([y,c],i)=>{});
+      tx(s,0,250,T.rq_c0b,{"font-size":17,fill:C.ink2})}
+    if(m===1){tx(s,0,26,T.rq_c1t,{"font-size":19,"font-weight":700,fill:C.ink});
+      const A=T.rq_acc;let x=0;const W=600;A.forEach((a,i)=>{const w=a[1]/100*W;const g=el("g",{"data-tip":`<div class='tt'>${a[0]}</div>${a[1]}%`},s);el("rect",{x,y:70,width:w-3,height:90,fill:[C.em,"#E0764F",C.tob,C.sl,C.leaf,C.ash][i],class:"grow",style:`animation-delay:${i*.08}s`},g);if(w>60)tx(g,x+8,104,a[1]+"%",{"font-size":20,"font-weight":800,fill:"#fff"});x+=w});
+      A.forEach((a,i)=>{const yy=200+i*30;el("rect",{x:0,y:yy-14,width:16,height:16,fill:[C.em,"#E0764F",C.tob,C.sl,C.leaf,C.ash][i]},s);tx(s,26,yy,a[0]+" · "+a[1]+"%",{"font-size":16.5,fill:C.ink2})})}
+    if(m===2||m===3){const E=m===2?T.rq_tl2:T.rq_tl3;tx(s,0,26,m===2?T.rq_c2t:T.rq_c3t,{"font-size":19,"font-weight":700,fill:C.ink});
+      const X=y=>30+(y-1988)/(2000-1988)*560;el("line",{x1:20,x2:600,y1:200,y2:200,stroke:C.ink,"stroke-width":2.5},s);
+      [1988,1990,1992,1994,1996,1998,2000].forEach(y=>{tx(s,X(y),226,String(y),{"text-anchor":"middle","font-size":14,fill:C.ink3})});
+      E.forEach((e,i)=>{const x=X(e[0]),up=i%2===0;el("line",{x1:x,x2:x,y1:200,y2:up?120:280,stroke:e[2]?C.em:C.sl,"stroke-width":2},s);el("circle",{cx:x,cy:200,r:8,fill:e[2]?C.em:C.sl},s);
+        const lines=e[1].split("|");lines.forEach((l,k)=>tx(s,Math.min(Math.max(x,70),540),(up?72:300)+k*20,l,{"text-anchor":"middle","font-size":15,fill:C.ink2,"font-weight":k===0?700:400}))})}
+    msg.innerHTML=T.rq_m[m]}
+  segInit("rqSeg",draw,T.rq_b);ENTER["s-rq"]=()=>{segReset("rqSeg","0");draw("0")};
+})();
+
+/* ===== WHY ===== */
+(function(){const s=document.getElementById("wySvg"),msg=document.getElementById("wyMsg");
+  function draw(m){m=+m;clear(s);
+    if(m===0){tx(s,16,34,T.wy_t0,{"font-size":20,"font-weight":700,fill:C.ink});
+      T.wy_cases.forEach((c,i)=>{const y=80+i*140;const g=el("g",{class:"fadein",style:`animation-delay:${i*.12}s`},s);
+        el("rect",{x:16,y,width:640,height:118,rx:5,fill:"#F1EBE1"},g);el("circle",{cx:70,cy:y+59,r:30,fill:C.em},g);el("circle",{cx:140,cy:y+59,r:22,fill:C.ash},g);el("circle",{cx:192,cy:y+59,r:22,fill:C.ash,opacity:.6},g);
+        tx(g,70,y+66,"1",{"text-anchor":"middle","font-size":22,"font-weight":800,fill:"#fff"});
+        tx(g,236,y+44,c[0],{"font-size":17,"font-weight":700,fill:C.ink});tx(g,236,y+72,c[1],{"font-size":14.5,fill:C.ink2});tx(g,236,y+96,c[2],{"font-size":14.5,fill:C.ink3})});}
+    if(m===1){tx(s,16,34,T.wy_t1,{"font-size":20,"font-weight":700,fill:C.ink});
+      // problem A: pick controls by eye
+      el("rect",{x:16,y:64,width:640,height:270,rx:5,fill:"#F9E4DA"},s);tx(s,36,100,T.wy_pA,{"font-size":19,"font-weight":700,fill:"#8C2A12"});
+      const r=[[90,200],[170,250],[260,180],[350,240],[430,190],[520,260],[600,210]];r.forEach(([x,y],i)=>{el("circle",{cx:x,cy:y,r:16,fill:i===2||i===5?C.sl:C.ash,opacity:i===2||i===5?1:.5},s)});
+      tx(s,260,300,T.wy_pA2,{"text-anchor":"middle","font-size":16,fill:C.ink2});
+      el("rect",{x:16,y:354,width:640,height:270,rx:5,fill:"#E6EBF1"},s);tx(s,36,390,T.wy_pB,{"font-size":19,"font-weight":700,fill:C.sl});
+      const ax={X:x=>60+x*560,Y:v=>580-v*150};
+      el("path",{d:"M60 500 C 200 470 300 470 360 480",stroke:C.em,"stroke-width":4,fill:"none"},s);el("path",{d:"M360 480 C 450 500 560 540 620 560",stroke:C.em,"stroke-width":4,fill:"none"},s);
+      el("path",{d:"M360 480 C 450 470 560 455 620 440",stroke:C.sl,"stroke-width":3,fill:"none","stroke-dasharray":"8 6"},s);el("path",{d:"M360 480 C 450 482 560 488 620 495",stroke:C.sl,"stroke-width":3,fill:"none","stroke-dasharray":"8 6",opacity:.5},s);el("path",{d:"M360 480 C 450 492 560 510 620 525",stroke:C.sl,"stroke-width":3,fill:"none","stroke-dasharray":"8 6",opacity:.3},s);
+      tx(s,340,600,T.wy_pB2,{"text-anchor":"middle","font-size":16,fill:C.ink2})}
+    if(m===2){tx(s,16,34,T.wy_t2,{"font-size":20,"font-weight":700,fill:C.ink});
+      const W=[["Utah",.334],["Nevada",.234],["Montana",.199],["Colorado",.164],["Connecticut",.069]];let y=80;
+      W.forEach((w,i)=>{const g=el("g",{class:"fadein",style:`animation-delay:${i*.1}s`},s);tx(g,150,y+i*58+24,w[0],{"text-anchor":"end","font-size":18,fill:C.ink});el("rect",{x:166,y:y+i*58,width:w[1]*1100,height:36,fill:C.sl,class:"growx"},g);tx(g,176+w[1]*1100,y+i*58+25,nf(w[1],3),{"font-size":17,"font-weight":700,fill:C.sl})});
+      el("path",{d:"M340 400 L340 440",stroke:C.ink,"stroke-width":3},s);arrow(s,"wa",C.ink);el("path",{d:"M340 400 L340 446",stroke:C.ink,"stroke-width":3,"marker-end":"url(#wa)"},s);
+      el("rect",{x:170,y:456,width:340,height:64,rx:5,fill:C.sl},s);tx(s,340,496,T.lg_syn,{"text-anchor":"middle","font-size":22,"font-weight":700,fill:"#fff",style:"font-family:Playfair Display"});
+      tx(s,340,566,T.wy_t2b,{"text-anchor":"middle","font-size":16.5,fill:C.ink2});tx(s,340,592,T.wy_t2c,{"text-anchor":"middle","font-size":16.5,fill:C.ink2})}
+    msg.innerHTML=T.wy_m[m]}
+  segInit("wySeg",draw,T.wy_b);ENTER["s-why"]=()=>{segReset("wySeg","0");draw("0")};
+})();
+
+/* ===== D1: which comparison ===== */
+(function(){const s=document.getElementById("d1Svg"),msg=document.getElementById("d1Msg");
+  function draw(m){m=+m;clear(s);const ser=[D.avg38,D.Y[D.best1],Ysyn][m],col=[C.tob,C.ash,C.sl][m],lab=[T.lg_rest,D.best1,T.lg_syn][m];
+    tx(s,12,30,T.d1_ct,{"font-size":19,"font-weight":700,fill:C.ink});
+    const ax=chart(s,{L:76,R:700,T:70,B:540,x1:1988,y0:60,y1:160,yt:[60,80,100,120,140,160],xt:[1970,1974,1978,1982,1986],ylab:T.ax_packs});
+    const pre=YR.filter(y=>y<=1988),n=pre.length;
+    for(let i=0;i<n;i++){el("line",{x1:ax.X(pre[i]),x2:ax.X(pre[i]),y1:ax.Y(Yca[i]),y2:ax.Y(ser[i]),stroke:col,"stroke-width":2,opacity:.35},s)}
+    el("path",{d:path(pre,ser.slice(0,n),ax.X,ax.Y),fill:"none",stroke:col,"stroke-width":4,"stroke-dasharray":m===2?"10 6":m===0?"2 6":"","stroke-linecap":"round",class:"drawline"},s);
+    el("path",{d:path(pre,Yca.slice(0,n),ax.X,ax.Y),fill:"none",stroke:C.em,"stroke-width":4.5},s);
+    tx(s,ax.X(1988),ax.Y(Yca[18])+28,"California",{"text-anchor":"end","font-size":16,fill:C.em,"font-weight":700});tx(s,ax.X(1981),Math.min(...ser.slice(9,14).map(ax.Y))-16,lab,{"text-anchor":"middle","font-size":16,fill:col,"font-weight":700,stroke:"#FAF7F1","stroke-width":5,"paint-order":"stroke","stroke-linejoin":"round"});
+    const rm=Math.sqrt(Yca.slice(0,n).reduce((a,v,i)=>a+(v-ser[i])**2,0)/n);
+    el("rect",{x:96,y:470,width:300,height:54,rx:4,fill:"#17130F"},s);tx(s,112,503,T.d1_rm+" = "+nf(rm,1)+" "+T.u_packs,{"font-size":19,"font-weight":600,fill:"#F1EBE1"});
+    hoverYears(s,{X:ax.X,T0:ax.T0,B:ax.B},(y,i)=>`<div class='tt'>${y}</div>California ${nf(Yca[i])} · ${lab} ${nf(ser[i])}`);
+    msg.innerHTML=T.d1_m[m]}
+  segInit("d1Seg",draw,T.d1_b);ENTER["s-d1"]=()=>{segReset("d1Seg","0");draw("0")};
+})();
+
+/* ===== POOL tile map ===== */
+(function(){const s=document.getElementById("plSvg"),msg=document.getElementById("plMsg");
+  const G={AK:[0,0],ME:[11,0],VT:[10,1],NH:[11,1],WA:[1,2],ID:[2,2],MT:[3,2],ND:[4,2],MN:[5,2],IL:[6,2],WI:[7,2],MI:[8,2],NY:[9,2],RI:[10,2],MA:[11,2],OR:[1,3],NV:[2,3],WY:[3,3],SD:[4,3],IA:[5,3],IN:[6,3],OH:[7,3],PA:[8,3],NJ:[9,3],CT:[10,3],CA:[1,4],UT:[2,4],CO:[3,4],NE:[4,4],MO:[5,4],KY:[6,4],WV:[7,4],VA:[8,4],MD:[9,4],DE:[10,4],AZ:[2,5],NM:[3,5],KS:[4,5],AR:[5,5],TN:[6,5],NC:[7,5],SC:[8,5],DC:[9,5],OK:[4,6],LA:[5,6],MS:[6,6],AL:[7,6],GA:[8,6],HI:[0,7],TX:[4,7],FL:[9,7]};
+  const prog=["MA","AZ","OR","FL"],tax=["AK","HI","MD","MI","NJ","NY","WA"],wts={UT:.334,NV:.234,MT:.199,CO:.164,CT:.069};
+  function draw(m){m=+m;clear(s);const S=56,ox=20,oy=60;
+    Object.entries(G).forEach(([k,[c,r]])=>{let f="#E4DDD0",st="none",lc=C.ink2,tipT=T.pl_tip.donor;
+      if(k==="CA"){f=C.em;lc="#fff";tipT=T.pl_tip.ca}
+      else if(prog.includes(k)){f=m>=1?"#2A2420":"#E4DDD0";lc=m>=1?"#fff":C.ink2;tipT=T.pl_tip.prog}
+      else if(tax.includes(k)){f=m>=1?"#6E665D":"#E4DDD0";lc=m>=1?"#fff":C.ink2;tipT=T.pl_tip.tax}
+      else if(k==="DC"){f=m>=1?"#B9B2A7":"#E4DDD0";tipT=T.pl_tip.dc}
+      else{f=m>=1?"#D7CDBB":"#E4DDD0";if(m===2&&wts[k]){f=C.sl;lc="#fff";tipT=T.pl_tip.w+" "+nf(wts[k],3)}else if(m===2){f="#EDE7DC";lc=C.ash}}
+      const g=el("g",{"data-tip":`<div class='tt'>${k}</div>${tipT}`},s);
+      el("rect",{x:ox+c*S,y:oy+r*S,width:S-5,height:S-5,rx:4,fill:f,style:"transition:fill .5s"},g);
+      tx(g,ox+c*S+(S-5)/2,oy+r*S+24,k,{"text-anchor":"middle","font-size":15,"font-weight":700,fill:lc,"font-family":"IBM Plex Mono"});
+      if(m===2&&wts[k])tx(g,ox+c*S+(S-5)/2,oy+r*S+43,nf(wts[k],2),{"text-anchor":"middle","font-size":13,fill:"#fff","font-family":"IBM Plex Mono"})});
+    tx(s,12,30,T.pl_ct[m],{"font-size":19,"font-weight":700,fill:C.ink});
+    const LG=m===0?[[C.em,"California"],["#E4DDD0",T.pl_l50]]:[[C.em,"California"],["#2A2420",T.pl_lp],["#6E665D",T.pl_lt],["#B9B2A7","DC"],[m===2?C.sl:"#D7CDBB",m===2?T.pl_lw:T.pl_ld]];
+    LG.forEach(([c,t],i)=>{const y=540+Math.floor(i/2)*32,x=20+(i%2)*360;el("rect",{x,y,width:22,height:18,rx:3,fill:c},s);tx(s,x+32,y+15,t,{"font-size":16,fill:C.ink2})});
+    msg.innerHTML=T.pl_m[m]}
+  segInit("plSeg",draw,T.pl_b);ENTER["s-pool"]=()=>{segReset("plSeg","0");draw("0")};
+})();
+
+/* ===== BUILD ===== */
+(function(){const s=document.getElementById("bdSvg"),box=document.getElementById("bdSl"),msg=document.getElementById("bdMsg"),pre=document.getElementById("bdPre");
+  const ST=["Utah","Nevada","Montana","Colorado","Connecticut"];let raw={Utah:.2,Nevada:.2,Montana:.2,Colorado:.2,Connecticut:.2};
+  const ins={};ST.forEach(st=>{const d=document.createElement("div");d.className="sl";d.innerHTML=`<span>${st}</span><input type="range" min="0" max="100" value="20"><span class="v"></span>`;box.appendChild(d);const i=d.querySelector("input");ins[st]={i,v:d.querySelector(".v")};i.oninput=e=>{raw[st]=+i.value/100;draw()};i.onclick=e=>e.stopPropagation()});
+  const PR=[[T.bd_p[0],{Utah:1,Nevada:1,Montana:1,Colorado:1,Connecticut:1}],[T.bd_p[1],{Utah:1,Nevada:0,Montana:0,Colorado:0,Connecticut:0}],[T.bd_p[2],{Utah:0,Nevada:1,Montana:0,Colorado:0,Connecticut:0}],[T.bd_p[3],D.wpaper]];
+  PR.forEach(([lab,w],k)=>{const b=document.createElement("button");b.textContent=lab;b.onclick=e=>{e.stopPropagation();pre.querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on");const sum=ST.reduce((a,t)=>a+w[t],0);ST.forEach(t=>{raw[t]=w[t]/sum;ins[t].i.value=Math.round(raw[t]*100)});draw(k)};pre.appendChild(b)});
+  function draw(k){clear(s);const sum=ST.reduce((a,t)=>a+raw[t],0)||1;const w={};ST.forEach(t=>{w[t]=raw[t]/sum;ins[t].v.textContent=nf(w[t],2)});
+    const mix=YR.map((_,i)=>ST.reduce((a,t)=>a+w[t]*D.Y[t][i],0));
+    tx(s,12,30,T.bd_ct,{"font-size":19,"font-weight":700,fill:C.ink});
+    const ax=chart(s,{L:76,R:700,T:70,B:520,y0:40,y1:180,yt:[40,60,80,100,120,140,160,180],vl:1988.5,vlab:"Prop. 99",ylab:T.ax_packs});
+    ST.forEach(t=>el("path",{d:path(YR,D.Y[t],ax.X,ax.Y),fill:"none",stroke:C.ash,"stroke-width":1.5,opacity:.25+w[t]*.9},s));
+    el("rect",{x:ax.X(1988.5),y:ax.T0,width:ax.R-ax.X(1988.5),height:ax.B-ax.T0,fill:"rgba(236,230,218,.6)"},s);
+    el("path",{d:path(YR,mix,ax.X,ax.Y),fill:"none",stroke:C.sl,"stroke-width":4,"stroke-dasharray":"10 6"},s);
+    el("path",{d:path(YR,Yca,ax.X,ax.Y),fill:"none",stroke:C.em,"stroke-width":4.5},s);
+    const n=19,rm=Math.sqrt(Yca.slice(0,n).reduce((a,v,i)=>a+(v-mix[i])**2,0)/n);
+    tx(s,ax.X(1994),ax.Y(170),T.bd_hidden,{"text-anchor":"middle","font-size":15,fill:C.ink3,"font-style":"italic"});
+    el("rect",{x:96,y:560,width:620,height:64,rx:4,fill:rm<2.5?"#2F3B20":"#17130F"},s);tx(s,116,600,T.d1_rm+" 1970–1988 = "+nf(rm,2)+" "+T.u_packs+(rm<2.5?"   ✓":""),{"font-size":21,"font-weight":600,fill:"#F1EBE1"});
+    hoverYears(s,{X:ax.X,T0:ax.T0,B:ax.B},(y,i)=>`<div class='tt'>${y}</div>California ${nf(Yca[i])} · ${T.bd_mix} ${nf(mix[i])}`);
+    msg.innerHTML=k===3?T.bd_mp:T.bd_m}
+  ENTER["s-build"]=()=>{pre.querySelectorAll("button").forEach((b,i)=>b.classList.toggle("on",i===0));ST.forEach(t=>{raw[t]=.2;ins[t].i.value=20});draw(0)};
+})();
+
+/* ===== MODEL ===== */
+(function(){const eq=document.getElementById("eq");const E=T.md_terms;const col=[C.ink3,C.leaf,C.tob,C.em,C.ash];
+  eq.innerHTML=E.map((t,i)=>`<span class="ix" data-i="${i}" style="padding:4px 10px;border-radius:4px;border-bottom:3px solid ${col[i]};transition:background .3s">${t[0]}</span>${t[1]?`<span style="opacity:.6">${t[1]}</span>`:""}`).join("");
+  const sp=[...eq.querySelectorAll("span[data-i]")];
+  function set(i){sp.forEach((x,j)=>x.style.background=j===i?"rgba(214,165,107,.25)":"transparent");document.getElementById("eqT").innerHTML=E[i][2];document.getElementById("eqT").style.color=col[i]===C.ash?C.ink:col[i];document.getElementById("eqD").innerHTML=E[i][3]}
+  sp.forEach(x=>x.onclick=e=>{e.stopPropagation();set(+x.dataset.i)});
+  const s=document.getElementById("mdSvg");
+  function draw(m){clear(s);const X=t=>40+t*29,Y=v=>262-v*0.93;const lam=t=>m==="did"?1:1+t*.09;const mu={a:20,b:60,c:40};
+    el("line",{x1:X(10.5),x2:X(10.5),y1:20,y2:260,stroke:C.ink,"stroke-dasharray":"4 4"},s);
+    const series=k=>Array.from({length:21},(_,t)=>30+t*1.5+lam(t)*mu[k]);
+    const mk=(k,c,w,d)=>{const v=series(k);el("path",{d:"M"+v.map((y,t)=>X(t)+" "+Y(y)).join(" L"),fill:"none",stroke:c,"stroke-width":w,"stroke-dasharray":d||""},s);return v};
+    const a=mk("a",C.ash,2.5),b=mk("b",C.ash,2.5),c=mk("c",C.em,4);
+    // synthetic = .5a+.5b -> mu=40 matches c
+    const syn=a.map((v,i)=>.5*v+.5*b[i]);el("path",{d:"M"+syn.map((y,t)=>X(t)+" "+Y(y)).join(" L"),fill:"none",stroke:C.sl,"stroke-width":3,"stroke-dasharray":"9 6"},s);
+    // DID using unit a only: shift a by pre-mean gap
+    const sh=c.slice(0,11).reduce((p,v,i)=>p+v-a[i],0)/11;const did=a.map(v=>v+sh);el("path",{d:"M"+did.map((y,t)=>X(t)+" "+Y(y)).join(" L"),fill:"none",stroke:C.tob,"stroke-width":3,"stroke-dasharray":"2 6","stroke-linecap":"round"},s);
+    [[T.md_l[0],C.em],[T.md_l[1],C.sl],[T.md_l[2],C.tob],[T.md_l[3],C.ash]].forEach(([t,cc],i)=>{tx(s,X(0)+i*160,290,t,{"font-size":14.5,fill:cc,"font-weight":700})});
+    tx(s,X(20),26,m==="did"?T.md_n0:T.md_n1,{"text-anchor":"end","font-size":15,fill:C.ink2,"font-style":"italic",stroke:"#FAF7F1","stroke-width":5,"paint-order":"stroke","stroke-linejoin":"round"})}
+  segInit("mdSeg",draw,T.md_b);ENTER["s-model"]=()=>{set(3);segReset("mdSeg","did");draw("did")};
+})();
+
+/* ===== OPT: Table 1 balance ===== */
+ENTER["s-opt"]=function(){const s=document.getElementById("opSvg");clear(s);
+  tx(s,10,30,T.op_ct,{"font-size":19,"font-weight":700,fill:C.ink});tx(s,10,54,T.op_cs,{"font-size":13.5,fill:C.ink3});
+  const R=T.op_rows; // [label, CA, syn, avg]
+  const L=250,RR=660,top=100,rh=70;
+  R.forEach((r,i)=>{const y=top+i*rh;const lo=Math.min(r[1],r[2],r[3]),hi=Math.max(r[1],r[2],r[3]),span=(hi-lo)||1,pad=span*.35;const X=v=>L+(v-(lo-pad))/(span+2*pad)*(RR-L);
+    const g=el("g",{"data-tip":`<div class='tt'>${r[0]}</div>California ${r[1]}<br>${T.lg_syn} ${r[2]}<br>${T.op_avg} ${r[3]}`},s);
+    el("rect",{x:0,y:y-rh/2+6,width:684,height:rh-8,fill:i%2?"rgba(29,25,21,.03)":"transparent"},g);
+    tx(g,L-20,y+6,r[0],{"text-anchor":"end","font-size":16.5,fill:C.ink});
+    el("line",{x1:L,x2:RR,y1:y,y2:y,stroke:C.grid,"stroke-width":2},g);
+    el("line",{x1:X(r[1]),x2:X(r[3]),y1:y,y2:y,stroke:C.tob,"stroke-width":2,opacity:.5},g);
+    el("rect",{x:X(r[3])-8,y:y-8,width:16,height:16,fill:C.tob,class:"fadein"},g);
+    el("circle",{cx:X(r[2]),cy:y,r:11,fill:"none",stroke:C.sl,"stroke-width":4,class:"fadein",style:"animation-delay:.3s"},g);
+    el("circle",{cx:X(r[1]),cy:y,r:6,fill:C.em},g)});
+  const ly=top+R.length*rh+10;[[C.em,"California","c"],[C.sl,T.lg_syn,"o"],[C.tob,T.op_avg,"s"]].forEach(([c,t,k],i)=>{const x=20+i*220;if(k==="c")el("circle",{cx:x,cy:ly,r:6,fill:c},s);else if(k==="o")el("circle",{cx:x,cy:ly,r:9,fill:"none",stroke:c,"stroke-width":3},s);else el("rect",{x:x-7,y:ly-7,width:14,height:14,fill:c},s);tx(s,x+16,ly+6,t,{"font-size":16,fill:C.ink2})});
+  tx(s,10,ly+44,T.op_foot,{"font-size":14,fill:C.ink3})};
+
+/* ===== INFERENCE idea ===== */
+(function(){const s=document.getElementById("ifSvg"),msg=document.getElementById("ifMsg");
+  const names=Object.keys(D.ratio);
+  function draw(m){m=+m;clear(s);tx(s,12,30,T.if_ct[m],{"font-size":19,"font-weight":700,fill:C.ink});
+    const cols=8,S=80;names.forEach((n,i)=>{const r=Math.floor(i/cols),c=i%cols;const x=50+c*S,y=90+r*S;const isCA=n==="California";
+      let f=isCA?C.em:"#D7CDBB";if(m===1&&!isCA)f=i%7===3?C.sl:"#D7CDBB";if(m===1&&isCA)f="#E4DDD0";
+      const g=el("g",{"data-tip":`<div class='tt'>${n}</div>${T.if_tipr} ${nf(D.ratio[n],1)}`},s);
+      el("rect",{x:x-30,y:y-30,width:60,height:60,rx:5,fill:f,style:"transition:fill .4s"},g);
+      tx(g,x,y+6,D.ab[n]||n.slice(0,2),{"text-anchor":"middle","font-size":15,"font-weight":700,fill:(isCA&&m!==1)||f===C.sl?"#fff":C.ink2,"font-family":"IBM Plex Mono"})});
+    if(m===2){const ranked=names.slice().sort((a,b)=>D.ratio[b]-D.ratio[a]);const X=i=>50+i*15.6;const by=560;
+      ranked.forEach((n,i)=>{const h=Math.min(120,Math.sqrt(D.ratio[n])*10);el("rect",{x:X(i),y:by-h,width:12,height:h,fill:n==="California"?C.em:C.ash,class:"grow"},s)});
+      tx(s,50,by+24,T.if_rank,{"font-size":15,fill:C.ink3})}
+    msg.innerHTML=T.if_m[m]}
+  segInit("ifSeg",draw,T.if_b);ENTER["s-inf"]=()=>{segReset("ifSeg","0");draw("0")};
+})();
+
+/* ===== flip grid ===== */
+function flipGrid(id,items,cols){const box=document.getElementById(id);box.innerHTML="";
+  items.forEach((p,i)=>{const f=document.createElement("div");f.className="flip ix rv d"+(3+Math.floor(i/cols));
+    f.innerHTML=`<div class="in"><div class="f card" style="background:${i%2?"#EFE4D2":"#F9E4DA"}"><div class="ico" style="color:${i%2?C.tob:C.em}">${p[0]}</div><div><h3>${p[1]}</h3><div class="k">${p[2]}</div></div></div><div class="b card"><div class="muted" style="letter-spacing:.2em;font-size:13px;font-family:var(--mono)">0${i+1}</div><h3 style="font-size:22px">${p[1]}</h3><p>${p[3]}</p></div></div>`;
+    f.onclick=e=>{e.stopPropagation();f.classList.toggle("on")};box.appendChild(f)})}
+flipGrid("fvGrid",T.fv_cards,5);
+/* caveat cards styled as warning labels */
+(function(){const box=document.getElementById("cvGrid");T.cv_cards.forEach((p,i)=>{const f=document.createElement("div");f.className="flip ix rv d"+(3+Math.floor(i/3));
+  f.innerHTML=`<div class="in"><div class="f warn"><div class="wh"><i>!</i>${T.cv_w} 0${i+1}</div><div><h3>${p[0]}</h3><div class="k">${p[1]}</div></div></div><div class="b card"><h3 style="font-size:22px">${p[0]}</h3><p>${p[2]}</p></div></div>`;
+  f.onclick=e=>{e.stopPropagation();f.classList.toggle("on")};box.appendChild(f)})})();
+
+/* ===== DATA timeline ===== */
+(function(){const s=document.getElementById("dtSvg");const X=y=>300+(y-1968)/(2002-1968)*1020;
+  el("rect",{x:X(1970),y:268,width:X(1988.5)-X(1970),height:44,rx:4,fill:"rgba(63,92,120,.15)"},s);tx(s,(X(1970)+X(1988.5))/2,296,T.dt_pre,{"text-anchor":"middle","font-size":17,"font-weight":600,fill:C.sl});
+  el("rect",{x:X(1988.5),y:268,width:X(2000)-X(1988.5),height:44,rx:4,fill:"rgba(200,64,30,.15)"},s);tx(s,(X(1988.5)+X(2000))/2,296,T.dt_post,{"text-anchor":"middle","font-size":17,"font-weight":600,fill:C.em});
+  [1970,1975,1980,1985,1990,1995,2000].forEach(y=>tx(s,X(y),336,String(y),{"text-anchor":"middle","font-size":15,fill:C.ink3}));
+  // predictor windows
+  T.dt_vars.forEach((v,i)=>{const y=362+i*28,a=v[1],b=v[2];el("rect",{x:X(a)-(a===b?5:0),y:y-13,width:Math.max(10,X(b)-X(a)),height:18,rx:3,fill:i===0?C.em:C.tob,opacity:i===0?.85:.6,"data-tip":`<div class='tt'>${v[0]}</div>${v[3]}`},s);tx(s,X(1968)-6,y+1,v[0],{"text-anchor":"end","font-size":16,fill:C.ink2});});
+  // events above
+  T.dt_ev.forEach((e,i)=>{const x=X(e[0]),yb=232-e[4]*66;el("line",{x1:x,x2:x,y1:yb+8,y2:268,stroke:e[2],"stroke-width":2},s);el("circle",{cx:x,cy:yb+8,r:6,fill:e[2]},s)});
+  T.dt_ev.forEach((e,i)=>{const x=X(e[0]),yb=232-e[4]*66;const g=el("g",{"data-tip":`<div class='tt'>${e[0]}</div>${e[3]}`},s);tx(g,x+10,yb+4,e[1],{"font-size":16,"font-weight":600,fill:C.ink,stroke:"#ECE4D6","stroke-width":6,"paint-order":"stroke","stroke-linejoin":"round"});el("rect",{x:x-6,y:yb-16,width:200,height:30,fill:"transparent"},g)});
+  tx(s,0,24,T.dt_note,{"font-size":16,fill:C.ink3})})();
+
+/* ===== STORY ===== */
+(function(){const s=document.getElementById("stSvg");const N=T.st_nodes;const W=236,G=45;let cur=3;
+  function draw(){clear(s);arrow(s,"sa",C.ink3);
+    N.forEach((n,i)=>{const x=i*(W+G),on=i===cur;const g=el("g",{class:"ix"},s);const col=[C.em,C.tob,C.tob,C.ash,C.sl][i];
+      el("rect",{x,y:40,width:W,height:200,rx:6,fill:on?"#FDFBF7":"rgba(253,251,247,.7)",stroke:col,"stroke-width":on?4:2,"stroke-dasharray":n[2]===1?"8 6":""},g);
+      n[0].split("|").forEach((l,k)=>tx(g,x+W/2,88+k*28,l,{"text-anchor":"middle","font-size":20,"font-weight":800,fill:C.ink,style:"font-family:Playfair Display"}));
+      tx(g,x+W/2,160,n[1],{"text-anchor":"middle","font-size":15.5,fill:C.ink2});
+      const tc=n[2]===2?C.leaf:n[2]===1?C.em:C.tob;el("rect",{x:x+W/2-90,y:192,width:180,height:30,rx:15,fill:tc,opacity:.14},g);tx(g,x+W/2,212,n[3],{"text-anchor":"middle","font-size":14.5,"font-weight":600,fill:tc});
+      if(i<N.length-1)el("path",{d:`M${x+W+4} 140 L${x+W+G-6} 140`,stroke:C.ink3,"stroke-width":3,"marker-end":"url(#sa)"},s);
+      g.onclick=e=>{e.stopPropagation();cur=i;draw()}});
+    tx(s,0,300,T.st_foot,{"font-size":15.5,fill:C.ink3});
+    document.getElementById("stT").innerHTML=N[cur][4];document.getElementById("stD").innerHTML=N[cur][5]}
+  ENTER["s-story"]=()=>{cur=3;draw()};
+})();
+
+/* ===== ladder ===== */
+document.querySelectorAll(".ladder").forEach(l=>{const k=+l.dataset.q;l.innerHTML=T.ladder.map((q,i)=>`<span class="${i+1<k?"done":i+1===k?"on":""}">${i+1<k?"✓ ":""}${i+1} · ${q}</span>`).join("")});
+
+/* ===== R1 Fig 2 ===== */
+ENTER["s-r1"]=function(){const s=document.getElementById("r1Svg"),note=document.getElementById("r1Note");clear(s);
+  tx(s,10,30,T.r1_ct,{"font-size":19,"font-weight":700,fill:C.ink});
+  const ax=chart(s,{L:76,R:810,T:66,B:480,y0:0,y1:140,yt:[0,20,40,60,80,100,120,140],vl:1988.5,vlab:"Prop. 99",ylab:T.ax_packs});
+  const k=YR.indexOf(1989);el("path",{d:path(YR.slice(k-1),Ysyn.slice(k-1),ax.X,ax.Y)+" L"+YR.slice(k-1).reverse().map((y,j)=>ax.X(y)+" "+ax.Y(Yca[30-j])).join(" L")+"Z",fill:"rgba(200,64,30,.12)",class:"fadein",style:"animation-delay:1s"},s);
+  el("path",{d:path(YR,Ysyn,ax.X,ax.Y),fill:"none",stroke:C.sl,"stroke-width":4,"stroke-dasharray":"10 6"},s);
+  el("path",{d:path(YR,Yca,ax.X,ax.Y),fill:"none",stroke:C.em,"stroke-width":4.5,class:"drawline"},s);
+  tx(s,ax.X(1994),Math.min(...Ysyn.slice(22,27).map(ax.Y))-18,T.lg_syn,{"text-anchor":"middle","font-size":16,fill:C.sl,"font-weight":700,stroke:"#FAF7F1","stroke-width":5,"paint-order":"stroke","stroke-linejoin":"round"});tx(s,ax.X(2000),ax.Y(Yca[30])+28,"California",{"text-anchor":"end","font-size":16,fill:C.em,"font-weight":700,stroke:"#FAF7F1","stroke-width":5,"paint-order":"stroke","stroke-linejoin":"round"});
+  hoverYears(s,ax,(y,i)=>`<div class='tt'>${y}</div>California <b>${nf(Yca[i])}</b> · ${T.lg_syn} <b>${nf(Ysyn[i])}</b><br>${T.gap}: <b>${nf(GAP[i])}</b> ${T.u_packs}`);
+  tx(s,10,530,T.r1_foot,{"font-size":15,fill:C.ink3});note.innerHTML=T.r1_note};
+
+/* ===== R2 gap ===== */
+(function(){const s=document.getElementById("r2Svg"),note=document.getElementById("r2Note");
+  function draw(m){clear(s);const rel=m==="r";const v=GAP.map((g,i)=>rel?g/Ysyn[i]*100:g);
+    tx(s,10,30,rel?T.r2_ctr:T.r2_ctp,{"font-size":19,"font-weight":700,fill:C.ink});
+    const ax=chart(s,{L:76,R:810,T:66,B:480,y0:rel?-40:-30,y1:rel?10:10,yt:rel?[-40,-30,-20,-10,0,10]:[-30,-20,-10,0,10],vl:1988.5,vlab:"Prop. 99",zero:true,ylab:rel?"%":T.ax_gap,yf:v=>nf(v,0)});
+    const bw=(ax.X(1971)-ax.X(1970))*.7;
+    YR.forEach((y,i)=>{const val=v[i];const y0=ax.Y(0),yy=ax.Y(val);const g=el("g",{"data-tip":`<div class='tt'>${y}</div>${T.gap}: <b>${nf(GAP[i])}</b> ${T.u_packs} (${nf(GAP[i]/Ysyn[i]*100,0)}%)`},s);
+      el("rect",{x:ax.X(y)-bw/2,y:Math.min(y0,yy),width:bw,height:Math.abs(yy-y0),fill:y>1988?C.em:C.ash,opacity:y>1988?.9:.6,class:val<0?"growd":"grow",style:`animation-delay:${i*.02}s`},g)});
+    const mean=rel?D.meanpct:D.meangap;el("line",{x1:ax.X(1988.6),x2:ax.X(2000.4),y1:ax.Y(mean),y2:ax.Y(mean),stroke:C.ink,"stroke-width":2,"stroke-dasharray":"6 4"},s);tx(s,ax.X(1988.2),ax.Y(mean)+5,T.r2_mean+" "+nf(mean,1)+(rel?"%":""),{"text-anchor":"end","font-size":15,fill:C.ink,"font-weight":600});
+    tx(s,10,530,T.r2_foot,{"font-size":15,fill:C.ink3});note.innerHTML=rel?T.r2_nr:T.r2_np}
+  segInit("r2Seg",draw,T.r2_b);ENTER["s-r2"]=()=>{segReset("r2Seg","p");draw("p")};
+})();
+
+/* ===== R3 pre-fit ===== */
+ENTER["s-r3"]=function(){const s=document.getElementById("r3Svg");clear(s);
+  tx(s,10,30,T.r3_ct,{"font-size":19,"font-weight":700,fill:C.ink});
+  const ax=chart(s,{L:76,R:810,T:66,B:430,x1:1988,y0:-30,y1:30,yt:[-30,-20,-10,0,10,20,30],xt:[1970,1974,1978,1982,1986],zero:true,ylab:T.ax_gap});
+  const pre=YR.filter(y=>y<=1988);const g1=pre.map((_,i)=>Yca[i]-D.avg38[i]);
+  el("path",{d:path(pre,g1,ax.X,ax.Y),fill:"none",stroke:C.tob,"stroke-width":3.5,"stroke-dasharray":"2 6","stroke-linecap":"round"},s);
+  el("path",{d:path(pre,GAP.slice(0,19),ax.X,ax.Y),fill:"none",stroke:C.sl,"stroke-width":4,class:"drawline"},s);
+  tx(s,ax.X(1980),ax.Y(Math.min(...g1.slice(8,13)))+28,T.r3_l1,{"text-anchor":"middle","font-size":16,fill:C.tob,"font-weight":700,stroke:"#FAF7F1","stroke-width":5,"paint-order":"stroke","stroke-linejoin":"round"});tx(s,ax.X(1980),ax.Y(Math.max(...GAP.slice(8,13)))-18,T.r3_l2,{"text-anchor":"middle","font-size":16,fill:C.sl,"font-weight":700,stroke:"#FAF7F1","stroke-width":5,"paint-order":"stroke","stroke-linejoin":"round"});
+  hoverYears(s,{X:ax.X,T0:ax.T0,B:ax.B},(y,i)=>i<19?`<div class='tt'>${y}</div>${T.r3_l1}: ${nf(g1[i])}<br>${T.r3_l2}: ${nf(GAP[i])}`:"");
+  const B=[[T.d1_rm+" · "+T.r3_l1,D.rm_avg],[T.d1_rm+" · "+T.r3_l2,D.rm_syn]];B.forEach((b,i)=>{el("rect",{x:96+i*360,y:466,width:340,height:56,rx:4,fill:i?"#2F3B20":"#17130F"},s);tx(s,112+i*360,500,b[0]+" = "+nf(b[1],1),{"font-size":17,"font-weight":600,fill:"#F1EBE1"})})};
+
+/* ===== R4 placebo ===== */
+(function(){const s=document.getElementById("r4Svg"),note=document.getElementById("r4Note");
+  function draw(m){m=+m;clear(s);const caM=D.pre["California"];const keep=Object.keys(D.gaps).filter(n=>n!=="California"&&(m===999||D.pre[n]<=m*caM));
+    tx(s,10,30,T.r4_ct.replace("{n}",keep.length),{"font-size":19,"font-weight":700,fill:C.ink});
+    const ax=chart(s,{L:76,R:810,T:66,B:480,y0:-30,y1:30,yt:[-30,-20,-10,0,10,20,30],vl:1988.5,vlab:"Prop. 99",zero:true,ylab:T.ax_gap});
+    const cp=el("clipPath",{id:"r4c"},el("defs",{},s));el("rect",{x:ax.L,y:ax.T0,width:ax.R-ax.L,height:ax.B-ax.T0},cp);
+    const gg=el("g",{"clip-path":"url(#r4c)"},s);
+    keep.forEach(n=>{const p=el("path",{d:path(YR,D.gaps[n],ax.X,ax.Y),fill:"none",stroke:C.ash,"stroke-width":1.6,opacity:.6,"data-tip":`<div class='tt'>${n}</div>${T.r4_tip} ${nf(D.pre[n],1)}`},gg);p.style.pointerEvents="stroke"});
+    el("path",{d:path(YR,GAP,ax.X,ax.Y),fill:"none",stroke:C.em,"stroke-width":4.5},s);
+    tx(s,ax.X(2000),ax.Y(GAP[30])+26,"California",{"text-anchor":"end","font-size":16,fill:C.em,"font-weight":700});
+    tx(s,10,530,T.r4_foot,{"font-size":15,fill:C.ink3});
+    note.innerHTML=(m===999?T.r4_n.all:m===20?T.r4_n.t20:m===5?T.r4_n.t5:T.r4_n.t2).replace("{n}",keep.length).replace("{p}",nf(1/(keep.length+1),3))}
+  segInit("r4Seg",draw,T.r4_b);ENTER["s-r4"]=()=>{segReset("r4Seg","999");draw("999")};
+})();
+
+/* ===== R5 ratio ===== */
+ENTER["s-r5"]=function(){const s=document.getElementById("r5Svg");clear(s);
+  tx(s,10,30,T.r5_ct,{"font-size":19,"font-weight":700,fill:C.ink});tx(s,10,52,T.r5_ax+" · log",{"font-size":14.5,fill:C.ink3});
+  const names=Object.keys(D.ratio).sort((a,b)=>D.ratio[a]-D.ratio[b]);const n=names.length;
+  const L=200,R=800,T0=72,rh=10.6,lo=-1,hi=3,X=v=>L+(Math.log10(Math.max(v,.1))-lo)/(hi-lo)*(R-L);
+  [0.1,1,10,100,1000].forEach(v=>{el("line",{x1:X(v),x2:X(v),y1:T0,y2:T0+n*rh,stroke:C.grid},s);tx(s,X(v),T0+n*rh+18,String(v).replace(".",DEC),{"text-anchor":"middle","font-size":14,fill:C.ink3})});
+  names.forEach((nm,i)=>{const y=T0+i*rh,ca=nm==="California";const g=el("g",{"data-tip":`<div class='tt'>${nm}</div>${T.if_tipr} <b>${nf(D.ratio[nm],1)}</b>`},s);
+    el("rect",{x:L,y,width:Math.max(1,X(D.ratio[nm])-L),height:rh-2,fill:ca?C.em:C.ash,opacity:ca?1:.7,class:"fadein",style:`animation-delay:${i*.015}s`},g);
+    el("rect",{x:0,y,width:R,height:rh,fill:"transparent"},g);
+    if(ca||i>=n-3||i%5===0)tx(g,L-8,y+rh-2,nm+(ca?"  "+nf(D.ratio[nm],0):""),{"text-anchor":"end","font-size":11.5,fill:ca?C.em:C.ink3,"font-weight":ca?700:400})});
+  tx(s,10,532,T.r5_foot,{"font-size":14,fill:C.ink3})};
+
+/* ===== R6 table ===== */
+document.getElementById("r6Tab").innerHTML=`<tr>${T.r6_th.map(h=>`<th>${h}</th>`).join("")}</tr>`+T.r6_rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("");
+
+/* ===== implications ===== */
+document.getElementById("imGrid").innerHTML=T.im_cards.map((c,i)=>`<div class="card icard rv d${3+Math.floor(i/3)}"><span class="pill ${c[0]?"ok":"no"}">${c[0]?T.im_ok:T.im_no}</span><h3>${c[1]}</h3><p>${c[2]}</p></div>`).join("");
+/* lessons */
+document.getElementById("lsGrid").innerHTML=T.ls_items.map((l,i)=>`<div class="rv d${2+Math.floor(i/2)}" style="display:flex;gap:16px;align-items:flex-start"><div style="flex:none;width:44px;height:44px;border:2px dashed #D6A56B;display:grid;place-items:center;font:800 20px var(--disp);color:#D6A56B">${i+1}</div><div><div style="font:800 22px/1.3 var(--disp);color:#F1EBE1">${l[0]}</div><div style="margin-top:6px;font:400 18px/1.45 var(--sans);color:#CFC6B8">${l[1]}</div></div></div>`).join("");
+document.getElementById("lsQ").innerHTML=T.ls_q.map(q=>`<li>${q}</li>`).join("");
+/* appendices */
+document.getElementById("a1Tab").innerHTML=`<tr>${T.a1_th.map(h=>`<th>${h}</th>`).join("")}</tr>`+T.a1_rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("");
+document.getElementById("a2Code").innerHTML=T.a2_code;document.getElementById("a2Card").innerHTML=T.a2_card;
+document.getElementById("a3Board").innerHTML=T.a3_board;document.getElementById("a3Card").innerHTML=T.a3_card;document.getElementById("a4Card").innerHTML=T.a4_card;
+ENTER["s-a4"]=function(){const s=document.getElementById("a4Svg");clear(s);tx(s,10,28,T.a4_ct,{"font-size":18,"font-weight":700,fill:C.ink});
+  const W=[["Austria",.421],["United States",.161],["Switzerland",.153],["Netherlands",.137],["Japan",.127]];
+  W.forEach((w,i)=>{const y=70+i*64;tx(s,190,y+26,T.a4_c[i],{"text-anchor":"end","font-size":17,fill:C.ink});el("rect",{x:206,y,width:w[1]*1000,height:38,fill:C.sl,class:"growx",style:`transform-box:fill-box;transform-origin:0 50%;animation:growx .8s ${i*.08}s both`},s);tx(s,216+w[1]*1000,y+26,nf(w[1],3),{"font-size":16,"font-weight":700,fill:C.sl})});
+  T.a4_rows.forEach((r,i)=>{const y=420+i*30;tx(s,10,y,r[0],{"font-size":16,fill:C.ink2});tx(s,690,y,r[1],{"text-anchor":"end","font-size":16,"font-weight":700,fill:C.ink})})};
+const st=document.createElement("style");st.textContent="@keyframes growx{from{transform:scaleX(0)}}.growx{transform-box:fill-box;transform-origin:0 50%;animation:growx .8s cubic-bezier(.2,.7,.2,1) both}";document.head.appendChild(st);
+
+/* ===== navigation ===== */
+const scenes=[...document.querySelectorAll(".scene")],pg=document.getElementById("pg"),cig=document.getElementById("cig");let cur=-1;
+const META=T.meta;
+function go(i){if(i<0||i>=scenes.length||i===cur)return;if(cur>=0)scenes[cur].classList.remove("active");cur=i;const s=scenes[i];s.classList.add("active");setSky(s.dataset.sky);
+  const m=META[s.id]||["",""," "];document.querySelector("#clock .t").textContent=m[0];document.querySelector("#clock .p").textContent=m[1];document.getElementById("chap").textContent=m[2];
+  pg.textContent=`${i+1} / ${scenes.length}`;
+  const p=i/(scenes.length-1),len=464*(1-p*.85);cig.querySelector(".pp").style.width=len+"px";cig.querySelector(".ashb").style.left=(96+len-4)+"px";cig.querySelector(".em").style.left=(96+len-10)+"px";
+  const r=cig.getBoundingClientRect();tipX=(r.left+96+len+8)/innerWidth;
+  s.querySelectorAll(".flip.on").forEach(f=>f.classList.remove("on"));if(ENTER[s.id])ENTER[s.id]();tip.classList.remove("show");history.replaceState(null,"","#"+(i+1))}
+cig.onclick=e=>{e.stopPropagation();const r=cig.getBoundingClientRect();const f=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));go(Math.round(f*(scenes.length-1)))};
+cig.onmousemove=e=>{const r=cig.getBoundingClientRect();const f=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));const k=Math.round(f*(scenes.length-1));showTip(`<b>${k+1}</b> · ${(META[scenes[k].id]||["","",""])[2]||T.t_k}`,e)};
+cig.onmouseleave=()=>tip.classList.remove("show");
+addEventListener("resize",()=>{const r=cig.getBoundingClientRect();const len=parseFloat(cig.querySelector(".pp").style.width)||464;tipX=(r.left+96+len+8)/innerWidth});
+document.addEventListener("click",e=>{if(e.target.closest(".ix,#cig,button,input,[data-tip]"))return;go(cur+1)});
+document.addEventListener("contextmenu",e=>{e.preventDefault();go(cur-1)});
+document.addEventListener("keydown",e=>{if(["ArrowRight","PageDown"," ","Enter"].includes(e.key)){e.preventDefault();go(cur+1)}if(["ArrowLeft","PageUp","Backspace"].includes(e.key)){e.preventDefault();go(cur-1)}
+  if(e.key==="f"||e.key==="F"){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(err){}}if(e.key==="Home")go(0);if(e.key==="End")go(scenes.length-1)});
+go(Math.max(0,Math.min(scenes.length-1,(parseInt(location.hash.slice(1))||1)-1)));
+}
+</script>
+</body>
+</html>

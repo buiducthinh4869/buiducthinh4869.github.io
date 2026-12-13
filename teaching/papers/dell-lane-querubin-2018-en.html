@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Historical states and development · Dell, Lane &amp; Querubin (2018)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;600;700;800&family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700&text=%E5%A4%A7%E8%B6%8A%E5%98%89%E5%AE%9A%E7%A4%BE%E4%B8%80%E4%BA%8C%E4%B8%89%E5%9B%9B%E4%BA%94&display=swap" rel="stylesheet">
+<style>
+/* VOICE: PhD class, slow, respectful of the historical record, one step at a time in linear logic
+   IDEA: a village land register next to a lacquer screen: do paper, ink, red seal, gold leaf
+   PICTURE: the southward strip, a 1698 border map with toggled layers, each result a chart drawn from the numbers in the paper
+   COLOUR and TYPE: do paper #EEE4CF, ink #1E1A16, red #A8322A (Dai Viet), indigo #2F4A7A (Khmer), gold leaf #B8913A, black lacquer; Noto Serif + Be Vietnam Pro + IBM Plex Mono, Noto Serif TC for seal characters
+   LAYOUT: text left, figure right on a 1600x900 stage; appendix as a card grid */
+:root{
+  --ink:#1E1A16; --ink2:#3E3730; --ink3:#6A6157;
+  --son:#A8322A; --son-l:#E9B7A9; --son-xl:#F5DDD3;
+  --cham:#2F4A7A; --cham-l:#C9D3E6;
+  --vang:#B8913A; --vang-l:#EBD9A8; --vang-b:#E2C06A;
+  --lua:#4F6B32; --lua-l:#D8E2C6;
+  --lac:#17110D;
+  --serif:"Noto Serif",Georgia,serif;
+  --han:"Noto Serif TC","Noto Serif",serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  --sans:"Be Vietnam Pro","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#14100c;font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased}
+.sky{position:fixed;inset:0;transition:opacity 1.4s ease}
+#skyB{opacity:0}
+#leaf{position:fixed;inset:0;pointer-events:none;z-index:5}
+#stage{position:fixed;left:50%;top:50%;width:1600px;height:900px;z-index:3}
+.scene{position:absolute;inset:0;opacity:0;visibility:hidden;transform:scale(1.03);filter:blur(8px);
+  transition:opacity 1s ease,transform 1.3s cubic-bezier(.2,.7,.2,1),filter 1s ease,visibility 0s 1.1s}
+.scene.active{opacity:1;visibility:visible;transform:none;filter:none;transition:opacity 1.1s ease .15s,transform 1.4s cubic-bezier(.2,.7,.2,1) .1s,filter 1s ease .15s,visibility 0s}
+.dark{color:#F3EAD6}
+.dark .muted{color:#D2C6AE}
+.rv{opacity:0;transform:translateY(18px);transition:opacity .9s ease,transform 1s cubic-bezier(.2,.7,.2,1)}
+.scene.active .rv{opacity:1;transform:none}
+.scene.active .d1{transition-delay:.3s}.scene.active .d2{transition-delay:.55s}
+.scene.active .d3{transition-delay:.8s}.scene.active .d4{transition-delay:1.05s}
+.scene.active .d5{transition-delay:1.3s}.scene.active .d6{transition-delay:1.55s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.kicker{font:600 18px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--son)}
+.dark .kicker{color:var(--vang-b)}
+h1,h2,h3{font-family:var(--serif)}
+h1{font-size:84px;font-weight:800;line-height:1.08;letter-spacing:-.01em}
+h2{font-size:54px;font-weight:800;line-height:1.12;letter-spacing:-.005em}
+h2 em,h1 em{font-style:normal;color:var(--son);background:linear-gradient(transparent 64%,rgba(184,145,58,.32) 64%)}
+.dark h2 em,.dark h1 em{color:var(--vang-b);background:none}
+.lead{font:400 25px/1.5 var(--sans);color:var(--ink2)}
+.dark .lead{color:#EDE3CE}
+.muted{color:var(--ink3)}
+.src{position:absolute;left:140px;bottom:48px;font:400 17px/1.45 var(--sans);color:var(--ink3);max-width:1200px}
+.dark .src{color:#BFB29A}
+b{font-weight:600}
+.msg{font:400 22px/1.55 var(--sans);color:var(--ink2)}
+.dark .msg{color:#EDE3CE}
+.dark .card{color:var(--ink)}.dark .card .msg{color:var(--ink2)}.dark .card .muted{color:var(--ink3)}
+
+#hud{position:fixed;left:0;right:0;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:22px 34px;pointer-events:none;transition:color 1s}
+#clock{display:flex;gap:14px;align-items:baseline}
+#clock .t{font:700 26px/1 var(--serif)}
+#clock .p{font:400 16px/1 var(--sans);letter-spacing:.06em;opacity:.8}
+#chap{font:500 14px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;opacity:.8}
+body.night #hud{color:#F3EAD6}
+#nav{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:20;display:flex;gap:6px;align-items:center}
+#nav button{width:9px;height:9px;border-radius:50%;border:0;background:rgba(30,26,22,.22);cursor:pointer;transition:all .4s}
+#nav button.on{width:30px;border-radius:6px;background:var(--son)}
+body.night #nav button{background:rgba(255,240,210,.28)}
+body.night #nav button.on{background:var(--vang-b)}
+#hint{position:fixed;right:34px;bottom:18px;z-index:20;font:400 14px/1 var(--sans);letter-spacing:.1em;opacity:.6}
+body.night #hint,body.night #pg{color:#fff}
+#pg{position:fixed;left:34px;bottom:18px;z-index:20;font:400 14px/1 var(--sans);letter-spacing:.12em;opacity:.6}
+
+#tip{position:fixed;z-index:50;pointer-events:none;max-width:470px;padding:16px 20px;border-radius:12px;
+  background:rgba(252,248,238,.98);color:var(--ink);box-shadow:0 18px 50px -12px rgba(40,25,10,.45),0 0 0 1px rgba(30,26,22,.08);
+  font:400 19px/1.5 var(--sans);opacity:0;transform:translateY(6px);transition:opacity .18s,transform .18s}
+#tip.show{opacity:1;transform:none}
+#tip .tt{font:700 21px/1.3 var(--serif);margin-bottom:6px}
+[data-tip]{cursor:help}
+.ix{cursor:pointer}
+
+.card{background:rgba(252,248,238,.95);border-radius:14px;box-shadow:0 26px 60px -38px rgba(60,35,10,.45),0 0 0 1px rgba(30,26,22,.09)}
+.qbox{border-left:5px solid var(--son);padding:26px 30px}
+.qbox .lab{font:600 15px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+.qbox .q{font:500 28px/1.4 var(--sans);margin-top:12px}
+
+.seg{display:inline-flex;padding:5px;border-radius:999px;background:rgba(255,252,244,.85);box-shadow:0 0 0 1px rgba(30,26,22,.12)}
+.seg button{border:0;background:transparent;padding:14px 22px;border-radius:999px;font:500 20px/1 var(--sans);color:var(--ink2);cursor:pointer;transition:all .3s}
+.seg button.on{background:var(--ink);color:#fff}
+.seg.col{display:flex;flex-direction:column;border-radius:22px;padding:6px}
+.seg.col button{text-align:left;border-radius:16px;line-height:1.3}
+.dark .seg{background:rgba(255,240,210,.08);box-shadow:0 0 0 1px rgba(226,192,106,.35)}
+.dark .seg button{color:#EDE3CE}
+.dark .seg button.on{background:var(--vang-b);color:var(--lac)}
+.tog{display:flex;flex-wrap:wrap;gap:10px}
+.tog button{border:2px solid rgba(30,26,22,.2);background:rgba(255,252,244,.9);padding:12px 18px;border-radius:10px;font:500 19px/1 var(--sans);color:var(--ink2);cursor:pointer;transition:all .3s}
+.tog button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+
+/* lacquer board: black ground, gold-leaf border, red line on top */
+.board{position:absolute;border-radius:14px;background:radial-gradient(130% 120% at 20% 0%,#2A1E16,#17110D 70%);box-shadow:inset 0 0 0 2px rgba(226,192,106,.45),inset 0 0 0 8px #17110D,inset 0 0 0 9px rgba(226,192,106,.25),inset 0 7px 0 #A8322A,0 30px 70px -30px rgba(0,0,0,.6)}
+.chalknote{font:600 19px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--vang-b)}
+.chalk{font:400 21px/1.55 var(--sans);color:#EDE3CE}
+
+.flip{perspective:1400px;cursor:pointer}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .9s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:18px;padding:26px}
+.flip .b{transform:rotateY(180deg);background:#FCF8EE}
+.flip .f{display:flex;flex-direction:column;justify-content:space-between}
+.flip .ico{font:700 44px/1 var(--han);opacity:.9}
+.flip h3{font:700 26px/1.25 var(--serif)}
+.flip .f .k{font:500 19px/1.4 var(--sans);color:var(--ink2);margin-top:8px}
+.flip .b p{font:400 18.5px/1.5 var(--sans);color:var(--ink2);margin-top:10px}
+
+.grow{transform-box:fill-box;transform-origin:50% 100%;animation:grow .9s cubic-bezier(.2,.7,.2,1) both}
+.growx{transform-box:fill-box;transform-origin:0% 50%;animation:growx .9s cubic-bezier(.2,.7,.2,1) both}
+.fadein{animation:fadein .8s ease both}
+@keyframes grow{from{transform:scaleY(0)}}
+@keyframes growx{from{transform:scaleX(0)}}
+@keyframes fadein{from{opacity:0}}
+.drawline{stroke-dasharray:3000;stroke-dashoffset:3000;animation:draw 1.8s cubic-bezier(.4,0,.2,1) .2s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+svg text{font-family:var(--sans)}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:8px 15px;border-radius:6px;font:600 16px/1 var(--mono);white-space:nowrap}
+.pill.ok{background:var(--lua-l);color:#33471F}
+.pill.no{background:var(--son-xl);color:#86231B}
+.apx{position:absolute;left:120px;top:100px;width:1360px}
+.apcard{padding:24px 28px;font:400 20px/1.55 var(--sans);color:var(--ink2)}
+.apcard.sm{font-size:18px;line-height:1.5;padding:22px 26px}
+.apcard h3{font:700 25px/1.3 var(--serif);color:var(--ink);margin-bottom:10px}
+.apcard p+p{margin-top:8px}
+.icard{padding:22px 28px;height:272px}
+.icard h3{font:700 25px/1.25 var(--serif);margin-top:14px}
+.icard p{margin-top:10px;font:400 18.5px/1.5 var(--sans);color:var(--ink2)}
+.y{color:#33471F;font-weight:700}.n{color:#86231B;font-weight:700}.m{color:#8A6516;font-weight:700}
+pre.code{font:400 16.5px/1.5 var(--mono);background:var(--lac);color:#EDE3CE;border-radius:14px;padding:20px 24px;white-space:pre;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(226,192,106,.35)}
+pre.code .c{color:#B9A97E}
+.ladder{position:absolute;left:120px;top:70px;width:1360px;display:flex;gap:8px}
+.ladder span{flex:1;min-width:0;font:600 14px/1 var(--mono);padding:10px 10px;border-radius:6px;background:rgba(30,26,22,.06);color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ladder span.done{background:var(--lua-l);color:#33471F}
+.ladder span.on{background:var(--ink);color:#fff}
+.qcol{position:absolute;left:120px;top:122px;width:450px}
+.qh{font-size:40px;margin-top:12px}
+.ans{margin-top:20px;padding:20px 24px;background:var(--lac);color:#F3EAD6;border-radius:12px;font:500 20.5px/1.45 var(--sans);box-shadow:inset 0 0 0 1px rgba(226,192,106,.4)}
+.ans .lab,.how .lab{font:600 14px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--vang-b);margin-bottom:10px}
+.how{margin-top:18px;font:400 19px/1.5 var(--sans);color:var(--ink2)}
+.how .lab{color:var(--ink3)}
+.qfig{position:absolute;left:610px;top:122px;width:870px;height:578px;padding:18px}
+.nextq{position:absolute;left:120px;top:720px;width:1360px;padding:17px 26px;border-radius:12px;background:rgba(168,50,42,.08);border-left:6px solid var(--son);font:400 21px/1.4 var(--sans);color:var(--ink)}
+.nextq b{color:var(--son)}
+table.qt{border-collapse:separate;border-spacing:0 6px;width:100%;font:400 16.5px/1.38 var(--sans)}
+table.qt th{text-align:left;font:600 13.5px/1.2 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--ink3);padding:4px 12px}
+table.qt td{background:#F4ECDA;padding:10px 12px;vertical-align:top;color:var(--ink2)}
+table.qt td:first-child{border-radius:10px 0 0 10px;font-weight:600;color:var(--ink);width:28%}
+table.qt td:last-child{border-radius:0 10px 10px 0;background:#E3EAD6;color:#33471F;font-weight:500}
+table.cf{border-collapse:separate;border-spacing:0 7px;width:100%;font:400 19px/1.35 var(--sans)}
+table.cf td{background:rgba(255,252,244,.9);padding:12px 16px}
+table.cf td:first-child{border-radius:12px 0 0 12px}
+table.cf td:last-child{border-radius:0 12px 12px 0;text-align:center;font:700 19px/1 var(--sans);width:170px}
+table.cf tr.tr td{background:var(--son-xl)}
+.seal{font-family:var(--han)}
+
+/* real map: 1698 border */
+#mapSvg{background:#DCE4EA;border-radius:10px}
+#mapSvg .mp{stroke:#FCF8EE;stroke-width:1;vector-effect:non-scaling-stroke;transition:opacity .3s}
+#mapSvg .mp:hover{opacity:.82}
+#mapSvg .mp.dv{fill:#E9B7A9}#mapSvg .mp.kh{fill:#C9D3E6}#mapSvg .mp.old{fill:#E6DAC1}#mapSvg .mp.foreign{fill:#DDD3BF}
+#mapSvg .bdv{fill:#A8322A;opacity:.3}#mapSvg .bkh{fill:#2F4A7A;opacity:.32}
+#mapSvg .riv{fill:none;stroke:#8FA7C4;stroke-width:2;vector-effect:non-scaling-stroke;stroke-linecap:round}
+#mapSvg .bl{fill:none;stroke:#1E1A16;stroke-width:4.5;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+#mapSvg .lab{fill:#3E3730;text-anchor:middle;pointer-events:none}
+#mapSvg .side{font-family:var(--mono);font-weight:600;letter-spacing:.06em;pointer-events:none;transition:opacity .4s}
+#mapSvg .plc text{font-weight:700;fill:#1E1A16;paint-order:stroke;stroke:#FCF8EE;stroke-linejoin:round;pointer-events:none}
+.mleg{display:grid;gap:8px;font:400 17px/1.3 var(--sans);color:var(--ink2)}
+.mleg div{display:flex;align-items:center;gap:10px}
+.mleg i{flex:none;width:24px;height:15px;border-radius:3px}
+</style>
+</head>
+<body>
+
+<div class="sky" id="skyA"></div>
+<div class="sky" id="skyB"></div>
+<canvas id="leaf"></canvas>
+
+<div id="hud"><div id="clock"><span class="t">1698</span><span class="p">Gia Dinh</span></div><div id="chap"></div></div>
+<div id="nav"></div>
+<div id="pg"></div>
+<div id="hint">Click · ← → · F fullscreen</div>
+<div id="tip"></div>
+
+<div id="stage">
+
+<!-- ============ TITLE ============ -->
+<section class="scene dark" id="s-title" data-time="1698" data-place="Gia Dinh · Cambodia" data-chap="" data-sky="lacquer">
+  <svg id="titleSvg" class="rv d2" style="position:absolute;left:110px;top:150px;width:600px;height:620px" viewBox="0 0 600 620"></svg>
+  <div style="position:absolute;right:110px;top:160px;width:800px;text-align:right">
+    <div class="kicker rv d1">Causal inference · A spatial regression discontinuity example</div>
+    <h1 class="rv d2" style="margin-top:28px">Does a state <em>from three centuries ago</em> still shape living standards today?</h1>
+    <p class="lead rv d4" style="margin:30px 0 0 auto;max-width:760px">Melissa Dell, Nathan Lane &amp; Pablo Querubin (2018). <i>The Historical State, Local Collective Action, and Economic Development in Vietnam.</i> Econometrica 86(6): 2083–2121.</p>
+    <div class="rv d5" style="margin-top:26px;font:400 21px/1.6 var(--sans);color:#D2C6AE">The 1698 Dai Viet–Khmer border · 150 years of data · 1878 colonial maps to the 2012 survey</div>
+  </div>
+</section>
+
+<!-- ============ HOOK: SOUTHWARD EXPANSION ============ -->
+<section class="scene" id="s-hook" data-time="1069 → 1833" data-place="Southward expansion" data-chap="Opening · A strip of land between two civilizations" data-sky="paper">
+  <div style="position:absolute;left:120px;top:120px;width:600px">
+    <div class="kicker rv d1">Opening · Figure 1 of the paper</div>
+    <h2 class="rv d2" style="margin-top:16px">Eight centuries, one strip of land. The last two milestones <em>are only 135 years apart</em>.</h2>
+    <p class="lead rv d3" style="margin-top:22px;font-size:23px">Dai Viet expanded southward step by step. Most new land came from Champa. The far south, however, was a periphery of the Khmer empire. Click each milestone to see when the territory was organized into Dai Viet villages.</p>
+    <div class="seg ix rv d4" id="hookSeg" style="margin-top:24px;flex-wrap:wrap;border-radius:18px"></div>
+    <div id="hookMsg" class="msg rv d5" style="margin-top:18px;min-height:110px"></div>
+  </div>
+  <div class="card rv d3" style="position:absolute;left:780px;top:100px;width:700px;height:700px;padding:18px"><svg id="hookSvg" viewBox="0 0 660 660" style="width:100%;height:100%"></svg></div>
+  <div class="src" style="left:780px;bottom:46px">Schematic illustration, not to scale. Milestones follow Figure 1 of the paper (sources: Gia Dinh Thanh Thong Chi; Dai Nam Nhat Thong Chi).</div>
+</section>
+
+<!-- ============ PART 1: QUESTION ============ -->
+<section class="scene" id="s-rq" data-time="Question" data-place="Two models of the state" data-chap="Part 1 · Research question" data-sky="paper">
+  <div style="position:absolute;left:140px;top:110px;width:620px">
+    <div class="kicker rv d1">Research question</div>
+    <div class="card qbox rv d2" style="margin-top:22px">
+      <div class="lab">Main question</div>
+      <div class="q">Did a historical state that organized <b>villages into administrative units</b> have a lasting effect on economic development? If so, through which channel?</div>
+    </div>
+    <p class="lead rv d3" style="margin-top:22px;font-size:22px">Two neighboring states governed peasants in very different ways. Click to compare (Table I of the paper).</p>
+    <div class="seg ix rv d4" id="rqSeg" style="margin-top:16px"><button class="on" data-m="dv">Dai Viet</button><button data-m="km">Khmer</button></div>
+    <div id="rqMsg" class="msg rv d5" style="margin-top:18px;min-height:160px"></div>
+  </div>
+  <div class="card rv d3" style="position:absolute;left:820px;top:110px;width:660px;height:690px;padding:18px"><svg id="rqSvg" viewBox="0 0 640 660" style="width:100%;height:100%"></svg></div>
+</section>
+
+<!-- ============ PART 2: WHY IT MATTERS ============ -->
+<section class="scene dark" id="s-why" data-time="Why" data-place="An open debate" data-chap="Part 2 · Why the question matters" data-sky="lacquer">
+  <div style="position:absolute;left:120px;top:110px;width:600px">
+    <div class="kicker rv d1">Why it matters</div>
+    <h2 class="rv d2" style="margin-top:14px">Do strong states <em>crowd out</em> or <em>foster</em> village cooperation?</h2>
+    <div class="seg ix col rv d3" id="whySeg" style="margin-top:24px">
+      <button class="on" data-m="a">1 · The East Asia debate</button>
+      <button data-m="b">2 · Putnam and Fukuyama</button>
+      <button data-m="c">3 · The hypothesis of the paper</button>
+    </div>
+    <div id="whyMsg" class="msg rv d4" style="margin-top:18px;min-height:190px"></div>
+  </div>
+  <div class="card rv d3" style="position:absolute;left:770px;top:110px;width:710px;height:690px;padding:18px;background:rgba(252,248,238,.96)"><svg id="whySvg" viewBox="0 0 680 660" style="width:100%;height:100%"></svg></div>
+</section>
+
+<!-- ============ PART 3 · DESIGN 1: NAIVE COMPARISONS ============ -->
+<section class="scene" id="s-d1" data-time="Design 1" data-place="Choosing the comparison" data-chap="Part 3 · Design 1: compared with whom?" data-sky="paper">
+  <div style="position:absolute;left:120px;top:110px;width:540px">
+    <div class="kicker rv d1">Design 1 · Comparison group</div>
+    <h2 class="rv d2" style="margin-top:14px">The <em>closer</em> the comparison, the fewer the alternative explanations.</h2>
+    <p class="lead rv d3" style="margin-top:18px;font-size:22px">The easiest comparison is North versus South. Click to narrow the comparison step by step and watch confounders drop out.</p>
+    <div class="seg ix col rv d4" id="d1Seg" style="margin-top:22px">
+      <button class="on" data-m="0">1 · North and South</button>
+      <button data-m="1">2 · The whole South: the 1698 Dai Viet area and the rest</button>
+      <button data-m="2">3 · Both sides of the 1698 border, within 25 km</button>
+    </div>
+  </div>
+  <div class="rv d3" style="position:absolute;left:720px;top:110px;width:760px">
+    <table class="cf" id="d1Tab"></table>
+    <div id="d1Msg" class="msg" style="margin-top:16px"></div>
+  </div>
+</section>
+
+<!-- ============ DESIGN 1b: THE BORDER ON A REAL MAP ============ -->
+<section class="scene" id="s-map" data-time="1698" data-place="The border on the map" data-chap="Part 3 · Design 1: the border on a real map" data-sky="paper">
+  <div style="position:absolute;left:120px;top:110px;width:540px">
+    <div class="kicker rv d1">Design 1 · The border on the map</div>
+    <h2 class="rv d2" style="margin-top:14px">Where does the <em>1698 border</em> lie?</h2>
+    <p class="lead rv d3" style="margin-top:16px;font-size:21px">The east became Dai Viet villages in 1698. The west became provinces only in the 1830s. The main sample keeps only villages within 25 km of the black line.</p>
+    <div class="seg ix rv d4" id="mapSeg" style="margin-top:20px"><button class="on" data-m="zoom">Study area</button><button data-m="full">Whole South</button></div>
+    <div class="tog ix rv d4" id="mapTog" style="margin-top:12px"><button class="on" data-m="band">25 km strip</button><button class="on" data-m="labs">Province names</button></div>
+    <div class="mleg rv d5" style="margin-top:18px">
+      <div><i style="background:#E9B7A9"></i>Dai Viet villages from 1698</div>
+      <div><i style="background:#C9D3E6"></i>Khmer periphery, provinces from the 1830s</div>
+      <div><i style="background:#E6DAC1"></i>Dai Viet before 1698</div>
+    </div>
+    <div id="mapMsg" class="msg rv d5" style="margin-top:16px;font-size:19.5px;min-height:120px"></div>
+  </div>
+  <div class="card rv d3" style="position:absolute;left:720px;top:100px;width:760px;height:700px;padding:16px"><svg id="mapSvg" style="width:100%;height:100%"></svg></div>
+  <div class="src" style="left:720px;bottom:46px;font-size:15px;max-width:760px">Border drawn approximately along pre-2025 provincial boundaries, checked against Figures 1 and 3 of the paper; for illustration only, not for estimation. Base map: Natural Earth.</div>
+</section>
+
+<!-- ============ DESIGN 2: HISTORY DRAWS THE BORDER ============ -->
+<section class="scene" id="s-d2" data-time="1622 → 1862" data-place="Why the border lies there" data-chap="Part 3 · Design 2: how history drew the border" data-sky="paper2">
+  <div style="position:absolute;left:120px;top:100px;width:1360px">
+    <div class="kicker rv d1">Design 2 · Section 2.2 of the paper</div>
+    <h2 class="rv d2" style="margin-top:14px">The border stopped because of <em>court politics</em>, not economics.</h2>
+  </div>
+  <svg id="d2Svg" class="rv d3" style="position:absolute;left:120px;top:250px;width:1360px;height:260px" viewBox="0 0 1360 260"></svg>
+  <div class="card rv d4" style="position:absolute;left:120px;top:530px;width:1360px;height:270px;padding:26px 32px;display:grid;grid-template-columns:1.1fr 1fr;gap:34px">
+    <div><div id="d2Yr" style="font:800 46px/1 var(--serif);color:var(--son)"></div><div id="d2Ttl" style="font:700 25px/1.3 var(--serif);margin-top:10px"></div><div id="d2Txt" class="msg" style="margin-top:10px;font-size:20px"></div></div>
+    <div style="border-left:2px solid rgba(30,26,22,.12);padding-left:30px"><div style="font:600 14px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)">Why this matters for identification</div><div id="d2Why" class="msg" style="margin-top:12px;font-size:20px"></div></div>
+  </div>
+</section>
+
+<!-- ============ DESIGN 3: SPATIAL RD MAP ============ -->
+<section class="scene" id="s-d3" data-time="Design 3" data-place="Spatial regression discontinuity" data-chap="Part 3 · Design 3: a discontinuity on the map" data-sky="paper">
+  <div style="position:absolute;left:120px;top:110px;width:560px">
+    <div class="kicker rv d1">Design 3 · A two-dimensional discontinuity</div>
+    <h2 class="rv d2" style="margin-top:14px">The threshold is no longer a number. It is <em>a line on the map</em>.</h2>
+    <p class="lead rv d3" style="margin-top:18px;font-size:21px">In a standard RDD, units are treated when the running variable crosses a threshold. Here the running variable is location (longitude, latitude). Toggle each layer to see how the paper builds the comparison.</p>
+    <div class="tog ix rv d4" id="d3Tog" style="margin-top:20px">
+      <button class="on" data-m="line">1698 border</button>
+      <button data-m="band">25 km band</button>
+      <button data-m="seg">25 km segments</button>
+      <button data-m="hcm">HCMC</button>
+    </div>
+    <div id="d3Msg" class="msg rv d5" style="margin-top:18px;min-height:150px;font-size:20.5px"></div>
+  </div>
+  <div class="card rv d3" style="position:absolute;left:720px;top:100px;width:760px;height:700px;padding:16px"><svg id="d3Svg" viewBox="0 0 740 668" style="width:100%;height:100%"></svg></div>
+  <div class="src" style="left:720px;bottom:46px">Schematic illustration, not to scale (the real map is on slide 6). Dots are simulated villages that illustrate sample selection.</div>
+</section>
+
+<!-- ============ DESIGN 4: EQUATION ============ -->
+<section class="scene dark" id="s-d4" data-time="Design 4" data-place="Equation (1)" data-chap="Part 3 · Design 4: the estimating equation" data-sky="lacquer">
+  <div style="position:absolute;left:120px;top:100px;width:1360px">
+    <div class="kicker rv d1">Design 4 · Section 3 of the paper</div>
+    <h2 class="rv d2" style="margin-top:14px">Each term <em>blocks an alternative explanation</em>.</h2>
+  </div>
+  <div class="board rv d3" style="left:120px;top:250px;width:1360px;height:170px;padding:36px 44px;display:flex;align-items:center;justify-content:center">
+    <div id="eq" style="font:600 38px/1.4 var(--serif);color:#F3EAD6;display:flex;gap:16px;align-items:baseline;flex-wrap:wrap;justify-content:center"></div>
+  </div>
+  <div class="card rv d4" style="position:absolute;left:120px;top:450px;width:1360px;height:340px;padding:28px 34px;display:grid;grid-template-columns:1.15fr 1fr;gap:36px;background:rgba(252,248,238,.97)">
+    <div><div style="font:600 14px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)">Click each term above</div><div id="eqT" style="font:700 28px/1.25 var(--serif);margin-top:12px;color:var(--ink)"></div><div id="eqD" class="msg" style="margin-top:10px;font-size:20.5px"></div></div>
+    <div style="border-left:2px solid rgba(30,26,22,.12);padding-left:30px"><div style="font:600 14px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--son)">Alternative explanation blocked</div><div id="eqW" class="msg" style="margin-top:12px;font-size:20.5px"></div></div>
+  </div>
+</section>
+
+<!-- ============ DESIGN 5: ASSUMPTIONS AND BALANCE ============ -->
+<section class="scene" id="s-d5" data-time="Design 5" data-place="Identifying assumptions" data-chap="Part 3 · Design 5: assumptions and balance checks" data-sky="paper">
+  <div style="position:absolute;left:120px;top:110px;width:540px">
+    <div class="kicker rv d1">Design 5 · Table II</div>
+    <h2 class="rv d2" style="margin-top:14px">The two sides of the border must be <em>alike</em> in everything except administrative history.</h2>
+    <div class="board rv d3" style="position:relative;margin-top:22px;padding:24px 28px">
+      <div class="chalknote">Assumption 1 · Continuity</div>
+      <div class="chalk" style="margin-top:6px;font-size:19px">E[Y¹ | x, y] and E[Y⁰ | x, y] are continuous at the border. Indirect check: geographic characteristics do not jump.</div>
+      <div class="chalknote" style="margin-top:16px">Assumption 2 · No sorting</div>
+      <div class="chalk" style="margin-top:6px;font-size:19px">More capable people did not move to the Dai Viet side. In 2009, only 2.5% of households on the Dai Viet side had lived on the Khmer side in 2004; 1% in the other direction.</div>
+    </div>
+  </div>
+  <div class="card rv d3" style="position:absolute;left:720px;top:110px;width:760px;height:690px;padding:18px"><svg id="d5Svg" viewBox="0 0 740 655" style="width:100%;height:100%"></svg></div>
+</section>
+
+<!-- ============ DESIGN 6: FIVE DESIGN CHOICES ============ -->
+<section class="scene dark" id="s-d6" data-time="Design" data-place="Design summary" data-chap="Part 3 · The craft of the design" data-sky="lacquer">
+  <div style="position:absolute;left:120px;top:96px;display:flex;justify-content:space-between;width:1360px;align-items:flex-end">
+    <div><div class="kicker rv d1">Why this design works well</div><h2 class="rv d2" style="margin-top:14px">Five choices, <em>five rivals</em> ruled out.</h2></div>
+    <div class="rv d3" style="font-size:19px;color:#D2C6AE">Click each card to flip it</div>
+  </div>
+  <div id="d6Grid" style="position:absolute;left:120px;top:250px;width:1360px;height:550px;display:grid;grid-template-columns:repeat(5,1fr);gap:18px"></div>
+</section>
+
+<!-- ============ DATA ============ -->
+<section class="scene" id="s-data" data-time="1878 → 2012" data-place="150 years of data" data-chap="Part 3 · Data" data-sky="paper2">
+  <div style="position:absolute;left:140px;top:105px;width:1320px">
+    <div class="kicker rv d1">Data · Sections 4 and 5</div>
+    <h2 class="rv d2" style="margin-top:14px">Five data sources, from <em>French maps</em> to <em>VHLSS</em>.</h2>
+  </div>
+  <svg class="rv d3" id="dataSvg" style="position:absolute;left:120px;top:240px;width:1360px;height:570px" viewBox="0 0 1360 570"></svg>
+</section>
+
+<!-- ============ ECONOMIC STORY ============ -->
+<section class="scene" id="s-story" data-time="Mechanism" data-place="The economic story" data-chap="Part 4 · The economic story to be tested" data-sky="paper">
+  <div style="position:absolute;left:120px;top:100px;width:1360px">
+    <div class="kicker rv d1">Before the results</div>
+    <h2 class="rv d2" style="margin-top:14px">A causal chain 300 years long. <em>Which links</em> can be observed?</h2>
+  </div>
+  <svg id="stSvg" class="rv d3" style="position:absolute;left:120px;top:240px;width:1360px;height:330px" viewBox="0 0 1360 330"></svg>
+  <div class="card rv d4" style="position:absolute;left:120px;top:590px;width:1360px;height:200px;padding:24px 32px">
+    <div id="stT" style="font:700 25px/1.3 var(--serif)"></div><div id="stD" class="msg" style="margin-top:8px;font-size:20px"></div>
+  </div>
+</section>
+
+<!-- ============ RESULTS Q1 ============ -->
+<section class="scene" id="s-r1" data-time="Question 1" data-place="Living standards today" data-chap="Results · Question 1/6" data-sky="paper2">
+  <div class="ladder" data-q="1"></div>
+  <div class="qcol">
+    <div class="kicker rv d1">Question 1 · Tables III, IV</div>
+    <h2 class="rv d2 qh">Are households on the Dai Viet side today <em>better off</em>?</h2>
+    <div class="ans rv d3"><div class="lab">Answer</div>Yes. Household consumption is about one third higher, and adults have almost one more year of schooling.</div>
+    <div class="how rv d4"><div class="lab">How to read the figure</div>
+      <div class="seg ix" id="r1Seg" style="margin-top:4px;display:flex;width:max-content"><button class="on" data-m="c">Consumption</button><button data-m="s">Schooling</button></div>
+      <div id="r1Note" style="margin-top:12px"></div></div>
+  </div>
+  <div class="card rv d3 qfig"><svg id="r1Svg" viewBox="0 0 830 540" style="width:100%;height:540px"></svg></div>
+  <div class="nextq rv d5">A large gap. But it may reflect one specification choice. → <b>Question 2:</b> Does the result hold across specifications and samples?</div>
+</section>
+
+<!-- ============ Q2 ============ -->
+<section class="scene" id="s-r2" data-time="Question 2" data-place="Robustness" data-chap="Results · Question 2/6" data-sky="paper2">
+  <div class="ladder" data-q="2"></div>
+  <div class="qcol">
+    <div class="kicker rv d1">Question 2 · Table III, Figure 2</div>
+    <h2 class="rv d2 qh">Does the result depend on the <em>specification</em>?</h2>
+    <div class="ans rv d3"><div class="lab">Answer</div>No. Twelve specifications give coefficients from 0.26 to 0.41. Figure 2 of the paper shows similar results for every bandwidth from 10 to 100 km.</div>
+    <div class="how rv d4"><div class="lab">How to read the figure</div>Each row is a column of Table III. The dashed line is the baseline specification. Hover to see the sample size and the meaning of each change.</div>
+  </div>
+  <div class="card rv d3 qfig"><svg id="r2Svg" viewBox="0 0 830 540" style="width:100%;height:540px"></svg></div>
+  <div class="nextq rv d5">The gap exists today. → <b>Question 3:</b> Did it appear after Doi Moi, or does it date back to colonial times?</div>
+</section>
+
+<!-- ============ Q3 ============ -->
+<section class="scene" id="s-r3" data-time="Question 3" data-place="150 years" data-chap="Results · Question 3/6" data-sky="paper2">
+  <div class="ladder" data-q="3"></div>
+  <div class="qcol">
+    <div class="kicker rv d1">Question 3 · Tables V, VI</div>
+    <h2 class="rv d2 qh">Does the gap date back to <em>colonial times</em>?</h2>
+    <div class="ans rv d3"><div class="lab">Answer</div>Yes. French-era infrastructure was denser on the Dai Viet side. Household income in 1970–1972 was about 24 log points higher.</div>
+    <div class="how rv d4"><div class="lab">How to read the figure</div>Each dot is one indicator, placed by year. Solid: significant at 5%. Half-filled: 10%. Hollow: not significant. Click a dot for details.<div id="r3Note" style="margin-top:12px;min-height:60px"></div></div>
+  </div>
+  <div class="card rv d3 qfig"><svg id="r3Svg" viewBox="0 0 830 540" style="width:100%;height:540px"></svg></div>
+  <div class="nextq rv d5">The advantage persisted through three political regimes. → <b>Question 4:</b> What is different in villages on the Dai Viet side?</div>
+</section>
+
+<!-- ============ Q4 ============ -->
+<section class="scene" id="s-r4" data-time="Question 4" data-place="Civil society 1969–1973" data-chap="Results · Question 4/6" data-sky="paper">
+  <div class="ladder" data-q="4"></div>
+  <div class="qcol">
+    <div class="kicker rv d1">Question 4 · Table VII</div>
+    <h2 class="rv d2 qh">Do people on the Dai Viet side <em>cooperate</em> more?</h2>
+    <div class="ans rv d3"><div class="lab">Answer</div>Yes, in activities people choose to join. The share of households in civil organizations is 26 percentage points higher, against a mean of 37%.</div>
+    <div class="how rv d4"><div class="lab">Read the hollow dots too</div>Three indicators show no difference: youth activities, whether the council meets, and whether Rural Development cadres are present. All three are set from above or exist almost everywhere.</div>
+  </div>
+  <div class="card rv d3 qfig"><svg id="r4Svg" viewBox="0 0 830 540" style="width:100%;height:540px"></svg></div>
+  <div class="nextq rv d5">People cooperate more. → <b>Question 5:</b> Does village government perform better, and is that due to higher levels of government?</div>
+</section>
+
+<!-- ============ Q5 ============ -->
+<section class="scene" id="s-r5" data-time="Question 5" data-place="Village government" data-chap="Results · Question 5/6" data-sky="paper">
+  <div class="ladder" data-q="5"></div>
+  <div class="qcol">
+    <div class="kicker rv d1">Question 5 · Tables VIII, IX</div>
+    <h2 class="rv d2 qh">Do villages do better, or does the <em>province</em> help?</h2>
+    <div class="ans rv d3"><div class="lab">Answer</div>Villages do it themselves. Village tasks (taxes, health, schools, security) are clearly better. Province tasks show no difference.</div>
+    <div class="how rv d4"><div class="lab">Placebo test</div>If the province favored the Dai Viet side, province services should differ too. Click to compare.
+      <div class="seg ix" id="r5Seg" style="margin-top:12px;display:flex;width:max-content"><button class="on" data-m="v">Village tasks</button><button data-m="p">Province tasks</button></div></div>
+  </div>
+  <div class="card rv d3 qfig"><svg id="r5Svg" viewBox="0 0 830 540" style="width:100%;height:540px"></svg></div>
+  <div class="nextq rv d5">The village mechanism fits the data. → <b>Question 6:</b> Could another explanation produce the same results?</div>
+</section>
+
+<!-- ============ Q6 ============ -->
+<section class="scene" id="s-r6" data-time="Question 6" data-place="Alternative explanations" data-chap="Results · Question 6/6" data-sky="paper">
+  <div class="ladder" data-q="6"></div>
+  <div class="qcol" style="width:400px">
+    <div class="kicker rv d1">Question 6 · Tables III, X–XII</div>
+    <h2 class="rv d2 qh">Are there <em>other explanations</em>?</h2>
+    <div class="ans rv d3"><div class="lab">Answer</div>The paper tests seven explanations. None leaves a trace in the data.</div>
+    <div class="how rv d4"><div class="lab">How to read the table</div>Each row: the concern, what should appear if the concern is right, what actually appears.</div>
+  </div>
+  <div class="card rv d3" style="position:absolute;left:560px;top:122px;width:920px;height:578px;padding:12px 16px"><table class="qt" id="r6Tab"></table></div>
+  <div class="nextq rv d5">The result holds up against the concerns tested. → <b>Economic implications</b> and what the paper <b>does not yet</b> answer.</div>
+</section>
+
+<!-- ============ IMPLICATIONS ============ -->
+<section class="scene" id="s-impl" data-time="Implications" data-place="The economic story" data-chap="Part 5 · Economic implications" data-sky="paper">
+  <div style="position:absolute;left:140px;top:100px;width:1320px;display:flex;justify-content:space-between;align-items:flex-end">
+    <div><div class="kicker rv d1">Economic implications</div><h2 class="rv d2" style="margin-top:14px">From Gia Dinh, <em>what lesson</em> follows?</h2></div>
+    </div>
+  <div style="position:absolute;left:140px;top:235px;width:1320px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px">
+    <div class="card icard rv d3"><span class="pill ok">Conclusion of the paper</span><h3>A trace that lasts 300 years</h3><p>Areas organized into Dai Viet villages about 130 years earlier have household consumption about one third higher, and the advantage is visible from 1878 onward.</p></div>
+    <div class="card icard rv d3"><span class="pill ok">Conclusion of the paper</span><h3>An informal channel</h3><p>Formal institutions were erased in 1862. The channel most consistent with the evidence is village norms of cooperation, visible in civil society and village government.</p></div>
+    <div class="card icard rv d4"><span class="pill ok">Conclusion of the paper</span><h3>Strong states can foster</h3><p>When the state gives villages an institutional role, a strong state does not crowd out local cooperation but cultivates it. This runs against the view of Putnam and Fukuyama.</p></div>
+    <div class="card icard rv d4"><span class="pill ok">Conclusion of the paper</span><h3>Decentralization needs a foundation</h3><p>The 1967 constitutional reform gave villages budget authority. The reform worked better where villages had a tradition of self-government.</p></div>
+    <div class="card icard rv d5"><span class="pill no">Discussion prompt</span><h3>Programs that rely on community contributions</h3><p>The New Rural Development program relies on local participation. Does its effectiveness vary with the self-government history of villages?</p></div>
+    <div class="card icard rv d5"><span class="pill no">Discussion prompt</span><h3>Other borders in Vietnam</h3><p>The Tonkin, Annam and Cochinchina borders; the 17th parallel; provincial splits and mergers. Which border satisfies the assumptions of a spatial RD?</p></div>
+  </div>
+  <div class="src" style="bottom:34px">Source: Sections 4–6. The Discussion prompt cards are interpretations for discussion, not conclusions of the authors.</div>
+</section>
+
+<!-- ============ LIMITATIONS ============ -->
+<section class="scene" id="s-cav" data-time="Limitations" data-place="Reading the results carefully" data-chap="Part 5 · Limitations and open questions" data-sky="paper2">
+  <div style="position:absolute;left:140px;top:105px;display:flex;justify-content:space-between;width:1320px;align-items:flex-end">
+    <div><div class="kicker rv d1">What the paper does not yet answer</div><h2 class="rv d2" style="margin-top:14px">Six reasons for <em>caution</em></h2></div>
+    <div class="muted rv d3" style="font-size:19px">Click each card to flip it</div>
+  </div>
+  <div id="cavGrid" style="position:absolute;left:140px;top:260px;width:1320px;height:550px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:22px"></div>
+</section>
+
+<!-- ============ LESSONS ============ -->
+<section class="scene dark" id="s-less" data-time="Lessons" data-place="For PhD students" data-chap="Part 6 · Lessons and discussion questions" data-sky="lacquer">
+  <div style="position:absolute;left:120px;top:100px">
+    <div class="kicker rv d1">Lessons</div>
+    <h2 class="rv d2" style="margin-top:14px">What does this paper <em>teach</em>?</h2>
+  </div>
+  <div style="position:absolute;left:120px;top:240px;width:880px;display:grid;grid-template-columns:1fr 1fr;gap:22px 36px" id="lessGrid"></div>
+  <div class="board rv d4" style="left:1040px;top:240px;width:450px;height:570px;padding:32px 32px">
+    <div class="chalknote" style="font-size:20px">Discussion questions</div>
+    <ol style="margin-top:14px;padding-left:24px;font:400 19.5px/1.5 var(--sans);color:#EDE3CE;display:flex;flex-direction:column;gap:13px">
+      <li>If more enterprising people moved to the Dai Viet side after 1698, how does the interpretation of the 0.338 coefficient change?</li>
+      <li>Why do border-segment fixed effects matter in a spatial RD but not in a one-dimensional RD?</li>
+      <li>Which explanations does the province-level placebo rule out, and which does it not?</li>
+      <li>What data in Vietnam today could measure village cooperation?</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ CLOSING ============ -->
+<section class="scene dark" id="s-end" data-time="2018" data-place="Econometrica 86(6)" data-chap="Closing" data-sky="night">
+  <div style="position:absolute;left:150px;top:260px;width:1100px">
+    <div class="kicker rv d1">Takeaway</div>
+    <h1 class="rv d2" style="margin-top:22px;font-size:58px;line-height:1.22">A border drawn in 1698 still shows up in the <em>consumption records</em> of households in 2012.</h1>
+    <p class="lead rv d4" style="margin-top:28px;max-width:940px">A spatial RD turns a historical event into a natural experiment. The technique is not hard. The hard part is choosing the right border, defining the treatment correctly, and finding data that measure the mechanism.</p>
+    <div class="rv d5" style="margin-top:44px;font:300 23px var(--sans);color:#D2C6AE">Thank you · Discussion</div>
+  </div>
+  <div class="rv d3 seal" style="position:absolute;right:170px;top:300px;width:200px;height:200px;border:7px solid #A8322A;border-radius:10px;display:grid;grid-template-columns:1fr 1fr;align-items:center;justify-items:center;color:#A8322A;font-size:84px;line-height:1;transform:rotate(-6deg);opacity:.92"><span>嘉</span><span>定</span></div>
+</section>
+
+<!-- ============ A1 ============ -->
+<section class="scene" id="s-a1" data-time="Appendix A1" data-place="Compared with DID" data-chap="Appendix A1 · Spatial RD and difference-in-differences" data-sky="paper">
+  <div class="apx">
+    <div class="kicker rv d1">Appendix A1 · Link to the previous session</div>
+    <h2 class="rv d2" style="margin-top:12px;font-size:46px">Card &amp; Krueger used <em>a river</em>. Dell used <em>a historical border</em>.</h2>
+  </div>
+  <div class="card rv d3" style="position:absolute;left:120px;top:250px;width:1360px;height:550px;padding:22px 28px"><table class="qt" id="a1Tab"></table></div>
+</section>
+
+<!-- ============ A2 ============ -->
+<section class="scene" id="s-a2" data-time="Appendix A2" data-place="Replication package" data-chap="Appendix A2 · The data and code package" data-sky="paper">
+  <div class="apx">
+    <div class="kicker rv d1">Appendix A2 · 15122_Data_and_Programs.zip</div>
+    <h2 class="rv d2" style="margin-top:12px;font-size:46px">Which parts <em>run on their own</em>, and which need purchased data?</h2>
+  </div>
+  <div class="card rv d3" style="position:absolute;left:120px;top:240px;width:860px;height:560px;padding:20px 24px"><table class="qt" id="a2Tab"></table></div>
+  <div class="board rv d4" style="left:1010px;top:240px;width:470px;height:560px;padding:30px 32px">
+    <div class="chalknote">Notes from the README</div>
+    <div class="chalk" style="margin-top:10px;font-size:19px">VHLSS data must be purchased from the General Statistics Office. Files that use VHLSS run only with these data.</div>
+    <div class="chalknote" style="margin-top:20px">Suggested order for practice</div>
+    <ol style="margin-top:8px;padding-left:22px;font:400 19px/1.5 var(--sans);color:#EDE3CE;display:flex;flex-direction:column;gap:8px">
+      <li>Table II: geographic balance, grid-cell units, the easiest specification to read.</li>
+      <li>Table VI column 1: PAAS income, 0.238.</li>
+      <li>Table VII: civil society from HES.</li>
+      <li>Table III: once VHLSS is merged.</li>
+    </ol>
+    <div class="chalk" style="margin-top:14px;font-size:17px;color:#E2C06A">Replication result: 79/79 coefficients match the published paper. Largest discrepancy 0.0005; N and number of clusters match exactly. The VHLSS merge key file commune_names*.csv is not in the package.</div>
+  </div>
+</section>
+
+<!-- ============ A3 ============ -->
+<section class="scene" id="s-a3" data-time="Appendix A3" data-place="Stata" data-chap="Appendix A3 · Equation (1) in Stata" data-sky="paper">
+  <div class="apx">
+    <div class="kicker rv d1">Appendix A3</div>
+    <h2 class="rv d2" style="margin-top:12px;font-size:46px">Equation (1) in the original code</h2>
+  </div>
+  <div class="rv d3" style="position:absolute;left:120px;top:220px;width:880px">
+<pre class="code"><span class="c">* From rd_reg.do:5 in package 15122</span>
+keep if abs(dist1698) &lt;= 25        <span class="c">// 25 km bandwidth</span>
+reg y treat1698 x y saigon i.seg25 [aw=oweight], ///
+    vce(cluster clusterid)
+
+<span class="c">* treat1698: Dai Viet side (= DaiViet)</span>
+<span class="c">* x, y     : longitude, latitude (linear polynomial)</span>
+<span class="c">* saigon   : distance to HCMC</span>
+<span class="c">* i.seg25  : 25 km border segment FE</span>
+<span class="c">* oweight  : triangular kernel weight</span>
+<span class="c">*            (in the code, not mentioned in the paper)</span>
+
+<span class="c">* Table III adds children 0–4, 5–14, adults, i.year</span>
+<span class="c">* Table IX column (14): abs(dist1698) &lt; 100</span>
+<span class="c">* Tables II, V, IX-14: one observation per cluster,</span>
+<span class="c">*   so clustered SEs equal robust SEs</span></pre>
+  </div>
+  <div class="card apcard sm rv d4" style="position:absolute;left:1030px;top:220px;width:450px;height:580px">
+    <h3>Checks when running</h3>
+    <p>Table III column (1): <b>0.338</b> (0.051), N = 4,312, 450 clusters.</p>
+    <p>Table III column (2): <b>0.263</b> (0.058).</p>
+    <p>Table II column (5), rice: <b>0.371</b> (0.611), N = 119.</p>
+    <p>Table VI column (1), PAAS income: <b>0.238</b> (0.043), N = 18,273, 220 clusters.</p>
+    <p style="color:var(--ink3)">Differences from the published paper: triangular kernel weights; LCA computed with poLCA (EM algorithm, not Bayesian) without a fixed seed; the unit in Table V is the commune.</p>
+    <p style="color:var(--ink3)">Exercise: rerun column (1) with bandwidths of 10, 50 and 100 km and redraw Figure 2.</p>
+  </div>
+</section>
+
+</div>
+
+<script>
+{
+/* ================= HELPERS ================= */
+const NS="http://www.w3.org/2000/svg";
+const el=(tag,attrs={},parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e};
+const tx=(p,x,y,str,a={})=>{const t=el("text",Object.assign({x,y},a),p);t.textContent=str;return t};
+const C={son:"#A8322A",cham:"#2F4A7A",vang:"#B8913A",lua:"#4F6B32",ink:"#1E1A16",ink2:"#3E3730",ink3:"#6A6157",grid:"rgba(30,26,22,.1)",sonl:"#E2A595",chaml:"#9DAECB",vangl:"#E2C06A",paper:"#F4ECDA"};
+const vn=(v,d=2)=>{let s=Math.abs(v).toFixed(d);let [a,b]=s.split(".");a=a.replace(/\B(?=(\d{3})+(?!\d))/g,",");return (v<0?"−":"")+a+(b?"."+b:"")};
+const sg=(v,d=2)=>(v>0?"+":"")+vn(v,d);
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const clear=s=>{while(s.firstChild)s.removeChild(s.firstChild)};
+function segInit(id,fn){const seg=document.getElementById(id);seg.querySelectorAll("button").forEach(b=>b.onclick=e=>{e.stopPropagation();seg.querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on");fn(b.dataset.m)});return seg}
+function segReset(id,val){document.querySelectorAll("#"+id+" button").forEach(b=>b.classList.toggle("on",b.dataset.m===val))}
+const ENTER={};
+function arrowDefs(s,id,col){const df=el("defs",{},s);const mk=el("marker",{id,viewBox:"0 0 10 10",refX:8,refY:5,markerWidth:7,markerHeight:7,orient:"auto"},df);el("path",{d:"M0 0 L10 5 L0 10z",fill:col},mk)}
+const sigOf=(e,s)=>{const t=Math.abs(e/s);return t>=1.96?2:t>=1.645?1:0};
+
+/* ================= STAGE ================= */
+const stage=document.getElementById("stage");
+function fit(){const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`translate(-50%,-50%) scale(${s})`}
+fit();addEventListener("resize",fit);
+const SKIES={
+  paper:"radial-gradient(120% 90% at 30% 10%,#F6EEDC 0%,#EEE4CF 55%,#E5D7BA 100%)",
+  paper2:"radial-gradient(120% 90% at 70% 0%,#F3E8D1 0%,#EADCC0 60%,#DFCDAA 100%)",
+  lacquer:"radial-gradient(110% 90% at 25% 15%,#3A2318 0%,#1E140E 50%,#100A07 100%)",
+  night:"radial-gradient(120% 100% at 70% 20%,#2C1A12 0%,#160E0A 55%,#0B0705 100%)"
+};
+let skyTop="A";
+function setSky(name){const a=document.getElementById("skyA"),b=document.getElementById("skyB");
+  const next=skyTop==="A"?b:a,cur=skyTop==="A"?a:b;next.style.background=SKIES[name];next.style.opacity=1;cur.style.opacity=0;skyTop=skyTop==="A"?"B":"A";
+  document.body.classList.toggle("night",["lacquer","night"].includes(name))}
+
+/* floating gold leaf */
+const cv=document.getElementById("leaf"),cx=cv.getContext("2d");const P=[];
+function rs(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio}rs();addEventListener("resize",rs);
+for(let i=0;i<34;i++)P.push({x:Math.random(),y:Math.random(),s:2+Math.random()*4,v:.0001+Math.random()*.00025,w:Math.random()*6.28,r:Math.random()*6.28,vr:(Math.random()-.5)*.02,a:.3+Math.random()*.5});
+(function loop(){cx.clearRect(0,0,cv.width,cv.height);const night=document.body.classList.contains("night"),d=devicePixelRatio;
+  for(const p of P){p.y+=p.v;p.w+=.006;p.r+=p.vr;p.x+=Math.sin(p.w)*.0003;if(p.y>1.03){p.y=-.03;p.x=Math.random()}
+    cx.save();cx.translate(p.x*cv.width,p.y*cv.height);cx.rotate(p.r);cx.scale(1,.55+.45*Math.abs(Math.sin(p.w*2)));
+    cx.fillStyle=night?`rgba(226,192,106,${p.a*.75})`:`rgba(184,145,58,${p.a*.28})`;cx.fillRect(-p.s*d/2,-p.s*d/2,p.s*d,p.s*d);cx.restore()}
+  requestAnimationFrame(loop)})();
+
+const tip=document.getElementById("tip");
+function showTip(html,e){tip.innerHTML=html;tip.classList.add("show");let x=e.clientX+18,y=e.clientY+18;const w=tip.offsetWidth,h=tip.offsetHeight;
+  if(x+w>innerWidth-12)x=e.clientX-w-18;if(y+h>innerHeight-12)y=e.clientY-h-18;tip.style.left=x+"px";tip.style.top=y+"px"}
+document.addEventListener("mousemove",e=>{const t=e.target.closest&&e.target.closest("[data-tip]");
+  if(t&&t.closest(".scene.active"))showTip(t.dataset.tip,e);else tip.classList.remove("show")});
+
+function vgrid(s,X,ticks,y1,y2,fmt,fs=16){ticks.forEach(v=>{el("line",{x1:X(v),x2:X(v),y1,y2,stroke:v===0?"rgba(30,26,22,.5)":C.grid,"stroke-width":v===0?2:1},s);tx(s,X(v),y2+26,fmt(v),{"text-anchor":"middle","font-size":fs,fill:C.ink3})})}
+function hgrid(s,Y,ticks,x1,x2,fmt,fs=16){ticks.forEach(v=>{el("line",{x1,x2,y1:Y(v),y2:Y(v),stroke:v===0?"rgba(30,26,22,.5)":C.grid,"stroke-width":v===0?2:1},s);tx(s,x1-10,Y(v)+6,fmt(v),{"text-anchor":"end","font-size":fs,fill:C.ink3})})}
+
+/* Forest plot: rows [label, est, se, extra-tip, colour?] */
+function forest(s,rows,o){const L=o.L||330,R=o.R||800,T=o.T||60,rh=o.rh||34,lo=o.lo,hi=o.hi,X=v=>L+(v-lo)/(hi-lo)*(R-L);
+  const B=T+rows.length*rh;
+  vgrid(s,X,o.ticks,T-10,B,o.fmt||(v=>vn(v,1)),15);
+  if(o.ref!=null){el("line",{x1:X(o.ref),x2:X(o.ref),y1:T-10,y2:B,stroke:C.son,"stroke-width":2,"stroke-dasharray":"6 6"},s)}
+  rows.forEach((r,i)=>{const y=T+i*rh+rh/2,col=r[4]||C.son,sig=sigOf(r[1],r[2]);
+    const g=el("g",{"data-tip":`<div class='tt'>${r[0]}</div>Coefficient <b>${vn(r[1],3)}</b> (SE ${vn(r[2],3)})${r[3]?"<br>"+r[3]:""}`},s);
+    el("rect",{x:0,y:y-rh/2,width:R+20,height:rh,fill:i%2?"rgba(30,26,22,.03)":"transparent"},g);
+    tx(g,L-16,y+6,r[0],{"text-anchor":"end","font-size":o.fs||16.5,fill:sig?C.ink:C.ink3,"font-weight":sig===2?600:400});
+    const a=Math.max(lo,r[1]-1.96*r[2]),b=Math.min(hi,r[1]+1.96*r[2]);
+    el("line",{x1:X(a),x2:X(b),y1:y,y2:y,stroke:col,"stroke-width":4,"stroke-linecap":"round",opacity:sig?1:.5,class:"growx",style:`animation-delay:${.1+i*.04}s`},g);
+    if(r[1]-1.96*r[2]<lo)el("path",{d:`M${X(lo)+10} ${y-7} L${X(lo)} ${y} L${X(lo)+10} ${y+7}`,stroke:col,"stroke-width":3,fill:"none"},g);
+    if(r[1]+1.96*r[2]>hi)el("path",{d:`M${X(hi)-10} ${y-7} L${X(hi)} ${y} L${X(hi)-10} ${y+7}`,stroke:col,"stroke-width":3,fill:"none"},g);
+    el("circle",{cx:X(Math.max(lo,Math.min(hi,r[1]))),cy:y,r:8,fill:sig===2?col:sig===1?"url(#half"+(col===C.son?"S":"C")+")":"#fff",stroke:col,"stroke-width":3,class:"fadein",style:`animation-delay:${.3+i*.04}s`},g)});
+  return {X,B}}
+function halfDefs(s){const df=el("defs",{},s);[["S",C.son],["C",C.cham]].forEach(([k,c])=>{const lg=el("linearGradient",{id:"half"+k,x1:0,x2:1,y1:0,y2:0},df);el("stop",{offset:"50%","stop-color":c},lg);el("stop",{offset:"50%","stop-color":"#fff"},lg)})}
+
+/* ================= TITLE ================= */
+(function(){const s=document.getElementById("titleSvg");
+  const g=el("g",{},s);
+  el("rect",{x:20,y:20,width:520,height:580,rx:16,fill:"#1A120D",stroke:"#E2C06A","stroke-width":2,opacity:.95},g);
+  el("rect",{x:34,y:34,width:492,height:552,rx:10,fill:"none",stroke:"rgba(226,192,106,.35)","stroke-width":1},g);
+  // land: east (Dai Viet 1698) and west (Khmer → 1830s)
+  el("path",{d:"M300 70 C 420 60 500 110 505 210 C 510 300 470 380 420 440 L 330 300 C 320 220 310 150 300 70Z",fill:"#A8322A",opacity:.92},g);
+  el("path",{d:"M300 70 C 310 150 320 220 330 300 L 420 440 C 360 500 280 540 190 545 C 120 548 70 500 75 420 C 80 330 140 230 200 160 C 230 120 260 85 300 70Z",fill:"#2F4A7A",opacity:.92},g);
+  // rivers
+  el("path",{d:"M100 250 C 170 330 230 420 300 520",stroke:"rgba(226,192,106,.45)","stroke-width":3,fill:"none"},g);
+  el("path",{d:"M90 330 C 150 400 190 470 230 540",stroke:"rgba(226,192,106,.45)","stroke-width":3,fill:"none"},g);
+  el("path",{d:"M470 120 C 430 220 400 320 450 410",stroke:"rgba(226,192,106,.45)","stroke-width":3,fill:"none"},g);
+  // boundary
+  el("path",{d:"M300 70 C 310 150 320 220 330 300 L 420 440",stroke:"#E2C06A","stroke-width":5,fill:"none",class:"drawline"},g);
+  tx(g,345,250,"1698",{"font-size":30,"font-family":"Noto Serif, serif","font-weight":800,fill:"#F3EAD6"});
+  tx(g,440,205,"Dai Viet",{"font-size":22,"font-family":"Noto Serif, serif","font-weight":700,fill:"#F3EAD6","text-anchor":"middle"});
+  tx(g,170,400,"Khmer",{"font-size":22,"font-family":"Noto Serif, serif","font-weight":700,fill:"#F3EAD6","text-anchor":"middle"});
+  tx(g,170,428,"provinces from the 1830s",{"font-size":15,fill:"#D2C6AE","text-anchor":"middle"});
+  el("circle",{cx:372,cy:322,r:7,fill:"#F3EAD6"},g);tx(g,388,328,"Saigon",{"font-size":15,fill:"#F3EAD6"});
+  // seal 大越
+  const st=el("g",{transform:"translate(470 520) rotate(-8)",class:"fadein",style:"animation-delay:1.6s"},s);
+  el("rect",{x:-64,y:-64,width:128,height:128,rx:8,fill:"#A8322A"},st);
+  el("rect",{x:-56,y:-56,width:112,height:112,rx:4,fill:"none",stroke:"#F3EAD6","stroke-width":3},st);
+  tx(st,0,-10,"大",{"text-anchor":"middle","font-size":50,"font-family":"Noto Serif TC, serif","font-weight":700,fill:"#F3EAD6"});
+  tx(st,0,48,"越",{"text-anchor":"middle","font-size":50,"font-family":"Noto Serif TC, serif","font-weight":700,fill:"#F3EAD6"});
+})();
+
+/* ================= HOOK: SOUTHWARD EXPANSION STRIP ================= */
+(function(){const s=document.getElementById("hookSvg"),msg=document.getElementById("hookMsg"),seg=document.getElementById("hookSeg");
+  const ST=[["1069","Bo Chinh, Dia Ly, Ma Linh"],["1306","Huyen Tran marriage"],["1471","Quang Nam annexed"],["1611","Phu Yen founded"],["1653","Po Nraup defeated"],["1693","Champa collapses"],["1698","Gia Dinh founded"],["1833","Minh Mang provinces"]];
+  // bands along an S ribbon, top = north
+  const Y0=40,H=560,n=ST.length+1;const bandH=[150,40,70,60,50,50,45,55,40];
+  const xs=y=>190+80*Math.sin((y-40)/560*Math.PI*1.4+0.3);
+  const bands=[];let yy=Y0;
+  bandH.forEach((h,i)=>{const y1=yy,y2=yy+h;yy=y2;
+    const w1=i===0?130:i<6?52:95,w2=i===0?95:i<6?52:120;
+    const pts=[];for(let k=0;k<=6;k++){const y=y1+(y2-y1)*k/6;const w=w1+(w2-w1)*k/6;pts.push([xs(y)-w,y])}
+    for(let k=6;k>=0;k--){const y=y1+(y2-y1)*k/6;const w=w1+(w2-w1)*k/6;pts.push([xs(y)+w*(i>=6?.9:1),y])}
+    const p=el("path",{d:"M"+pts.map(q=>q.join(" ")).join(" L")+"Z",fill:"#D9CDB3",stroke:"#F4ECDA","stroke-width":2,style:"transition:fill .7s"},s);
+    bands.push({p,y1,y2})});
+  const lab=[];
+  ST.forEach((st,i)=>{const b=bands[i+1],y=(b.y1+b.y2)/2;
+    const t=tx(s,420,y+6,st[0]+" · "+st[1],{"font-size":15.5,fill:C.ink3,style:"transition:fill .5s"});
+    el("line",{x1:xs(y)+60,x2:412,y1:y,y2:y,stroke:"rgba(30,26,22,.18)"},s);lab.push(t)});
+  tx(s,xs(115),118,"Dai Viet heartland",{"text-anchor":"middle","font-size":17,fill:"#F4ECDA","font-weight":600});
+  ST.forEach((st,i)=>{const b=document.createElement("button");b.textContent=st[0];b.dataset.m=String(i);b.style.padding="12px 11px";b.style.fontSize="18px";seg.appendChild(b)});
+  function set(m){m=+m;bands.forEach((b,i)=>{let f="#D9CDB3";if(i===0||i<=m+1&&i<=6)f=C.son;if(i===7&&m>=6)f="#7A1F18";if(i===8&&m>=7)f=C.cham;if(i>m+1)f="#D9CDB3";if(i===0)f="#5A1A14";b.p.setAttribute("fill",f)});
+    lab.forEach((t,i)=>{t.setAttribute("fill",i<=m?C.ink:C.ink3);t.setAttribute("font-weight",i===6||i===7?(i<=m?700:400):(i===m?600:400))});
+    msg.innerHTML=m<6?`By ${ST[m][0]}: ${ST[m][1]}. Most new territory came from <b>Champa</b>, first as military plantations, later converted into villages with the same rights and duties as the old lands.`:m===6?"1698: Gia Dinh is organized into <b>Dai Viet villages</b>. This land had been part of the Khmer periphery.":"1833: the rest of the Khmer periphery becomes Vietnamese provinces. About 30 years later, the French arrive. <b>The border between these two milestones is the border in the paper.</b>";}
+  segInit("hookSeg",set);ENTER["s-hook"]=()=>{segReset("hookSeg","7");set("7")};
+})();
+
+/* ================= RQ: TWO STATE MODELS ================= */
+(function(){const s=document.getElementById("rqSvg"),msg=document.getElementById("rqMsg");
+  function node(x,y,w,h,t,sub,fill,col,tipT){const g=el("g",tipT?{"data-tip":tipT}:{},s);el("rect",{x:x-w/2,y,width:w,height:h,rx:12,fill,stroke:col,"stroke-width":2.5},g);tx(g,x,y+(sub?30:h/2+7),t,{"text-anchor":"middle","font-size":20,"font-weight":700,fill:C.ink});if(sub)tx(g,x,y+56,sub,{"text-anchor":"middle","font-size":15.5,fill:C.ink2});return g}
+  function arr(x1,y1,x2,y2,lab,col){el("path",{d:`M${x1} ${y1} L${x2} ${y2}`,stroke:col,"stroke-width":3,"marker-end":"url(#qa)"},s);if(lab)tx(s,(x1+x2)/2+10,(y1+y2)/2+5,lab,{"font-size":15,fill:col,"font-weight":600})}
+  function draw(m){clear(s);arrowDefs(s,"qa",m==="dv"?C.son:C.cham);
+    if(m==="dv"){tx(s,20,36,"Dai Viet · Sinicized model",{"font-size":22,fill:C.son,"font-weight":700});
+      node(320,70,360,70,"Imperial court","bureaucracy, uniform laws","#F5DDD3",C.son,"<div class='tt'>Centralized state</div>An impersonal bureaucracy under the court; uniform territorial administration (Lieberman 2003).");
+      arr(320,140,320,210,"tax and troop quotas per village",C.son);
+      node(320,215,420,82,"Village","village council elected by men since 1461","#F5DDD3",C.son,"<div class='tt'>Basic administrative unit</div>The village allocates taxes and conscripts, keeps population and land registers, and organizes public works.");
+      arr(320,297,320,370,"",C.son);
+      const ac=["allocate taxes","keep registers","dikes and roads"];ac.forEach((a,i)=>{const x=140+i*180;el("rect",{x:x-80,y:375,width:160,height:54,rx:10,fill:"#FCF8EE",stroke:C.sonl,"stroke-width":2},s);tx(s,x,408,a,{"text-anchor":"middle","font-size":16,fill:C.ink2})});
+      for(let i=0;i<9;i++){const x=110+i*52;el("circle",{cx:x,cy:500,r:15,fill:C.son,opacity:.85},s)}
+      el("path",{d:"M100 540 L540 540",stroke:C.son,"stroke-width":2,"stroke-dasharray":"5 5"},s);
+      tx(s,320,580,"Villagers must work together on common tasks",{"text-anchor":"middle","font-size":19,fill:C.son,"font-weight":700});
+      tx(s,320,612,"Horizontal ties among households",{"text-anchor":"middle","font-size":16,fill:C.ink3});
+      msg.innerHTML="The court assigns quotas to <b>the whole village</b>, not to individual households. The village elects its own council, divides its own burdens, keeps its own records. To meet their obligations, villagers have to cooperate.";
+    }else{tx(s,20,36,"Khmer · Indianized model, patron–client ties",{"font-size":22,fill:C.cham,"font-weight":700});
+      node(320,70,320,70,"King and court","rule through personal ties","#DFE5F0",C.cham,"<div class='tt'>Fragmented state</div>Weak control of the periphery; provinces were nearly autonomous (Woodside 1971, Tarling 1999).");
+      arr(320,140,200,205,"",C.cham);arr(320,140,440,205,"",C.cham);
+      node(200,210,200,70,"Large landholder","patron","#DFE5F0",C.cham,"<div class='tt'>Appointment by connection</div>Land and offices allocated through personal ties; tribute collected through the temple system.");node(440,210,200,70,"Large landholder","patron","#DFE5F0",C.cham);
+      [[200,[100,160,220,280]],[440,[360,420,480,540]]].forEach(([px,xs])=>xs.forEach(x=>{el("line",{x1:px,y1:280,x2:x,y2:420,stroke:C.chaml,"stroke-width":2},s);el("circle",{cx:x,cy:440,r:15,fill:C.cham,opacity:.85},s)}));
+      tx(s,320,520,"Each household tied vertically to its patron",{"text-anchor":"middle","font-size":19,fill:C.cham,"font-weight":700});
+      tx(s,320,552,"The village is not an administrative unit",{"text-anchor":"middle","font-size":16,fill:C.ink3});
+      msg.innerHTML="Peasants pay tribute to a landholder in exchange for protection. The landholder in turn links to a higher patron. Ties are <b>vertical and personal</b>. The village plays no organizing role.";}}
+  segInit("rqSeg",draw);ENTER["s-rq"]=()=>{segReset("rqSeg","dv");draw("dv")};
+})();
+
+/* ================= WHY ================= */
+(function(){const s=document.getElementById("whySvg"),msg=document.getElementById("whyMsg");
+  const V=[[340,165,"Central state"],[110,520,"Markets"],[570,520,"Village cooperation"]];
+  function draw(m){clear(s);
+    tx(s,20,36,"Three sources of growth",{"font-size":21,fill:C.ink,"font-weight":700});
+    el("path",{d:`M${V[0][0]} ${V[0][1]} L${V[1][0]} ${V[1][1]} L${V[2][0]} ${V[2][1]}Z`,fill:"none",stroke:"rgba(30,26,22,.18)","stroke-width":3},s);
+    V.forEach(([x,y,t],i)=>{const hot=(m==="a"&&i<2)||(m==="c"&&i===2)||(m==="b");const col=i===2?C.son:C.cham;
+      el("circle",{cx:x,cy:y,r:72,fill:hot?(i===2?"#F5DDD3":"#DFE5F0"):"#EFE7D6",stroke:hot?col:"rgba(30,26,22,.2)","stroke-width":hot?4:2,class:"fadein"},s);
+      const w=t.split(" ");tx(s,x,y-(w.length>2?8:-6),w.slice(0,2).join(" "),{"text-anchor":"middle","font-size":19,"font-weight":700,fill:hot?col:C.ink3});if(w.length>2)tx(s,x,y+18,w.slice(2).join(" "),{"text-anchor":"middle","font-size":19,"font-weight":700,fill:hot?col:C.ink3})});
+    if(m==="a"){const HL={stroke:"#F7F1E4","stroke-width":7,"paint-order":"stroke","stroke-linejoin":"round"};tx(s,340,392,"Markets or government?",Object.assign({"text-anchor":"middle","font-size":22,fill:C.cham,"font-weight":700},HL));tx(s,340,422,"World Bank 1993, Wade 1990, Amsden 1992, Rodrik 1995",Object.assign({"text-anchor":"middle","font-size":15,fill:C.ink3},HL));tx(s,570,640,"almost absent",{"text-anchor":"middle","font-size":16,fill:C.ink3})}
+    if(m==="b"){el("path",{d:"M372 232 L540 455",stroke:C.son,"stroke-width":5,"stroke-dasharray":"12 8"},s);
+      el("g",{},s);tx(s,520,300,"crowds out",{"font-size":26,fill:C.son,"font-weight":800});tx(s,520,328,"(crowd out)",{"font-size":16,fill:C.ink3});
+      tx(s,340,630,"A strong state replaces and controls civil organizations",{"text-anchor":"middle","font-size":17,fill:C.ink2})}
+    if(m==="c"){arrowDefs(s,"wa",C.lua);el("path",{d:"M385 232 C 470 290 520 370 545 440",stroke:C.lua,"stroke-width":5,fill:"none","marker-end":"url(#wa)",class:"drawline"},s);
+      tx(s,505,290,"foster",{"font-size":26,fill:C.lua,"font-weight":800});tx(s,505,318,"(crowd in)",{"font-size":16,fill:C.ink3});
+      tx(s,340,630,"when the state gives villages an institutional role",{"text-anchor":"middle","font-size":17,fill:C.ink2})}
+    msg.innerHTML=m==="a"?"The big debate on the East Asian miracle turns on two axes: <b>markets</b> or <b>central government policy</b>. A third axis, the capacity for local cooperation, hardly appears.":m==="b"?"Putnam (1994) and Fukuyama (1995): a strong, bureaucratic state <b>crowds out</b> civil society. The argument rests mainly on qualitative evidence, such as the Norman state in southern Italy.":"Hypothesis of the paper: the Dai Viet state was strong but delegated tasks to villages, and so <b>cultivated</b> habits of cooperation. These habits survived after the state disappeared. If true, the effect of the state on civil society depends on <b>how</b> the state is organized, not only on its strength."}
+  segInit("whySeg",draw);ENTER["s-why"]=()=>{segReset("whySeg","a");draw("a")};
+})();
+
+/* ================= D1: COMPARISONS ================= */
+(function(){const tab=document.getElementById("d1Tab"),msg=document.getElementById("d1Msg");
+  // states: 2=differ,1=may differ,0=same/controlled
+  const R=[["Political regime 1954–1975 (socialist North, RVN South)",[2,0,0]],
+    ["Colonial institutions (Tonkin protectorate, Cochinchina direct rule)",[2,0,0]],
+    ["Climate, soils, rice suitability",[2,1,0]],
+    ["Distance to large cities and seaports",[2,2,0]],
+    ["Initial ethnic composition",[2,1,0]],
+    ["Time under Dai Viet village administration",[2,2,2]]];
+  const S=[["<span class='n'>✗ differ</span>"],["<span class='m'>~ may differ</span>"],["<span class='y'>✓ same</span>"]];
+  const lab=x=>x===2?S[0]:x===1?S[1]:S[2];
+  const M=["North and South differ in almost everything. The income gap does not reveal which part comes from village institutions.",
+    "Within the South, politics and colonial institutions are the same. But the Gia Dinh area is closer to Saigon, and the Mekong Delta has different soils. Table III column (12) gives a coefficient of 0.346, close to the main result, but the paper states that this estimate <b>is not causally identified</b>.",
+    "Within 25 km of the border, geography is balanced (Table II), distance to HCMC is controlled for, and Vietnamese and Ma people lived on both sides. <b>Only one difference remains: time under Dai Viet village administration.</b>"];
+  function draw(m){m=+m;tab.innerHTML=R.map((r,i)=>`<tr class="${i===5?"tr":""}"><td>${i===5?"<b>"+r[0]+"</b><br><span style='font-size:15px;color:#6A6157'>the quantity of interest</span>":r[0]}</td><td>${i===5?"<span class='n'>✗ differ</span>":lab(r[1][m])}</td></tr>`).join("");msg.innerHTML=M[m]}
+  segInit("d1Seg",draw);ENTER["s-d1"]=()=>{segReset("d1Seg","0");draw("0")};
+})();
+
+const MAPD={"provs":[{"n":"Dak Nong","g":"old","d":"M154.8,-160.8L158.5,-165.7L164.0,-168.7L165.6,-170.7L170.2,-184.9L170.2,-187.5L169.5,-189.0L171.0,-192.8L171.2,-199.0L204.9,-199.0L205.0,-198.2L209.0,-195.3L208.9,-192.2L216.1,-189.3L219.3,-186.5L218.8,-184.3L216.3,-180.6L214.8,-181.4L213.0,-180.9L211.6,-179.7L211.0,-178.0L211.2,-175.6L212.3,-171.8L215.1,-167.5L216.4,-166.6L223.8,-164.8L225.0,-163.0L227.1,-161.9L229.8,-157.1L232.8,-154.9L232.9,-153.7L231.2,-148.5L229.1,-148.2L224.6,-148.9L220.2,-146.1L218.5,-146.6L217.0,-141.6L217.1,-139.8L220.7,-137.2L221.2,-133.5L224.9,-129.6L225.7,-127.5L228.3,-126.1L228.8,-124.1L228.4,-119.3L227.4,-116.2L225.3,-113.0L221.4,-109.0L218.5,-107.2L215.5,-110.0L209.4,-109.8L208.1,-111.7L208.1,-115.4L207.0,-116.9L203.9,-117.6L193.7,-116.1L190.9,-118.3L189.8,-122.3L187.9,-122.7L185.1,-122.0L183.2,-118.7L177.4,-113.4L171.0,-109.1L164.3,-107.6L161.4,-105.5L157.8,-104.4L152.0,-105.2L153.1,-110.3L150.2,-116.2L148.7,-123.6L145.4,-127.9L139.2,-132.1L137.6,-134.9L136.4,-139.9L134.3,-167.0L139.5,-168.7L144.4,-169.1L146.9,-167.5L150.2,-162.5L152.3,-160.6L154.8,-160.8Z"},{"n":"Cambodia","g":"foreign","d":"M171.2,-199.0L171.0,-192.8L169.5,-189.0L170.2,-187.5L170.2,-184.9L165.6,-170.7L164.0,-168.7L158.5,-165.7L154.8,-160.8L152.3,-160.6L150.2,-162.5L146.9,-167.5L144.4,-169.1L139.5,-168.7L132.5,-166.5L126.0,-163.3L122.1,-158.3L117.8,-155.1L106.9,-143.4L104.3,-141.6L100.2,-140.1L96.1,-139.6L86.4,-140.1L85.8,-145.7L86.2,-154.1L83.3,-158.9L80.1,-162.0L77.4,-163.6L68.7,-165.9L65.3,-167.5L64.4,-168.4L62.5,-174.3L60.4,-178.3L57.4,-180.9L41.0,-189.8L40.1,-195.3L40.8,-199.0L171.2,-199.0Z"},{"n":"Dak Lak","g":"old","d":"M240.6,-150.9L234.9,-151.6L231.6,-149.5L232.8,-154.9L229.8,-157.1L227.1,-161.9L225.0,-163.0L223.8,-164.8L216.4,-166.6L215.1,-167.5L212.3,-171.8L211.0,-178.0L211.6,-179.7L213.0,-180.9L214.8,-181.4L216.3,-180.6L218.8,-184.3L219.3,-186.5L216.1,-189.3L208.9,-192.2L209.0,-195.3L205.0,-198.2L204.9,-199.0L240.6,-199.0L240.6,-150.9Z"},{"n":"Binh Phuoc","g":"kh","d":"M100.2,-140.1L104.3,-141.6L106.9,-143.4L117.8,-155.1L122.1,-158.3L126.0,-163.3L134.3,-167.0L136.4,-139.9L137.6,-134.9L139.2,-132.1L145.4,-127.9L148.7,-123.6L150.2,-116.2L153.1,-110.3L152.0,-105.2L145.2,-101.5L142.6,-98.7L140.5,-94.5L140.1,-91.5L142.5,-88.0L143.1,-84.7L134.9,-80.5L124.7,-77.3L120.8,-74.7L119.2,-71.5L118.1,-66.6L114.4,-61.3L109.5,-56.8L108.0,-54.7L105.5,-53.5L102.0,-53.6L86.5,-59.2L85.0,-59.2L82.4,-56.6L78.5,-56.0L78.0,-56.6L79.3,-59.4L77.2,-61.8L76.1,-62.0L75.3,-61.6L74.1,-58.1L72.9,-57.4L69.8,-57.5L69.1,-59.8L67.3,-63.0L67.7,-69.8L62.6,-73.7L57.4,-75.4L55.4,-79.4L50.8,-83.3L53.5,-84.2L53.3,-87.6L51.5,-94.4L50.3,-96.1L47.5,-97.1L43.6,-104.6L43.5,-106.4L45.7,-110.9L46.1,-114.7L48.0,-117.6L47.4,-120.3L43.1,-129.3L48.3,-129.9L50.4,-127.5L51.8,-127.4L55.2,-129.7L60.4,-129.7L69.8,-128.4L69.0,-130.0L74.4,-128.8L76.7,-129.5L78.9,-132.3L80.1,-135.9L81.9,-138.5L84.4,-140.0L96.1,-139.6L100.2,-140.1Z"},{"n":"Cambodia","g":"foreign","d":"M84.4,-140.0L81.9,-138.5L80.1,-135.9L78.9,-132.3L76.7,-129.5L74.4,-128.8L69.0,-130.0L69.8,-128.4L60.4,-129.7L55.2,-129.7L51.8,-127.4L50.4,-127.5L49.3,-129.2L46.9,-130.1L34.9,-127.1L30.2,-127.6L26.3,-126.3L25.4,-126.4L24.2,-127.7L19.1,-127.7L17.8,-128.2L17.9,-129.8L19.9,-132.7L18.1,-136.2L16.9,-137.8L12.6,-140.4L9.8,-140.9L6.2,-142.8L7.3,-145.3L6.8,-147.2L5.5,-149.0L2.7,-149.6L1.6,-152.4L-2.9,-155.2L-10.8,-157.4L-16.9,-155.9L-18.5,-160.8L-27.3,-161.9L-27.1,-165.2L-24.5,-168.7L-24.0,-170.6L-25.8,-184.7L-29.4,-199.0L40.8,-199.0L40.1,-195.3L41.0,-189.8L57.4,-180.9L60.4,-178.3L62.5,-174.3L64.4,-168.4L65.3,-167.5L68.7,-165.9L77.4,-163.6L80.1,-162.0L83.3,-158.9L86.2,-153.1L85.8,-145.7L86.4,-140.1L84.4,-140.0Z"},{"n":"Tay Ninh","g":"kh","d":"M46.6,-95.3L47.5,-97.1L50.3,-96.1L51.5,-94.4L53.3,-87.6L53.5,-84.2L50.8,-83.3L47.1,-76.7L41.4,-70.5L37.9,-62.3L37.3,-55.8L37.9,-52.3L41.7,-43.8L46.1,-39.4L47.0,-35.8L45.0,-27.2L42.8,-23.2L39.8,-20.1L36.0,-23.5L33.1,-24.8L32.4,-24.6L32.3,-22.0L31.2,-20.5L22.1,-17.8L19.5,-18.1L18.6,-18.9L20.5,-19.5L19.3,-21.7L17.5,-28.0L16.3,-29.9L14.3,-31.4L12.4,-31.7L10.7,-30.7L9.5,-28.3L8.4,-30.6L1.4,-37.5L-1.2,-41.7L-2.8,-43.2L-8.7,-44.6L-10.9,-46.3L-12.4,-51.7L-17.0,-54.2L-17.1,-55.7L-13.8,-69.5L-15.7,-77.0L-15.5,-81.3L-17.3,-83.5L-21.5,-84.7L-22.9,-87.1L-22.6,-89.3L-17.4,-94.9L-15.5,-95.3L-10.3,-93.4L-7.2,-93.2L-4.9,-97.1L-1.9,-100.3L-0.9,-104.6L1.7,-107.3L12.4,-104.7L16.9,-104.6L24.5,-102.3L26.6,-101.1L30.0,-96.9L31.4,-96.7L38.7,-98.4L41.3,-97.7L45.1,-95.3L46.6,-95.3Z"},{"n":"Cambodia","g":"foreign","d":"M47.6,-97.0L46.6,-95.3L45.1,-95.3L41.3,-97.7L38.7,-98.4L31.4,-96.7L30.0,-96.9L26.6,-101.1L24.5,-102.3L16.9,-104.6L12.4,-104.7L1.7,-107.3L-0.9,-104.6L-1.9,-100.3L-4.9,-97.1L-7.2,-93.2L-10.3,-93.4L-15.5,-95.3L-17.4,-94.9L-19.6,-93.0L-18.4,-96.3L-18.2,-98.0L-19.0,-99.0L-22.9,-98.3L-25.4,-98.9L-29.8,-101.7L-32.9,-104.6L-40.8,-104.7L-59.0,-107.6L-61.5,-109.3L-64.8,-115.2L-73.3,-118.2L-76.5,-116.9L-83.7,-110.5L-92.4,-104.7L-101.4,-106.5L-103.5,-107.5L-103.6,-110.8L-101.3,-111.9L-101.2,-113.0L-106.1,-115.7L-109.4,-120.4L-111.5,-120.9L-112.0,-118.5L-114.5,-118.0L-116.6,-113.2L-117.5,-112.4L-120.4,-111.6L-124.9,-113.9L-126.1,-113.2L-126.9,-117.0L-129.2,-120.7L-124.4,-130.4L-122.8,-131.2L-119.7,-130.8L-119.0,-131.2L-120.9,-133.1L-121.3,-138.6L-123.8,-141.6L-120.1,-152.6L-121.7,-158.7L-117.6,-161.5L-112.7,-161.3L-111.5,-160.9L-109.3,-158.4L-105.9,-157.4L-98.6,-156.8L-96.3,-155.3L-91.3,-156.3L-87.6,-154.0L-87.0,-154.7L-87.2,-155.9L-91.1,-164.9L-91.3,-167.8L-94.3,-173.1L-94.3,-173.7L-91.0,-175.8L-80.4,-176.0L-77.6,-174.6L-74.9,-174.3L-72.8,-171.8L-71.4,-171.6L-69.3,-173.9L-65.6,-186.2L-60.4,-186.4L-53.8,-183.3L-47.9,-186.6L-27.1,-188.8L-24.3,-176.1L-24.0,-170.6L-24.5,-168.7L-27.1,-165.2L-27.3,-161.9L-18.5,-160.8L-16.9,-155.9L-10.8,-157.4L-2.9,-155.2L1.6,-152.4L2.7,-149.6L5.5,-149.0L6.8,-147.2L7.3,-145.3L6.2,-142.8L9.8,-140.9L12.6,-140.4L16.9,-137.8L18.1,-136.2L19.9,-132.7L17.9,-129.8L17.8,-128.2L19.1,-127.7L24.2,-127.7L25.4,-126.4L26.3,-126.3L30.2,-127.6L34.9,-127.1L43.2,-128.9L47.4,-120.3L48.0,-117.6L46.1,-114.7L45.7,-110.9L43.5,-106.4L43.6,-104.6L47.6,-97.0Z"},{"n":"Cambodia","g":"foreign","d":"M-21.5,-84.7L-16.1,-82.6L-15.4,-79.9L-15.7,-77.0L-14.0,-71.1L-13.8,-69.5L-17.1,-55.7L-17.0,-54.2L-12.4,-51.7L-10.9,-46.3L-8.7,-44.6L-2.8,-43.2L-1.2,-41.7L1.4,-37.5L8.4,-30.6L9.5,-28.3L10.7,-30.7L12.4,-31.7L14.3,-31.4L17.5,-28.0L19.3,-21.7L20.5,-19.5L19.8,-18.8L14.4,-18.7L13.4,-17.2L13.3,-13.8L16.6,-7.0L19.4,3.7L17.0,1.7L7.9,0.3L2.0,-2.2L-7.5,-10.7L-7.7,-8.9L-10.0,-4.2L-11.0,-3.1L-13.3,-3.1L-16.7,-6.1L-19.5,-13.2L-27.0,-23.8L-29.9,-24.1L-33.1,-23.2L-37.7,-20.4L-41.9,-18.9L-42.7,-20.8L-44.9,-23.1L-43.5,-29.5L-40.9,-33.5L-42.7,-41.9L-41.3,-47.6L-39.4,-50.2L-36.9,-50.4L-36.8,-50.9L-38.2,-58.4L-38.2,-67.2L-35.2,-79.1L-33.8,-82.7L-32.1,-84.1L-22.6,-86.6L-21.5,-84.7Z"},{"n":"Cambodia","g":"foreign","d":"M-19.9,-92.8L-22.6,-89.3L-22.6,-86.6L-32.8,-83.8L-35.2,-79.1L-38.2,-67.2L-38.2,-58.4L-36.8,-50.9L-36.9,-50.4L-39.4,-50.2L-41.3,-47.6L-42.7,-41.9L-40.9,-33.5L-43.5,-29.5L-45.0,-23.4L-41.9,-18.9L-57.5,-15.6L-64.5,-18.0L-70.3,-11.9L-73.5,-5.3L-74.6,-4.3L-76.2,-4.9L-81.7,-9.2L-86.5,-10.1L-88.1,-24.6L-83.5,-39.3L-78.5,-45.4L-77.6,-47.9L-80.5,-64.6L-77.1,-66.8L-77.1,-69.3L-87.6,-78.0L-93.0,-80.9L-96.8,-86.9L-97.1,-87.9L-94.3,-93.8L-95.0,-97.5L-92.1,-102.3L-92.4,-104.7L-83.7,-110.5L-76.5,-116.9L-73.3,-118.2L-64.8,-115.2L-61.5,-109.3L-59.0,-107.6L-40.8,-104.7L-32.9,-104.6L-29.8,-101.7L-25.4,-98.9L-22.9,-98.3L-19.0,-99.0L-18.2,-98.0L-18.4,-96.3L-19.9,-92.8Z"},{"n":"Long An","g":"kh","d":"M-27.0,-23.8L-19.5,-13.2L-16.7,-6.1L-13.3,-3.1L-11.0,-3.1L-10.0,-4.2L-7.7,-8.9L-7.5,-10.7L2.0,-2.2L7.9,0.3L17.0,1.7L19.4,3.7L16.6,-7.0L13.3,-13.8L13.4,-17.2L14.4,-18.7L18.6,-18.9L19.5,-18.1L22.1,-17.8L31.2,-20.5L32.3,-22.0L32.4,-24.6L34.6,-24.3L39.8,-20.1L52.2,-13.8L56.0,-9.5L57.4,-5.6L57.6,-2.8L57.1,-0.3L54.3,5.6L54.1,7.1L55.2,8.5L61.9,12.5L66.8,14.5L70.6,17.8L72.0,18.0L76.3,16.1L79.2,17.3L80.6,18.6L81.3,20.1L80.8,26.4L81.4,27.4L80.2,30.7L75.3,32.8L73.5,32.7L72.5,30.8L71.7,30.8L73.1,33.8L70.7,34.6L68.9,37.7L65.0,39.9L64.7,36.6L63.4,34.5L64.2,39.9L65.3,40.6L67.3,40.2L66.4,41.5L63.9,42.6L51.0,42.7L48.5,41.7L48.2,36.3L38.9,32.4L34.4,25.9L31.5,24.0L15.9,23.2L13.9,24.3L10.8,27.8L8.6,28.3L-4.1,27.3L-8.4,25.8L-14.7,21.2L-37.9,-0.6L-46.4,-10.5L-50.6,-13.2L-51.7,-14.7L-52.1,-16.7L-40.2,-19.2L-33.1,-23.2L-29.9,-24.1L-27.0,-23.8Z"},{"n":"Dong Thap","g":"kh","d":"M-52.1,-16.7L-51.7,-14.7L-50.6,-13.2L-46.4,-10.5L-37.9,-0.6L-14.7,21.2L-8.4,25.8L-4.1,27.3L-4.0,30.8L-5.6,35.3L-17.2,49.5L-17.6,50.4L-16.5,55.1L-23.8,51.9L-31.5,44.0L-34.3,43.0L-40.3,42.3L-47.4,38.0L-53.0,29.9L-67.0,22.2L-68.3,19.1L-68.0,15.7L-69.0,10.8L-75.9,10.8L-77.2,10.2L-78.1,6.8L-82.3,2.3L-82.9,-0.7L-85.3,-3.3L-86.5,-10.1L-81.7,-9.2L-76.2,-4.9L-74.6,-4.3L-73.5,-5.3L-70.3,-11.9L-64.5,-18.0L-57.5,-15.6L-52.1,-16.7Z"},{"n":"An Giang","g":"kh","d":"M-100.8,-16.2L-99.9,-14.3L-98.7,-12.6L-86.5,-10.1L-85.3,-3.3L-82.9,-0.7L-82.3,2.3L-78.1,6.8L-77.2,10.2L-75.9,10.8L-69.0,10.8L-68.0,15.7L-68.3,19.1L-67.0,22.2L-53.0,29.9L-48.3,37.2L-45.6,39.1L-50.9,43.9L-55.3,51.6L-55.5,54.3L-57.6,58.0L-59.1,58.5L-61.0,57.9L-62.3,58.2L-68.1,62.7L-69.1,62.6L-72.9,58.3L-74.3,57.8L-76.2,60.4L-80.3,62.5L-82.9,66.4L-121.6,46.2L-139.5,30.8L-134.1,31.5L-129.2,31.3L-125.3,29.7L-122.6,27.0L-116.9,18.7L-104.7,12.1L-102.0,9.5L-102.1,5.9L-107.7,-5.4L-108.1,-9.3L-107.4,-11.0L-104.7,-14.0L-100.8,-16.2Z"},{"n":"Cambodia","g":"foreign","d":"M-86.5,-10.1L-98.7,-12.6L-100.8,-16.2L-105.1,-13.6L-105.8,-14.7L-108.2,-20.9L-108.4,-23.2L-107.5,-26.7L-107.8,-34.6L-106.4,-40.9L-107.2,-42.6L-111.5,-45.7L-116.4,-51.5L-116.8,-59.1L-123.5,-61.2L-133.4,-59.3L-134.5,-59.5L-137.3,-61.4L-132.6,-67.6L-133.0,-68.0L-142.9,-67.9L-145.8,-69.0L-147.5,-71.4L-145.4,-89.8L-142.1,-97.6L-141.3,-102.1L-139.5,-104.6L-135.7,-107.2L-135.5,-113.1L-133.2,-119.1L-129.2,-120.7L-126.9,-117.0L-126.5,-113.6L-125.6,-113.3L-124.9,-113.9L-120.4,-111.6L-117.0,-112.6L-114.9,-117.5L-114.0,-118.4L-112.4,-118.1L-112.0,-118.5L-111.5,-120.9L-109.4,-120.4L-106.1,-115.7L-101.2,-113.0L-101.3,-111.9L-103.6,-110.8L-103.5,-107.5L-101.4,-106.5L-92.4,-104.7L-92.1,-102.3L-95.0,-97.5L-94.3,-93.8L-97.1,-87.9L-96.8,-86.9L-93.0,-80.9L-87.6,-78.0L-77.1,-69.3L-77.1,-66.8L-80.5,-64.6L-77.6,-47.9L-78.5,-45.4L-83.5,-39.3L-88.1,-24.6L-86.5,-10.1ZM-117.4,-71.6L-116.2,-74.5L-113.4,-76.9L-112.9,-83.0L-115.5,-84.5L-117.6,-96.5L-118.5,-97.1L-124.7,-97.1L-123.6,-93.6L-129.5,-93.5L-132.4,-88.3L-133.0,-83.2L-131.5,-79.7L-133.3,-72.8L-130.3,-70.2L-126.1,-70.9L-122.1,-73.9L-119.2,-71.8L-117.4,-71.6Z"},{"n":"Cambodia","g":"foreign","d":"M-105.1,-13.6L-108.1,-9.3L-107.7,-5.4L-102.1,5.9L-102.0,9.5L-104.7,12.1L-116.9,18.7L-122.6,27.0L-125.3,29.7L-129.2,31.3L-134.1,31.5L-142.1,30.5L-141.2,17.6L-143.4,15.7L-144.7,11.5L-144.5,9.7L-141.6,4.3L-137.9,0.8L-141.9,-9.9L-149.8,-11.6L-155.5,-9.8L-158.9,-11.2L-159.3,-12.1L-157.9,-17.0L-160.0,-24.9L-162.5,-26.8L-170.1,-29.2L-171.0,-30.9L-170.8,-35.5L-167.2,-34.1L-160.4,-33.4L-157.3,-31.8L-151.7,-31.8L-148.7,-32.9L-145.0,-33.2L-145.1,-38.5L-141.9,-56.2L-140.7,-58.3L-137.3,-61.4L-133.4,-59.3L-124.2,-61.2L-117.8,-59.6L-116.4,-58.5L-116.4,-51.5L-111.5,-45.7L-107.2,-42.6L-106.4,-40.9L-107.8,-34.6L-107.5,-26.7L-108.4,-23.2L-108.1,-20.4L-105.1,-13.6Z"},{"n":"Kien Giang","g":"kh","d":"M-150.3,29.5L-139.5,30.8L-121.6,46.2L-82.9,66.4L-73.9,72.8L-51.9,95.0L-51.8,101.5L-52.6,104.2L-54.2,106.8L-69.2,121.4L-69.8,123.5L-66.4,128.0L-66.5,134.1L-75.8,132.1L-77.0,132.6L-77.4,134.1L-75.4,142.0L-78.9,148.2L-76.7,152.0L-77.1,153.3L-78.7,154.2L-83.0,152.9L-106.7,140.6L-109.8,140.9L-112.7,140.4L-115.1,141.7L-118.8,141.5L-122.7,143.1L-127.5,139.9L-125.0,117.4L-121.1,104.9L-112.6,104.6L-111.9,102.7L-110.1,100.8L-103.3,95.8L-101.0,94.7L-99.9,95.5L-97.0,104.3L-97.6,93.7L-99.8,88.8L-104.7,82.4L-109.0,78.3L-111.1,77.0L-113.3,76.8L-117.6,77.8L-120.2,77.7L-123.7,75.6L-130.7,65.6L-134.3,63.4L-137.9,62.9L-141.3,63.9L-144.2,66.4L-144.8,69.1L-146.7,69.9L-147.5,72.5L-151.7,72.5L-152.2,71.5L-151.7,68.6L-153.9,65.2L-154.3,59.6L-155.3,58.1L-158.4,55.7L-159.1,57.3L-159.9,57.3L-160.1,54.2L-164.1,47.5L-162.1,46.6L-161.3,45.4L-160.7,43.2L-161.3,42.1L-162.1,42.1L-164.1,45.1L-167.3,46.6L-169.1,46.5L-168.9,43.4L-169.3,42.1L-165.8,42.2L-164.6,41.2L-158.1,31.1L-156.7,30.1L-150.3,29.5ZM-209.7,47.4L-209.4,61.0L-213.6,71.8L-215.0,77.8L-213.1,80.8L-213.9,83.1L-213.1,87.6L-217.5,85.1L-219.0,80.2L-220.5,70.9L-223.4,62.6L-225.6,59.0L-229.6,56.0L-229.6,47.8L-225.9,47.9L-223.6,44.8L-222.2,44.0L-220.5,39.6L-218.2,38.6L-209.7,47.4Z"},{"n":"Cambodia","g":"foreign","d":"M-150.3,29.5L-156.7,30.1L-158.1,31.1L-164.6,41.2L-165.8,42.2L-167.3,42.5L-169.3,42.1L-172.3,38.6L-173.9,35.7L-173.8,32.4L-176.3,27.2L-177.6,25.9L-180.0,25.0L-187.7,24.8L-189.3,27.4L-191.4,25.4L-193.5,26.2L-194.3,25.4L-196.1,27.6L-198.9,27.7L-204.5,26.2L-210.8,27.0L-224.6,23.4L-227.8,20.3L-225.0,16.3L-223.6,11.8L-224.9,-0.5L-224.1,-5.7L-224.1,-17.2L-225.0,-20.9L-219.2,-27.9L-218.1,-28.4L-214.8,-27.4L-213.2,-28.1L-208.4,-35.5L-207.6,-38.4L-206.6,-39.1L-202.9,-39.9L-198.7,-37.1L-190.0,-35.3L-173.8,-36.7L-170.8,-35.5L-171.0,-30.9L-170.1,-29.2L-162.5,-26.8L-160.0,-24.9L-157.9,-17.0L-159.1,-11.4L-155.5,-9.8L-149.8,-11.6L-141.9,-9.9L-137.9,0.8L-141.6,4.3L-144.5,9.7L-144.7,11.5L-143.4,15.7L-141.2,17.6L-142.1,30.5L-150.3,29.5Z"},{"n":"Cambodia","g":"foreign","d":"M-229.6,-88.0L-225.0,-83.9L-223.5,-83.6L-221.0,-84.2L-217.8,-83.6L-212.8,-81.5L-210.7,-79.5L-210.7,-78.2L-212.6,-75.1L-212.4,-73.3L-210.4,-69.3L-208.0,-66.4L-205.8,-61.0L-207.7,-58.3L-208.6,-52.6L-206.3,-49.8L-202.9,-39.9L-207.6,-38.4L-208.4,-35.5L-213.2,-28.1L-214.8,-27.4L-218.1,-28.4L-219.2,-27.9L-225.0,-20.9L-229.6,-17.0L-229.6,-88.0Z"},{"n":"Cambodia","g":"foreign","d":"M-174.4,-193.6L-175.6,-184.0L-175.1,-180.6L-179.4,-175.4L-181.3,-170.7L-189.6,-165.0L-194.3,-163.7L-197.8,-159.1L-199.0,-153.0L-197.0,-144.6L-200.4,-141.8L-203.2,-142.3L-206.5,-141.7L-208.0,-139.7L-209.1,-136.2L-212.2,-132.5L-210.6,-130.2L-211.0,-130.0L-216.8,-127.0L-219.2,-126.7L-222.6,-129.7L-224.7,-130.7L-229.6,-126.1L-229.6,-199.0L-180.7,-199.0L-174.4,-193.6Z"},{"n":"Soc Trang","g":"kh","d":"M24.4,131.7L30.5,133.2L31.9,134.2L31.1,138.9L29.5,139.9L26.7,139.9L27.2,137.1L25.6,134.7L21.5,131.6L20.7,132.3L24.8,136.5L22.6,136.8L21.5,135.8L13.8,124.7L12.9,120.4L9.5,115.6L10.2,114.9L17.0,124.0L24.4,131.7ZM8.0,116.3L10.2,122.4L22.3,140.8L23.0,147.1L22.5,148.5L18.5,152.8L21.3,154.9L21.1,158.2L20.1,159.0L2.0,164.2L-14.4,170.9L-18.2,158.8L-19.4,157.2L-23.4,155.4L-28.9,157.0L-33.6,156.6L-37.6,155.2L-39.9,153.6L-43.8,152.8L-46.2,148.2L-47.1,131.5L-35.6,128.2L-22.6,120.3L-19.0,119.0L-18.4,115.6L-10.7,97.7L8.0,116.3ZM69.9,228.1L69.9,229.3L71.7,232.3L69.2,231.8L65.9,232.8L65.9,237.1L63.8,237.6L61.2,234.2L62.4,231.5L69.0,226.2L72.0,224.8L72.8,225.2L73.1,226.3L71.7,226.3L72.5,227.8L69.9,228.1Z"},{"n":"Tien Giang","g":"kh","d":"M76.9,58.0L82.6,60.0L83.0,61.4L82.3,62.4L79.2,63.4L77.6,61.5L75.4,60.6L61.2,58.0L56.0,55.7L57.6,55.6L64.3,57.8L76.9,58.0ZM68.9,39.2L71.0,36.0L71.7,36.0L73.3,40.6L75.4,40.6L78.0,36.7L79.2,36.0L81.0,36.7L86.2,45.0L87.0,54.5L86.5,57.0L84.8,58.0L77.0,56.5L65.4,56.6L57.4,55.0L53.3,55.0L47.9,52.9L46.2,53.4L41.4,51.3L38.7,51.0L32.0,53.1L22.3,53.6L17.3,55.5L15.2,55.7L9.1,55.2L2.1,52.9L-2.9,53.8L-4.8,55.2L-4.9,56.6L-11.2,56.4L-16.5,55.1L-16.9,54.6L-17.6,50.4L-17.2,49.5L-5.6,35.3L-4.0,30.8L-4.1,27.3L8.6,28.3L10.8,27.8L13.9,24.3L15.9,23.2L29.6,23.6L32.9,24.7L38.9,32.4L48.2,36.3L48.2,40.6L49.5,42.4L63.9,42.6L66.4,41.5L68.9,39.2Z"},{"n":"Ba Ria–Vung Tau","g":"dv","d":"M128.2,37.1L132.4,41.4L130.1,40.6L129.9,41.9L128.3,43.0L127.5,45.2L124.2,46.6L118.9,52.7L117.4,47.3L118.0,45.2L122.5,44.1L125.7,42.4L126.4,41.7L127.3,37.9L128.2,37.1ZM109.6,20.2L112.1,21.7L110.6,26.2L112.3,28.3L112.2,29.2L111.4,29.4L109.1,27.7L109.9,27.0L108.4,25.4L109.1,19.4L109.6,19.4L109.6,20.2ZM111.6,31.9L113.1,29.2L112.8,21.3L110.6,17.9L112.2,18.7L112.1,18.2L122.1,14.9L125.0,12.6L125.3,8.7L125.9,8.0L137.2,2.9L140.1,3.4L140.9,4.5L141.0,8.8L142.2,11.5L145.1,13.0L146.8,12.9L148.5,12.0L155.7,3.3L159.4,-0.2L162.1,0.2L165.8,4.9L172.7,20.5L173.5,25.0L168.9,29.2L167.4,31.7L165.3,33.0L156.3,36.7L151.4,37.3L147.1,38.7L145.9,38.3L141.8,42.5L139.1,46.6L137.2,46.6L133.0,44.1L130.1,43.7L130.7,42.7L133.1,41.4L133.1,40.4L128.6,35.7L124.9,35.3L124.9,36.9L124.2,36.9L122.8,35.4L120.6,34.3L118.3,34.1L115.9,35.3L115.9,32.3L114.9,34.4L112.8,36.0L111.6,31.9Z"},{"n":"Cambodia","g":"foreign","d":"M-227.9,20.1L-229.6,16.8L-229.6,-17.0L-225.0,-20.9L-224.1,-17.2L-224.1,-5.7L-224.9,-0.5L-223.6,11.8L-225.0,16.3L-227.9,20.1Z"},{"n":"HCMC","g":"dv","d":"M102.4,39.9L106.9,43.7L101.5,44.9L97.1,47.4L97.1,45.4L95.6,41.4L95.9,39.4L97.6,37.0L97.9,35.3L97.1,35.3L97.1,36.9L96.2,34.3L97.1,32.6L101.4,30.8L103.7,32.4L103.2,35.8L100.8,41.4L101.6,41.4L102.4,39.9ZM98.8,30.8L95.8,29.3L93.4,26.2L94.6,24.3L95.3,21.3L94.9,20.2L93.4,19.4L93.4,18.7L97.1,18.3L97.3,19.1L101.6,22.4L100.8,24.3L101.7,27.7L100.8,28.4L98.6,24.7L97.9,24.7L99.4,29.6L98.8,30.8ZM108.5,28.7L110.6,30.8L108.7,31.7L105.4,36.9L104.7,36.3L105.4,33.0L103.1,29.9L102.5,27.8L103.1,22.0L96.4,16.3L90.6,18.8L87.6,14.7L84.5,12.6L81.1,14.5L80.6,15.7L83.0,17.5L84.5,21.7L84.1,23.0L82.2,24.7L81.4,27.4L80.8,26.4L81.3,20.1L79.2,17.3L76.3,16.1L72.0,18.0L70.6,17.8L66.8,14.5L61.9,12.5L55.2,8.5L54.1,7.1L54.3,5.6L57.1,-0.3L57.6,-2.8L57.4,-5.6L56.0,-9.5L52.2,-13.8L39.8,-20.1L42.8,-23.2L45.0,-27.2L47.0,-35.8L53.2,-37.2L56.2,-37.1L57.1,-36.6L63.8,-26.3L67.4,-25.5L67.7,-23.2L77.9,-9.0L78.9,-8.3L80.3,-8.2L87.4,-10.5L91.4,-9.7L96.3,-1.5L96.8,1.3L96.4,4.1L90.6,3.2L86.8,5.2L82.1,3.0L81.7,3.3L82.8,10.5L88.2,12.8L91.5,15.4L93.4,15.7L96.1,14.4L97.6,14.4L105.4,21.5L108.5,28.7ZM112.2,33.0L109.1,35.3L108.4,35.3L108.7,33.5L111.6,31.9L112.2,33.0ZM95.6,37.6L91.0,36.2L89.6,36.9L91.1,36.9L92.8,38.4L94.0,40.7L93.9,42.8L91.9,43.7L89.3,42.6L84.3,37.1L82.6,32.8L83.0,28.4L82.2,25.8L85.1,24.7L85.9,22.0L85.2,19.4L82.2,14.8L85.7,15.2L88.4,18.4L91.3,19.2L92.7,20.6L93.4,23.9L92.1,25.3L91.9,26.6L93.3,28.9L94.9,30.0L95.3,31.5L94.5,32.8L91.9,33.0L91.9,33.8L93.6,33.9L94.5,34.6L95.6,37.6Z"},{"n":"Cambodia","g":"foreign","d":"M-172.5,38.4L-174.1,39.1L-179.0,34.5L-186.1,35.3L-187.0,33.4L-187.4,28.7L-189.3,27.4L-187.7,24.8L-180.0,25.0L-177.6,25.9L-174.6,30.3L-173.8,32.4L-173.7,36.6L-172.5,37.6L-172.5,38.4Z"},{"n":"Ca Mau","g":"kh","d":"M-62.8,198.1L-64.7,199.0L-64.7,201.2L-74.9,219.8L-81.0,225.5L-85.6,226.2L-89.2,227.7L-92.5,231.5L-95.5,236.6L-98.3,239.5L-125.1,247.1L-127.6,246.7L-129.6,245.3L-136.4,244.3L-139.6,243.0L-139.9,241.7L-135.7,241.5L-127.4,236.6L-126.9,235.4L-127.5,234.3L-129.1,233.2L-127.6,232.3L-119.0,233.8L-115.6,232.6L-113.4,230.1L-119.5,232.2L-122.9,232.3L-125.4,230.8L-125.9,229.6L-125.4,229.0L-119.0,228.3L-117.1,227.0L-118.5,222.2L-117.9,220.1L-124.9,223.2L-129.4,224.3L-132.1,222.9L-134.0,219.2L-129.9,206.0L-130.4,194.0L-129.1,177.7L-127.5,139.9L-122.7,143.1L-118.8,141.5L-115.1,141.7L-112.7,140.4L-109.8,140.9L-106.7,140.6L-83.0,152.9L-78.7,154.2L-76.0,157.9L-77.9,162.5L-74.7,166.2L-78.6,172.9L-78.4,176.3L-74.7,177.9L-74.7,182.0L-72.1,189.6L-71.0,190.9L-65.8,192.6L-64.1,194.2L-62.8,198.1Z"},{"n":"Bac Lieu","g":"kh","d":"M-14.4,170.9L-50.4,184.7L-60.8,194.4L-62.8,198.1L-64.1,194.2L-65.8,192.6L-71.0,190.9L-72.1,189.6L-74.7,182.0L-74.7,177.9L-78.4,176.3L-78.6,172.9L-74.7,166.2L-77.9,162.5L-76.0,157.9L-78.7,154.2L-77.1,153.3L-76.7,152.0L-78.9,148.2L-75.4,142.0L-77.4,134.1L-77.0,132.6L-75.8,132.1L-66.5,134.1L-58.8,134.1L-47.1,131.5L-46.2,148.2L-43.8,152.8L-39.9,153.6L-37.6,155.2L-33.6,156.6L-28.9,157.0L-24.8,155.6L-21.7,155.8L-19.4,157.2L-18.2,158.8L-14.4,170.9Z"},{"n":"Hau Giang","g":"kh","d":"M-17.7,87.9L-19.8,87.6L-17.7,90.7L-10.7,97.7L-18.4,115.6L-19.0,119.0L-22.6,120.3L-35.6,128.2L-51.0,132.8L-58.8,134.1L-66.5,134.1L-66.4,128.0L-69.8,123.5L-69.2,121.4L-54.2,106.8L-52.6,104.2L-51.6,98.6L-51.9,95.0L-52.6,93.7L-63.1,83.6L-52.0,79.7L-40.4,77.2L-33.7,74.8L-24.1,81.4L-17.7,87.9Z"},{"n":"Vinh Long","g":"kh","d":"M-3.2,97.2L-10.5,91.1L-14.3,90.1L-17.7,87.9L-24.1,81.4L-33.7,74.8L-31.9,72.6L-32.3,70.0L-31.9,69.2L-29.8,67.9L-19.8,72.6L-14.4,72.9L-10.8,70.8L-9.3,67.7L-9.3,64.8L-10.9,62.9L-12.8,62.0L-13.6,58.9L-16.5,55.1L-11.2,56.4L-1.7,57.0L11.0,60.9L12.9,62.1L12.4,62.6L12.9,63.1L14.8,64.1L17.3,66.9L19.9,73.7L26.9,79.9L22.5,82.3L20.5,86.0L14.7,89.2L15.1,93.4L14.5,94.4L6.8,96.6L-0.4,100.8L-3.2,97.2Z"},{"n":"Tra Vinh","g":"kh","d":"M31.0,82.9L34.2,87.6L54.8,106.8L56.7,110.4L57.7,114.8L58.8,116.0L61.6,116.4L62.9,117.3L63.5,121.7L62.9,127.3L61.6,131.1L59.5,134.3L54.4,138.2L53.0,138.5L50.8,137.7L48.1,139.2L43.5,139.1L36.9,134.4L27.4,129.2L7.1,110.1L-0.4,100.8L6.8,96.6L14.5,94.4L15.1,93.4L14.7,89.2L20.5,86.0L23.5,81.3L26.9,79.9L31.0,82.9Z"},{"n":"Ben Tre","g":"kh","d":"M52.5,57.4L78.8,66.4L83.7,69.9L85.9,70.2L87.2,71.1L87.2,74.6L86.5,76.3L80.6,82.5L78.8,83.5L77.0,83.0L77.6,82.2L77.5,80.1L77.0,79.2L76.2,79.2L75.7,81.1L73.1,84.9L74.8,87.1L72.6,87.8L71.0,91.3L66.4,91.2L64.6,90.6L59.9,86.8L54.5,84.5L51.3,81.9L48.5,78.6L39.4,64.1L36.2,60.9L31.9,59.5L38.2,64.7L40.3,71.2L50.5,84.5L53.0,86.8L61.4,90.8L67.2,95.2L76.1,99.9L74.6,104.5L73.1,105.8L74.0,103.2L73.1,101.3L72.5,101.3L71.9,105.2L69.7,107.7L66.8,108.7L64.2,108.0L55.2,98.9L43.2,91.3L15.8,63.2L8.0,59.6L-4.9,56.6L-4.8,55.2L-2.9,53.8L0.4,53.0L3.8,53.2L11.7,55.7L15.2,55.7L17.3,55.5L22.3,53.6L32.0,53.1L38.7,51.0L41.4,51.3L45.1,52.7L52.5,57.4ZM53.1,99.2L59.5,106.4L58.6,107.3L57.0,106.4L54.3,102.3L51.2,100.6L46.2,95.9L46.2,95.2L48.4,95.9L53.1,99.2Z"},{"n":"Dong Nai","g":"dv","d":"M108.4,19.4L107.6,25.8L105.4,21.5L97.6,14.4L96.1,14.4L93.4,15.7L91.5,15.4L88.2,12.8L82.8,10.5L81.7,3.3L82.1,3.0L86.8,5.2L90.6,3.2L92.8,3.2L96.0,4.3L96.8,1.3L96.3,-1.5L91.4,-9.7L91.0,-13.0L86.1,-20.0L86.1,-25.9L87.6,-27.2L90.5,-28.3L92.5,-27.6L96.0,-25.1L98.6,-25.0L104.4,-29.2L106.3,-32.6L106.6,-35.7L104.3,-41.0L102.3,-42.9L102.1,-45.9L105.5,-53.5L108.0,-54.7L109.5,-56.8L114.4,-61.3L118.1,-66.6L119.2,-71.5L120.8,-74.7L124.7,-77.3L134.9,-80.5L143.1,-84.7L151.2,-84.0L152.0,-83.1L152.2,-78.9L152.9,-78.1L158.4,-76.4L159.5,-75.5L159.9,-73.9L157.8,-70.9L158.4,-68.2L159.3,-67.5L167.0,-66.6L176.0,-62.1L172.8,-59.9L169.3,-54.1L161.5,-38.6L159.8,-32.6L156.5,-26.3L159.6,-23.1L161.5,-22.3L167.5,-22.1L170.3,-19.9L173.7,-12.4L173.9,-5.6L170.9,-0.2L165.8,4.9L162.1,0.2L159.4,-0.2L155.7,3.3L148.5,12.0L146.8,12.9L145.1,13.0L142.2,11.5L141.0,8.8L140.9,4.5L140.1,3.4L138.5,2.8L135.7,3.4L125.9,8.0L125.3,8.7L125.0,12.6L123.9,13.8L113.8,18.0L112.1,18.2L111.9,15.9L110.8,14.1L107.6,11.1L107.1,12.7L110.6,16.0L109.6,19.4L108.4,19.4Z"},{"n":"Binh Thuan","g":"old","d":"M240.6,-15.5L230.3,-13.1L225.9,-7.5L223.4,-1.5L222.6,3.0L218.5,11.1L211.7,9.0L205.8,9.2L199.4,11.9L193.4,16.6L189.3,17.9L182.2,21.7L177.3,22.9L173.5,25.0L172.7,20.5L165.8,4.9L170.9,-0.2L173.9,-5.6L173.7,-12.4L171.6,-17.7L168.9,-21.2L167.5,-22.1L161.5,-22.3L157.6,-24.6L156.5,-26.3L159.8,-32.6L160.3,-35.6L165.3,-46.5L171.7,-58.3L175.2,-61.9L176.0,-62.1L184.9,-58.4L192.1,-56.9L219.8,-55.4L222.2,-54.7L224.4,-52.1L224.5,-45.4L225.9,-44.6L228.8,-46.3L233.1,-51.9L235.4,-53.2L240.6,-54.4L240.6,-15.5Z"},{"n":"Binh Duong","g":"dv","d":"M63.8,-26.3L58.1,-35.5L56.2,-37.1L53.2,-37.2L47.0,-35.8L46.1,-39.4L42.1,-43.1L37.9,-52.3L37.3,-55.8L37.5,-60.2L38.6,-64.3L41.4,-70.5L47.1,-76.7L50.8,-83.3L55.4,-79.4L57.4,-75.4L62.6,-73.7L67.7,-69.8L67.3,-63.0L69.1,-59.8L69.8,-57.5L72.9,-57.4L74.1,-58.1L75.3,-61.6L76.1,-62.0L77.2,-61.8L79.3,-59.4L78.0,-56.6L78.5,-56.0L82.4,-56.6L85.0,-59.2L86.5,-59.2L102.0,-53.6L105.5,-53.5L101.8,-44.1L105.4,-39.0L106.6,-35.7L106.3,-32.6L104.4,-29.2L98.6,-25.0L96.0,-25.1L92.5,-27.6L90.5,-28.3L87.6,-27.2L85.7,-25.0L86.1,-20.0L91.0,-13.0L91.4,-9.7L87.4,-10.5L80.3,-8.2L77.9,-9.0L67.7,-23.2L67.4,-25.5L63.8,-26.3Z"},{"n":"Lam Dong","g":"old","d":"M238.1,-54.0L233.1,-51.9L228.8,-46.3L225.9,-44.6L224.5,-45.4L224.4,-52.1L222.2,-54.7L219.8,-55.4L188.8,-57.4L184.9,-58.4L176.0,-62.1L167.0,-66.6L159.3,-67.5L158.4,-68.2L157.8,-70.9L159.9,-73.9L159.5,-75.5L158.4,-76.4L152.9,-78.1L152.2,-78.9L152.0,-83.1L151.2,-84.0L143.1,-84.7L142.5,-88.0L140.1,-91.5L140.5,-94.5L142.6,-98.7L145.2,-101.5L152.0,-105.2L157.8,-104.4L161.4,-105.5L164.3,-107.6L171.0,-109.1L177.4,-113.4L183.2,-118.7L185.1,-122.0L187.9,-122.7L189.8,-122.3L190.9,-118.3L193.7,-116.1L203.9,-117.6L206.1,-117.4L207.7,-116.3L208.1,-111.7L209.4,-109.8L215.5,-110.0L218.5,-107.2L219.6,-107.7L225.3,-113.0L227.4,-116.2L228.4,-119.3L228.8,-124.1L228.3,-126.1L225.7,-127.5L224.9,-129.6L221.2,-133.5L220.2,-137.8L217.1,-139.8L217.3,-142.8L218.5,-146.6L220.2,-146.1L224.6,-148.9L229.1,-148.2L231.2,-148.5L231.6,-149.5L234.9,-151.6L240.6,-150.9L240.6,-54.4L238.1,-54.0Z"},{"n":"Can Tho","g":"kh","d":"M-71.0,75.3L-82.9,66.4L-80.3,62.5L-76.2,60.4L-74.3,57.8L-72.9,58.3L-69.1,62.6L-68.1,62.7L-62.3,58.2L-61.0,57.9L-59.1,58.5L-57.6,58.0L-55.5,54.3L-55.3,51.6L-50.9,43.9L-45.6,39.1L-40.3,42.3L-34.3,43.0L-31.5,44.0L-23.8,51.9L-16.5,55.1L-13.6,58.9L-12.8,62.0L-10.9,62.9L-9.3,64.8L-9.9,69.5L-10.8,70.8L-14.4,72.9L-16.4,73.1L-22.7,71.7L-29.8,67.9L-31.9,69.2L-32.3,70.0L-31.9,72.6L-33.7,74.8L-40.4,77.2L-52.0,79.7L-63.1,83.6L-71.0,75.3Z"},{"n":"Cambodia","g":"foreign","d":"M-199.0,-153.0L-197.8,-159.1L-194.6,-163.3L-190.1,-164.8L-186.3,-167.6L-182.6,-169.4L-181.1,-171.1L-178.8,-176.4L-175.3,-180.0L-175.6,-184.0L-174.4,-193.6L-171.2,-191.3L-163.6,-190.1L-160.8,-194.4L-154.7,-197.8L-150.9,-199.0L-145.8,-198.0L-134.4,-192.9L-127.9,-191.6L-128.7,-187.0L-123.8,-177.6L-124.2,-174.4L-120.9,-176.0L-119.0,-175.4L-118.7,-173.2L-120.5,-169.9L-123.6,-166.6L-125.5,-165.8L-123.4,-160.5L-121.7,-158.7L-120.3,-154.1L-120.3,-152.1L-123.8,-141.6L-121.3,-138.6L-120.9,-133.1L-119.0,-131.2L-119.7,-130.8L-122.8,-131.2L-124.8,-129.9L-129.2,-120.7L-133.2,-119.1L-135.5,-113.1L-140.2,-111.7L-144.9,-111.6L-150.0,-110.0L-157.8,-106.5L-162.1,-103.5L-167.9,-105.8L-172.7,-108.9L-177.8,-109.6L-183.2,-115.1L-184.2,-118.9L-188.9,-126.2L-189.8,-130.7L-190.9,-132.5L-195.5,-136.2L-196.0,-141.5L-199.0,-153.0Z"},{"n":"Cambodia","g":"foreign","d":"M-180.7,-199.0L-150.9,-199.0L-154.7,-197.8L-160.2,-194.9L-163.6,-190.1L-171.2,-191.3L-180.7,-199.0ZM-27.1,-188.8L-47.9,-186.6L-53.8,-183.3L-60.4,-186.4L-65.6,-186.2L-69.3,-173.9L-71.4,-171.6L-72.8,-171.8L-74.9,-174.3L-77.6,-174.6L-80.4,-176.0L-91.0,-175.8L-94.3,-173.7L-94.3,-173.1L-91.3,-167.8L-91.1,-164.9L-87.2,-155.9L-87.0,-154.7L-87.6,-154.0L-91.3,-156.3L-96.3,-155.3L-98.6,-156.8L-105.9,-157.4L-109.3,-158.4L-111.5,-160.9L-112.7,-161.3L-117.6,-161.5L-121.7,-158.7L-123.4,-160.5L-125.5,-165.8L-123.6,-166.6L-120.5,-169.9L-118.7,-174.2L-119.7,-176.0L-124.2,-174.4L-123.8,-177.6L-128.7,-187.0L-127.9,-191.6L-134.4,-192.9L-145.8,-198.0L-149.4,-199.0L-29.4,-199.0L-27.1,-188.8Z"},{"n":"Cambodia","g":"foreign","d":"M-225.0,-83.9L-229.6,-88.0L-229.6,-126.1L-224.7,-130.7L-222.6,-129.7L-219.2,-126.7L-216.8,-127.0L-211.0,-130.0L-210.6,-130.2L-212.2,-132.5L-209.1,-136.2L-207.4,-140.6L-205.5,-142.0L-200.4,-141.8L-197.0,-144.6L-196.0,-141.5L-195.5,-136.2L-190.8,-132.3L-188.1,-124.5L-184.2,-118.9L-183.6,-115.6L-177.8,-109.6L-172.7,-108.9L-167.9,-105.8L-162.1,-103.5L-157.8,-106.5L-150.0,-110.0L-144.9,-111.6L-140.2,-111.7L-135.5,-113.1L-135.7,-107.2L-139.5,-104.6L-141.0,-102.7L-142.1,-97.6L-145.4,-89.8L-147.5,-71.4L-145.8,-69.0L-142.9,-67.9L-134.2,-68.1L-132.6,-67.6L-137.3,-61.4L-141.6,-57.4L-145.1,-38.5L-145.0,-33.2L-148.7,-32.9L-151.7,-31.8L-157.3,-31.8L-160.4,-33.4L-167.2,-34.1L-173.8,-36.7L-190.0,-35.3L-198.7,-37.1L-201.1,-38.4L-202.9,-39.9L-206.3,-49.8L-208.6,-52.6L-207.7,-58.3L-205.8,-61.0L-208.0,-66.4L-210.4,-69.3L-212.4,-73.3L-212.6,-75.1L-210.7,-78.2L-210.7,-79.5L-212.8,-81.5L-217.8,-83.6L-221.0,-84.2L-223.5,-83.6L-225.0,-83.9Z"},{"n":"Cambodia","g":"foreign","d":"M-118.5,-97.1L-117.6,-96.5L-115.5,-84.5L-112.9,-83.0L-113.4,-76.9L-116.2,-74.5L-117.7,-71.5L-119.2,-71.8L-122.1,-73.9L-126.1,-70.9L-130.3,-70.2L-133.3,-72.8L-131.5,-79.7L-133.0,-83.2L-132.4,-88.3L-129.5,-93.5L-123.6,-93.6L-124.7,-97.1L-118.5,-97.1Z"}],"line":"M143.6,-84.6L143.1,-84.7L134.9,-80.5L124.7,-77.3L122.4,-76.1L120.8,-74.7L119.8,-72.9L118.8,-70.1L118.5,-67.3L116.7,-64.9L115.6,-62.8L112.2,-59.0L109.5,-56.8L108.6,-55.3L105.5,-53.5L102.0,-53.6L96.7,-55.3L88.8,-58.6L86.5,-59.2L85.0,-59.2L82.4,-56.6L79.8,-55.9L78.5,-56.0L78.0,-56.6L78.2,-57.3L79.2,-58.6L79.3,-59.4L78.9,-60.3L77.2,-61.8L76.1,-62.0L75.3,-61.6L74.8,-59.1L74.1,-58.1L72.9,-57.4L70.8,-57.1L69.8,-57.5L69.2,-58.2L69.1,-59.8L67.3,-63.0L67.7,-69.8L65.7,-71.8L62.6,-73.7L60.9,-74.4L57.4,-75.4L57.0,-75.8L56.2,-78.3L55.4,-79.4L50.8,-83.3L47.1,-76.7L45.1,-74.3L42.3,-71.7L41.4,-70.5L37.9,-62.3L37.5,-60.2L37.5,-54.1L38.5,-50.6L40.9,-46.6L41.7,-43.8L42.1,-43.1L44.6,-41.1L46.1,-39.4L47.0,-35.8L45.8,-29.3L45.0,-27.2L42.8,-23.2L39.8,-20.1L43.4,-18.1L47.7,-16.4L52.2,-13.8L54.2,-11.8L56.0,-9.5L57.4,-5.6L57.6,-2.8L57.1,-0.3L54.3,5.6L54.1,7.1L55.2,8.5L57.2,10.0L61.9,12.5L66.8,14.5L70.6,17.8L72.0,18.0L75.1,16.2L76.3,16.1L77.7,16.4L79.2,17.3L80.6,18.6L81.3,20.1L80.8,26.4L81.4,27.4L81.5,26.7","band_dv":"M81.4,27.4L82.2,24.7L84.1,23.0L84.5,21.7L83.0,17.5L80.6,15.7L81.7,14.0L84.5,12.6L85.9,13.3L89.0,16.3L90.6,18.8L92.8,18.2L96.4,16.3L103.1,22.0L102.5,27.8L103.1,29.9L104.9,31.9L105.4,33.0L104.7,36.3L105.8,32.7L106.5,27.8L106.0,16.3L104.9,11.8L103.3,8.2L101.0,4.1L97.9,0.5L95.0,-2.2L90.0,-5.4L85.7,-7.3L82.2,-8.2L81.5,-12.2L78.5,-20.3L74.4,-26.6L71.3,-30.1L71.7,-32.0L78.7,-30.9L84.1,-31.2L87.5,-32.1L96.7,-29.2L106.8,-28.5L114.2,-30.0L120.9,-33.3L125.3,-36.6L132.3,-43.8L136.7,-49.4L140.8,-56.2L144.4,-57.4L156.3,-63.1L161.4,-67.2L159.3,-67.5L158.4,-68.2L157.9,-69.8L158.1,-71.8L159.9,-73.9L159.5,-75.5L158.4,-76.4L152.9,-78.1L152.2,-78.9L151.7,-83.6L150.3,-84.1L147.3,-84.1L143.1,-84.7L134.9,-80.5L124.7,-77.3L122.4,-76.1L120.8,-74.7L119.8,-72.9L118.8,-70.1L118.5,-67.3L115.6,-62.8L112.2,-59.0L109.5,-56.8L108.6,-55.3L105.5,-53.5L102.0,-53.6L86.5,-59.2L85.0,-59.2L82.4,-56.6L79.8,-55.9L78.5,-56.0L78.0,-56.6L79.3,-59.4L77.2,-61.8L76.1,-62.0L75.3,-61.6L74.1,-58.1L72.9,-57.4L69.8,-57.5L69.2,-58.2L69.1,-59.8L67.3,-63.0L67.7,-69.8L65.7,-71.8L62.6,-73.7L57.4,-75.4L56.2,-78.3L55.4,-79.4L50.8,-83.3L47.1,-76.7L41.4,-70.5L37.9,-62.3L37.5,-54.1L38.5,-50.6L40.9,-46.6L41.7,-43.8L46.1,-39.4L47.0,-35.8L45.0,-27.2L42.8,-23.2L39.8,-20.1L52.2,-13.8L56.0,-9.5L57.4,-5.6L57.6,-2.8L57.1,-0.3L54.3,5.6L54.1,7.1L55.2,8.5L61.9,12.5L66.8,14.5L70.6,17.8L72.0,18.0L75.1,16.2L76.3,16.1L79.2,17.3L80.6,18.6L81.3,20.1L80.8,26.4L81.4,27.4ZM99.9,44.2L102.8,40.2L102.4,39.9L101.6,41.4L100.8,41.4L103.2,35.8L103.7,32.4L101.4,30.8L97.1,32.6L96.2,34.3L97.1,36.9L97.1,35.3L97.9,35.3L97.6,37.0L95.9,39.4L95.6,41.4L97.1,45.4L97.1,46.8L99.9,44.2ZM100.2,28.1L100.8,28.4L101.7,27.7L100.8,24.3L101.7,23.2L101.6,22.4L97.3,19.1L97.1,18.3L93.4,18.7L93.4,19.4L94.9,20.2L95.3,21.3L94.6,24.3L93.6,25.2L93.4,26.2L94.9,28.4L97.3,30.4L98.8,30.8L99.4,29.6L97.9,24.7L98.6,24.7L100.2,28.1ZM94.5,32.8L95.3,31.5L94.9,30.0L93.3,28.9L91.9,26.6L92.1,25.3L93.4,23.9L93.4,22.3L92.7,20.6L91.3,19.2L88.4,18.4L85.7,15.2L82.2,14.8L85.2,19.4L85.9,22.0L85.1,24.7L82.2,25.8L83.0,28.4L82.5,31.4L83.0,34.5L84.3,37.1L86.6,40.1L89.3,42.6L91.9,43.7L93.9,42.8L94.0,40.7L92.8,38.4L91.1,36.9L90.4,37.2L89.6,36.9L91.0,36.2L95.6,37.6L94.5,34.6L93.6,33.9L91.9,33.8L91.9,33.0L94.5,32.8Z","band_kh":"M18.8,-33.8L16.6,-29.5L17.5,-28.0L19.3,-21.7L20.5,-19.5L19.8,-18.8L14.8,-18.8L15.8,-13.2L17.5,-8.7L20.1,-4.7L23.5,-1.2L29.5,2.8L29.2,8.4L29.9,13.3L31.6,17.9L35.1,23.4L38.5,27.1L42.4,30.1L53.3,36.0L60.1,40.5L64.3,45.6L70.4,49.9L77.4,52.1L82.4,52.4L86.7,51.8L86.2,45.0L81.0,36.7L79.2,36.0L78.0,36.7L75.4,40.6L73.3,40.6L72.5,39.4L71.7,36.0L71.0,36.0L68.9,39.2L67.3,40.2L65.3,40.6L64.2,39.9L63.6,38.4L63.4,34.5L64.7,36.6L65.0,39.9L68.9,37.7L69.8,35.5L70.7,34.6L73.1,33.8L72.1,32.4L71.7,30.8L72.5,30.8L73.5,32.7L75.3,32.8L80.2,30.7L81.4,27.4L80.8,26.4L81.3,20.1L80.6,18.6L79.2,17.3L76.3,16.1L75.1,16.2L72.0,18.0L70.6,17.8L66.8,14.5L61.9,12.5L55.2,8.5L54.1,7.1L54.3,5.6L57.1,-0.3L57.6,-2.8L57.4,-5.6L56.0,-9.5L52.2,-13.8L39.8,-20.1L42.8,-23.2L45.0,-27.2L47.0,-35.8L46.1,-39.4L42.1,-43.1L40.9,-46.6L37.9,-52.3L37.3,-55.8L37.5,-60.2L38.6,-64.3L41.4,-70.5L47.1,-76.7L50.8,-83.3L55.4,-79.4L56.2,-78.3L57.4,-75.4L62.6,-73.7L65.7,-71.8L67.7,-69.8L67.3,-63.0L69.1,-59.8L69.2,-58.2L69.8,-57.5L72.9,-57.4L74.1,-58.1L75.3,-61.6L76.1,-62.0L77.2,-61.8L79.3,-59.4L78.0,-56.6L78.5,-56.0L79.8,-55.9L82.4,-56.6L85.0,-59.2L86.5,-59.2L102.0,-53.6L105.5,-53.5L108.6,-55.3L109.5,-56.8L112.2,-59.0L115.6,-62.8L118.5,-67.3L118.8,-70.1L119.8,-72.9L120.8,-74.7L122.4,-76.1L124.7,-77.3L134.9,-80.5L143.1,-84.7L142.5,-88.0L140.1,-91.5L140.5,-94.5L142.6,-98.7L144.1,-100.4L145.2,-101.5L152.0,-105.2L152.8,-107.9L146.9,-109.4L139.1,-109.4L134.0,-108.0L125.4,-103.7L114.9,-100.3L108.2,-96.6L102.9,-92.1L99.9,-88.5L96.6,-82.3L88.1,-84.2L85.8,-87.3L81.6,-91.1L74.3,-95.7L70.2,-99.8L65.3,-103.7L61.0,-106.1L56.3,-107.7L51.4,-108.3L43.9,-107.3L43.6,-104.6L46.6,-99.6L47.6,-97.0L46.6,-95.3L45.1,-95.3L41.3,-97.7L38.7,-98.4L31.4,-96.7L29.9,-97.0L26.7,-91.5L23.2,-87.8L19.7,-82.8L14.9,-72.3L13.4,-66.9L12.6,-61.4L12.6,-51.7L14.5,-43.5L18.8,-33.8Z","rivers":["M-180.7,-199.0L-171.2,-191.3L-163.6,-190.1L-160.4,-184.5L-152.5,-178.8L-151.7,-174.9","M-151.5,-174.9L-149.5,-172.0L-145.7,-170.6L-143.8,-168.5L-141.9,-163.0L-139.5,-158.8L-137.1,-159.1L-135.4,-161.1L-132.8,-161.1L-129.8,-156.8L-126.2,-153.4L-126.3,-150.9L-133.7,-141.2L-132.9,-134.8L-129.4,-130.8L-128.8,-124.8L-129.0,-123.2L-132.4,-120.2L-132.4,-118.5L-126.3,-102.1L-125.2,-97.2L-122.9,-94.9L-116.4,-90.8L-114.7,-87.4","M-229.6,-189.4L-227.9,-190.1L-224.3,-195.8L-220.7,-199.0","M46.2,53.4L41.4,51.3L38.7,51.0L32.0,53.1L22.3,53.6L15.2,55.7M15.2,55.7L11.7,55.7L3.8,53.2L0.4,53.0L-2.9,53.8L-7.0,56.8M15.2,55.7L15.2,55.7M31.9,59.5L27.0,60.2L24.2,62.0L21.7,62.0L19.2,60.5L15.2,55.7","M226.0,-120.0L228.8,-124.1L228.3,-126.1L225.7,-127.5L224.9,-129.6L221.2,-133.5L220.2,-137.8L217.1,-139.8L217.2,-142.8L218.5,-146.6L220.2,-146.1L224.5,-148.8L231.1,-148.5L232.8,-154.9L229.8,-157.1L227.5,-161.4L225.0,-163.0L223.8,-164.8L216.4,-166.6L212.3,-171.8L211.2,-175.6L211.6,-179.7L214.8,-181.4L216.3,-180.6L219.3,-186.5L216.1,-189.3L208.9,-192.2L209.0,-195.3L212.9,-197.4L212.9,-199.0","M1.8,-199.0L-0.2,-190.5L4.1,-181.2L5.4,-170.9L4.1,-166.0L1.7,-163.0L-1.8,-161.6L-7.9,-162.0L-20.9,-160.9L-43.3,-165.9L-46.8,-165.2L-49.4,-162.3L-50.6,-158.6L-50.7,-154.2L-48.5,-148.3L-50.6,-145.8L-52.1,-138.8L-57.5,-133.7L-57.9,-128.7L-59.3,-125.5L-62.2,-123.2L-64.5,-122.8L-71.4,-125.5L-81.5,-124.8L-86.6,-126.2L-89.3,-126.1L-93.1,-123.8L-94.5,-119.4L-96.0,-117.2L-98.3,-116.1L-107.6,-116.0L-110.1,-114.9L-111.5,-112.7L-111.1,-111.3L-107.3,-108.4L-107.2,-107.0L-113.7,-100.4L-115.2,-97.9L-114.3,-92.4L-114.6,-87.9M-114.8,-87.6L-114.7,-87.4M-114.7,-87.4L-114.7,-87.4M-114.7,-87.4L-110.9,-83.4L-104.6,-81.7L-92.1,-75.1L-81.1,-66.1L-77.6,-47.9L-78.5,-45.4L-83.5,-39.2L-88.2,-24.6L-85.8,-5.0L-84.5,-1.8L-83.0,-0.6L-75.0,0.3L-73.0,1.6L-71.3,3.9L-68.1,14.5L-68.3,19.1L-67.0,22.2L-53.1,29.9L-47.4,38.0L-40.3,42.3L-31.6,44.0L-25.5,50.4L-21.9,53.1L-11.2,56.4L-1.7,57.0L8.0,59.6L13.0,62.2M-114.7,-87.4L-114.1,-83.9L-116.0,-80.3L-114.7,-75.3L-111.6,-73.6L-105.3,-72.9L-103.8,-71.2L-103.9,-69.3L-107.1,-66.2L-107.9,-64.0L-107.2,-61.9L-103.2,-57.1L-104.6,-47.0L-101.6,-41.6L-102.2,-20.4L-100.2,-17.2L-97.0,-16.5L-97.0,-14.4L-98.7,-10.9L-97.4,-5.8L-99.9,-1.5L-99.1,0.6L-95.4,5.1L-94.6,9.7L-93.1,11.4L-87.7,12.7L-85.9,13.9L-84.8,19.6L-81.6,24.8L-78.4,26.8L-74.3,27.3L-72.7,28.2L-70.7,36.8L-61.3,42.6L-57.1,48.5L-43.1,63.2L-36.8,72.1L-31.8,76.5L-24.1,81.4L-17.7,87.9"],"places":[{"n":"Saigon","x":76.5,"y":2.7,"g":"dv","t":"Formerly Prei Nokor. Seat of Gia Dinh prefecture from 1698 and center of the expansion. The paper therefore controls for distance to HCMC in every regression.","dx":5,"dy":-4},{"n":"Bien Hoa","x":89.7,"y":-16.6,"g":"dv","t":"1679: half of the Ming troops, under Tran Thuong Xuyen, settled here, on the Dai Viet side.","dx":5,"dy":-4},{"n":"My Tho","x":39.4,"y":48.7,"g":"kh","t":"1679: the other half, under Duong Ngan Dich, settled here, on the Khmer side. The same group of settlers ended up on both sides of the border.","dx":5,"dy":-4},{"n":"Ha Tien","x":-165.1,"y":46.4,"g":"kh","t":"A natural port on the Khmer side, initially a larger trade hub than Saigon.","dx":5,"dy":-4},{"n":"Ninh Kieu","x":-23.0,"y":85.1,"g":"kh","t":"A natural port on the Khmer side (present-day Can Tho), initially a larger trade hub than Saigon.","dx":6,"dy":3}],"labs":[{"n":"Dak Nong","x":183.9,"y":-152.1,"g":"old"},{"n":"Dak Lak","x":226.0,"y":-174.6,"g":"old"},{"n":"Binh Phuoc","x":99.2,"y":-109.8,"g":"kh"},{"n":"Tay Ninh","x":11.4,"y":-63.2,"g":"kh"},{"n":"Long An","x":14.4,"y":9.2,"g":"kh"},{"n":"Dong Thap","x":-43.4,"y":17.4,"g":"kh"},{"n":"An Giang","x":-91.6,"y":25.3,"g":"kh"},{"n":"Kien Giang","x":-76.0,"y":92.5,"g":"kh"},{"n":"Soc Trang","x":-14.0,"y":135.4,"g":"kh"},{"n":"Tien Giang","x":19.3,"y":40.4,"g":"kh"},{"n":"Ba Ria–Vung Tau","x":143.0,"y":23.2,"g":"dv"},{"n":"Ca Mau","x":-97.7,"y":193.3,"g":"kh"},{"n":"Bac Lieu","x":-45.9,"y":164.9,"g":"kh"},{"n":"Hau Giang","x":-33.7,"y":105.5,"g":"kh"},{"n":"Vinh Long","x":-1.6,"y":78.6,"g":"kh"},{"n":"Tra Vinh","x":30.7,"y":108.5,"g":"kh"},{"n":"Ben Tre","x":62.7,"y":79.7,"g":"kh"},{"n":"Dong Nai","x":131.6,"y":-30.0,"g":"dv"},{"n":"Binh Thuan","x":205.8,"y":-18.8,"g":"old"},{"n":"Binh Duong","x":71.6,"y":-45.7,"g":"dv"},{"n":"Lam Dong","x":191.0,"y":-96.6,"g":"old"}],"full":[-185.9,-171.4,377.3,431.2],"zoom":[-5.6,-127.7,192.2,198.1]};
+/* ================= REAL MAP: 1698 BORDER ================= */
+(function(){const D=MAPD,s=document.getElementById("mapSvg"),msg=document.getElementById("mapMsg");
+  const GT={dv:"Dai Viet villages from 1698",kh:"Khmer periphery, provinces from the 1830s",old:"Dai Viet before 1698",foreign:""};
+  const gP=el("g",{},s);D.provs.forEach(p=>{const a={d:p.d,class:"mp "+p.g};if(p.g!=="foreign")a["data-tip"]=`<div class='tt'>${p.n}</div>${GT[p.g]}`;el("path",a,gP)});
+  const gR=el("g",{},s);D.rivers.forEach(r=>el("path",{d:r,class:"riv"},gR));
+  const gB=el("g",{},s);el("path",{d:D.band_dv,class:"bdv"},gB);el("path",{d:D.band_kh,class:"bkh"},gB);
+  el("path",{d:D.line,class:"bl"},s);
+  const gL=el("g",{},s);const labs=D.labs.map(l=>tx(gL,l.x,l.y,l.n,{class:"lab"}));
+  const sides=[["DAI VIET 1698",125,2,"#8A2820"],["PERIPHERY",-12,-30,"#2F4A7A"],["KHMER",-12,-20,"#2F4A7A"]].map(([t,x,y,c])=>tx(s,x,y,t,{class:"side",fill:c}));
+  const pls=D.places.map(p=>{const g=el("g",{class:"plc","data-tip":`<div class='tt'>${p.n}</div>${p.t}`},s);
+    const c=el("circle",{cx:p.x,cy:p.y,fill:p.g==="dv"?"#A8322A":"#2F4A7A",stroke:"#FCF8EE"},g);
+    const t=tx(g,p.x,p.y,p.n,{"text-anchor":p.dx<0?"end":"start"});return {p,c,t}});
+  const gS=el("g",{},s);
+  let cur=D.zoom.slice();const FO={"Saigon":[5,10]};
+  function setVB(v){cur=v;s.setAttribute("viewBox",v.join(" "));const k=v[2]/D.zoom[2];
+    labs.forEach(t=>t.setAttribute("font-size",5.6*Math.pow(k,.9)));
+    sides.forEach(t=>{t.setAttribute("font-size",7.5);t.style.opacity=k>1.25?0:1});
+    pls.forEach(({p,c,t})=>{c.setAttribute("r",2.8*k);c.setAttribute("stroke-width",.9*k);const f=Math.pow(k,.85),o=(k>1.5&&FO[p.n])||[p.dx,p.dy];t.setAttribute("font-size",6.4*f);t.setAttribute("stroke-width",1.8*f);
+      t.setAttribute("x",p.x+o[0]*f*1.1);t.setAttribute("y",p.y+o[1]*f*1.1)});
+    clear(gS);const L=k>1.5?100:25,x=v[0]+v[2]*.95-L,y=v[1]+v[3]*.95;
+    el("rect",{x,y,width:L,height:1.6*k,fill:"#1E1A16"},gS);tx(gS,x+L,y-2.5*k,L+" km",{"text-anchor":"end","font-size":5.6*k,fill:"#3E3730"})}
+  function anim(to){const fr=cur.slice(),t0=performance.now();(function st(t){const a=Math.min(1,(t-t0)/800),e=a<.5?2*a*a:1-Math.pow(-2*a+2,2)/2;setVB(fr.map((f,i)=>f+(to[i]-f)*e));if(a<1)requestAnimationFrame(st)})(t0)}
+  const M={zoom:"Within 25 km of the border: the red side covers HCMC, Binh Duong and Dong Nai; the indigo side covers Tay Ninh, Binh Phuoc and Long An. Saigon lies on the Dai Viet side because it was the capital of the 1698 expansion. Hover over the dots to see their role in the historical argument.",
+    full:"Whole South: the Gia Dinh area is small relative to the rest of the Khmer periphery. Natural ports such as Ha Tien and Ninh Kieu lie to the west. If either side had an initial trade advantage, it was the Khmer side."};
+  function mode(m,animate){m==="full"?(animate?anim(D.full):setVB(D.full)):(animate?anim(D.zoom):setVB(D.zoom));msg.innerHTML=M[m]}
+  segInit("mapSeg",m=>mode(m,true));
+  const on={band:true,labs:true};
+  document.querySelectorAll("#mapTog button").forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.m;on[k]=!on[k];b.classList.toggle("on",on[k]);(k==="band"?gB:gL).style.display=on[k]?"":"none"});
+  ENTER["s-map"]=()=>{segReset("mapSeg","zoom");on.band=on.labs=true;gB.style.display=gL.style.display="";document.querySelectorAll("#mapTog button").forEach(b=>b.classList.add("on"));mode("zoom",false)};
+  setVB(D.zoom);
+})();
+
+/* ================= D2: TIMELINE ================= */
+(function(){const s=document.getElementById("d2Svg");
+  const E=[[1622,"Lease treaty","King Chey Chettha II asked Lord Nguyen Phuc Nguyen for help against Siam. In return, Dai Viet could collect taxes for 5 years in Prei Nokor and Kampong Krabei, later called Gia Dinh.","The extent of the leased land was set by the <b>Dong Nai and Saigon river basins</b> and not by soil quality. The area was then remote; larger ports such as Ha Tien and My Tho lay on the Khmer side.",C.vang],
+   [1679,"Ming refugees","Lord Nguyen Phuc Tan settled half of the Ming troops (Tran Thuong Xuyen) in Bien Hoa and the other half (Duong Ngan Dich) in My Tho.","The same group of people, at the same time, split evenly <b>between both sides</b> of the later border. They set up similar markets and trade routes. Settlement does not differ between the two sides.",C.cham],
+   [1698,"Gia Dinh founded","Nguyen Phuc Chu founded Gia Dinh prefecture in the Dong Nai and Saigon basins. He created communes, villages and hamlets with fixed boundaries, set taxes and opened population registers.","This is the <b>treatment</b>: administrative organization into villages. The Khmer were in a civil war and did not respond over a periphery they had not controlled for nearly 75 years.",C.son],
+   [1757,"Military expansion","Dai Viet took control of the Tien Giang trade route and gained more land from Cambodia and Ha Tien. But communities remained autonomous.","Military control and economic access <b>were separate</b> from administrative organization. Vietnamese and Chinese merchants moved deep into Khmer land throughout the 18th century.",C.cham],
+   [1772,"Tay Son","The Tay Son rebellion ended 200 years of Nguyen lordship. In 1776 Cambodia retook Soc Trang, Tra Vinh and Rach Gia.","Administrative integration was delayed by <b>civil war within Dai Viet</b>, a political shock unrelated to the characteristics of the border region.",C.vang],
+   [1832,"Minh Mang provinces","After Nguyen Anh defeated the Tay Son (1802), Minh Mang organized the rest into Vietnamese provinces in the 1820s–1830s.","The Khmer side had only about 30 years under Dai Viet village administration before the French arrived. The Gia Dinh side had more than 160 years.",C.cham],
+   [1862,"France creates Cochinchina","The whole study area belonged to directly ruled Cochinchina, followed by the RVN and the Socialist Republic of Vietnam.","From then on, <b>formal institutions were the same</b> on both sides. Any remaining gap must work through informal channels.",C.lua]];
+  const X=y=>40+(y-1610)/(1870-1610)*1280;let cur=2;
+  function draw(){clear(s);
+    el("line",{x1:20,x2:1340,y1:130,y2:130,stroke:C.ink,"stroke-width":3},s);
+    [1620,1660,1700,1740,1780,1820,1860].forEach(y=>{el("line",{x1:X(y),x2:X(y),y1:124,y2:136,stroke:C.ink3},s);tx(s,X(y),160,String(y),{"text-anchor":"middle","font-size":15,fill:C.ink3})});
+    el("rect",{x:X(1698),y:104,width:X(1832)-X(1698),height:52,rx:6,fill:"rgba(168,50,42,.10)"},s);
+    tx(s,630,98,"≈ 135 years difference in exposure",{"text-anchor":"middle","font-size":16,fill:C.son,"font-weight":600});
+    E.forEach((e,i)=>{const x=X(e[0]),up=i%2===0;const g=el("g",{class:"ix"},s);
+      el("line",{x1:x,x2:x,y1:130,y2:up?60:200,stroke:e[4],"stroke-width":2},g);
+      el("circle",{cx:x,cy:130,r:i===cur?15:11,fill:i===cur?e[4]:"#FCF8EE",stroke:e[4],"stroke-width":4},g);
+      tx(g,i===E.length-1?x+12:x,up?50:224,e[0]+" · "+e[1],{"text-anchor":i===E.length-1?"end":"middle","font-size":17,fill:i===cur?C.ink:C.ink2,"font-weight":i===cur?700:500});
+      el("rect",{x:x-80,y:up?28:110,width:160,height:up?110:130,fill:"transparent"},g);
+      g.onclick=ev=>{ev.stopPropagation();cur=i;draw()}});
+    const e=E[cur];document.getElementById("d2Yr").textContent=e[0];document.getElementById("d2Yr").style.color=e[4];document.getElementById("d2Ttl").textContent=e[1];document.getElementById("d2Txt").textContent=e[2];document.getElementById("d2Why").innerHTML=e[3];
+    tx(s,20,250,"Click each milestone. Gold: random political events · indigo: continuous settlement on both sides · red: treatment · green: institutional unification",{"font-size":15,fill:C.ink3})}
+  ENTER["s-d2"]=()=>{cur=2;draw()};
+})();
+
+/* ================= D3: SPATIAL RD MAP ================= */
+(function(){const s=document.getElementById("d3Svg"),msg=document.getElementById("d3Msg");
+  const LAND=[[20,30],[720,30],[720,360],[650,430],[560,500],[460,560],[330,615],[180,640],[60,620],[20,520]];
+  const BND=[[300,30],[318,120],[345,210],[372,300],[410,390],[470,470],[540,503]];
+  const KM=0.25; // 1px = 0.25 km
+  const inPoly=(x,y,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,yi]=P[i],[xj,yj]=P[j];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}return c};
+  const bx=y=>{for(let i=0;i<BND.length-1;i++){const [x1,y1]=BND[i],[x2,y2]=BND[i+1];if(y>=y1&&y<=y2)return x1+(x2-x1)*(y-y1)/(y2-y1)}return y<BND[0][1]?BND[0][0]:9999};
+  const dseg=(px,py,[x1,y1],[x2,y2])=>{const dx=x2-x1,dy=y2-y1,t=Math.max(0,Math.min(1,((px-x1)*dx+(py-y1)*dy)/(dx*dx+dy*dy)));return Math.hypot(px-x1-t*dx,py-y1-t*dy)};
+  // cumulative length & segment chunks of 100px (=25 km)
+  const cum=[0];for(let i=1;i<BND.length;i++)cum.push(cum[i-1]+Math.hypot(BND[i][0]-BND[i-1][0],BND[i][1]-BND[i-1][1]));
+  const along=(px,py)=>{let best=1e9,pos=0;for(let i=0;i<BND.length-1;i++){const [x1,y1]=BND[i],[x2,y2]=BND[i+1],dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),t=Math.max(0,Math.min(1,((px-x1)*dx+(py-y1)*dy)/(L*L)));const d=Math.hypot(px-x1-t*dx,py-y1-t*dy);if(d<best){best=d;pos=cum[i]+t*L}}return {d:best,pos}};
+  const r=rng(1698);const V=[];
+  while(V.length<420){const x=20+r()*700,y=30+r()*610;if(!inPoly(x,y,LAND))continue;const a=along(x,y);const side=x>bx(y)?1:0;if(y>BND[BND.length-1][1]+5&&x>450)continue;V.push({x,y,side,d:a.d*KM,seg:Math.floor(a.pos/100)})}
+  const on={line:true,band:false,seg:false,hcm:false};
+  const SEGC=["#B8913A","#6A6157","#4F6B32","#8A5A3B","#5E6E8C","#9C7A2E","#3E3730"];
+  function draw(){clear(s);
+    el("path",{d:"M"+LAND.map(p=>p.join(" ")).join(" L")+"Z",fill:"#EDE3CC",stroke:"#C9B993","stroke-width":2},s);
+    // sea label
+    tx(s,700,470,"East Sea",{"font-size":17,fill:"#8F9DB4","font-style":"italic","text-anchor":"end"});
+    // rivers
+    [["M30 210 C 120 300 200 420 260 600"],["M40 300 C 110 380 160 470 190 630"],["M690 60 C 640 180 590 300 600 440"],["M450 40 C 440 160 450 300 520 480"]].forEach(d=>el("path",{d:d[0],stroke:"#9FB3CF","stroke-width":5,fill:"none",opacity:.7},s));
+    tx(s,96,330,"Tien and Hau rivers",{"font-size":15,fill:"#6F86A8",transform:"rotate(50 96 330)"});tx(s,640,300,"Dong Nai River",{"font-size":15,fill:"#6F86A8",transform:"rotate(-76 640 300)"});tx(s,470,110,"Saigon River",{"font-size":15,fill:"#6F86A8",transform:"rotate(-85 470 110)"});
+    // band
+    if(on.band){const g=el("g",{class:"fadein"},s);el("path",{d:"M"+BND.map(p=>p.join(" ")).join(" L"),stroke:"rgba(184,145,58,.25)","stroke-width":200,fill:"none","stroke-linejoin":"round","stroke-linecap":"round"},g)}
+    // villages
+    V.forEach(v=>{let fill=v.side?C.son:C.cham,op=.85,rr=5;
+      if(on.band&&v.d>25){op=.15}
+      if(on.seg&&v.d<=25){fill=SEGC[v.seg%SEGC.length]}
+      el("circle",{cx:v.x,cy:v.y,r:rr,fill,opacity:op},s)});
+    if(on.line){el("path",{d:"M"+BND.map(p=>p.join(" ")).join(" L"),stroke:C.ink,"stroke-width":5,fill:"none",class:"drawline"},s)}
+    if(on.seg){for(let L=100;L<cum[cum.length-1];L+=100){let i=1;while(cum[i]<L)i++;const t=(L-cum[i-1])/(cum[i]-cum[i-1]);const x=BND[i-1][0]+t*(BND[i][0]-BND[i-1][0]),y=BND[i-1][1]+t*(BND[i][1]-BND[i-1][1]);el("line",{x1:x-16,x2:x+16,y1:y,y2:y,stroke:C.ink,"stroke-width":4},s)}}
+    if(on.hcm){const g=el("g",{class:"fadein"},s);el("circle",{cx:430,cy:330,r:22,fill:"none",stroke:C.ink,"stroke-width":3},g);el("circle",{cx:430,cy:330,r:6,fill:C.ink},g);tx(g,458,326,"HCMC",{"font-size":18,"font-weight":700,fill:C.ink});tx(g,458,348,"center of the 1698 expansion",{"font-size":14,fill:C.ink2})}
+    const lg=el("g",{},s);[[C.son,"Dai Viet from 1698","c"],[C.cham,"Khmer, provinces 1830s","c"],[C.ink,"1698 border","l"]].forEach(([c,t,k],i)=>{const y=588+i*28;if(k==="c")el("circle",{cx:478,cy:y-6,r:7,fill:c},lg);else el("line",{x1:470,x2:488,y1:y-6,y2:y-6,stroke:c,"stroke-width":5},lg);tx(lg,498,y,t,{"font-size":17,fill:c,"font-weight":700})});
+    if(on.band){el("line",{x1:600,x2:700,y1:520,y2:520,stroke:C.ink,"stroke-width":3},s);tx(s,700,544,"25 km scale",{"font-size":15,fill:C.ink2,"text-anchor":"end"})}
+    const nIn=V.filter(v=>v.d<=25).length;
+    msg.innerHTML=on.seg?"The border is cut into <b>25 km segments</b>. Each village is assigned to the nearest segment. Segment fixed effects restrict the comparison to <b>two villages facing each other on the same segment</b>, not between the north end of one side and the south end of the other.":on.hcm?"HCMC lies on the Dai Viet side. This location is not random: Saigon was the administrative center of the 1698 expansion. The paper includes <b>distance to HCMC</b> in every regression and also drops HCMC from the sample entirely (Table III columns 4–6).":on.band?`The main sample keeps only villages within <b>25 km</b> of the border (in the figure: ${nIn} of ${V.length} dots). Distant villages are faded. Closer to the border, the two sides look more alike in everything except administrative history.`:"Each dot is a village. East of the border, villages were organized as Dai Viet villages in 1698. The west became Vietnamese provinces only in the 1830s. This is the treatment variable <b>DaiViet = 1</b>.";}
+  document.querySelectorAll("#d3Tog button").forEach(b=>b.onclick=e=>{e.stopPropagation();on[b.dataset.m]=!on[b.dataset.m];if(b.dataset.m==="line")on.line=true;b.classList.toggle("on",on[b.dataset.m]);draw()});
+  ENTER["s-d3"]=()=>{on.band=on.seg=on.hcm=false;on.line=true;document.querySelectorAll("#d3Tog button").forEach(b=>b.classList.toggle("on",b.dataset.m==="line"));draw()};
+})();
+
+/* ================= D4: EQUATION ================= */
+(function(){const eq=document.getElementById("eq");
+  const T=[["out<sub>v</sub>","=","Outcome for village v","Log household consumption, years of schooling, civil society indices... The unit is the household, individual, hamlet, village or grid cell, depending on the data.","Not applicable. This is what needs explaining.",C.ink],
+    ["γ·DaiViet<sub>v</sub>","+","Effect to be measured","Equals 1 if the village lies on the Dai Viet side of the 1698 border. γ measures the jump right at the border.","Not applicable. This is the parameter of interest.",C.son],
+    ["f(longitude, latitude)","+","RD polynomial in location","Baseline specification: linear in longitude and latitude, following Gelman and Imbens (2014). Table III also tries polynomials in distance to the border.","Everything that <b>varies smoothly over space</b>: soil fertility, rainfall, distance to the sea. These factors do not jump at the border, so the polynomial absorbs them.",C.cham],
+    ["Σ seg<sub>v</sub><sup>i</sup>","+","25 km segment fixed effects","Each village belongs to the nearest border segment. The paper reports that results are not sensitive to segment length.","Differences <b>along</b> the border. The border is long; its north and south ends differ a lot. Without this term, the regression could compare a northern village on one side with a southern village on the other.",C.vang],
+    ["β·dist_hcm<sub>v</sub>","+","Distance to HCMC","Included in every regression. Household consumption regressions also add the number of children aged 0–4 and 5–14 and of adults, plus survey-year effects.","The advantage of <b>proximity to the largest city in the region</b>. Dai Viet-side villages are on average closer to HCMC, although this distance does not jump at the border.",C.lua],
+    ["ε<sub>v</sub>","","Standard errors","Clustered by village. Grid cells (Table II) and colonial maps (Table V) have one observation per cluster, so the SEs are robust SEs. In the original code, every regression also uses triangular kernel weights by distance to the border; the published paper does not mention this.","Correlation among households in the same village. The paper reports unchanged results with higher-level clusters or with spatially corrected standard errors.",C.ink3]];
+  eq.innerHTML=T.map((t,i)=>`<span class="ix" data-i="${i}" style="padding:6px 12px;border-radius:10px;border-bottom:3px solid ${t[5]};transition:background .3s">${t[0]}</span>${t[1]?`<span style="opacity:.7">${t[1]}</span>`:""}`).join("");
+  const sp=[...eq.querySelectorAll("span[data-i]")];
+  function set(i){sp.forEach((x,j)=>x.style.background=j===i?"rgba(226,192,106,.22)":"transparent");const t=T[i];document.getElementById("eqT").innerHTML=t[2];document.getElementById("eqT").style.color=t[5]===C.ink3?C.ink:t[5];document.getElementById("eqD").innerHTML=t[3];document.getElementById("eqW").innerHTML=t[4]}
+  sp.forEach(x=>x.onclick=e=>{e.stopPropagation();set(+x.dataset.i)});
+  ENTER["s-d4"]=()=>set(1);
+})();
+
+/* ================= D5: BALANCE ================= */
+ENTER["s-d5"]=function(){const s=document.getElementById("d5Svg");clear(s);
+  const B=[["Elevation",-1.562,10.027,51.39],["Slope",0.356,0.596,2.59],["Temperature",0.052,0.053,26.65],["Rainfall",2.084,1.206,168.34],["Rice suitability",0.371,0.611,27.28],["Coconut suitability",0.648,0.823,25.77],["Sugarcane suitability",1.064,0.657,22.12],["Flow accumulation",-1.758,1.483,0.66],["River km",-1.195,2.666,17.01]];
+  tx(s,10,30,"Balance check: t statistic of the DaiViet coefficient",{"font-size":20,fill:C.ink,"font-weight":700});
+  tx(s,10,56,"Unit: 10×10 km grid cell, N = 119–120, robust standard errors",{"font-size":15,fill:C.ink3});
+  const L=250,R=710,T=90,rh=50,X=t=>L+(t+3)/6*(R-L),Bt=T+B.length*rh;
+  el("rect",{x:X(-1.96),y:T-10,width:X(1.96)-X(-1.96),height:Bt-T+10,fill:"rgba(79,107,50,.10)"},s);
+  tx(s,(X(-1.96)+X(1.96))/2,Bt+52,"|t| < 1.96: no difference at the 5% level",{"text-anchor":"middle","font-size":15,fill:C.lua,"font-weight":600});
+  vgrid(s,X,[-3,-2,-1,0,1,2,3],T-10,Bt,v=>sg(v,0),15);
+  B.forEach((b,i)=>{const y=T+i*rh+rh/2,t=b[1]/b[2];const g=el("g",{"data-tip":`<div class='tt'>${b[0]}</div>Coefficient ${vn(b[1],3)} (SE ${vn(b[2],3)})<br>Sample mean ${vn(b[3],2)}<br>t = ${vn(t,2)}`},s);
+    el("rect",{x:0,y:y-rh/2,width:720,height:rh,fill:i%2?"rgba(30,26,22,.03)":"transparent"},g);
+    tx(g,L-16,y+6,b[0],{"text-anchor":"end","font-size":17,fill:C.ink});
+    el("line",{x1:X(0),x2:X(t),y1:y,y2:y,stroke:Math.abs(t)>=1.645?C.vang:C.ink3,"stroke-width":4,class:"growx",style:`animation-delay:${.1+i*.05}s`},g);
+    el("circle",{cx:X(t),cy:y,r:9,fill:Math.abs(t)>=1.645?C.vang:"#fff",stroke:Math.abs(t)>=1.645?C.vang:C.ink2,"stroke-width":3},g)});
+  tx(s,10,Bt+90,"Only rainfall has t = 1.73 (10% level): 2.1 mm on a mean of 168 mm, about 1%.",{"font-size":16,fill:C.ink2});
+  tx(s,10,Bt+114,"Limitation: no pre-1698 economic data for the Khmer side; only geography can be checked.",{"font-size":16,fill:C.son});
+};
+
+/* ================= FLIP CARDS ================= */
+function flipGrid(id,items,cols){const box=document.getElementById(id);
+  items.forEach((p,i)=>{const f=document.createElement("div");f.className="flip ix rv d"+(3+Math.floor(i/cols));
+    f.innerHTML=`<div class="in"><div class="f card" style="background:${i%2?"#F1E6C9":"#F5DDD3"}"><div class="ico" style="color:${i%2?C.vang:C.son}">${p[0]}</div><div><h3>${p[1]}</h3><div class="k">${p[2]}</div></div></div><div class="b card"><div class="muted" style="letter-spacing:.2em;font-size:14px">0${i+1}</div><h3 style="font-size:23px">${p[1]}</h3><p>${p[3]}</p></div></div>`;
+    f.onclick=e=>{e.stopPropagation();f.classList.toggle("on")};box.appendChild(f)})}
+
+/* ================= D6: FIVE CHOICES ================= */
+flipGrid("d6Grid",[
+  ["一","The treatment is the timing of administrative organization","not ethnicity or settlement","Both sides were Khmer land, and both received Vietnamese, Chinese and Khmer settlers. The only difference is the <b>year of organization into villages</b>. Ruled out: cultural differences due to who settled."],
+  ["二","The border was set by court politics","rivers, a treaty, civil wars","River basins determined the leased area in 1622; the Trinh–Nguyen civil war, the Khmer civil war and the Tay Son determined the pace of annexation. Ruled out: the border was placed where land was already rich."],
+  ["三","Formal institutions were wiped out","France, RVN, SRV","From 1862 the whole region shared one legal code. Ruled out: gaps due to current law. Any remaining effect must therefore work through <b>informal norms</b>."],
+  ["四","Data that measure the mechanism directly","HES: nearly 18,000 hamlets, 1969–1973","Village cooperation is usually unobserved. US and RVN wartime data recorded civil society and village government in almost every hamlet. Ruled out: the mechanism is mere speculation."],
+  ["五","Placebos predicted by theory","province, central government, other borders","If village institutions matter: province services do not differ; people do not favor the central government more; other southward-expansion borders (all with village institutions) produce no gap. All three hold."]],5);
+
+/* ================= DATA FLOW ================= */
+(function(){const s=document.getElementById("dataSvg");
+  const X=y=>40+(y-1870)/(2015-1870)*1280;
+  const wrap=(str,n)=>{const w=str.split(" "),out=[];let l="";w.forEach(x=>{if((l+" "+x).trim().length>n){out.push(l.trim());l=x}else l+=" "+x});if(l.trim())out.push(l.trim());return out};
+  el("line",{x1:20,x2:1340,y1:300,y2:300,stroke:C.ink,"stroke-width":3},s);
+  [1880,1900,1920,1940,1960,1980,2000].forEach(y=>{el("line",{x1:X(y),x2:X(y),y1:294,y2:306,stroke:C.ink3},s);tx(s,X(y),326,String(y),{"text-anchor":"middle","font-size":15,fill:C.ink3})});
+  [[1870,1954,"French Cochinchina (from 1862)"],[1955,1975,"VNCH"],[1975,2015,"Socialist Republic of Vietnam"]].forEach(([a,b,t],i)=>{el("rect",{x:X(a),y:336,width:X(b)-X(a)-4,height:30,rx:6,fill:["#E4D5B5","#D9C7A2","#CDB98F"][i]},s);tx(s,i===2?X(a)+14:(X(a)+X(b))/2-2,357,t,{"text-anchor":i===2?"start":"middle","font-size":15,fill:C.ink2,"font-weight":600})});
+  // [y1,y2,title,sub,desc,tip,colour,up?,boxX]
+  const D=[[1878,1926,"French maps","1878, 1901, 1910, 1926","Telegraph lines, railways, roads, paved roads. Km density per commune area. Commune level, N = 691.","<div class='tt'>National Library of France</div>Maps digitized, georeferenced, then intersected with commune boundaries.",C.vang,1,90],
+    [1970,1972,"PAAS","Attitude surveys 1970–1972","Household income and ratings of government. Each month, 6 random hamlets per province, 15 respondents per hamlet.","<div class='tt'>Pacification Attitudes and Analysis Survey</div>Income reported in brackets; the paper assigns bracket midpoints. Data tapes for some months are lost.",C.cham,1,620],
+    [2009,2009,"2009 Census","Migration 2004 → 2009","Residence in 2004 versus 2009. Measures migration across the border today.","<div class='tt'>2009 Population Census</div>2.5% of households on the Dai Viet side had lived on the Khmer side in 2004; 1% in the other direction.",C.ink3,1,1000],
+    [1969,1973,"HES","Hamlet Evaluation System 1969–1973","Civil society, village government, public goods, security. Nearly every hamlet in the South, quarterly.","<div class='tt'>Hamlet Evaluation System</div>US and RVN advisors answered together with local officials. Categorical answers were coded as binary and averaged.",C.son,0,470],
+    [2002,2012,"VHLSS","Living standards surveys 2002–2012","Consumption, education, land, charitable giving. Duplicate households from the 50% sample rotation are dropped.","<div class='tt'>General Statistics Office</div>Consumption net of transfers; adult equivalents: children 0–4 = 0.4 and children 5–14 = 0.5 adults (Deaton 1997).",C.lua,0,1020]];
+  D.forEach((d,i)=>{const x1=X(d[0]),x2=X(d[1]),up=d[7]===1,bw=330,bx=d[8],by=up?20:396,bh=up?232:168;
+    el("rect",{x:x1-6,y:292,width:Math.max(12,x2-x1+12),height:16,rx:8,fill:d[6]},s);
+    el("line",{x1:(x1+x2)/2,x2:bx+bw/2,y1:up?292:308,y2:up?by+bh:by,stroke:d[6],"stroke-width":2,"stroke-dasharray":"4 4"},s);
+    const g=el("g",{"data-tip":d[5]},s);el("rect",{x:bx,y:by,width:bw,height:bh,rx:14,fill:"#FCF8EE",stroke:d[6],"stroke-width":3},g);
+    tx(g,bx+20,by+36,d[2],{"font-size":23,"font-weight":700,fill:d[6],"font-family":"Noto Serif, serif"});tx(g,bx+20,by+62,d[3],{"font-size":16,fill:C.ink2,"font-weight":600});
+    wrap(d[4],36).forEach((l,k)=>tx(g,bx+20,by+92+k*23,l,{"font-size":16,fill:C.ink2}))});
+})();
+
+/* ================= STORY CHAIN ================= */
+(function(){const s=document.getElementById("stSvg");
+  const N=[["Dai Viet villages",["1698–1862"],"historical records","Treatment: Dai Viet village organization","From 1698, villages on the Gia Dinh side had elected councils, received tax and conscription quotas, and kept population and land registers. The Khmer side got this only in the 1830s, about 30 years before the French arrived.",C.son,0],
+    ["Cooperation norms",["passed down","over generations"],"not observed","Hidden link: norms of cooperation","To meet collective obligations, villagers grew used to organizing common tasks together. The paper argues this habit was passed on after the original institutions disappeared. This is the part that <b>cannot be measured directly</b> for the period 1862–1969.",C.vang,1],
+    ["Civil society",["1969–1973"],"Tables VII, X","Observed: civil society","HES and PAAS data show that people on the Dai Viet side join civil organizations, self-development projects and village meetings more often (question 4).",C.cham,2],
+    ["Village government, public goods",["1969–1973"],"Tables VIII, IX","Observed: village government and public goods","After the 1967 reform gave villages budget authority, Dai Viet-side villages collected taxes more regularly and had better health care, schools and security. Province services did not differ (question 5).",C.cham,2],
+    ["Human capital, living standards",["1878–2012"],"Tables III–VI","Observed: economic outcomes","Colonial infrastructure, 1970–1972 income, and 2002–2012 consumption and education are all higher on the Dai Viet side (questions 1–3).",C.lua,2]];
+  const W=236,G=45;let cur=1;
+  function draw(){clear(s);arrowDefs(s,"sa",C.ink3);
+    // break marker 1862
+    const xb=W+G/2;el("rect",{x:xb-14,y:20,width:28,height:250,rx:6,fill:"rgba(79,107,50,.14)"},s);
+    tx(s,xb,300,"1862: formal institutions erased",{"text-anchor":"start","font-size":15,fill:C.lua,"font-weight":600});
+    N.forEach((n,i)=>{const x=i*(W+G);const g=el("g",{class:"ix"},s);const on=i===cur;
+      el("rect",{x,y:50,width:W,height:190,rx:14,fill:on?"#FCF8EE":"rgba(252,248,238,.7)",stroke:n[5],"stroke-width":on?4:2,"stroke-dasharray":n[6]===1?"8 6":""},g);
+      const tl=n[0].length>18?[n[0].split(", ")[0]+",",n[0].split(", ")[1]]:[n[0]];
+      tl.forEach((l,k)=>tx(g,x+W/2,92+k*28,l,{"text-anchor":"middle","font-size":20,"font-weight":700,fill:C.ink,"font-family":"Noto Serif, serif"}));
+      n[1].forEach((l,k)=>tx(g,x+W/2,92+tl.length*28+6+k*22,l,{"text-anchor":"middle","font-size":16,fill:C.ink2}));
+      const tagc=n[6]===2?C.lua:n[6]===1?C.son:C.vang;
+      el("rect",{x:x+W/2-82,y:196,width:164,height:30,rx:15,fill:tagc,opacity:.14},g);tx(g,x+W/2,216,n[2],{"text-anchor":"middle","font-size":15,"font-weight":600,fill:tagc});
+      if(i<N.length-1)el("path",{d:`M${x+W+4} 145 L${x+W+G-6} 145`,stroke:C.ink3,"stroke-width":3,"marker-end":"url(#sa)"},s);
+      g.onclick=e=>{e.stopPropagation();cur=i;draw()}});
+    document.getElementById("stT").innerHTML=N[cur][3];document.getElementById("stD").innerHTML=N[cur][4];}
+  ENTER["s-story"]=()=>{cur=1;draw()};
+})();
+
+/* ================= QUESTION LADDER ================= */
+(function(){const Q=["1 · Better off today?","2 · Robust?","3 · Colonial roots?","4 · More cooperation?","5 · Village capacity?","6 · Other explanations?"];
+  document.querySelectorAll(".ladder").forEach(l=>{const k=+l.dataset.q;l.innerHTML=Q.map((q,i)=>`<span class="${i+1<k?"done":i+1===k?"on":""}">${i+1<k?"✓ ":""}${q}</span>`).join("")})})();
+
+/* ================= Q1 ================= */
+(function(){const s=document.getElementById("r1Svg"),note=document.getElementById("r1Note");
+  function draw(m){clear(s);
+    if(m==="c"){tx(s,10,30,"Household consumption per adult equivalent, Khmer side = 100",{"font-size":20,fill:C.ink,"font-weight":700});
+      const T=70,B=440,hi=170,Y=v=>B-v/hi*(B-T);hgrid(s,Y,[0,50,100,150],90,800,v=>v,16);
+      const bar=(x,v,col,lab,sub,d)=>{el("rect",{x:x-90,y:Y(v),width:180,height:B-Y(v),rx:6,fill:col,class:"grow",style:`animation-delay:${d}s`},s);tx(s,x,B+30,lab,{"text-anchor":"middle","font-size":19,"font-weight":700,fill:col});tx(s,x,B+54,sub,{"text-anchor":"middle","font-size":15,fill:C.ink3})};
+      bar(230,100,C.cham,"Khmer side","provinces from the 1830s",.1);bar(480,140.2,C.son,"Dai Viet side","villages since 1698",.3);
+      el("line",{x1:480,x2:480,y1:Y(155.0),y2:Y(126.9),stroke:C.ink,"stroke-width":3},s);[155.0,126.9].forEach(v=>el("line",{x1:468,x2:492,y1:Y(v),y2:Y(v),stroke:C.ink,"stroke-width":3},s));
+      tx(s,592,Y(140.2)+8,"≈ 140",{"font-size":26,"font-weight":800,fill:C.son,"font-family":"Noto Serif, serif"});
+      tx(s,592,Y(140.2)+32,"95% CI: 127–155",{"font-size":15,fill:C.ink3});
+      tx(s,230,Y(100)-12,"100",{"text-anchor":"middle","font-size":22,"font-weight":700,fill:C.cham});
+      note.innerHTML="Coefficient of 0.338 on log consumption (SE 0.051), N = 4,312 households, 450 villages. Conversion: e<sup>0.338</sup> − 1 ≈ 40%; the paper describes it as about one third.";}
+    else{tx(s,10,30,"Additional years of schooling by age group",{"font-size":20,fill:C.ink,"font-weight":700});
+      const D=[["Over 25",.950,.195,7.45],["25–40",.899,.192,8.41],["40–60",.989,.237,7.67],["Over 60",.984,.232,4.38]];
+      const T=70,B=420,hi=1.6,Y=v=>B-v/hi*(B-T);hgrid(s,Y,[0,.4,.8,1.2,1.6],90,800,v=>vn(v,1),16);
+      D.forEach((d,i)=>{const x=200+i*170;el("rect",{x:x-55,y:Y(d[1]),width:110,height:B-Y(d[1]),rx:5,fill:i===0?C.son:C.sonl,class:"grow",style:`animation-delay:${.1+i*.1}s`},s);
+        el("line",{x1:x,x2:x,y1:Y(d[1]+1.96*d[2]),y2:Y(d[1]-1.96*d[2]),stroke:C.ink,"stroke-width":2.5},s);
+        tx(s,x+12,Y(d[1])-8,vn(d[1],2),{"font-size":18,"font-weight":700,fill:C.ink});
+        tx(s,x,B+28,d[0],{"text-anchor":"middle","font-size":18,"font-weight":600,fill:C.ink});tx(s,x,B+52,"avg "+vn(d[3],2)+" yrs · +"+vn(d[1]/d[3]*100,0)+"%",{"text-anchor":"middle","font-size":15,fill:C.ink3})});
+      note.innerHTML="About 0.95 more years at every age, so the relative gain peaks over 60 (+22%). Per the paper, education accounts for about one third of the economic gap.";}}
+  segInit("r1Seg",draw);ENTER["s-r1"]=()=>{segReset("r1Seg","c");draw("c")};
+})();
+
+/* ================= Q2 ================= */
+ENTER["s-r2"]=function(){const s=document.getElementById("r2Svg");clear(s);halfDefs(s);
+  tx(s,10,30,"DaiViet coefficient on log household consumption, 12 specifications from Table III",{"font-size":20,fill:C.ink,"font-weight":700});
+  const R=[["1 · Longitude, latitude (baseline)",.338,.051,"N = 4,312 · 450 villages"],["2 · Distance to the border",.263,.058,"One-dimensional polynomial"],["3 · Both polynomials",.283,.059,""],
+    ["4 · Drop urban HCMC",.352,.053,"N = 3,476"],["5 · Drop all of HCMC province",.315,.082,"N = 2,560"],["6 · Drop provincial capitals",.333,.058,"N = 2,861"],
+    ["7 · Non-river segments only",.323,.062,"N = 3,590"],["8 · River segments only",.335,.083,"N = 722"],["9 · Add consistent province FE",.405,.063,"Comparison within the same province"],
+    ["10 · Trim tails for migration",.288,.048,"Drop the richest 2.5% on the Dai Viet side and the poorest 1% on the Khmer side"],["11 · Villages 25–100 km away only",.293,.090,"N = 6,773, excluding the area next to the border"],["12 · Whole South",.346,.026,"N = 25,556 · not causally identified"]];
+  forest(s,R,{L:320,R:800,T:62,rh:33,lo:0,hi:.6,ticks:[0,.1,.2,.3,.4,.5,.6],fmt:v=>vn(v,1),ref:.338});
+  tx(s,10,530,"Dashed line: baseline specification, 0.338. Horizontal bars: 95% confidence intervals.",{"font-size":16,fill:C.ink2});
+};
+
+/* ================= Q3 ================= */
+(function(){const s=document.getElementById("r3Svg"),note=document.getElementById("r3Note");
+  const R=[[1878,"Telegraph density",.013,.006,"+130%"],[1878,"Railway or road",-.011,.031,"−6%"],[1901,"Telegraph density",.061,.032,"+36%"],[1910,"Roads",.058,.037,"+14%"],[1910,"Railways",.036,.021,"+40%"],[1926,"Paved roads",.121,.043,"+28%"],[1926,"Railways",.007,.016,"+12%"],[1971,"Household income (PAAS)",.238,.043,"+0.238 log"],[1971,"Economic index (HES)",.170,.055,"+17 pp"],[2007,"Household consumption (VHLSS)",.338,.051,"+0.338 log"]];
+  const L=330,Rr=690,X=y=>L+(y-1870)/(2015-1870)*(Rr-L),T=56,rh=42;let cur=7;
+  function draw(){clear(s);halfDefs(s);
+    tx(s,10,30,"Gap between the two sides over 150 years",{"font-size":20,fill:C.ink,"font-weight":700});
+    vgrid(s,X,[1880,1920,1960,2000],T-6,T+R.length*rh,v=>String(v),15);
+    R.forEach((r,i)=>{const y=T+i*rh+rh/2,sig=sigOf(r[2],r[3]),col=i<7?C.vang:C.son,on=i===cur;const g=el("g",{class:"ix"},s);
+      el("rect",{x:0,y:y-rh/2,width:830,height:rh,rx:6,fill:on?"rgba(168,50,42,.08)":i%2?"rgba(30,26,22,.03)":"transparent"},g);
+      tx(g,L-16,y+6,r[1],{"text-anchor":"end","font-size":16.5,fill:sig?C.ink:C.ink3,"font-weight":on?700:sig===2?600:400});
+      el("circle",{cx:X(r[0]),cy:y,r:10,fill:sig===2?col:sig===1?"url(#halfS)":"#fff",stroke:col,"stroke-width":3},g);
+      tx(g,710,y+6,r[4],{"font-size":16,fill:sig?C.ink:C.ink3,"font-weight":sig===2?700:400});
+      g.onclick=e=>{e.stopPropagation();cur=i;draw()}});
+    const r=R[cur],PER={7:"1970–1972",8:"1969–1973",9:"2002–2012"};note.innerHTML=`<b>${PER[cur]||r[0]} · ${r[1]}</b>: coefficient ${vn(r[2],3)} (SE ${vn(r[3],3)}). ${sigOf(r[2],r[3])===2?"Significant at 5%.":sigOf(r[2],r[3])===1?"Significant at 10%.":"Not significant."}`;
+    tx(s,10,530,"Infrastructure in % of the sample mean; the 1878–1926 maps are the only commune-level French-era data.",{"font-size":15,fill:C.ink2})}
+  ENTER["s-r3"]=()=>{cur=7;draw()};
+})();
+
+/* ================= Q4 ================= */
+ENTER["s-r4"]=function(){const s=document.getElementById("r4Svg");clear(s);halfDefs(s);
+  tx(s,10,30,"Gap between the two sides, probability or share (1969–1973)",{"font-size":20,fill:C.ink,"font-weight":700});
+  const R=[["Civil society index (LCA)",.199,.033,"Mean 0.79 · hamlet"],["Households in civil organizations",.262,.027,"Mean 0.37"],["Households in economic training",.211,.027,"Mean 0.22"],["Households in local self-defense",.077,.028,"Mean 0.62"],["Self-development project present",.099,.024,"Mean 0.83 · village"],["Youth activities present",-.036,.033,"Mean 0.78 · village"],["Village council meets",-.011,.020,"Mean 0.93 · village"],["Attend government meetings",.104,.028,"Mean 0.37"],["Rural Development cadres present",.009,.030,"Mean 0.76"],["Join Rural Development work",.174,.035,"Mean 0.52"],["Civil groups help poor households",.165,.042,"Mean 0.24"],["Give to charity (2002–2012)",.153,.037,"Mean 0.65 · VHLSS"]];
+  forest(s,R,{L:320,R:800,T:62,rh:33,lo:-.1,hi:.4,ticks:[-.1,0,.1,.2,.3,.4],fmt:v=>vn(v,1)});
+  tx(s,10,530,"Rural Development: the RVN development cadre program. Hollow dots: not significant.",{"font-size":15,fill:C.ink2});
+};
+
+/* ================= Q5 ================= */
+(function(){const s=document.getElementById("r5Svg");
+  const V=[["Village administration index (LCA)",.030,.013,"Mean 0.98"],["Systematic tax collection",.060,.035,"Mean 0.84"],["Village committee fully staffed",.062,.028,"Mean 0.87"],["Village chief usually present",.057,.033,"Mean 0.93"],["Village chief directs RD cadres",.081,.020,"Mean 0.88"],["Public health services available",.204,.037,"Mean 0.39"],["Health care reaches all hamlets",.339,.042,"Mean 0.47"],["Village has a health station",.140,.050,"Mean 0.79"],["Access to primary school",.057,.022,"Mean 0.90"],["Primary completion rate",.089,.031,"Mean 0.61"],["Secondary enrollment rate",.030,.013,"Mean 0.18"],["Police present",.166,.048,"Mean 0.56"],["Law enforced day and night",.215,.046,"Mean 0.79"],["Village helps poor households",.141,.048,"Mean 0.30"]];
+  const P=[["Lacks province technical support",.012,.030,"Mean 0.18"],["Province technical cadres visit",.003,.048,"Mean 0.53"],["Province land-registry cadres visit",.001,.055,"Mean 0.72"]];
+  function draw(m){clear(s);halfDefs(s);
+    if(m==="v"){tx(s,10,30,"Tasks done by the village (Tables VIII, IX), 1969–1973",{"font-size":20,fill:C.ink,"font-weight":700});
+      forest(s,V,{L:320,R:800,T:58,rh:29,lo:-.15,hi:.45,ticks:[-.1,0,.1,.2,.3,.4],fmt:v=>vn(v,1),fs:16});
+      tx(s,10,530,"Health, education, security, assistance: large and significant gaps.",{"font-size":16,fill:C.ink2})}
+    else{tx(s,10,30,"Tasks decided by the province (Table VIII columns 7–9): placebo",{"font-size":20,fill:C.ink,"font-weight":700});
+      P.forEach((p,i)=>p[4]=C.cham);forest(s,P,{L:320,R:800,T:90,rh:70,lo:-.15,hi:.45,ticks:[-.1,0,.1,.2,.3,.4],fmt:v=>vn(v,1),fs:17});
+      el("rect",{x:10,y:350,width:810,height:120,rx:12,fill:"rgba(47,74,122,.08)"},s);
+      tx(s,30,388,"All three coefficients are close to 0. If higher levels favored the Dai Viet side, province cadres",{"font-size":17,fill:C.ink});
+      tx(s,30,414,"would also visit Dai Viet-side villages more often. The data show no such pattern.",{"font-size":17,fill:C.ink});
+      tx(s,30,446,"Consistent conclusion: the gap lies in village capacity, not at the province level.",{"font-size":17,fill:C.cham,"font-weight":700})}}
+  segInit("r5Seg",draw);ENTER["s-r5"]=()=>{segReset("r5Seg","v");draw("v")};
+})();
+
+/* ================= Q6 TABLE ================= */
+(function(){const t=document.getElementById("r6Tab");
+  const R=[["War hit one side harder","Security, VC and air strike indices differ","Security 0.004 (0.038); air strikes −0.040 (0.031)"],
+    ["Enterprising people moved in","Large migration; trimming changes results","Migration 2.5% and 1%; trimmed: 0.288 (0.048)"],
+    ["HCMC drives the gap","Gap vanishes without HCMC","Drop urban 0.352; drop province 0.315"],
+    ["The river impedes travel","Only river segments show a gap","Non-river 0.323; river 0.335"],
+    ["Land inequality, French estates","Farm size differs; estates near border","Farm area −0.020 (0.103); French land far away"],
+    ["Dai Viet side just likes the state","Higher ratings of the center","Opposite: 11 pp more criticism of the center"],
+    ["Any border creates a gap","Other borders also show jumps","Not significant (Table A-II)"]];
+  t.innerHTML=`<tr><th>If this concern is right…</th><th>…the data should show</th><th>What the data show</th></tr>`+R.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><span class="y">✓</span> ${r[2]}</td></tr>`).join("")})();
+
+/* ================= CAVEATS ================= */
+flipGrid("cavGrid",[
+  ["⟷","A 270-year gap","The middle link is unmeasured","Treatment in 1698, mechanism evidence from 1969–1973. The story of norms passed across generations is a reasonable inference, but no village-level data on cooperation exist for 1862–1969."],
+  ["◈","The treatment is a bundle","Village institutions are not isolated","Time under Dai Viet also brought taxes, land registers, law and Confucian education. The paper argues that village institutions were the central element by appeal to historical context, not by a decomposition in the data."],
+  ["△","Balance covers geography only","No economic data before 1698","The Khmer state kept no village-level records. Table II can check only terrain, climate and crop suitability. The rest relies on historical sources."],
+  ["∿","Spatial correlation","Standard errors may be understated","Kelly (2019): spatial correlation shrinks standard errors in many persistence studies. Here, spatial corrections and randomization inference agree. A 0.338 coefficient with SE 0.051 is hard to overturn."],
+  ["✎","Wartime data","Who answered the HES?","US and RVN advisors and local officials filled in the forms and may have had incentives to misreport. Misreporting biases the results only if it differs exactly at the border."],
+  ["∑","Many outcome variables","Risk of cherry-picking","HES has dozens of questions. The paper reduces the risk with LCA indices and analyzes all questions in Appendix C. It also reports results that are not significant."]],3);
+
+/* ================= LESSONS ================= */
+(function(){const g=document.getElementById("lessGrid");
+  const Ls=[["Big question, small comparison","The East Asian divergence reduced to two villages a few km apart."],
+    ["Define the treatment precisely","Year of administrative organization, not ethnicity or settlement."],
+    ["Use historical sources to defend assumptions","Rivers, a treaty and civil wars explain the border."],
+    ["Pick a setting that rules out explanations in advance","Formal institutions were uniform from 1862."],
+    ["Look for data that measure the mechanism","HES covers nearly 18,000 wartime hamlets."],
+    ["Placebos predicted by theory","Province, central government, other borders."],
+    ["Robustness across all choices","Bandwidths of 10–100 km, six polynomial forms."],
+    ["Report the hollow dots too","Null results are evidence too."]];
+  Ls.forEach((l,i)=>{const d=document.createElement("div");d.className="rv d"+(2+Math.floor(i/2));d.style.cssText="display:flex;gap:16px;align-items:flex-start";
+    d.innerHTML=`<div style="flex:none;width:44px;height:44px;border-radius:50%;border:2px solid #E2C06A;display:flex;align-items:center;justify-content:center;font:700 20px var(--serif);color:#E2C06A">${i+1}</div><div><div style="font:700 23px/1.3 var(--serif);color:#F3EAD6">${l[0]}</div><div style="margin-top:6px;font:400 18.5px/1.45 var(--sans);color:#D2C6AE">${l[1]}</div></div>`;g.appendChild(d)})})();
+
+/* ================= APPENDIX TABLES ================= */
+(function(){const t=document.getElementById("a1Tab");
+  const R=[["Treatment","NJ minimum wage rise on April 1, 1992","Organization into Dai Viet villages from 1698"],
+    ["Control group","Stores in eastern Pennsylvania, across the river","Khmer-side villages within 25 km"],
+    ["Variation used","Before and after, across two states","Two sides of the border, at one point in time"],
+    ["Identifying assumption","The two states would move in parallel without the law","All other factors are continuous at the border"],
+    ["Main threat","A state-specific shock","Other factors jump at the same border; selective migration"],
+    ["Second comparison group","Required wage increase (GAP) within NJ","River and non-river border segments"],
+    ["Placebo","Placebo GAP in Pennsylvania","Province services; provincial and other borders"],
+    ["Mechanism","Prices, monopsony model","Civil society, village government"]];
+  t.innerHTML=`<tr><th>Criterion</th><th>Card &amp; Krueger (1994) · DID</th><th>Dell et al. (2018) · Spatial RD</th></tr>`+R.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")})();
+(function(){const t=document.getElementById("a2Tab");
+  const R=[["Table II","table2.do","Geographic grid","Matches 9/9"],["Tables III, IV","table3.do, table4.do","VHLSS","Needs VHLSS"],["Table V","table5.do","Colonial maps (commune level)","Matches 7/7"],["Tables VI–XI","table6_11.do","HES, PAAS, yearbooks; LCA precomputed","Matches 63/63"],["Table VII column 12, XII","table6_11.do, table12.do","VHLSS","Needs VHLSS"],["Figure 2","fig_all_vhlss_coeff.do, vhlss_robust_final.R","VHLSS","Needs VHLSS"],["Figure 3","prep_grid_coeff.do and 3 *_map_final.R files","HES and VHLSS","HES panel needs poLCA; VHLSS panel needs VHLSS"]];
+  t.innerHTML=`<tr><th>Tables, figures</th><th>Programs</th><th>Data</th><th>Status</th></tr>`+R.map(r=>`<tr><td>${r[0]}</td><td style="font-family:var(--mono);font-size:14.5px">${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join("")})();
+
+/* ================= NAVIGATION ================= */
+const scenes=[...document.querySelectorAll(".scene")],nav=document.getElementById("nav"),pg=document.getElementById("pg");let cur=-1;
+scenes.forEach((_,i)=>{const b=document.createElement("button");b.title=scenes[i].dataset.chap||"Opening";b.onclick=e=>{e.stopPropagation();go(i)};nav.appendChild(b)});
+function go(i){if(i<0||i>=scenes.length||i===cur)return;
+  if(cur>=0)scenes[cur].classList.remove("active");
+  cur=i;const s=scenes[i];s.classList.add("active");setSky(s.dataset.sky);
+  document.querySelector("#clock .t").textContent=s.dataset.time;document.querySelector("#clock .p").textContent=s.dataset.place;
+  document.getElementById("chap").textContent=s.dataset.chap;pg.textContent=`${i+1} / ${scenes.length}`;
+  [...nav.children].forEach((b,j)=>b.classList.toggle("on",j===i));
+  s.querySelectorAll(".flip.on").forEach(f=>f.classList.remove("on"));
+  if(ENTER[s.id])ENTER[s.id]();
+  tip.classList.remove("show");history.replaceState(null,"","#"+(i+1));
+}
+document.addEventListener("click",e=>{if(e.target.closest(".ix,#nav,button,[data-tip]"))return;go(cur+1)});
+document.addEventListener("contextmenu",e=>{e.preventDefault();go(cur-1)});
+document.addEventListener("keydown",e=>{
+  if(["ArrowRight","PageDown"," ","Enter"].includes(e.key)){e.preventDefault();go(cur+1)}
+  if(["ArrowLeft","PageUp","Backspace"].includes(e.key)){e.preventDefault();go(cur-1)}
+  if(e.key==="f"||e.key==="F"){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(err){}}
+  if(e.key==="Home")go(0);if(e.key==="End")go(scenes.length-1);
+});
+go(Math.max(0,Math.min(scenes.length-1,(parseInt(location.hash.slice(1))||1)-1)));
+}
+</script>
+</body>
+</html>

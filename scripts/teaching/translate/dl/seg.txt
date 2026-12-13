@@ -1,0 +1,877 @@
+697 40558
+0 Nhà nước lịch sử và phát triển · Dell, Lane &amp; Querubin (2018)
+1 /* VOICE: lớp nghiên cứu sinh, chậm rãi, tôn trọng sử liệu, đi từng bước theo logic tuyến tính
+   IDEA: một cuốn địa bạ làng xã đặt cạnh bức bình phong sơn mài: giấy dó, mực tàu, dấu son, vàng quỳ
+   PICTURE: dải đất nam tiến, sơ đồ ranh giới 1698 có lớp bật tắt, mỗi kết quả là một hình vẽ từ số liệu bài
+   COLOUR and TYPE: giấy dó #EEE4CF, mực #1E1A16, son #A8322A (Đại Việt), chàm #2F4A7A (Khmer), vàng quỳ #B8913A, sơn mài đen; Noto Serif + Be Vietnam Pro + IBM Plex Mono, chữ Hán Noto Serif TC cho dấu triện
+   LAYOUT: chữ trái hình phải trên sân khấu 1600×900; phụ lục dạng lưới thẻ */
+:root{
+  --ink:#1E1A16; --ink2:#3E3730; --ink3:#6A6157;
+  --son:#A8322A; --son-l:#E9B7A9; --son-xl:#F5DDD3;
+  --cham:#2F4A7A; --cham-l:#C9D3E6;
+  --vang:#B8913A; --vang-l:#EBD9A8; --vang-b:#E2C06A;
+  --lua:#4F6B32; --lua-l:#D8E2C6;
+  --lac:#17110D;
+  --serif:
+2 ,system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#14100c;font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased}
+.sky{position:fixed;inset:0;transition:opacity 1.4s ease}
+#skyB{opacity:0}
+#leaf{position:fixed;inset:0;pointer-events:none;z-index:5}
+#stage{position:fixed;left:50%;top:50%;width:1600px;height:900px;z-index:3}
+.scene{position:absolute;inset:0;opacity:0;visibility:hidden;transform:scale(1.03);filter:blur(8px);
+  transition:opacity 1s ease,transform 1.3s cubic-bezier(.2,.7,.2,1),filter 1s ease,visibility 0s 1.1s}
+.scene.active{opacity:1;visibility:visible;transform:none;filter:none;transition:opacity 1.1s ease .15s,transform 1.4s cubic-bezier(.2,.7,.2,1) .1s,filter 1s ease .15s,visibility 0s}
+.dark{color:#F3EAD6}
+.dark .muted{color:#D2C6AE}
+.rv{opacity:0;transform:translateY(18px);transition:opacity .9s ease,transform 1s cubic-bezier(.2,.7,.2,1)}
+.scene.active .rv{opacity:1;transform:none}
+.scene.active .d1{transition-delay:.3s}.scene.active .d2{transition-delay:.55s}
+.scene.active .d3{transition-delay:.8s}.scene.active .d4{transition-delay:1.05s}
+.scene.active .d5{transition-delay:1.3s}.scene.active .d6{transition-delay:1.55s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.kicker{font:600 18px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--son)}
+.dark .kicker{color:var(--vang-b)}
+h1,h2,h3{font-family:var(--serif)}
+h1{font-size:84px;font-weight:800;line-height:1.08;letter-spacing:-.01em}
+h2{font-size:54px;font-weight:800;line-height:1.12;letter-spacing:-.005em}
+h2 em,h1 em{font-style:normal;color:var(--son);background:linear-gradient(transparent 64%,rgba(184,145,58,.32) 64%)}
+.dark h2 em,.dark h1 em{color:var(--vang-b);background:none}
+.lead{font:400 25px/1.5 var(--sans);color:var(--ink2)}
+.dark .lead{color:#EDE3CE}
+.muted{color:var(--ink3)}
+.src{position:absolute;left:140px;bottom:48px;font:400 17px/1.45 var(--sans);color:var(--ink3);max-width:1200px}
+.dark .src{color:#BFB29A}
+b{font-weight:600}
+.msg{font:400 22px/1.55 var(--sans);color:var(--ink2)}
+.dark .msg{color:#EDE3CE}
+.dark .card{color:var(--ink)}.dark .card .msg{color:var(--ink2)}.dark .card .muted{color:var(--ink3)}
+
+#hud{position:fixed;left:0;right:0;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:22px 34px;pointer-events:none;transition:color 1s}
+#clock{display:flex;gap:14px;align-items:baseline}
+#clock .t{font:700 26px/1 var(--serif)}
+#clock .p{font:400 16px/1 var(--sans);letter-spacing:.06em;opacity:.8}
+#chap{font:500 14px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;opacity:.8}
+body.night #hud{color:#F3EAD6}
+#nav{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:20;display:flex;gap:6px;align-items:center}
+#nav button{width:9px;height:9px;border-radius:50%;border:0;background:rgba(30,26,22,.22);cursor:pointer;transition:all .4s}
+#nav button.on{width:30px;border-radius:6px;background:var(--son)}
+body.night #nav button{background:rgba(255,240,210,.28)}
+body.night #nav button.on{background:var(--vang-b)}
+#hint{position:fixed;right:34px;bottom:18px;z-index:20;font:400 14px/1 var(--sans);letter-spacing:.1em;opacity:.6}
+body.night #hint,body.night #pg{color:#fff}
+#pg{position:fixed;left:34px;bottom:18px;z-index:20;font:400 14px/1 var(--sans);letter-spacing:.12em;opacity:.6}
+
+#tip{position:fixed;z-index:50;pointer-events:none;max-width:470px;padding:16px 20px;border-radius:12px;
+  background:rgba(252,248,238,.98);color:var(--ink);box-shadow:0 18px 50px -12px rgba(40,25,10,.45),0 0 0 1px rgba(30,26,22,.08);
+  font:400 19px/1.5 var(--sans);opacity:0;transform:translateY(6px);transition:opacity .18s,transform .18s}
+#tip.show{opacity:1;transform:none}
+#tip .tt{font:700 21px/1.3 var(--serif);margin-bottom:6px}
+[data-tip]{cursor:help}
+.ix{cursor:pointer}
+
+.card{background:rgba(252,248,238,.95);border-radius:14px;box-shadow:0 26px 60px -38px rgba(60,35,10,.45),0 0 0 1px rgba(30,26,22,.09)}
+.qbox{border-left:5px solid var(--son);padding:26px 30px}
+.qbox .lab{font:600 15px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+.qbox .q{font:500 28px/1.4 var(--sans);margin-top:12px}
+
+.seg{display:inline-flex;padding:5px;border-radius:999px;background:rgba(255,252,244,.85);box-shadow:0 0 0 1px rgba(30,26,22,.12)}
+.seg button{border:0;background:transparent;padding:14px 22px;border-radius:999px;font:500 20px/1 var(--sans);color:var(--ink2);cursor:pointer;transition:all .3s}
+.seg button.on{background:var(--ink);color:#fff}
+.seg.col{display:flex;flex-direction:column;border-radius:22px;padding:6px}
+.seg.col button{text-align:left;border-radius:16px;line-height:1.3}
+.dark .seg{background:rgba(255,240,210,.08);box-shadow:0 0 0 1px rgba(226,192,106,.35)}
+.dark .seg button{color:#EDE3CE}
+.dark .seg button.on{background:var(--vang-b);color:var(--lac)}
+.tog{display:flex;flex-wrap:wrap;gap:10px}
+.tog button{border:2px solid rgba(30,26,22,.2);background:rgba(255,252,244,.9);padding:12px 18px;border-radius:10px;font:500 19px/1 var(--sans);color:var(--ink2);cursor:pointer;transition:all .3s}
+.tog button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+
+/* bảng sơn mài: nền đen, viền vàng quỳ, chỉ son trên đầu */
+.board{position:absolute;border-radius:14px;background:radial-gradient(130% 120% at 20% 0%,#2A1E16,#17110D 70%);box-shadow:inset 0 0 0 2px rgba(226,192,106,.45),inset 0 0 0 8px #17110D,inset 0 0 0 9px rgba(226,192,106,.25),inset 0 7px 0 #A8322A,0 30px 70px -30px rgba(0,0,0,.6)}
+.chalknote{font:600 19px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--vang-b)}
+.chalk{font:400 21px/1.55 var(--sans);color:#EDE3CE}
+
+.flip{perspective:1400px;cursor:pointer}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .9s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:18px;padding:26px}
+.flip .b{transform:rotateY(180deg);background:#FCF8EE}
+.flip .f{display:flex;flex-direction:column;justify-content:space-between}
+.flip .ico{font:700 44px/1 var(--han);opacity:.9}
+.flip h3{font:700 26px/1.25 var(--serif)}
+.flip .f .k{font:500 19px/1.4 var(--sans);color:var(--ink2);margin-top:8px}
+.flip .b p{font:400 18.5px/1.5 var(--sans);color:var(--ink2);margin-top:10px}
+
+.grow{transform-box:fill-box;transform-origin:50% 100%;animation:grow .9s cubic-bezier(.2,.7,.2,1) both}
+.growx{transform-box:fill-box;transform-origin:0% 50%;animation:growx .9s cubic-bezier(.2,.7,.2,1) both}
+.fadein{animation:fadein .8s ease both}
+@keyframes grow{from{transform:scaleY(0)}}
+@keyframes growx{from{transform:scaleX(0)}}
+@keyframes fadein{from{opacity:0}}
+.drawline{stroke-dasharray:3000;stroke-dashoffset:3000;animation:draw 1.8s cubic-bezier(.4,0,.2,1) .2s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+svg text{font-family:var(--sans)}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:8px 15px;border-radius:6px;font:600 16px/1 var(--mono);white-space:nowrap}
+.pill.ok{background:var(--lua-l);color:#33471F}
+.pill.no{background:var(--son-xl);color:#86231B}
+.apx{position:absolute;left:120px;top:100px;width:1360px}
+.apcard{padding:24px 28px;font:400 20px/1.55 var(--sans);color:var(--ink2)}
+.apcard.sm{font-size:18px;line-height:1.5;padding:22px 26px}
+.apcard h3{font:700 25px/1.3 var(--serif);color:var(--ink);margin-bottom:10px}
+.apcard p+p{margin-top:8px}
+.icard{padding:22px 28px;height:272px}
+.icard h3{font:700 25px/1.25 var(--serif);margin-top:14px}
+.icard p{margin-top:10px;font:400 18.5px/1.5 var(--sans);color:var(--ink2)}
+.y{color:#33471F;font-weight:700}.n{color:#86231B;font-weight:700}.m{color:#8A6516;font-weight:700}
+pre.code{font:400 16.5px/1.5 var(--mono);background:var(--lac);color:#EDE3CE;border-radius:14px;padding:20px 24px;white-space:pre;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(226,192,106,.35)}
+pre.code .c{color:#B9A97E}
+.ladder{position:absolute;left:120px;top:70px;width:1360px;display:flex;gap:8px}
+.ladder span{flex:1;min-width:0;font:600 14px/1 var(--mono);padding:10px 10px;border-radius:6px;background:rgba(30,26,22,.06);color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ladder span.done{background:var(--lua-l);color:#33471F}
+.ladder span.on{background:var(--ink);color:#fff}
+.qcol{position:absolute;left:120px;top:122px;width:450px}
+.qh{font-size:40px;margin-top:12px}
+.ans{margin-top:20px;padding:20px 24px;background:var(--lac);color:#F3EAD6;border-radius:12px;font:500 20.5px/1.45 var(--sans);box-shadow:inset 0 0 0 1px rgba(226,192,106,.4)}
+.ans .lab,.how .lab{font:600 14px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--vang-b);margin-bottom:10px}
+.how{margin-top:18px;font:400 19px/1.5 var(--sans);color:var(--ink2)}
+.how .lab{color:var(--ink3)}
+.qfig{position:absolute;left:610px;top:122px;width:870px;height:578px;padding:18px}
+.nextq{position:absolute;left:120px;top:720px;width:1360px;padding:17px 26px;border-radius:12px;background:rgba(168,50,42,.08);border-left:6px solid var(--son);font:400 21px/1.4 var(--sans);color:var(--ink)}
+.nextq b{color:var(--son)}
+table.qt{border-collapse:separate;border-spacing:0 6px;width:100%;font:400 16.5px/1.38 var(--sans)}
+table.qt th{text-align:left;font:600 13.5px/1.2 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--ink3);padding:4px 12px}
+table.qt td{background:#F4ECDA;padding:10px 12px;vertical-align:top;color:var(--ink2)}
+table.qt td:first-child{border-radius:10px 0 0 10px;font-weight:600;color:var(--ink);width:28%}
+table.qt td:last-child{border-radius:0 10px 10px 0;background:#E3EAD6;color:#33471F;font-weight:500}
+table.cf{border-collapse:separate;border-spacing:0 7px;width:100%;font:400 19px/1.35 var(--sans)}
+table.cf td{background:rgba(255,252,244,.9);padding:12px 16px}
+table.cf td:first-child{border-radius:12px 0 0 12px}
+table.cf td:last-child{border-radius:0 12px 12px 0;text-align:center;font:700 19px/1 var(--sans);width:170px}
+table.cf tr.tr td{background:var(--son-xl)}
+.seal{font-family:var(--han)}
+
+/* bản đồ thật: ranh giới 1698 */
+#mapSvg{background:#DCE4EA;border-radius:10px}
+#mapSvg .mp{stroke:#FCF8EE;stroke-width:1;vector-effect:non-scaling-stroke;transition:opacity .3s}
+#mapSvg .mp:hover{opacity:.82}
+#mapSvg .mp.dv{fill:#E9B7A9}#mapSvg .mp.kh{fill:#C9D3E6}#mapSvg .mp.old{fill:#E6DAC1}#mapSvg .mp.foreign{fill:#DDD3BF}
+#mapSvg .bdv{fill:#A8322A;opacity:.3}#mapSvg .bkh{fill:#2F4A7A;opacity:.32}
+#mapSvg .riv{fill:none;stroke:#8FA7C4;stroke-width:2;vector-effect:non-scaling-stroke;stroke-linecap:round}
+#mapSvg .bl{fill:none;stroke:#1E1A16;stroke-width:4.5;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+#mapSvg .lab{fill:#3E3730;text-anchor:middle;pointer-events:none}
+#mapSvg .side{font-family:var(--mono);font-weight:600;letter-spacing:.06em;pointer-events:none;transition:opacity .4s}
+#mapSvg .plc text{font-weight:700;fill:#1E1A16;paint-order:stroke;stroke:#FCF8EE;stroke-linejoin:round;pointer-events:none}
+.mleg{display:grid;gap:8px;font:400 17px/1.3 var(--sans);color:var(--ink2)}
+.mleg div{display:flex;align-items:center;gap:10px}
+.mleg i{flex:none;width:24px;height:15px;border-radius:3px}
+3 Gia Định
+4 Click · ← → · F toàn màn hình
+5 Suy diễn nhân quả · Ví dụ về hồi quy gián đoạn không gian
+6 Nhà nước
+7 ba trăm năm trước
+8 có còn quyết định mức sống hôm nay?
+9 Ranh giới Đại Việt và Khmer năm 1698 · 150 năm dữ liệu · từ bản đồ thuộc địa 1878 đến khảo sát mức sống 2012
+10 Mở đầu · Hình 1 của bài
+11 Tám thế kỷ, một dải đất. Hai mốc cuối
+12 chỉ cách 135 năm
+13 Đại Việt mở rộng dần về phương Nam. Phần lớn đất mới chiếm từ Chăm Pa. Riêng miền cực Nam vốn là vùng ngoại biên của đế chế Khmer. Bấm từng mốc để xem lãnh thổ được tổ chức thành làng xã Đại Việt khi nào.
+14 Sơ đồ minh hoạ, không theo bản đồ thật. Các mốc theo Hình 1 của bài (nguồn gốc: Gia Định Thành Thông Chí; Đại Nam Nhất Thống Chí).
+15 Câu hỏi nghiên cứu
+16 Câu hỏi chính
+17 Một nhà nước lịch sử tổ chức
+18 làng xã thành đơn vị hành chính
+19 có để lại tác động lâu dài lên phát triển kinh tế không? Nếu có, tác động truyền qua kênh nào?
+20 Hai nhà nước láng giềng quản lý nông dân theo hai cách rất khác nhau. Bấm để so sánh (Bảng I của bài).
+21 Đại Việt
+22 Vì sao quan trọng
+23 Nhà nước mạnh
+24 bóp nghẹt
+25 nuôi dưỡng
+26 hợp tác ở làng?
+27 1 · Tranh luận về Đông Á
+28 2 · Putnam và Fukuyama
+29 3 · Giả thuyết của bài
+30 Thiết kế 1 · Nhóm so sánh
+31 So sánh càng
+32 gần
+33 , giải thích thay thế càng ít.
+34 Cách dễ nhất là so miền Bắc với miền Nam. Bấm để thu hẹp dần phép so sánh và xem các yếu tố gây nhiễu biến mất.
+35 1 · Bắc Bộ và Nam Bộ
+36 2 · Toàn miền Nam: vùng Đại Việt 1698 và phần còn lại
+37 3 · Hai bên ranh giới 1698, trong 25 km
+38 Thiết kế 1 · Ranh giới trên bản đồ
+39 Ranh giới 1698
+40 nằm ở đâu
+41 Phía đông thành làng xã Đại Việt năm 1698. Phía tây đến thập niên 1830 mới thành tỉnh. Mẫu chính chỉ giữ các làng trong 25 km hai bên đường đen.
+42 Vùng nghiên cứu
+43 Toàn miền Nam
+44 Dải 25 km
+45 Tên tỉnh
+46 Làng xã Đại Việt từ 1698
+47 Ngoại biên Khmer, thành tỉnh thập niên 1830
+48 Đại Việt từ trước 1698
+49 Ranh giới vẽ xấp xỉ theo địa giới tỉnh trước 2025, đối chiếu Hình 1 và Hình 3 của bài; dùng để minh hoạ, không dùng để ước lượng. Bản đồ nền: Natural Earth.
+50 Thiết kế 2 · Mục 2.2 của bài
+51 Ranh giới dừng lại vì
+52 chính trị cung đình
+53 , không vì kinh tế.
+54 Vì sao điều này quan trọng cho nhận diện
+55 Thiết kế 3 · Gián đoạn hai chiều
+56 Ngưỡng không còn là một con số. Ngưỡng là
+57 một đường trên bản đồ
+58 Trong RDD thông thường, đơn vị nhận can thiệp khi biến chạy vượt một ngưỡng. Ở đây, biến chạy là vị trí (kinh độ, vĩ độ). Bật từng lớp để xem bài xây phép so sánh thế nào.
+59 Băng 25 km
+60 Đoạn 25 km
+61 Sơ đồ minh hoạ, không theo bản đồ thật (bản đồ thật ở trang 6). Chấm là làng giả lập để minh hoạ cách chọn mẫu.
+62 Thiết kế 4 · Mục 3 của bài
+63 Mỗi số hạng
+64 chặn một giải thích thay thế
+65 Bấm vào từng số hạng ở trên
+66 Giải thích thay thế bị chặn
+67 Thiết kế 5 · Bảng II
+68 Hai bên ranh giới phải
+69 giống nhau
+70 ở mọi thứ, trừ lịch sử hành chính.
+71 Giả định 1 · Liên tục
+72 E[Y¹ | x, y] và E[Y⁰ | x, y] liên tục tại ranh giới. Kiểm tra gián tiếp: các đặc điểm địa lý không nhảy bậc.
+73 Giả định 2 · Không tự chọn vị trí
+74 Người giỏi hơn không dồn sang phía Đại Việt. Năm 2009, chỉ 2,5% hộ phía Đại Việt từng sống ở phía Khmer năm 2004; chiều ngược lại 1%.
+75 Vì sao thiết kế này đẹp
+76 Năm lựa chọn,
+77 năm giải thích thay thế
+78 bị loại.
+79 Bấm vào từng thẻ để lật
+80 Dữ liệu · Mục 4 và 5
+81 Năm nguồn số liệu, từ
+82 bản đồ Pháp
+83 đến
+84 Trước khi xem kết quả
+85 Một chuỗi nhân quả dài 300 năm.
+86 Mắt xích nào
+87 nhìn thấy được?
+88 Câu hỏi 1 · Bảng III, IV
+89 Hộ phía Đại Việt hôm nay có
+90 khá giả hơn
+91 Trả lời
+92 Có. Chi tiêu hộ cao hơn khoảng một phần ba, người lớn đi học thêm gần một năm.
+93 Cách đọc hình
+94 Chi tiêu hộ
+95 Số năm đi học
+96 Chênh lệch lớn. Nhưng có thể chỉ do một cách chọn đặc tả. →
+97 Câu hỏi 2:
+98 Kết quả có đứng vững khi đổi đặc tả và đổi mẫu không?
+99 Câu hỏi 2 · Bảng III, Hình 2
+100 Kết quả có phụ thuộc vào
+101 cách đặc tả
+102 Không. Mười hai cách đặc tả cho hệ số từ 0,26 đến 0,41. Hình 2 của bài cho kết quả tương tự với mọi băng thông từ 10 đến 100 km.
+103 Mỗi hàng là một cột của Bảng III. Đường đứt nét là đặc tả gốc. Rê chuột để xem cỡ mẫu và ý nghĩa của từng thay đổi.
+104 Khoảng cách tồn tại hôm nay. →
+105 Câu hỏi 3:
+106 Nó có mới xuất hiện sau Đổi Mới, hay đã có từ thời thuộc địa?
+107 Câu hỏi 3 · Bảng V, VI
+108 Khoảng cách có từ
+109 thời thuộc địa
+110 Có. Hạ tầng thời Pháp dày hơn ở phía Đại Việt. Thu nhập hộ 1970–1972 cao hơn khoảng 24 điểm log.
+111 Mỗi chấm là một chỉ số, đặt theo năm đo. Chấm đặc: có ý nghĩa 5%. Nửa đặc: 10%. Chấm rỗng: không có ý nghĩa. Bấm một chấm để xem chi tiết.
+112 Lợi thế kéo dài qua ba chế độ chính trị. →
+113 Câu hỏi 4:
+114 Điều gì ở làng phía Đại Việt khác đi?
+115 Câu hỏi 4 · Bảng VII
+116 Người dân phía Đại Việt có
+117 hợp tác
+118 nhiều hơn?
+119 Có, ở những việc người dân tự chọn tham gia. Tỷ lệ hộ tham gia tổ chức dân sự cao hơn 26 điểm phần trăm, trên mức trung bình 37%.
+120 Đọc cả chấm rỗng
+121 Ba chỉ số không khác nhau: hoạt động thanh niên, hội đồng có họp không, cán bộ Xây dựng Nông thôn có mặt không. Cả ba do cấp trên sắp đặt hoặc gần như nơi nào cũng có.
+122 Dân hợp tác nhiều hơn. →
+123 Câu hỏi 5:
+124 Chính quyền làng có làm tốt hơn, và có phải do cấp trên không?
+125 Câu hỏi 5 · Bảng VIII, IX
+126 Làng tự làm tốt hơn, hay
+127 tỉnh
+128 làm giúp?
+129 Làng tự làm. Việc của làng (thu thuế, y tế, trường học, an ninh) tốt hơn rõ rệt. Việc do tỉnh quyết không khác nhau.
+130 Phép thử giả dược
+131 Nếu tỉnh ưu ái phía Đại Việt, các dịch vụ do tỉnh cung cấp cũng phải khác nhau. Bấm để so hai nhóm.
+132 Việc của làng
+133 Việc của tỉnh
+134 Cơ chế làng xã khớp với dữ liệu. →
+135 Câu hỏi 6:
+136 Còn giải thích nào khác có thể tạo ra cùng các kết quả?
+137 Câu hỏi 6 · Bảng III, X–XII
+138 Có
+139 giải thích khác
+140 không?
+141 Bài kiểm tra bảy giải thích. Không giải thích nào để lại dấu vết trong dữ liệu.
+142 Cách đọc bảng
+143 Mỗi hàng: nghi ngờ, điều phải thấy nếu nghi ngờ đúng, điều thực sự thấy.
+144 Kết quả đứng vững trước các nghi ngờ đã kiểm. →
+145 Hàm ý kinh tế
+146 và những gì bài
+147 chưa
+148 trả lời.
+149 Từ một ranh giới ở Gia Định,
+150 bài học
+151 là gì?
+152 Bài kết luận
+153 Dấu vết kéo dài 300 năm
+154 Vùng được tổ chức thành làng xã Đại Việt sớm hơn khoảng 130 năm có chi tiêu hộ cao hơn khoảng một phần ba, và lợi thế này thấy được từ năm 1878.
+155 Kênh phi chính thức
+156 Thể chế chính thức đã bị xoá từ 1862. Kênh tồn tại phù hợp nhất là chuẩn mực hợp tác ở làng, thể hiện qua xã hội dân sự và chính quyền làng.
+157 Nhà nước mạnh có thể nuôi dưỡng
+158 Khi giao cho làng vai trò thể chế hoá, nhà nước mạnh không lấn át mà vun đắp hợp tác địa phương. Điều này trái với nhận định chung của Putnam và Fukuyama.
+159 Phân quyền cần nền tảng
+160 Cải cách hiến pháp 1967 trao quyền ngân sách cho làng. Cải cách này vận hành tốt hơn ở nơi có truyền thống tự quản.
+161 Gợi ý thảo luận
+162 Chương trình cần đóng góp cộng đồng
+163 Nông thôn mới dựa vào sự tham gia của dân. Hiệu quả có khác nhau theo lịch sử tự quản của làng không?
+164 Ranh giới khác ở Việt Nam
+165 Ranh giới Bắc Kỳ, Trung Kỳ, Nam Kỳ; vĩ tuyến 17; ranh giới tỉnh tách nhập. Ranh giới nào thoả được giả định của RD không gian?
+166 Nguồn: Mục 4–6. Thẻ Gợi ý thảo luận là diễn giải để thảo luận, không phải kết luận của tác giả.
+167 Những gì bài chưa trả lời
+168 Sáu điều cần
+169 dè dặt
+170 Bài học
+171 Paper này dạy chúng ta
+172 điều gì
+173 Câu hỏi thảo luận
+174 Nếu sau 1698 người năng động hơn chuyển sang phía Đại Việt, cách diễn giải hệ số 0,338 thay đổi thế nào?
+175 Vì sao hiệu ứng cố định theo đoạn ranh giới quan trọng trong RD không gian, nhưng không cần trong RD một chiều?
+176 Giả dược cấp tỉnh loại được giải thích nào, và không loại được giải thích nào?
+177 Dữ liệu nào ở Việt Nam hôm nay đo được hợp tác làng xã?
+178 Thông điệp mang về
+179 Một ranh giới vạch năm 1698 vẫn hiện ra trong
+180 sổ chi tiêu
+181 của các hộ gia đình năm 2012.
+182 RD không gian biến một biến cố lịch sử thành thí nghiệm tự nhiên. Kỹ thuật không khó. Phần khó là chọn đúng ranh giới, định nghĩa đúng can thiệp, và tìm dữ liệu đo được cơ chế.
+183 Cảm ơn các anh chị đã lắng nghe · Mời thảo luận
+184 Phụ lục A1 · Nối với buổi trước
+185 Card &amp; Krueger dùng
+186 con sông
+187 . Dell dùng
+188 một ranh giới lịch sử
+189 Phụ lục A2 · 15122_Data_and_Programs.zip
+190 Phần nào
+191 tự chạy được
+192 , phần nào cần mua dữ liệu?
+193 Ghi chú từ README
+194 VHLSS phải mua từ Tổng cục Thống kê. Các file dùng VHLSS chỉ chạy khi có dữ liệu này.
+195 Gợi ý thứ tự luyện tập
+196 Bảng II: cân bằng địa lý, đơn vị ô lưới, dễ đọc đặc tả nhất.
+197 Bảng VI cột 1: thu nhập PAAS, 0,238.
+198 Bảng VII: xã hội dân sự từ HES.
+199 Bảng III: khi đã ghép VHLSS.
+200 Kết quả tái lập: 79/79 hệ số khớp bài in. Lệch lớn nhất 0,0005; N và số cụm khớp tuyệt đối. File khoá ghép commune_names*.csv của nhóm VHLSS không có trong gói.
+201 Phụ lục A3
+202 Phương trình (1) trong mã gốc
+203 * Theo rd_reg.do:5 trong gói 15122
+204 // băng thông 25 km
+205 * treat1698: phía Đại Việt (= DaiViet)
+206 * x, y     : kinh độ, vĩ độ (đa thức tuyến tính)
+207 * saigon   : khoảng cách tới TP.HCM
+208 * i.seg25  : FE đoạn ranh giới 25 km
+209 * oweight  : trọng số kernel tam giác
+210 *            (có trong mã, bài in không nhắc)
+211 * Bảng III thêm số trẻ 0–4, 5–14, người lớn, i.year
+212 * Bảng IX cột (14): abs(dist1698) &lt; 100
+213 * Bảng II, V, IX-14: mỗi quan sát một cụm,
+214 *   nên sai số cụm bằng đúng sai số robust
+215 Đối chiếu khi chạy
+216 Bảng III cột (1):
+217 (0,051), N = 4.312, 450 cụm.
+218 Bảng III cột (2):
+219 Bảng II cột (5), lúa:
+220 Bảng VI cột (1), thu nhập PAAS:
+221 (0,043), N = 18.273, 220 cụm.
+222 Khác bài in: trọng số kernel tam giác; LCA tính bằng poLCA (thuật toán EM, không phải Bayes) và không đặt seed; đơn vị Bảng V là xã.
+223 Bài tập: chạy lại cột (1) với băng thông 10, 50, 100 km và vẽ lại Hình 2.
+224 ].includes(name))}
+
+/* vàng quỳ bay */
+const cv=document.getElementById(
+225 Hệ số
+226 (sai số chuẩn
+227 :1},g);
+  // land: east (Đại Việt 1698) and west (Khmer → 1830s)
+  el(
+228 thành tỉnh thập niên 1830
+229 Sài Gòn
+230 });
+})();
+
+/* ================= HOOK: NAM TIẾN STRIP ================= */
+(function(){const s=document.getElementById(
+231 Bố Chính, Địa Lý, Ma Linh
+232 Hôn lễ Huyền Trân
+233 Sáp nhập Quảng Nam
+234 Lập Phú Yên
+235 Đánh bại Po Nraup
+236 Chăm Pa sụp đổ
+237 Lập phủ Gia Định
+238 Minh Mạng lập tỉnh
+239 Đất gốc Đại Việt
+240 Chăm Pa
+241 , ban đầu là đồn điền quân sự, sau chuyển thành làng xã với quyền và nghĩa vụ như đất cũ.
+242 1698: Gia Định được tổ chức thành
+243 làng xã Đại Việt
+244 . Vùng đất này vốn thuộc ngoại biên Khmer.
+245 1833: phần còn lại của ngoại biên Khmer mới thành tỉnh Việt. Chỉ khoảng 30 năm sau, Pháp đến.
+246 Ranh giới giữa hai mốc này là ranh giới của bài.
+247 Đại Việt · mô hình Hán hoá
+248 Triều đình
+249 bộ máy quan liêu, luật lệ thống nhất
+250 Nhà nước tập trung
+251 Bộ máy quan liêu phi cá nhân dưới triều đình; quản lý lãnh thổ đồng nhất (Lieberman 2003).
+252 hạn ngạch thuế và lính giao cho cả làng
+253 Làng xã
+254 hội đồng làng do nam giới bầu từ 1461
+255 Đơn vị hành chính cơ sở
+256 Làng tự phân bổ thuế và lính, giữ sổ đinh và địa bạ, tổ chức công trình chung.
+257 phân bổ thuế
+258 giữ sổ đinh, địa bạ
+259 đắp đê, làm đường
+260 cả làng
+261 , không quản từng hộ. Làng tự bầu hội đồng, tự chia gánh nặng, tự giữ sổ sách. Muốn hoàn thành nghĩa vụ, dân làng phải hợp tác với nhau.
+262 Khmer · mô hình Ấn hoá, quan hệ bảo trợ
+263 Vua và triều đình
+264 cai trị qua quan hệ cá nhân
+265 Nhà nước phân tán
+266 Kiểm soát vùng ngoại biên yếu; các tỉnh gần như tự trị (Woodside 1971, Tarling 1999).
+267 Chủ đất lớn
+268 người bảo trợ
+269 Bổ nhiệm theo quan hệ
+270 Đất và chức vụ phân theo quan hệ cá nhân; thu cống nạp qua hệ thống đền chùa.
+271 Mỗi hộ nối dọc với người bảo trợ của mình
+272 Làng không phải đơn vị hành chính
+273 Nông dân nộp cống cho chủ đất, đổi lại được bảo vệ. Chủ đất lại nối với người bảo trợ cấp cao hơn. Quan hệ là
+274 dọc và cá nhân
+275 . Làng không giữ vai trò tổ chức.
+276 Nhà nước trung ương
+277 Thị trường
+278 Hợp tác ở làng
+279 Ba nguồn gốc của tăng trưởng
+280 Thị trường hay chính phủ?
+281 gần như vắng mặt
+282 lấn át
+283 Nhà nước mạnh thay thế và chế ngự các tổ chức dân sự
+284 khi nhà nước giao cho làng vai trò thể chế hoá
+285 Tranh luận lớn về kỳ tích Đông Á xoay quanh hai trục:
+286 thị trường
+287 chính sách của chính phủ trung ương
+288 . Trục thứ ba, khả năng hợp tác ở cấp địa phương, gần như không xuất hiện.
+289 Putnam (1994) và Fukuyama (1995): nhà nước mạnh, quan liêu
+290 xã hội dân sự. Lập luận này chủ yếu dựa vào bằng chứng định tính, ví dụ nhà nước Norman ở miền Nam nước Ý.
+291 Giả thuyết của bài: nhà nước Đại Việt mạnh nhưng giao việc cho làng, nên
+292 vun đắp
+293 thói quen hợp tác. Thói quen đó tồn tại sau khi nhà nước biến mất. Nếu đúng, vai trò của nhà nước với xã hội dân sự phụ thuộc vào
+294 cách
+295 nhà nước tổ chức, không chỉ vào độ mạnh.
+296 );
+  // states: 2=khác,1=có thể khác,0=giống/kiểm soát
+  const R=[[
+297 Chế độ chính trị 1954–1975 (Bắc XHCN, Nam VNCH)
+298 Thể chế thuộc địa (Bắc Kỳ bảo hộ, Nam Kỳ trực trị)
+299 Khí hậu, đất đai, độ phù hợp trồng lúa
+300 Khoảng cách tới đô thị lớn, cảng biển
+301 Thành phần dân tộc lúc ban đầu
+302 Thời gian sống dưới làng xã Đại Việt
+303 ✗ khác
+304 ~ có thể khác
+305 ✓ như nhau
+306 Bắc và Nam khác nhau ở hầu hết mọi thứ. Chênh lệch thu nhập không cho biết phần nào do làng xã.
+307 Trong miền Nam, chính trị và thể chế thuộc địa như nhau. Nhưng vùng Gia Định gần Sài Gòn hơn, đồng bằng sông Cửu Long có đất khác. Bảng III cột (12) cho hệ số 0,346, tương tự kết quả chính, nhưng bài nói rõ ước lượng này
+308 không được nhận diện nhân quả
+309 Trong 25 km quanh ranh giới, địa lý cân bằng (Bảng II), khoảng cách tới TP.HCM được kiểm soát, người Việt và người Mạ sống ở cả hai phía.
+310 Chỉ còn một khác biệt: thời gian sống dưới làng xã Đại Việt.
+311 ${i===5?"<b>"+r[0]+"</b><br><span style='font-size:15px;color:#6A6157'>điều muốn đo</span>":r[0]}
+312 ${i===5?"<span class='n'>✗ khác</span>":lab(r[1][m])}
+313 Đắk Nông
+314 Đắk Lắk
+315 Bình Phước
+316 Tây Ninh
+317 Đồng Tháp
+318 Kiên Giang
+319 Sóc Trăng
+320 Tiền Giang
+321 Bà Rịa–Vũng Tàu
+322 Cà Mau
+323 Bạc Liêu
+324 Hậu Giang
+325 Vĩnh Long
+326 Trà Vinh
+327 Bến Tre
+328 Đồng Nai
+329 Bình Thuận
+330 Bình Dương
+331 Lâm Đồng
+332 Cần Thơ
+333 Prei Nokor cũ. Thủ phủ phủ Gia Định từ 1698, trung tâm của đợt mở rộng. Vì vậy bài kiểm soát khoảng cách tới TP.HCM trong mọi hồi quy.
+334 Biên Hòa
+335 1679: nửa quân Minh của Trần Thượng Xuyên định cư ở đây, phía Đại Việt.
+336 Mỹ Tho
+337 1679: nửa còn lại, của Dương Ngạn Địch, định cư ở đây, phía Khmer. Cùng một nhóm người khai hoang, ở hai phía ranh giới.
+338 Hà Tiên
+339 Cảng tự nhiên phía Khmer, ban đầu quan trọng hơn Sài Gòn trong thương mại.
+340 Ninh Kiều
+341 Cảng tự nhiên phía Khmer (Cần Thơ ngày nay), ban đầu quan trọng hơn Sài Gòn trong thương mại.
+342 :[-5.6,-127.7,192.2,198.1]};
+/* ================= BẢN ĐỒ THẬT: RANH GIỚI 1698 ================= */
+(function(){const D=MAPD,s=document.getElementById(
+343 ĐẠI VIỆT 1698
+344 NGOẠI BIÊN
+345 Hiệp ước cho thuê
+346 Vua Chey Chettha II nhờ chúa Nguyễn Phúc Nguyên giúp đánh Xiêm. Đổi lại, Đại Việt được thu thuế 5 năm ở Prei Nokor và Kampong Krabei, sau gọi là Gia Định.
+347 Phạm vi đất cho thuê do
+348 lưu vực sông Đồng Nai và Sài Gòn
+349 quyết định, không do độ giàu của đất. Vùng này lúc đó còn là nơi heo hút; các cảng lớn hơn như Hà Tiên, Mỹ Tho nằm phía Khmer.
+350 Người Minh tị nạn
+351 Chúa Nguyễn Phúc Tần cho một nửa quân Minh (Trần Thượng Xuyên) định cư ở Biên Hoà, nửa còn lại (Dương Ngạn Địch) ở Mỹ Tho.
+352 Cùng một nhóm người, cùng thời điểm, được chia đều
+353 cho cả hai phía
+354 của ranh giới sau này. Họ lập chợ và đường buôn giống nhau. Định cư không phải là thứ khác nhau giữa hai bên.
+355 Nguyễn Phúc Chu lập phủ Gia Định ở lưu vực Đồng Nai và Sài Gòn. Lập xã, thôn, ấp có ranh giới; định thuế; lập sổ đinh.
+356 Đây là
+357 can thiệp
+358 : tổ chức hành chính thành làng xã. Khmer đang nội chiến, không phản ứng với một vùng ngoại biên đã mất kiểm soát gần 75 năm.
+359 Mở rộng quân sự
+360 Đại Việt kiểm soát đường buôn Tiền Giang, nhận thêm đất từ Campuchia và Hà Tiên. Nhưng các cộng đồng vẫn tự trị.
+361 Kiểm soát quân sự và tiếp cận kinh tế
+362 tách rời
+363 với tổ chức hành chính. Thương nhân Việt và Hoa vào sâu đất Khmer suốt thế kỷ 18.
+364 Tây Sơn
+365 Khởi nghĩa Tây Sơn chấm dứt 200 năm cai trị của chúa Nguyễn. Năm 1776 Campuchia lấy lại Sóc Trăng, Trà Vinh, Rạch Giá.
+366 Việc hợp nhất hành chính bị trì hoãn vì
+367 nội chiến trong Đại Việt
+368 , một cú sốc chính trị không liên quan đến đặc điểm vùng ranh giới.
+369 Sau khi Nguyễn Ánh thắng Tây Sơn (1802), Minh Mạng tổ chức phần còn lại thành tỉnh Việt trong thập niên 1820–1830.
+370 Phía Khmer chỉ có khoảng 30 năm dưới làng xã Đại Việt trước khi Pháp đến. Phía Gia Định có hơn 160 năm.
+371 Pháp lập Nam Kỳ
+372 Toàn vùng nghiên cứu thuộc xứ Nam Kỳ trực trị. Sau đó lần lượt là VNCH và CHXHCN Việt Nam.
+373 Từ đây
+374 thể chế chính thức như nhau
+375 ở hai bên. Chênh lệch nào còn tồn tại phải đi qua kênh phi chính thức.
+376 ≈ 135 năm chênh lệch thời gian tiếp xúc
+377 Bấm vào từng mốc. Màu vàng: biến cố chính trị ngẫu nhiên · chàm: định cư liên tục ở cả hai phía · son: can thiệp · lục: đồng nhất thể chế
+378 Biển Đông
+379 sông Tiền, sông Hậu
+380 sông Đồng Nai
+381 sông Sài Gòn
+382 thước 25 km
+383 đoạn dài 25 km
+384 . Mỗi làng được gán vào đoạn gần nhất. Hiệu ứng cố định theo đoạn buộc phép so sánh chỉ diễn ra
+385 giữa hai làng đối diện nhau trên cùng một đoạn
+386 , không phải giữa đầu bắc phía này với đầu nam phía kia.
+387 TP.HCM nằm phía Đại Việt. Vị trí này không ngẫu nhiên: Sài Gòn là trung tâm hành chính của đợt mở rộng 1698. Bài đưa
+388 khoảng cách tới TP.HCM
+389 vào mọi hồi quy, và thử bỏ hẳn TP.HCM khỏi mẫu (Bảng III cột 4–6).
+390 Mẫu chính chỉ giữ làng trong vòng
+391 quanh ranh giới (trong hình:
+392 trên
+393 chấm). Làng ở xa bị mờ đi. Càng gần ranh giới, hai bên càng giống nhau ở mọi thứ trừ lịch sử hành chính.
+394 Mỗi chấm là một làng. Phía đông ranh giới được tổ chức thành làng xã Đại Việt năm 1698. Phía tây chỉ thành tỉnh Việt vào thập niên 1830. Đây là biến can thiệp
+395 Kết quả của làng v
+396 Chi tiêu hộ (log), số năm đi học, chỉ số xã hội dân sự... Đơn vị là hộ, cá nhân, ấp, làng hoặc ô lưới tuỳ dữ liệu.
+397 Không áp dụng. Đây là thứ cần giải thích.
+398 Tác động cần đo
+399 Bằng 1 nếu làng nằm phía Đại Việt của ranh giới 1698. γ đo chênh lệch nhảy bậc ngay tại ranh giới.
+400 Không áp dụng. Đây là thông số quan tâm.
+401 f(kinh độ, vĩ độ)
+402 Đa thức RD theo vị trí
+403 Đặc tả gốc: tuyến tính theo kinh độ và vĩ độ, theo khuyến nghị của Gelman và Imbens (2014). Bảng III thử thêm đa thức theo khoảng cách tới ranh giới.
+404 Mọi thứ
+405 thay đổi trơn theo không gian
+406 : độ màu mỡ, mưa, khoảng cách ra biển. Những yếu tố này không nhảy bậc tại ranh giới nên đa thức hấp thụ được.
+407 Hiệu ứng cố định theo đoạn 25 km
+408 Mỗi làng thuộc đoạn ranh giới gần nhất. Bài cho biết kết quả không nhạy với độ dài đoạn.
+409 Khác biệt
+410 dọc theo
+411 ranh giới. Ranh giới dài; đầu bắc và đầu nam rất khác nhau. Không có số hạng này, hồi quy có thể so một làng phía bắc bên này với một làng phía nam bên kia.
+412 Khoảng cách tới TP.HCM
+413 Có trong mọi hồi quy. Riêng chi tiêu hộ thêm số trẻ 0–4, 5–14 tuổi và người lớn, cùng hiệu ứng năm khảo sát.
+414 Lợi thế
+415 gần đô thị lớn nhất vùng
+416 . Làng phía Đại Việt trung bình gần TP.HCM hơn, dù khoảng cách này không nhảy bậc tại ranh giới.
+417 Sai số
+418 Phân cụm theo làng. Ô lưới (Bảng II) và bản đồ thuộc địa (Bảng V) có mỗi quan sát một cụm, tức sai số robust. Trong mã gốc, mọi hồi quy còn có trọng số kernel tam giác theo khoảng cách tới ranh giới; bài in không nhắc điều này.
+419 Tương quan giữa các hộ trong cùng làng. Bài cho biết kết quả không đổi với cụm cấp cao hơn hoặc sai số điều chỉnh tương quan không gian.
+420 Độ cao
+421 Độ dốc
+422 Nhiệt độ
+423 Lượng mưa
+424 Phù hợp trồng lúa
+425 Phù hợp trồng dừa
+426 Phù hợp trồng mía
+427 Tích tụ dòng chảy
+428 Km sông
+429 Kiểm tra cân bằng: thống kê t của hệ số DaiViet
+430 Đơn vị: ô lưới 10×10 km, N = 119–120, sai số robust
+431 vùng |t|
+432 (sai số
+433 Trung bình mẫu
+434 Chỉ lượng mưa có t = 1,73 (mức 10%). Chênh 2,1 mm trên trung bình 168 mm, tức khoảng 1%.
+435 Hạn chế: không có dữ liệu kinh tế trước 1698 cho phía Khmer. Cân bằng chỉ kiểm được ở địa lý.
+436 Can thiệp là thời điểm tổ chức hành chính
+437 không phải dân tộc hay định cư
+438 Cả hai bên đều từng là đất Khmer, đều có người Việt, Hoa, Khmer đến ở. Chỉ khác
+439 năm được tổ chức thành làng xã
+440 . Loại giải thích: khác biệt văn hoá do ai đến định cư.
+441 Ranh giới do chính trị cung đình
+442 sông, hiệp ước, nội chiến
+443 Lưu vực sông quyết định vùng cho thuê năm 1622; nội chiến Trịnh Nguyễn, nội chiến Khmer và Tây Sơn quyết định tốc độ sáp nhập. Loại giải thích: ranh giới đặt ở nơi vốn đã giàu.
+444 Thể chế chính thức bị xoá sạch
+445 Pháp, VNCH, CHXHCN
+446 Từ 1862 cả vùng chung một bộ luật. Loại giải thích: chênh lệch do luật hiện hành. Điều này buộc mọi tác động còn lại phải đi qua
+447 chuẩn mực phi chính thức
+448 Dữ liệu đo trực tiếp cơ chế
+449 HES: gần 18.000 ấp, 1969–1973
+450 Hợp tác làng xã thường không quan sát được. Dữ liệu chiến tranh của Mỹ và VNCH ghi lại xã hội dân sự và chính quyền làng ở gần như mọi ấp. Loại giải thích: cơ chế chỉ là suy đoán.
+451 Giả dược do lý thuyết dự báo
+452 tỉnh, chính quyền trung ương, ranh giới khác
+453 Nếu là làng xã: dịch vụ của tỉnh không khác; dân không ưa chính quyền trung ương hơn; các ranh giới nam tiến khác (đều đã có làng xã) không tạo chênh lệch. Cả ba đều đúng.
+454 Nam Kỳ thuộc Pháp (từ 1862)
+455 CHXHCN Việt Nam
+456 Bản đồ Pháp
+457 Đường điện tín, đường sắt, đường ô tô, đường nhựa. Mật độ km theo diện tích xã. Đơn vị xã, N = 691.
+458 Thư viện Quốc gia Pháp
+459 Bản đồ được số hoá, tham chiếu toạ độ rồi giao với ranh giới xã.
+460 Khảo sát thái độ 1970–1972
+461 Thu nhập hộ và đánh giá chính quyền. Mỗi tháng 6 ấp ngẫu nhiên mỗi tỉnh, 15 người mỗi ấp.
+462 Thu nhập báo theo khoảng; bài gán giá trị giữa khoảng. Một số tháng bị mất băng dữ liệu.
+463 Tổng điều tra 2009
+464 Di cư 2004 → 2009
+465 Nơi ở năm 2004 so với 2009. Đo dòng di cư qua ranh giới hôm nay.
+466 Tổng điều tra dân số 2009
+467 2,5% hộ phía Đại Việt từng sống phía Khmer năm 2004; chiều ngược lại 1%.
+468 Hệ thống Đánh giá Ấp 1969–1973
+469 Xã hội dân sự, chính quyền làng, hàng hoá công, an ninh. Gần như mọi ấp miền Nam, theo quý.
+470 Cố vấn Mỹ và VNCH cùng cán bộ địa phương trả lời. Câu trả lời phân loại được mã hoá nhị phân rồi lấy trung bình.
+471 Khảo sát mức sống 2002–2012
+472 Chi tiêu, học vấn, đất đai, đóng góp từ thiện. Bỏ hộ lặp do xoay vòng mẫu 50%.
+473 Tổng cục Thống kê
+474 Chi tiêu trừ chuyển giao; quy đổi người tương đương: trẻ 0–4 = 0,4 và trẻ 5–14 = 0,5 người lớn (Deaton 1997).
+475 Làng xã Đại Việt
+476 sử liệu
+477 Can thiệp: tổ chức làng xã Đại Việt
+478 Từ 1698, làng phía Gia Định có hội đồng do dân bầu, nhận hạn ngạch thuế và lính, giữ sổ đinh và địa bạ. Phía Khmer chỉ có điều này từ thập niên 1830, khoảng 30 năm trước khi Pháp đến.
+479 Chuẩn mực hợp tác
+480 truyền qua
+481 nhiều thế hệ
+482 không quan sát
+483 Mắt xích ẩn: chuẩn mực hợp tác
+484 Để hoàn thành nghĩa vụ tập thể, dân làng quen cùng nhau tổ chức việc chung. Bài lập luận thói quen này được truyền lại sau khi thể chế gốc biến mất. Đây là phần
+485 không đo trực tiếp được
+486 cho giai đoạn 1862–1969.
+487 Xã hội dân sự
+488 Bảng VII, X
+489 Quan sát được: xã hội dân sự
+490 Dữ liệu HES và PAAS cho thấy dân phía Đại Việt tham gia tổ chức dân sự, dự án tự phát triển, họp làng nhiều hơn (câu hỏi 4).
+491 Chính quyền làng, hàng hoá công
+492 Bảng VIII, IX
+493 Quan sát được: chính quyền làng và hàng hoá công
+494 Sau cải cách 1967 trao quyền ngân sách cho làng, làng phía Đại Việt thu thuế đều hơn, có y tế, trường, an ninh tốt hơn. Dịch vụ của tỉnh không khác (câu hỏi 5).
+495 Vốn con người, mức sống
+496 Bảng III–VI
+497 Quan sát được: kết quả kinh tế
+498 Hạ tầng thuộc địa, thu nhập 1970–1972, chi tiêu và học vấn 2002–2012 đều cao hơn phía Đại Việt (câu hỏi 1–3).
+499 1862: thể chế chính thức bị xoá
+500 1 · Mức sống hôm nay?
+501 2 · Có vững không?
+502 3 · Từ thời thuộc địa?
+503 4 · Dân hợp tác hơn?
+504 5 · Làng hay tỉnh?
+505 6 · Giải thích khác?
+506 Chi tiêu hộ tương đương, phía Khmer = 100
+507 Phía Khmer
+508 Phía Đại Việt
+509 làng xã từ 1698
+510 khoảng tin cậy 95%: 127–155
+511 Hệ số 0,338 trên log chi tiêu (sai số 0,051), N = 4.312 hộ, 450 làng. Quy đổi: e
+512 − 1 ≈ 40%; bài diễn đạt là khoảng một phần ba.
+513 Số năm đi học tăng thêm theo nhóm tuổi
+514 Trên 25
+515 Trên 60
+516 năm · +
+517 Thêm khoảng 0,95 năm học. Mức tăng tuyệt đối gần như nhau giữa các nhóm tuổi, nên tính theo tỷ lệ thì lớn nhất ở người trên 60 (+22%). Theo bài, chênh lệch học vấn giải thích khoảng một phần ba chênh lệch kinh tế.
+518 Hệ số DaiViet trên log chi tiêu hộ, 12 đặc tả của Bảng III
+519 1 · Kinh độ, vĩ độ (gốc)
+520 N = 4.312 · 450 làng
+521 2 · Khoảng cách tới ranh giới
+522 Đa thức một chiều
+523 3 · Cả hai đa thức
+524 4 · Bỏ nội thành TP.HCM
+525 5 · Bỏ cả tỉnh TP.HCM
+526 6 · Bỏ các tỉnh lỵ
+527 7 · Chỉ đoạn không phải sông
+528 8 · Chỉ đoạn là sông
+529 9 · Thêm FE tỉnh nhất quán
+530 So sánh trong cùng tỉnh
+531 10 · Cắt đuôi do di cư
+532 Bỏ 2,5% giàu nhất phía Đại Việt, 1% nghèo nhất phía Khmer
+533 11 · Chỉ làng cách 25–100 km
+534 N = 6.773, bỏ vùng sát ranh giới
+535 12 · Toàn miền Nam
+536 N = 25.556 · không phải nhận diện nhân quả
+537 Đường đứt nét: đặc tả gốc 0,338. Thanh ngang: khoảng tin cậy 95%.
+538 Mật độ điện tín
+539 Đường sắt hoặc đường bộ
+540 Đường ô tô
+541 Đường sắt
+542 Đường nhựa
+543 Thu nhập hộ (PAAS)
+544 Chỉ số kinh tế (HES)
+545 +17 điểm %
+546 Chi tiêu hộ (VHLSS)
+547 Chênh lệch giữa hai phía qua 150 năm
+548 : hệ số
+549 ${sigOf(r[2],r[3])===2?"Có ý nghĩa ở mức 5%.":sigOf(r[2],r[3])===1?"Có ý nghĩa ở mức 10%.":"Không có ý nghĩa thống kê."}
+550 Hạ tầng tính theo % trung bình mẫu. Bản đồ 1878–1926 là dữ liệu cấp xã duy nhất còn lại thời Pháp.
+551 Chênh lệch giữa hai phía, xác suất hoặc tỷ lệ (1969–1973)
+552 Chỉ số xã hội dân sự (LCA)
+553 TB 0,79 · ấp
+554 Hộ tham gia tổ chức dân sự
+555 Hộ dự tập huấn kinh tế
+556 Hộ tham gia dân vệ
+557 Có dự án tự phát triển
+558 TB 0,83 · làng
+559 Có hoạt động thanh niên
+560 TB 0,78 · làng
+561 Hội đồng làng có họp
+562 TB 0,93 · làng
+563 Hộ dự họp chính quyền
+564 Cán bộ XDNT có mặt
+565 Hộ tham gia hoạt động XDNT
+566 Tổ chức dân sự trợ giúp hộ khó
+567 Hộ đóng góp từ thiện (2002–2012)
+568 XDNT: Xây dựng Nông thôn, đội ngũ cán bộ phát triển của VNCH. Chấm rỗng: không có ý nghĩa.
+569 Chỉ số hành chính làng (LCA)
+570 Thu thuế có hệ thống
+571 Đủ người trong ban làng
+572 Trưởng làng thường có mặt
+573 Trưởng làng điều cán bộ XDNT
+574 Có dịch vụ y tế công
+575 Y tế đến khắp các xóm
+576 Có trạm xá trong làng
+577 Tiếp cận trường tiểu học
+578 Tỷ lệ hoàn thành tiểu học
+579 Tỷ lệ đi học trung học
+580 Cảnh sát có mặt
+581 Luật được thực thi ngày đêm
+582 Làng trợ giúp hộ khó khăn
+583 Thiếu hỗ trợ kỹ thuật của tỉnh
+584 Cán bộ kỹ thuật tỉnh về làng
+585 Cán bộ địa chính tỉnh về làng
+586 Việc do làng tự làm (Bảng VIII, IX), 1969–1973
+587 Y tế, giáo dục, an ninh, trợ giúp: chênh lệch lớn và có ý nghĩa.
+588 Việc do tỉnh quyết định (Bảng VIII cột 7–9): giả dược
+589 Cả ba hệ số gần 0. Nếu cấp trên ưu ái phía Đại Việt, cán bộ tỉnh
+590 cũng phải về làng phía Đại Việt nhiều hơn. Dữ liệu không cho thấy điều đó.
+591 Kết luận phù hợp: chênh lệch nằm ở năng lực của làng, không ở cấp tỉnh.
+592 Chiến tranh tàn phá một phía nặng hơn
+593 Chỉ số an ninh, Việt Cộng, không kích phải khác nhau
+594 Chỉ số an ninh 0,004 (0,038); không kích −0,040 (0,031): không khác
+595 Người năng động di cư sang phía Đại Việt
+596 Di cư qua ranh giới lớn; kết quả nhạy khi cắt đuôi
+597 Di cư 2,5% và 1%; cắt đuôi vẫn còn 0,288 (0,048)
+598 TP.HCM tạo ra toàn bộ chênh lệch
+599 Bỏ TP.HCM thì hệ số biến mất
+600 Bỏ nội thành 0,352; bỏ cả tỉnh 0,315
+601 Con sông cản trở đi lại
+602 Chỉ đoạn ranh giới là sông mới có chênh lệch
+603 Đoạn không phải sông 0,323; đoạn sông 0,335
+604 Bất bình đẳng ruộng đất, đồn điền Pháp
+605 Quy mô trang trại khác; đồn điền gần ranh giới
+606 Diện tích trang trại −0,020 (0,103); đất Pháp nằm xa vùng nghiên cứu
+607 Dân phía Đại Việt chỉ ưa nhà nước hơn
+608 Đánh giá chính quyền trung ương cũng tốt hơn
+609 Ngược lại: chê trung ương làm kém nhiều hơn 11 điểm %
+610 Ranh giới nào cũng tạo chênh lệch
+611 Ranh giới tỉnh và ranh giới nam tiến khác cũng nhảy bậc
+612 Không có ý nghĩa thống kê (Bảng A-II)
+613 Nếu nghi ngờ này đúng…
+614 …thì dữ liệu phải cho thấy
+615 Dữ liệu thực tế
+616 Khoảng trống 270 năm
+617 Mắt xích giữa không đo được
+618 Can thiệp năm 1698, bằng chứng cơ chế từ 1969–1973. Câu chuyện chuẩn mực truyền qua thế hệ là suy luận hợp lý, nhưng giai đoạn 1862–1969 không có dữ liệu cấp làng về hợp tác.
+619 Can thiệp là một gói
+620 Không tách riêng làng xã
+621 Thời gian sống dưới Đại Việt kéo theo cả thuế, địa bạ, luật, giáo dục Nho. Bài lập luận làng xã là yếu tố then chốt bằng bối cảnh, không bằng một phép tách trong dữ liệu.
+622 Cân bằng chỉ có địa lý
+623 Không có kinh tế trước 1698
+624 Nhà nước Khmer không ghi chép cấp làng. Bảng II chỉ kiểm được địa hình, khí hậu, độ phù hợp cây trồng. Phần còn lại dựa vào sử liệu.
+625 Tương quan không gian
+626 Sai số có thể bị đánh giá thấp
+627 Kelly (2019) chỉ ra nhiều nghiên cứu tồn tại dài hạn có sai số quá nhỏ do tương quan không gian. Bài cho biết điều chỉnh không gian và suy luận ngẫu nhiên hoá cho kết luận tương tự. Hệ số 0,338 với sai số 0,051 khó bị lật.
+628 Dữ liệu thời chiến
+629 Ai trả lời HES?
+630 Cố vấn Mỹ, VNCH và cán bộ địa phương điền bảng. Có thể có động cơ báo cáo sai. Sai lệch chỉ làm hỏng kết quả nếu nó khác nhau đúng tại ranh giới.
+631 Rất nhiều biến kết quả
+632 Nguy cơ chọn kết quả đẹp
+633 HES có hàng chục câu hỏi. Bài giảm rủi ro bằng chỉ số LCA và phân tích toàn bộ câu hỏi ở Phụ lục C. Bài cũng báo cáo các kết quả không có ý nghĩa.
+634 Câu hỏi lớn, phép so sánh nhỏ
+635 Phân kỳ Đông Á thu về hai làng cách nhau vài km.
+636 Định nghĩa can thiệp thật chính xác
+637 Năm tổ chức hành chính, không phải dân tộc hay định cư.
+638 Dùng sử liệu bảo vệ giả định
+639 Sông, hiệp ước, nội chiến giải thích ranh giới.
+640 Chọn bối cảnh loại sẵn giải thích
+641 Thể chế chính thức đã đồng nhất từ 1862.
+642 Đi tìm dữ liệu đo cơ chế
+643 HES ghi lại gần 18.000 ấp thời chiến.
+644 Tỉnh, chính quyền trung ương, ranh giới khác.
+645 Độ vững qua mọi lựa chọn
+646 Băng thông 10–100 km, sáu dạng đa thức.
+647 Báo cáo cả chấm rỗng
+648 Kết quả không ý nghĩa cũng là bằng chứng.
+649 Can thiệp
+650 Lương tối thiểu NJ tăng ngày 1/4/1992
+651 Tổ chức thành làng xã Đại Việt từ 1698
+652 Nhóm đối chứng
+653 Cửa hàng ở Đông Pennsylvania, bên kia sông
+654 Làng phía Khmer trong vòng 25 km
+655 Biến thiên được dùng
+656 Trước và sau, giữa hai bang
+657 Hai bên ranh giới, tại một thời điểm
+658 Giả định then chốt
+659 Hai bang đi song song nếu không có luật
+660 Mọi yếu tố khác liên tục tại ranh giới
+661 Mối đe doạ chính
+662 Cú sốc riêng của một bang
+663 Yếu tố khác nhảy bậc cùng ranh giới; di cư chọn lọc
+664 Nhóm so sánh thứ hai
+665 Mức tăng lương bắt buộc (GAP) trong NJ
+666 Đoạn ranh giới là sông và không phải sông
+667 Giả dược
+668 GAP giả ở Pennsylvania
+669 Dịch vụ của tỉnh; ranh giới tỉnh và ranh giới khác
+670 Cơ chế
+671 Giá bán, mô hình độc quyền mua
+672 Xã hội dân sự, chính quyền làng
+673 Tiêu chí
+674 Dell và cộng sự (2018) · RD không gian
+675 Bảng II
+676 Lưới địa lý
+677 Khớp 9/9
+678 Bảng III, IV
+679 Cần VHLSS
+680 Bảng V
+681 Bản đồ thuộc địa (cấp xã)
+682 Khớp 7/7
+683 Bảng VI–XI
+684 HES, PAAS, niên giám; LCA tính sẵn
+685 Khớp 63/63
+686 Bảng VII cột 12, XII
+687 Hình 2
+688 Hình 3
+689 prep_grid_coeff.do và 3 file *_map_final.R
+690 HES và VHLSS
+691 Panel HES cần poLCA; panel VHLSS cần VHLSS
+692 Bảng, hình
+693 Chương trình
+694 Dữ liệu
+695 Tình trạng
+696 Mở đầu

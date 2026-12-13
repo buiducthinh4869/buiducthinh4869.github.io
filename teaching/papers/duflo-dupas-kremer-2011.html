@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chia lớp theo năng lực: ai được, ai mất? · Duflo, Dupas & Kremer (2011) · Ví dụ RCT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Be+Vietnam+Pro:wght@300;400;500;600&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1E1B16; --ink2:#5A5348; --ink3:#8C8475;
+  --paper:#FBF6EE;
+  --clay:#B8502E; --clay-l:#F2D3C4; --clay-xl:#FAEAE1;
+  --sun:#D99A2B; --sun-l:#F4E0B5;
+  --acacia:#4F7A5A; --acacia-l:#D3E5D6;
+  --slate:#6F809A; --slate-l:#DCE3EC;
+  --chalk:#22332B;
+  --serif:"Playfair Display","Noto Serif",Georgia,serif;
+  --sans:"Be Vietnam Pro","Segoe UI",system-ui,sans-serif;
+  --hand:"Caveat","Segoe Print",cursive;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#1d1a16;font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased}
+
+/* ---------- SKY ---------- */
+.sky{position:fixed;inset:0;transition:opacity 1.4s ease}
+#skyB{opacity:0}
+#dust{position:fixed;inset:0;pointer-events:none;z-index:5}
+
+/* ---------- STAGE ---------- */
+#stage{position:fixed;left:50%;top:50%;width:1600px;height:900px;z-index:3}
+.scene{position:absolute;inset:0;opacity:0;visibility:hidden;transform:scale(1.035);filter:blur(8px);
+  transition:opacity 1s ease,transform 1.3s cubic-bezier(.2,.7,.2,1),filter 1s ease,visibility 0s 1.1s}
+.scene.active{opacity:1;visibility:visible;transform:none;filter:none;transition:opacity 1.1s ease .15s,transform 1.4s cubic-bezier(.2,.7,.2,1) .1s,filter 1s ease .15s,visibility 0s}
+.dark{color:#F6EFE6}
+.dark .muted{color:#CBBFAE}
+
+.rv{opacity:0;transform:translateY(18px);transition:opacity .9s ease,transform 1s cubic-bezier(.2,.7,.2,1)}
+.scene.active .rv{opacity:1;transform:none}
+.scene.active .d1{transition-delay:.35s}.scene.active .d2{transition-delay:.6s}
+.scene.active .d3{transition-delay:.85s}.scene.active .d4{transition-delay:1.1s}
+.scene.active .d5{transition-delay:1.35s}.scene.active .d6{transition-delay:1.6s}
+
+/* ---------- TYPE ---------- */
+.kicker{font:500 15px/1 var(--sans);letter-spacing:.26em;text-transform:uppercase;color:var(--clay)}
+.dark .kicker{color:#F0B48E}
+h1{font:400 92px/1.04 var(--serif);letter-spacing:-.01em}
+h2{font:400 54px/1.1 var(--serif);letter-spacing:-.005em}
+h2 em,h1 em{font-style:italic;color:var(--clay)}
+.dark h2 em,.dark h1 em{color:#F0B48E}
+.lead{font:300 21px/1.55 var(--sans);color:var(--ink2);max-width:560px}
+.dark .lead{color:#E8DDCF}
+.muted{color:var(--ink3)}
+.hand{font-family:var(--hand)}
+.src{position:absolute;left:140px;bottom:56px;font:400 12.5px/1.45 var(--sans);color:var(--ink3);max-width:800px}
+.dark .src{color:#A89C8B}
+b{font-weight:600}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- HUD ---------- */
+#hud{position:fixed;left:0;right:0;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:22px 34px;pointer-events:none;transition:color 1s}
+#clock{display:flex;gap:14px;align-items:baseline}
+#clock .t{font:400 28px/1 var(--serif)}
+#clock .p{font:400 14px/1 var(--sans);letter-spacing:.08em;opacity:.75}
+#chap{font:500 12px/1 var(--sans);letter-spacing:.22em;text-transform:uppercase;opacity:.7}
+body.night #hud{color:#F4EDE4}
+#nav{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:20;display:flex;gap:7px;align-items:center}
+#nav button{width:8px;height:8px;border-radius:50%;border:0;background:rgba(30,27,22,.22);cursor:pointer;transition:all .4s}
+#nav button.on{width:28px;border-radius:6px;background:var(--clay)}
+body.night #nav button{background:rgba(255,255,255,.28)}
+body.night #nav button.on{background:#F0B48E}
+#hint{position:fixed;right:34px;bottom:20px;z-index:20;font:400 12px/1 var(--sans);letter-spacing:.1em;opacity:.55;transition:color 1s}
+body.night #hint{color:#fff}
+#pg{position:fixed;left:34px;bottom:20px;z-index:20;font:400 12px/1 var(--sans);letter-spacing:.12em;opacity:.55}
+body.night #pg{color:#fff}
+
+/* ---------- TOOLTIP ---------- */
+#tip{position:fixed;z-index:50;pointer-events:none;max-width:360px;padding:14px 16px;border-radius:14px;
+  background:rgba(255,253,249,.97);color:var(--ink);box-shadow:0 18px 50px -12px rgba(50,30,15,.38),0 0 0 1px rgba(30,27,22,.06);
+  font:400 14px/1.5 var(--sans);opacity:0;transform:translateY(6px);transition:opacity .18s,transform .18s}
+#tip.show{opacity:1;transform:none}
+#tip .tt{font:400 19px/1.25 var(--serif);margin-bottom:4px}
+#tip .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+#tip .ar{color:var(--clay);font-weight:500}
+[data-tip]{cursor:help}
+.ix{cursor:pointer}
+
+/* ---------- CARDS ---------- */
+.card{background:rgba(255,253,249,.8);border-radius:24px;box-shadow:0 30px 80px -40px rgba(80,45,20,.35),0 0 0 1px rgba(30,27,22,.05);backdrop-filter:blur(10px)}
+.legend{display:flex;gap:22px;font:400 14px/1 var(--sans);color:var(--ink2)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px}
+.dark .legend{color:#E8DDCF}
+.qbox{border-left:4px solid var(--clay);padding:24px 28px}
+.qbox .lab{font:500 12px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--ink3)}
+.qbox .q{font:400 25px/1.4 var(--serif);margin-top:10px}
+.stat{padding:26px 28px}
+.stat .n{font:400 64px/1 var(--serif)}
+.stat .l{margin-top:10px;font-size:15px;line-height:1.45;color:var(--ink2)}
+
+/* seg buttons */
+.seg{display:inline-flex;padding:5px;border-radius:999px;background:rgba(255,255,255,.75);box-shadow:0 0 0 1px rgba(30,27,22,.07)}
+.seg button{border:0;background:transparent;padding:11px 20px;border-radius:999px;font:500 15px/1 var(--sans);color:var(--ink2);cursor:pointer;transition:all .3s}
+.seg button.on{background:var(--ink);color:#fff}
+.dark .seg{background:rgba(255,255,255,.1);box-shadow:0 0 0 1px rgba(255,255,255,.15)}
+.dark .seg button{color:#E8DDCF}
+.dark .seg button.on{background:#F6EFE6;color:var(--chalk)}
+
+/* hotspots */
+.hot{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:var(--clay);border:3px solid #fff;box-shadow:0 6px 18px rgba(184,80,46,.45);cursor:pointer;z-index:4}
+.hot::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:2px solid var(--clay);animation:pulse 2s infinite}
+@keyframes pulse{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.5);opacity:0}}
+
+/* table */
+table.kc{border-collapse:separate;border-spacing:0 9px;width:100%;font:400 16.5px/1.42 var(--sans)}
+table.kc th{text-align:left;font:500 12.5px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--ink3);padding:0 20px 2px}
+table.kc td{background:rgba(255,255,255,.78);padding:15px 20px;vertical-align:middle}
+table.kc td:first-child{border-radius:14px 0 0 14px;font:400 20px/1.25 var(--serif)}
+table.kc td:last-child{border-radius:0 14px 14px 0}
+table.kc tr{opacity:0;transform:translateX(-14px);transition:all .7s}
+.scene.active table.kc tr{opacity:1;transform:none}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;font:600 13.5px/1 var(--sans);white-space:nowrap}
+.pill.ok{background:var(--acacia-l);color:#2C5139}
+.pill.no{background:var(--clay-xl);color:#8E3418}
+.pill.q{background:#EEE7DC;color:var(--ink2)}
+
+/* flip */
+.flip{perspective:1400px;cursor:pointer}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .9s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:22px;padding:26px 24px}
+.flip .b{transform:rotateY(180deg);background:#FFFDF9}
+.flip .f{display:flex;flex-direction:column;justify-content:space-between}
+.flip .ico{font:400 46px/1 var(--serif);opacity:.85}
+.flip h3{font:400 24px/1.2 var(--serif)}
+.flip .b p{font:400 15px/1.55 var(--sans);color:var(--ink2);margin-top:10px}
+
+/* chalkboard */
+.board{position:absolute;border-radius:20px;background:radial-gradient(120% 120% at 30% 20%,#2F4A3D,#1F3029);box-shadow:inset 0 0 0 14px #6B4A2E,inset 0 0 0 16px #4E3420,0 40px 80px -30px rgba(0,0,0,.5)}
+.eq{font:400 44px/1.3 var(--serif);color:#F6F1E6;letter-spacing:.01em}
+.eq .t{padding:2px 6px;border-radius:8px;transition:background .25s;cursor:help}
+.eq .t:hover{background:rgba(255,255,255,.12)}
+.eq sub{font-size:.55em}
+.eq sup{font-size:.55em}
+.chalknote{font:500 26px/1.25 var(--hand);color:#F3D9A4}
+
+/* animations for charts */
+.grow{transform-box:fill-box;transform-origin:50% 100%;animation:grow .9s cubic-bezier(.2,.7,.2,1) both}
+.growd{transform-box:fill-box;transform-origin:50% 0%;animation:grow .9s cubic-bezier(.2,.7,.2,1) both}
+.growx{transform-box:fill-box;transform-origin:0% 50%;animation:growx .9s cubic-bezier(.2,.7,.2,1) both}
+.fadein{animation:fadein .8s ease both}
+@keyframes grow{from{transform:scaleY(0)}}
+@keyframes growx{from{transform:scaleX(0)}}
+@keyframes fadein{from{opacity:0}}
+.drawline{stroke-dasharray:3000;stroke-dashoffset:3000;animation:draw 2.2s cubic-bezier(.4,0,.2,1) .3s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.stamp{animation:stamp .5s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes stamp{from{transform:scale(2.2) rotate(-12deg);opacity:0}}
+
+svg text{font-family:var(--sans)}
+.kid{transition:transform 1.1s cubic-bezier(.2,.7,.2,1)}
+</style>
+</head>
+<body>
+
+<div class="sky" id="skyA"></div>
+<div class="sky" id="skyB"></div>
+<canvas id="dust"></canvas>
+
+<div id="hud"><div id="clock"><span class="t">2005</span><span class="p">Kenya</span></div><div id="chap">Mở đầu</div></div>
+<div id="nav"></div>
+<div id="pg"></div>
+<div id="hint">Click · ← → · F toàn màn hình</div>
+<div id="tip"></div>
+
+<!-- ============ SHARED SYMBOLS ============ -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="acacia" viewBox="0 0 300 220">
+      <path d="M146 220 L150 120 Q140 96 112 82 M150 120 Q160 92 196 76 M150 140 Q170 120 212 112" stroke="currentColor" stroke-width="9" fill="none" stroke-linecap="round"/>
+      <path d="M150 220 L156 120" stroke="currentColor" stroke-width="14" stroke-linecap="round"/>
+      <path d="M20 74 Q60 40 140 46 Q210 30 280 62 Q262 82 210 84 Q150 92 90 86 Q40 88 20 74Z" fill="currentColor"/>
+      <path d="M70 100 Q100 84 150 92 Q200 86 236 102 Q200 114 150 110 Q100 116 70 100Z" fill="currentColor" opacity=".85"/>
+    </symbol>
+    <symbol id="school" viewBox="0 0 300 160">
+      <path d="M10 64 L150 18 L290 64 Z" fill="currentColor" opacity=".9"/>
+      <rect x="28" y="60" width="244" height="100" fill="currentColor" opacity=".75"/>
+      <rect x="132" y="96" width="36" height="64" fill="currentColor"/>
+      <rect x="54" y="88" width="46" height="30" fill="currentColor"/>
+      <rect x="200" y="88" width="46" height="30" fill="currentColor"/>
+    </symbol>
+    <symbol id="house" viewBox="0 0 40 36">
+      <path d="M2 16 L20 3 L38 16Z" fill="currentColor"/>
+      <rect x="6" y="15" width="28" height="21" rx="1.5" fill="currentColor" opacity=".8"/>
+      <rect x="17" y="24" width="6" height="12" fill="#fff" opacity=".7"/>
+    </symbol>
+    <symbol id="kid" viewBox="0 0 40 80">
+      <circle cx="20" cy="14" r="11" fill="#5A3A26"/>
+      <path d="M6 76 L8 38 Q20 28 32 38 L34 76Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="teacher" viewBox="0 0 60 130">
+      <circle cx="30" cy="18" r="15" fill="#4A2E1E"/>
+      <path d="M8 126 L12 46 Q30 32 48 46 L52 126Z" fill="currentColor"/>
+      <rect x="44" y="52" width="4" height="50" rx="2" fill="#E9DCC2" transform="rotate(-25 46 52)"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div id="stage">
+
+<!-- ===================== 0. TITLE ===================== -->
+<section class="scene dark" id="s-title" data-time="2005–2007" data-place="Tỉnh Western, Kenya" data-chap="" data-sky="dusk">
+  <div style="position:absolute;left:250px;top:300px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle at 50% 45%,#FFE2A6,#F2A65A 70%,rgba(242,166,90,0) 72%);opacity:.9"></div>
+  <div style="position:absolute;left:0;right:0;bottom:0;height:300px;background:linear-gradient(rgba(60,32,22,.0),rgba(38,22,16,.92) 40%)"></div>
+  <svg style="position:absolute;left:-30px;bottom:200px;width:520px;height:380px;color:#2A1A14"><use href="#acacia"/></svg>
+  <svg style="position:absolute;left:560px;bottom:212px;width:250px;height:180px;color:#2A1A14"><use href="#acacia"/></svg>
+  <svg class="rv d2" style="position:absolute;left:300px;bottom:200px;width:300px;height:160px;color:#2A1A14"><use href="#school"/></svg>
+  <svg style="position:absolute;left:0;bottom:180px;width:1600px;height:60px" viewBox="0 0 1600 60" preserveAspectRatio="none"><path d="M0 40 Q300 10 700 30 T1600 22 V60 H0Z" fill="#2A1A14"/></svg>
+  <div style="position:absolute;right:130px;top:200px;width:760px;text-align:right">
+    <div class="kicker rv d1">Suy diễn nhân quả · Ví dụ về RCT</div>
+    <h1 class="rv d2" style="margin-top:30px">Chia lớp theo năng lực:<br><em>ai được, ai mất?</em></h1>
+    <p class="lead rv d4" style="margin:30px 0 0 auto;max-width:620px">Esther Duflo, Pascaline Dupas & Michael Kremer (2011). <i>Peer Effects, Teacher Incentives, and the Impact of Tracking: Evidence from a Randomized Evaluation in Kenya.</i> American Economic Review 101(5).</p>
+    <div class="rv d5" style="margin-top:26px;font:400 15px/1.6 var(--sans);color:#CBBFAE">121 trường tiểu học · ~10.000 học sinh lớp 1 · 18 tháng can thiệp + 1 năm theo dõi</div>
+  </div>
+</section>
+
+<!-- ===================== 1. HOOK ===================== -->
+<section class="scene" id="s-hook" data-time="03/2005" data-place="Một trường tiểu học · miền Tây Kenya" data-chap="Mở đầu · Một câu hỏi cho hiệu trưởng" data-sky="dawn">
+  <div style="position:absolute;left:140px;top:150px;width:520px">
+    <div class="kicker rv d1">Thử đặt mình vào vị trí hiệu trưởng</div>
+    <h2 class="rv d2" style="margin-top:16px">90 học sinh lớp 1.<br>Thêm <em>một giáo viên</em>.<br>Chia lớp thế nào?</h2>
+    <p class="lead rv d3" style="margin-top:22px">Mỗi chấm là một học sinh, màu càng đậm thì điểm đầu vào càng cao. Bấm để thử hai cách chia và nhìn xem <b>bạn học</b> của mỗi em thay đổi ra sao.</p>
+    <div class="seg ix rv d4" id="hookSeg" style="margin-top:28px"><button data-m="rand">Chia ngẫu nhiên</button><button data-m="track">Chia theo điểm đầu vào</button></div>
+    <div id="hookMsg" class="rv d5" style="margin-top:22px;font:400 17px/1.55 var(--sans);color:var(--ink2);min-height:80px;max-width:500px"></div>
+  </div>
+  <svg class="rv d3" id="hookSvg" style="position:absolute;left:720px;top:170px;width:780px;height:560px" viewBox="0 0 780 560"></svg>
+</section>
+
+<!-- ===================== 2. CONTEXT ===================== -->
+<section class="scene" id="s-ctx" data-time="2005" data-place="Tỉnh Western, Kenya" data-chap="Bối cảnh" data-sky="morning">
+  <div style="position:absolute;left:140px;top:130px;width:620px">
+    <div class="kicker rv d1">Bối cảnh</div>
+    <h2 class="rv d2" style="margin-top:14px">Lớp học đông, học sinh <em>rất khác nhau</em></h2>
+    <p class="lead rv d3" style="margin-top:22px">Kenya bỏ học phí tiểu học, số học sinh tăng mạnh. Nhiều em là thế hệ đầu tiên đi học, chưa qua mẫu giáo. Một chương trình trình độ quốc gia duy nhất, một kỳ thi hết cấp ở lớp 8.</p>
+  </div>
+  <div style="position:absolute;left:140px;top:470px;width:1320px;display:grid;grid-template-columns:repeat(4,1fr);gap:22px">
+    <div class="card stat rv d3" data-tip="<div class='tt'>Sĩ số lớp 1</div>Trung bình 91 (nhóm không chia) và 89 (nhóm chia lớp) vào tháng 3/2005, trước khi chương trình bắt đầu.<br><span class='muted'>Bảng I, Panel B</span>"><div class="n">~90</div><div class="l">học sinh mỗi lớp 1 trước chương trình</div></div>
+    <div class="card stat rv d4" data-tip="<div class='tt'>Giáo viên công chức</div>Trong các lần kiểm tra đột xuất ở trường không chia lớp, chỉ 45% số lần giáo viên công chức đang ở trong lớp và giảng dạy.<br><span class='muted'>Bảng VI, cột 4</span>"><div class="n">45%</div><div class="l">khả năng bắt gặp giáo viên công chức <b>đang dạy</b> khi đến kiểm tra đột xuất</div></div>
+    <div class="card stat rv d5" data-tip="<div class='tt'>Động cơ “dạy nhóm đầu”</div>Thưởng phạt của trường và giáo viên gắn với điểm thi hết cấp lớp 8. Nhiều em lưu ban hoặc bỏ học trước khi thi, nên giáo viên có động cơ tập trung vào học sinh giỏi.<br><span class='ar'>→ Trong mô hình: hàm thưởng <b>lồi</b> theo điểm.</span>"><div class="n">Lớp 8</div><div class="l">kỳ thi duy nhất quyết định thưởng phạt → động cơ dạy <b>nhóm đầu</b></div></div>
+    <div class="card stat rv d6" data-tip="<div class='tt'>Extra-Teacher Program (ETP)</div>Tài trợ bởi Ngân hàng Thế giới, ICS Africa cấp kinh phí cho 140 trường thuê thêm một giáo viên lớp 1 theo hợp đồng từ tháng 5/2005. Thí nghiệm chia lớp được lồng vào chương trình này.<br><span class='muted'>Mục II.B</span>"><div class="n">140</div><div class="l">trường nhận kinh phí thuê thêm một <b>giáo viên hợp đồng</b> (chương trình ETP)</div></div>
+  </div>
+  <div class="src">Nguồn: Duflo, Dupas & Kremer (2011), Mục II.A–B, Bảng I và Bảng VI. Rê chuột lên từng thẻ để xem chi tiết.</div>
+</section>
+
+<!-- ===================== 3. RESEARCH QUESTION ===================== -->
+<section class="scene" id="s-rq" data-time="Câu hỏi" data-place="Hai lực kéo ngược chiều" data-chap="Phần 1 · Câu hỏi nghiên cứu" data-sky="noon">
+  <div style="position:absolute;left:140px;top:120px;width:600px">
+    <div class="kicker rv d1">Câu hỏi nghiên cứu</div>
+    <h2 class="rv d2" style="margin-top:14px">Chia lớp có làm hại <em>học sinh yếu</em>?</h2>
+    <div class="card qbox rv d3" style="margin-top:30px">
+      <div class="lab">Câu hỏi chính</div>
+      <div class="q">Chia học sinh vào lớp theo trình độ ban đầu (<i>tracking</i>) tác động thế nào đến kết quả học tập của học sinh ở <b>từng mức</b> năng lực, và qua <b>kênh nào</b>?</div>
+    </div>
+    <p class="lead rv d4" style="margin-top:26px;font-size:18px">Lý thuyết không cho đáp án chắc chắn. Hai kênh kéo ngược chiều nhau. Bấm để xem dự đoán thay đổi ra sao.</p>
+    <div class="seg ix rv d5" id="rqSeg" style="margin-top:16px"><button class="on" data-m="1">Chỉ có kênh bạn học</button><button data-m="2">Thêm kênh giáo viên</button></div>
+  </div>
+  <svg class="rv d3" id="rqSvg" style="position:absolute;left:800px;top:130px;width:700px;height:680px" viewBox="0 0 700 680"></svg>
+</section>
+
+<!-- ===================== 4. WHY RCT ===================== -->
+<section class="scene" id="s-why" data-time="Vì sao RCT?" data-place="Vấn đề chọn lọc" data-chap="Phần 1 · Vì sao cần thí nghiệm ngẫu nhiên" data-sky="noon">
+  <div style="position:absolute;left:140px;top:120px;width:560px">
+    <div class="kicker rv d1">Bài toán nhận dạng</div>
+    <h2 class="rv d2" style="margin-top:14px">Trường <em>tự chọn</em> chia lớp<br>là trường khác biệt</h2>
+    <p class="lead rv d3" style="margin-top:20px;font-size:19px">So sánh trường có chia lớp với trường không chia sẽ lẫn tác động thật với khác biệt sẵn có giữa các trường. Văn liệu ở Mỹ trước đó gặp đúng vấn đề này (<span data-tip="<div class='tt'>Betts & Shkolnik (1999)</div>Kết luận rằng “đồng thuận” chia lớp lợi cho học sinh giỏi, hại học sinh yếu chủ yếu dựa trên so sánh không hợp lệ giữa các lớp khác nhau." style="border-bottom:1px dotted">Betts & Shkolnik</span>, <span data-tip="<div class='tt'>Manning & Pischke (2006)</div>Ở Anh, kiểm soát điểm đầu vào vẫn không đủ loại bỏ thiên lệch chọn lọc khi so sánh trường chọn lọc và trường phổ thông." style="border-bottom:1px dotted">Manning & Pischke</span>).</p>
+    <div class="board rv d4" style="position:relative;margin-top:26px;padding:28px 30px;width:600px">
+      <div style="font:400 23px/1.6 var(--serif);color:#F6F1E6">
+        <span>E[Y|T=1] − E[Y|T=0]</span><br>
+        <span style="color:#F3D9A4">= E[Y₁ − Y₀ | T=1]</span> <span class="hand" style="font-size:22px;color:#F3D9A4">← tác động thật</span><br>
+        <span style="color:#F2A98A">+ E[Y₀|T=1] − E[Y₀|T=0]</span> <span class="hand" style="font-size:22px;color:#F2A98A">← thiên lệch chọn lọc</span>
+      </div>
+    </div>
+  </div>
+  <div class="rv d3" style="position:absolute;left:800px;top:120px">
+    <div class="seg ix" id="whySeg"><button class="on" data-m="obs">Dữ liệu quan sát</button><button data-m="rct">Phân bổ ngẫu nhiên</button></div>
+  </div>
+  <svg class="rv d3" id="whySvg" style="position:absolute;left:780px;top:190px;width:720px;height:620px" viewBox="0 0 720 620"></svg>
+  <div class="src" style="left:800px">Số liệu trong hình là minh hoạ để giải thích ý tưởng, không lấy từ paper.</div>
+</section>
+
+<!-- ===================== 5. MODEL ===================== -->
+<section class="scene dark" id="s-model" data-time="Mô hình" data-place="Giáo viên chọn dạy ở trình độ nào?" data-chap="Phần 1 · Khung lý thuyết" data-sky="chalk">
+  <div style="position:absolute;left:120px;top:110px;width:1360px">
+    <div class="kicker rv d1">Một mô hình gọn</div>
+    <div class="eq rv d2" style="margin-top:22px">
+      <span class="t" data-tip="<div class='tt'>Điểm cuối kỳ</div>Kết quả học tập của học sinh i sau can thiệp.">y<sub>i</sub></span> =
+      <span class="t" data-tip="<div class='tt'>Điểm đầu vào</div>Trình độ ban đầu của chính học sinh.">x<sub>i</sub></span> +
+      <span class="t" style="color:#F3D9A4" data-tip="<div class='tt'>Hiệu ứng bạn học trực tiếp</div>f(·) tăng theo điểm trung bình của bạn cùng lớp: học hỏi lẫn nhau, giúp đỡ nhau.<br><span class='ar'>Kênh 1</span>">f(x̄<sub>−i</sub>)</span> +
+      <span class="t" style="color:#A8D5B4" data-tip="<div class='tt'>Nỗ lực của giáo viên</div>g(e) tăng và lõm theo nỗ lực e: có mặt ở trường, vào lớp dạy. Chi phí nỗ lực tăng vọt khi gần mức trần ē.<br><span class='ar'>Kênh 2a</span>">g(e)</span>·<span class="t" style="color:#F2A98A" data-tip="<div class='tt'>Độ khớp với trình độ giảng dạy</div>h(·) giảm theo khoảng cách giữa trình độ của học sinh và mức giáo viên nhắm tới x*. Bằng 0 nếu khoảng cách vượt θ: học sinh không theo kịp hoặc đã biết hết.<br><span class='ar'>Kênh 2b</span>">h(x* − x<sub>i</sub>)</span> +
+      <span class="t" data-tip="<div class='tt'>Nhiễu</div>Các yếu tố ngẫu nhiên khác.">u<sub>i</sub></span>
+    </div>
+    <div class="chalknote rv d3" style="margin-top:6px">Giáo viên chọn e và x* để tối đa hoá phần thưởng P(điểm) trừ chi phí nỗ lực. Hình dạng của P quyết định x* nằm ở đâu.</div>
+  </div>
+  <div class="rv d4" style="position:absolute;left:120px;top:330px;display:flex;flex-direction:column;gap:14px;width:330px">
+    <div class="muted" style="font-size:13px;letter-spacing:.16em;text-transform:uppercase">Hàm thưởng của giáo viên</div>
+    <div class="seg ix" id="payoffSeg"><button class="on" data-m="convex">Lồi</button><button data-m="linear">Tuyến tính</button><button data-m="concave">Lõm</button></div>
+    <div class="muted" style="font-size:13px;letter-spacing:.16em;text-transform:uppercase;margin-top:14px">Cách xếp lớp</div>
+    <div class="seg ix" id="trackSeg"><button class="on" data-m="0">Không chia</button><button data-m="1">Chia lớp</button></div>
+    <div id="modelMsg" style="margin-top:20px;font:400 16px/1.55 var(--sans);color:#E8DDCF;min-height:150px"></div>
+  </div>
+  <svg class="rv d4" id="modelSvg" style="position:absolute;left:500px;top:320px;width:1000px;height:500px" viewBox="0 0 1000 500"></svg>
+</section>
+
+<!-- ===================== 6. PREDICTIONS ===================== -->
+<section class="scene" id="s-pred" data-time="Dự đoán" data-place="Bốn trường hợp đặc biệt" data-chap="Phần 1 · Dự đoán có thể kiểm định" data-sky="morning">
+  <div style="position:absolute;left:140px;top:110px">
+    <div class="kicker rv d1">Từ lý thuyết tới kiểm định</div>
+    <h2 class="rv d2" style="margin-top:14px">Bốn câu chuyện, <em>bốn phép thử</em></h2>
+  </div>
+  <div style="position:absolute;left:140px;top:255px;width:1320px">
+    <table class="kc">
+      <tr><th style="width:290px">Nếu thế giới là…</th><th>…thì dữ liệu phải cho thấy</th><th style="width:330px">Phép thử trong paper</th><th style="width:120px">Kết luận</th></tr>
+      <tr style="transition-delay:.4s"><td>A. Chỉ có hiệu ứng bạn học trực tiếp</td><td>Chia lớp <b>hại</b> nửa dưới, <b>lợi</b> nửa trên <span class="muted">(Mệnh đề 1)</span></td><td>So sánh trường chia / không chia, theo từng nhóm điểm đầu vào</td><td><span class="pill q">?</span></td></tr>
+      <tr style="transition-delay:.55s"><td>B. Chỉ có kênh giáo viên</td><td>Bạn học giỏi hơn: lợi nhóm đỉnh, <b>hại</b> nhóm giữa, <b>không</b> tác động nhóm đáy <span class="muted">(MĐ 3)</span></td><td>Biến thiên ngẫu nhiên của bạn học trong trường <b>không</b> chia lớp</td><td><span class="pill q">?</span></td></tr>
+      <tr style="transition-delay:.7s"><td>C. Thưởng tuyến tính</td><td>Học sinh trung vị học <b>tốt hơn</b> nếu vào lớp trên <span class="muted">(MĐ 7)</span></td><td>Gián đoạn hồi quy (RD) tại trung vị trong trường chia lớp</td><td><span class="pill q">?</span></td></tr>
+      <tr style="transition-delay:.85s"><td>D. Thưởng lõm</td><td>Giáo viên lớp dưới nỗ lực <b>nhiều hơn</b> giáo viên lớp trên <span class="muted">(MĐ 6)</span></td><td>Kiểm tra đột xuất: giáo viên có mặt và đang dạy</td><td><span class="pill q">?</span></td></tr>
+    </table>
+    <div class="rv d5" style="margin-top:18px;font:400 16px/1.5 var(--sans);color:var(--ink2)">Cách dùng RCT ở đây đáng chú ý: không chỉ ước lượng <b>một</b> con số tác động trung bình, mà dùng nhiều nhánh của thí nghiệm để <b>loại trừ</b> lần lượt từng cơ chế.</div>
+  </div>
+</section>
+
+<!-- ===================== 7. DESIGN FLOW ===================== -->
+<section class="scene" id="s-design" data-time="05/2005" data-place="Thiết kế thí nghiệm" data-chap="Phần 2 · Thiết kế nghiên cứu" data-sky="morning">
+  <div style="position:absolute;left:140px;top:110px;width:1320px;display:flex;justify-content:space-between;align-items:flex-end">
+    <div><div class="kicker rv d1">Thiết kế</div>
+    <h2 class="rv d2" style="margin-top:14px">Ba lớp <em>ngẫu nhiên hoá</em></h2></div>
+    <div class="legend rv d3"><span><i style="background:var(--clay)"></i>Nhánh chia lớp</span><span><i style="background:var(--slate)"></i>Nhánh không chia</span><span><i style="background:var(--sun)"></i>Bước ngẫu nhiên</span></div>
+  </div>
+  <svg class="rv d3" id="flowSvg" style="position:absolute;left:120px;top:222px;width:1360px;height:583px" viewBox="0 0 1400 600"></svg>
+  <div class="src">Rê chuột lên từng ô để xem chi tiết. Phân tầng: việc chọn trường chia lớp được phân tầng theo số lớp 1 ban đầu (1 lớp / ≥2 lớp). Mục II.B và chú thích 5–6.</div>
+</section>
+
+<!-- ===================== 8. FIGURE II ===================== -->
+<section class="scene" id="s-fig2" data-time="05/2005" data-place="Thí nghiệm tạo ra gì?" data-chap="Phần 2 · Biến thiên do thí nghiệm tạo ra" data-sky="morning">
+  <div style="position:absolute;left:140px;top:130px;width:470px">
+    <div class="kicker rv d1">Hình II trong paper</div>
+    <h2 class="rv d2" style="margin-top:14px">Một <em>bước nhảy</em> ở trung vị</h2>
+    <p class="lead rv d3" style="margin-top:22px;font-size:19px">Ở trường không chia, bạn học của mọi em đều trung bình như nhau. Ở trường chia lớp, em đứng ngay dưới trung vị và em ngay trên trung vị có bạn học <b>khác hẳn nhau</b>: chênh khoảng 1,6 độ lệch chuẩn điểm đầu vào.</p>
+    <div class="card rv d4" style="margin-top:26px;padding:22px 24px;border-left:4px solid var(--sun)">
+      <div style="font:500 12px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--ink3)">Hai nguồn biến thiên dùng sau này</div>
+      <div style="margin-top:12px;font:400 15.5px/1.55 var(--sans);color:var(--ink2)"><b>Lớn, gián đoạn</b> trong trường chia lớp → RD tại trung vị.<br><b>Nhỏ, ngẫu nhiên</b> trong trường không chia (hai lớp chênh trung bình 0,17 SD) → ước lượng hiệu ứng bạn học.</div>
+    </div>
+  </div>
+  <div class="card rv d3" style="position:absolute;left:680px;top:130px;width:800px;height:640px;padding:20px"><svg id="fig2Svg" viewBox="0 0 760 600" style="width:100%;height:100%"></svg></div>
+  <div class="src" style="left:680px">Điểm được đọc xấp xỉ từ Hình II của paper. Trục tung: điểm đầu vào chuẩn hoá trung bình của bạn cùng lớp; trục hoành: nhóm 20-phân vị điểm đầu vào của chính học sinh.</div>
+</section>
+
+<!-- ===================== 9. TIMELINE & DATA ===================== -->
+<section class="scene" id="s-time" data-time="2005 → 2007" data-place="Dòng thời gian & dữ liệu" data-chap="Phần 2 · Dữ liệu" data-sky="noon">
+  <div style="position:absolute;left:140px;top:110px">
+    <div class="kicker rv d1">Dữ liệu</div>
+    <h2 class="rv d2" style="margin-top:14px">18 tháng can thiệp, <em>thêm một năm</em> theo dõi</h2>
+  </div>
+  <svg class="rv d3" id="timeSvg" style="position:absolute;left:80px;top:250px;width:1440px;height:330px" viewBox="0 0 1440 330"></svg>
+  <div style="position:absolute;left:140px;top:600px;width:1320px;display:grid;grid-template-columns:repeat(4,1fr);gap:20px">
+    <div class="card stat rv d4" style="padding:22px 24px"><div class="n" style="font-size:48px">5.796</div><div class="l">học sinh có điểm cuối kỳ (60 em/trường, chọn mẫu phân tầng theo điểm đầu vào)</div></div>
+    <div class="card stat rv d4" style="padding:22px 24px"><div class="n" style="font-size:48px">Chấm mù</div><div class="l">đề toán và đọc viết chuẩn hoá, do điều tra viên tổ chức thi và chấm</div></div>
+    <div class="card stat rv d5" style="padding:22px 24px"><div class="n" style="font-size:48px">18% · 22%</div><div class="l">tỉ lệ hao hụt mẫu ở lần thi cuối kỳ và lần theo dõi dài hạn</div></div>
+    <div class="card stat rv d5" style="padding:22px 24px"><div class="n" style="font-size:48px">SD = 1</div><div class="l">điểm được chuẩn hoá theo nhóm không chia lớp → hệ số đọc theo đơn vị độ lệch chuẩn</div></div>
+  </div>
+</section>
+
+<!-- ===================== 10. BALANCE ===================== -->
+<section class="scene" id="s-bal" data-time="03/2005" data-place="Trước khi can thiệp" data-chap="Phần 2 · Kiểm tra cân bằng" data-sky="noon">
+  <div style="position:absolute;left:140px;top:120px;width:430px">
+    <div class="kicker rv d1">Ngẫu nhiên hoá có thành công?</div>
+    <h2 class="rv d2" style="margin-top:14px">Hai nhóm trường <em>giống nhau</em> trước can thiệp</h2>
+    <p class="lead rv d3" style="margin-top:22px;font-size:19px">Không đặc điểm nào khác biệt có ý nghĩa thống kê. Đây là bằng chứng (không phải chứng minh) rằng nhóm không chia lớp là phản thực tế đáng tin của nhóm chia lớp.</p>
+    <p class="rv d4" style="margin-top:18px;font:400 15px/1.55 var(--sans);color:var(--ink3)">Trong trường không chia, hai lớp cũng gần như y hệt: điểm đầu vào trung bình 0,003 và 0,002 (p = 0,94).</p>
+  </div>
+  <div class="card rv d3" style="position:absolute;left:640px;top:120px;width:840px;height:680px;padding:20px 26px"><svg id="balSvg" viewBox="0 0 790 640" style="width:100%;height:100%"></svg></div>
+  <div class="src" style="left:640px">Nguồn: Bảng I, Panel A–C. Thanh p-value: vạch đỏ ở 0,10. Rê chuột lên từng dòng.</div>
+</section>
+
+<!-- ===================== 11. COMPLIANCE / ITT ===================== -->
+<section class="scene" id="s-itt" data-time="2005–2006" data-place="Thực tế không hoàn hảo" data-chap="Phần 2 · Tuân thủ, hao hụt và ITT" data-sky="afternoon">
+  <div style="position:absolute;left:140px;top:120px;width:560px">
+    <div class="kicker rv d1">Thực tế hiện trường</div>
+    <h2 class="rv d2" style="margin-top:14px">Phân tích theo <em>phân bổ ban đầu</em></h2>
+    <p class="lead rv d3" style="margin-top:22px;font-size:19px">Có lúc giáo viên vắng nên hai lớp bị gộp, có em ngồi nhầm lớp, có em không đến thi. Paper luôn dùng lớp <b>được phân ban đầu</b>, bất kể em thực sự học ở đâu. Đó là ước lượng <b>ý định can thiệp</b> (ITT).</p>
+    <div class="board rv d4" style="position:relative;margin-top:26px;padding:24px 28px">
+      <div class="chalknote" style="font-size:27px">Vì sao ITT?</div>
+      <div style="font:400 16px/1.6 var(--sans);color:#EDE5D6;margin-top:6px">Việc gộp lớp phụ thuộc nỗ lực giáo viên, mà nỗ lực lại là một <b>kết quả</b> của can thiệp. Phân tích theo lớp thực học sẽ đưa thiên lệch chọn lọc quay trở lại.</div>
+    </div>
+  </div>
+  <div style="position:absolute;left:780px;top:130px;width:700px;display:grid;grid-template-columns:1fr 1fr;gap:20px">
+    <div class="card stat rv d3" data-tip="<div class='tt'>Hai lớp bị gộp</div>Trung bình qua 5 lần kiểm tra đột xuất: 14,4% ở trường không chia, 9,7% ở trường chia lớp."><div class="n" style="font-size:50px">14,4% · 9,7%</div><div class="l">số lần hai lớp bị gộp: không chia · chia lớp</div></div>
+    <div class="card stat rv d3" data-tip="<div class='tt'>Đúng lớp được phân</div>Khi hai lớp không bị gộp: 92% học sinh ở trường không chia và 96% ở trường chia lớp ngồi đúng lớp được phân. Phụ huynh xin chuyển lớp chỉ vài trường hợp."><div class="n" style="font-size:50px">92% · 96%</div><div class="l">học sinh ngồi đúng lớp được phân (khi không gộp)</div></div>
+    <div class="card stat rv d4" data-tip="<div class='tt'>Hao hụt mẫu (Bảng A1)</div>Hệ số của “trường chia lớp” trong hồi quy tỉ lệ hao hụt: 0,014 (SE 0,022). Riêng học sinh nữ ở trường chia lớp ít bỏ thi hơn (−0,044**).<br><span class='ar'>→ Cần lưu ý khi đọc kết quả theo giới.</span>"><div class="n" style="font-size:50px">+0,014</div><div class="l">chênh lệch hao hụt giữa hai nhánh (SE 0,022): không khác biệt</div></div>
+    <div class="card stat rv d4" data-tip="<div class='tt'>Lưu ban lớp 1</div>23% ở trường không chia, 21% ở trường chia lớp (p = 0,17). Em lưu ban chỉ tham gia năm đầu."><div class="n" style="font-size:50px">23% · 21%</div><div class="l">học sinh lưu ban lớp 1 (p = 0,17)</div></div>
+  </div>
+  <div class="card rv d5" style="position:absolute;left:780px;top:520px;width:700px;padding:24px 28px;border-left:4px solid var(--acacia)">
+    <div style="font:500 12px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--ink3)">ITT trả lời câu hỏi gì?</div>
+    <div style="margin-top:10px;font:400 16px/1.6 var(--sans);color:var(--ink2)">Tác động của <b>chính sách</b> chia lớp như nó được thực hiện ngoài đời, kể cả khi lớp bị gộp hay giáo viên vắng. Đây thường chính là con số nhà hoạch định chính sách cần. Vì tuân thủ rất cao (96%), ITT ở đây cũng gần với tác động của việc thực sự được học trong lớp đã chia.</div>
+  </div>
+  <div class="src" style="left:780px">Nguồn: Mục II.B–C và Bảng phụ lục A1. Rê chuột lên các thẻ.</div>
+</section>
+
+<!-- ===================== 12. ESTIMATION ===================== -->
+<section class="scene dark" id="s-est" data-time="Ước lượng" data-place="Phương trình hồi quy" data-chap="Phần 2 · Chiến lược ước lượng" data-sky="chalk">
+  <div style="position:absolute;left:120px;top:110px">
+    <div class="kicker rv d1">Chiến lược ước lượng</div>
+    <h2 class="rv d2" style="margin-top:14px">Hồi quy đơn giản, vì <em>thiết kế</em> đã làm phần khó</h2>
+  </div>
+  <div class="board rv d3" style="left:120px;top:270px;width:1360px;height:540px;padding:44px 56px">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:40px 60px">
+      <div>
+        <div class="chalknote">(E1) Tác động trung bình</div>
+        <div class="eq" style="font-size:34px;margin-top:8px">y<sub>ij</sub> = α + <span class="t" style="color:#F3D9A4" data-tip="<div class='tt'>β: tác động của chia lớp</div>T<sub>j</sub> = 1 nếu trường j được chọn chia lớp. Vì T được phân ngẫu nhiên nên β là ước lượng nhân quả (ITT).">β·T<sub>j</sub></span> + <span class="t" data-tip="<div class='tt'>Biến kiểm soát</div>Điểm đầu vào (phân vị), nửa dưới, giới tính, tuổi, giáo viên hợp đồng. Không cần để bảo đảm không thiên lệch, chỉ giúp tăng độ chính xác.">X<sub>ij</sub>γ</span> + ε<sub>ij</sub></div>
+      </div>
+      <div>
+        <div class="chalknote">(E2) Khác biệt theo nửa phân phối</div>
+        <div class="eq" style="font-size:34px;margin-top:8px">y<sub>ij</sub> = α + β·T<sub>j</sub> + <span class="t" style="color:#F2A98A" data-tip="<div class='tt'>δ: khác biệt cho nửa dưới</div>B<sub>ij</sub> = 1 nếu học sinh thuộc nửa dưới điểm đầu vào của trường. Tác động lên nửa dưới = β + δ.">δ·T<sub>j</sub>×B<sub>ij</sub></span> + X<sub>ij</sub>γ + ε<sub>ij</sub></div>
+      </div>
+      <div>
+        <div class="chalknote">(E3) Bạn học, trong trường không chia</div>
+        <div class="eq" style="font-size:34px;margin-top:8px">y<sub>ij</sub> = α + <span class="t" style="color:#A8D5B4" data-tip="<div class='tt'>Hiệu ứng bạn học</div>x̄<sub>−ij</sub>: điểm đầu vào trung bình của các bạn cùng lớp (trừ chính em). Học sinh được chia lớp ngẫu nhiên nên biến này ngoại sinh khi có hiệu ứng cố định trường.">φ·x̄<sub>−ij</sub></span> + X<sub>ij</sub>γ + μ<sub>j</sub> + ε<sub>ij</sub></div>
+      </div>
+      <div>
+        <div class="chalknote">(E5) RD tại trung vị, trong trường chia lớp</div>
+        <div class="eq" style="font-size:34px;margin-top:8px">y<sub>ij</sub> = <span class="t" style="color:#F2A98A" data-tip="<div class='tt'>Tác động của việc vào lớp dưới</div>So sánh em ngay dưới và ngay trên trung vị. Đa thức theo phân vị P<sub>ij</sub> kiểm soát quan hệ trơn giữa điểm đầu vào và điểm cuối kỳ.">δ·B<sub>ij</sub></span> + λ(P<sub>ij</sub>) + X<sub>ij</sub>γ + ε<sub>ij</sub></div>
+      </div>
+    </div>
+    <div style="margin-top:44px;display:flex;gap:40px;font:400 16px/1.55 var(--sans);color:#E8DDCF">
+      <div style="flex:1"><span class="chalknote" style="font-size:22px">Sai số chuẩn</span><br>Cụm theo <b>trường</b>, vì trường là đơn vị được ngẫu nhiên hoá. 121 cụm.</div>
+      <div style="flex:1"><span class="chalknote" style="font-size:22px">Biến kết quả</span><br>Tổng điểm, toán, đọc viết; chuẩn hoá theo nhóm không chia lớp.</div>
+      <div style="flex:1"><span class="chalknote" style="font-size:22px">Lưu ý</span><br>Điểm đầu vào là điểm thi của từng trường, không so được giữa các trường → chuẩn hoá trong trường.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 13. RESULT 1 ===================== -->
+<section class="scene" id="s-r1" data-time="11/2006" data-place="Sau 18 tháng" data-chap="Phần 3 · Kết quả 1: tác động trung bình" data-sky="afternoon">
+  <div style="position:absolute;left:140px;top:120px;width:470px">
+    <div class="kicker rv d1">Kết quả 1</div>
+    <h2 class="rv d2" style="margin-top:14px">Chia lớp nâng điểm<br><em>cả nửa dưới</em></h2>
+    <p class="lead rv d3" style="margin-top:22px;font-size:19px">Sau 18 tháng, học sinh trường chia lớp cao hơn 0,14 SD (0,18 SD khi có biến kiểm soát). Nửa dưới <b>không bị thiệt</b>: tăng 0,16 SD. Tác động <b>vẫn còn</b> một năm sau khi thôi chia lớp.</p>
+    <div class="seg ix rv d4" id="r1Seg" style="margin-top:24px"><button class="on" data-m="s">Sau 18 tháng</button><button data-m="l">Một năm sau khi kết thúc</button></div>
+    <div class="card rv d5" style="margin-top:24px;padding:18px 22px;border-left:4px solid var(--acacia);font:400 15px/1.55 var(--sans);color:var(--ink2)">So sánh: giảm sĩ số lớp đơn thuần (cùng bối cảnh) chỉ tăng 0,09 SD, không có ý nghĩa thống kê, và <b>biến mất</b> sau một năm.</div>
+  </div>
+  <div class="card rv d3" style="position:absolute;left:680px;top:120px;width:800px;height:680px;padding:20px"><svg id="r1Svg" viewBox="0 0 760 640" style="width:100%;height:100%"></svg></div>
+  <div class="src" style="left:680px">Nguồn: Bảng II, cột 1–4 (tổng điểm). Thanh lỗi = khoảng tin cậy 95%; với nửa dưới, sai số chuẩn được suy từ thống kê F / p-value báo cáo trong bảng.</div>
+</section>
+
+<!-- ===================== 14. FIGURE III ===================== -->
+<section class="scene" id="s-fig3" data-time="11/2006" data-place="Theo từng phân vị" data-chap="Phần 3 · Kết quả 2: ai cũng được lợi" data-sky="afternoon">
+  <div style="position:absolute;left:140px;top:130px;width:460px">
+    <div class="kicker rv d1">Hình III trong paper</div>
+    <h2 class="rv d2" style="margin-top:14px">Đường của trường chia lớp nằm <em>trên</em> gần như suốt phân phối</h2>
+    <p class="lead rv d3" style="margin-top:22px;font-size:19px">Không thấy dấu hiệu học sinh yếu bị thiệt. Và trong trường chia lớp, đường cong <b>liền mạch</b> tại phân vị 50, dù bạn học hai bên ngưỡng khác nhau rất xa.</p>
+    <div class="muted rv d4" style="margin-top:20px;font-size:14px">Rê chuột trên biểu đồ để đọc chênh lệch ở từng phân vị.</div>
+  </div>
+  <div class="card rv d3" style="position:absolute;left:660px;top:120px;width:820px;height:680px;padding:20px"><svg id="fig3Svg" data-crosshair="1" viewBox="0 0 780 640" style="width:100%;height:100%"></svg></div>
+  <div class="src" style="left:660px">Đường khớp đa thức bậc 2 ước lượng riêng hai phía ngưỡng 50, đọc xấp xỉ từ Hình III; các chấm trung bình cục bộ của paper không vẽ lại. Trục tung: điểm cuối kỳ (SD).</div>
+</section>
+
+<!-- ===================== 15. RD ===================== -->
+<section class="scene" id="s-rd" data-time="11/2006" data-place="Ngay quanh trung vị" data-chap="Phần 3 · Kết quả 3: RD lồng trong RCT" data-sky="afternoon">
+  <div style="position:absolute;left:140px;top:120px;width:480px">
+    <div class="kicker rv d1">Kết quả 3 · Bảng V</div>
+    <h2 class="rv d2" style="margin-top:14px">Vào lớp dưới hay lớp trên: <em>không khác</em></h2>
+    <p class="lead rv d3" style="margin-top:22px;font-size:19px">Với em ở sát trung vị, vào lớp dưới làm điểm trung bình của bạn học (cuối kỳ) thấp hơn khoảng 0,74 SD, nhưng điểm của chính em gần như không đổi.</p>
+    <div class="card rv d4" style="margin-top:24px;padding:20px 24px;border-left:4px solid var(--clay)">
+      <div style="font:500 12px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--ink3)">Ước lượng IV</div>
+      <div style="margin-top:10px;font:400 15.5px/1.55 var(--sans);color:var(--ink2)">Tác động của +1 SD điểm bạn học lên em ở trung vị: <b>−0,002</b>, KTC 95% <b>[−0,21; 0,21]</b>. Loại trừ được các tác động lớn.</div>
+    </div>
+    <div class="rv d5" style="margin-top:18px;font:400 15px/1.55 var(--sans);color:var(--ink2)">→ Bác bỏ trường hợp <b>thưởng tuyến tính</b> (dự đoán em trung vị lợi hơn ở lớp trên).</div>
+  </div>
+  <div class="card rv d3" style="position:absolute;left:680px;top:120px;width:800px;height:620px;padding:20px"><svg id="rdSvg" viewBox="0 0 760 580" style="width:100%;height:100%"></svg></div>
+  <div class="src" style="left:680px;bottom:70px">Thiết kế RD “thuận lợi bất thường”: 60 trường = 60 ngưỡng khác nhau, nên kết quả bền với phi tuyến trong quan hệ điểm đầu vào – cuối kỳ. Cột 6–7 chỉ dùng một cặp học sinh kẹp trung vị ở mỗi trường.</div>
+</section>
+
+<!-- ===================== 16. PEER EFFECTS ===================== -->
+<section class="scene" id="s-peer" data-time="11/2006" data-place="Trong trường không chia lớp" data-chap="Phần 3 · Kết quả 4: hiệu ứng bạn học" data-sky="afternoon">
+  <div style="position:absolute;left:140px;top:120px;width:480px">
+    <div class="kicker rv d1">Kết quả 4 · Bảng IV</div>
+    <h2 class="rv d2" style="margin-top:14px">Bạn học giỏi hơn giúp ích, nhưng <em>không đều</em></h2>
+    <p class="lead rv d3" style="margin-top:22px;font-size:19px">Dùng biến thiên ngẫu nhiên giữa hai lớp ở 61 trường không chia: bạn học có điểm đầu vào cao hơn giúp nhóm đỉnh rất nhiều, nhóm đáy khá nhiều, còn nhóm giữa <b>không</b>.</p>
+    <div class="card rv d4" style="margin-top:24px;padding:20px 24px;border-left:4px solid var(--acacia);font:400 15.5px/1.55 var(--sans);color:var(--ink2)">Đúng mẫu hình của Mệnh đề 3 <b>khi có</b> hiệu ứng bạn học trực tiếp: lớp giỏi hơn kéo x* lên, nhóm giữa xa x* hơn (thiệt) nhưng được bạn giỏi (lợi), hai lực triệt tiêu.<br><span style="color:var(--clay);font-weight:500">→ Bác bỏ trường hợp “chỉ có kênh giáo viên”.</span></div>
+  </div>
+  <div class="card rv d3" style="position:absolute;left:680px;top:120px;width:800px;height:640px;padding:20px"><svg id="peerSvg" viewBox="0 0 760 600" style="width:100%;height:100%"></svg></div>
+  <div class="src" style="left:680px">Nguồn: Bảng IV, Panel A (dạng rút gọn, có hiệu ứng cố định trường). Hệ số của điểm đầu vào trung bình của bạn cùng lớp; thanh lỗi = KTC 95%.</div>
+</section>
+
+<!-- ===================== 17. TEACHER EFFORT ===================== -->
+<section class="scene" id="s-eff" data-time="2005–2006" data-place="Kiểm tra đột xuất" data-chap="Phần 3 · Cơ chế 1: nỗ lực giáo viên" data-sky="afternoon">
+  <div style="position:absolute;left:140px;top:120px;width:470px">
+    <div class="kicker rv d1">Cơ chế · Bảng VI & III</div>
+    <h2 class="rv d2" style="margin-top:14px">Giáo viên công chức <em>chăm hơn</em> khi dạy lớp giỏi</h2>
+    <p class="lead rv d3" style="margin-top:22px;font-size:19px">Giáo viên công chức được phân vào lớp trên có mặt trên lớp và giảng dạy nhiều hơn 11 điểm %, tức tăng ~25% thời gian dạy. Phân vào lớp dưới thì không đổi. Giáo viên hợp đồng vốn đã nỗ lực cao, không đổi.</p>
+    <div class="seg ix rv d4" id="effSeg" style="margin-top:22px"><button class="on" data-m="e">Nỗ lực giáo viên</button><button data-m="s">Điểm học sinh</button></div>
+    <div id="effMsg" class="rv d5" style="margin-top:18px;font:400 15.5px/1.55 var(--sans);color:var(--ink2);min-height:90px"></div>
+  </div>
+  <div class="card rv d3" style="position:absolute;left:680px;top:120px;width:800px;height:640px;padding:20px"><svg id="effSvg" viewBox="0 0 760 600" style="width:100%;height:100%"></svg></div>
+  <div class="src" style="left:680px" id="effSrc"></div>
+</section>
+
+<!-- ===================== 18. SKILLS ===================== -->
+<section class="scene" id="s-skill" data-time="11/2006" data-place="Theo độ khó của câu hỏi" data-chap="Phần 3 · Cơ chế 2: dạy đúng trình độ" data-sky="afternoon">
+  <div style="position:absolute;left:140px;top:120px;width:470px">
+    <div class="kicker rv d1">Cơ chế · Bảng VII (toán)</div>
+    <h2 class="rv d2" style="margin-top:14px">Lớp dưới tiến bộ ở bài <em>dễ</em>, lớp trên ở bài <em>khó</em></h2>
+    <p class="lead rv d3" style="margin-top:22px;font-size:19px">Phù hợp với việc giáo viên điều chỉnh nội dung theo trình độ lớp: lớp dưới củng cố kỹ năng cơ bản, lớp trên đi nhanh hơn.</p>
+    <div class="card rv d4" style="margin-top:24px;padding:20px 24px;border-left:4px solid var(--sun);font:400 15px/1.55 var(--sans);color:var(--ink2)">Kiểm định χ² cho hệ số tương tác ở bài dễ = bài khó: <b>p = 0,046</b>.<br><span class="muted">Nhưng tác giả cũng thừa nhận cách giải thích khác: học sinh yếu chưa nắm bài dễ nên chương trình nào cũng sẽ giúp ở bài dễ trước. Với văn bản đọc viết không có mẫu hình rõ.</span></div>
+  </div>
+  <div class="card rv d3" style="position:absolute;left:680px;top:120px;width:800px;height:640px;padding:20px"><svg id="skillSvg" viewBox="0 0 760 600" style="width:100%;height:100%"></svg></div>
+  <div class="src" style="left:680px">Đơn vị: điểm thô (tối đa 6 điểm mỗi mức). Mức 1: cộng/trừ số 1 chữ số. Mức 2: cộng/trừ số 2 chữ số, nhân 1 chữ số. Mức 3: cộng/trừ số 3 chữ số.</div>
+</section>
+
+<!-- ===================== 19. SCORECARD ===================== -->
+<section class="scene" id="s-score" data-time="Tổng hợp" data-place="Câu chuyện nào đứng vững?" data-chap="Phần 3 · Tổng hợp bằng chứng" data-sky="morning">
+  <div style="position:absolute;left:140px;top:110px">
+    <div class="kicker rv d1">Ghép các mảnh lại</div>
+    <h2 class="rv d2" style="margin-top:14px">Loại trừ dần, còn lại <em>một câu chuyện</em></h2>
+  </div>
+  <div style="position:absolute;left:140px;top:250px;width:1320px">
+    <table class="kc" id="scoreTbl">
+      <tr><th style="width:300px">Trường hợp</th><th>Bằng chứng</th><th style="width:150px">Kết luận</th></tr>
+      <tr style="transition-delay:.3s"><td>A. Chỉ có hiệu ứng bạn học trực tiếp</td><td>Nửa dưới cũng được lợi từ chia lớp (Kết quả 1–2)</td><td class="vd"></td></tr>
+      <tr style="transition-delay:.45s"><td>B. Chỉ có kênh giáo viên</td><td>Bạn học giỏi hơn giúp cả nhóm đáy trong trường không chia (Kết quả 4)</td><td class="vd"></td></tr>
+      <tr style="transition-delay:.6s"><td>C. Thưởng tuyến tính</td><td>Em ở trung vị như nhau dù vào lớp nào (Kết quả 3, RD)</td><td class="vd"></td></tr>
+      <tr style="transition-delay:.75s"><td>D. Thưởng lõm</td><td>Giáo viên nỗ lực hơn ở lớp <b>trên</b>, không phải lớp dưới (Cơ chế 1)</td><td class="vd"></td></tr>
+    </table>
+    <div class="card" id="scoreFinal" style="margin-top:22px;padding:24px 30px;border-left:5px solid var(--acacia);opacity:0;transition:opacity 1s">
+      <div style="font:500 12px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--ink3)">Câu chuyện phù hợp với dữ liệu</div>
+      <div style="font:400 24px/1.45 var(--serif);margin-top:10px">Bạn học tác động <b>cả trực tiếp lẫn gián tiếp</b> qua giáo viên, và giáo viên có thưởng <b>lồi</b> nên mặc định dạy nhóm đầu. Chia lớp giúp học sinh giỏi nhờ bạn giỏi và giáo viên chăm hơn, giúp học sinh yếu nhờ được dạy <b>đúng trình độ</b>.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 20. POLICY ===================== -->
+<section class="scene" id="s-pol" data-time="Hàm ý" data-place="Cho chính sách giáo dục" data-chap="Phần 4 · Hàm ý chính sách" data-sky="noon">
+  <div style="position:absolute;left:140px;top:120px">
+    <div class="kicker rv d1">Hàm ý</div>
+    <h2 class="rv d2" style="margin-top:14px">Dạy <em>đúng trình độ</em> có thể quan trọng hơn bạn học</h2>
+  </div>
+  <div style="position:absolute;left:140px;top:320px;width:1320px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px">
+    <div class="card rv d3" style="padding:30px 30px;height:400px">
+      <div style="font:400 52px/1 var(--serif);color:var(--clay)">01</div>
+      <div style="font:400 26px/1.25 var(--serif);margin-top:18px">Gần như không tốn thêm nguồn lực</div>
+      <p style="margin-top:14px;font:400 16px/1.6 var(--sans);color:var(--ink2)">Cùng số giáo viên, cùng sĩ số. Chỉ thay đổi cách xếp học sinh mà tác động tương đương việc có giáo viên hợp đồng (0,18 SD).</p>
+    </div>
+    <div class="card rv d4" style="padding:30px 30px;height:400px">
+      <div style="font:400 52px/1 var(--serif);color:var(--clay)">02</div>
+      <div style="font:400 26px/1.25 var(--serif);margin-top:18px">Ở nước đang phát triển, học sinh rất đa dạng</div>
+      <p style="margin-top:14px;font:400 16px/1.6 var(--sans);color:var(--ink2)">Chương trình học và động cơ giáo viên nghiêng về nhóm đầu. Kết quả cùng hướng với chương trình dạy kèm và học bằng máy tính ở Ấn Độ (Banerjee và cộng sự, 2007): hiệu quả vì học sinh học theo trình độ của mình.</p>
+    </div>
+    <div class="card rv d5" style="padding:30px 30px;height:400px">
+      <div style="font:400 52px/1 var(--serif);color:var(--clay)">03</div>
+      <div style="font:400 26px/1.25 var(--serif);margin-top:18px">Thiết kế động cơ cho giáo viên</div>
+      <p style="margin-top:14px;font:400 16px/1.6 var(--sans);color:var(--ink2)">Tác động của chia lớp phụ thuộc giáo viên được thưởng vì ai. Đánh giá theo <b>giá trị gia tăng</b> thay vì điểm cuối kỳ có thể giảm xu hướng dồn giáo viên giỏi vào lớp giỏi. Kết quả cũng góp vào tranh luận về chọn trường và voucher.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 21. LIMITATIONS ===================== -->
+<section class="scene" id="s-lim" data-time="Hạn chế" data-place="Đọc kết quả cẩn thận" data-chap="Phần 4 · Hạn chế" data-sky="afternoon">
+  <div style="position:absolute;left:140px;top:110px;display:flex;justify-content:space-between;width:1320px;align-items:flex-end">
+    <div><div class="kicker rv d1">Hạn chế</div><h2 class="rv d2" style="margin-top:14px">Tám điều cần <em>dè dặt</em></h2></div>
+    <div class="muted rv d3" style="font-size:15px">Bấm vào từng thẻ để lật</div>
+  </div>
+  <div id="limGrid" style="position:absolute;left:140px;top:280px;width:1320px;height:520px;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr;gap:20px"></div>
+</section>
+
+<!-- ===================== 22. LESSONS ===================== -->
+<section class="scene dark" id="s-less" data-time="Bài học" data-place="Cho người làm RCT" data-chap="Kết · Bài học về phương pháp RCT" data-sky="chalk">
+  <div style="position:absolute;left:120px;top:110px">
+    <div class="kicker rv d1">Bài học phương pháp</div>
+    <h2 class="rv d2" style="margin-top:14px">Paper này dạy gì về <em>RCT</em>?</h2>
+  </div>
+  <div style="position:absolute;left:120px;top:250px;width:860px;display:grid;grid-template-columns:1fr 1fr;gap:16px 34px" id="lessGrid"></div>
+  <div class="board rv d4" style="left:1030px;top:250px;width:450px;height:480px;padding:34px 34px">
+    <div class="chalknote" style="font-size:32px">Câu hỏi thảo luận</div>
+    <ol style="margin-top:16px;padding-left:22px;font:400 16.5px/1.6 var(--sans);color:#EDE5D6;display:flex;flex-direction:column;gap:14px">
+      <li>Vì sao không thể trả lời câu hỏi này bằng cách so sánh lớp giỏi và lớp yếu trong cùng một trường?</li>
+      <li>Nếu ở Việt Nam, giáo viên giỏi thường được giao lớp chọn, kết quả cho học sinh yếu có thể thay đổi thế nào?</li>
+      <li>Ước lượng RD ở trung vị là một tham số cục bộ. Nó trả lời câu hỏi chính sách nào, và không trả lời câu hỏi nào?</li>
+      <li>Nếu thiết kế lại, bạn sẽ đo thêm biến gì để kiểm định trực tiếp kênh “dạy đúng trình độ”?</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ===================== 23. END ===================== -->
+<section class="scene dark" id="s-end" data-time="2007" data-place="Một năm sau" data-chap="Kết" data-sky="night">
+  <div style="position:absolute;right:300px;top:140px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#FFF6E6,#EAD5B0);box-shadow:0 0 80px 20px rgba(255,225,180,.2)"></div>
+  <div style="position:absolute;left:0;right:0;bottom:0;height:160px;background:#111612"></div>
+  <svg style="position:absolute;left:960px;bottom:150px;width:520px;height:380px;color:#111612"><use href="#acacia"/></svg>
+  <svg class="rv d2" style="position:absolute;left:1220px;bottom:150px;width:250px;height:135px;color:#111612"><use href="#school"/></svg>
+  <div style="position:absolute;left:150px;top:300px;width:880px">
+    <div class="kicker rv d1">Thông điệp mang về</div>
+    <h1 class="rv d2" style="margin-top:22px;font-size:56px;line-height:1.18">Chia lớp không nhất thiết là trò chơi <em>tổng bằng không</em>.</h1>
+    <p class="lead rv d4" style="margin-top:28px;max-width:760px">Ở Kenya, cả học sinh giỏi lẫn học sinh yếu đều được lợi, và lợi ích còn sau một năm. Nhưng kết quả gắn chặt với động cơ của giáo viên, và đó là điều cần kiểm tra trước khi mang sang bối cảnh khác.</p>
+    <div class="rv d5" style="margin-top:44px;font:300 19px var(--sans);color:#D6CCBD">Cảm ơn các bạn đã lắng nghe · Mời thảo luận</div>
+  </div>
+</section>
+
+</div><!-- /stage -->
+
+<script>
+/* ================= HELPERS ================= */
+const NS="http://www.w3.org/2000/svg";
+const el=(tag,attrs={},parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e};
+const tx=(p,x,y,str,a={})=>{const t=el("text",Object.assign({x,y},a),p);t.textContent=str;return t};
+const C={clay:"#B8502E",sun:"#D99A2B",acacia:"#4F7A5A",slate:"#6F809A",ink:"#1E1B16",ink2:"#5A5348",ink3:"#8C8475",grid:"rgba(30,27,22,.08)",claylt:"#E9A88C",slatelt:"#B7C2D3"};
+const vn=(v,d=2)=>{const s=Math.abs(v).toFixed(d).replace(".",",");return (v<0?"−":"")+s};
+const sgn=(v,d=2)=>(v>0?"+":"")+vn(v,d);
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const clear=s=>{while(s.firstChild)s.removeChild(s.firstChild)};
+function segInit(id,fn){const seg=document.getElementById(id);seg.querySelectorAll("button").forEach(b=>b.onclick=e=>{e.stopPropagation();seg.querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on");fn(b.dataset.m)});return seg}
+const ENTER={};
+
+/* ================= STAGE SCALE ================= */
+const stage=document.getElementById("stage");
+function fit(){const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`translate(-50%,-50%) scale(${s})`}
+fit();addEventListener("resize",fit);
+
+/* ================= SKIES ================= */
+const SKIES={
+  dawn:"linear-gradient(180deg,#F1DCC6 0%,#F8E9D9 45%,#FCF4EA 100%)",
+  morning:"linear-gradient(180deg,#EFE6D8 0%,#F8F1E6 55%,#FDF9F2 100%)",
+  noon:"linear-gradient(180deg,#F3EEE4 0%,#FAF6EF 60%,#FFFDF8 100%)",
+  afternoon:"linear-gradient(180deg,#EEDDC8 0%,#F6E9DA 55%,#FCF3E8 100%)",
+  dusk:"linear-gradient(180deg,#2A1E28 0%,#5C3134 28%,#A9553A 55%,#E08A4E 75%,#F2B66E 100%)",
+  night:"linear-gradient(180deg,#0E1311 0%,#18211C 55%,#24302A 100%)",
+  chalk:"radial-gradient(120% 100% at 30% 20%,#2C4136 0%,#1C2A23 60%,#151F1A 100%)"
+};
+let skyTop="A";
+function setSky(name){const a=document.getElementById("skyA"),b=document.getElementById("skyB");
+  const next=skyTop==="A"?b:a,cur=skyTop==="A"?a:b;next.style.background=SKIES[name];next.style.opacity=1;cur.style.opacity=0;skyTop=skyTop==="A"?"B":"A";
+  document.body.classList.toggle("night",["dusk","night","chalk"].includes(name))}
+
+/* ================= DUST / FIREFLIES ================= */
+const cv=document.getElementById("dust"),cx=cv.getContext("2d");let P=[];
+function rs(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio}rs();addEventListener("resize",rs);
+for(let i=0;i<46;i++)P.push({x:Math.random(),y:Math.random(),s:1.2+Math.random()*2.6,v:.00012+Math.random()*.00035,w:Math.random()*6.28,a:.25+Math.random()*.5,ph:Math.random()*6.28});
+(function loop(){cx.clearRect(0,0,cv.width,cv.height);const night=document.body.classList.contains("night"),d=devicePixelRatio;
+  for(const p of P){p.y-=p.v;p.w+=.006;p.ph+=.03;p.x+=Math.sin(p.w)*.00035;if(p.y<-.03){p.y=1.03;p.x=Math.random()}
+    const al=p.a*(night?(.45+.55*Math.sin(p.ph)):.6);cx.beginPath();cx.arc(p.x*cv.width,p.y*cv.height,p.s*d*(night?1.1:1),0,6.283);
+    cx.fillStyle=night?`rgba(255,214,140,${Math.max(0,al)})`:`rgba(196,140,80,${al*.45})`;if(night){cx.shadowBlur=10*d;cx.shadowColor="rgba(255,200,120,.8)"}else cx.shadowBlur=0;cx.fill()}
+  requestAnimationFrame(loop)})();
+
+/* ================= TOOLTIP ================= */
+const tip=document.getElementById("tip");
+function showTip(html,e){tip.innerHTML=html;tip.classList.add("show");let x=e.clientX+18,y=e.clientY+18;const w=tip.offsetWidth,h=tip.offsetHeight;
+  if(x+w>innerWidth-12)x=e.clientX-w-18;if(y+h>innerHeight-12)y=e.clientY-h-18;tip.style.left=x+"px";tip.style.top=y+"px"}
+document.addEventListener("mousemove",e=>{const t=e.target.closest&&e.target.closest("[data-tip]");
+  if(t&&t.closest(".scene.active"))showTip(t.dataset.tip,e);
+  else if(!document.querySelector("[data-crosshair]:hover"))tip.classList.remove("show")});
+
+/* ================= S1: HOOK ================= */
+(function(){const s=document.getElementById("hookSvg"),msg=document.getElementById("hookMsg");const r=rng(7),N=90;
+  const sc=[];for(let i=0;i<N;i++){const u=r()||1e-9,v=r();sc.push(Math.sqrt(-2*Math.log(u))*Math.cos(6.283*v))}
+  const m=sc.reduce((a,b)=>a+b)/N,sd=Math.sqrt(sc.reduce((a,b)=>a+(b-m)**2,0)/N);for(let i=0;i<N;i++)sc[i]=(sc[i]-m)/sd;
+  const rank=[...sc.keys()].sort((a,b)=>sc[a]-sc[b]),pos=[];rank.forEach((k,i)=>pos[k]=i);
+  const lerp=(a,b,t)=>Math.round(a+(b-a)*t);const col=k=>{const t=pos[k]/(N-1);return `rgb(${lerp(244,40,t)},${lerp(225,86,t)},${lerp(178,60,t)})`};
+  // rooms
+  const big=el("rect",{x:20,y:60,width:740,height:340,rx:22,fill:"rgba(255,255,255,.6)",stroke:"rgba(30,27,22,.12)","stroke-width":2,style:"transition:opacity .8s"},s);
+  const rA=el("rect",{x:20,y:60,width:355,height:340,rx:22,fill:"rgba(255,255,255,.6)",stroke:"rgba(30,27,22,.12)","stroke-width":2,opacity:0,style:"transition:opacity .8s"},s);
+  const rB=el("rect",{x:405,y:60,width:355,height:340,rx:22,fill:"rgba(255,255,255,.6)",stroke:"rgba(30,27,22,.12)","stroke-width":2,opacity:0,style:"transition:opacity .8s"},s);
+  const tBig=tx(s,390,40,"Lớp 1 hiện tại · 90 học sinh",{"text-anchor":"middle","font-size":18,fill:C.ink2,"font-weight":500,style:"transition:opacity .6s"});
+  const tA=tx(s,197,40,"",{"text-anchor":"middle","font-size":18,fill:C.ink2,"font-weight":500,opacity:0,style:"transition:opacity .6s"});
+  const tB=tx(s,582,40,"",{"text-anchor":"middle","font-size":18,fill:C.ink2,"font-weight":500,opacity:0,style:"transition:opacity .6s"});
+  const mA=tx(s,197,440,"",{"text-anchor":"middle","font-size":16,fill:C.ink2,opacity:0,style:"transition:opacity .6s"}),mB=tx(s,582,440,"",{"text-anchor":"middle","font-size":16,fill:C.ink2,opacity:0,style:"transition:opacity .6s"});
+  const mBig=tx(s,390,440,"Điểm đầu vào trung bình của cả lớp: 0 (chuẩn hoá)",{"text-anchor":"middle","font-size":16,fill:C.ink2,style:"transition:opacity .6s"});
+  // legend gradient
+  const gr=el("linearGradient",{id:"hookG"},el("defs",{},s));el("stop",{offset:0,"stop-color":"rgb(244,225,178)"},gr);el("stop",{offset:1,"stop-color":"rgb(40,86,60)"},gr);
+  el("rect",{x:270,y:495,width:240,height:10,rx:5,fill:"url(#hookG)"},s);tx(s,260,505,"điểm thấp",{"text-anchor":"end","font-size":13,fill:C.ink3});tx(s,520,505,"điểm cao",{"font-size":13,fill:C.ink3});
+  const kids=sc.map((v,k)=>{const g=el("g",{class:"kid"},s);el("circle",{cx:0,cy:0,r:13,fill:col(k),stroke:"#fff","stroke-width":2},g);return g});
+  const place=(k,x,y)=>kids[k].style.transform=`translate(${x}px,${y}px)`;
+  function gridIn(list,x0,cols,w){list.forEach((k,i)=>place(k,x0+28+(i%cols)*w,96+Math.floor(i/cols)*42))}
+  function mixed(){const o=[...sc.keys()].sort(()=>0).map(x=>x);gridIn(o,20,15,48);[big,tBig,mBig].forEach(e=>e.setAttribute("opacity",1));[rA,rB,tA,tB,mA,mB].forEach(e=>e.setAttribute("opacity",0));msg.innerHTML="Hãy chọn một cách chia ở trên."}
+  function split(mode){let A,B;if(mode==="rand"){const sh=[...sc.keys()],rr=rng(11);for(let i=N-1;i>0;i--){const j=Math.floor(rr()*(i+1));[sh[i],sh[j]]=[sh[j],sh[i]]}A=sh.slice(0,45);B=sh.slice(45)}else{A=rank.slice(0,45);B=rank.slice(45)}
+    A.sort((a,b)=>pos[a]-pos[b]);B.sort((a,b)=>pos[a]-pos[b]);gridIn(A,20,7,46);gridIn(B,405,7,46);
+    const mean=L=>L.reduce((a,k)=>a+sc[k],0)/L.length;
+    [big,tBig,mBig].forEach(e=>e.setAttribute("opacity",0));[rA,rB,tA,tB,mA,mB].forEach(e=>e.setAttribute("opacity",1));
+    tA.textContent=mode==="rand"?"Lớp A":"Lớp dưới";tB.textContent=mode==="rand"?"Lớp B":"Lớp trên";
+    rA.setAttribute("fill",mode==="rand"?"rgba(255,255,255,.6)":"rgba(244,224,181,.45)");rB.setAttribute("fill",mode==="rand"?"rgba(255,255,255,.6)":"rgba(211,229,214,.5)");
+    mA.textContent=`Điểm đầu vào TB: ${vn(mean(A))}`;mB.textContent=`Điểm đầu vào TB: ${vn(mean(B))}`;
+    msg.innerHTML=mode==="rand"?"Hai lớp gần như giống nhau: lớp nào cũng có cả em giỏi lẫn em yếu. Giáo viên vẫn phải dạy một lớp <b>rất không đồng đều</b>.":"Lớp dưới <b>mất các bạn giỏi</b>, lớp trên có toàn bạn giỏi. Nhưng mỗi giáo viên giờ có một lớp <b>đồng đều hơn</b> để dạy đúng trình độ. Em yếu được hay mất?"}
+  segInit("hookSeg",split);
+  ENTER["s-hook"]=()=>{document.querySelectorAll("#hookSeg button").forEach(b=>b.classList.remove("on"));mixed()};mixed();
+})();
+
+/* ================= S3: RQ BALANCE ================= */
+(function(){const s=document.getElementById("rqSvg");
+  const g=el("g",{},s),df=el("defs",{},s);
+  el("path",{d:"M350 150 L322 330 L378 330Z",fill:"#CBBBA4"},g);el("rect",{x:260,y:328,width:180,height:14,rx:7,fill:"#B5A48A"},g);
+  const beam=el("g",{style:"transition:transform 1.1s cubic-bezier(.3,1.4,.5,1);transform-origin:350px 150px"},g);
+  el("rect",{x:130,y:143,width:440,height:14,rx:7,fill:"#8C7458"},beam);
+  const pan=(x,label,sub,colr,tipTxt)=>{const p=el("g",{"data-tip":tipTxt,style:"transition:transform 1.1s cubic-bezier(.3,1.4,.5,1)"},g);
+    el("circle",{cx:x,cy:150,r:6,fill:"#6E5A44"},p);
+    el("line",{x1:x,y1:150,x2:x-80,y2:250,stroke:"#8C7458","stroke-width":2},p);el("line",{x1:x,y1:150,x2:x+80,y2:250,stroke:"#8C7458","stroke-width":2},p);
+    el("path",{d:`M${x-105} 250 Q${x} 296 ${x+105} 250Z`,fill:colr},p);
+    tx(p,x,318,label,{"text-anchor":"middle","font-size":18,"font-weight":600,fill:C.ink});tx(p,x,340,sub,{"text-anchor":"middle","font-size":14,fill:C.ink2});return p};
+  el("circle",{cx:350,cy:150,r:12,fill:"#6E5A44"},g);
+  const p1=pan(150,"Kênh bạn học","mất bạn giỏi → thiệt",C.claylt,"<div class='tt'>Hiệu ứng bạn học trực tiếp</div>Nếu học sinh học được từ bạn giỏi, chia lớp lấy đi bạn giỏi của nhóm yếu: nhóm yếu thiệt, nhóm giỏi lợi. Đây là lập luận khiến nhiều người lo chia lớp làm <b>tăng bất bình đẳng</b> (Epple, Newlon & Romano 2002).");
+  const p2=pan(550,"Kênh giáo viên","dạy đúng trình độ → lợi?","#B9D7C1","<div class='tt'>Giáo viên phản ứng</div>Lớp đồng đều hơn giúp giáo viên nhắm mức giảng dạy sát học sinh hơn, và có thể thay đổi nỗ lực. Kênh này có thể có lợi cho <b>mọi</b> nhóm.");
+  const pg=el("g",{transform:"translate(60 420)"},s);
+  tx(pg,0,0,"DỰ ĐOÁN TÁC ĐỘNG CỦA CHIA LỚP",{"font-size":13,"letter-spacing":"2",fill:C.ink3,"font-weight":500});
+  const Z=330;el("line",{x1:Z,x2:Z,y1:30,y2:190,stroke:"rgba(30,27,22,.3)"},pg);tx(pg,Z,210,"0",{"text-anchor":"middle","font-size":12,fill:C.ink3});
+  const rows=[["Nửa trên",70],["Nửa dưới",145]];const bars=[],vals=[];
+  rows.forEach(([n,y])=>{tx(pg,0,y+6,n,{"font-size":18,fill:C.ink});bars.push(el("rect",{x:Z,y:y-18,width:0,height:36,rx:6,fill:C.acacia,style:"transition:all .9s cubic-bezier(.2,.7,.2,1)"},pg));vals.push(tx(pg,0,y+7,"",{"font-size":18,"font-weight":600,fill:C.ink}))});
+  const note=tx(s,350,660,"",{"text-anchor":"middle","font-size":16,fill:C.ink2});
+  const pt=el("pattern",{id:"qpat",width:14,height:14,patternUnits:"userSpaceOnUse",patternTransform:"rotate(45)"},df);el("rect",{width:14,height:14,fill:"#EFD9B7"},pt);el("rect",{width:7,height:14,fill:"#E3C08E"},pt);
+  const B=(i,x,w,f,lx,t,anc)=>{bars[i].setAttribute("x",x);bars[i].setAttribute("width",w);bars[i].setAttribute("fill",f);vals[i].setAttribute("x",lx);vals[i].setAttribute("text-anchor",anc||"start");vals[i].textContent=t};
+  function set(m){const a=m==="1"?-9:0,dy=200*Math.sin(Math.abs(a)*Math.PI/180);beam.style.transform=`rotate(${a}deg)`;
+    p1.style.transform=`translateY(${m==="1"?dy:0}px)`;p2.style.transform=`translateY(${m==="1"?-dy:0}px)`;p2.style.opacity=m==="1"?.4:1;
+    if(m==="1"){B(0,Z,150,C.acacia,Z+162,"+");B(1,Z-150,150,C.clay,Z-162,"−","end");note.textContent="Chia lớp chỉ phân phối lại: nhóm giỏi được, nhóm yếu mất.";}
+    else{B(0,Z,190,C.acacia,Z+202,"+");B(1,Z-70,150,"url(#qpat)",Z+92,"?  (+ hoặc −)");note.textContent="Dấu của tác động lên học sinh yếu trở thành câu hỏi thực nghiệm.";}}
+  segInit("rqSeg",set);set("1");ENTER["s-rq"]=()=>{document.querySelectorAll("#rqSeg button").forEach((b,i)=>b.classList.toggle("on",i===0));set("1")};
+})();
+
+/* ================= S4: WHY RCT ================= */
+(function(){const s=document.getElementById("whySvg");const r=rng(3);const q=[];for(let i=0;i<24;i++)q.push(r());
+  tx(s,20,24,"TRƯỜNG CHIA LỚP",{"font-size":13,"letter-spacing":"2",fill:C.clay,"font-weight":600});
+  tx(s,20,184,"TRƯỜNG KHÔNG CHIA",{"font-size":13,"letter-spacing":"2",fill:C.slate,"font-weight":600});
+  const shade=v=>`rgb(${Math.round(230-150*v)},${Math.round(215-140*v)},${Math.round(190-130*v)})`;
+  const icons=q.map((v,i)=>{const g=el("g",{class:"kid","data-tip":`<div class='tt'>Một trường</div>Chất lượng sẵn có (ẩn với nhà nghiên cứu): <b>${Math.round(v*100)}/100</b>. Màu đậm = trường giàu hơn, giáo viên tốt hơn.`},s);el("use",{href:"#house",x:-28,y:-25,width:56,height:50,style:`color:${shade(v)}`},g);return g});
+  const qa=tx(s,700,24,"",{"text-anchor":"end","font-size":13,fill:C.ink2}),qb=tx(s,700,184,"",{"text-anchor":"end","font-size":13,fill:C.ink2});
+  // decomposition
+  const dg=el("g",{transform:"translate(20 360)"},s);
+  tx(dg,0,0,"CHÊNH LỆCH ĐIỂM GIỮA HAI NHÓM (SD)",{"font-size":13,"letter-spacing":"2",fill:C.ink3,"font-weight":500});
+  const X0=0,sc=1100;el("line",{x1:X0,x2:X0,y1:20,y2:220,stroke:"rgba(30,27,22,.3)"},dg);
+  const rows=[["Chênh lệch quan sát được",60],["= Tác động thật",130],["+ Thiên lệch chọn lọc",200]];
+  const bs=rows.map(([n,y],i)=>{tx(dg,0,y-30,n,{"font-size":16,fill:C.ink,"font-weight":i?400:600});return [el("rect",{x:X0,y:y-20,width:0,height:30,rx:5,fill:[C.ink,C.acacia,C.clay][i],style:"transition:width 1s cubic-bezier(.2,.7,.2,1)"},dg),tx(dg,0,y+1,"",{"font-size":17,"font-weight":600,fill:C.ink,style:"transition:all 1s"})]});
+  function set(m){let order=[...q.keys()];if(m==="obs")order.sort((a,b)=>q[b]-q[a]);else{const rr=rng(5);for(let i=23;i>0;i--){const j=Math.floor(rr()*(i+1));[order[i],order[j]]=[order[j],order[i]]}}
+    order.forEach((k,i)=>{const row=i<12?0:1,c=i%12;icons[k].style.transform=`translate(${50+c*56}px,${row?240:80}px)`});
+    const avg=L=>Math.round(L.reduce((a,k)=>a+q[k],0)/L.length*100);qa.textContent=`Chất lượng TB: ${avg(order.slice(0,12))}/100`;qb.textContent=`Chất lượng TB: ${avg(order.slice(12))}/100`;
+    const v=m==="obs"?[.35,.15,.20]:[.16,.15,.01];bs.forEach(([b,t],i)=>{b.setAttribute("width",v[i]*sc);t.setAttribute("x",v[i]*sc+12);t.textContent=vn(v[i])});}
+  segInit("whySeg",set);set("obs");ENTER["s-why"]=()=>{document.querySelectorAll("#whySeg button").forEach((b,i)=>b.classList.toggle("on",i===0));set("obs")};
+})();
+
+/* ================= S5: MODEL ================= */
+(function(){const s=document.getElementById("modelSvg"),msg=document.getElementById("modelMsg");
+  const L=40,R=960,B=380,T=60,X=v=>L+(v+3)/6*(R-L),phi=v=>Math.exp(-v*v/2)/Math.sqrt(2*Math.PI),Y=d=>B-d/0.4*(B-T);
+  const Phi=x=>{const t=1/(1+.2316419*Math.abs(x)),d=.3989423*Math.exp(-x*x/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-p:p};
+  const th=.5;
+  const band=(x0,lo,hi,col)=>{const a=Math.max(x0-th,lo),b=Math.min(x0+th,hi);if(b<=a)return null;let d=`M${X(a)} ${B}`;for(let v=a;v<=b+1e-9;v+=.02)d+=` L${X(v)} ${Y(phi(v))}`;d+=` L${X(b)} ${B}Z`;return {d,share:Phi(b)-Phi(a)}};
+  const curve=(lo,hi)=>{let d=`M${X(lo)} ${B}`;for(let v=lo;v<=hi+1e-9;v+=.02)d+=` L${X(v)} ${Y(phi(v))}`;return d+` L${X(hi)} ${B}Z`};
+  const XS={convex:{n:.6,L:-.25,U:1.3},linear:{n:0,L:-.8,U:.8},concave:{n:-.6,L:-1.3,U:.25}};
+  let pay="convex",trk="0";
+  function draw(){clear(s);
+    el("line",{x1:L,x2:R,y1:B,y2:B,stroke:"rgba(255,255,255,.4)"},s);
+    [-2,-1,0,1,2].forEach(v=>tx(s,X(v),B+24,v?(v>0?"+":"−")+Math.abs(v):"Trung vị",{"text-anchor":"middle","font-size":13,fill:"#BDB2A1"}));
+    tx(s,(L+R)/2,B+52,"Điểm đầu vào của học sinh (độ lệch chuẩn)",{"text-anchor":"middle","font-size":14,fill:"#CBBFAE"});
+    el("line",{x1:X(0),x2:X(0),y1:T-10,y2:B,stroke:"rgba(255,255,255,.25)","stroke-dasharray":"4 5"},s);
+    const xs=XS[pay];let share=0;
+    if(trk==="0"){el("path",{d:curve(-3,3),fill:"rgba(255,255,255,.08)",stroke:"rgba(255,255,255,.55)","stroke-width":2},s);
+      const b=band(xs.n,-3,3);el("path",{d:b.d,fill:"rgba(243,217,164,.55)",class:"fadein"},s);share=b.share;marker(xs.n,"x*","#F3D9A4",0);}
+    else{el("path",{d:curve(-3,0),fill:"rgba(244,224,181,.10)",stroke:"#E8C27A","stroke-width":2},s);el("path",{d:curve(0,3),fill:"rgba(168,213,180,.10)",stroke:"#A8D5B4","stroke-width":2},s);
+      const b1=band(xs.L,-3,0),b2=band(xs.U,0,3);if(b1)el("path",{d:b1.d,fill:"rgba(232,194,122,.6)",class:"fadein"},s);if(b2)el("path",{d:b2.d,fill:"rgba(168,213,180,.6)",class:"fadein"},s);
+      share=(b1?b1.share:0)+(b2?b2.share:0);marker(xs.L,"x*_dưới","#E8C27A",0);marker(xs.U,"x*_trên","#A8D5B4",1);
+      tx(s,X(-1.6),T+40,"LỚP DƯỚI",{"text-anchor":"middle","font-size":13,"letter-spacing":"2",fill:"#E8C27A","font-weight":600});tx(s,X(1.6),T+40,"LỚP TRÊN",{"text-anchor":"middle","font-size":13,"letter-spacing":"2",fill:"#A8D5B4","font-weight":600});}
+    const box=el("g",{transform:`translate(${L} ${T-40})`},s);el("rect",{width:250,height:64,rx:14,fill:"rgba(255,255,255,.08)",stroke:"rgba(255,255,255,.15)"},box);
+    tx(box,18,26,"Học sinh trong tầm dạy (±θ)",{"font-size":13,fill:"#CBBFAE"});tx(box,18,52,Math.round(share*100)+"% cả khối",{"font-size":22,fill:"#F6EFE6","font-family":"Playfair Display,serif"});
+    const M={convex:["Giáo viên được thưởng nhiều hơn khi học sinh giỏi đạt điểm cao, nên nhắm <b>trên trung vị</b>. Nhóm yếu nằm ngoài tầm dạy.","Lớp dưới: x* gần trung vị, sát với em trung vị hơn. Lớp trên: x* lên rất cao, giáo viên nỗ lực hơn. <b>Nhóm yếu được dạy đúng trình độ hơn.</b>"],
+      linear:["Mọi điểm số đều được thưởng như nhau, giáo viên nhắm đúng <b>trung vị</b>.","Mỗi giáo viên nhắm trung vị của lớp mình. Em ở trung vị toàn khối cách hai mức đều nhau, nên vào lớp trên (bạn giỏi hơn) phải <b>có lợi hơn</b>."],
+      concave:["Giáo viên chú trọng kéo học sinh yếu lên, nhắm <b>dưới trung vị</b>.","Lớp dưới được nhắm rất thấp và giáo viên nỗ lực hơn ở lớp dưới; lớp trên nhắm gần trung vị."]};
+    msg.innerHTML=M[pay][+trk]}
+  function marker(v,lab,col,i){el("line",{x1:X(v),x2:X(v),y1:T-14,y2:B,stroke:col,"stroke-width":2.5},s);el("circle",{cx:X(v),cy:T-14,r:6,fill:col},s);tx(s,X(v),T-28,lab,{"text-anchor":"middle","font-size":17,fill:col,"font-family":"Caveat,cursive","font-weight":700})}
+  segInit("payoffSeg",m=>{pay=m;draw()});segInit("trackSeg",m=>{trk=m;draw()});draw();
+})();
+
+/* ================= S7: FLOW ================= */
+(function(){const s=document.getElementById("flowSvg");
+  const box=(x,y,w,h,title,sub,col,tipTxt,fillc)=>{const g=el("g",{"data-tip":tipTxt},s);el("rect",{x,y,width:w,height:h,rx:16,fill:fillc||"#fff",stroke:col,"stroke-width":2.5},g);
+    tx(g,x+w/2,y+(sub?h/2-6:h/2+6),title,{"text-anchor":"middle","font-size":19,"font-weight":600,fill:C.ink});if(sub)tx(g,x+w/2,y+h/2+18,sub,{"text-anchor":"middle","font-size":14,fill:C.ink2});return g};
+  const arrow=(x1,y1,x2,y2,dash)=>{el("path",{d:`M${x1} ${y1} C ${x1} ${(y1+y2)/2}, ${x2} ${(y1+y2)/2}, ${x2} ${y2-8}`,stroke:"rgba(30,27,22,.35)","stroke-width":2,fill:"none","stroke-dasharray":dash||"","marker-end":"url(#arr)"},s)};
+  const df=el("defs",{},s),mk=el("marker",{id:"arr",viewBox:"0 0 10 10",refX:5,refY:5,markerWidth:7,markerHeight:7,orient:"auto"},df);el("path",{d:"M0 0 L10 5 L0 10z",fill:"rgba(30,27,22,.45)"},mk);
+  const badge=(x,y,n,t)=>{const g=el("g",{},s);el("circle",{cx:x,cy:y,r:17,fill:C.sun},g);tx(g,x,y+6,n,{"text-anchor":"middle","font-size":16,"font-weight":700,fill:"#fff"});tx(g,x+26,y+5,t,{"font-size":14,"font-weight":600,fill:"#9A6A12"})};
+  box(450,0,500,74,"140 trường tiểu học trong chương trình ETP","nhận kinh phí thuê thêm 1 giáo viên lớp 1 theo hợp đồng","rgba(30,27,22,.25)","<div class='tt'>Extra-Teacher Program</div>Bắt đầu tháng 5/2005 (đầu học kỳ 2). Mục tiêu ban đầu là giảm sĩ số và thử nghiệm giáo viên hợp đồng (tác động của sĩ số và giáo viên hợp đồng được phân tích trong một bài đồng hành của cùng nhóm tác giả).");
+  arrow(620,74,260,130,"6 6");arrow(780,74,860,130);
+  box(40,130,440,74,"19 trường đã có ≥ 2 lớp 1","bị loại khỏi phân tích chính","#C9BFB0","<div class='tt'>Vì sao loại?</div>Các trường này cũng được chia ngẫu nhiên, nhưng khó tổ chức chia lớp nhất quán: các lớp do giáo viên công chức dạy đôi khi gộp lại hoặc đổi học sinh. 10 trường chia, 9 trường không chia.","#F3EFE9");
+  box(620,130,480,74,"121 trường chỉ có 1 lớp 1","tách lớp thành 2 lớp","rgba(30,27,22,.4)","<div class='tt'>Mẫu phân tích</div>Lớp 1 duy nhất được tách đôi; một lớp do giáo viên hợp đồng mới dạy.");
+  badge(1130,167,"1","Ngẫu nhiên hoá trường");
+  arrow(760,204,420,280);arrow(960,204,1060,280);
+  box(180,280,480,80,"60 trường CHIA LỚP","tracking",C.clay,"<div class='tt'>Nhánh can thiệp</div>Học sinh được xếp lớp theo điểm thi do trường tổ chức trong học kỳ 1 năm 2005.","#FBEDE6");
+  box(840,280,480,80,"61 trường KHÔNG CHIA","non-tracking",C.slate,"<div class='tt'>Nhánh đối chứng</div>Học sinh được chia ngẫu nhiên vào 2 lớp.","#EDF1F6");
+  arrow(420,360,420,420);arrow(1080,360,1080,420);
+  box(140,420,560,80,"Nửa dưới điểm đầu vào → Lớp dưới","Nửa trên → Lớp trên",C.clay,"<div class='tt'>Xếp lớp theo trung vị</div>Ngưỡng là trung vị điểm đầu vào của từng trường. Nếu số học sinh lẻ, em ở trung vị được xếp ngẫu nhiên. Đây là nguồn gốc của thiết kế RD.");
+  box(800,420,560,80,"Học sinh chia ngẫu nhiên vào 2 lớp","tạo biến thiên tự nhiên về chất lượng bạn học",C.slate,"<div class='tt'>Biến thiên ngẫu nhiên</div>Trung bình hai lớp chênh nhau 0,17 SD điểm đầu vào (SD 0,13). Dùng để ước lượng hiệu ứng bạn học.");
+  badge(1180,395,"2","Ngẫu nhiên hoá học sinh");
+  el("rect",{x:140,y:530,width:1220,height:62,rx:16,fill:"#FBF3E2",stroke:C.sun,"stroke-width":2.5,"data-tip":"<div class='tt'>Ngẫu nhiên hoá giáo viên</div>Sau khi xếp lớp, giáo viên hợp đồng và giáo viên công chức được phân ngẫu nhiên vào 2 lớp, ở cả hai nhánh. Nhờ vậy có thể so sánh tác động theo loại giáo viên và đo phản ứng nỗ lực một cách nhân quả."},s);
+  tx(s,750,568,"3 · Giáo viên hợp đồng và giáo viên công chức được phân ngẫu nhiên vào hai lớp",{"text-anchor":"middle","font-size":18,"font-weight":600,fill:"#9A6A12","pointer-events":"none"});
+  el("line",{x1:420,y1:500,x2:420,y2:530,stroke:"rgba(30,27,22,.35)","stroke-width":2},s);el("line",{x1:1080,y1:500,x2:1080,y2:530,stroke:"rgba(30,27,22,.35)","stroke-width":2},s);
+})();
+
+/* ================= S8: FIGURE II ================= */
+function drawFig2(){const s=document.getElementById("fig2Svg");clear(s);
+  const L=80,R=730,T=40,B=500,X=q=>L+(q-.5)/20*(R-L),Y=v=>B-(v-15)/(85-15)*(B-T);
+  const nt=[50,50,51,51,51,50.5,51,51.5,51,51,51.5,51.5,51.5,51.5,51.5,51.5,51,51,51,51.5];
+  const tr=[28,27,26,26,26,26,26,26,26,30,70,75,75.5,75.5,75,75.5,75.5,75,75,75.5];
+  [20,40,60,80].forEach(v=>{el("line",{x1:L,x2:R,y1:Y(v),y2:Y(v),stroke:C.grid},s);tx(s,L-10,Y(v)+4,v,{"text-anchor":"end","font-size":12,fill:C.ink3})});
+  for(let q=1;q<=20;q+=1)if(q%2||q===20)tx(s,X(q),B+22,q,{"text-anchor":"middle","font-size":12,fill:C.ink3});
+  tx(s,(L+R)/2,B+50,"Nhóm 20-phân vị điểm đầu vào của chính học sinh",{"text-anchor":"middle","font-size":14,fill:C.ink2});
+  tx(s,L,T-16,"Điểm đầu vào trung bình của bạn cùng lớp",{"font-size":14,fill:C.ink,"font-weight":600});
+  el("rect",{x:X(10.5),y:T,width:X(20.5)-X(10.5),height:B-T,fill:"rgba(79,122,90,.05)"},s);el("rect",{x:X(.5),y:T,width:X(10.5)-X(.5),height:B-T,fill:"rgba(217,154,43,.05)"},s);
+  el("line",{x1:X(10.5),x2:X(10.5),y1:T,y2:B,stroke:C.clay,"stroke-width":1.5,"stroke-dasharray":"5 5"},s);
+  tx(s,X(10.5)+8,T+18,"trung vị",{"font-size":13,fill:C.clay});
+  tx(s,X(5.5),T+18,"→ Lớp dưới",{"text-anchor":"middle","font-size":13,fill:"#9A6A12","font-weight":600});tx(s,X(15.5),T+18,"→ Lớp trên",{"text-anchor":"middle","font-size":13,fill:"#2C5139","font-weight":600});
+  // gap annotation
+  el("path",{d:`M${X(10.5)-20} ${Y(30)} L${X(10.5)-20} ${Y(70)}`,stroke:C.clay,"stroke-width":2,"marker-start":"url(#a2)","marker-end":"url(#a2)"},s);
+  const df=el("defs",{},s),mk=el("marker",{id:"a2",viewBox:"0 0 10 10",refX:5,refY:5,markerWidth:6,markerHeight:6,orient:"auto-start-reverse"},df);el("path",{d:"M0 0 L10 5 L0 10z",fill:C.clay},mk);
+  tx(s,X(10.5)-30,Y(39),"≈ 1,6 SD",{"text-anchor":"end","font-size":15,fill:C.clay,"font-weight":600,class:"fadein",style:"animation-delay:1.6s"});
+  [[nt,C.slate,"Trường không chia"],[tr,C.clay,"Trường chia lớp"]].forEach(([d,col,n],k)=>{
+    d.forEach((v,i)=>{const g=el("g",{"data-tip":`<div class='tt'><span class='sw' style='background:${col}'></span>${n}</div>Học sinh ở nhóm 20-phân vị <b>${i+1}</b>: bạn cùng lớp có điểm đầu vào trung bình ≈ <b>${v}</b>`},s);
+      el("circle",{cx:X(i+1),cy:Y(v),r:14,fill:"transparent"},g);el("circle",{cx:X(i+1),cy:Y(v),r:7,fill:col,stroke:"#fff","stroke-width":2,class:"fadein",style:`animation-delay:${.3+k*.6+i*.04}s`},g)})});
+  const lg=el("g",{transform:`translate(${L+10} ${B-20})`},s);[[C.slate,"Trường không chia"],[C.clay,"Trường chia lớp"]].forEach(([c,n],i)=>{el("circle",{cx:i*190,cy:0,r:6,fill:c},lg);tx(lg,i*190+14,5,n,{"font-size":14,fill:C.ink2})});
+}
+ENTER["s-fig2"]=drawFig2;
+
+/* ================= S9: TIMELINE ================= */
+(function(){const s=document.getElementById("timeSvg");const y=150;
+  el("line",{x1:60,x2:1380,y1:y,y2:y,stroke:"rgba(30,27,22,.25)","stroke-width":3},s);
+  el("rect",{x:430,y:y-8,width:620,height:16,rx:8,fill:"rgba(184,80,46,.2)"},s);tx(s,740,y+42,"18 tháng: cùng bạn học, cùng giáo viên",{"text-anchor":"middle","font-size":15,fill:C.clay,"font-weight":500});
+  el("rect",{x:1050,y:y-8,width:290,height:16,rx:8,fill:"rgba(111,128,154,.2)"},s);tx(s,1195,y+42,"không còn chia lớp, lớp lớn",{"text-anchor":"middle","font-size":15,fill:C.slate,"font-weight":500});
+  const E=[[120,"01–03/2005","Thi đầu vào tại trường","Điểm thi học kỳ 1 do từng trường chấm → chuẩn hoá trong trường (TB 0, SD 1). Tương quan với điểm cuối kỳ: 0,47–0,49.",C.sun],
+    [430,"05/2005","Bắt đầu chương trình","Thuê giáo viên hợp đồng, tách lớp, xếp lớp theo nhánh. Học sinh không lưu ban giữ nguyên bạn và giáo viên sang năm 2006.",C.clay],
+    [740,"2005–2006","Kiểm tra đột xuất","Nhiều lần đến trường không báo trước: giáo viên có ở trường? có đang dạy? điểm danh học sinh.",C.ink2],
+    [1050,"11/2006","Thi cuối kỳ (endline)","60 học sinh/trường, đề chuẩn hoá do chuyên gia tâm lý nhận thức thiết kế, phần viết và phần vấn đáp, chấm mù. Tìm đến tận nhà em vắng thi. Hao hụt 18%.",C.clay],
+    [1340,"11/2007","Theo dõi dài hạn","Một năm sau khi chương trình kết thúc; đa số đã lên lớp 3, chỉ còn một lớp nên không còn chia. Hao hụt 22%.",C.slate]];
+  E.forEach(([x,d,t,desc,col],i)=>{const g=el("g",{"data-tip":`<div class='tt'>${d} · ${t}</div>${desc}`},s);const up=i%2===0;
+    el("circle",{cx:x,cy:y,r:26,fill:"transparent"},g);el("circle",{cx:x,cy:y,r:13,fill:"#fff",stroke:col,"stroke-width":4},g);
+    tx(g,x,up?y-74:y+92,d,{"text-anchor":"middle","font-size":24,"font-family":"Playfair Display,serif",fill:C.ink});
+    tx(g,x,up?y-46:y+118,t,{"text-anchor":"middle","font-size":15,fill:C.ink2})});
+})();
+
+/* ================= S10: BALANCE ================= */
+(function(){const s=document.getElementById("balSvg");
+  const rows=[["Tổng số học sinh 2004",589,549,.316,0],["Số giáo viên công chức 2004",11.6,11.9,.622,1],["Tỉ lệ học sinh / giáo viên",37.1,35.9,.557,1],["Điểm thi quốc gia 2004 (/400)",255.6,258.1,.569,1],["Sĩ số lớp 1 (3/2005)",91,89,.764,0],["Tỉ lệ nữ lớp 1",.49,.49,.539,2],["Sĩ số lớp 2 (3/2005)",96,91,.402,0],["Sĩ số lớp 1 sau tách (10/2005)",44,42,.503,0]];
+  const x1=370,x2=470,px=550,pw=170,y0=70,rh=66;
+  tx(s,x1,30,"Không chia",{"text-anchor":"middle","font-size":14,"font-weight":600,fill:C.slate});tx(s,x2,30,"Chia lớp",{"text-anchor":"middle","font-size":14,"font-weight":600,fill:C.clay});tx(s,px+pw/2,30,"p-value",{"text-anchor":"middle","font-size":14,"font-weight":600,fill:C.ink2});
+  rows.forEach((r,i)=>{const y=y0+i*rh;const g=el("g",{"data-tip":`<div class='tt'>${r[0]}</div>Không chia: <b>${vn(r[1],r[4])}</b> · Chia lớp: <b>${vn(r[2],r[4])}</b><br>Kiểm định bằng nhau: p = <b>${vn(r[3],3)}</b><br><span class='ar'>→ Không bác bỏ được giả thuyết hai nhóm như nhau.</span>`},s);
+    el("rect",{x:0,y:y-rh/2+6,width:790,height:rh-12,rx:12,fill:i%2?"transparent":"rgba(30,27,22,.03)"},g);
+    tx(g,14,y+5,r[0],{"font-size":16,fill:C.ink});tx(g,x1,y+6,vn(r[1],r[4]),{"text-anchor":"middle","font-size":18,fill:C.ink,"font-family":"Playfair Display,serif"});tx(g,x2,y+6,vn(r[2],r[4]),{"text-anchor":"middle","font-size":18,fill:C.ink,"font-family":"Playfair Display,serif"});
+    el("rect",{x:px,y:y-4,width:pw,height:8,rx:4,fill:"rgba(30,27,22,.08)"},g);el("rect",{x:px,y:y-4,width:pw*.1,height:8,rx:4,fill:"rgba(184,80,46,.25)"},g);
+    el("circle",{cx:px+pw*r[3],cy:y,r:8,fill:C.acacia,stroke:"#fff","stroke-width":2,class:"fadein",style:`animation-delay:${.6+i*.1}s`},g);
+    tx(g,px+pw+16,y+5,vn(r[3],2),{"font-size":14,fill:C.ink2})});
+  el("line",{x1:px+pw*.1,x2:px+pw*.1,y1:46,y2:y0+rows.length*rh-30,stroke:C.clay,"stroke-dasharray":"3 4"},s);
+  tx(s,14,y0+rows.length*rh+10,"Số trường: 61 không chia · 60 chia lớp",{"font-size":14,fill:C.ink3});
+})();
+
+/* ================= GENERIC BAR CHART ================= */
+function coefChart(s,o){clear(s);const {L,R,T,B,min,max,items,ticks}=o;const Y=v=>B-(v-min)/(max-min)*(B-T);
+  ticks.forEach(v=>{el("line",{x1:L,x2:R,y1:Y(v),y2:Y(v),stroke:v===0?"rgba(30,27,22,.4)":C.grid},s);tx(s,L-10,Y(v)+4,vn(v,o.td??1),{"text-anchor":"end","font-size":12,fill:C.ink3})});
+  if(o.ylab)tx(s,L,T-22,o.ylab,{"font-size":14,fill:C.ink,"font-weight":600});
+  const n=items.length,gw=(R-L)/n;
+  items.forEach((it,i)=>{const cxp=L+gw*i+gw/2+(it.dx||0),bw=it.bw||Math.min(70,gw*.55),y0=Y(0),y1=Y(it.v),neg=it.v<0;
+    const g=el("g",{"data-tip":it.tip||""},s);el("rect",{x:cxp-gw/2+4,y:T,width:gw-8,height:B-T,fill:"transparent"},g);
+    el("rect",{x:cxp-bw/2,y:Math.min(y0,y1),width:bw,height:Math.abs(y1-y0),rx:5,fill:it.c,class:neg?"growd":"grow",style:`animation-delay:${.2+i*.08}s`},g);
+    if(it.se!=null){const lo=Y(it.v-1.96*it.se),hi=Y(it.v+1.96*it.se);el("line",{x1:cxp,x2:cxp,y1:lo,y2:hi,stroke:C.ink,"stroke-width":1.6,class:"fadein",style:`animation-delay:${.8+i*.08}s`},g);[lo,hi].forEach(yy=>el("line",{x1:cxp-7,x2:cxp+7,y1:yy,y2:yy,stroke:C.ink,"stroke-width":1.6,class:"fadein",style:`animation-delay:${.8+i*.08}s`},g))}
+    const ly=it.se!=null?Math.min(Y(it.v+1.96*it.se),y1)-10:(neg?y1+20:y1-10);
+    tx(g,cxp+(it.se!=null?14:0),it.se!=null?(neg?y1+20:y1-8):ly,vn(it.v,o.vd??3),{"text-anchor":it.se!=null?"start":"middle","font-size":15,"font-weight":600,fill:C.ink,class:"fadein",style:`animation-delay:${.9+i*.08}s`});
+    (it.label||"").split("\n").forEach((ln,k)=>tx(s,cxp,B+24+k*18+(o.labOff||0),ln,{"text-anchor":"middle","font-size":14,fill:C.ink2}))});
+}
+
+/* ================= S13: RESULT 1 ================= */
+(function(){const s=document.getElementById("r1Svg");let mode="s";
+  const D={s:{main:[[.139,.078,"Không kiểm soát"],[.176,.077,"Có kiểm soát"],[.192,.093,"Nửa trên"],[.156,.0744,"Nửa dưới"]],q:[.137,.169,.182,.209],lab:"Sau 18 tháng (11/2006)",n:"5.795 / 5.279"},
+           l:{main:[[.163,.069,"Không kiểm soát"],[.178,.073,"Có kiểm soát"],[.216,.079,"Nửa trên"],[.135,.080,"Nửa dưới"]],q:[.118,.139,.235,.207],lab:"Một năm sau khi kết thúc (11/2007)",n:"5.490 / 5.001"}};
+  function draw(){const d=D[mode];
+    const items=d.main.map((m,i)=>({v:m[0],se:m[1],label:m[2],c:i<2?C.clay:(i===2?C.acacia:C.sun),
+      tip:`<div class='tt'>${m[2]}</div>Tác động của chia lớp: <b>${vn(m[0],3)} SD</b> (SE ${vn(m[1],3)})<br>KTC 95%: [${vn(m[0]-1.96*m[1])}; ${vn(m[0]+1.96*m[1])}]${i===3?"<br><span class='muted'>= β + δ; SE suy từ F/p-value trong Bảng II.</span>":""}`}));
+    coefChart(s,{L:70,R:740,T:60,B:330,min:-.1,max:.45,ticks:[-.1,0,.1,.2,.3,.4],items,ylab:"Tác động lên tổng điểm (SD) · "+d.lab,td:1});
+    tx(s,240,384,"TOÀN TRƯỜNG",{"text-anchor":"middle","font-size":11,fill:C.ink3,"letter-spacing":"2"});
+    el("line",{x1:405,x2:405,y1:70,y2:330,stroke:"rgba(30,27,22,.12)","stroke-dasharray":"3 4"},s);
+    tx(s,575,384,"THEO NỬA PHÂN PHỐI ĐẦU VÀO",{"text-anchor":"middle","font-size":11,fill:C.ink3,"letter-spacing":"2"});
+    // quartiles
+    const g=el("g",{transform:"translate(0 425)"},s);tx(g,70,0,"Theo tứ phân vị điểm đầu vào (ước lượng điểm, có kiểm soát)",{"font-size":14,fill:C.ink,"font-weight":600});
+    const qn=["Q1 (yếu nhất)","Q2","Q3","Q4 (giỏi nhất)"],bx=70,bwid=665;
+    d.q.forEach((v,i)=>{const x=bx+i*bwid/4+20,w=bwid/4-40,h=v/.3*120,yb=175;const gg=el("g",{"data-tip":`<div class='tt'>${qn[i]}</div>Tổng tác động của chia lớp: <b>${vn(v,3)} SD</b>${i===2?" (nhóm tham chiếu: hệ số chính)":""}<br><span class='muted'>p-value (Q4 = Q1): ${mode==="s"?"0,507":"0,365"}</span>`},g);
+      el("rect",{x,y:30,width:w,height:yb-30+30,fill:"transparent"},gg);el("rect",{x,y:yb-h,width:w,height:h,rx:5,fill:i<2?C.sun:C.acacia,opacity:.85,class:"grow",style:`animation-delay:${.6+i*.1}s`},gg);
+      tx(gg,x+w/2,yb-h-8,vn(v,3),{"text-anchor":"middle","font-size":14,"font-weight":600,fill:C.ink});tx(gg,x+w/2,yb+20,qn[i],{"text-anchor":"middle","font-size":13,fill:C.ink2})});
+    el("line",{x1:70,x2:735,y1:600,y2:600,stroke:"rgba(30,27,22,.35)"},s);
+  }
+  segInit("r1Seg",m=>{mode=m;draw()});ENTER["s-r1"]=draw;
+})();
+
+/* ================= S14: FIGURE III ================= */
+(function(){const s=document.getElementById("fig3Svg");
+  const cr=(pts,step=1)=>{const out=[];for(let i=0;i<pts.length-1;i++){const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)];
+      for(let t=0;t<1;t+=.05){const t2=t*t,t3=t2*t;const f=(a,b,c,d)=>.5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t2+(-a+3*b-3*c+d)*t3);out.push([f(p0[0],p1[0],p2[0],p3[0]),f(p0[1],p1[1],p2[1],p3[1])])}}out.push(pts[pts.length-1]);return out};
+  const TR=[cr([[0,-.68],[10,-.55],[20,-.38],[30,-.2],[40,-.02],[50,.13]]),cr([[50,.14],[60,.24],[70,.32],[80,.45],[90,.75],[95,1.0],[100,1.42]])];
+  const NT=[cr([[0,-.86],[10,-.7],[20,-.53],[30,-.38],[40,-.22],[50,-.12]]),cr([[50,-.22],[55,-.03],[60,.08],[70,.25],[80,.42],[90,.65],[95,.82],[100,1.07]])];
+  const L=70,R=750,T=40,B=520,X=p=>L+p/100*(R-L),Y=v=>B-(v+1.1)/2.7*(B-T);
+  const at=(segs,p)=>{const seg=p<50?segs[0]:segs[1];for(let i=0;i<seg.length-1;i++)if(p>=seg[i][0]&&p<=seg[i+1][0]){const t=(p-seg[i][0])/((seg[i+1][0]-seg[i][0])||1);return seg[i][1]+t*(seg[i+1][1]-seg[i][1])}return seg[seg.length-1][1]};
+  function draw(){clear(s);
+    [-1,-.5,0,.5,1,1.5].forEach(v=>{el("line",{x1:L,x2:R,y1:Y(v),y2:Y(v),stroke:v===0?"rgba(30,27,22,.25)":C.grid},s);tx(s,L-10,Y(v)+4,vn(v,1),{"text-anchor":"end","font-size":12,fill:C.ink3})});
+    [0,20,40,60,80,100].forEach(p=>tx(s,X(p),B+22,p,{"text-anchor":"middle","font-size":12,fill:C.ink3}));
+    tx(s,(L+R)/2,B+50,"Phân vị điểm đầu vào trong trường",{"text-anchor":"middle","font-size":14,fill:C.ink2});
+    tx(s,L,T-14,"Điểm cuối kỳ (SD)",{"font-size":14,fill:C.ink,"font-weight":600});
+    el("line",{x1:X(50),x2:X(50),y1:T,y2:B,stroke:C.clay,"stroke-dasharray":"5 5"},s);tx(s,X(50)+8,B-12,"ngưỡng chia lớp",{"font-size":13,fill:C.clay});
+    // shaded gap
+    let d="";const pts=[];for(let p=0;p<=100;p+=1)pts.push(p);
+    d="M"+pts.map(p=>`${X(p)} ${Y(at(TR,p))}`).join(" L")+" L"+pts.slice().reverse().map(p=>`${X(p)} ${Y(at(NT,p))}`).join(" L")+"Z";
+    el("path",{d,fill:"rgba(184,80,46,.10)",class:"fadein",style:"animation-delay:1.6s"},s);
+    [[NT,C.slate],[TR,C.clay]].forEach(([segs,col])=>segs.forEach(seg=>el("path",{d:"M"+seg.map(q=>`${X(q[0])} ${Y(q[1])}`).join(" L"),stroke:col,"stroke-width":3.5,fill:"none",class:"drawline","stroke-linecap":"round"},s)));
+    const lg=el("g",{transform:`translate(${L+16} ${T+14})`},s);[[C.clay,"Trường chia lớp"],[C.slate,"Trường không chia"]].forEach(([c,n],i)=>{el("line",{x1:0,x2:26,y1:i*24,y2:i*24,stroke:c,"stroke-width":3.5},lg);tx(lg,36,i*24+5,n,{"font-size":14,fill:C.ink2})});
+    const cross=el("line",{y1:T,y2:B,stroke:"rgba(30,27,22,.35)","stroke-dasharray":"3 4",opacity:0},s);
+    const d1=el("circle",{r:6,fill:"#fff",stroke:C.clay,"stroke-width":3,opacity:0},s),d2=el("circle",{r:6,fill:"#fff",stroke:C.slate,"stroke-width":3,opacity:0},s);
+    const ov=el("rect",{x:L,y:T,width:R-L,height:B-T,fill:"transparent",style:"cursor:crosshair"},s);
+    ov.addEventListener("mousemove",e=>{const pt=s.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(s.getScreenCTM().inverse());
+      const p=Math.max(0,Math.min(100,(q.x-L)/(R-L)*100)),a=at(TR,p),b=at(NT,p);
+      cross.setAttribute("x1",X(p));cross.setAttribute("x2",X(p));cross.setAttribute("opacity",1);d1.setAttribute("cx",X(p));d1.setAttribute("cy",Y(a));d1.setAttribute("opacity",1);d2.setAttribute("cx",X(p));d2.setAttribute("cy",Y(b));d2.setAttribute("opacity",1);
+      showTip(`<div class='tt'>Phân vị ${Math.round(p)}</div><span class='sw' style='background:${C.clay}'></span>Chia lớp ≈ <b>${vn(a)}</b><br><span class='sw' style='background:${C.slate}'></span>Không chia ≈ <b>${vn(b)}</b><br>Chênh lệch ≈ <b>${sgn(a-b)} SD</b><br><span class='muted'>${p<50?"→ em này sẽ vào lớp dưới":"→ em này sẽ vào lớp trên"} nếu trường chia lớp</span>`,e)});
+    ov.addEventListener("mouseleave",()=>{[cross,d1,d2].forEach(x=>x.setAttribute("opacity",0));tip.classList.remove("show")});
+  }
+  ENTER["s-fig3"]=draw;
+})();
+
+/* ================= S15: RD FOREST ================= */
+ENTER["s-rd"]=function(){const s=document.getElementById("rdSvg");clear(s);
+  const rows=[["Đa thức bậc 3",.010,.093,"2.959"],["Đa thức bậc 3 + FE trường",.001,.079,"2.959"],["Bậc 2, riêng hai phía",-.045,.106,"2.959"],["Bậc 2, riêng hai phía + FE",-.051,.089,"2.959"],["Hồi quy tuyến tính cục bộ (Fan)",-.016,.204,"2.959"],["Chỉ cặp kẹp trung vị",.034,.136,"149"],["Cặp kẹp trung vị + FE",.027,.145,"149"]];
+  const L=300,R=730,T=70,X=v=>L+(v+.5)/1*(R-L),rh=62;
+  tx(s,20,30,"Tác động của việc vào LỚP DƯỚI lên em ở trung vị (SD)",{"font-size":14,"font-weight":600,fill:C.ink});
+  [-.4,-.2,0,.2,.4].forEach(v=>{el("line",{x1:X(v),x2:X(v),y1:T-10,y2:T+rows.length*rh,stroke:v===0?"rgba(30,27,22,.45)":C.grid},s);tx(s,X(v),T+rows.length*rh+20,vn(v,1),{"text-anchor":"middle","font-size":12,fill:C.ink3})});
+  tx(s,X(-.3),T+rows.length*rh+44,"← lớp dưới tệ hơn",{"text-anchor":"middle","font-size":13,fill:C.ink3});tx(s,X(.3),T+rows.length*rh+44,"lớp dưới tốt hơn →",{"text-anchor":"middle","font-size":13,fill:C.ink3});
+  rows.forEach((r,i)=>{const y=T+i*rh+rh/2-10,g=el("g",{"data-tip":`<div class='tt'>${r[0]}</div>Hệ số: <b>${vn(r[1],3)}</b> (SE ${vn(r[2],3)})<br>KTC 95%: [${vn(r[1]-1.96*r[2])}; ${vn(r[1]+1.96*r[2])}]<br><span class='muted'>N = ${r[3]} học sinh</span>`},s);
+    el("rect",{x:10,y:y-rh/2+4,width:730,height:rh-8,rx:10,fill:i%2?"transparent":"rgba(30,27,22,.03)"},g);
+    tx(g,20,y+5,r[0],{"font-size":15,fill:C.ink});
+    el("line",{x1:X(r[1]-1.96*r[2]),x2:X(r[1]+1.96*r[2]),y1:y,y2:y,stroke:i>4?C.sun:C.clay,"stroke-width":3,"stroke-linecap":"round",class:"growx",style:`animation-delay:${.3+i*.1}s`},g);
+    el("circle",{cx:X(r[1]),cy:y,r:8,fill:"#fff",stroke:i>4?C.sun:C.clay,"stroke-width":3,class:"fadein",style:`animation-delay:${.6+i*.1}s`},g)});
+};
+
+/* ================= S16: PEER ================= */
+ENTER["s-peer"]=function(){const s=document.getElementById("peerSvg");
+  const it=[[.346,.150,"Tất cả\nhọc sinh",C.ink2,"0,445 (0,117)"],[.505,.199,"25% yếu nhất",C.sun,"0,855 (0,278)"],[-.052,.227,"Nhóm giữa\n(25–75%)",C.slate,"−0,063 (0,306)"],[.893,.330,"25% giỏi nhất",C.acacia,"1,052 (0,368)"]];
+  coefChart(s,{L:80,R:730,T:70,B:500,min:-.6,max:1.6,ticks:[-.5,0,.5,1,1.5],td:1,ylab:"Hệ số của điểm đầu vào TB của bạn cùng lớp",
+    items:it.map(r=>({v:r[0],se:r[1],label:r[2],c:r[3],bw:90,tip:`<div class='tt'>${r[2].replace("\n"," ")}</div>Dạng rút gọn: <b>${vn(r[0],3)}</b> (SE ${vn(r[1],3)})<br>IV (+1 SD điểm cuối kỳ TB của bạn học): <b>${r[4]}</b>`}))});
+  el("line",{x1:80+650/4,x2:80+650/4,y1:80,y2:500,stroke:"rgba(30,27,22,.12)","stroke-dasharray":"3 4"},s);
+};
+
+/* ================= S17: EFFORT ================= */
+(function(){const s=document.getElementById("effSvg"),msg=document.getElementById("effMsg"),src=document.getElementById("effSrc");let mode="e";
+  function draw(){clear(s);
+    if(mode==="e"){const L=80,R=730,T=70,B=470,Y=v=>B-v/1*(B-T);
+      [0,.25,.5,.75,1].forEach(v=>{el("line",{x1:L,x2:R,y1:Y(v),y2:Y(v),stroke:C.grid},s);tx(s,L-10,Y(v)+4,Math.round(v*100)+"%",{"text-anchor":"end","font-size":12,fill:C.ink3})});
+      tx(s,L,T-28,"Xác suất giáo viên ở trong lớp và đang giảng dạy khi kiểm tra đột xuất",{"font-size":14,"font-weight":600,fill:C.ink});
+      const G=[["Giáo viên công chức",[.450,.562,.486]],["Giáo viên hợp đồng",[.748,.755,.751]]],cols=[C.slate,C.acacia,C.sun],nm=["Không chia","Chia · lớp trên","Chia · lớp dưới"];
+      G.forEach(([gn,v],gi)=>{const x0=L+gi*(R-L)/2+40,bw=70;tx(s,x0+bw*1.5+15,B+48,gn,{"text-anchor":"middle","font-size":16,"font-weight":600,fill:C.ink});
+        v.forEach((p,k)=>{const x=x0+k*(bw+15),g=el("g",{"data-tip":`<div class='tt'>${gn} · ${nm[k]}</div>≈ <b>${Math.round(p*1000)/10}%</b> số lần kiểm tra${gi===0&&k===1?"<br><span class='ar'>+11,2 điểm % so với trường không chia (p<0,05)</span>":""}${gi===0&&k===2?"<br><span class='muted'>Tương tác chia lớp × lớp dưới: −7,6 điểm %</span>":""}`},s);
+          el("rect",{x,y:T,width:bw,height:B-T,fill:"transparent"},g);el("rect",{x,y:Y(p),width:bw,height:B-Y(p),rx:5,fill:cols[k],class:"grow",style:`animation-delay:${.2+gi*.3+k*.1}s`},g);
+          tx(g,x+bw/2,Y(p)-8,Math.round(p*100)+"%",{"text-anchor":"middle","font-size":15,"font-weight":600,fill:C.ink});tx(g,x+bw/2,B+20,["Không chia","Lớp trên","Lớp dưới"][k],{"text-anchor":"middle","font-size":12,fill:C.ink2})})});
+      msg.innerHTML="Giáo viên công chức có <b>dư địa</b> để tăng nỗ lực và tăng khi được giao lớp giỏi. Giáo viên hợp đồng đã gần mức trần, không thay đổi. Đúng dự đoán của thưởng <b>lồi</b> (Mệnh đề 6).";
+      src.textContent="Mức % là giá trị dự báo minh hoạ: trung bình nhóm không chia + hệ số Bảng VI (cột 4 và 6). Phân bổ giáo viên vào lớp là ngẫu nhiên nên đây là tác động nhân quả.";}
+    else{const it=[[.048,.088,"Nửa dưới\nGV công chức",C.slate],[.225,.120,"Nửa trên\nGV công chức",C.slate],[.255,.099,"Nửa dưới\nGV hợp đồng",C.acacia],[.164,.118,"Nửa trên\nGV hợp đồng",C.acacia]];
+      coefChart(s,{L:80,R:730,T:70,B:450,min:-.2,max:.55,ticks:[-.2,0,.2,.4],td:1,ylab:"Tác động của chia lớp lên tổng điểm (SD), sau 18 tháng",labOff:4,
+        items:it.map(r=>({v:r[0],se:r[1],label:r[2],c:r[3],bw:80,tip:`<div class='tt'>${r[2].replace("\n"," · ")}</div><b>${vn(r[0],3)} SD</b> (SE ${vn(r[1],3)})`}))});
+      el("line",{x1:405,x2:405,y1:80,y2:450,stroke:"rgba(30,27,22,.12)","stroke-dasharray":"3 4"},s);
+      msg.innerHTML="Học sinh yếu chỉ được lợi khi gặp <b>giáo viên hợp đồng</b> (0,255 so với 0,048; p của chênh lệch = 0,076). Với giáo viên công chức, chia lớp chủ yếu giúp lớp trên, đúng nơi họ tăng nỗ lực.";
+      src.textContent="Nguồn: Bảng III, Panel B (sau 18 tháng). Thanh lỗi = KTC 95%.";}
+  }
+  segInit("effSeg",m=>{mode=m;draw()});ENTER["s-eff"]=()=>{mode="e";document.querySelectorAll("#effSeg button").forEach((b,i)=>b.classList.toggle("on",i===0));draw()};
+})();
+
+/* ================= S18: SKILLS ================= */
+ENTER["s-skill"]=function(){const s=document.getElementById("skillSvg");clear(s);
+  const L=80,R=730,T=70,B=440,Y=v=>B-v/.4*(B-T);
+  [0,.1,.2,.3,.4].forEach(v=>{el("line",{x1:L,x2:R,y1:Y(v),y2:Y(v),stroke:C.grid},s);tx(s,L-10,Y(v)+4,vn(v,1),{"text-anchor":"end","font-size":12,fill:C.ink3})});
+  tx(s,L,T-28,"Tác động của chia lớp lên điểm toán (điểm thô, tối đa 6)",{"font-size":14,"font-weight":600,fill:C.ink});
+  const lv=[["Mức 1 · dễ",.33,"p = 0,06",.15,"SE 0,10"],["Mức 2 · vừa",.24,"p = 0,01",.16,"SE 0,12"],["Mức 3 · khó",.11,"p = 0,04",.21,"SE 0,10**"]];
+  lv.forEach((r,i)=>{const gx=L+i*(R-L)/3+40,bw=72;
+    [[r[1],C.sun,"Nửa dưới (lớp dưới)",r[2]],[r[3],C.acacia,"Nửa trên (lớp trên)",r[4]]].forEach(([v,c,n,st],k)=>{const x=gx+k*(bw+14),g=el("g",{"data-tip":`<div class='tt'>${r[0]} · ${n}</div>Tổng tác động: <b>${vn(v,2)} điểm</b> (${st})`},s);
+      el("rect",{x,y:T,width:bw,height:B-T,fill:"transparent"},g);el("rect",{x,y:Y(v),width:bw,height:B-Y(v),rx:5,fill:c,class:"grow",style:`animation-delay:${.2+i*.25+k*.1}s`},g);tx(g,x+bw/2,Y(v)-8,vn(v,2),{"text-anchor":"middle","font-size":15,"font-weight":600,fill:C.ink})});
+    tx(s,gx+bw+7,B+26,r[0],{"text-anchor":"middle","font-size":15,fill:C.ink2,"font-weight":500})});
+  // trend arrows
+  const gx=i=>L+i*(R-L)/3+40;el("path",{d:`M${gx(0)+36} ${Y(.33)-30} L${gx(1)+36} ${Y(.24)-30} L${gx(2)+36} ${Y(.11)-30}`,stroke:C.sun,"stroke-width":2,fill:"none","stroke-dasharray":"5 5",class:"fadein",style:"animation-delay:1.4s"},s);el("path",{d:`M${gx(0)+122} ${Y(.15)-30} L${gx(1)+122} ${Y(.16)-30} L${gx(2)+122} ${Y(.21)-30}`,stroke:C.acacia,"stroke-width":2,fill:"none","stroke-dasharray":"5 5",class:"fadein",style:"animation-delay:1.6s"},s);
+  const lg=el("g",{transform:`translate(${L} ${B+70})`},s);[[C.sun,"Học sinh nửa dưới → lớp dưới"],[C.acacia,"Học sinh nửa trên → lớp trên"]].forEach(([c,n],i)=>{el("rect",{x:i*300,y:-10,width:14,height:14,rx:3,fill:c},lg);tx(lg,i*300+22,2,n,{"font-size":14,fill:C.ink2})});
+};
+
+/* ================= S19: SCORECARD ================= */
+ENTER["s-score"]=function(){const cells=document.querySelectorAll("#scoreTbl .vd");cells.forEach(c=>c.innerHTML="");document.getElementById("scoreFinal").style.opacity=0;
+  cells.forEach((c,i)=>setTimeout(()=>{if(cur!==scenes.findIndex(x=>x.id==="s-score"))return;c.innerHTML="<span class='pill no stamp'>✕ Bác bỏ</span>"},1300+i*550));
+  setTimeout(()=>{document.getElementById("scoreFinal").style.opacity=1},1300+4*550+200)};
+
+/* ================= S21: LIMITATIONS ================= */
+(function(){const box=document.getElementById("limGrid");
+  const Lm=[["◐","Ngoại suy bối cảnh","Kết quả dựa trên động cơ “dạy nhóm đầu” của hệ thống Kenya. Ở nơi giáo viên được thưởng vì kéo học sinh yếu lên (ví dụ No Child Left Behind ở Mỹ), chia lớp có thể hại học sinh yếu."],
+    ["⇅","Giáo viên được phân ngẫu nhiên","Trong thực tế, giáo viên giỏi thường được giao lớp giỏi. Thí nghiệm giữ chất lượng giáo viên như nhau giữa các lớp, nên chưa nói được về chia lớp kiểu “lớp chọn”."],
+    ["⧗","Thí nghiệm ngắn hạn","Giáo viên biết chương trình chỉ kéo dài 18 tháng nên có thể chưa điều chỉnh hết giáo án. Tác động khi mở rộng quy mô có thể khác."],
+    ["✚","Lồng trong chương trình giáo viên hợp đồng","Giáo viên công chức giảm nỗ lực khi có thêm giáo viên hợp đồng. Kết quả có thể không áp dụng nếu chia lớp bằng cách thuê thêm giáo viên công chức."],
+    ["±","Độ chính xác thống kê","121 cụm; tác động chung khi không có biến kiểm soát chỉ có ý nghĩa ở mức 10%. Các so sánh theo nhóm con (giới, loại giáo viên) thường không khác biệt có ý nghĩa với nhau."],
+    ["?","Cơ chế là bằng chứng gián tiếp","Không quan sát trực tiếp giáo viên dạy gì. Kết quả theo độ khó có cách giải thích khác, và tính thứ bậc của điểm số làm hệ số tương tác khó diễn giải."],
+    ["⌖","Giả định của RD-IV","IV dùng việc vào lớp dưới làm công cụ cho chất lượng bạn học, giả định thứ hạng trong lớp (đứng đầu lớp dưới hay cuối lớp trên) không tác động trực tiếp. Ước lượng cũng chỉ mang tính cục bộ tại trung vị."],
+    ["≠","Đo lường đầu vào","Điểm đầu vào là điểm thi riêng của từng trường, không so sánh được giữa các trường, và thứ hạng dùng để xếp lớp có vài sai sót ghi chép quanh trung vị."]];
+  Lm.forEach((p,i)=>{const f=document.createElement("div");f.className="flip ix rv d"+(3+Math.floor(i/4));
+    f.innerHTML=`<div class="in"><div class="f card" style="background:${i%2?"#FBF3E2":"#FAEAE1"}"><div class="ico" style="color:${i%2?C.sun:C.clay}">0${i+1}</div><div><h3>${p[1]}</h3></div></div><div class="b card"><div class="muted" style="letter-spacing:.2em;font-size:12px">0${i+1}</div><h3 style="font-size:20px">${p[1]}</h3><p>${p[2]}</p></div></div>`;
+    f.onclick=e=>{e.stopPropagation();f.classList.toggle("on")};box.appendChild(f)})})();
+
+/* ================= S22: LESSONS ================= */
+(function(){const g=document.getElementById("lessGrid");
+  const Ls=[["Chọn đơn vị ngẫu nhiên hoá","Chia lớp là quyết định cấp trường → ngẫu nhiên hoá trường, phân tầng theo số lớp ban đầu."],
+    ["Sai số chuẩn theo cụm","Cụm ở đúng cấp được ngẫu nhiên hoá (trường), không phải học sinh."],
+    ["Kiểm tra cân bằng","So sánh đặc điểm trước can thiệp; không khác biệt là dấu hiệu ngẫu nhiên hoá đã làm tốt."],
+    ["Phân tích theo ITT","Dùng phân bổ ban đầu, không dùng lớp thực học, để tránh chọn lọc do chính can thiệp gây ra."],
+    ["Kiểm tra hao hụt","Hao hụt có cân bằng giữa các nhánh không, và ai bị hao hụt (ở đây: học sinh nữ)."],
+    ["Lồng thiết kế trong thiết kế","RD tại trung vị và biến thiên ngẫu nhiên của bạn học đều có được nhờ cách thiết kế thí nghiệm."],
+    ["RCT để kiểm định lý thuyết","Không dừng ở một con số ATE: mỗi dự đoán của mô hình được đối chiếu với một phần của dữ liệu."],
+    ["Theo dõi dài hạn","Đo lại sau khi can thiệp kết thúc để xem tác động có phai nhạt hay không."]];
+  Ls.forEach((l,i)=>{const d=document.createElement("div");d.className="rv d"+(2+Math.floor(i/2));d.style.cssText="display:flex;gap:16px;align-items:flex-start";
+    d.innerHTML=`<div style="flex:none;width:38px;height:38px;border-radius:50%;border:2px solid #F3D9A4;display:flex;align-items:center;justify-content:center;font:700 22px var(--hand);color:#F3D9A4">${i+1}</div><div><div style="font:400 21px/1.25 var(--serif);color:#F6EFE6">${l[0]}</div><div style="margin-top:5px;font:400 14.5px/1.5 var(--sans);color:#CBBFAE">${l[1]}</div></div>`;g.appendChild(d)})})();
+
+/* ================= NAVIGATION ================= */
+const scenes=[...document.querySelectorAll(".scene")],nav=document.getElementById("nav"),pg=document.getElementById("pg");let cur=-1;
+scenes.forEach((_,i)=>{const b=document.createElement("button");b.title=scenes[i].dataset.chap||"Mở đầu";b.onclick=e=>{e.stopPropagation();go(i)};nav.appendChild(b)});
+function go(i){if(i<0||i>=scenes.length||i===cur)return;
+  if(cur>=0)scenes[cur].classList.remove("active");
+  cur=i;const s=scenes[i];s.classList.add("active");setSky(s.dataset.sky);
+  document.querySelector("#clock .t").textContent=s.dataset.time;document.querySelector("#clock .p").textContent=s.dataset.place;
+  document.getElementById("chap").textContent=s.dataset.chap;pg.textContent=`${i+1} / ${scenes.length}`;
+  [...nav.children].forEach((b,j)=>b.classList.toggle("on",j===i));
+  s.querySelectorAll(".flip.on").forEach(f=>f.classList.remove("on"));
+  if(ENTER[s.id])ENTER[s.id]();
+  tip.classList.remove("show");history.replaceState(null,"","#"+(i+1));
+}
+document.addEventListener("click",e=>{if(e.target.closest(".ix,#nav,button,[data-tip],[data-crosshair]"))return;go(cur+1)});
+document.addEventListener("contextmenu",e=>{e.preventDefault();go(cur-1)});
+document.addEventListener("keydown",e=>{
+  if(["ArrowRight","PageDown"," ","Enter"].includes(e.key)){e.preventDefault();go(cur+1)}
+  if(["ArrowLeft","PageUp","Backspace"].includes(e.key)){e.preventDefault();go(cur-1)}
+  if(e.key==="f"||e.key==="F"){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+  if(e.key==="Home")go(0);if(e.key==="End")go(scenes.length-1);
+});
+go(Math.max(0,Math.min(scenes.length-1,(parseInt(location.hash.slice(1))||1)-1)));
+</script>
+</body>
+</html>

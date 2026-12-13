@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QLY802 · Session 2</title>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,600&family=Be+Vietnam+Pro:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* QLY802 lecture decks. One stage of 1600x900, scaled to the window.
+   Paper, ink and one accent per session (set in --ac by the deck). */
+:root{
+  --paper:#f7f4ec; --paper2:#efeadc; --ink:#23272b; --ink2:#43484d; --ink3:#6b6f72;
+  --rule:#e1dccf; --dark:#1d2328; --dark2:#2a323a;
+  --ac:#1f5f7a; --ac-l:#d5e3e9; --ac-xl:#eaf1f4; --ac2:#b0702a;
+  --ok:#2f6b4f; --ok-l:#dbe8df; --no:#a3392a; --no-l:#f4ddd7;
+  --serif:"Newsreader",Georgia,serif;
+  --sans:"Be Vietnam Pro","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#15191c;font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased}
+.sky{position:fixed;inset:0;transition:opacity 1.2s ease}
+#skyB{opacity:0}
+#stage{position:fixed;left:50%;top:50%;width:1600px;height:900px;z-index:3}
+.scene{position:absolute;inset:0;opacity:0;visibility:hidden;transform:scale(1.02);filter:blur(6px);
+  transition:opacity .9s ease,transform 1.1s cubic-bezier(.2,.7,.2,1),filter .9s ease,visibility 0s 1s}
+.scene.active{opacity:1;visibility:visible;transform:none;filter:none;transition:opacity 1s ease .1s,transform 1.2s cubic-bezier(.2,.7,.2,1) .05s,filter .9s ease .1s,visibility 0s}
+.rv{opacity:0;transform:translateY(16px);transition:opacity .8s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.scene.active .rv{opacity:1;transform:none}
+.scene.active .d1{transition-delay:.25s}.scene.active .d2{transition-delay:.45s}.scene.active .d3{transition-delay:.65s}
+.scene.active .d4{transition-delay:.85s}.scene.active .d5{transition-delay:1.05s}.scene.active .d6{transition-delay:1.25s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.dark{color:#f1ede3}
+.kick{font:600 16px/1.2 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ac)}
+.dark .kick{color:var(--ac2)}
+h1,h2,h3{font-family:var(--serif);font-weight:600}
+h1{font-size:88px;line-height:1.04;letter-spacing:-.015em}
+h2{font-size:52px;line-height:1.1;letter-spacing:-.008em;margin-top:14px}
+h2 em,h1 em{font-style:normal;color:var(--ac);background:linear-gradient(transparent 66%,var(--ac-l) 66%)}
+.dark h2 em,.dark h1 em{color:var(--ac2);background:none}
+.lead{font:400 25px/1.5 var(--sans);color:var(--ink2)}
+.dark .lead{color:#e3ddd0}
+b{font-weight:600}
+.pts{list-style:none;display:flex;flex-direction:column;gap:16px;margin-top:26px}
+.pts li{position:relative;padding-left:30px;font:400 23px/1.5 var(--sans);color:var(--ink2)}
+.pts li::before{content:"";position:absolute;left:4px;top:.62em;width:11px;height:11px;border-radius:2px;background:var(--ac);transform:rotate(45deg)}
+.pts.sm li{font-size:20.5px;line-height:1.48}
+.dark .pts li{color:#e3ddd0}
+.src{position:absolute;left:120px;bottom:46px;max-width:1360px;font:400 15.5px/1.45 var(--sans);color:var(--ink3)}
+.dark .src{color:#a9a395}
+.note{margin-top:22px;padding:16px 22px;border-left:5px solid var(--ac);background:var(--ac-xl);font:400 20px/1.5 var(--sans);color:var(--ink);border-radius:0 10px 10px 0}
+.note b{color:var(--ac)}
+.card{background:rgba(255,253,248,.96);border-radius:14px;box-shadow:0 24px 60px -40px rgba(40,30,15,.5),0 0 0 1px rgba(35,39,43,.08)}
+
+/* layout */
+.L{position:absolute;left:120px;top:96px;width:1360px}
+.colL{position:absolute;left:120px;top:96px;width:590px}
+.colR{position:absolute;left:750px;top:96px;width:730px;height:704px;padding:16px}
+.colR svg{width:100%;height:100%}
+.wideR .colL{width:500px}.wideR .colR{left:660px;width:820px}
+
+/* tables */
+table.t{border-collapse:separate;border-spacing:0 7px;width:100%;font:400 21px/1.4 var(--sans);margin-top:24px}
+table.t th{text-align:left;font:600 13.5px/1.25 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);padding:2px 14px 4px}
+table.t td{background:rgba(255,253,248,.92);padding:13px 16px;vertical-align:top;color:var(--ink2)}
+table.t td:first-child{border-radius:10px 0 0 10px;font-weight:600;color:var(--ink)}
+table.t td:last-child{border-radius:0 10px 10px 0}
+table.t tr.hl td{background:var(--ac-l);color:var(--ink)}
+table.t td.num{font-family:var(--mono);font-size:18px;white-space:nowrap}
+table.t.sm{font-size:18.5px}table.t.sm td{padding:11px 13px}
+.y{color:var(--ok);font-weight:700}.n{color:var(--no);font-weight:700}
+
+/* title and section */
+.title-num{font:600 230px/0.8 var(--serif);color:var(--ac);opacity:.9}
+.dark .title-num{color:var(--ac2)}
+.meta{font:400 20px/1.6 var(--sans);color:var(--ink3)}
+.dark .meta{color:#b8b1a2}
+.chip{display:inline-flex;gap:8px;align-items:center;padding:9px 16px;border-radius:999px;font:500 15px/1 var(--sans);letter-spacing:.06em;background:var(--ac-l);color:var(--ink)}
+.dark .chip{background:rgba(255,255,255,.08);color:#e3ddd0}
+
+/* poll */
+.opts{display:flex;flex-direction:column;gap:12px;margin-top:26px}
+.opt{display:flex;gap:18px;align-items:center;padding:16px 22px;border-radius:12px;background:rgba(255,253,248,.92);box-shadow:0 0 0 2px rgba(35,39,43,.08);font:400 22px/1.4 var(--sans);color:var(--ink2);cursor:pointer;transition:all .35s}
+.opt .k{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:700 21px/1 var(--mono);background:var(--paper2);color:var(--ink)}
+.opt:hover{box-shadow:0 0 0 2px var(--ac)}
+.opt.pick{box-shadow:0 0 0 3px var(--ink)}
+.opts.shown .opt{opacity:.45}
+.opts.shown .opt.right{opacity:1;background:var(--ok-l);box-shadow:0 0 0 3px var(--ok)}
+.opts.shown .opt.right .k{background:var(--ok);color:#fff}
+.reveal{margin-top:22px;font:400 21px/1.5 var(--sans);color:var(--ink2);min-height:64px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;cursor:pointer;padding:13px 22px;border-radius:999px;font:600 18px/1 var(--sans);background:var(--ink);color:#fff;margin-top:18px}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:0 0 0 2px rgba(35,39,43,.25)}
+
+/* segmented controls */
+.seg{display:inline-flex;flex-wrap:wrap;padding:5px;border-radius:999px;background:rgba(255,253,248,.92);box-shadow:0 0 0 1px rgba(35,39,43,.14);gap:2px}
+.seg button{border:0;background:transparent;padding:12px 20px;border-radius:999px;font:500 18.5px/1.15 var(--sans);color:var(--ink2);cursor:pointer;transition:all .3s}
+.seg button.on{background:var(--ink);color:#fff}
+.seg.col{display:flex;flex-direction:column;border-radius:20px}
+.seg.col button{text-align:left;border-radius:15px}
+.msg{font:400 21px/1.52 var(--sans);color:var(--ink2);margin-top:18px}
+.ctl{display:flex;align-items:center;gap:14px;font:500 18px/1.2 var(--sans);color:var(--ink2);margin-top:14px}
+.ctl input[type=range]{flex:1;accent-color:var(--ac)}
+.ctl .v{font:600 20px/1 var(--mono);min-width:90px;text-align:right;color:var(--ink)}
+
+/* code */
+pre.code{font:400 16.5px/1.55 var(--mono);background:var(--dark);color:#e3ddd0;border-radius:14px;padding:22px 26px;white-space:pre;overflow:hidden}
+pre.code .c{color:#9db39a}
+
+/* takeaways */
+.tk{list-style:none;counter-reset:k;display:flex;flex-direction:column;gap:18px;margin-top:34px}
+.tk li{counter-increment:k;display:grid;grid-template-columns:56px 1fr;gap:18px;align-items:start;font:400 24px/1.45 var(--sans);color:#e9e4d8}
+.tk li::before{content:counter(k);width:46px;height:46px;border-radius:50%;border:2px solid var(--ac2);display:grid;place-items:center;font:600 22px/1 var(--serif);color:var(--ac2)}
+
+/* HUD */
+#hud{position:fixed;left:0;right:0;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:20px 32px;pointer-events:none;color:var(--ink);transition:color .8s}
+#hud .c{font:600 14px/1 var(--sans);letter-spacing:.06em}
+#hud .s{font:500 13.5px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;opacity:.75}
+body.night #hud{color:#f1ede3}
+#nav{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:20;display:flex;gap:6px;align-items:center}
+#nav button{width:9px;height:9px;border-radius:50%;border:0;background:rgba(35,39,43,.22);cursor:pointer;transition:all .35s;padding:0}
+#nav button.on{width:28px;border-radius:6px;background:var(--ac)}
+body.night #nav button{background:rgba(255,255,255,.25)}
+body.night #nav button.on{background:var(--ac2)}
+#pg,#hint{position:fixed;bottom:16px;z-index:20;font:400 13.5px/1 var(--sans);letter-spacing:.1em;opacity:.65}
+#pg{left:32px}#hint{right:150px}
+body.night #pg,body.night #hint{color:#fff}
+#lang{position:fixed;right:28px;bottom:10px;z-index:21;display:flex;padding:3px;border-radius:999px;background:rgba(255,253,248,.9);box-shadow:0 0 0 1px rgba(35,39,43,.15)}
+#lang button{border:0;background:transparent;padding:7px 12px;border-radius:999px;font:600 13px/1 var(--mono);cursor:pointer;color:var(--ink2)}
+#lang button.on{background:var(--ink);color:#fff}
+#back{position:fixed;left:32px;top:46px;z-index:21;font:500 13px/1 var(--sans);color:inherit;opacity:.6;text-decoration:none}
+body.night #back{color:#f1ede3}
+#tip{position:fixed;z-index:50;pointer-events:none;max-width:440px;padding:14px 18px;border-radius:12px;background:rgba(255,253,248,.98);color:var(--ink);box-shadow:0 18px 50px -12px rgba(30,20,10,.45),0 0 0 1px rgba(35,39,43,.08);font:400 18px/1.48 var(--sans);opacity:0;transform:translateY(6px);transition:opacity .15s,transform .15s}
+#tip.show{opacity:1;transform:none}
+#tip .tt{font:600 20px/1.3 var(--serif);margin-bottom:4px}
+[data-tip]{cursor:help}
+.ix{cursor:pointer}
+svg text{font-family:var(--sans)}
+.grow{transform-box:fill-box;transform-origin:50% 100%;animation:grow .8s cubic-bezier(.2,.7,.2,1) both}
+.growx{transform-box:fill-box;transform-origin:0% 50%;animation:growx .8s cubic-bezier(.2,.7,.2,1) both}
+.fadein{animation:fadein .7s ease both}
+@keyframes grow{from{transform:scaleY(0)}}@keyframes growx{from{transform:scaleX(0)}}@keyframes fadein{from{opacity:0}}
+
+</style>
+</head>
+<body>
+<div class="sky" id="skyA"></div><div class="sky" id="skyB"></div>
+<div id="hud"><span class="c"></span><span class="s"></span></div>
+<a id="back" href="../../teaching.html"></a>
+<div id="stage"></div>
+<div id="nav"></div><div id="pg"></div><div id="hint"></div>
+<div id="lang" role="group" aria-label="Language / Ngôn ngữ"><button type="button" data-l="vi">VI</button><button type="button" data-l="en">EN</button></div>
+<div id="tip"></div>
+<script>
+window.FIG = {};
+window.DECK = {
+n: 2, accent: "#5e4a8c", accentL: "#ddd5ec", accentXL: "#efebf6", accent2: "#d9b25e",
+title: { vi: "Tổng quan các phương pháp đánh giá tác động", en: "A map of impact evaluation methods" },
+lead: { vi: "Bảy phương pháp, mỗi phương pháp một giả định nhận dạng: OLS, RCT, khuyến khích ngẫu nhiên và biến công cụ, ghép cặp, khác biệt kép, đối chứng tổng hợp, hồi quy gián đoạn. Buổi này so sánh chúng và đưa ra cây quyết định để chọn phương pháp cho đề tài.",
+  en: "Seven methods, each resting on one identification assumption: OLS, RCTs, random encouragement and instruments, matching, difference-in-differences, synthetic control and regression discontinuity. This session compares them and gives a decision tree for choosing a design." },
+slides: [
+{ type: "title", chap: "" },
+
+{ type: "text", chap: { vi: "Mở đầu", en: "Opening" },
+  kick: { vi: "Khởi động · tình huống", en: "Warm-up · a case" },
+  h: { vi: "Kết luận được gì từ <em>hồi quy này</em>?", en: "What can <em>this regression</em> tell us?" },
+  lead: { vi: "Một nghiên cứu hồi quy lương theo việc tham gia khóa đào tạo: ln(lương<sub>i</sub>) = α + β·đào tạo<sub>i</sub> + γ·X<sub>i</sub> + ε<sub>i</sub>, kết quả β̂ = 0,18 (sai số chuẩn 0,04).", en: "A study regresses wages on training participation: ln(wage<sub>i</sub>) = α + β·training<sub>i</sub> + γ·X<sub>i</sub> + ε<sub>i</sub>, with β̂ = 0.18 (standard error 0.04)." },
+  pts: [
+    { vi: "Có thể kết luận khóa đào tạo làm lương tăng khoảng 18% không?", en: "Can one conclude that training raises wages by about 18%?" },
+    { vi: "Những cơ chế nào có thể làm β̂ lệch khỏi tác động thật?", en: "Which mechanisms could push β̂ away from the true effect?" },
+    { vi: "Nếu được thiết kế lại từ đầu, anh chị sẽ làm gì khác?", en: "If the study could be redesigned from scratch, what would change?" }] },
+
+{ type: "table", chap: { vi: "Mở đầu", en: "Opening" },
+  kick: { vi: "Phân loại theo nguồn kịch bản phản chứng", en: "Classified by the source of the counterfactual" },
+  h: { vi: "Ba <em>nhóm</em> phương pháp", en: "Three <em>families</em> of methods" },
+  cols: [{ vi: "Nhóm", en: "Family" }, { vi: "Phương pháp", en: "Methods" }, { vi: "Kịch bản phản chứng đến từ đâu", en: "Where the counterfactual comes from" }],
+  rows: [[{ vi: "Thử nghiệm", en: "Experimental" }, { vi: "RCT; khuyến khích ngẫu nhiên", en: "RCT; random encouragement" }, { vi: "Thiết kế: người nghiên cứu tự bốc thăm", en: "Design: the researcher draws the lottery" }],
+    [{ vi: "Dựa trên đặc điểm quan sát được", en: "Selection on observables" }, { vi: "OLS có biến kiểm soát; ghép cặp điểm xu hướng (PSM)", en: "OLS with controls; propensity score matching (PSM)" }, { vi: "Giả định: đã đo đủ mọi biến gây nhiễu", en: "Assumption: every confounder is measured" }],
+    [{ vi: "Giả thử nghiệm", en: "Quasi-experimental" }, { vi: "IV; DiD; SCM; RDD", en: "IV; DiD; SCM; RDD" }, { vi: "Cú sốc hoặc quy tắc của chính sách tạo ra biến thiên giống như ngẫu nhiên", en: "A shock or policy rule creates as-good-as-random variation" }]],
+  note: { vi: "Mọi phương pháp nên được so với OLS: chênh lệch giữa hai ước lượng cho biết độ lớn của thiên lệch.", en: "Compare every method with OLS: the gap between the two estimates measures the size of the bias." } },
+
+{ type: "sec", dark: true, chap: { vi: "Phần 1 · OLS", en: "Part 1 · OLS" },
+  kick: { vi: "Phần 1", en: "Part 1" }, h: { vi: "Hồi quy OLS: <em>điểm xuất phát</em>", en: "OLS regression: the <em>starting point</em>" },
+  lead: { vi: "Y<sub>i</sub> = α + β·D<sub>i</sub> + γ·X<sub>i</sub> + ε<sub>i</sub>. Giả định để β̂ là tác động nhân quả: E[ε | D, X] = 0, tức sau khi kiểm soát X không còn yếu tố nào vừa ảnh hưởng D vừa ảnh hưởng Y.", en: "Y<sub>i</sub> = α + β·D<sub>i</sub> + γ·X<sub>i</sub> + ε<sub>i</sub>. For β̂ to be causal: E[ε | D, X] = 0, meaning no factor left after controlling for X drives both D and Y." } },
+
+{ type: "text", chap: { vi: "Phần 1 · OLS", en: "Part 1 · OLS" }, fig: "ovb",
+  kick: { vi: "Thiên lệch do biến bị bỏ sót", en: "Omitted variable bias" },
+  h: { vi: "Đoán <em>dấu</em> của thiên lệch trước khi chạy", en: "Sign the <em>bias</em> before running anything" },
+  pts: [
+    { vi: "Mô hình đúng có thêm U (như năng lực) không đo được: β̂<sub>OLS</sub> ≈ β + δ·cov(D, U) / var(D).", en: "If the true model includes an unmeasured U (such as ability): β̂<sub>OLS</sub> ≈ β + δ·cov(D, U) / var(D)." },
+    { vi: "Bấm vào hai câu hỏi bên phải để xem hướng thiên lệch.", en: "Use the two switches on the right to see the direction of the bias." },
+    { vi: "Kiểm tra độ nhạy: Oster (2019) đo biến không quan sát phải mạnh tới đâu so với biến quan sát thì mới xóa được tác động (lệnh psacalc).", en: "Sensitivity: Oster (2019) asks how strong unobservables must be, relative to observables, to erase the effect (command psacalc)." }] },
+
+{ type: "table", chap: { vi: "Phần 1 · OLS", en: "Part 1 · OLS" },
+  kick: { vi: "Năm tình huống", en: "Five situations" },
+  h: { vi: "Khi nào OLS <em>không đủ</em>?", en: "When is OLS <em>not enough</em>?" },
+  cols: [{ vi: "Tình huống", en: "Situation" }, { vi: "Ví dụ", en: "Example" }],
+  rows: [[{ vi: "Biến gây nhiễu không đo được", en: "Unmeasured confounder" }, { vi: "Năng lực, động lực, quan hệ của chủ doanh nghiệp", en: "An owner's ability, drive, connections" }],
+    [{ vi: "Tự chọn vào chương trình", en: "Self-selection" }, { vi: "Hộ chủ động vay vốn là hộ có dự án làm ăn tốt hơn", en: "Households that seek loans have better projects" }],
+    [{ vi: "Nhân quả ngược", en: "Reverse causality" }, { vi: "Tỉnh tăng trưởng nhanh được rót thêm vốn đầu tư công", en: "Fast-growing provinces receive more public investment" }],
+    [{ vi: "Sai số đo tương quan với D", en: "Measurement error correlated with D" }, { vi: "Hộ được hỗ trợ khai thu nhập thấp hơn để giữ diện hỗ trợ", en: "Supported households under-report income to stay eligible" }],
+    [{ vi: "Lan tỏa giữa các đơn vị", en: "Spillovers" }, { vi: "Hỗ trợ ở xã A làm thay đổi giá nông sản ở xã B", en: "Support in commune A shifts crop prices in commune B" }]] },
+
+{ type: "sec", dark: true, chap: { vi: "Phần 2 · RCT", en: "Part 2 · RCT" },
+  kick: { vi: "Phần 2", en: "Part 2" }, h: { vi: "Bốc thăm làm thiên lệch chọn <em>bằng 0</em>", en: "A lottery sets selection bias <em>to zero</em>" },
+  lead: { vi: "Việc được can thiệp không liên quan tới đặc điểm nào của đơn vị, nên E[Y(0) | D=1] = E[Y(0) | D=0]. Kiểm tra bằng bảng cân bằng ở dữ liệu nền.", en: "Treatment is unrelated to any trait of the unit, so E[Y(0) | D=1] = E[Y(0) | D=0]. Check with a baseline balance table." } },
+
+{ type: "text", chap: { vi: "Phần 2 · RCT", en: "Part 2 · RCT" }, fig: "itt",
+  kick: { vi: "Ba ước lượng khi tuân thủ không đầy đủ", en: "Three estimands under imperfect compliance" },
+  h: { vi: "ITT, ToT và <em>LATE</em>", en: "ITT, ToT and <em>LATE</em>" },
+  pts: [
+    { vi: "<b>ITT</b>: tác động của việc được mời, dù có tham gia hay không.", en: "<b>ITT</b>: the effect of being offered, whether or not one takes part." },
+    { vi: "<b>ToT</b>: ITT chia cho chênh lệch tỷ lệ tham gia giữa hai nhóm.", en: "<b>ToT</b>: ITT divided by the difference in take-up between the two groups." },
+    { vi: "<b>LATE</b>: ước lượng IV, dùng việc được mời làm biến công cụ; tác động lên nhóm tuân thủ (Buổi 4).", en: "<b>LATE</b>: the IV estimate with the offer as instrument; the effect on compliers (Session 4)." },
+    { vi: "Thiết kế RCT thường gặp: đơn giản, theo cụm, phân tầng, theo đợt (Buổi 3).", en: "Common RCT designs: simple, cluster, stratified, phase-in (Session 3)." }] },
+
+{ type: "table", chap: { vi: "Phần 2 · RCT", en: "Part 2 · RCT" },
+  kick: { vi: "Nghiên cứu tiêu biểu", en: "Two reference studies" },
+  h: { vi: "RCT ở <em>Kenya</em> và ở <em>Việt Nam</em>", en: "RCTs in <em>Kenya</em> and in <em>Vietnam</em>" },
+  cols: ["", "Duflo, Dupas & Kremer (2011), AER", "Bulte, Lensink & Vu (2017), Management Science"],
+  rows: [[{ vi: "Can thiệp", en: "Intervention" }, { vi: "Chia lớp theo năng lực ở tiểu học Kenya", en: "Ability tracking in Kenyan primary schools" }, { vi: "Đào tạo kinh doanh và về giới cho phụ nữ vay vốn vi mô của tổ chức TYM, miền Bắc Việt Nam", en: "Business and gender training for TYM microfinance clients in northern Vietnam" }],
+    [{ vi: "Bốc thăm", en: "Randomization" }, { vi: "121 trường: một nửa chia lớp theo điểm, một nửa chia ngẫu nhiên", en: "121 schools: half track by score, half split at random" }, { vi: "Bốc thăm khách hàng được mời học; một nhánh mời cả chồng", en: "Clients drawn for invitations; one arm also invites husbands" }],
+    [{ vi: "Kết quả", en: "Result" }, { vi: "Sau 18 tháng điểm thi cao hơn khoảng 0,14 SD; cả học sinh giỏi lẫn yếu được lợi", en: "After 18 months scores about 0.14 SD higher; strong and weak pupils both gain" }, { vi: "Cải thiện kiến thức, cách làm, kết quả kinh doanh, rõ ở trung hạn; mời chồng không tạo khác biệt", en: "Better knowledge, practices and business outcomes, visible in the medium run; inviting husbands made no difference" }]] },
+
+{ type: "sec", dark: true, chap: { vi: "Phần 3 · Biến công cụ", en: "Part 3 · Instruments" },
+  kick: { vi: "Phần 3", en: "Part 3" }, h: { vi: "Không bốc thăm được chính sách: bốc thăm <em>sự khuyến khích</em>", en: "Cannot randomize the policy? Randomize the <em>encouragement</em>" },
+  lead: { vi: "Z (được khuyến khích) → D (thực sự tham gia) → Y. Khuyến khích làm thay đổi xác suất tham gia nhưng tự nó không tác động tới kết quả.", en: "Z (encouraged) → D (takes part) → Y. Encouragement shifts take-up but does not affect the outcome by itself." } },
+
+{ type: "table", chap: { vi: "Phần 3 · Biến công cụ", en: "Part 3 · Instruments" },
+  kick: { vi: "Ba điều kiện và các ví dụ", en: "Three conditions and classic examples" },
+  h: { vi: "Một biến công cụ hợp lệ cần <em>ba điều kiện</em>", en: "A valid instrument needs <em>three conditions</em>" },
+  cols: [{ vi: "Điều kiện", en: "Condition" }, { vi: "Nội dung", en: "Content" }, { vi: "Kiểm tra", en: "Check" }],
+  rows: [[{ vi: "Liên quan", en: "Relevance" }, { vi: "Z thực sự làm thay đổi D", en: "Z moves D" }, { vi: "Thống kê F ở giai đoạn đầu; F nhỏ là công cụ yếu", en: "First-stage F; a small F means a weak instrument" }],
+    [{ vi: "Ngoại sinh", en: "Exogeneity" }, { vi: "Z không tương quan với yếu tố ẩn ảnh hưởng Y", en: "Z is unrelated to hidden drivers of Y" }, { vi: "Không kiểm định được; lập luận vì sao Z rơi xuống như may rủi", en: "Untestable; argue why Z falls as if by chance" }],
+    [{ vi: "Loại trừ", en: "Exclusion" }, { vi: "Z chỉ tác động lên Y qua D", en: "Z affects Y only through D" }, { vi: "Kiểm định giả; quá xác định khi có nhiều công cụ", en: "Placebo tests; overidentification with several instruments" }],
+    [{ vi: "Ví dụ", en: "Examples" }, { vi: "Angrist (1990): số bốc thăm quân dịch → từng đi lính → thu nhập. Angrist và Krueger (1991): quý sinh → số năm đi học", en: "Angrist (1990): draft lottery number → veteran status → earnings. Angrist and Krueger (1991): quarter of birth → schooling" }, { vi: "Shift-share; công cụ người xét duyệt (judge design)", en: "Shift-share; judge designs" }]],
+  hl: [3],
+  note: { vi: "IV ước lượng LATE, tác động trên nhóm tuân thủ. Công cụ yếu kéo ước lượng về phía OLS và làm khoảng tin cậy sai: dùng khoảng Anderson-Rubin.", en: "IV estimates a LATE, the effect on compliers. A weak instrument pulls the estimate toward OLS and distorts confidence intervals: report Anderson-Rubin intervals." } },
+
+{ type: "sec", dark: true, chap: { vi: "Phần 4 · Ghép cặp", en: "Part 4 · Matching" },
+  kick: { vi: "Phần 4", en: "Part 4" }, h: { vi: "Ghép mỗi đơn vị được can thiệp với một đơn vị <em>có khả năng tham gia tương tự</em>", en: "Pair each treated unit with one <em>equally likely to take part</em>" } },
+
+{ type: "table", chap: { vi: "Phần 4 · Ghép cặp", en: "Part 4 · Matching" },
+  kick: { vi: "Bốn bước và một ví dụ Việt Nam", en: "Four steps and a Vietnamese example" },
+  h: { vi: "Ghép cặp theo <em>điểm xu hướng</em>", en: "Propensity score <em>matching</em>" },
+  cols: [{ vi: "Bước", en: "Step" }, { vi: "Việc làm", en: "Task" }],
+  rows: [["1", { vi: "Ước lượng p(X) = P(D=1 | X) bằng logit hoặc probit, chỉ dùng biến có trước can thiệp", en: "Estimate p(X) = P(D=1 | X) by logit or probit, using pre-treatment variables only" }],
+    ["2", { vi: "Chọn cách ghép: láng giềng gần nhất, trong bán kính (caliper), theo hàm nhân, cân bằng entropy", en: "Choose a matching rule: nearest neighbor, caliper, kernel, entropy balancing" }],
+    ["3", { vi: "Kiểm tra vùng chồng lấn và cân bằng: chênh lệch chuẩn hóa mỗi biến dưới 0,1", en: "Check overlap and balance: standardized differences below 0.1" }],
+    ["4", { vi: "Ước lượng ATT; báo cáo kết quả với nhiều cách ghép", en: "Estimate the ATT; report several matching rules" }]],
+  note: { vi: "<b>Wagstaff (2010), Health Economics</b>: Quỹ khám chữa bệnh cho người nghèo (từ 2002). Không thấy tác động lên mức sử dụng dịch vụ, nhưng chi tiêu y tế tự trả giảm. Bản working paper 2007 từng kết luận ngược lại: kết luận phụ thuộc phương pháp, nên trích bản đăng tạp chí.", en: "<b>Wagstaff (2010), Health Economics</b>: Vietnam's Health Care Fund for the Poor (from 2002). No effect on utilization, but lower out-of-pocket spending. A 2007 working paper on the same program had concluded the opposite: conclusions depend on method, so cite the published version." } },
+
+{ type: "sec", dark: true, chap: { vi: "Phần 5 · Khác biệt kép", en: "Part 5 · DiD" },
+  kick: { vi: "Phần 5", en: "Part 5" }, h: { vi: "Khác biệt kép: trừ <em>hai lần</em>", en: "Difference-in-differences: subtract <em>twice</em>" } },
+
+{ type: "text", chap: { vi: "Phần 5 · Khác biệt kép", en: "Part 5 · DiD" }, fig: "did",
+  kick: { vi: "Khung 2 × 2", en: "The 2 × 2 table" },
+  h: { vi: "Xu hướng <em>song song</em> là giả định trung tâm", en: "<em>Parallel trends</em> is the central assumption" },
+  pts: [
+    { vi: "Thay đổi của nhóm can thiệp = tác động + xu hướng chung; thay đổi của nhóm so sánh chỉ có xu hướng chung.", en: "The treated group's change = effect + common trend; the comparison group's change = common trend only." },
+    { vi: "Dạng hồi quy: Y<sub>it</sub> = α + β₁·Nhóm<sub>i</sub> + β₂·Sau<sub>t</sub> + β·(Nhóm<sub>i</sub> × Sau<sub>t</sub>) + ε<sub>it</sub>.", en: "Regression form: Y<sub>it</sub> = α + β₁·Group<sub>i</sub> + β₂·Post<sub>t</sub> + β·(Group<sub>i</sub> × Post<sub>t</sub>) + ε<sub>it</sub>." },
+    { vi: "Kiểm tra: hệ số trước chính sách trong nghiên cứu sự kiện gần 0; kiểm định giả; độ nhạy Rambachan và Roth (2023); cảnh giác cú sụt Ashenfelter.", en: "Checks: pre-period event-study coefficients near zero; placebos; Rambachan and Roth (2023) sensitivity; watch for an Ashenfelter dip." },
+    { vi: "Triển khai so le: TWFE có thể lệch, thậm chí đổi dấu. Dùng Callaway–Sant'Anna, Sun–Abraham, Borusyak–Jaravel–Spiess (Buổi 5).", en: "Staggered rollout: TWFE can be biased, even sign-reversed. Use Callaway–Sant'Anna, Sun–Abraham, Borusyak–Jaravel–Spiess (Session 5)." }],
+  src: { vi: "Ví dụ Việt Nam: McCaig và Pavcnik (2018), AER. Hiệp định thương mại Việt Nam–Hoa Kỳ (cuối 2001) làm tỷ trọng lao động chế biến chế tạo khu vực chính thức tăng khoảng 5 điểm phần trăm.", en: "Vietnam example: McCaig and Pavcnik (2018), AER. The US–Vietnam trade agreement (late 2001) raised the formal manufacturing employment share by about 5 percentage points." } },
+
+{ type: "text", chap: { vi: "Phần 6 · Đối chứng tổng hợp", en: "Part 6 · Synthetic control" },
+  kick: { vi: "Phần 6 · Abadie, Diamond và Hainmueller (2010)", en: "Part 6 · Abadie, Diamond and Hainmueller (2010)" },
+  h: { vi: "Khi chỉ có <em>một</em> đơn vị được can thiệp", en: "When only <em>one</em> unit is treated" },
+  cols: [{ vi: "Giả định", en: "Assumption" }, { vi: "Kiểm tra", en: "Check" }],
+  rows: [[{ vi: "Khớp tốt trước chính sách", en: "Close pre-policy fit" }, { vi: "Sai số bình phương trung bình trước chính sách nhỏ", en: "Small pre-period mean squared prediction error" }],
+    [{ vi: "Nhóm cho không bị chính sách tác động", en: "Donors are untouched by the policy" }, { vi: "Lập luận về lan tỏa", en: "Argue against spillovers" }],
+    [{ vi: "Không phản ứng trước hiệu lực", en: "No anticipation" }, { vi: "Kiểm định giả theo thời gian", en: "In-time placebo" }]],
+  table: true,
+  pts: [
+    { vi: "Dựng đơn vị tổng hợp bằng bình quân có trọng số của các đơn vị chưa bị tác động, khớp với đơn vị được can thiệp trước chính sách. Tác động là khoảng cách sau chính sách.", en: "Build a synthetic unit as a weighted average of untreated units that matches the treated unit before the policy. The effect is the gap afterwards." },
+    { vi: "California 1988 (Proposition 99): tiêu thụ thuốc lá giảm mạnh hơn California tổng hợp; phép hoán vị cho thấy chênh lệch này hiếm gặp ở các bang giả (Buổi 7).", en: "California 1988 (Proposition 99): cigarette sales fell more than in synthetic California; permutations show such a gap is rare among placebo states (Session 7)." },
+    { vi: "Sun (2024), Economics Bulletin: xuất khẩu lao động theo cơ chế thị trường của Việt Nam từ 1991.", en: "Sun (2024), Economics Bulletin: Vietnam's market-based labor export policy from 1991." }] },
+
+{ type: "text", chap: { vi: "Phần 7 · Hồi quy gián đoạn", en: "Part 7 · Regression discontinuity" }, fig: "rd",
+  kick: { vi: "Phần 7 · Khai thác ngưỡng của chính sách", en: "Part 7 · Exploit a policy threshold" },
+  h: { vi: "Tác động là <em>bước nhảy</em> tại ngưỡng", en: "The effect is the <em>jump</em> at the cut-off" },
+  pts: [
+    { vi: "Đơn vị sát hai bên ngưỡng gần như giống nhau ở mọi mặt khác, nên so sánh hai bên giống như bốc thăm.", en: "Units just either side of the cut-off are alike in every other way, so comparing them resembles a lottery." },
+    { vi: "<b>Sắc</b>: xác suất can thiệp nhảy từ 0 lên 1. <b>Mờ</b>: nhảy nhưng chưa tới 1, ước lượng bằng IV với vượt ngưỡng làm Z, tham số là LATE tại ngưỡng.", en: "<b>Sharp</b>: treatment probability jumps from 0 to 1. <b>Fuzzy</b>: it jumps by less, estimated by IV with crossing as Z; the parameter is a LATE at the cut-off." },
+    { vi: "Kiểm tra bắt buộc: mật độ biến chạy không dồn bất thường quanh ngưỡng; biến xác định trước không nhảy.", en: "Required checks: no bunching of the running variable at the cut-off; predetermined variables do not jump." },
+    { vi: "Palmer và cộng sự (2015): thẻ BHYT trẻ dưới 6 tuổi làm khám ngoại trú tăng khoảng 21,7%, nội trú khoảng 6,8%.", en: "Palmer et al. (2015): free health insurance for under-6s raised outpatient visits by about 21.7% and inpatient care by about 6.8%." }] },
+
+{ type: "table", chap: { vi: "Phần 8 · Chọn phương pháp", en: "Part 8 · Choosing" },
+  kick: { vi: "So sánh", en: "Comparison" },
+  h: { vi: "Bảy phương pháp trên <em>một trang</em>", en: "Seven methods on <em>one page</em>" },
+  cols: [{ vi: "Phương pháp", en: "Method" }, { vi: "Giả định trung tâm", en: "Central assumption" }, { vi: "Dữ liệu cần có", en: "Data needed" }, { vi: "Ước lượng được", en: "Estimand" }, { vi: "Lệnh Stata", en: "Stata" }],
+  rows: [[{ vi: "OLS có kiểm soát", en: "OLS with controls" }, { vi: "Gây nhiễu chỉ qua X", en: "Confounding only via X" }, { vi: "Một kỳ", en: "One period" }, { vi: "ATE, nếu giả định đúng", en: "ATE, if the assumption holds" }, "reghdfe, psacalc"],
+    ["RCT", { vi: "Bốc thăm làm đúng", en: "Lottery done right" }, { vi: "Kỳ nền và kỳ sau", en: "Baseline and endline" }, "ATE, ITT", "regress, ritest"],
+    [{ vi: "Khuyến khích, IV", en: "Encouragement, IV" }, { vi: "Z hợp lệ: ba điều kiện", en: "Valid Z: three conditions" }, { vi: "Có biến Z", en: "An instrument Z" }, "LATE", "ivreg2"],
+    [{ vi: "Ghép cặp", en: "Matching" }, { vi: "Gây nhiễu chỉ qua X", en: "Confounding only via X" }, { vi: "Nhiều biến trước", en: "Rich pre-treatment data" }, "ATT", "teffects psmatch"],
+    [{ vi: "Khác biệt kép", en: "DiD" }, { vi: "Xu hướng song song", en: "Parallel trends" }, { vi: "Nhiều kỳ", en: "Several periods" }, "ATT", "csdid, did_imputation"],
+    [{ vi: "Đối chứng tổng hợp", en: "Synthetic control" }, { vi: "Khớp tốt trước", en: "Good pre-fit" }, { vi: "Chuỗi dài", en: "Long series" }, { vi: "Tác động lên đơn vị đó", en: "Effect on that unit" }, "synth, synth_runner"],
+    [{ vi: "Hồi quy gián đoạn", en: "RDD" }, { vi: "Không lách được ngưỡng", en: "No manipulation of the cut-off" }, { vi: "Đông quanh ngưỡng", en: "Mass near the cut-off" }, { vi: "Tác động tại ngưỡng", en: "Effect at the cut-off" }, "rdrobust, rddensity"]],
+  tcls: "sm" },
+
+{ type: "text", chap: { vi: "Phần 8 · Chọn phương pháp", en: "Part 8 · Choosing" }, fig: "tree",
+  kick: { vi: "Cây quyết định", en: "Decision tree" },
+  h: { vi: "Chọn phương pháp theo <em>bối cảnh</em>", en: "Choose the method from the <em>setting</em>" },
+  pts: [
+    { vi: "Trả lời lần lượt từng câu hỏi bên phải bằng đề tài của chính mình.", en: "Answer the questions on the right for your own project." },
+    { vi: "Dừng ở bước nào thì phương pháp ở bước ấy là lựa chọn mặc định; các bước sau dùng làm kiểm tra độ vững.", en: "The step where you stop gives the default design; later steps can serve as robustness checks." }] },
+
+{ type: "take", dark: true, chap: { vi: "Khép lại", en: "Wrap-up" },
+  kick: { vi: "Câu hỏi thảo luận", en: "Discussion questions" }, h: { vi: "Áp dụng vào đề tài của mình", en: "Apply to your own project" },
+  items: [
+    { vi: "Đề tài trả lời câu hỏi chính sách nào? Đi theo cây quyết định, dừng ở phương pháp nào, vì sao?", en: "Which policy question does the project answer? Following the tree, where does it stop, and why?" },
+    { vi: "Biến thiên của biến can thiệp đến từ đâu? Vì sao nó không liên quan tới kết quả tiềm năng?", en: "Where does variation in treatment come from? Why is it unrelated to potential outcomes?" },
+    { vi: "Nếu dùng khác biệt kép: chính sách đến các nơi cùng lúc hay so le? Nếu so le, vì sao không nên dùng TWFE?", en: "If DiD: does the policy arrive at once or staggered? If staggered, why avoid TWFE?" },
+    { vi: "Nêu ba ngưỡng trong chính sách Việt Nam có thể dùng cho hồi quy gián đoạn: biến chạy là gì, kết quả là gì?", en: "Name three thresholds in Vietnamese policy usable for RDD: what is the running variable, what is the outcome?" },
+    { vi: "Ghép cặp kết hợp khác biệt kép có phải lúc nào cũng tốt hơn từng phương pháp riêng không?", en: "Is matching combined with DiD always better than either alone?" }] },
+
+{ type: "end", dark: true, chap: { vi: "Chuẩn bị", en: "Preparation" },
+  kick: { vi: "Chuẩn bị cho Buổi 3", en: "Preparing for Session 3" },
+  h: { vi: "Nộp kế hoạch phân tích trước 2 trang", en: "Submit the two-page pre-analysis plan" },
+  lead: { vi: "Đọc Duflo, Dupas và Kremer (2011), phần thiết kế và bảng kết quả chính; Gertler và cộng sự (2016), chương 4. Tải bộ dữ liệu của bài để thực hành ở Buổi 3.", en: "Read Duflo, Dupas and Kremer (2011), design and main tables; Gertler et al. (2016), chapter 4. Download the paper's data for the Session 3 lab." },
+  links: [["buoi-03.html", { vi: "Buổi 3 →", en: "Session 3 →" }], [{ vi: "../papers/duflo-dupas-kremer-2011.html", en: "../papers/duflo-dupas-kremer-2011-en.html" }, { vi: "Bài trình bày Duflo, Dupas và Kremer (2011) →", en: "Duflo, Dupas and Kremer (2011) presentation →" }]] }
+]};
+
+window.FIGINIT = function(){
+const { T, F, SG, el, tx, clear, C, h, svgIn, arrowDefs, bars, hbars, forest, seg } = H;
+
+FIG.ovb = (box, sc) => { const c = C(); const st = { d: 1, cv: 1 }; const msg = sc.querySelector("[data-msg]");
+  const ctl = h("div", "", null, box); ctl.style.cssText = "padding:6px 8px;display:flex;flex-direction:column;gap:10px";
+  const s = svgIn(box, "0 0 720 470"); s.style.height = "74%";
+  const draw = () => { clear(s); const X0 = 200, Y0 = 70, W = 250, Hh = 160;
+    tx(s, X0 + W / 2, 40, T({ vi: "U làm tăng Y (δ > 0)", en: "U raises Y (δ > 0)" }), { "text-anchor": "middle", "font-size": 17, fill: c.ink, "font-weight": 600 });
+    tx(s, X0 + W * 1.5, 40, T({ vi: "U làm giảm Y (δ < 0)", en: "U lowers Y (δ < 0)" }), { "text-anchor": "middle", "font-size": 17, fill: c.ink, "font-weight": 600 });
+    tx(s, X0 - 12, Y0 + Hh / 2 + 6, T({ vi: "cov(D,U) > 0", en: "cov(D,U) > 0" }), { "text-anchor": "end", "font-size": 17, fill: c.ink, "font-weight": 600 });
+    tx(s, X0 - 12, Y0 + Hh * 1.5 + 6, T({ vi: "cov(D,U) < 0", en: "cov(D,U) < 0" }), { "text-anchor": "end", "font-size": 17, fill: c.ink, "font-weight": 600 });
+    [[1, 1], [-1, 1], [1, -1], [-1, -1]].forEach(([d, cv]) => { const col = d > 0 ? 0 : 1, row = cv > 0 ? 0 : 1, on = d === st.d && cv === st.cv, up = d * cv > 0;
+      const x = X0 + col * W, y = Y0 + row * Hh;
+      el("rect", { x: x + 4, y: y + 4, width: W - 8, height: Hh - 8, rx: 12, fill: on ? (up ? "#f4ddd7" : "#dbe8df") : "#fff", stroke: on ? c.ink : "rgba(35,39,43,.15)", "stroke-width": on ? 3 : 1.5 }, s);
+      tx(s, x + W / 2, y + Hh / 2 - 4, up ? T({ vi: "Phóng đại", en: "Overstates" }) : T({ vi: "Đánh giá thấp", en: "Understates" }), { "text-anchor": "middle", "font-size": 22, "font-weight": 700, fill: up ? c.no : c.ok });
+      tx(s, x + W / 2, y + Hh / 2 + 24, up ? "β̂ > β" : "β̂ < β", { "text-anchor": "middle", "font-size": 18, fill: c.ink2, "font-family": "Newsreader, serif" }); });
+    if (msg) msg.innerHTML = st.d > 0 && st.cv > 0 ? T({ vi: "Ví dụ đào tạo: người năng lực cao vừa hay đi đào tạo vừa có lương cao, nên β̂ = 0,18 nhiều khả năng phóng đại.", en: "Training example: able workers both train more and earn more, so β̂ = 0.18 likely overstates the effect." }) : T({ vi: "Dấu của thiên lệch = dấu của δ × dấu của cov(D, U).", en: "Sign of the bias = sign of δ × sign of cov(D, U)." }); };
+  const r1 = h("div", "", null, ctl), r2 = h("div", "", null, ctl);
+  seg(r1, [["1", { vi: "U làm tăng Y", en: "U raises Y" }], ["-1", { vi: "U làm giảm Y", en: "U lowers Y" }]], k => { st.d = +k; draw(); }, "1");
+  seg(r2, [["1", { vi: "U đi cùng D", en: "U moves with D" }], ["-1", { vi: "U ngược chiều D", en: "U moves against D" }]], k => { st.cv = +k; draw(); }, "1");
+  draw(); };
+
+FIG.itt = (box, sc) => { const c = C(); const st = { itt: 2, p1: .6, p0: .1 }; const msg = sc.querySelector("[data-msg]");
+  const ctl = h("div", "", null, box); ctl.style.cssText = "padding:4px 10px";
+  const mk = (k, lab, mn, mx, stp, fm) => { const row = h("label", "ctl ix", `<span style="width:290px">${T(lab)}</span><input type="range" min="${mn}" max="${mx}" step="${stp}" value="${st[k]}"><span class="v"></span>`, ctl);
+    const inp = row.querySelector("input"), v = row.querySelector(".v"); const up = () => { st[k] = +inp.value; v.textContent = fm(st[k]); draw(); }; inp.oninput = up; v.textContent = fm(st[k]); };
+  mk("itt", { vi: "ITT (triệu đồng)", en: "ITT (million VND)" }, 0, 5, .1, v => F(v, 1)); mk("p1", { vi: "Tỷ lệ tham gia, nhóm được mời", en: "Take-up, offered group" }, 0, 1, .01, v => F(v * 100, 0) + "%"); mk("p0", { vi: "Tỷ lệ tham gia, nhóm không được mời", en: "Take-up, not offered" }, 0, 1, .01, v => F(v * 100, 0) + "%");
+  const s = svgIn(box, "0 0 720 420"); s.style.height = "64%";
+  function draw() { clear(s); const fs = st.p1 - st.p0; const tot = fs > .005 ? st.itt / fs : NaN;
+    const L = 40, R = 680, Y = 110, X = v => L + v * (R - L);
+    tx(s, 20, 40, T({ vi: "Thành phần nhóm được mời", en: "Composition of the offered group" }), { "font-size": 18, fill: c.ink, "font-weight": 600 });
+    const seg3 = [[0, Math.min(st.p0, st.p1), "#55606a", T({ vi: "luôn tham gia", en: "always-takers" })], [Math.min(st.p0, st.p1), Math.max(fs, 0) + Math.min(st.p0, st.p1), c.ac, T({ vi: "tuân thủ", en: "compliers" })], [Math.max(st.p1, st.p0), 1, "#c7c0b0", T({ vi: "không bao giờ", en: "never-takers" })]];
+    seg3.forEach(([a, b, col, lab]) => { if (b - a > .001) { el("rect", { x: X(a), y: Y - 30, width: X(b) - X(a), height: 60, fill: col }, s); tx(s, (X(a) + X(b)) / 2, b - a > .16 ? Y + 6 : Y + 56, lab, { "text-anchor": "middle", "font-size": 15, fill: b - a > .16 ? "#fff" : col, "font-weight": 700 }); } });
+    const g = el("g", {}, s); el("rect", { x: 20, y: 190, width: 680, height: 200, rx: 12, fill: "#1d2328" }, g);
+    [[T({ vi: "ITT (dạng rút gọn)", en: "ITT (reduced form)" }), F(st.itt, 2)], [T({ vi: "Chênh lệch tỷ lệ tham gia", en: "Take-up difference" }), F(fs, 2)], ["ToT = ITT / " + T({ vi: "chênh lệch", en: "difference" }), isNaN(tot) ? "—" : F(tot, 2)]].forEach((r, i) => {
+      tx(g, 44, 240 + i * 52, r[0], { "font-size": 20, fill: "#f1ede3" }); tx(g, 676, 240 + i * 52, r[1], { "text-anchor": "end", "font-size": 24, fill: i === 2 ? "#d9b25e" : "#f1ede3", "font-weight": 700 }); });
+    if (msg) msg.innerHTML = T({ vi: "Ví dụ bài giảng: ITT = 2 triệu, tham gia 60% và 10%, ToT = 2 / 0,5 = 4 triệu. Tỷ lệ tham gia càng gần nhau, phép chia càng khuếch đại nhiễu.", en: "Lecture example: ITT = 2 million, take-up 60% and 10%, ToT = 2 / 0.5 = 4 million. The closer the take-up rates, the more the division amplifies noise." }); }
+  draw(); };
+
+FIG.did = (box) => { const c = C(); const ctl = h("div", "", null, box); ctl.style.cssText = "padding:6px 8px"; const s = svgIn(box, "0 0 720 560"); s.style.height = "88%";
+  const draw = m => { clear(s); arrowDefs(s, "dd2", c.ok);
+    const L = 90, R = 680, T0 = 60, B = 420, X = k => k ? 560 : 210, Y = v => B - (v - 6) / 12 * (B - T0);
+    H.hgrid(s, Y, [6, 9, 12, 15, 18], L, R, v => F(v, 0));
+    tx(s, X(0), B + 30, T({ vi: "Trước", en: "Before" }), { "text-anchor": "middle", "font-size": 18, fill: c.ink2 }); tx(s, X(1), B + 30, T({ vi: "Sau", en: "After" }), { "text-anchor": "middle", "font-size": 18, fill: c.ink2 });
+    const line = (a, b, col, dash) => el("path", { d: `M${X(0)} ${Y(a)} L${X(1)} ${Y(b)}`, stroke: col, "stroke-width": 5, fill: "none", "stroke-dasharray": dash || "" }, s);
+    line(9, 12, "#55606a"); line(10, 16, c.ac);
+    [[0, 9, "#55606a"], [1, 12, "#55606a"], [0, 10, c.ac], [1, 16, c.ac]].forEach(([k, v, col]) => { el("circle", { cx: X(k), cy: Y(v), r: 9, fill: "#fff", stroke: col, "stroke-width": 4 }, s); tx(s, X(k) + (k ? 16 : -16), Y(v) + 6, F(v, 0), { "text-anchor": k ? "start" : "end", "font-size": 19, fill: col, "font-weight": 700 }); });
+    tx(s, R, Y(16) - 14, T({ vi: "nhóm can thiệp", en: "treated" }), { "text-anchor": "end", "font-size": 16, fill: c.ac, "font-weight": 700 });
+    tx(s, R, Y(12) + 26, T({ vi: "nhóm so sánh", en: "comparison" }), { "text-anchor": "end", "font-size": 16, fill: "#55606a", "font-weight": 700 });
+    if (m === "did") { line(10, 13, c.ac, "10 8"); el("circle", { cx: X(1), cy: Y(13), r: 7, fill: "#fff", stroke: c.ac, "stroke-width": 3, "stroke-dasharray": "3 3" }, s);
+      tx(s, X(1) - 16, Y(13) + 6, T({ vi: "phản chứng 13", en: "counterfactual 13" }), { "text-anchor": "end", "font-size": 15, fill: c.ac });
+      el("path", { d: `M${X(1) + 50} ${Y(13) - 8} L${X(1) + 50} ${Y(16) + 12}`, stroke: c.ok, "stroke-width": 4, "marker-end": "url(#dd2)" }, s);
+      tx(s, X(1) + 60, (Y(13) + Y(16)) / 2 + 6, "+3", { "font-size": 22, fill: c.ok, "font-weight": 700 }); }
+    el("rect", { x: 20, y: 470, width: 680, height: 70, rx: 12, fill: "#1d2328" }, s);
+    tx(s, 360, 513, m === "did" ? T({ vi: "Khác biệt kép = (16 − 10) − (12 − 9) = 6 − 3 = 3", en: "DiD = (16 − 10) − (12 − 9) = 6 − 3 = 3" }) : T({ vi: "Trước–sau ở nhóm can thiệp: +6 (lẫn xu hướng chung +3)", en: "Treated before–after: +6 (includes the common trend of +3)" }), { "text-anchor": "middle", "font-size": 20, fill: "#d9b25e", "font-weight": 700 }); };
+  seg(ctl, [["ba", { vi: "Trước–sau", en: "Before–after" }], ["did", { vi: "Khác biệt kép", en: "DiD" }]], draw, "ba"); draw("ba"); };
+
+FIG.rd = (box) => { const c = C(), s = svgIn(box, "0 0 720 640"); const L = 70, R = 690, T0 = 50, B = 520, X = v => L + v / 100 * (R - L), Y = v => B - v / 100 * (B - T0);
+  tx(s, 10, 28, T({ vi: "Minh họa: kết quả theo biến chạy, ngưỡng c = 50", en: "Illustration: outcome against the running variable, cut-off c = 50" }), { "font-size": 18, fill: c.ink, "font-weight": 600 });
+  H.hgrid(s, Y, [0, 25, 50, 75, 100], L, R, v => ""); el("line", { x1: X(50), x2: X(50), y1: T0, y2: B, stroke: c.ink, "stroke-width": 2, "stroke-dasharray": "6 6" }, s);
+  let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  for (let i = 0; i < 160; i++) { const x = rnd() * 100, y = 20 + .45 * x + (x >= 50 ? 18 : 0) + (rnd() - .5) * 16; el("circle", { cx: X(x), cy: Y(y), r: 4.5, fill: x >= 50 ? c.ac : "#9a8f7c", opacity: .65 }, s); }
+  el("path", { d: `M${X(0)} ${Y(20)} L${X(50)} ${Y(42.5)}`, stroke: "#55606a", "stroke-width": 4 }, s); el("path", { d: `M${X(50)} ${Y(60.5)} L${X(100)} ${Y(83)}`, stroke: c.ac, "stroke-width": 4 }, s);
+  arrowDefs(s, "rdA", c.ok); el("path", { d: `M${X(50) + 18} ${Y(43.5)} L${X(50) + 18} ${Y(59.5)}`, stroke: c.ok, "stroke-width": 4, "marker-end": "url(#rdA)" }, s);
+  tx(s, X(50) + 30, Y(51) + 6, T({ vi: "tác động tại ngưỡng", en: "effect at the cut-off" }), { "font-size": 17, fill: c.ok, "font-weight": 700 });
+  tx(s, (L + R) / 2, B + 36, T({ vi: "biến chạy (điểm thi, tuổi, thu nhập…)", en: "running variable (test score, age, income…)" }), { "text-anchor": "middle", "font-size": 16, fill: c.ink3 });
+  tx(s, (L + R) / 2, B + 70, T({ vi: "Dữ liệu mô phỏng để minh họa.", en: "Simulated data for illustration." }), { "text-anchor": "middle", "font-size": 14, fill: c.ink3 }); };
+
+FIG.tree = (box, sc) => { const c = C(); const msg = sc.querySelector("[data-msg]");
+  const Q = [[{ vi: "Bốc thăm được chính sách?", en: "Can the policy be randomized?" }, { vi: "RCT", en: "RCT" }],
+    [{ vi: "Bốc thăm được lời mời tham gia?", en: "Can the invitation be randomized?" }, { vi: "Khuyến khích ngẫu nhiên", en: "Random encouragement" }],
+    [{ vi: "Chính sách xét theo một ngưỡng rõ?", en: "Is eligibility set by a clear threshold?" }, { vi: "Hồi quy gián đoạn", en: "Regression discontinuity" }],
+    [{ vi: "Có biến ngoại sinh đẩy việc tham gia?", en: "Is there an exogenous shifter of take-up?" }, { vi: "Biến công cụ", en: "Instrumental variables" }],
+    [{ vi: "Có dữ liệu trước và sau chính sách?", en: "Are there data before and after the policy?" }, { vi: "Nhiều đơn vị: khác biệt kép. Một đơn vị: đối chứng tổng hợp", en: "Many units: DiD. One unit: synthetic control" }]];
+  let step = 0, end = null; const s = svgIn(box, "0 0 720 640");
+  const draw = () => { clear(s);
+    Q.forEach((q, i) => { const y = 30 + i * 102, act = i === step && !end, done = i < step || (end && i <= step);
+      el("rect", { x: 20, y, width: 470, height: 80, rx: 12, fill: act ? c.ac : done ? c.acl : "#fff", stroke: c.ac, "stroke-width": 2, opacity: i > step && !end ? .45 : 1 }, s);
+      tx(s, 40, y + 47, `${i + 1}. ${T(q[0])}`, { "font-size": 19, fill: act ? "#fff" : c.ink, "font-weight": 700 });
+      if (act) { [["yes", T({ vi: "Có", en: "Yes" }), 520], ["no", T({ vi: "Không", en: "No" }), 610]].forEach(([k, lab, x]) => { const g = el("g", { class: "ix" }, s);
+          el("rect", { x, y: y + 16, width: 80, height: 48, rx: 24, fill: k === "yes" ? c.ok : "#55606a" }, g); tx(g, x + 40, y + 47, lab, { "text-anchor": "middle", "font-size": 18, fill: "#fff", "font-weight": 700 });
+          g.onclick = e => { e.stopPropagation(); if (k === "yes") end = T(q[1]); else if (step < 4) step++; else end = T({ vi: "Ghép cặp hoặc OLS, kèm phân tích độ nhạy", en: "Matching or OLS, with sensitivity analysis" }); draw(); }; }); } });
+    if (end) { el("rect", { x: 20, y: 545, width: 680, height: 80, rx: 12, fill: "#1d2328" }, s); tx(s, 40, 578, T({ vi: "Phương pháp gợi ý", en: "Suggested design" }), { "font-size": 15, fill: "#d9b25e", "font-weight": 700 }); tx(s, 40, 608, end, { "font-size": 19, fill: "#f1ede3", "font-weight": 600 });
+      const g = el("g", { class: "ix" }, s); el("rect", { x: 590, y: 560, width: 96, height: 44, rx: 22, fill: "#d9b25e" }, g); tx(g, 638, 588, T({ vi: "Làm lại", en: "Restart" }), { "text-anchor": "middle", "font-size": 16, fill: "#1d2328", "font-weight": 700 }); g.onclick = e => { e.stopPropagation(); step = 0; end = null; draw(); }; }
+    if (msg) msg.innerHTML = end ? T({ vi: "Mỗi lựa chọn kéo theo một giả định cần biện luận trong kế hoạch phân tích trước.", en: "Each choice brings an assumption to defend in the pre-analysis plan." }) : ""; };
+  draw(); };
+};
+
+</script>
+<script>
+/* QLY802 lecture deck engine. A deck file sets window.DECK and adds figures to FIG.
+   Every visible string is {vi:"…", en:"…"}; T() picks the active language. */
+(function(){
+"use strict";
+const D = window.DECK, FIG = window.FIG || {};
+/* ---------- language ---------- */
+let LANG = (function(){
+  const q = new URLSearchParams(location.search).get("lang");
+  if (q === "vi" || q === "en") return q;
+  try { const s = localStorage.getItem("lang"); if (s === "vi" || s === "en") return s; } catch(e){}
+  return "en";
+})();
+const T = x => x == null ? "" : (typeof x === "string" || typeof x === "number") ? String(x) : (x[LANG] != null ? x[LANG] : (x.en || x.vi || ""));
+const F = (v, d = 2) => { const s = Math.abs(v).toFixed(d); let [a, b] = s.split(".");
+  a = a.replace(/\B(?=(\d{3})+(?!\d))/g, LANG === "vi" ? "." : ",");
+  return (v < 0 ? "−" : "") + a + (b ? (LANG === "vi" ? "," : ".") + b : ""); };
+const SG = (v, d = 2) => (v > 0 ? "+" : "") + F(v, d);
+
+/* ---------- svg helpers ---------- */
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, at = {}, p) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (p) p.appendChild(e); return e; };
+const tx = (p, x, y, s, at = {}) => { const t = el("text", Object.assign({ x, y }, at), p); t.textContent = s; return t; };
+const clear = s => { while (s.firstChild) s.removeChild(s.firstChild); };
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const C = () => ({ ac: css("--ac"), acl: css("--ac-l"), ac2: css("--ac2"), ink: "#23272b", ink2: "#43484d", ink3: "#6b6f72",
+  grid: "rgba(35,39,43,.1)", ok: "#2f6b4f", no: "#a3392a", paper: "#f7f4ec", soft: "#c9c3b5" });
+const h = (tag, cls, html, p) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (p) p.appendChild(e); return e; };
+function svgIn(box, vb = "0 0 740 640") { const s = el("svg", { viewBox: vb, preserveAspectRatio: "xMidYMid meet" }); box.appendChild(s); return s; }
+function arrowDefs(s, id, col) { const df = el("defs", {}, s); const m = el("marker", { id, viewBox: "0 0 10 10", refX: 8, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto" }, df); el("path", { d: "M0 0 L10 5 L0 10z", fill: col }, m); }
+function vgrid(s, X, ticks, y1, y2, fmt, fs = 15) { const c = C(); ticks.forEach(v => { el("line", { x1: X(v), x2: X(v), y1, y2, stroke: v === 0 ? "rgba(35,39,43,.5)" : c.grid, "stroke-width": v === 0 ? 2 : 1 }, s); tx(s, X(v), y2 + 24, fmt(v), { "text-anchor": "middle", "font-size": fs, fill: c.ink3 }); }); }
+function hgrid(s, Y, ticks, x1, x2, fmt, fs = 15) { const c = C(); ticks.forEach(v => { el("line", { x1, x2, y1: Y(v), y2: Y(v), stroke: v === 0 ? "rgba(35,39,43,.5)" : c.grid, "stroke-width": v === 0 ? 2 : 1 }, s); tx(s, x1 - 10, Y(v) + 5, fmt(v), { "text-anchor": "end", "font-size": fs, fill: c.ink3 }); }); }
+const sigOf = (e, s) => { const t = Math.abs(e / s); return t >= 1.96 ? 2 : t >= 1.645 ? 1 : 0; };
+function halfDefs(s) { const c = C(); const df = el("defs", {}, s); const lg = el("linearGradient", { id: "halfA", x1: 0, x2: 1, y1: 0, y2: 0 }, df); el("stop", { offset: "50%", "stop-color": c.ac }, lg); el("stop", { offset: "50%", "stop-color": "#fff" }, lg); }
+
+/* Vertical bars. o: {title, items:[{lab, sub, v, col, tip, ghost}], lo, hi, ticks, fmt, y0, y1, x0, x1, valFmt} */
+function bars(s, o) {
+  const c = C(), x0 = o.x0 || 90, x1 = o.x1 || 720, T0 = o.y0 || 70, B = o.y1 || 460;
+  const Y = v => B - (v - o.lo) / (o.hi - o.lo) * (B - T0);
+  if (o.title) tx(s, 10, 30, o.title, { "font-size": 20, fill: c.ink, "font-weight": 600 });
+  hgrid(s, Y, o.ticks, x0, x1, o.fmt || (v => F(v, 0)));
+  const n = o.items.length, gw = (x1 - x0) / n, bw = Math.min(150, gw * .58);
+  o.items.forEach((it, i) => {
+    const x = x0 + gw * i + gw / 2, y0 = Y(Math.max(o.lo, 0)), yv = Y(it.v);
+    const g = el("g", it.tip ? { "data-tip": it.tip } : {}, s);
+    el("rect", { x: x - bw / 2, y: Math.min(y0, yv), width: bw, height: Math.max(2, Math.abs(yv - y0)), rx: 6,
+      fill: it.ghost ? "none" : (it.col || c.ac), stroke: it.ghost ? (it.col || c.ac) : "none", "stroke-width": 3, "stroke-dasharray": it.ghost ? "9 7" : "",
+      class: "fadein", style: `animation-delay:${.15 + i * .12}s` }, g);
+    tx(g, x, it.v >= 0 ? yv - 12 : yv + 28, (o.valFmt || (v => F(v, 2)))(it.v), { "text-anchor": "middle", "font-size": 22, "font-weight": 700, fill: c.ink });
+    tx(g, x, B + 34, it.lab, { "text-anchor": "middle", "font-size": 17.5, "font-weight": 600, fill: c.ink });
+    if (it.sub) tx(g, x, B + 56, it.sub, { "text-anchor": "middle", "font-size": 14.5, fill: c.ink3 });
+  });
+  return { Y };
+}
+/* Horizontal bars. o: {title, items:[{lab, v, col, tip, note}], lo, hi, ticks, fmt, L, R, T, rh} */
+function hbars(s, o) {
+  const c = C(), L = o.L || 280, R = o.R || 700, T0 = o.T || 70, rh = o.rh || 46;
+  const X = v => L + (v - o.lo) / (o.hi - o.lo) * (R - L), Bt = T0 + o.items.length * rh;
+  if (o.title) tx(s, 10, 30, o.title, { "font-size": 20, fill: c.ink, "font-weight": 600 });
+  vgrid(s, X, o.ticks, T0 - 8, Bt, o.fmt || (v => F(v, 0)));
+  if (o.ref != null) el("line", { x1: X(o.ref), x2: X(o.ref), y1: T0 - 8, y2: Bt, stroke: c.ac, "stroke-width": 2, "stroke-dasharray": "6 6" }, s);
+  o.items.forEach((it, i) => {
+    const y = T0 + i * rh + rh / 2, g = el("g", it.tip ? { "data-tip": it.tip } : {}, s);
+    el("rect", { x: 0, y: y - rh / 2, width: R + 30, height: rh, fill: i % 2 ? "rgba(35,39,43,.03)" : "transparent" }, g);
+    tx(g, L - 14, y + 6, it.lab, { "text-anchor": "end", "font-size": o.fs || 17, fill: c.ink, "font-weight": it.bold ? 700 : 400 });
+    const a = X(Math.max(o.lo, Math.min(0, it.v))), b = X(Math.max(0, it.v));
+    el("rect", { x: Math.min(X(0), X(it.v)), y: y - 13, width: Math.max(2, Math.abs(X(it.v) - X(0))), height: 26, rx: 4, fill: it.col || c.ac, class: "growx", style: `animation-delay:${.1 + i * .05}s` }, g);
+    tx(g, (it.v >= 0 ? X(it.v) + 8 : X(it.v) + 8), y + 6, (o.valFmt || (v => F(v, 2)))(it.v), { "text-anchor": "start", "font-size": 16, "font-weight": 700, fill: it.v >= 0 ? c.ink : "#fff" });
+  });
+  return { X, Bt };
+}
+/* Coefficient plot. rows: [label, est, se, tipExtra, colour] */
+function forest(s, rows, o) {
+  const c = C(), L = o.L || 320, R = o.R || 700, T0 = o.T || 64, rh = o.rh || 34, X = v => L + (v - o.lo) / (o.hi - o.lo) * (R - L), B = T0 + rows.length * rh;
+  halfDefs(s);
+  vgrid(s, X, o.ticks, T0 - 10, B, o.fmt || (v => F(v, 1)));
+  if (o.ref != null) el("line", { x1: X(o.ref), x2: X(o.ref), y1: T0 - 10, y2: B, stroke: c.ac, "stroke-width": 2, "stroke-dasharray": "6 6" }, s);
+  rows.forEach((r, i) => {
+    const y = T0 + i * rh + rh / 2, col = r[4] || c.ac, sig = r[2] ? sigOf(r[1], r[2]) : 2;
+    const g = el("g", { "data-tip": `<div class='tt'>${r[0]}</div>${T({ vi: "Hệ số", en: "Estimate" })} <b>${F(r[1], 3)}</b>${r[2] ? ` (${T({ vi: "sai số chuẩn", en: "s.e." })} ${F(r[2], 3)})` : ""}${r[3] ? "<br>" + r[3] : ""}` }, s);
+    el("rect", { x: 0, y: y - rh / 2, width: R + 30, height: rh, fill: i % 2 ? "rgba(35,39,43,.03)" : "transparent" }, g);
+    tx(g, L - 14, y + 6, r[0], { "text-anchor": "end", "font-size": o.fs || 16.5, fill: sig ? c.ink : c.ink3, "font-weight": sig === 2 ? 600 : 400 });
+    if (r[2]) { const a = Math.max(o.lo, r[1] - 1.96 * r[2]), b = Math.min(o.hi, r[1] + 1.96 * r[2]);
+      el("line", { x1: X(a), x2: X(b), y1: y, y2: y, stroke: col, "stroke-width": 4, "stroke-linecap": "round", opacity: sig ? 1 : .5, class: "growx", style: `animation-delay:${.1 + i * .04}s` }, g); }
+    el("circle", { cx: X(Math.max(o.lo, Math.min(o.hi, r[1]))), cy: y, r: 8, fill: sig === 2 ? col : sig === 1 ? "url(#halfA)" : "#fff", stroke: col, "stroke-width": 3 }, g);
+  });
+  return { X, B };
+}
+function seg(box, items, on, init, cls = "") {
+  const sg = h("div", "seg ix " + cls, null, box);
+  items.forEach(([k, lab]) => { const b = h("button", k === init ? "on" : "", T(lab), sg); b.onclick = e => { e.stopPropagation(); sg.querySelectorAll("button").forEach(x => x.classList.remove("on")); b.classList.add("on"); on(k); }; });
+  return sg;
+}
+window.H = { T, F, SG, el, tx, clear, C, h, svgIn, arrowDefs, vgrid, hgrid, bars, hbars, forest, seg, sigOf, halfDefs, get lang() { return LANG; } };
+
+if (window.FIGINIT) window.FIGINIT();
+/* ---------- stage ---------- */
+document.documentElement.style.setProperty("--ac", D.accent);
+document.documentElement.style.setProperty("--ac-l", D.accentL);
+document.documentElement.style.setProperty("--ac-xl", D.accentXL);
+document.documentElement.style.setProperty("--ac2", D.accent2);
+const stage = document.getElementById("stage");
+function fit() { const s = Math.min(innerWidth / 1600, innerHeight / 900); stage.style.transform = `translate(-50%,-50%) scale(${s})`; }
+fit(); addEventListener("resize", fit);
+const SKY = { paper: "radial-gradient(120% 90% at 30% 10%,#faf8f1 0%,#f4f0e5 55%,#ebe5d5 100%)", paper2: "radial-gradient(120% 90% at 70% 0%,#f8f5ec 0%,#f0ebde 60%,#e6dfcc 100%)",
+  dark: "radial-gradient(110% 90% at 25% 15%,#2c353d 0%,#1d2328 55%,#13171a 100%)" };
+let skyTop = "A";
+function setSky(n) { const a = document.getElementById("skyA"), b = document.getElementById("skyB"), nx = skyTop === "A" ? b : a, cu = skyTop === "A" ? a : b;
+  nx.style.background = SKY[n]; nx.style.opacity = 1; cu.style.opacity = 0; skyTop = skyTop === "A" ? "B" : "A"; document.body.classList.toggle("night", n === "dark"); }
+const tip = document.getElementById("tip");
+document.addEventListener("mousemove", e => { const t = e.target.closest && e.target.closest("[data-tip]");
+  if (t && t.closest(".scene.active")) { tip.innerHTML = t.dataset.tip; tip.classList.add("show"); let x = e.clientX + 18, y = e.clientY + 18;
+    if (x + tip.offsetWidth > innerWidth - 12) x = e.clientX - tip.offsetWidth - 18; if (y + tip.offsetHeight > innerHeight - 12) y = e.clientY - tip.offsetHeight - 18;
+    tip.style.left = x + "px"; tip.style.top = y + "px"; } else tip.classList.remove("show"); });
+
+/* ---------- slide renderers ---------- */
+const pts = (arr, cls = "", d = 3) => arr && arr.length ? `<ul class="pts ${cls} rv d${d}">${arr.map(p => `<li>${T(p)}</li>`).join("")}</ul>` : "";
+const head = (s, d = 1) => `${s.kick ? `<div class="kick rv d${d}">${T(s.kick)}</div>` : ""}${s.h ? `<h2 class="rv d${d + 1}" ${s.hs ? `style="font-size:${s.hs}px"` : ""}>${T(s.h)}</h2>` : ""}`;
+const srcLine = s => s.src ? `<div class="src">${T(s.src)}</div>` : "";
+function cellHTML(c) { if (c == null) return ""; if (typeof c === "object" && !Array.isArray(c) && (c.vi != null || c.en != null)) return T(c); return String(c); }
+function tableHTML(s, cls = "") {
+  return `<table class="t ${s.tcls || ""} ${cls}">${s.cols ? `<tr>${s.cols.map(c => `<th>${T(c)}</th>`).join("")}</tr>` : ""}${s.rows.map((r, i) =>
+    `<tr class="${(s.hl || []).includes(i) ? "hl" : ""}">${r.map((c, j) => `<td class="${(s.numCols || []).includes(j) ? "num" : ""}">${cellHTML(c)}</td>`).join("")}</tr>`).join("")}</table>`;
+}
+const R = {
+  title(s) { return `<div class="L" style="top:150px">
+      <div class="chip rv d1">QLY802 · ${T({ vi: "Đánh giá tác động chính sách", en: "Policy Impact Evaluation" })}</div>
+      <div style="display:flex;gap:56px;align-items:flex-end;margin-top:38px"><div class="title-num rv d2">${String(D.n).padStart(2, "0")}</div>
+      <div><div class="kick rv d2">${T({ vi: "Buổi", en: "Session" })} ${D.n}</div><h1 class="rv d3" style="margin-top:14px;max-width:1000px">${T(D.title)}</h1></div></div>
+      <p class="lead rv d4" style="margin-top:40px;max-width:1080px">${T(D.lead)}</p>
+      <div class="meta rv d5" style="margin-top:34px">${T({ vi: "TS. Đỗ Ngọc Kiên (giảng viên) · Bùi Đức Thịnh (trợ giảng) · Trường Kinh tế và Quản lý công, Trường Đại học Ngoại thương", en: "Dr. Do Ngoc Kien (lecturer) · Bui Duc Thinh (teaching assistant) · School of Economics and Public Management, Foreign Trade University" })}</div>
+      <div class="meta rv d5" style="font-size:16px">${T({ vi: "Bản rút gọn từ slide bài giảng gốc. Bấm, dùng phím ← → hoặc F để toàn màn hình.", en: "Condensed from the original lecture slides. Click, use ← → or press F for full screen." })}</div></div>`; },
+  sec(s) { return `<div class="L" style="top:300px"><div class="kick rv d1">${T(s.kick)}</div><h1 class="rv d2" style="margin-top:20px;font-size:76px;max-width:1200px">${T(s.h)}</h1>${s.lead ? `<p class="lead rv d3" style="margin-top:26px;max-width:1050px">${T(s.lead)}</p>` : ""}</div>`; },
+  text(s) {
+    if (!s.fig && !s.table) return `<div class="L">${head(s)}${s.lead ? `<p class="lead rv d3" style="margin-top:18px">${T(s.lead)}</p>` : ""}${pts(s.pts, s.small ? "sm" : "")}${s.note ? `<div class="note rv d4">${T(s.note)}</div>` : ""}</div>${srcLine(s)}`;
+    const right = s.fig ? `<div class="card colR rv d3" data-fig="${s.fig}"></div>` : `<div class="colR rv d3" style="padding:0;height:auto">${tableHTML(s, "sm")}</div>`;
+    return `<div class="colL">${head(s)}${s.lead ? `<p class="lead rv d3" style="margin-top:16px;font-size:22px">${T(s.lead)}</p>` : ""}${pts(s.pts, "sm")}${s.note ? `<div class="note rv d4" style="font-size:18.5px">${T(s.note)}</div>` : ""}<div class="msg rv d4" data-msg></div></div>${right}${srcLine(s)}`; },
+  table(s) { return `<div class="L">${head(s)}<div class="rv d3">${tableHTML(s)}</div>${pts(s.pts, "sm", 4)}${s.note ? `<div class="note rv d4">${T(s.note)}</div>` : ""}</div>${srcLine(s)}`; },
+  fig(s) { return `<div class="L">${head(s)}</div><div class="card rv d3" data-fig="${s.fig}" style="position:absolute;left:120px;top:${s.top || 250}px;width:1360px;height:${s.hgt || 560}px;padding:16px"></div>${srcLine(s)}`; },
+  poll(s) { return `<div class="colL" style="width:640px">${head(s)}<p class="lead rv d3" style="margin-top:18px;font-size:22px">${T(s.q)}</p>
+      <button class="btn ix rv d5" data-reveal>${T({ vi: "Xem đáp án", en: "Show the answer" })}</button></div>
+      <div style="position:absolute;left:820px;top:120px;width:660px"><div class="opts rv d3" data-ans="${s.ans}">${s.opts.map(o => `<div class="opt ix" data-k="${o[0]}"><span class="k">${o[0]}</span><span>${T(o[1])}</span></div>`).join("")}</div>
+      <div class="reveal" data-revtxt style="display:none">${T(s.reveal)}</div></div>`; },
+  code(s) { return `<div class="L">${head(s)}</div><pre class="code rv d3" style="position:absolute;left:120px;top:230px;width:${s.cw || 880}px">${s.code}</pre>
+      <div style="position:absolute;left:${120 + (s.cw || 880) + 34}px;top:230px;width:${1360 - (s.cw || 880) - 34}px">${pts(s.pts, "sm")}</div>${srcLine(s)}`; },
+  take(s) { return `<div class="L" style="top:110px">${head(s)}<ol class="tk rv d3">${s.items.map(i => `<li>${T(i)}</li>`).join("")}</ol></div>`; },
+  end(s) { return `<div class="L" style="top:240px"><div class="kick rv d1">${T(s.kick)}</div><h1 class="rv d2" style="margin-top:22px;font-size:60px;line-height:1.2;max-width:1200px">${T(s.h)}</h1>${s.lead ? `<p class="lead rv d3" style="margin-top:28px;max-width:1080px">${T(s.lead)}</p>` : ""}
+      ${s.links ? `<div class="rv d4" style="margin-top:36px;display:flex;gap:14px;flex-wrap:wrap">${s.links.map(l => `<a class="btn ix" style="text-decoration:none;background:var(--ac2);color:#1d2328" href="${T(l[0])}">${T(l[1])}</a>`).join("")}</div>` : ""}</div>`; }
+};
+
+/* ---------- build ---------- */
+const scenes = [];
+let cur = -1;
+function build() {
+  clear(stage); scenes.length = 0;
+  document.documentElement.lang = LANG;
+  document.title = `${T({ vi: "Buổi", en: "Session" })} ${D.n} · ${T(D.title)} · QLY802`;
+  D.slides.forEach((s, i) => {
+    const sc = h("section", "scene" + (s.dark ? " dark" : ""), R[s.type](s), stage);
+    sc.dataset.sky = s.dark ? "dark" : (s.sky || (i % 2 ? "paper2" : "paper"));
+    sc.dataset.chap = T(s.chap || "");
+    sc._s = s; scenes.push(sc);
+    const rb = sc.querySelector("[data-reveal]");
+    if (rb) { const opts = sc.querySelector(".opts"), rt = sc.querySelector("[data-revtxt]");
+      sc.querySelectorAll(".opt").forEach(o => o.onclick = e => { e.stopPropagation(); sc.querySelectorAll(".opt").forEach(x => x.classList.remove("pick")); o.classList.add("pick"); });
+      rb.onclick = e => { e.stopPropagation(); const on = !opts.classList.contains("shown"); opts.classList.toggle("shown", on);
+        sc.querySelectorAll(".opt").forEach(o => o.classList.toggle("right", o.dataset.k === opts.dataset.ans)); rt.style.display = on ? "" : "none";
+        rb.textContent = on ? T({ vi: "Ẩn đáp án", en: "Hide the answer" }) : T({ vi: "Xem đáp án", en: "Show the answer" }); }; }
+  });
+  const nav = document.getElementById("nav"); clear(nav);
+  scenes.forEach((sc, i) => { const b = h("button", "", null, nav); b.title = sc.dataset.chap || ""; b.onclick = e => { e.stopPropagation(); go(i, true); }; });
+  document.querySelectorAll("#lang button").forEach(b => b.classList.toggle("on", b.dataset.l === LANG));
+  document.getElementById("hint").textContent = T({ vi: "Bấm · ← → · F toàn màn hình", en: "Click · ← → · F full screen" });
+  const bk = document.getElementById("back"); bk.textContent = T({ vi: "← Trang Giảng dạy", en: "← Teaching page" });
+}
+function mountFig(sc) {
+  sc.querySelectorAll("[data-fig]").forEach(box => { clear(box); const f = FIG[box.dataset.fig];
+    if (f) try { f(box, sc, sc._s.args || {}); } catch (err) { console.error(err); } });
+}
+function go(i, force) {
+  if (i < 0 || i >= scenes.length || (i === cur && !force)) return;
+  if (cur >= 0 && scenes[cur]) scenes[cur].classList.remove("active");
+  cur = i; const sc = scenes[i]; sc.classList.add("active"); setSky(sc.dataset.sky);
+  document.querySelector("#hud .s").textContent = sc.dataset.chap;
+  document.getElementById("pg").textContent = `${i + 1} / ${scenes.length}`;
+  [...document.getElementById("nav").children].forEach((b, j) => b.classList.toggle("on", j === i));
+  const op = sc.querySelector(".opts"); if (op) { op.classList.remove("shown"); sc.querySelectorAll(".opt").forEach(o => o.classList.remove("pick", "right")); const rt = sc.querySelector("[data-revtxt]"); if (rt) rt.style.display = "none"; const rb = sc.querySelector("[data-reveal]"); if (rb) rb.textContent = T({ vi: "Xem đáp án", en: "Show the answer" }); }
+  mountFig(sc); tip.classList.remove("show");
+  history.replaceState(null, "", `?lang=${LANG}#${i + 1}`);
+}
+function setLang(l) { if (l === LANG) return; LANG = l; try { localStorage.setItem("lang", l); } catch (e) {} const k = cur; build(); cur = -1; go(k, true); }
+document.querySelectorAll("#lang button").forEach(b => b.onclick = e => { e.stopPropagation(); setLang(b.dataset.l); });
+document.querySelector("#hud .c").textContent = `QLY802 · ${String(D.n).padStart(2, "0")}`;
+document.addEventListener("click", e => { if (e.target.closest(".ix,#nav,button,a,input,label,[data-tip],#lang")) return; go(cur + 1); });
+document.addEventListener("contextmenu", e => { e.preventDefault(); go(cur - 1); });
+document.addEventListener("keydown", e => {
+  if (e.target.closest && e.target.closest("input")) return;
+  if (["ArrowRight", "PageDown", " ", "Enter"].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+  if (["ArrowLeft", "PageUp", "Backspace"].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+  if (e.key === "f" || e.key === "F") { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (err) {} }
+  if (e.key === "l" || e.key === "L") setLang(LANG === "vi" ? "en" : "vi");
+  if (e.key === "Home") go(0); if (e.key === "End") go(scenes.length - 1);
+});
+build();
+go(Math.max(0, Math.min(scenes.length - 1, (parseInt(location.hash.slice(1)) || 1) - 1)), true);
+})();
+
+</script>
+</body>
+</html>

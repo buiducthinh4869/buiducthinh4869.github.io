@@ -1,0 +1,549 @@
+548 22745
+0 Chia lớp theo năng lực: ai được, ai mất? · Duflo, Dupas & Kremer (2011) · Ví dụ RCT
+1 Mở đầu
+2 Click · ← → · F toàn màn hình
+3 Suy diễn nhân quả · Ví dụ về RCT
+4 Chia lớp theo năng lực:
+5 ai được, ai mất?
+6 121 trường tiểu học · ~10.000 học sinh lớp 1 · 18 tháng can thiệp + 1 năm theo dõi
+7 Thử đặt mình vào vị trí hiệu trưởng
+8 90 học sinh lớp 1.
+9 Thêm
+10 một giáo viên
+11 Chia lớp thế nào?
+12 Mỗi chấm là một học sinh, màu càng đậm thì điểm đầu vào càng cao. Bấm để thử hai cách chia và nhìn xem
+13 bạn học
+14 của mỗi em thay đổi ra sao.
+15 Chia ngẫu nhiên
+16 Chia theo điểm đầu vào
+17 Bối cảnh
+18 Lớp học đông, học sinh
+19 rất khác nhau
+20 Kenya bỏ học phí tiểu học, số học sinh tăng mạnh. Nhiều em là thế hệ đầu tiên đi học, chưa qua mẫu giáo. Một chương trình trình độ quốc gia duy nhất, một kỳ thi hết cấp ở lớp 8.
+21 Sĩ số lớp 1
+22 Trung bình 91 (nhóm không chia) và 89 (nhóm chia lớp) vào tháng 3/2005, trước khi chương trình bắt đầu.
+23 Bảng I, Panel B
+24 học sinh mỗi lớp 1 trước chương trình
+25 Giáo viên công chức
+26 Trong các lần kiểm tra đột xuất ở trường không chia lớp, chỉ 45% số lần giáo viên công chức đang ở trong lớp và giảng dạy.
+27 Bảng VI, cột 4
+28 khả năng bắt gặp giáo viên công chức
+29 đang dạy
+30 khi đến kiểm tra đột xuất
+31 Động cơ “dạy nhóm đầu”
+32 Thưởng phạt của trường và giáo viên gắn với điểm thi hết cấp lớp 8. Nhiều em lưu ban hoặc bỏ học trước khi thi, nên giáo viên có động cơ tập trung vào học sinh giỏi.
+33 → Trong mô hình: hàm thưởng
+34 lồi
+35 theo điểm.
+36 Lớp 8
+37 kỳ thi duy nhất quyết định thưởng phạt → động cơ dạy
+38 nhóm đầu
+39 Tài trợ bởi Ngân hàng Thế giới, ICS Africa cấp kinh phí cho 140 trường thuê thêm một giáo viên lớp 1 theo hợp đồng từ tháng 5/2005. Thí nghiệm chia lớp được lồng vào chương trình này.
+40 Mục II.B
+41 trường nhận kinh phí thuê thêm một
+42 giáo viên hợp đồng
+43 (chương trình ETP)
+44 Nguồn: Duflo, Dupas & Kremer (2011), Mục II.A–B, Bảng I và Bảng VI. Rê chuột lên từng thẻ để xem chi tiết.
+45 Câu hỏi nghiên cứu
+46 Chia lớp có làm hại
+47 học sinh yếu
+48 Câu hỏi chính
+49 Chia học sinh vào lớp theo trình độ ban đầu (
+50 ) tác động thế nào đến kết quả học tập của học sinh ở
+51 từng mức
+52 năng lực, và qua
+53 kênh nào
+54 Lý thuyết không cho đáp án chắc chắn. Hai kênh kéo ngược chiều nhau. Bấm để xem dự đoán thay đổi ra sao.
+55 Chỉ có kênh bạn học
+56 Thêm kênh giáo viên
+57 Bài toán nhận dạng
+58 Trường
+59 tự chọn
+60 chia lớp
+61 là trường khác biệt
+62 So sánh trường có chia lớp với trường không chia sẽ lẫn tác động thật với khác biệt sẵn có giữa các trường. Văn liệu ở Mỹ trước đó gặp đúng vấn đề này (
+63 Kết luận rằng “đồng thuận” chia lớp lợi cho học sinh giỏi, hại học sinh yếu chủ yếu dựa trên so sánh không hợp lệ giữa các lớp khác nhau.
+64 Ở Anh, kiểm soát điểm đầu vào vẫn không đủ loại bỏ thiên lệch chọn lọc khi so sánh trường chọn lọc và trường phổ thông.
+65 ← tác động thật
+66 ← thiên lệch chọn lọc
+67 Dữ liệu quan sát
+68 Phân bổ ngẫu nhiên
+69 Số liệu trong hình là minh hoạ để giải thích ý tưởng, không lấy từ paper.
+70 Một mô hình gọn
+71 Điểm cuối kỳ
+72 Kết quả học tập của học sinh i sau can thiệp.
+73 Điểm đầu vào
+74 Trình độ ban đầu của chính học sinh.
+75 Hiệu ứng bạn học trực tiếp
+76 f(·) tăng theo điểm trung bình của bạn cùng lớp: học hỏi lẫn nhau, giúp đỡ nhau.
+77 Kênh 1
+78 Nỗ lực của giáo viên
+79 g(e) tăng và lõm theo nỗ lực e: có mặt ở trường, vào lớp dạy. Chi phí nỗ lực tăng vọt khi gần mức trần ē.
+80 Kênh 2a
+81 Độ khớp với trình độ giảng dạy
+82 h(·) giảm theo khoảng cách giữa trình độ của học sinh và mức giáo viên nhắm tới x*. Bằng 0 nếu khoảng cách vượt θ: học sinh không theo kịp hoặc đã biết hết.
+83 Kênh 2b
+84 Nhiễu
+85 Các yếu tố ngẫu nhiên khác.
+86 Giáo viên chọn e và x* để tối đa hoá phần thưởng P(điểm) trừ chi phí nỗ lực. Hình dạng của P quyết định x* nằm ở đâu.
+87 Hàm thưởng của giáo viên
+88 Lồi
+89 Tuyến tính
+90 Lõm
+91 Cách xếp lớp
+92 Không chia
+93 Chia lớp
+94 Từ lý thuyết tới kiểm định
+95 Bốn câu chuyện,
+96 bốn phép thử
+97 Nếu thế giới là…
+98 …thì dữ liệu phải cho thấy
+99 Phép thử trong paper
+100 Kết luận
+101 A. Chỉ có hiệu ứng bạn học trực tiếp
+102 hại
+103 nửa dưới,
+104 lợi
+105 nửa trên
+106 (Mệnh đề 1)
+107 So sánh trường chia / không chia, theo từng nhóm điểm đầu vào
+108 B. Chỉ có kênh giáo viên
+109 Bạn học giỏi hơn: lợi nhóm đỉnh,
+110 nhóm giữa,
+111 không
+112 tác động nhóm đáy
+113 (MĐ 3)
+114 Biến thiên ngẫu nhiên của bạn học trong trường
+115 C. Thưởng tuyến tính
+116 Học sinh trung vị học
+117 tốt hơn
+118 nếu vào lớp trên
+119 (MĐ 7)
+120 Gián đoạn hồi quy (RD) tại trung vị trong trường chia lớp
+121 D. Thưởng lõm
+122 Giáo viên lớp dưới nỗ lực
+123 nhiều hơn
+124 giáo viên lớp trên
+125 (MĐ 6)
+126 Kiểm tra đột xuất: giáo viên có mặt và đang dạy
+127 Cách dùng RCT ở đây đáng chú ý: không chỉ ước lượng
+128 một
+129 con số tác động trung bình, mà dùng nhiều nhánh của thí nghiệm để
+130 loại trừ
+131 lần lượt từng cơ chế.
+132 Thiết kế
+133 Ba lớp
+134 ngẫu nhiên hoá
+135 Nhánh chia lớp
+136 Nhánh không chia
+137 Bước ngẫu nhiên
+138 Rê chuột lên từng ô để xem chi tiết. Phân tầng: việc chọn trường chia lớp được phân tầng theo số lớp 1 ban đầu (1 lớp / ≥2 lớp). Mục II.B và chú thích 5–6.
+139 Hình II trong paper
+140 Một
+141 bước nhảy
+142 ở trung vị
+143 Ở trường không chia, bạn học của mọi em đều trung bình như nhau. Ở trường chia lớp, em đứng ngay dưới trung vị và em ngay trên trung vị có bạn học
+144 khác hẳn nhau
+145 : chênh khoảng 1,6 độ lệch chuẩn điểm đầu vào.
+146 Hai nguồn biến thiên dùng sau này
+147 Lớn, gián đoạn
+148 trong trường chia lớp → RD tại trung vị.
+149 Nhỏ, ngẫu nhiên
+150 trong trường không chia (hai lớp chênh trung bình 0,17 SD) → ước lượng hiệu ứng bạn học.
+151 Điểm được đọc xấp xỉ từ Hình II của paper. Trục tung: điểm đầu vào chuẩn hoá trung bình của bạn cùng lớp; trục hoành: nhóm 20-phân vị điểm đầu vào của chính học sinh.
+152 Dữ liệu
+153 18 tháng can thiệp,
+154 thêm một năm
+155 theo dõi
+156 học sinh có điểm cuối kỳ (60 em/trường, chọn mẫu phân tầng theo điểm đầu vào)
+157 Chấm mù
+158 đề toán và đọc viết chuẩn hoá, do điều tra viên tổ chức thi và chấm
+159 tỉ lệ hao hụt mẫu ở lần thi cuối kỳ và lần theo dõi dài hạn
+160 điểm được chuẩn hoá theo nhóm không chia lớp → hệ số đọc theo đơn vị độ lệch chuẩn
+161 Ngẫu nhiên hoá có thành công?
+162 Hai nhóm trường
+163 giống nhau
+164 trước can thiệp
+165 Không đặc điểm nào khác biệt có ý nghĩa thống kê. Đây là bằng chứng (không phải chứng minh) rằng nhóm không chia lớp là phản thực tế đáng tin của nhóm chia lớp.
+166 Trong trường không chia, hai lớp cũng gần như y hệt: điểm đầu vào trung bình 0,003 và 0,002 (p = 0,94).
+167 Nguồn: Bảng I, Panel A–C. Thanh p-value: vạch đỏ ở 0,10. Rê chuột lên từng dòng.
+168 Thực tế hiện trường
+169 Phân tích theo
+170 phân bổ ban đầu
+171 Có lúc giáo viên vắng nên hai lớp bị gộp, có em ngồi nhầm lớp, có em không đến thi. Paper luôn dùng lớp
+172 được phân ban đầu
+173 , bất kể em thực sự học ở đâu. Đó là ước lượng
+174 ý định can thiệp
+175 Vì sao ITT?
+176 Việc gộp lớp phụ thuộc nỗ lực giáo viên, mà nỗ lực lại là một
+177 kết quả
+178 của can thiệp. Phân tích theo lớp thực học sẽ đưa thiên lệch chọn lọc quay trở lại.
+179 Hai lớp bị gộp
+180 Trung bình qua 5 lần kiểm tra đột xuất: 14,4% ở trường không chia, 9,7% ở trường chia lớp.
+181 số lần hai lớp bị gộp: không chia · chia lớp
+182 Đúng lớp được phân
+183 Khi hai lớp không bị gộp: 92% học sinh ở trường không chia và 96% ở trường chia lớp ngồi đúng lớp được phân. Phụ huynh xin chuyển lớp chỉ vài trường hợp.
+184 học sinh ngồi đúng lớp được phân (khi không gộp)
+185 Hao hụt mẫu (Bảng A1)
+186 Hệ số của “trường chia lớp” trong hồi quy tỉ lệ hao hụt: 0,014 (SE 0,022). Riêng học sinh nữ ở trường chia lớp ít bỏ thi hơn (−0,044**).
+187 → Cần lưu ý khi đọc kết quả theo giới.
+188 chênh lệch hao hụt giữa hai nhánh (SE 0,022): không khác biệt
+189 Lưu ban lớp 1
+190 23% ở trường không chia, 21% ở trường chia lớp (p = 0,17). Em lưu ban chỉ tham gia năm đầu.
+191 học sinh lưu ban lớp 1 (p = 0,17)
+192 ITT trả lời câu hỏi gì?
+193 Tác động của
+194 chính sách
+195 chia lớp như nó được thực hiện ngoài đời, kể cả khi lớp bị gộp hay giáo viên vắng. Đây thường chính là con số nhà hoạch định chính sách cần. Vì tuân thủ rất cao (96%), ITT ở đây cũng gần với tác động của việc thực sự được học trong lớp đã chia.
+196 Nguồn: Mục II.B–C và Bảng phụ lục A1. Rê chuột lên các thẻ.
+197 Chiến lược ước lượng
+198 Hồi quy đơn giản, vì
+199 thiết kế
+200 đã làm phần khó
+201 (E1) Tác động trung bình
+202 β: tác động của chia lớp
+203 = 1 nếu trường j được chọn chia lớp. Vì T được phân ngẫu nhiên nên β là ước lượng nhân quả (ITT).
+204 Biến kiểm soát
+205 Điểm đầu vào (phân vị), nửa dưới, giới tính, tuổi, giáo viên hợp đồng. Không cần để bảo đảm không thiên lệch, chỉ giúp tăng độ chính xác.
+206 (E2) Khác biệt theo nửa phân phối
+207 δ: khác biệt cho nửa dưới
+208 = 1 nếu học sinh thuộc nửa dưới điểm đầu vào của trường. Tác động lên nửa dưới = β + δ.
+209 (E3) Bạn học, trong trường không chia
+210 Hiệu ứng bạn học
+211 : điểm đầu vào trung bình của các bạn cùng lớp (trừ chính em). Học sinh được chia lớp ngẫu nhiên nên biến này ngoại sinh khi có hiệu ứng cố định trường.
+212 (E5) RD tại trung vị, trong trường chia lớp
+213 Tác động của việc vào lớp dưới
+214 So sánh em ngay dưới và ngay trên trung vị. Đa thức theo phân vị P
+215 kiểm soát quan hệ trơn giữa điểm đầu vào và điểm cuối kỳ.
+216 Sai số chuẩn
+217 Cụm theo
+218 trường
+219 , vì trường là đơn vị được ngẫu nhiên hoá. 121 cụm.
+220 Biến kết quả
+221 Tổng điểm, toán, đọc viết; chuẩn hoá theo nhóm không chia lớp.
+222 Lưu ý
+223 Điểm đầu vào là điểm thi của từng trường, không so được giữa các trường → chuẩn hoá trong trường.
+224 Kết quả 1
+225 Chia lớp nâng điểm
+226 cả nửa dưới
+227 Sau 18 tháng, học sinh trường chia lớp cao hơn 0,14 SD (0,18 SD khi có biến kiểm soát). Nửa dưới
+228 không bị thiệt
+229 : tăng 0,16 SD. Tác động
+230 vẫn còn
+231 một năm sau khi thôi chia lớp.
+232 Sau 18 tháng
+233 Một năm sau khi kết thúc
+234 So sánh: giảm sĩ số lớp đơn thuần (cùng bối cảnh) chỉ tăng 0,09 SD, không có ý nghĩa thống kê, và
+235 biến mất
+236 sau một năm.
+237 Nguồn: Bảng II, cột 1–4 (tổng điểm). Thanh lỗi = khoảng tin cậy 95%; với nửa dưới, sai số chuẩn được suy từ thống kê F / p-value báo cáo trong bảng.
+238 Hình III trong paper
+239 Đường của trường chia lớp nằm
+240 trên
+241 gần như suốt phân phối
+242 Không thấy dấu hiệu học sinh yếu bị thiệt. Và trong trường chia lớp, đường cong
+243 liền mạch
+244 tại phân vị 50, dù bạn học hai bên ngưỡng khác nhau rất xa.
+245 Rê chuột trên biểu đồ để đọc chênh lệch ở từng phân vị.
+246 Đường khớp đa thức bậc 2 ước lượng riêng hai phía ngưỡng 50, đọc xấp xỉ từ Hình III; các chấm trung bình cục bộ của paper không vẽ lại. Trục tung: điểm cuối kỳ (SD).
+247 Kết quả 3 · Bảng V
+248 Vào lớp dưới hay lớp trên:
+249 không khác
+250 Với em ở sát trung vị, vào lớp dưới làm điểm trung bình của bạn học (cuối kỳ) thấp hơn khoảng 0,74 SD, nhưng điểm của chính em gần như không đổi.
+251 Ước lượng IV
+252 Tác động của +1 SD điểm bạn học lên em ở trung vị:
+253 . Loại trừ được các tác động lớn.
+254 → Bác bỏ trường hợp
+255 thưởng tuyến tính
+256 (dự đoán em trung vị lợi hơn ở lớp trên).
+257 Thiết kế RD “thuận lợi bất thường”: 60 trường = 60 ngưỡng khác nhau, nên kết quả bền với phi tuyến trong quan hệ điểm đầu vào – cuối kỳ. Cột 6–7 chỉ dùng một cặp học sinh kẹp trung vị ở mỗi trường.
+258 Kết quả 4 · Bảng IV
+259 Bạn học giỏi hơn giúp ích, nhưng
+260 không đều
+261 Dùng biến thiên ngẫu nhiên giữa hai lớp ở 61 trường không chia: bạn học có điểm đầu vào cao hơn giúp nhóm đỉnh rất nhiều, nhóm đáy khá nhiều, còn nhóm giữa
+262 Đúng mẫu hình của Mệnh đề 3
+263 khi có
+264 hiệu ứng bạn học trực tiếp: lớp giỏi hơn kéo x* lên, nhóm giữa xa x* hơn (thiệt) nhưng được bạn giỏi (lợi), hai lực triệt tiêu.
+265 → Bác bỏ trường hợp “chỉ có kênh giáo viên”.
+266 Nguồn: Bảng IV, Panel A (dạng rút gọn, có hiệu ứng cố định trường). Hệ số của điểm đầu vào trung bình của bạn cùng lớp; thanh lỗi = KTC 95%.
+267 Cơ chế · Bảng VI & III
+268 chăm hơn
+269 khi dạy lớp giỏi
+270 Giáo viên công chức được phân vào lớp trên có mặt trên lớp và giảng dạy nhiều hơn 11 điểm %, tức tăng ~25% thời gian dạy. Phân vào lớp dưới thì không đổi. Giáo viên hợp đồng vốn đã nỗ lực cao, không đổi.
+271 Nỗ lực giáo viên
+272 Điểm học sinh
+273 Cơ chế · Bảng VII (toán)
+274 Lớp dưới tiến bộ ở bài
+275 dễ
+276 , lớp trên ở bài
+277 khó
+278 Phù hợp với việc giáo viên điều chỉnh nội dung theo trình độ lớp: lớp dưới củng cố kỹ năng cơ bản, lớp trên đi nhanh hơn.
+279 Kiểm định χ² cho hệ số tương tác ở bài dễ = bài khó:
+280 Nhưng tác giả cũng thừa nhận cách giải thích khác: học sinh yếu chưa nắm bài dễ nên chương trình nào cũng sẽ giúp ở bài dễ trước. Với văn bản đọc viết không có mẫu hình rõ.
+281 Đơn vị: điểm thô (tối đa 6 điểm mỗi mức). Mức 1: cộng/trừ số 1 chữ số. Mức 2: cộng/trừ số 2 chữ số, nhân 1 chữ số. Mức 3: cộng/trừ số 3 chữ số.
+282 Ghép các mảnh lại
+283 Loại trừ dần, còn lại
+284 một câu chuyện
+285 Trường hợp
+286 Bằng chứng
+287 Nửa dưới cũng được lợi từ chia lớp (Kết quả 1–2)
+288 Bạn học giỏi hơn giúp cả nhóm đáy trong trường không chia (Kết quả 4)
+289 Em ở trung vị như nhau dù vào lớp nào (Kết quả 3, RD)
+290 Giáo viên nỗ lực hơn ở lớp
+291 , không phải lớp dưới (Cơ chế 1)
+292 Câu chuyện phù hợp với dữ liệu
+293 Bạn học tác động
+294 cả trực tiếp lẫn gián tiếp
+295 qua giáo viên, và giáo viên có thưởng
+296 nên mặc định dạy nhóm đầu. Chia lớp giúp học sinh giỏi nhờ bạn giỏi và giáo viên chăm hơn, giúp học sinh yếu nhờ được dạy
+297 đúng trình độ
+298 Hàm ý
+299 Dạy
+300 có thể quan trọng hơn bạn học
+301 Gần như không tốn thêm nguồn lực
+302 Cùng số giáo viên, cùng sĩ số. Chỉ thay đổi cách xếp học sinh mà tác động tương đương việc có giáo viên hợp đồng (0,18 SD).
+303 Ở nước đang phát triển, học sinh rất đa dạng
+304 Chương trình học và động cơ giáo viên nghiêng về nhóm đầu. Kết quả cùng hướng với chương trình dạy kèm và học bằng máy tính ở Ấn Độ (Banerjee và cộng sự, 2007): hiệu quả vì học sinh học theo trình độ của mình.
+305 Thiết kế động cơ cho giáo viên
+306 Tác động của chia lớp phụ thuộc giáo viên được thưởng vì ai. Đánh giá theo
+307 giá trị gia tăng
+308 thay vì điểm cuối kỳ có thể giảm xu hướng dồn giáo viên giỏi vào lớp giỏi. Kết quả cũng góp vào tranh luận về chọn trường và voucher.
+309 Hạn chế
+310 Tám điều cần
+311 dè dặt
+312 Bấm vào từng thẻ để lật
+313 Bài học phương pháp
+314 Paper này dạy gì về
+315 Câu hỏi thảo luận
+316 Vì sao không thể trả lời câu hỏi này bằng cách so sánh lớp giỏi và lớp yếu trong cùng một trường?
+317 Nếu ở Việt Nam, giáo viên giỏi thường được giao lớp chọn, kết quả cho học sinh yếu có thể thay đổi thế nào?
+318 Ước lượng RD ở trung vị là một tham số cục bộ. Nó trả lời câu hỏi chính sách nào, và không trả lời câu hỏi nào?
+319 Nếu thiết kế lại, bạn sẽ đo thêm biến gì để kiểm định trực tiếp kênh “dạy đúng trình độ”?
+320 Thông điệp mang về
+321 Chia lớp không nhất thiết là trò chơi
+322 tổng bằng không
+323 Ở Kenya, cả học sinh giỏi lẫn học sinh yếu đều được lợi, và lợi ích còn sau một năm. Nhưng kết quả gắn chặt với động cơ của giáo viên, và đó là điều cần kiểm tra trước khi mang sang bối cảnh khác.
+324 Cảm ơn các bạn đã lắng nghe · Mời thảo luận
+325 Lớp 1 hiện tại · 90 học sinh
+326 Điểm đầu vào trung bình của cả lớp: 0 (chuẩn hoá)
+327 điểm thấp
+328 điểm cao
+329 Hãy chọn một cách chia ở trên.
+330 Lớp A
+331 Lớp dưới
+332 Lớp B
+333 Lớp trên
+334 Điểm đầu vào TB:
+335 Hai lớp gần như giống nhau: lớp nào cũng có cả em giỏi lẫn em yếu. Giáo viên vẫn phải dạy một lớp
+336 rất không đồng đều
+337 mất các bạn giỏi
+338 , lớp trên có toàn bạn giỏi. Nhưng mỗi giáo viên giờ có một lớp
+339 đồng đều hơn
+340 để dạy đúng trình độ. Em yếu được hay mất?
+341 Kênh bạn học
+342 mất bạn giỏi → thiệt
+343 Nếu học sinh học được từ bạn giỏi, chia lớp lấy đi bạn giỏi của nhóm yếu: nhóm yếu thiệt, nhóm giỏi lợi. Đây là lập luận khiến nhiều người lo chia lớp làm
+344 tăng bất bình đẳng
+345 Kênh giáo viên
+346 dạy đúng trình độ → lợi?
+347 Giáo viên phản ứng
+348 Lớp đồng đều hơn giúp giáo viên nhắm mức giảng dạy sát học sinh hơn, và có thể thay đổi nỗ lực. Kênh này có thể có lợi cho
+349 mọi
+350 nhóm.
+351 DỰ ĐOÁN TÁC ĐỘNG CỦA CHIA LỚP
+352 Nửa trên
+353 Nửa dưới
+354 Chia lớp chỉ phân phối lại: nhóm giỏi được, nhóm yếu mất.
+355 ?  (+ hoặc −)
+356 Dấu của tác động lên học sinh yếu trở thành câu hỏi thực nghiệm.
+357 Một trường
+358 Chất lượng sẵn có (ẩn với nhà nghiên cứu):
+359 . Màu đậm = trường giàu hơn, giáo viên tốt hơn.
+360 CHÊNH LỆCH ĐIỂM GIỮA HAI NHÓM (SD)
+361 Chênh lệch quan sát được
+362 = Tác động thật
+363 + Thiên lệch chọn lọc
+364 Chất lượng TB:
+365 Trung vị
+366 Điểm đầu vào của học sinh (độ lệch chuẩn)
+367 x*_dưới
+368 x*_trên
+369 LỚP DƯỚI
+370 LỚP TRÊN
+371 Học sinh trong tầm dạy (±θ)
+372 % cả khối
+373 Giáo viên được thưởng nhiều hơn khi học sinh giỏi đạt điểm cao, nên nhắm
+374 trên trung vị
+375 . Nhóm yếu nằm ngoài tầm dạy.
+376 Lớp dưới: x* gần trung vị, sát với em trung vị hơn. Lớp trên: x* lên rất cao, giáo viên nỗ lực hơn.
+377 Nhóm yếu được dạy đúng trình độ hơn.
+378 Mọi điểm số đều được thưởng như nhau, giáo viên nhắm đúng
+379 trung vị
+380 Mỗi giáo viên nhắm trung vị của lớp mình. Em ở trung vị toàn khối cách hai mức đều nhau, nên vào lớp trên (bạn giỏi hơn) phải
+381 có lợi hơn
+382 Giáo viên chú trọng kéo học sinh yếu lên, nhắm
+383 dưới trung vị
+384 Lớp dưới được nhắm rất thấp và giáo viên nỗ lực hơn ở lớp dưới; lớp trên nhắm gần trung vị.
+385 140 trường tiểu học trong chương trình ETP
+386 nhận kinh phí thuê thêm 1 giáo viên lớp 1 theo hợp đồng
+387 Bắt đầu tháng 5/2005 (đầu học kỳ 2). Mục tiêu ban đầu là giảm sĩ số và thử nghiệm giáo viên hợp đồng (tác động của sĩ số và giáo viên hợp đồng được phân tích trong một bài đồng hành của cùng nhóm tác giả).
+388 19 trường đã có ≥ 2 lớp 1
+389 bị loại khỏi phân tích chính
+390 Vì sao loại?
+391 Các trường này cũng được chia ngẫu nhiên, nhưng khó tổ chức chia lớp nhất quán: các lớp do giáo viên công chức dạy đôi khi gộp lại hoặc đổi học sinh. 10 trường chia, 9 trường không chia.
+392 121 trường chỉ có 1 lớp 1
+393 tách lớp thành 2 lớp
+394 Mẫu phân tích
+395 Lớp 1 duy nhất được tách đôi; một lớp do giáo viên hợp đồng mới dạy.
+396 Ngẫu nhiên hoá trường
+397 60 trường CHIA LỚP
+398 Nhánh can thiệp
+399 Học sinh được xếp lớp theo điểm thi do trường tổ chức trong học kỳ 1 năm 2005.
+400 61 trường KHÔNG CHIA
+401 Nhánh đối chứng
+402 Học sinh được chia ngẫu nhiên vào 2 lớp.
+403 Nửa dưới điểm đầu vào → Lớp dưới
+404 Nửa trên → Lớp trên
+405 Xếp lớp theo trung vị
+406 Ngưỡng là trung vị điểm đầu vào của từng trường. Nếu số học sinh lẻ, em ở trung vị được xếp ngẫu nhiên. Đây là nguồn gốc của thiết kế RD.
+407 Học sinh chia ngẫu nhiên vào 2 lớp
+408 tạo biến thiên tự nhiên về chất lượng bạn học
+409 Biến thiên ngẫu nhiên
+410 Trung bình hai lớp chênh nhau 0,17 SD điểm đầu vào (SD 0,13). Dùng để ước lượng hiệu ứng bạn học.
+411 Ngẫu nhiên hoá học sinh
+412 Ngẫu nhiên hoá giáo viên
+413 Sau khi xếp lớp, giáo viên hợp đồng và giáo viên công chức được phân ngẫu nhiên vào 2 lớp, ở cả hai nhánh. Nhờ vậy có thể so sánh tác động theo loại giáo viên và đo phản ứng nỗ lực một cách nhân quả.
+414 3 · Giáo viên hợp đồng và giáo viên công chức được phân ngẫu nhiên vào hai lớp
+415 Học sinh ở nhóm 20-phân vị
+416 : bạn cùng lớp có điểm đầu vào trung bình ≈
+417 Trường không chia
+418 Trường chia lớp
+419 18 tháng: cùng bạn học, cùng giáo viên
+420 không còn chia lớp, lớp lớn
+421 Thi đầu vào tại trường
+422 Điểm thi học kỳ 1 do từng trường chấm → chuẩn hoá trong trường (TB 0, SD 1). Tương quan với điểm cuối kỳ: 0,47–0,49.
+423 Bắt đầu chương trình
+424 Thuê giáo viên hợp đồng, tách lớp, xếp lớp theo nhánh. Học sinh không lưu ban giữ nguyên bạn và giáo viên sang năm 2006.
+425 Kiểm tra đột xuất
+426 Nhiều lần đến trường không báo trước: giáo viên có ở trường? có đang dạy? điểm danh học sinh.
+427 Thi cuối kỳ (endline)
+428 60 học sinh/trường, đề chuẩn hoá do chuyên gia tâm lý nhận thức thiết kế, phần viết và phần vấn đáp, chấm mù. Tìm đến tận nhà em vắng thi. Hao hụt 18%.
+429 Theo dõi dài hạn
+430 Một năm sau khi chương trình kết thúc; đa số đã lên lớp 3, chỉ còn một lớp nên không còn chia. Hao hụt 22%.
+431 Tổng số học sinh 2004
+432 Số giáo viên công chức 2004
+433 Tỉ lệ học sinh / giáo viên
+434 Điểm thi quốc gia 2004 (/400)
+435 Sĩ số lớp 1 (3/2005)
+436 Tỉ lệ nữ lớp 1
+437 Sĩ số lớp 2 (3/2005)
+438 Sĩ số lớp 1 sau tách (10/2005)
+439 Không chia:
+440 · Chia lớp:
+441 Kiểm định bằng nhau: p =
+442 → Không bác bỏ được giả thuyết hai nhóm như nhau.
+443 Số trường: 61 không chia · 60 chia lớp
+444 Không kiểm soát
+445 Có kiểm soát
+446 Sau 18 tháng (11/2006)
+447 Một năm sau khi kết thúc (11/2007)
+448 Tác động của chia lớp:
+449 ${i===3?"<br><span class='muted'>= β + δ; SE suy từ F/p-value trong Bảng II.</span>":""}
+450 Tác động lên tổng điểm (SD) ·
+451 TOÀN TRƯỜNG
+452 THEO NỬA PHÂN PHỐI ĐẦU VÀO
+453 Theo tứ phân vị điểm đầu vào (ước lượng điểm, có kiểm soát)
+454 Q1 (yếu nhất)
+455 Q4 (giỏi nhất)
+456 Tổng tác động của chia lớp:
+457 ${i===2?" (nhóm tham chiếu: hệ số chính)":""}
+458 Phân vị điểm đầu vào trong trường
+459 Điểm cuối kỳ (SD)
+460 ngưỡng chia lớp
+461 Phân vị
+462 Chia lớp ≈
+463 Không chia ≈
+464 Chênh lệch ≈
+465 ${p<50?"→ em này sẽ vào lớp dưới":"→ em này sẽ vào lớp trên"}
+466 nếu trường chia lớp
+467 Đa thức bậc 3
+468 Đa thức bậc 3 + FE trường
+469 Bậc 2, riêng hai phía
+470 Bậc 2, riêng hai phía + FE
+471 Hồi quy tuyến tính cục bộ (Fan)
+472 Chỉ cặp kẹp trung vị
+473 Cặp kẹp trung vị + FE
+474 Tác động của việc vào LỚP DƯỚI lên em ở trung vị (SD)
+475 ← lớp dưới tệ hơn
+476 lớp dưới tốt hơn →
+477 Hệ số:
+478 học sinh
+479 Tất cả\nhọc sinh
+480 25% yếu nhất
+481 Nhóm giữa\n(25–75%)
+482 25% giỏi nhất
+483 Hệ số của điểm đầu vào TB của bạn cùng lớp
+484 Dạng rút gọn:
+485 IV (+1 SD điểm cuối kỳ TB của bạn học):
+486 Xác suất giáo viên ở trong lớp và đang giảng dạy khi kiểm tra đột xuất
+487 Giáo viên hợp đồng
+488 Chia · lớp trên
+489 Chia · lớp dưới
+490 số lần kiểm tra
+491 ${gi===0&&k===1?"<br><span class='ar'>+11,2 điểm % so với trường không chia (p<0,05)</span>":""}
+492 ${gi===0&&k===2?"<br><span class='muted'>Tương tác chia lớp × lớp dưới: −7,6 điểm %</span>":""}
+493 Giáo viên công chức có
+494 dư địa
+495 để tăng nỗ lực và tăng khi được giao lớp giỏi. Giáo viên hợp đồng đã gần mức trần, không thay đổi. Đúng dự đoán của thưởng
+496 (Mệnh đề 6).
+497 Mức % là giá trị dự báo minh hoạ: trung bình nhóm không chia + hệ số Bảng VI (cột 4 và 6). Phân bổ giáo viên vào lớp là ngẫu nhiên nên đây là tác động nhân quả.
+498 Nửa dưới\nGV công chức
+499 Nửa trên\nGV công chức
+500 Nửa dưới\nGV hợp đồng
+501 Nửa trên\nGV hợp đồng
+502 Tác động của chia lớp lên tổng điểm (SD), sau 18 tháng
+503 Học sinh yếu chỉ được lợi khi gặp
+504 (0,255 so với 0,048; p của chênh lệch = 0,076). Với giáo viên công chức, chia lớp chủ yếu giúp lớp trên, đúng nơi họ tăng nỗ lực.
+505 Nguồn: Bảng III, Panel B (sau 18 tháng). Thanh lỗi = KTC 95%.
+506 Tác động của chia lớp lên điểm toán (điểm thô, tối đa 6)
+507 Mức 1 · dễ
+508 Mức 2 · vừa
+509 Mức 3 · khó
+510 Nửa dưới (lớp dưới)
+511 Nửa trên (lớp trên)
+512 Tổng tác động:
+513 điểm
+514 Học sinh nửa dưới → lớp dưới
+515 Học sinh nửa trên → lớp trên
+516 ✕ Bác bỏ
+517 Ngoại suy bối cảnh
+518 Kết quả dựa trên động cơ “dạy nhóm đầu” của hệ thống Kenya. Ở nơi giáo viên được thưởng vì kéo học sinh yếu lên (ví dụ No Child Left Behind ở Mỹ), chia lớp có thể hại học sinh yếu.
+519 Giáo viên được phân ngẫu nhiên
+520 Trong thực tế, giáo viên giỏi thường được giao lớp giỏi. Thí nghiệm giữ chất lượng giáo viên như nhau giữa các lớp, nên chưa nói được về chia lớp kiểu “lớp chọn”.
+521 Thí nghiệm ngắn hạn
+522 Giáo viên biết chương trình chỉ kéo dài 18 tháng nên có thể chưa điều chỉnh hết giáo án. Tác động khi mở rộng quy mô có thể khác.
+523 Lồng trong chương trình giáo viên hợp đồng
+524 Giáo viên công chức giảm nỗ lực khi có thêm giáo viên hợp đồng. Kết quả có thể không áp dụng nếu chia lớp bằng cách thuê thêm giáo viên công chức.
+525 Độ chính xác thống kê
+526 121 cụm; tác động chung khi không có biến kiểm soát chỉ có ý nghĩa ở mức 10%. Các so sánh theo nhóm con (giới, loại giáo viên) thường không khác biệt có ý nghĩa với nhau.
+527 Cơ chế là bằng chứng gián tiếp
+528 Không quan sát trực tiếp giáo viên dạy gì. Kết quả theo độ khó có cách giải thích khác, và tính thứ bậc của điểm số làm hệ số tương tác khó diễn giải.
+529 Giả định của RD-IV
+530 IV dùng việc vào lớp dưới làm công cụ cho chất lượng bạn học, giả định thứ hạng trong lớp (đứng đầu lớp dưới hay cuối lớp trên) không tác động trực tiếp. Ước lượng cũng chỉ mang tính cục bộ tại trung vị.
+531 Đo lường đầu vào
+532 Điểm đầu vào là điểm thi riêng của từng trường, không so sánh được giữa các trường, và thứ hạng dùng để xếp lớp có vài sai sót ghi chép quanh trung vị.
+533 Chọn đơn vị ngẫu nhiên hoá
+534 Chia lớp là quyết định cấp trường → ngẫu nhiên hoá trường, phân tầng theo số lớp ban đầu.
+535 Sai số chuẩn theo cụm
+536 Cụm ở đúng cấp được ngẫu nhiên hoá (trường), không phải học sinh.
+537 Kiểm tra cân bằng
+538 So sánh đặc điểm trước can thiệp; không khác biệt là dấu hiệu ngẫu nhiên hoá đã làm tốt.
+539 Phân tích theo ITT
+540 Dùng phân bổ ban đầu, không dùng lớp thực học, để tránh chọn lọc do chính can thiệp gây ra.
+541 Kiểm tra hao hụt
+542 Hao hụt có cân bằng giữa các nhánh không, và ai bị hao hụt (ở đây: học sinh nữ).
+543 Lồng thiết kế trong thiết kế
+544 RD tại trung vị và biến thiên ngẫu nhiên của bạn học đều có được nhờ cách thiết kế thí nghiệm.
+545 RCT để kiểm định lý thuyết
+546 Không dừng ở một con số ATE: mỗi dự đoán của mô hình được đối chiếu với một phần của dữ liệu.
+547 Đo lại sau khi can thiệp kết thúc để xem tác động có phai nhạt hay không.

@@ -70,6 +70,17 @@
     if (X.reduced()) k.appendChild(T.el("p", "th-kh", T.t("h_rm")));
   }
   X.drawKey = drawKey;
+  // the countries chosen in the page bar (Vietnam by default): land one step lighter (Map only, so Exports stays
+  // readable) and an outline in each country's chip colour over a thin dark edge, in 3D and 2D; updated at once
+  T.add({ h_sel: "Outlined: countries you selected" }, { h_sel: "Có viền: các nước bạn đã chọn" });
+  X.selInit = function (G) {
+    function upd() {
+      var cs = T.st.cs && T.st.cs.length ? T.st.cs.slice() : ["VNM"];
+      G.setSel(cs.map(function (c) { return [c, T.ccol(c)]; })); G.selFill = cs; G.repaint(); drawKey();
+    }
+    T.on("cs", upd); T.on("c", upd); upd();
+  };
+  X.selRows = function (k) { var p = T.el("p", "th-ksel"); p.appendChild(T.el("i")); p.appendChild(document.createTextNode(T.t("h_sel"))); k.appendChild(p); };
   X.yearText = function (t) { yearEl.textContent = t; };
 
   // ---------------------------------------------------------------- scenes

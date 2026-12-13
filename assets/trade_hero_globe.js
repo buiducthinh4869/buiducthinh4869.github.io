@@ -124,7 +124,7 @@
       feats.forEach(function (f, i) {
         var k = f.properties.k, c;
         if (es) { var v = CX[k] && CX[k][yi]; c = v > 0 ? es.f(Math.max(v, 1e5)) : X.LAND; }
-        else c = (G.landFill && G.landFill(k)) || X.TONES[(toneOf[k] || 0) % 5];
+        else c = (G.landFill && G.landFill(k)) || (G.selFill && G.selFill.indexOf(k) >= 0 ? X.SELF : X.TONES[(toneOf[k] || 0) % 5]);
         tx.fillStyle = c; tx.fill(paths[i]);
       });
       tx.save(); tx.beginPath(); tx.rect(3, 0, TW - 6, TW / 2); tx.clip();   // no stroke on the cut at 180 degrees

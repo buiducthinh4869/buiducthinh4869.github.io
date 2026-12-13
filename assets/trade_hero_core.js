@@ -18,7 +18,7 @@
   // contrast 3.3 against the darkest dot colour. Exports: one hue, log scale.
   X.TONES = ["#1d2931", "#203237", "#2e3841", "#314148", "#3d4851"];
   X.EXPR = ["#18262a", "#245a5c"];
-  X.SELF = "#45555d";   // land of the chosen countries: one step lighter than the lightest tone, still darker than every dot colour
+  X.SELF = "#414e57";   // land of the chosen countries: one step lighter than the lightest tone, still darker than every dot colour
   // change: blue = rose, orange = fell (safe for colour blindness), grey near zero
   X.DIV = d3.scaleLinear().domain([-0.6, -0.3, 0, 0.3, 0.6]).range(["#f28e2b", "#c98a5a", "#8d98a3", "#5d9ccc", "#3f8fe0"]).clamp(true);
   X.LCOL = ["#f4f1e8", "#e8a33d", "#56b4e9", "#cc79a7", "#33c08d", "#8f8cff"];   // key lines of a shock (index chart and globe)

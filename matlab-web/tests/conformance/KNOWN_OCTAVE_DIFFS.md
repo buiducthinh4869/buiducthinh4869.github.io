@@ -38,6 +38,8 @@ Trang doc MathWorks của `mod`, `rem`, `sum`, `prod`, `interp1`, `sprintf` tr�
 - `A([1 5]) = []` trên ma trận 3x3: Octave cột 7x1, Web hàng 1x7.
 - `single(0.1) == 0.1`: Octave `true`, Web `false`.
 - Các mục còn lại (lớp của `sum`/`prod` số nguyên, `sprintf('%d', [])`, `interp1 'nearest'` tại điểm giữa, vòng `for` trên mảng 0xN, ma trận char) xem `report.md`, mục NEEDS_REVIEW.
+- `bitshift`/`bitset` với số nguyên có dấu bị tràn bit: Web (sau rà soát) dùng mẫu bit bù hai, giống Octave (`bitshift(int8(100),1) = -56`). Tài liệu MATLAB chỉ nói "Any overflow bits are truncated"; chưa xác nhận cho lớp có dấu.
+- `int64(<literal nguyên lớn>)` giữ đủ chữ số (giống Octave và `tests/ints.m` có sẵn); chưa có trích dẫn tài liệu MATLAB.
 
 ## 4. Ví dụ examples/*.m không so được trên Octave
 

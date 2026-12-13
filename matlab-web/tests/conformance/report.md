@@ -1,7 +1,7 @@
 # Bao cao doi chieu MATLAB Web vs GNU Octave
 
 - Octave: 11.3.0
-- So tep case: 14; tong tag: 925; thoi gian: 65 s
+- So tep case: 14; tong tag: 925; thoi gian: 53 s
 - Khop: 901; lech chua phan loai: 0; Octave khac MATLAB (loai khoi phep so): 6; NEEDS_REVIEW: 18; chi co o Octave: 0; chi co o Web: 0
 - Ty le khop tren cac tag duoc so (khop / (khop + lech)): 100.0%
 
@@ -9,20 +9,20 @@
 
 | Case | Khop | Lech | Octave diff | NEEDS_REVIEW | Chi Octave | Chi Web | t Octave (s) | t Web (s) |
 |---|---|---|---|---|---|---|---|---|
-| c01_arith | 75 | 0 | 0 | 2 | 0 | 0 | 1.4 | 5.1 |
-| c02_logic | 68 | 0 | 0 | 0 | 0 | 0 | 1.4 | 4.2 |
-| c03_index | 62 | 0 | 0 | 2 | 0 | 0 | 1.4 | 4.3 |
-| c04_linalg | 64 | 0 | 0 | 0 | 0 | 0 | 1.4 | 5.2 |
-| c05_stats | 60 | 0 | 0 | 1 | 0 | 0 | 1.8 | 6.5 |
-| c06_int | 75 | 0 | 2 | 2 | 0 | 0 | 1.7 | 4.0 |
-| c07_single | 48 | 0 | 0 | 1 | 0 | 0 | 1.2 | 3.6 |
-| c08_strings | 75 | 0 | 0 | 6 | 0 | 0 | 1.1 | 3.6 |
-| c09_struct | 102 | 0 | 0 | 0 | 0 | 0 | 1.3 | 4.0 |
-| c10_numeric | 69 | 0 | 0 | 2 | 0 | 0 | 2.2 | 6.6 |
-| c11_control | 57 | 0 | 1 | 2 | 0 | 0 | 3.6 | 4.1 |
-| c12_random | 33 | 0 | 0 | 0 | 0 | 0 | 1.5 | 3.5 |
-| c13_sorthist | 43 | 0 | 2 | 0 | 0 | 0 | 2.8 | 3.4 |
-| c14_regexp | 70 | 0 | 1 | 0 | 0 | 0 | 1.2 | 3.3 |
+| c01_arith | 75 | 0 | 0 | 2 | 0 | 0 | 1.0 | 3.8 |
+| c02_logic | 68 | 0 | 0 | 0 | 0 | 0 | 1.0 | 2.8 |
+| c03_index | 62 | 0 | 0 | 2 | 0 | 0 | 1.0 | 2.8 |
+| c04_linalg | 64 | 0 | 0 | 0 | 0 | 0 | 1.0 | 3.9 |
+| c05_stats | 60 | 0 | 0 | 1 | 0 | 0 | 1.1 | 5.8 |
+| c06_int | 75 | 0 | 2 | 2 | 0 | 0 | 1.0 | 3.0 |
+| c07_single | 48 | 0 | 0 | 1 | 0 | 0 | 1.1 | 3.4 |
+| c08_strings | 75 | 0 | 0 | 6 | 0 | 0 | 1.3 | 3.4 |
+| c09_struct | 102 | 0 | 0 | 0 | 0 | 0 | 1.2 | 3.7 |
+| c10_numeric | 69 | 0 | 0 | 2 | 0 | 0 | 2.1 | 6.0 |
+| c11_control | 57 | 0 | 1 | 2 | 0 | 0 | 3.3 | 3.8 |
+| c12_random | 33 | 0 | 0 | 0 | 0 | 0 | 1.5 | 3.4 |
+| c13_sorthist | 43 | 0 | 2 | 0 | 0 | 0 | 2.8 | 2.8 |
+| c14_regexp | 70 | 0 | 1 | 0 | 0 | 0 | 1.0 | 2.7 |
 
 ## Lech chua phan loai
 
@@ -32,7 +32,6 @@
 
   - loi Web, c08_strings/section `charmat`: `` Character matrices are not supported in this simulator; keep text in a cell array.
   - loi Octave, c13_sorthist/section `histcounts`: `Octave:undefined-function` 'histcounts' undefined near line 45, column 20  The ‘histcounts’ function is not yet implemented in Octave.  Please read <https://www.octave.org/missing.html> to learn how you can contribute missing f
-(khong co)
 
 ## NEEDS_REVIEW (khong sua)
 

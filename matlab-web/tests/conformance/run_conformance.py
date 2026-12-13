@@ -8,7 +8,8 @@ Chay:  python tests/conformance/run_conformance.py [--only c01_arith,c05_stats] 
 - MATLAB Web: tests/runm.run_project voi tat ca .m o goc thu muc conformance.
 - So: class, size bang nhau; so voi sai so tuong doi 1e-12 (tuyet doi 1e-14 gan 0);
   tag co '_tol' -> 1e-6; '_tolN' -> 1e-N. NaN bang NaN.
-- triage.json: phan loai cac tag lech da biet:
+- triage.json: phan loai cac tag lech da biet (truong "web" ghim gia tri Web hien tai;
+  neu Web doi khac gia tri ghim thi tag bi bao lech):
     "octave_diff"  -> Octave khac MATLAB (xem KNOWN_OCTAVE_DIFFS.md), khong dua vao phep so
     "needs_review" -> chua chac, khong sua
 - Ket qua: report.md, report.json canh file nay.
@@ -362,7 +363,13 @@ def main():
                 item = dict(tag=k, why=why, octave=list(to[k]), web=list(tw[k]))
             else:
                 item = dict(tag=k, octave=list(to[k]) if k in to else None, web=list(tw[k]) if k in tw else None)
-            if status in ('octave_diff', 'needs_review'):
+            pin = tri.get('web') if tri else None
+            if status in ('octave_diff', 'needs_review') and pin is not None and \
+                    (k not in tw or not compare(k, tuple(pin), tw[k])[0]):
+                # gia tri Web da ghim trong triage.json thay doi -> coi la lech (bat hoi quy)
+                item['why'] = 'web khac gia tri da ghim %s' % (pin,)
+                rec['mismatch'].append(item); T['mismatch'] += 1
+            elif status in ('octave_diff', 'needs_review'):
                 item['note'] = tri.get('note', '')
                 rec[status].append(item); T[status] += 1
             elif k in to and k in tw:
@@ -431,7 +438,7 @@ def write_md(R):
     for c, r in R['cases'].items():
         for it in r['mismatch']:
             any_ = True
-            L.append('- `%s:%s` (%s)' % (c, it['tag'], it['why']))
+            L.append('- `%s:%s` (%s)' % (c, it['tag'], it.get('why', '')))
             L.append('  - Octave: `%s`' % fmtv(it['octave']))
             L.append('  - Web: `%s`' % fmtv(it['web']))
     if not any_:
@@ -443,6 +450,8 @@ def write_md(R):
             any_ = True
             side = 'chi Octave' if it['web'] is None else 'chi Web'
             L.append('- `%s:%s` (%s): Octave `%s` | Web `%s`' % (c, it['tag'], side, fmtv(it['octave']), fmtv(it['web'])))
+        if r['errors_octave'] or r['errors_web'] or r['fatal_octave'] or r['fatal_web']:
+            any_ = True
         for e in r['errors_octave']:
             L.append('  - loi Octave, %s/section `%s`: `%s` %s' % (c, e['section'], e['id'], e['msg'][:200]))
         for e in r['errors_web']:

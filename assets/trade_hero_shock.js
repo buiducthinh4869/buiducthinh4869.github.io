@@ -96,7 +96,7 @@
   }
   function chart(L, p, q) {
     var box = panel().querySelector(".th-idx"); box.textContent = "";
-    var W = Math.max(260, box.clientWidth || 300), H = L.length > 6 ? 270 : 230, m = { l: 34, r: 132, t: 22, b: 22 };
+    var W = Math.max(260, box.clientWidth || 300), H = L.length > 6 ? 270 : 230, m = { l: 34, r: 150, t: 22, b: 22 };
     var sv = d3.select(box).append("svg").attr("class", "th-isvg").attr("width", W).attr("height", H).attr("viewBox", "0 0 " + W + " " + H)
       .attr("role", "img").attr("aria-label", T.t("s_idx", { p: p }));
     var ix = function (o, y) { var b = o.v[yi(p)]; return b > 0 && o.v[yi(y)] > 0 ? o.v[yi(y)] / b * 100 : null; };
@@ -124,7 +124,7 @@
     T.spread(labs, 23, m.t + 4, H - m.b + 6).forEach(function (L2) {
       var o = L2.o, a = o.v[yi(p)], b = o.v[yi(q)], g = sv.append("text").attr("class", "th-ilab").attr("x", W - m.r + 6).attr("y", L2.ly - 2);
       g.append("tspan").attr("fill", o.col).attr("class", "th-iln").text(o.name);
-      g.append("tspan").attr("x", W - m.r + 6).attr("dy", 11).text(q + ": " + X.m(b).replace("US$ ", "$") + " · " + X.sg(chg(a, b), 0));
+      g.append("tspan").attr("x", W - m.r + 6).attr("dy", 11).text(q + ": " + X.m(b) + " · " + X.sg(chg(a, b), 0));
     });
   }
   function draw(flash) {

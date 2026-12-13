@@ -73,14 +73,15 @@
   // the countries chosen in the page bar (Vietnam by default): land one step lighter (Map only, so Exports stays
   // readable) and an outline in each country's chip colour over a thin dark edge, in 3D and 2D; updated at once
   T.add({ h_sel: "Outlined: countries you selected" }, { h_sel: "Có viền: các nước bạn đã chọn" });
-  X.selInit = function (G) {
+  X.selInit = function () {   // follows X.gl, so it survives a switch to the Canvas globe
     var was = "";
-    function upd() {
-      var cs = ["VNM"].concat((T.st.cs || []).filter(function (c) { return c !== "VNM"; })), j = cs.join();
-      if (j === was) return;
+    function upd(force) {
+      var g = X.gl, cs = ["VNM"].concat((T.st.cs || []).filter(function (c) { return c !== "VNM"; })), j = cs.join();
+      if (!g || (j === was && force !== true)) return;
       was = j; X.selCs = cs;
-      G.setSel(cs.map(function (c) { return [c, T.ccol(c)]; })); G.selFill = cs; G.repaint(); drawKey();
+      g.setSel(cs.map(function (c) { return [c, T.ccol(c)]; })); g.selFill = cs; g.repaint(); drawKey();
     }
+    X.selUpd = upd;
     T.on("cs", upd); T.on("c", upd); upd();
   };
   X.selRows = function (k) {
@@ -301,46 +302,60 @@
   if (gbar && window.ResizeObserver) new ResizeObserver(topOff).observe(gbar);
   navUI(); landUI(); playUI(); themeUI();
   T.onLang(function () { navUI(); landUI(); playUI(); themeUI(); drawKey(); });
-  // WebGL 2 can be refused for a moment (GPU process restarting, too many contexts in other tabs, the machine
-  // waking up): the note offers Try again, and the page tries again by itself after 1.5 s and when the tab comes back
-  var noGl = null, busy = false;
-  function vis() { if (!document.hidden) start(); }
-  function noGL() {
-    if (noGl) return;
-    fig.classList.add("th-nogl");
-    noGl = T.el("div", "th-nogl-m se-text");
-    noGl.appendChild(T.el("p", null, T.t("h_nogl")));
-    var b = T.el("button", "th-retry", T.t("h_retry")); b.type = "button"; b.addEventListener("click", start);
-    noGl.appendChild(b); slot.appendChild(noGl);
-    document.addEventListener("visibilitychange", vis); setTimeout(start, 1500);
-    X.ready.then(function () { if (G) return; X.step = 6; panels.forEach(function (p) { p.hidden = p.getAttribute("data-step") !== "6"; }); if (X.panel) X.panel.enter(null); });
-  }
-  function start() {
+  // Which globe (X.tier in trade_hero_core.js): full or lite WebGL (trade_hero_globe.js) or the Canvas 2D globe
+  // (trade_hero_flat.js). A lost GPU context is logged; if it is not back within 2.5 s, or it is lost a second time,
+  // the Canvas globe takes over at the same step. Nothing on the page needs WebGL to be read.
+  var busy = false, once = false, lostN = 0;
+  function start(force) {
     if (G || busy) return;
-    if (!X.glOK()) { noGL(); return; }
-    var back = !!noGl;
-    if (noGl) { noGl.remove(); noGl = null; fig.classList.remove("th-nogl"); document.removeEventListener("visibilitychange", vis); }
-    busy = true;
-    X.globe(slot).then(function (g) {
-      busy = false;
-      G = X.gl = g; controls(G);
-      var lostEl = T.el("p", "th-lost se-text"); lostEl.hidden = true; G.box.appendChild(lostEl);
-      G.onLost = function () { lostEl.textContent = T.t("h_lost"); lostEl.hidden = !G.lost; };
-      G.box.setAttribute("aria-label", T.t("h_alt", { y: X.Y1 }));
-      G.onPick = function (p, ev) { if (X.onPick) X.onPick(p, ev); };
-      G.onTap = function (p, ev) { if (X.onTap) X.onTap(p, ev); };
-      G.onFocus = function () { drawKey(); };
+    var tier = force || X.tier(); X.lite = tier !== "full"; X.tierNow = tier;
+    busy = true; fig.classList.toggle("th-flatmode", tier === "flat");
+    (tier === "flat" ? X.globe2d : X.globe)(slot).then(setup).catch(function (e) {
+      busy = false; T.warn(e);
+      if (tier !== "flat" && X.globe2d) { start("flat"); return; }
+      fig.classList.add("th-nogl"); slot.appendChild(T.el("p", "th-nogl-m se-text", T.t("fail"))); if (X.panel) X.ready.then(function () { X.panel.enter(null); });
+    });
+  }
+  function toFlat() {
+    if (!G || G.flat) return;
+    var old = G; old.pause(true); old.box.remove(); G = X.gl = null; start("flat");
+  }
+  function setup(g) {
+    busy = false;
+    G = X.gl = g; controls(G);
+    var lostEl = T.el("p", "th-lost se-text"); lostEl.hidden = true; G.box.appendChild(lostEl);
+    G.onLost = function () {
+      lostEl.textContent = T.t("h_lost"); lostEl.hidden = !G.lost;
+      if (!G.lost) return;
+      X.glLog(true); lostN++;
+      var me = G; if (lostN >= 2) toFlat(); else setTimeout(function () { if (G === me && me.lost) toFlat(); }, 2500);
+    };
+    if (G.flat) {   // a quiet line on the Canvas globe, with a way back to 3D
+      var fl = T.el("p", "th-flatn se-text"), tb = T.el("button", "se-link", T.t("h_try3d")); tb.type = "button";
+      fl.appendChild(T.el("span", null, T.t("h_flat") + " ")); fl.appendChild(tb); G.box.appendChild(fl);
+      tb.addEventListener("click", function () { T.hs.set("gl", "full"); try { localStorage.removeItem(X.GLKEY); } catch (e) { /* none */ } location.reload(); });
+      T.onLang(function () { fl.firstChild.textContent = T.t("h_flat") + " "; tb.textContent = T.t("h_try3d"); });
+    }
+    G.box.setAttribute("aria-label", T.t("h_alt", { y: X.Y1 }));
+    G.onPick = function (p, ev) { if (X.onPick) X.onPick(p, ev); };
+    G.onTap = function (p, ev) { if (X.onTap) X.onTap(p, ev); };
+    G.onFocus = function () { drawKey(); };
+    if (pref2d) G.view2d(true);
+    if (!once) {
+      once = true;
       // a year chosen on the page bar: step 0 shows it, steps 1 to 4 take it as the year before or after (shock.js)
       if (T.onYear) T.onYear(fig, function (st, why) {
-        if (why === "story") return;
+        if (why === "story" || !G) return;
         if (X.step === 0) { if (st.y !== y0 && st.y >= 2012 && st.y <= 2017) { stopPlay(); y0 = st.y; X.show({ kind: "all", y: y0, ms: 450 }); playUI(); } }
         else if (X.step >= 1 && X.step <= 4) X.SHK.onYear(st.y);
       });
-      T.onLang(function () { if (X.step !== 5) X.redraw(); });
-      if (X.selInit) X.selInit(G);
-      // back from the note: the reader was on Explore, so the globe opens there
-      if (back && X.step === 6) { X.step = -1; go(6); } else go(0);
-    }).catch(function (e) { busy = false; T.warn(e); fig.classList.add("th-nogl"); slot.appendChild(T.el("p", "th-nogl-m se-text", T.t("fail"))); if (X.panel) X.ready.then(function () { X.panel.enter(null); }); });
+      T.onLang(function () { if (G && X.step !== 5) X.redraw(); });
+      if (X.selInit) X.selInit();
+      go(0);
+    } else {   // the Canvas globe took over: the same step again
+      if (X.selUpd) X.selUpd(true);
+      var s = X.step; X.step = -1; sceneKey = ""; go(s >= 0 ? s : 0);
+    }
   }
   T.lazy(fig, start);
 })();

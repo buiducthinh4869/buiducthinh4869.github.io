@@ -52,6 +52,34 @@
     try { return localStorage.getItem("ta-hero-theme") || "dark"; } catch (e) { return "dark"; }
   };
   X.setTheme(document.getElementById("ta-hero") ? X.savedTheme() : "dark", true);
+
+  // ------------------------------------------------------------------ which globe this device gets (2026-12-14)
+  // full: WebGL as built; lite: WebGL with half the dots, a 2048 px land texture, no antialiasing, pixel ratio <= 1.25
+  // (integrated or software GPUs, phones, 4 GB of memory or less, or one GPU reset in the last 7 days); flat: the
+  // Canvas 2D globe (no WebGL 2, or two resets in 7 days). Hash gl=full|lite|flat forces one.
+  X.glOK = function () {   // the probe context is given back at once (Chrome keeps about 16 live WebGL contexts)
+    try {
+      var g = document.createElement("canvas").getContext("webgl2"); if (!g) return false;
+      var d = g.getExtension("WEBGL_debug_renderer_info"); X.gpu = String((d && g.getParameter(d.UNMASKED_RENDERER_WEBGL)) || g.getParameter(g.RENDERER) || "");
+      var x = g.getExtension("WEBGL_lose_context"); if (x) x.loseContext();
+      return true;
+    } catch (e) { return false; }
+  };
+  X.GLKEY = "ta-hero-gl";
+  X.glLog = function (add) {   // GPU resets in this browser: {n, t}, forgotten after 7 days
+    var o; try { o = JSON.parse(localStorage.getItem(X.GLKEY) || "{}"); } catch (e) { o = {}; }
+    if (!o.t || Date.now() - o.t > 7 * 864e5) o = { n: 0, t: 0 };
+    if (add) { o.n++; o.t = Date.now(); try { localStorage.setItem(X.GLKEY, JSON.stringify(o)); } catch (e) { /* private mode */ } }
+    return o;
+  };
+  X.tier = function () {
+    var h = T.hs && T.hs.get("gl"); if (h === "full" || h === "lite" || h === "flat") return h;
+    if (!X.glOK()) return "flat";
+    var n = X.glLog().n; if (n >= 2) return "flat";
+    if (n >= 1 || X.phone() || (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
+      /intel|uhd|iris|hd graphics|mali|adreno|powervr|swiftshader|llvmpipe|basic render/i.test(X.gpu || "")) return "lite";
+    return "full";
+  };
   X.YEARS = d3.range(2012, 2025); X.Y0 = 2012; X.Y1 = 2024;
   X.SPEED = 1500;                      // km per second: the same speed for every dot
   X.SHOCKS = ["s301", "covid", "rus", "chip"];
@@ -68,7 +96,7 @@
     h_skip: "Skip, explore now", h_next: "Next step", h_prev: "Previous step", h_restart: "Back to the story",
     h_rm: "Moving dots are off: your device asks for less motion. Line width shows the value.",
     h_nogl: "The browser did not give this view WebGL 2 just now. Try again or reload the page. The panel beside it shows the same shares.", h_retry: "Try again",
-    h_2d: "2D", h_3d: "3D", h_turn: "Turn", h_zin: "Zoom in", h_zout: "Zoom out", h_view: "View", h_theme: "Background", h_lost: "The graphics card was reset. The globe comes back by itself in a moment.", h_dark: "Dark", h_light: "Light",
+    h_2d: "2D", h_3d: "3D", h_turn: "Turn", h_zin: "Zoom in", h_zout: "Zoom out", h_view: "View", h_theme: "Background", h_flat: "Simple view: this device draws the globe without 3D graphics.", h_try3d: "Try the 3D globe", h_lost: "The graphics card was reset. The globe comes back by itself in a moment.", h_dark: "Dark", h_light: "Light",
     h_hint: "One finger turns the globe. Two fingers zoom. Tap a flow or a country for its values.",
     h_flow: "{e} → {i}", h_val: "Value:", h_shr: "Share of {i} imports of this group:", h_shrk: "Share of {i} imports of this product:",
     h_chg: "Change since {a}:", h_new: "new since {a}", h_cty: "{c}, {y}", h_x: "Exports:", h_m: "Imports:",
@@ -83,7 +111,7 @@
     h_skip: "Bỏ qua, khám phá ngay", h_next: "Bước sau", h_prev: "Bước trước", h_restart: "Quay lại câu chuyện",
     h_rm: "Chấm chạy đã tắt: thiết bị của bạn yêu cầu giảm chuyển động. Độ dày đường thể hiện giá trị.",
     h_nogl: "Trình duyệt chưa cấp WebGL 2 cho hình này. Hãy thử lại hoặc tải lại trang. Bảng bên cạnh cho thấy cùng các thị phần.", h_retry: "Thử lại",
-    h_2d: "2D", h_3d: "3D", h_turn: "Xoay", h_zin: "Phóng to", h_zout: "Thu nhỏ", h_view: "Kiểu xem", h_theme: "Nền", h_lost: "Card đồ họa vừa khởi động lại. Quả cầu sẽ tự hiện lại sau giây lát.", h_dark: "Tối", h_light: "Sáng",
+    h_2d: "2D", h_3d: "3D", h_turn: "Xoay", h_zin: "Phóng to", h_zout: "Thu nhỏ", h_view: "Kiểu xem", h_theme: "Nền", h_flat: "Chế độ đơn giản: thiết bị này vẽ quả cầu không dùng đồ họa 3D.", h_try3d: "Thử quả cầu 3D", h_lost: "Card đồ họa vừa khởi động lại. Quả cầu sẽ tự hiện lại sau giây lát.", h_dark: "Tối", h_light: "Sáng",
     h_hint: "Một ngón tay để xoay quả cầu. Hai ngón tay để phóng to. Chạm vào một luồng hoặc một nước để xem số liệu.",
     h_flow: "{e} → {i}", h_val: "Giá trị:", h_shr: "Thị phần trong nhập khẩu nhóm hàng này của {i}:", h_shrk: "Thị phần trong nhập khẩu sản phẩm này của {i}:",
     h_chg: "Thay đổi so với {a}:", h_new: "mới so với {a}", h_cty: "{c}, {y}", h_x: "Xuất khẩu:", h_m: "Nhập khẩu:",
@@ -164,7 +192,7 @@
   X.route = function (e, i) { var r = X.R.idx[e + "-" + i]; return r == null ? -1 : r; };
 
   // ------------------------------------------------------------------ dots: one value per dot, the same every year
-  X.unit = function (base) { return base * (X.phone() ? 2.5 : 1); };
+  X.unit = function (base) { return base * (X.phone() ? 2.5 : X.lite ? 2 : 1); };   // lite and Canvas globes: half the dots
   // largest remainder: total dots = round(sum / unit); items [{v}] -> sets it.n
   X.alloc = function (items, unit, key) {
     key = key || "v";

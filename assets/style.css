@@ -2070,3 +2070,7 @@ html:not(.js) .tl-lab { display: none; }
 @media (max-width: 599px) { .th-fig { border-radius: 14px; padding: 0.7rem 0.7rem 0.9rem; } }
 .th-lost { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); z-index: 4; margin: 0; padding: 0.6rem 0.9rem; max-width: 22rem; font-family: var(--sans); font-size: 0.85rem; color: #f4f1e8; background: rgba(8, 17, 24, 0.92); border-radius: 10px; }
 .th-lost[hidden] { display: none; }
+/* Canvas 2D globe (trade_hero_flat.js): a quiet line at the bottom left, with a way back to 3D */
+.th-flatn { position: absolute; left: 10px; bottom: 8px; z-index: 3; margin: 0; max-width: calc(100% - 20px); font-family: var(--sans); font-size: 0.74rem; color: #b8c4cc; }
+.th-flatn .se-link { color: inherit; font: inherit; }
+.th-hero.th-light .th-flatn { color: #6b6f72; }

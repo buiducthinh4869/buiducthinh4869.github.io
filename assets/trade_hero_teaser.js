@@ -61,15 +61,10 @@
   function vis() { if (!document.hidden) start(); }
   function start() {
     if (G || busy) return;
-    if (!X.glOK()) {
-      if (noGl) return;
-      fig.classList.add("th-nogl"); noGl = T.el("p", "th-nogl-m se-text", T.t("tz_nogl")); slot.appendChild(noGl);
-      document.addEventListener("visibilitychange", vis); setTimeout(start, 1500);
-      return;
-    }
-    if (noGl) { noGl.remove(); noGl = null; fig.classList.remove("th-nogl"); document.removeEventListener("visibilitychange", vis); }
+    // the same tiers as trade.html (X.tier): full or lite WebGL, or the Canvas 2D globe where WebGL is missing
+    var tier = X.globe2d ? X.tier() : "full"; X.lite = tier !== "full";
     busy = true;
-    X.globe(slot).then(function (g) {
+    (tier === "flat" ? X.globe2d : X.globe)(slot).then(function (g) {
       busy = false; G = g;
       G.onPick = pick;
       G.box.addEventListener("pointerleave", function () { G.hover(null); T.tip.hide(); });

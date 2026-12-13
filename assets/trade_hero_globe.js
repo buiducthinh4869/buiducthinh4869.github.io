@@ -21,8 +21,6 @@
     threeP.catch(function () { threeP = null; });
     return threeP;
   };
-  // the probe context is given back at once: Chrome keeps about 16 live WebGL contexts per page
-  X.glOK = function () { try { var g = document.createElement("canvas").getContext("webgl2"), x = g && g.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); return !!g; } catch (e) { return false; } };
   // Equal Earth (Savric, Patterson and Jenny 2018), the same formula as d3.geoEqualEarthRaw, half scale
   var EE = "vec2 ee(float lr, float la){ float l = asin(.8660254 * sin(radians(la))), l2 = l * l, l6 = l2 * l2 * l2;" +
     " return .5 * vec2(radians(lr) * cos(l) / (.8660254 * (1.340264 - .243318 * l2 + l6 * (.006251 + .034164 * l2))), l * (1.340264 - .081106 * l2 + l6 * (.000893 + .003796 * l2))); }\n";
@@ -82,10 +80,10 @@
   }
 
   function make(host, THREE, topo, toneF) {
-    var G = { THREE: THREE }, phone = X.phone(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var G = { THREE: THREE }, phone = X.phone(), dpr = Math.min(window.devicePixelRatio || 1, X.lite ? 1.25 : 2);
     var reduced = X.reduced();
     var box = T.el("div", "th-gl"); host.appendChild(box);
-    var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+    var renderer = new THREE.WebGLRenderer({ antialias: !X.lite, alpha: false });
     renderer.setPixelRatio(dpr); renderer.setClearColor(X.SPACE, 1);
     var cv = renderer.domElement; cv.className = "th-cv"; cv.setAttribute("role", "img"); box.appendChild(cv);
     var ov = T.el("canvas", "th-ov"); box.appendChild(ov); var ctx = ov.getContext("2d");
@@ -101,7 +99,7 @@
     var U = { uRot: { value: rot }, uMorph: { value: 0 }, uLon0: { value: 0 }, uHz: { value: 0.25 } };
 
     // ---------------------------------------------------------------- earth texture (Canvas 2D, equirectangular)
-    var TW = phone ? 2048 : 4096, tc = document.createElement("canvas"); tc.width = TW; tc.height = TW / 2;
+    var TW = phone || X.lite ? 2048 : 4096, tc = document.createElement("canvas"); tc.width = TW; tc.height = TW / 2;
     var tx = tc.getContext("2d", { willReadFrequently: true }), proj = d3.geoEquirectangular().scale(TW / (2 * Math.PI)).translate([TW / 2, TW / 4]);
     var feats = topojson.feature(topo, topo.objects.geo).features.filter(function (f) { return f.properties && f.properties.t === "c"; });
     X.rewound = rewind(feats); G.feats = feats;

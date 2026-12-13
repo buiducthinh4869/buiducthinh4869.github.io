@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/style.css?v=20261213n">
+<link rel="stylesheet" href="assets/style.css?v=20261214a">
 <link rel="stylesheet" href="assets/atlas_toc.css">
 </head>
 <body class="atlas-page trade-page">
@@ -39,16 +39,61 @@
 
   <div class="ta-gbar se-text" role="region" aria-label="Countries and year / Quốc gia và năm"></div>
 
-  <figure class="cp-fig cp-sky ta-sky" data-ta="sky">
-    <h3 class="cp-ftitle"></h3>
-    <p class="cp-fsub"><span data-l="en">Each exporter of the product rises as a column on its own map shape: taller for a larger share of world exports. Its colour is the tone of the product's industry, darker for a stronger position (SPP) or, if you choose, a higher RCA. Find a product, press Play, or click a country. With Imports, each buyer rises by its share of world imports, coloured by its largest supplier's share or its import RCA. Lines show the largest flows between two countries, darker for a larger value; dots run along each line from seller to buyer, faster for a larger flow. Point at a line for its numbers. Drag to turn the globe.</span><span data-l="vi" lang="vi">Mỗi nước xuất khẩu sản phẩm mọc thành một cột trên chính hình dạng nước đó: thị phần xuất khẩu thế giới càng lớn, cột càng cao. Màu là tông của ngành mà sản phẩm thuộc về, càng đậm khi vị thế (SPP) càng mạnh hoặc, nếu bạn chọn, RCA càng cao. Tìm một sản phẩm, bấm Play, hoặc bấm vào một nước. Ở chế độ Nhập khẩu, mỗi nước mua mọc theo thị phần nhập khẩu thế giới, tô màu theo tỷ trọng nhà cung cấp lớn nhất hoặc RCA nhập khẩu. Các đường cho thấy những dòng hàng lớn nhất giữa hai nước, càng đậm khi giá trị càng lớn; các chấm chạy dọc đường từ nước bán sang nước mua, dòng càng lớn chạy càng nhanh. Rê chuột lên một đường để xem số liệu. Kéo để xoay quả địa cầu.</span></p>
-    <div class="cp-bar se-text"><span class="ta-skyfind"></span><span class="se-seg ta-skyview" role="group" aria-label="View"></span><span class="ta-skymode"></span></div>
-    <div class="cp-plot"></div>
-    <figcaption>
-      <p class="cp-src" data-num-ok><span data-l="en">Source: CEPII BACI (HS12, version 202601), exports by product; boundaries from Natural Earth; author's calculations. The 25 largest exporters of each year are drawn, plus Vietnam; with Imports, the 15 largest buyers, plus Vietnam. Lines: the 10 largest flows between two countries, plus the chosen countries' flows among the 20 largest (Vietnam's among the 50 largest); the list beside the globe ranks them. Countries without a shape on the map (some small territories) appear in the list only. Netherlands, Hong Kong, Singapore and Belgium re-export goods made elsewhere.</span><span data-l="vi" lang="vi">Nguồn: CEPII BACI (HS12, phiên bản 202601), xuất khẩu theo sản phẩm; ranh giới từ Natural Earth; tác giả tính toán. Hình vẽ 25 nước xuất khẩu lớn nhất mỗi năm, cùng Việt Nam; ở chế độ Nhập khẩu, 15 nước mua lớn nhất, cùng Việt Nam. Các đường: 10 dòng hàng lớn nhất giữa hai nước, cùng các dòng của các nước được chọn trong 20 dòng lớn nhất (của Việt Nam trong 50 dòng lớn nhất); danh sách cạnh quả địa cầu xếp hạng chúng. Nước không có hình trên bản đồ (một số vùng lãnh thổ nhỏ) chỉ có trong danh sách. Hà Lan, Hồng Kông, Singapore và Bỉ tái xuất hàng làm ở nơi khác.</span></p>
-      <p class="cp-fail"><span data-l="en">The data for this figure could not be loaded.</span><span data-l="vi" lang="vi">Không tải được dữ liệu cho hình này.</span></p>
-    </figcaption>
-  </figure>
+  <section class="th-hero" id="ta-hero" aria-label="World trade on a globe: a story in six steps, then free exploration">
+    <div class="th-scrolly" data-nocol>
+      <div class="th-stage">
+        <div class="th-slot th-slot-story"></div>
+        <button type="button" class="se-btn th-skip"></button>
+      </div>
+      <div class="th-steps">
+        <div class="th-step" data-step="0" tabindex="0"><div class="th-card">
+          <h3><span data-l="en">World trade, 2012 to 2017</span><span data-l="vi" lang="vi">Thương mại thế giới, 2012 đến 2017</span></h3>
+          <p class="th-kk"><span data-l="en">Every dot is a fixed amount of trade on its way from seller to buyer. Scroll down to move through the years.</span><span data-l="vi" lang="vi">Mỗi chấm là một lượng hàng cố định đang đi từ nước bán đến nước mua. Cuộn xuống để đi qua các năm.</span></p>
+        </div></div>
+        <div class="th-step" data-step="1" tabindex="0"><div class="th-card">
+          <h3><span data-l="en">1. Section 301 tariffs, 2018–2019</span><span data-l="vi" lang="vi">1. Thuế Section 301, 2018–2019</span></h3>
+          <p class="th-cap" aria-live="polite"></p>
+          <p class="th-kk"><span data-l="en">US tariffs on goods from China, lists 1, 2, 3 and 4A, matched to six-digit products. A product counts if any of its US tariff lines was listed.</span><span data-l="vi" lang="vi">Thuế của Mỹ với hàng Trung Quốc, danh sách 1, 2, 3 và 4A, ghép với sản phẩm sáu chữ số. Một sản phẩm được tính nếu có ít nhất một dòng thuế của Mỹ thuộc danh sách.</span></p>
+        </div></div>
+        <div class="th-step" data-step="2" tabindex="0"><div class="th-card">
+          <h3><span data-l="en">2. COVID-19, 2020</span><span data-l="vi" lang="vi">2. COVID-19, 2020</span></h3>
+          <p class="th-cap" aria-live="polite"></p>
+        </div></div>
+        <div class="th-step" data-step="3" tabindex="0"><div class="th-card">
+          <h3><span data-l="en">3. Sanctions on Russia, 2022</span><span data-l="vi" lang="vi">3. Trừng phạt Nga, 2022</span></h3>
+          <p class="th-cap" aria-live="polite"></p>
+          <p class="th-kk"><span data-l="en">EU: the 27 members. The group shown is fuels, minerals, chemicals and plastics (HS chapters 25 to 40).</span><span data-l="vi" lang="vi">EU: 27 nước thành viên. Nhóm hàng nêu ở đây là nhiên liệu, khoáng sản, hóa chất và nhựa (chương HS 25 đến 40).</span></p>
+        </div></div>
+        <div class="th-step" data-step="4" tabindex="0"><div class="th-card">
+          <h3><span data-l="en">4. US export controls on chips, October 2022</span><span data-l="vi" lang="vi">4. Mỹ kiểm soát xuất khẩu chip, tháng 10/2022</span></h3>
+          <p class="th-cap" aria-live="polite"></p>
+          <p class="th-kk"><span data-l="en">Products: HS 8541 (diodes, transistors, LEDs, solar cells), 8542 (chips) and 848620 (chip-making machines). The rules aim at advanced chips, which six-digit codes cannot separate from other chips.</span><span data-l="vi" lang="vi">Sản phẩm: HS 8541 (điốt, bóng bán dẫn, đèn LED, pin mặt trời), 8542 (chip) và 848620 (máy làm chip). Quy định nhắm vào chip tiên tiến, nhóm mà mã sáu chữ số không tách riêng được khỏi các loại chip khác.</span></p>
+        </div></div>
+        <div class="th-step th-step-look" data-step="5" tabindex="0"><div class="th-card">
+          <h3><span data-l="en">5. Looking back: who kept their share?</span><span data-l="vi" lang="vi">5. Nhìn lại: ai giữ được thị phần?</span></h3>
+          <div class="se-seg th-tabs" role="group"></div>
+          <div class="th-yrs se-text"></div>
+          <p class="th-cap" aria-live="polite"></p>
+          <p class="th-kk"><span data-l="en">Each point is one exporter and one product tied to the shock. Right: a stronger position (SPP) before the shock. Up: a gain in world export share after it. A description only: no line is fitted.</span><span data-l="vi" lang="vi">Mỗi điểm là một nước xuất khẩu và một sản phẩm gắn với cú sốc. Sang phải: vị thế (SPP) mạnh hơn trước cú sốc. Lên trên: tăng thị phần xuất khẩu thế giới sau cú sốc. Chỉ là mô tả: không vẽ đường khớp nào.</span></p>
+        </div></div>
+      </div>
+    </div>
+    <figure class="cp-fig th-explore" data-ta="sky" id="ta-explore">
+      <h3 class="cp-ftitle"><span data-l="en">Explore: trade flows and market shares</span><span data-l="vi" lang="vi">Khám phá: dòng thương mại và thị phần</span></h3>
+      <p class="cp-fsub"><span data-l="en">Choose all goods or one product here. The bar at the top sets the year, the countries and exports or imports; the range of years sets the share lines, the start year for changes and the years of the look back. Hover or tap a country to keep only its flows. Hover or tap a flow for its value.</span><span data-l="vi" lang="vi">Chọn tất cả hàng hóa hoặc một sản phẩm ở đây. Thanh ở đầu trang chọn năm, các nước và xuất khẩu hay nhập khẩu; khoảng năm đặt dải năm cho các đường thị phần, năm gốc để so sánh và các năm của phần Nhìn lại. Rê chuột hoặc chạm vào một nước để chỉ giữ các luồng của nước đó. Rê chuột hoặc chạm vào một luồng để xem giá trị. Các thanh và đường bên phải theo cùng lựa chọn.</span></p>
+      <div class="cp-bar se-text th-bar"><span class="th-prod"></span><span class="th-range"></span></div>
+      <div data-time="sky"></div>
+      <div class="th-xgrid">
+        <div class="th-slot th-slot-x"></div>
+        <div class="th-side se-text"></div>
+      </div>
+      <p class="th-sum"></p>
+      <figcaption>
+        <p class="cp-src" data-num-ok><span data-l="en">Routes are an assumption for drawing: BACI records neither the mode of transport nor the route, and goods sent by air are not shown apart. Source: CEPII BACI (HS12, version 202601), flows between countries; boundaries from Natural Earth; sea routes from searoute (Eurostat SeaRoute network); author's calculations. Each year, the flows drawn are the country pairs that together make 90% of world trade, plus every flow of Vietnam of US$ 50 million or more. Look back: SPP before a shock averages the years before it, with its three parts re-scaled on those years only, so no later year enters.</span><span data-l="vi" lang="vi">Tuyến đường là giả định để vẽ: BACI không ghi phương thức vận tải hay tuyến đường, và hàng đi máy bay không được tách riêng. Nguồn: CEPII BACI (HS12, phiên bản 202601), dòng hàng giữa các nước; ranh giới từ Natural Earth; tuyến biển từ searoute (mạng SeaRoute của Eurostat); tác giả tính toán. Mỗi năm, các luồng được vẽ là những cặp nước cộng lại đạt 90% thương mại thế giới, cùng mọi luồng của Việt Nam từ 50 triệu US$ trở lên. Nhìn lại: SPP trước cú sốc là trung bình các năm trước đó, ba thành phần được chuẩn hóa lại chỉ trên các năm này, nên không năm nào sau cú sốc được dùng.</span></p>
+        <p class="cp-fail"><span data-l="en">The data for this figure could not be loaded.</span><span data-l="vi" lang="vi">Không tải được dữ liệu cho hình này.</span></p>
+      </figcaption>
+    </figure>
+  </section>
 
   <section class="at-sec at-primer" id="ta-primer" aria-labelledby="h-ta-primer">
     <div class="at-head">
@@ -77,7 +122,7 @@
     <h3><span data-l="en">The tariff shock of 2018 and 2019</span><span data-l="vi" lang="vi">Cú sốc thuế năm 2018 và 2019</span></h3>
     <p data-num-ok><span data-l="en">Between July 2018 and September 2019 the United States put extra tariffs, under Section 301 of its Trade Act, on four lists of goods from China, covering most of what China sold to it. Some products were listed and others were not, so the atlas can set the two groups side by side: what happened to US imports from China and from others, and which countries gained shares. These are comparisons, not effects: many other things changed in those years.</span><span data-l="vi" lang="vi">Từ tháng 7/2018 đến tháng 9/2019, Mỹ áp thêm thuế, theo Mục 301 Luật Thương mại của Mỹ, lên bốn danh sách hàng hóa từ Trung Quốc, phủ phần lớn những gì Trung Quốc bán cho Mỹ. Có sản phẩm bị đưa vào danh sách, có sản phẩm không, nên atlas có thể đặt hai nhóm cạnh nhau: nhập khẩu của Mỹ từ Trung Quốc và từ các nước khác đã ra sao, và nước nào tăng thị phần. Đây là so sánh, không phải tác động: nhiều thứ khác cũng thay đổi trong những năm đó.</span></p>
     <h3><span data-l="en">How to read the atlas</span><span data-l="vi" lang="vi">Cách đọc atlas</span></h3>
-    <p><span data-l="en">The opening map follows one product. Five acts follow: who sells what (I), which products are scarce (II), which countries have the capability (III), the tariff shock (IV), and where position and volume part ways (V). At the end, a lookup gathers every number for one country. Each section opens with a question and a short note on how to read the figure. A bar at the top of the page chooses the countries (up to five) and the year for every figure; Vietnam is the default.</span><span data-l="vi" lang="vi">Bản đồ mở đầu theo dõi một sản phẩm. Tiếp theo là năm hồi: ai bán gì (I), sản phẩm nào khan hiếm (II), nước nào có năng lực (III), cú sốc thuế (IV), và nơi vị thế tách khỏi khối lượng (V). Cuối trang, một công cụ tra cứu gom mọi con số của một nước. Mỗi mục mở đầu bằng một câu hỏi và một ghi chú ngắn về cách đọc hình. Một thanh ở đầu trang chọn các nước (tối đa năm nước) và năm cho mọi hình; Việt Nam là nước mặc định.</span></p>
+    <p><span data-l="en">The opening globe follows four shocks to world trade and then lets you explore flows and shares. Five acts follow: who sells what (I), which products are scarce (II), which countries have the capability (III), the tariff shock (IV), and where position and volume part ways (V). At the end, a lookup gathers every number for one country. Each section opens with a question and a short note on how to read the figure. A bar at the top of the page chooses the countries (up to five) and the year for every figure; Vietnam is the default.</span><span data-l="vi" lang="vi">Quả cầu mở đầu đi qua bốn cú sốc với thương mại thế giới, rồi để bạn tự khám phá các dòng hàng và thị phần. Tiếp theo là năm hồi: ai bán gì (I), sản phẩm nào khan hiếm (II), nước nào có năng lực (III), cú sốc thuế (IV), và nơi vị thế tách khỏi khối lượng (V). Cuối trang, một công cụ tra cứu gom mọi con số của một nước. Mỗi mục mở đầu bằng một câu hỏi và một ghi chú ngắn về cách đọc hình. Một thanh ở đầu trang chọn các nước (tối đa năm nước) và năm cho mọi hình; Việt Nam là nước mặc định.</span></p>
     <details class="at-gloss se-text">
       <summary><span data-l="en">Words used in the atlas</span><span data-l="vi" lang="vi">Các thuật ngữ dùng trong atlas</span></summary>
       <dl data-num-ok>
@@ -364,7 +409,7 @@
           <li><span data-l="en">Taiwan appears in BACI under code 490, "Other Asia, nes"; the atlas labels it Taiwan.</span><span data-l="vi" lang="vi">Đài Loan có trong BACI dưới mã 490, "Other Asia, nes"; atlas ghi là Đài Loan.</span></li>
           <li><span data-l="en">Embeddedness exists only for the 76 economies of the OECD tables; for other exporters it is missing (not estimated), and their SPP rests on two parts. The OECD tables end in <span data-f="fl_last_year"></span>; later years reuse that year's linkages.</span><span data-l="vi" lang="vi">Gắn kết chuỗi giá trị chỉ có cho 76 nền kinh tế trong bảng OECD; với các nước xuất khẩu khác, thành phần này để trống (không ước lượng), và SPP của họ dựa trên hai thành phần. Bảng OECD kết thúc năm <span data-f="fl_last_year"></span>; các năm sau dùng lại liên kết của năm đó.</span></li>
           <li><span data-l="en">End use comes from BEC Rev. 4 (the Rev. 5 correspondence was not available for download); a few products have no end use.</span><span data-l="vi" lang="vi">Mục đích sử dụng lấy từ BEC bản 4 (bảng tương ứng bản 5 không tải được); một số ít sản phẩm không có mục đích sử dụng.</span></li>
-          <li><span data-l="en">The opening map draws the 25 largest exporters of each product and year, plus Vietnam; country files list products worth at least US$ 1 million (more for the largest exporters, to keep files small).</span><span data-l="vi" lang="vi">Bản đồ mở đầu vẽ 25 nước xuất khẩu lớn nhất của mỗi sản phẩm và năm, cùng Việt Nam; tệp của mỗi nước liệt kê sản phẩm từ 1 triệu US$ (cao hơn với các nước xuất khẩu lớn nhất, để tệp gọn).</span></li>
+          <li><span data-l="en">With one product chosen, the opening globe draws that product's largest flows between two countries; country files list products worth at least US$ 1 million (more for the largest exporters, to keep files small).</span><span data-l="vi" lang="vi">Khi chọn một sản phẩm, quả cầu mở đầu vẽ các luồng lớn nhất của sản phẩm đó giữa hai nước; tệp của mỗi nước liệt kê sản phẩm từ 1 triệu US$ (cao hơn với các nước xuất khẩu lớn nhất, để tệp gọn).</span></li>
           <li><span data-l="en">BACI values are reconciled and close to free-on-board prices; customs import statistics, valued with freight and insurance (CIF), are a few per cent higher. Import files list the 15 largest buyers of each product and year, plus Vietnam, and each country's purchases worth at least US$ 10 million (US$ 20 to 50 million for the eight largest importers, to keep files small; smaller ones grouped by chapter).</span><span data-l="vi" lang="vi">Giá trị của BACI đã được đối chiếu và gần với giá FOB; thống kê nhập khẩu của hải quan tính cả cước vận chuyển và bảo hiểm (CIF) nên cao hơn vài phần trăm. Tệp nhập khẩu liệt kê 15 nước mua lớn nhất của mỗi sản phẩm và năm, cùng Việt Nam, và các mặt hàng mỗi nước mua từ 10 triệu US$ trở lên (20 đến 50 triệu US$ với tám nước nhập khẩu lớn nhất, để tệp gọn; mặt hàng nhỏ hơn gộp theo chương).</span></li>
         </ul>
         <h3><span data-l="en">Downloads</span><span data-l="vi" lang="vi">Tải dữ liệu</span></h3>
@@ -385,20 +430,23 @@
 <script src="assets/site.js?v=20261213n"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
-<script src="assets/trade_core.js?v=20261211k" defer></script>
-<script src="assets/trade_imp.js?v=20261211k" defer></script>
-<script src="assets/trade_time.js?v=20261211k" defer></script>
-<script src="assets/trade_bar.js?v=20261211k" defer></script>
-<script src="assets/trade_skyline.js?v=20261211k" defer></script>
-<script src="assets/trade_flows.js?v=20261211k" defer></script>
-<script src="assets/trade_acts.js?v=20261211k" defer></script>
-<script src="assets/trade_race.js?v=20261211k" defer></script>
-<script src="assets/trade_shock.js?v=20261211k" defer></script>
-<script src="assets/trade_pos.js?v=20261211k" defer></script>
-<script src="assets/trade_tool.js?v=20261211k" defer></script>
-<script src="assets/trade_tool_imp.js?v=20261211k" defer></script>
-<script src="assets/trade_terms.js?v=20261211k" defer></script>
-<script src="assets/trade_names.js?v=20261211k" defer></script>
+<script src="assets/trade_core.js?v=20261214a" defer></script>
+<script src="assets/trade_imp.js?v=20261214a" defer></script>
+<script src="assets/trade_time.js?v=20261214a" defer></script>
+<script src="assets/trade_bar.js?v=20261214a" defer></script>
+<script src="assets/trade_hero_core.js?v=20261214a" defer></script>
+<script src="assets/trade_hero_globe.js?v=20261214a" defer></script>
+<script src="assets/trade_hero_story.js?v=20261214a" defer></script>
+<script src="assets/trade_hero_look.js?v=20261214a" defer></script>
+<script src="assets/trade_hero_panel.js?v=20261214a" defer></script>
+<script src="assets/trade_acts.js?v=20261214a" defer></script>
+<script src="assets/trade_race.js?v=20261214a" defer></script>
+<script src="assets/trade_shock.js?v=20261214a" defer></script>
+<script src="assets/trade_pos.js?v=20261214a" defer></script>
+<script src="assets/trade_tool.js?v=20261214a" defer></script>
+<script src="assets/trade_tool_imp.js?v=20261214a" defer></script>
+<script src="assets/trade_terms.js?v=20261214a" defer></script>
+<script src="assets/trade_names.js?v=20261214a" defer></script>
 <script src="assets/atlas_toc.js?v=20261211k" defer></script>
 </body>
 </html>

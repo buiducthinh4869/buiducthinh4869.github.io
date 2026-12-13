@@ -1866,7 +1866,7 @@ html:not(.js) .tl-lab { display: none; }
 /* Trade atlas hero, round 2 (2026-12-14): one dark figure, steps moved by buttons; left column of text (about 340 px),
    right the globe with only its corner controls, labels and tooltip on it. Phones: globe first, text below. */
 .th-hero { margin: 1.25rem 0 3rem; }
-.th-fig { background: #081118; color: #f4f1e8; margin: 0; padding: 0.6rem 0.8rem 0.8rem; scroll-margin-top: calc(var(--th-top, 0px) + 8px); }
+.th-fig { background: #081118; color: #f4f1e8; margin: 0; padding: 0.6rem 0.8rem 0.8rem; scroll-margin-top: calc(var(--th-top, 0px) + 22px); }
 .th-fig > *, .th-fig .th-head > * { max-width: none; }
 .th-fig figcaption { color: #b8c4cc; }
 .th-fig figcaption .cp-src { color: #b8c4cc; }
@@ -1883,7 +1883,7 @@ html:not(.js) .tl-lab { display: none; }
 .th-fig .se-btn:disabled { opacity: 0.4; cursor: default; }
 .th-fig .se-btn { min-width: 0; }
 .th-pn .se-btn, .th-skip { font-size: 0.78rem; padding: 0.2rem 0.6rem; cursor: pointer; }
-.th-grid { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 0.9rem; height: clamp(520px, calc(100svh - var(--th-top, 0px) - 5.5rem), 820px); }
+.th-grid { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 0.9rem; height: clamp(520px, calc(100svh - var(--th-top, 0px) - 7.5rem), 820px); }
 .th-text { color: #f4f1e8; overflow-y: auto; padding: 0.2rem 0.6rem 0.6rem 0.1rem; font-size: 0.86rem; min-width: 0; scrollbar-color: #3a4c5c transparent; }
 .th-text h3 { font-family: var(--sans); font-size: 0.95rem; font-weight: 500; margin: 0 0 0.5rem; color: #f4f1e8; }
 .th-fig .th-cap { font-size: 1.04rem; line-height: 1.45; margin: 0 0 0.6rem; color: #f4f1e8; }
@@ -2059,7 +2059,7 @@ html:not(.js) .tl-lab { display: none; }
 
 /* ---------- Trade hero frame, both themes (Thinh, 2026-12-14): one soft rounded block with room above and below;
    the source line sits under it on the page's paper (p.th-src). The radius needs no overflow clip (the stage is sticky). */
-.th-hero { margin: 1.75rem 0 2.25rem; }
+.th-hero { margin: 2rem 0 2.25rem; }   /* 22 px under the page bar when a step scrolls the block into view */
 .th-fig { border-radius: 20px; padding: 0.9rem 1.1rem 1.1rem; }
 .th-fig .th-gl, .th-fig .th-slot { border-radius: 12px; }
 .th-head .th-theme { margin-left: 0.25rem; }

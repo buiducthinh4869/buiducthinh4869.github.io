@@ -881,6 +881,7 @@
   const pyStr = (s) => JSON.stringify(s).split('\u2028').join('\\u2028').split('\u2029').join('\\u2029');
   const pyNum = (v) => {
     if (!isFinite(v)) return v > 0 ? 'math.inf' : (v < 0 ? '(-math.inf)' : 'math.nan');
+    if (Object.is(v, -0)) return '(-0.0)';  // -0 phai giu dau: 1/-0 = -Inf
     let s = String(v);
     if (/^-?\d+$/.test(s)) s += '.0';
     if (s.startsWith('-')) s = '(' + s + ')';
@@ -1089,6 +1090,12 @@
         const name = e.base.name;
         const r = this.varRef(name, ctx);
         if (r) return `_idx(${r}, ${args}${nargout !== '1' ? ', ' + nargout : ''})`;
+        if ((name === 'int64' || name === 'uint64') && e.args.length === 1 && e.args[0].t === 'num' && !e.args[0].im &&
+            /^-?\d+$/.test(e.args[0].text || '') && Math.abs(e.args[0].v) >= 9007199254740992 &&
+            !(ctx.kind === 'func' && ctx.locals.has(name))) {
+          // int64(9223372036854775806): literal nguyen lon giu du chu so (nhu MATLAB/Octave), khong qua double
+          return `_int64lit(V, ${pyStr(name)}, ${pyStr(e.args[0].text)})`;
+        }
         if (needEnd && !ctx.endStack.length) {
           // outermost call such as assert(isequal(v(end), 3)): its own args may not use `end` directly
           let plain = null;
@@ -1362,7 +1369,12 @@
       this.emit(1, 'finally:');
       this.emit(2, '_LN[:] = _sv');
       if (hasNested) this.emit(2, '_NSTK.pop()');
-      if (!fopts.noReg) this.emit(0, `_reg(${pyStr(name)}, ${pyname}, ${pyStr(this.folder || '')})`);
+      if (!fopts.noReg) {
+        // so doi so vao/ra cho nargin(fn)/nargout(fn); am neu co varargin/varargout
+        const nio = (xs, v) => (xs.length && xs[xs.length - 1] === v ? -xs.length : xs.length);
+        this.emit(0, `${pyname}._nio = (${nio(f.params, 'varargin')}, ${nio(f.outs, 'varargout')})`);
+        this.emit(0, `_reg(${pyStr(name)}, ${pyname}, ${pyStr(this.folder || '')})`);
+      }
     }
     gArgBlock(f, fixedParams, nvName, ctx) {
       const lam = e => '(lambda V: ' + this.gx(e, ctx) + ')';

@@ -1,5 +1,5 @@
 /* Trade atlas hero (trade.html), part 1 of 6: shared core on TA.H (data, palette, text, dot allocation).
-   The hero replaces the opening skyline on trade.html (research.html keeps trade_skyline.js). Data: data/trade_hero/,
+   The hero replaces the opening skyline on trade.html; research.html shows its globe (trade_hero_teaser.js). Data: data/trade_hero/,
    written by D:\Trade Atlas\scripts\s13-s16 (never edit by hand). Values in the hero files are million US$.
    Files: trade_hero_core.js (this), trade_hero_globe.js (three.js globe), trade_hero_story.js (steps, buttons, land
    and legend), trade_hero_shock.js (index chart and Before | After | Change of steps 1 to 4), trade_hero_look.js

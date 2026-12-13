@@ -1541,13 +1541,18 @@ html:not(.js) .housing-teaser > :not(figcaption), .housing-failed .housing-tease
 
 /* ---------- Trade atlas teaser (research.html): trade_skyline.js in teaser mode (data-teaser), no controls ---------- */
 .trade-teaser { margin: 0 0 3.5rem; }
-.trade-teaser .cp-plot { min-height: 420px; }
-.trade-teaser [data-time], .trade-teaser .cp-sky-turn, .trade-teaser .cp-fail, .trade-teaser .ta-sum { display: none; }   /* interactive since 2026-12-10: list, hint and turning controls shown */
-.trade-teaser .cp-sky-bar { margin: 0.4rem 0 0; }
-.trade-teaser .cp-sky-map { height: min(72vh, 640px); min-height: 400px; }
 .trade-teaser figcaption { margin-top: 0.8rem; max-width: 40rem; }
-.trade-teaser.cp-failed .cp-plot, html:not(.js) .trade-teaser .cp-plot { display: none; }
-@media (max-width: 599px) { .trade-teaser .cp-plot { min-height: 340px; } .trade-teaser .cp-sky-map { height: 52vh; min-height: 300px; } }
+/* since 2026-12-14 the teaser is the trade.html globe (trade_hero_teaser.js): dots, land tones, Vietnam outlined, Turn only */
+.trade-teaser .th-tzbox { position: relative; height: min(68vh, 560px); min-height: 380px; background: #081118; border-radius: 6px 6px 0 0; overflow: hidden; }
+.trade-teaser .th-slot { position: absolute; inset: 0; }
+.trade-teaser .th-tzkey { display: flex; flex-wrap: wrap; gap: 0.25rem 0.9rem; margin: 0; padding: 0.5rem 0.75rem 0.6rem; max-width: none; background: #081118; color: #c9d3da; font-size: 0.78rem; border-radius: 0 0 6px 6px; border-top: 1px solid #1c2c39; }
+.trade-teaser .th-tzk { display: inline-flex; align-items: center; gap: 0.3rem; }
+.trade-teaser .th-tzk i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
+.trade-teaser .th-tzo i { width: 13px; height: 9px; border-radius: 2px; background: #46535c; border: 1.5px solid; box-shadow: 0 0 0 1px #081118; }
+.trade-teaser .th-tzu { flex-basis: 100%; margin: 0.1rem 0 0; color: #f4f1e8; }
+.trade-teaser.th-nogl .th-tzbox { height: auto; min-height: 0; padding: 1rem; }
+html:not(.js) .trade-teaser .th-tzbox, html:not(.js) .trade-teaser .th-tzkey, .trade-teaser.th-nogl .th-tzkey { display: none; }
+@media (max-width: 599px) { .trade-teaser .th-tzbox { height: 56vh; min-height: 320px; } }
 .ta-svg { display: block; max-width: 100%; height: auto; overflow: visible; }
 .ta-svg text { font-family: var(--sans); }
 .ta-svg text.halo { paint-order: stroke; stroke: var(--paper); stroke-width: 3px; stroke-linejoin: round; }
@@ -1587,13 +1592,13 @@ html:not(.js) .housing-teaser > :not(figcaption), .housing-failed .housing-tease
 .ta-sky-sec { order: 2; font-size: 0.78rem; font-weight: 500; }
 .ta-sky-hs { order: 3; font-size: 0.78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 @media (max-width: 760px) { .ta-sky-pn { font-size: 1rem; } }
-.ta-sky .cp-sky-map, .trade-teaser .cp-sky-map { background: #e3ecef; }   /* the sea colour, also around the map plane */
+.ta-sky .cp-sky-map { background: #e3ecef; }   /* the sea colour, also around the map plane */
 /* country identity colours (TA.CCOL, TA.ccol; Thinh, 2026-12-10) */
 .ta-who { flex-basis: 100%; padding: 0.1rem 0 0.2rem 0.7rem; border-left: 5px solid var(--ink); }
 .ta-who-n { font-family: var(--serif); font-size: 1.9rem; line-height: 1.15; }
 .ta-who-s { font-family: var(--sans); font-size: 0.78rem; color: var(--muted); }
 .ta-cdot { display: inline-block; width: 0.55rem; height: 0.55rem; border-radius: 50%; margin-right: 0.4rem; vertical-align: 0.05rem; }
-.ta-sky .cp-sky-lab, .trade-teaser .cp-sky-lab { border-left-width: 3px; }
+.ta-sky .cp-sky-lab { border-left-width: 3px; }
 
 /* ---------------------------------------------------------------- Trade atlas: imports and network (1.1) */
 .ta-tm { display: inline-flex; }
@@ -1657,7 +1662,7 @@ html:not(.js) .housing-teaser > :not(figcaption), .housing-failed .housing-tease
 }
 .trade .at-sec, .trade .at-act, .trade .cp-fig { scroll-margin-top: 7rem; }
 /* the opening globe: flows (trade_flows.js) */
-.ta-sky .cp-sky-map, .trade-teaser .cp-sky-map { background: var(--paper); }   /* space around the globe: paper; the sea is the globe's own colour */
+.ta-sky .cp-sky-map { background: var(--paper); }   /* space around the globe: paper; the sea is the globe's own colour */
 .ta-fl-h { margin-top: 1.2rem; }
 .ta-fl-list { list-style: none; margin: 0; padding: 0; }
 .ta-fl-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 0.5rem; width: 100%; padding: 0.3rem 0; border: 0; border-bottom: 1px solid var(--rule); background: none; font: inherit; font-family: var(--sans); font-size: 0.78rem; text-align: left; cursor: pointer; color: var(--ink); }
@@ -1669,7 +1674,6 @@ html:not(.js) .housing-teaser > :not(figcaption), .housing-failed .housing-tease
 /* the globe turning and the seconds per year (trade_skyline.js) */
 .ta-skyplay { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.2rem; margin: 0.5rem 0 0.2rem; max-width: none; }
 .ta-skyplay[hidden] { display: none; }
-.trade-teaser .ta-skyplay { display: none; }   /* only the turning controls lived there; the teaser has no seconds per year */
 .ta-spinb { min-width: 8.5rem; }
 .ta-rng { display: inline-flex; align-items: center; gap: 0.5rem; font-family: var(--sans); font-size: 0.8125rem; color: var(--ink); }
 .ta-rng input { width: 8rem; accent-color: var(--ink); }

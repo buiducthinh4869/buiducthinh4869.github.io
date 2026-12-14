@@ -17,7 +17,7 @@
     gb_max: "Tối đa {n} nước; thêm một nước nữa sẽ bỏ nước đầu tiên.", gb_tabs: "Nước đang xem"
   });
   var own = T.timebar, bar = document.querySelector(".ta-gbar"), G = null, subs = [];
-  if (T.noHash || !bar) return;   // teaser: figures keep their own bars
+  if (!bar) return;   // no bar on the page: figures keep their own bars (research.html carries the bar with the hero since 2026-12-14; it reads and writes no hash there)
 
   function chip(iso) {
     var b = T.el("button", "ta-chip ta-gchip"); b.type = "button";

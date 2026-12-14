@@ -40,10 +40,8 @@
     var sh = el.closest(".ta-gbar") && window.innerWidth < 600;   // short labels in the bar on a phone
     T.seg(el, [["exp", T.t(sh ? "tm_exps" : "tm_exp")], ["imp", T.t(sh ? "tm_imps" : "tm_imp")]], T.st.tm, function (m) { T.setMode(m); });
   }
-  if (!T.noHash) {
-    document.querySelectorAll(".ta-tm").forEach(function (el) { el.classList.add("se-seg"); bars.push(el); draw(el); });
-    T.on("tm", function () { bars.forEach(draw); });
-    T.onLang(function () { bars.forEach(draw); });
-  }
+  if (!T.noHash) document.querySelectorAll(".ta-tm").forEach(function (el) { el.classList.add("se-seg"); bars.push(el); draw(el); });
+  T.on("tm", function () { bars.forEach(draw); });   // also the bar's switch on research.html
+  T.onLang(function () { bars.forEach(draw); });
   T.fillTm = function (el) { el.classList.add("se-seg"); bars.push(el); draw(el); };   // the bar at the top builds its switch later
 })();

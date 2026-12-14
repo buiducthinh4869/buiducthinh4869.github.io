@@ -2074,3 +2074,8 @@ html:not(.js) .tl-lab { display: none; }
 .th-flatn { position: absolute; left: 10px; bottom: 8px; z-index: 3; margin: 0; max-width: calc(100% - 20px); font-family: var(--sans); font-size: 0.74rem; color: #b8c4cc; }
 .th-flatn .se-link { color: inherit; font: inherit; }
 .th-hero.th-light .th-flatn { color: #6b6f72; }
+/* Trade atlas hero on research.html (2026-12-14): the full hero of trade.html inside one figure, the page bar sticky
+   while the figure is on screen; the caption with the link sits under it */
+.trade-full { margin: 2rem 0; }
+.trade-full .ta-gbar { margin-bottom: 0.6rem; }
+.trade-full > figcaption { margin-top: 0.4rem; }

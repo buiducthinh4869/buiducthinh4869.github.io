@@ -14,7 +14,7 @@
   const S = {
     title: ['EconStat — chạy cú pháp tương thích Stata® cho giảng dạy và nghiên cứu', 'EconStat — Stata®-compatible syntax in the browser for teaching and research'],
     edTitle: ['Do-file Editor — EconStat', 'Do-file Editor — EconStat'],
-    sub: ['mô phỏng cú pháp Stata trong trình duyệt', 'Stata syntax emulator in your browser'],
+    sub: ['cú pháp tương thích Stata® trong trình duyệt (tên cũ: Stata Web)', 'Stata®-compatible syntax in your browser (formerly Stata Web)'],
     mount: ['📁 Mở thư mục làm việc', '📁 Open working folder'],
     mountT: ['Chọn một thư mục trên máy làm thư mục làm việc (Chrome/Edge)', 'Choose a folder on your computer as the working directory (Chrome/Edge)'],
     upload: ['⬆ Tải file lên', '⬆ Upload files'],

@@ -163,7 +163,7 @@ slides: [
   kick: { vi: "Chuẩn bị cho Buổi 2", en: "Preparing for Session 2" },
   h: { vi: "Vẽ chuỗi kết quả và một DAG cho đề tài working paper của mình", en: "Draw a results chain and a DAG for your own working paper" },
   lead: { vi: "Đọc: Gertler và cộng sự (2016), phần 1; Cunningham (2021), chương 1–4; Holland (1986), JASA 81(396); Angrist và Pischke (2009), chương 1–2. Bắt đầu kế hoạch phân tích trước 2 trang, nộp sau Buổi 2.", en: "Read: Gertler et al. (2016), part 1; Cunningham (2021), ch. 1–4; Holland (1986), JASA 81(396); Angrist and Pischke (2009), ch. 1–2. Start the two-page pre-analysis plan, due after Session 2." },
-  links: [["buoi-02.html", { vi: "Buổi 2 →", en: "Session 2 →" }], ["https://buiducthinh4869.github.io/stata-web/", { vi: "Mô phỏng Stata trên web →", en: "Stata simulator on the web →" }]] }
+  links: [["buoi-02.html", { vi: "Buổi 2 →", en: "Session 2 →" }], ["https://buiducthinh4869.github.io/econstat/", { vi: "EconStat: cú pháp Stata trên web →", en: "EconStat: Stata syntax on the web →" }]] }
 ]};
 
 window.FIGINIT = function(){

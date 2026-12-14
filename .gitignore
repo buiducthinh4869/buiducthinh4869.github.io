@@ -6,3 +6,6 @@ notes/
 
 # Claude Code conversation exports
 /*-local-command-*.txt
+
+# EconStat engine bundle is published
+!econstat/py.zip

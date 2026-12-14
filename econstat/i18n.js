@@ -12,9 +12,9 @@
 
   // key: [Vietnamese, English]. {0}, {1} … are filled from arguments.
   const S = {
-    title: ['EconStat — chạy cú pháp tương thích Stata® cho giảng dạy và nghiên cứu', 'EconStat — Stata®-compatible syntax in the browser for teaching and research'],
+    title: ['EconStat — kinh tế lượng trên trình duyệt cho giảng dạy và nghiên cứu', 'EconStat — econometrics in your browser for teaching and research'],
     edTitle: ['Do-file Editor — EconStat', 'Do-file Editor — EconStat'],
-    sub: ['cú pháp tương thích Stata® trong trình duyệt (tên cũ: Stata Web)', 'Stata®-compatible syntax in your browser (formerly Stata Web)'],
+    sub: ['kinh tế lượng với do-file trong trình duyệt', 'econometrics with do-files in your browser'],
     mount: ['📁 Mở thư mục làm việc', '📁 Open working folder'],
     mountT: ['Chọn một thư mục trên máy làm thư mục làm việc (Chrome/Edge)', 'Choose a folder on your computer as the working directory (Chrome/Edge)'],
     upload: ['⬆ Tải file lên', '⬆ Upload files'],
@@ -37,14 +37,14 @@
     edPh2: ['* Viết do-file ở đây', '* Write your do-file here'],
     refresh: ['Làm mới', 'Refresh'],
     editMode: ['Chế độ sửa (Data Editor)', 'Edit mode (Data Editor)'],
-    editHint: ['Sửa ô → tự sinh lệnh <code>replace … in #</code> như Stata', 'Editing a cell issues <code>replace … in #</code>, as in Stata'],
+    editHint: ['Sửa ô → tự sinh lệnh <code>replace … in #</code>', 'Editing a cell issues <code>replace … in #</code>'],
     gGrid: ['⊞ Xem tất cả', '⊞ Show all'],
     gGridT: ['Hiện tất cả đồ thị cùng lúc', 'Show every graph at once'],
     gSave: ['⬇ Lưu PNG', '⬇ Save PNG'],
     gClear: ['Đóng tất cả', 'Close all'],
     gClearT: ['Đóng tất cả đồ thị', 'Close every graph'],
-    gHint: ['Mỗi đồ thị mở một thẻ con; dùng <code>name(g1)</code> để ghi đè đúng thẻ đó như Stata.', 'Each graph opens in its own sub-tab; use <code>name(g1)</code> to overwrite that tab, as in Stata.'],
-    cmdPh: ['Gõ lệnh Stata rồi Enter (↑/↓ để gọi lại lệnh cũ)', 'Type a command and press Enter (↑/↓ recalls earlier commands)'],
+    gHint: ['Mỗi đồ thị mở một thẻ con; dùng <code>name(g1)</code> để ghi đè đúng thẻ đó.', 'Each graph opens in its own sub-tab; use <code>name(g1)</code> to overwrite that tab.'],
+    cmdPh: ['Gõ lệnh rồi Enter (↑/↓ để gọi lại lệnh cũ)', 'Type a command and press Enter (↑/↓ recalls earlier commands)'],
     booting: ['Đang khởi động…', 'Starting…'],
     varFilter: ['Lọc biến…', 'Filter variables…'],
     pickVar: ['Chọn một biến', 'Select a variable'],
@@ -52,8 +52,8 @@
     cancel: ['Hủy', 'Cancel'],
     close: ['Đóng', 'Close'],
     drop: ['Thả file vào đây để tải lên thư mục làm việc', 'Drop files here to upload them to the working folder'],
-    disclaimer: ['⚠ Lưu ý: EconStat chỉ là công cụ mô phỏng phục vụ giảng dạy và nghiên cứu, không thay thế được phần mềm Stata. Mọi kết quả chỉ mang tính tham khảo; người dùng tự chịu trách nhiệm kiểm tra lại bằng Stata trước khi đưa vào nghiên cứu, luận văn hay công bố. EconStat không chịu trách nhiệm về việc sử dụng kết quả. Stata® là nhãn hiệu đã đăng ký của StataCorp LLC; EconStat là dự án giáo dục độc lập, không liên kết với và không được StataCorp bảo trợ.',
-      '⚠ Note: EconStat is an emulator for teaching and research and is not a substitute for Stata. All results are for reference only; users are responsible for checking them in Stata before using them in research, theses or publications. EconStat accepts no liability for how results are used. Stata® is a registered trademark of StataCorp LLC; EconStat is an independent educational project, not affiliated with or endorsed by StataCorp.'],
+    disclaimer: ['⚠ Lưu ý: EconStat chỉ là công cụ mô phỏng phục vụ giảng dạy và nghiên cứu, không thay thế được phần mềm thống kê thương mại. Mọi kết quả chỉ mang tính tham khảo; người dùng tự chịu trách nhiệm kiểm tra lại bằng phần mềm chính thức trước khi đưa vào nghiên cứu, luận văn hay công bố. EconStat không chịu trách nhiệm về việc sử dụng kết quả. Lệnh viết theo cú pháp do-file của Stata®, nhãn hiệu đã đăng ký của StataCorp LLC; EconStat là dự án giáo dục độc lập, không liên kết với StataCorp.',
+      '⚠ Note: EconStat is an emulator for teaching and research and is not a substitute for commercial statistical software. All results are for reference only; users are responsible for checking them with official software before using them in research, theses or publications. EconStat accepts no liability for how results are used. Commands follow the do-file syntax of Stata®, a registered trademark of StataCorp LLC; EconStat is an independent educational project, not affiliated with StataCorp.'],
     helpTitle: ['Hướng dẫn nhanh', 'Quick guide'],
     helpBody: [
       `<li><b>Mở thư mục làm việc</b> (Chrome/Edge): chọn thư mục trên máy. Các lệnh <code>use</code>, <code>save</code>, <code>graph export</code>, <code>esttab using</code>, <code>outreg2</code>, <code>log using</code> đọc/ghi thẳng vào thư mục đó.</li>
@@ -61,14 +61,14 @@
 <li>Đường dẫn Windows trong do-file (vd. <code>D:\\...\\data.dta</code>) tự quy về file cùng tên trong thư mục làm việc.</li>
 <li>Dữ liệu chỉ xử lý trong trình duyệt của bạn, không gửi đi đâu.</li>
 <li>Gõ <code>help</code> để xem danh sách lệnh được hỗ trợ: quản lý dữ liệu, thống kê mô tả, hồi quy, dữ liệu bảng, chuỗi thời gian, suy diễn nhân quả (IV, DID, PSM, RDD, SCM), bảng kết quả và đồ thị.</li>
-<li>Số ngẫu nhiên (<code>rnormal</code>, <code>runiform</code>) không trùng chuỗi của Stata, nên dữ liệu mô phỏng cho kết quả gần nhưng không giống hệt Stata.</li>
+<li>Số ngẫu nhiên (<code>rnormal</code>, <code>runiform</code>) không trùng chuỗi của phần mềm thương mại, nên dữ liệu mô phỏng cho kết quả gần nhưng không giống hệt.</li>
 <li>Đổi ngôn ngữ giao diện bằng nút <b>VI / EN</b> ở góc trên.</li>`,
       `<li><b>Open working folder</b> (Chrome/Edge): pick a folder on your computer. <code>use</code>, <code>save</code>, <code>graph export</code>, <code>esttab using</code>, <code>outreg2</code> and <code>log using</code> read and write that folder directly.</li>
 <li>Other browsers: drag files onto the page or use <b>Upload files</b>; download results with the ⬇ button in Files or <b>Download all</b>.</li>
 <li>Windows paths in a do-file (e.g. <code>D:\\...\\data.dta</code>) resolve to the file of the same name in the working folder.</li>
 <li>Your data is processed only in your browser and is never sent anywhere.</li>
 <li>Type <code>help</code> for the list of supported commands: data management, descriptive statistics, regression, panel data, time series, causal inference (IV, DID, PSM, RDD, SCM), output tables and graphs.</li>
-<li>Random numbers (<code>rnormal</code>, <code>runiform</code>) do not follow Stata's sequence, so simulated data give close but not identical results.</li>
+<li>Random numbers (<code>rnormal</code>, <code>runiform</code>) do not follow the sequence of commercial software, so simulated data give close but not identical results.</li>
 <li>Switch the interface language with the <b>VI / EN</b> button at the top.</li>`],
     // status line and messages from app.js / worker.js
     st_loadPy: ['Đang tải Python (Pyodide)…', 'Loading Python (Pyodide)…'],
@@ -83,10 +83,10 @@
     notReady: ['Engine chưa sẵn sàng…', 'Engine is not ready yet…'],
     busy: ['Đang chạy lệnh khác…', 'Another command is running…'],
     running: ['Đang chạy…', 'Running…'],
-    welcome: ['EconStat (tên cũ: Stata Web) — chạy cú pháp tương thích Stata trong trình duyệt, phục vụ giảng dạy và nghiên cứu\nStata® là nhãn hiệu đã đăng ký của StataCorp LLC; EconStat không liên kết với và không được StataCorp bảo trợ.\n\n',
-      'EconStat (formerly Stata Web) — Stata-compatible syntax in the browser, for teaching and research\nStata® is a registered trademark of StataCorp LLC; EconStat is not affiliated with or endorsed by StataCorp.\n\n'],
-    welcomeWarn: ['LƯU Ý: Đây chỉ là web mô phỏng, không thay thế được Stata. Mọi kết quả chỉ mang tính tham khảo;\nweb không chịu trách nhiệm nếu người dùng đưa kết quả vào nghiên cứu của mình. Hãy kiểm tra lại bằng Stata.\n\n',
-      'NOTE: This site is only an emulator and is not a substitute for Stata. All results are for reference only;\nthe site accepts no liability if you use them in your research. Please verify them in Stata.\n\n'],
+    welcome: ['EconStat — kinh tế lượng với do-file trong trình duyệt, phục vụ giảng dạy và nghiên cứu\n\n',
+      'EconStat — econometrics with do-files in your browser, for teaching and research\n\n'],
+    welcomeWarn: ['LƯU Ý: Đây chỉ là web mô phỏng phục vụ học tập. Mọi kết quả chỉ mang tính tham khảo;\nweb không chịu trách nhiệm nếu người dùng đưa kết quả vào nghiên cứu của mình. Hãy kiểm tra lại bằng phần mềm chính thức.\n\n',
+      'NOTE: This site is a learning emulator. All results are for reference only;\nthe site accepts no liability if you use them in your research. Please verify them with official software.\n\n'],
     welcomeHint: ['Gõ lệnh vào ô Command, dùng menu phía trên, hoặc mở một do-file mẫu.\nGõ  help  để xem danh sách lệnh. Đổi ngôn ngữ bằng nút VI / EN.\n\n',
       'Type commands in the Command box, use the menus above, or open an example do-file.\nType  help  for the list of commands. Switch language with the VI / EN button.\n\n'],
     graphShown: ['(đồ thị "{0}" hiển thị ở thẻ Graph)\n', '(graph "{0}" is shown in the Graph tab)\n'],

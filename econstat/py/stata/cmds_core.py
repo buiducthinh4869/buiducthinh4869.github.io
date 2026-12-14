@@ -1031,8 +1031,8 @@ def cmd_help(ip, cmd, rest, by):
         name = r[0]
         full = ALIASES_get(name)
         if full in COMMANDS_get():
-            out.txt(tr(f"{full}: lệnh có trong EconStat. Cú pháp theo Stata gốc; xem tài liệu Stata: https://www.stata.com/manuals/\n",
-                       f"{full}: supported by EconStat. Syntax follows Stata; see the Stata manuals: https://www.stata.com/manuals/\n"))
+            out.txt(tr(f"{full}: lệnh có trong EconStat. Xem cú pháp và ví dụ trong Guide.\n",
+                       f"{full}: supported by EconStat. See the Guide for syntax and examples.\n"))
         else:
             out.err(f"help for {name} not found\n")
         return

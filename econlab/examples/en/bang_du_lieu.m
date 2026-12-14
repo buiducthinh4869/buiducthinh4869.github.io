@@ -1,7 +1,7 @@
 %% TABLES AND FORMULA REGRESSIONS
 % Create fake wage data by region, write it to CSV and read it back with
 % readtable, then filter, sort, summarize by group and run a regression
-% with a formula, as in MATLAB.
+% with a formula.
 
 %% 1. Create the data and write a CSV file
 rng(1);

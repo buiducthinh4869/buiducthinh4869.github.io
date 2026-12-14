@@ -17,7 +17,7 @@ z = b * c              % inner product (1x3 times 3x1)
 B = A'                 % transpose
 eig(A)                 % eigenvalues
 
-%% 3. Indexing: MATLAB counts from 1; end means the last element
+%% 3. Indexing: counting starts at 1; end means the last element
 v = 10:10:100;
 v(1)
 v(end)

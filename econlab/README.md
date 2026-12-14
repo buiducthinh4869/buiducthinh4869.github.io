@@ -1,14 +1,14 @@
-# EconLab (tên cũ: MATLAB Web) — chạy code ngôn ngữ MATLAB® cho học tập
+# EconLab — tính toán số và mô hình kinh tế trên trình duyệt
 
-Trình mô phỏng môi trường MATLAB **chạy hoàn toàn trong trình duyệt**, dành cho nghiên cứu sinh và học viên làm **mô hình lý thuyết kinh tế** (tăng trưởng, quy hoạch động, DSGE tuyến tính, cân bằng tổng quát) khi chưa có giấy phép MATLAB. Đây là phần tiếp nối của [Stata Web](https://buiducthinh4869.github.io/stata-web/).
+Môi trường tính toán số **chạy hoàn toàn trong trình duyệt**, dành cho nghiên cứu sinh và học viên làm **mô hình lý thuyết kinh tế** (tăng trưởng, quy hoạch động, DSGE, cân bằng tổng quát, tác nhân không đồng nhất). Đi cùng [EconStat](https://buiducthinh4869.github.io/econstat/).
 
-> **Miễn trừ trách nhiệm.** EconLab chỉ là **trình mô phỏng MATLAB** phục vụ các nhà nghiên cứu và người học. Đây không phải MATLAB® của MathWorks và **không thay thế được MATLAB thật**. Mọi kết quả **chỉ mang tính tham khảo**; người dùng tự chịu trách nhiệm khi đưa kết quả vào nghiên cứu, luận án hay công bố. Với kết quả cần công bố, hãy chạy lại bằng MATLAB hoặc GNU Octave. MATLAB® là thương hiệu của The MathWorks, Inc.; dự án không liên kết với MathWorks.
+> **Miễn trừ trách nhiệm.** EconLab là công cụ học tập miễn phí, phi thương mại. Mọi kết quả **chỉ mang tính tham khảo**; người dùng tự chịu trách nhiệm khi đưa kết quả vào nghiên cứu, luận án hay công bố, và nên kiểm tra lại bằng phần mềm chính thức hoặc GNU Octave. Mã viết theo ngôn ngữ của MATLAB®, thương hiệu đã đăng ký của The MathWorks, Inc.; EconLab không liên kết với MathWorks.
 
-> **English.** EconLab (formerly MATLAB Web) is a free, non-commercial simulator that runs MATLAB-language code in the browser (NumPy/SciPy via Pyodide) for teaching and learning economic theory models. It is not MATLAB®, is not affiliated with or endorsed by The MathWorks, Inc., and does not replace MATLAB; results are for reference only. Open it in English with `?lang=en`. Version 2.6 can also run code with the Python on your own computer (`local/econlab_local.py`): faster, all your memory, large data files read straight from a folder. MATLAB® is a registered trademark of The MathWorks, Inc.
+> **English.** EconLab is a free, non-commercial numerical computing environment that runs in the browser (NumPy/SciPy via Pyodide) for teaching and learning economic theory models; results are for reference only. Open it in English with `?lang=en`. It can also run code with the Python on your own computer (`local/econlab_local.py`): faster, all your memory, large data files read straight from a folder.
 
 ## Tính năng
 
-- **Giao diện giống MATLAB:** toolstrip HOME / PLOTS / EDITOR, Current Folder, Editor nhiều thẻ (tô màu cú pháp, section `%%`, thụt lề tự động), Command Window (lịch sử lệnh, Tab gợi ý), Workspace (bảng biến, trình xem biến), Figures (dock thành thẻ hoặc tách cửa sổ nổi, xoay 3D, lưu PNG).
+- **Giao diện quen thuộc:** toolstrip HOME / PLOTS / EDITOR, Current Folder, Editor nhiều thẻ (tô màu cú pháp, section `%%`, thụt lề tự động), Command Window (lịch sử lệnh, Tab gợi ý), Workspace (bảng biến, trình xem biến), Figures (dock thành thẻ hoặc tách cửa sổ nổi, xoay 3D, lưu PNG).
 - **Ngôn ngữ:** ma trận, ma trận thưa (`sparse`, `spdiags`, `speye`, `eigs`, `pcg`, `S\b`), mảng struct (`s(i).f`, `[s.f]`, `struct('a',{1,2})`), chỉ số 1-based, `end`, mở rộng ngầm (implicit expansion), tự mở rộng khi gán, xóa bằng `[]`, ngữ nghĩa sao chép giá trị, cell, struct, function handle, hàm ẩn danh, hàm cục bộ trong script, tệp hàm riêng, `nargin`/`nargout`/`varargin`, nhiều output, `try/catch`, `switch`, `global`, `persistent`, `eval`, cú pháp lệnh (`hold on`, `format long`).
 - **Hơn 550 hàm dựng sẵn**, trong đó có:
   - Tối ưu & phương trình: `fsolve`, `fzero`, `fminsearch`, `fminunc`, `fmincon`, `fminbnd`, `lsqnonlin`, `linprog`, `quadprog`
@@ -17,7 +17,7 @@ Trình mô phỏng môi trường MATLAB **chạy hoàn toàn trong trình duy�
   - Nội suy: `interp1` (linear/spline/pchip/makima), `interp2`, `griddedInterpolant`
   - Thống kê: `normcdf`, `norminv`, `mvnrnd`, `histcounts`, `prctile`, …
   - Đồ thị: `plot`, `subplot`, `tiledlayout`, `surf`, `mesh`, `contour(f)`, `quiver`, `bar`, `histogram`, `scatter`, `fplot`, `fimplicit`, `xline`/`yline`, nhãn có ký hiệu TeX (`\alpha`, `k_t`, `\dot{c}`)
-  - Tệp: `readmatrix`, `writematrix`, `save`/`load` (.mat đọc được bằng MATLAB thật), `fopen`/`fprintf`
+  - Tệp: `readmatrix`, `writematrix`, `save`/`load` (.mat chuẩn), `fopen`/`fprintf`
 - **7 mô hình mẫu có chú thích tiếng Việt:** làm quen; Solow–Ramsey (sơ đồ pha, đường yên ngựa); VFI tăng trưởng ngẫu nhiên (Tauchen); RBC giải bằng QZ theo Klein (2000); tối ưu hóa & cân bằng tổng quát tĩnh; Aiyagari (1994); Huggett thời gian liên tục theo Achdou–Han–Lasry–Lions–Moll (ma trận thưa).
 - Riêng tư: mã và dữ liệu không rời khỏi máy người dùng. Tệp được lưu trong trình duyệt (localStorage); trên Chrome/Edge có thể mở trực tiếp một thư mục trên máy.
 
@@ -52,7 +52,7 @@ Trình mô phỏng môi trường MATLAB **chạy hoàn toàn trong trình duy�
 
 - **Nhanh hơn**: các phép toán trên số vô hướng và chỉ số đơn giản đi đường tắt, bỏ qua chuỗi kiểm tra kiểu (vòng lặp vô hướng nhanh hơn khoảng 2–3 lần). **`profile on` / `profile viewer`**: thời gian theo dòng và theo hàm.
 - **Dynare occbin**: phương trình có nhãn `[name=..., bind=...]` / `relax`, khối `occbin_constraints`, `shocks(surprise)`, `occbin_setup`, `occbin_solver`, `occbin_graph`, `occbin_write_regimes` (tuyến tính từng khúc, Guerrieri–Iacoviello). **Sai số đo lường** trong ước lượng, `model_diagnostics`, tùy chọn `irf_shocks`.
-- **Bộ công cụ HA** (hàm bổ sung, MATLAB thật không có sẵn): `tauchen`, `rouwenhorst`, `markov_stationary`, `young_transition` (ma trận chuyển thưa theo Young 2010), `markov_simulate`; ví dụ `aiyagari_egm.m` (EGM + phân phối dừng + Gini).
+- **Bộ công cụ HA** (hàm bổ sung): `tauchen`, `rouwenhorst`, `markov_stationary`, `young_transition` (ma trận chuyển thưa theo Young 2010), `markov_simulate`; ví dụ `aiyagari_egm.m` (EGM + phân phối dừng + Gini).
 - **Ngôn ngữ**: khối `arguments` (kích thước, lớp, `mustBe*`, mặc định, tên-giá trị), **hàm lồng nhau** dùng chung biến với hàm cha (kể cả handle trả ra ngoài), kiểu **`single`**, lớp **`enumeration`**, `cd` thật (thư mục hiện tại được tìm trước).
 - **Giao diện**: **Live View** (chạy script, hiện chú thích, kết quả, đồ thị và công thức LaTeX `$...$` xen kẽ code), **Command History**, sửa trực tiếp ô số trong Variables, **giao diện tối**.
 - **Nhập và chia sẻ**: **Chia sẻ link** (code nén trong đường link, không qua máy chủ), **Mở từ GitHub** (kho công khai), **Mở tệp .zip** (gói nhân rộng kết quả).
@@ -121,12 +121,12 @@ Chạy tệp `.mod` theo cú pháp Dynare: mở tệp và bấm Run, hoặc gõ 
 ## Symbolic Math, thống kê và Code Analyzer (từ 1.4.0)
 
 - **Symbolic Math** (SymPy, tải tự động khi code có `syms`/`sym`): `syms` (kể cả `real`, `positive`, `y(t)`), phép toán và so sánh trên biểu thức, `diff`, `int`, `solve`, `vpasolve`, `dsolve`, `jacobian`, `hessian`, `gradient`, `taylor`, `limit`, `symsum`, `subs`, `simplify`, `expand`, `factor`, `collect`, `numden`, `coeffs`, `sym2poly`, `poly2sym`, `vpa`, `double`, `matlabFunction`, `latex`, `pretty`, `isAlways`, `det`/`inv`/`eig` trên ma trận biểu tượng. Ví dụ: `examples/symbolic_growth.m`.
-- **Thống kê và kinh tế lượng**: `fitlm` (in bảng hệ số như MATLAB), `predict`, `coefCI`, `regress`, `lscov`, `glmfit`/`glmval`/`fitglm` (logit, probit, Poisson), `makedist`/`fitdist`/`pdf`/`cdf`/`icdf`/`random`, thêm nhiều phân phối và hàm sinh số ngẫu nhiên (`exprnd`, `gamrnd`, `betarnd`, `lognrnd`, `binornd`, `poissrnd`, `trnd`, `chi2rnd`, `mvnrnd`…), `skewness`, `kurtosis`, `zscore`, `normalize`, `iqr`, `mad`, `range`, `movmean`/`movsum`/`movmedian`/`movstd`, `detrend`, `autocorr`, `parcorr`, `hpfilter`, `ksdensity`, `tabulate`. Chưa hỗ trợ `table`.
-- **Code Analyzer**: gạch chân đỏ lỗi cú pháp và cam các cảnh báo thường gặp của MATLAB (biến gán mà không dùng, giá trị trả về chưa gán, tham số không dùng, mảng tăng kích thước trong vòng lặp, thiếu `;` trong hàm, biến trùng tên hàm). Ô màu ở góc trên Editor đếm số vấn đề; bấm vào để nhảy tới vấn đề kế tiếp.
+- **Thống kê và kinh tế lượng**: `fitlm`, `predict`, `coefCI`, `regress`, `lscov`, `glmfit`/`glmval`/`fitglm` (logit, probit, Poisson), `makedist`/`fitdist`/`pdf`/`cdf`/`icdf`/`random`, thêm nhiều phân phối và hàm sinh số ngẫu nhiên (`exprnd`, `gamrnd`, `betarnd`, `lognrnd`, `binornd`, `poissrnd`, `trnd`, `chi2rnd`, `mvnrnd`…), `skewness`, `kurtosis`, `zscore`, `normalize`, `iqr`, `mad`, `range`, `movmean`/`movsum`/`movmedian`/`movstd`, `detrend`, `autocorr`, `parcorr`, `hpfilter`, `ksdensity`, `tabulate`. Chưa hỗ trợ `table`.
+- **Code Analyzer**: gạch chân đỏ lỗi cú pháp và cam các cảnh báo thường gặp (biến gán mà không dùng, giá trị trả về chưa gán, tham số không dùng, mảng tăng kích thước trong vòng lặp, thiếu `;` trong hàm, biến trùng tên hàm). Ô màu ở góc trên Editor đếm số vấn đề; bấm vào để nhảy tới vấn đề kế tiếp.
 
 ## Trình soạn thảo (từ 1.3.0)
 
-- Tô màu theo mặc định của MATLAB: từ khóa xanh dương, chú thích xanh lá (tiêu đề `%%` in đậm, khối `%{ … %}`), chuỗi tím, chuỗi chưa đóng nâu đỏ, đối số dạng lệnh (`hold on`, `format long`) tím; phân biệt `'` chuyển vị với `'` mở chuỗi.
+- Tô màu cú pháp: từ khóa xanh dương, chú thích xanh lá (tiêu đề `%%` in đậm, khối `%{ … %}`), chuỗi tím, chuỗi chưa đóng nâu đỏ, đối số dạng lệnh (`hold on`, `format long`) tím; phân biệt `'` chuyển vị với `'` mở chuỗi.
 - Gợi ý hoàn thành (tự hiện khi gõ từ 2 ký tự, hoặc Tab / Ctrl+Space): biến trong Workspace, hàm trong các tệp của bạn, từ khóa và hàm dựng sẵn, kèm cú pháp và mô tả. ↑/↓ để chọn, Enter/Tab để chèn, Esc để đóng. Có trong cả Editor lẫn Command Window.
 - Gợi ý tham số: khi gõ trong `fsolve(…`, ô gợi ý hiện cú pháp và in đậm tham số đang nhập; với hàm của bạn, lấy từ dòng `function` và dòng chú thích H1.
 
@@ -140,35 +140,35 @@ Chạy tệp `.mod` theo cú pháp Dynare: mở tệp và bấm Run, hoặc gõ 
 ## Kiến trúc
 
 ```
-MATLAB (.m)  ──►  js/transpiler.js  ──►  Python  ──►  py/mlrt*.py (ngữ nghĩa MATLAB)
+Mã .m       ──►  js/transpiler.js  ──►  Python  ──►  py/mlrt*.py (ngữ nghĩa ngôn ngữ)
                   lexer · parser · codegen           trên NumPy / SciPy (Pyodide, WebAssembly, Web Worker)
                                                                   │
                          js/app.js (giao diện)  ◄── output, Workspace, figure JSON ──┘
                          js/figures.js (Plotly)
 ```
 
-Phần cú pháp và ngữ nghĩa MATLAB do dự án tự viết. Mọi thuật toán số được giao cho các thư viện đã được kiểm chứng: MINPACK (`fsolve`), LAPACK (đại số tuyến tính, QZ), Dormand–Prince (`ode45`), Brent (`fzero`), Nelder–Mead với simplex khởi đầu như MATLAB (`fminsearch`), SLSQP (`fmincon`), QUADPACK (`integral`).
+Phần cú pháp và ngữ nghĩa do dự án tự viết. Mọi thuật toán số được giao cho các thư viện đã được kiểm chứng: MINPACK (`fsolve`), LAPACK (đại số tuyến tính, QZ), Dormand–Prince (`ode45`), Brent (`fzero`), Nelder–Mead với simplex khởi đầu như MATLAB (`fminsearch`), SLSQP (`fmincon`), QUADPACK (`integral`).
 
 | Thư mục | Nội dung |
 |---|---|
-| `index.html`, `css/`, `js/app.js` | Giao diện kiểu MATLAB |
-| `js/transpiler.js` | Bộ dịch MATLAB → Python (chạy được cả trong Node) |
+| `index.html`, `css/`, `js/app.js` | Giao diện |
+| `js/transpiler.js` | Bộ dịch .m → Python (chạy được cả trong Node) |
 | `js/worker.js` | Web Worker tải Pyodide + NumPy + SciPy và chạy mã |
-| `js/figures.js` | Vẽ figure bằng Plotly theo phong cách trục của MATLAB |
+| `js/figures.js` | Vẽ figure bằng Plotly |
 | `js/helpdata.js` | Trợ giúp tiếng Việt cho các hàm (`help fsolve`) |
 | `py/mlrt.py`, `py/mlrt_lib.py`, `py/mlrt_plot.py`, `py/mlrt_ext.py` | Runtime: kiểu dữ liệu, chỉ số, hiển thị, thư viện hàm, đồ thị; mảng struct và ma trận thưa |
 | `examples/` | Mô hình mẫu |
 | `tests/` | Bộ kiểm thử (chạy bằng CPython + Node) |
 
-## Khác biệt đã biết so với MATLAB
+## Khác biệt đã biết so với phần mềm thương mại
 
-- `rand` cho cùng chuỗi số với MATLAB sau `rng(seed)`; `randn` thì khác (vd. `rng(0); randn` cho -0.7733, MATLAB cho 0.5377), nên kết quả mô phỏng Monte Carlo chỉ khớp về mặt thống kê.
+- `rand` cho chuỗi số chuẩn sau `rng(seed)`; `randn` thì khác (vd. `rng(0); randn` cho -0.7733, chuỗi chuẩn cho 0.5377), nên kết quả mô phỏng Monte Carlo chỉ khớp về mặt thống kê.
 - Ma trận thưa: các hàm chưa hỗ trợ trực tiếp dạng thưa sẽ tự chuyển sang ma trận đầy đủ (chỉ khi ma trận không quá lớn); `sum`/`max` của ma trận thưa trả về kết quả hợp lệ nhưng có thể khác MATLAB về việc giữ dạng thưa.
 - Chưa hỗ trợ: mảng đối tượng, ma trận ký tự nhiều hàng, `events`/`enumeration`, Simulink, App Designer, Live Editor. Hàm thống kê trên số nguyên trả về double trừ nhóm sum/min/max/sort/abs/mod/round. Symbolic Math và Dynare chỉ có phần con (xem các mục ở trên).
 - `fminsearch` với `'Display','iter'` chưa in bảng từng vòng lặp.
-- Vòng lặp vô hướng chậm hơn MATLAB vì không có JIT: hãy vector hóa (xem `examples/vfi_growth.m`).
+- Vòng lặp vô hướng chậm hơn phần mềm có JIT: hãy vector hóa (xem `examples/vfi_growth.m`).
 - Nút **Stop** khởi động lại bộ máy, nên Workspace bị xóa.
-- `fsolve`/`fmincon` dùng thuật toán của SciPy nên số vòng lặp và chữ số cuối có thể khác MATLAB.
+- `fsolve`/`fmincon` dùng thuật toán của SciPy nên số vòng lặp và chữ số cuối có thể khác phần mềm thương mại.
 
 ## Kiểm thử
 

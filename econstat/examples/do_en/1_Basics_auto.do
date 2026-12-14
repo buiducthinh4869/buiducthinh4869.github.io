@@ -1,6 +1,6 @@
 * ==============================================================================
-* DO-FILE 1: BASIC STATA COMMANDS
-* Data: auto.dta (74 cars sold in the US in 1978), the classic Stata example
+* DO-FILE 1: BASIC COMMANDS
+* Data: auto.dta (74 cars sold in the US in 1978), a classic teaching
 *       dataset, downloaded directly from the Mixtape GitHub repository.
 * Contents:
 *   1. Loading and viewing data     5. Collapsing and merging data

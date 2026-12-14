@@ -92,12 +92,12 @@
     'Tách figure ra cửa sổ nổi': 'Undock the figure',
     'Đóng figure đang xem': 'Close this figure',
     'Xóa (clc)': 'Clear (clc)',
-    'Gõ lệnh MATLAB rồi Enter. ↑/↓: lịch sử lệnh, Tab: gợi ý tên hàm/biến': 'Type a command and press Enter. ↑/↓: history, Tab: complete names',
+    'Gõ lệnh rồi Enter. ↑/↓: lịch sử lệnh, Tab: gợi ý tên hàm/biến': 'Type a command and press Enter. ↑/↓: history, Tab: complete names',
     'Xóa toàn bộ biến': 'Clear all variables',
     'Nhấp để đưa vào Command Window · nhấp đúp để chạy lại ·': 'Click to copy to the Command Window · double-click to run again ·',
     'xóa lịch sử': 'clear history',
     'Đang khởi động…': 'Starting…',
-    'Trình mô phỏng phục vụ nghiên cứu — kết quả tham khảo, không thay thế MATLAB®': 'Teaching simulator — results for reference only; not MATLAB® and not affiliated with MathWorks',
+    'Công cụ học tập — kết quả chỉ mang tính tham khảo': 'Learning tool — results for reference only',
   };
   const norm = (s) => s.replace(/\s+/g, ' ').trim();
 
@@ -120,9 +120,9 @@
   }
   window.MLI18N = { lang, translateDom, dict: D };
   if (lang === 'en') {
-    document.title = 'EconLab — run MATLAB®-language code in your browser (for teaching and learning)';
+    document.title = 'EconLab — numerical computing and economic models in your browser (for learning)';
     const md = document.querySelector('meta[name="description"]');
-    if (md) md.setAttribute('content', 'A free, non-commercial browser simulator for running MATLAB-language code (NumPy/SciPy via WebAssembly), for teaching and learning. Results are for reference only. Not affiliated with MathWorks.');
+    if (md) md.setAttribute('content', 'EconLab: a free numerical computing environment in your browser for teaching and learning economic models. Results are for reference only.');
     translateDom(document.body);
   }
   // language switch in the toolstrip

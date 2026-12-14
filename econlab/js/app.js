@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '2.6.0';
+  const APP_VERSION = '2.6.1';
   const DISCLAIMER_VERSION = '1';
   const VQ = '?v=' + APP_VERSION;
   const $ = (s, r) => (r || document).querySelector(s);
@@ -193,7 +193,7 @@ On your computer, code runs with your Python (faster, no 4 GB limit), and every 
     if (!t || t.kind !== 'file' || !t.name.endsWith('.m')) return;
     const n = t.name;
     const old = (state.bpcond[n] || {})[line + 1] || '';
-    const c = preset != null ? preset : prompt(L('Điều kiện dừng (biểu thức MATLAB, ví dụ k == 10 hoặc any(isnan(x))). Để trống: breakpoint thường.', 'Stop condition (a MATLAB expression, e.g. k == 10 or any(isnan(x))). Leave empty for a plain breakpoint.'), old);
+    const c = preset != null ? preset : prompt(L('Điều kiện dừng (biểu thức, ví dụ k == 10 hoặc any(isnan(x))). Để trống: breakpoint thường.', 'Stop condition (an expression, e.g. k == 10 or any(isnan(x))). Leave empty for a plain breakpoint.'), old);
     if (c === null) return;
     if (!cm.getLine(line).trim()) { appendOut(L('Không đặt được breakpoint ở dòng trống.\n', 'A breakpoint cannot be set on an empty line.\n'), 'info'); return; }
     state.bpcond[n] = state.bpcond[n] || {};
@@ -1086,7 +1086,7 @@ On your computer, code runs with your Python (faster, no 4 GB limit), and every 
     if (!name.endsWith('.m')) { appendOut(L('Chỉ chạy được tệp .m hoặc .mod (Dynare).\n', 'Only .m files and .mod (Dynare) files can be run.\n'), 'info'); return; }
     saveAllDirty();
     const base = name.split('/').pop().slice(0, -2);
-    if (!/^[A-Za-z]\w*$/.test(base)) { printErr(L(`Tên tệp "${name}" không hợp lệ cho MATLAB: tên phải bắt đầu bằng chữ cái và chỉ gồm chữ, số, dấu gạch dưới (đổi tên tệp để chạy).\n`, `The file name "${name}" is not a valid MATLAB name: it must start with a letter and contain only letters, digits and underscores (rename the file to run it).\n`)); return; }
+    if (!/^[A-Za-z]\w*$/.test(base)) { printErr(L(`Tên tệp "${name}" không hợp lệ: tên phải bắt đầu bằng chữ cái và chỉ gồm chữ, số, dấu gạch dưới (đổi tên tệp để chạy).\n`, `The file name "${name}" is not a valid name: it must start with a letter and contain only letters, digits and underscores (rename the file to run it).\n`)); return; }
     submit({ mode: 'script', code: currentText(name), name: base, path: name, echo: '>> ' + (name.includes('/') ? "run('" + name + "')" : base) + '\n' });
   }
   function currentSection() {
@@ -1551,9 +1551,9 @@ On your computer, code runs with your Python (faster, no 4 GB limit), and every 
     if (h) {
       appendOut(L(`<span class="help"><b><code>${esc(name)}</code></b> — ${esc(h[0])}<br>Cú pháp: <code>${esc(h[1])}</code><br>${esc(h[2])}</span>`, `<span class="help"><b><code>${esc(name)}</code></b> — ${esc(h[0])}<br>Syntax: <code>${esc(h[1])}</code><br>${esc(h[2])}</span>`), 'html');
     } else if (state.builtins.includes(name)) {
-      appendOut(L(`<span class="help"><b><code>${esc(name)}</code></b> được hỗ trợ trong trình mô phỏng. Cú pháp giống MATLAB; xem tài liệu MathWorks để biết chi tiết.</span>`, `<span class="help"><b><code>${esc(name)}</code></b> is supported by the simulator with the usual MATLAB syntax; see the MathWorks documentation for details.</span>`), 'html');
+      appendOut(L(`<span class="help"><b><code>${esc(name)}</code></b> được hỗ trợ trong trình mô phỏng. Xem cú pháp và ví dụ bằng <code>help</code> hoặc Help.</span>`, `<span class="help"><b><code>${esc(name)}</code></b> is supported by the simulator; see <code>help</code> or the Help browser for syntax and examples.</span>`), 'html');
     } else {
-      appendOut(L(`<span class="help"><b><code>${esc(name)}</code></b> chưa được hỗ trợ trong trình mô phỏng (hoặc không phải hàm MATLAB). <a href="#" data-act="helpbrowser">Xem danh sách hàm được hỗ trợ</a>.</span>`, `<span class="help"><b><code>${esc(name)}</code></b> is not supported by the simulator (or is not a MATLAB function). <a href="#" data-act="helpbrowser">See the supported functions</a>.</span>`), 'html');
+      appendOut(L(`<span class="help"><b><code>${esc(name)}</code></b> chưa được hỗ trợ trong trình mô phỏng. <a href="#" data-act="helpbrowser">Xem danh sách hàm được hỗ trợ</a>.</span>`, `<span class="help"><b><code>${esc(name)}</code></b> is not supported by the simulator. <a href="#" data-act="helpbrowser">See the supported functions</a>.</span>`), 'html');
     }
   }
   function openHelpBrowser(query) {
@@ -1577,14 +1577,14 @@ On your computer, code runs with your Python (faster, no 4 GB limit), and every 
       const h = MHelp[n];
       $('#help-main').innerHTML = h
         ? `<div class="fnname">${esc(n)}</div><p><i>${esc(h[0])}</i></p><table><tr><td><b>${L('Cú pháp', 'Syntax')}</b></td><td><code>${esc(h[1])}</code></td></tr><tr><td><b>${L('Mô tả', 'Description')}</b></td><td>${esc(h[2])}</td></tr></table><p style="margin-top:12px;color:#6B7280">${L(`Gõ <code>help ${esc(n)}</code> trong Command Window để xem nhanh.`, `Type <code>help ${esc(n)}</code> in the Command Window for a quick look.`)}</p>`
-        : L(`<div class="fnname">${esc(n)}</div><p>Hàm được hỗ trợ với cú pháp như MATLAB. Xem tài liệu MathWorks để biết đầy đủ các dạng gọi.</p>`, `<div class="fnname">${esc(n)}</div><p>Supported with the usual MATLAB syntax. See the MathWorks documentation for every calling form.</p>`);
+        : L(`<div class="fnname">${esc(n)}</div><p>Hàm được hỗ trợ trong trình mô phỏng.</p>`, `<div class="fnname">${esc(n)}</div><p>Supported by the simulator.</p>`);
     };
     $('#help-q').addEventListener('input', (e) => renderList(e.target.value));
     $('#help-list').addEventListener('click', (e) => { const f = e.target.closest('[data-fn]'); if (f) showFn(f.dataset.fn); });
     renderList(query);
     if (query && (MHelp[query] || state.builtins.includes(query))) showFn(query);
-    else $('#help-main').innerHTML = L(`<p>Trình mô phỏng hỗ trợ <b>${state.builtins.length || 'hơn 500'}</b> hàm MATLAB phổ biến cho mô hình lý thuyết: đại số tuyến tính, tối ưu hóa (<code>fsolve</code>, <code>fmincon</code>, <code>fminsearch</code>), phương trình vi phân (<code>ode45</code>), nội suy, thống kê, cell/struct, đồ thị 2D/3D.</p><p>Chọn một hàm ở cột trái để xem cú pháp.</p><div class="warnbox">Kết quả số được tính bằng NumPy/SciPy, nên có thể khác MATLAB ở chữ số thập phân cuối, ở số ngẫu nhiên <code>randn</code>, và ở các thuật toán lặp (fmincon, fsolve) khi bài toán có nhiều nghiệm.</div>`,
-      `<p>The simulator supports <b>${state.builtins.length || 'more than 500'}</b> common MATLAB-language functions for theory models: linear algebra, optimization (<code>fsolve</code>, <code>fmincon</code>, <code>fminsearch</code>), differential equations (<code>ode45</code>), interpolation, statistics, cells and structs, 2-D and 3-D graphics.</p><p>Pick a function on the left to see its syntax.</p><div class="warnbox">Numbers are computed with NumPy/SciPy, so they can differ from MATLAB in the last digits, in <code>randn</code> random numbers, and in iterative algorithms (fmincon, fsolve) when a problem has several solutions.</div>`);
+    else $('#help-main').innerHTML = L(`<p>Trình mô phỏng hỗ trợ <b>${state.builtins.length || 'hơn 500'}</b> hàm phổ biến cho mô hình lý thuyết: đại số tuyến tính, tối ưu hóa (<code>fsolve</code>, <code>fmincon</code>, <code>fminsearch</code>), phương trình vi phân (<code>ode45</code>), nội suy, thống kê, cell/struct, đồ thị 2D/3D.</p><p>Chọn một hàm ở cột trái để xem cú pháp.</p><div class="warnbox">Kết quả số được tính bằng NumPy/SciPy, nên có thể khác phần mềm thương mại ở chữ số thập phân cuối, ở số ngẫu nhiên <code>randn</code>, và ở các thuật toán lặp (fmincon, fsolve) khi bài toán có nhiều nghiệm.</div>`,
+      `<p>The simulator supports <b>${state.builtins.length || 'more than 500'}</b> common functions for theory models: linear algebra, optimization (<code>fsolve</code>, <code>fmincon</code>, <code>fminsearch</code>), differential equations (<code>ode45</code>), interpolation, statistics, cells and structs, 2-D and 3-D graphics.</p><p>Pick a function on the left to see its syntax.</p><div class="warnbox">Numbers are computed with NumPy/SciPy, so they can differ from commercial software in the last digits, in <code>randn</code> random numbers, and in iterative algorithms (fmincon, fsolve) when a problem has several solutions.</div>`);
   }
 
   // ======================================================== modals
@@ -1594,42 +1594,42 @@ On your computer, code runs with your Python (faster, no 4 GB limit), and every 
     $('#modal').classList.remove('hidden');
   }
   function closeModal() { $('#modal').classList.add('hidden'); }
-  const DISCLAIMER = L(`<div class="warnbox"><b>Miễn trừ trách nhiệm.</b> EconLab là <b>trình mô phỏng miễn phí, phi thương mại</b> chạy mã viết bằng ngôn ngữ MATLAB, xây dựng để <b>phục vụ giảng dạy, học tập và nghiên cứu</b>. Đây không phải MATLAB® của MathWorks, <b>không liên kết và không được MathWorks bảo trợ</b>, và <b>không thay thế được MATLAB thật</b>. Mọi kết quả <b>chỉ mang tính tham khảo</b>: thuật toán số, số ngẫu nhiên và cách xử lý một số trường hợp có thể khác MATLAB. Người dùng tự chịu trách nhiệm khi đưa kết quả vào nghiên cứu, luận án hay công bố; trang web không chịu trách nhiệm về bất kỳ sai lệch nào. Với kết quả cần công bố, hãy chạy lại bằng MATLAB hoặc GNU Octave.</div>`,
-    `<div class="warnbox"><b>Disclaimer.</b> EconLab is a <b>free, non-commercial simulator</b> that runs code written in the MATLAB language, built for <b>teaching, learning and research</b>. It is not MATLAB® from MathWorks, it is <b>not affiliated with or endorsed by MathWorks</b>, and it is <b>not a substitute for MATLAB</b>. All results are <b>for reference only</b>: numerical algorithms, random numbers and some edge cases can differ from MATLAB. You are responsible for any result you use in research, a thesis or a publication; the site accepts no liability for differences. Rerun results you publish in MATLAB or GNU Octave.</div>`);
-  const TM_NOTE = L('MATLAB® là thương hiệu đã đăng ký của The MathWorks, Inc. Trang này là công cụ học tập độc lập, phi thương mại, không liên kết và không được MathWorks bảo trợ; tên MATLAB chỉ dùng để mô tả ngôn ngữ mà trình mô phỏng chạy được.',
-    'MATLAB® is a registered trademark of The MathWorks, Inc. This site is an independent, non-commercial learning tool, not affiliated with or endorsed by MathWorks; the name MATLAB is used only to describe the language the simulator runs.');
+  const DISCLAIMER = L(`<div class="warnbox"><b>Miễn trừ trách nhiệm.</b> EconLab là <b>trình mô phỏng miễn phí, phi thương mại</b> cho tính toán số và mô hình kinh tế, xây dựng để <b>phục vụ giảng dạy, học tập và nghiên cứu</b>. Trang <b>không thay thế được phần mềm thương mại</b>. Mọi kết quả <b>chỉ mang tính tham khảo</b>: thuật toán số, số ngẫu nhiên và cách xử lý một số trường hợp có thể khác phần mềm thương mại. Người dùng tự chịu trách nhiệm khi đưa kết quả vào nghiên cứu, luận án hay công bố; trang web không chịu trách nhiệm về bất kỳ sai lệch nào. Với kết quả cần công bố, hãy chạy lại bằng phần mềm chính thức hoặc GNU Octave.</div>`,
+    `<div class="warnbox"><b>Disclaimer.</b> EconLab is a <b>free, non-commercial simulator</b> for numerical computing and economic models, built for <b>teaching, learning and research</b>. It is <b>not a substitute for commercial software</b>. All results are <b>for reference only</b>: numerical algorithms, random numbers and some edge cases can differ from commercial software. You are responsible for any result you use in research, a thesis or a publication; the site accepts no liability for differences. Rerun results you publish with official software or GNU Octave.</div>`);
+  const TM_NOTE = L('Mã viết theo ngôn ngữ của MATLAB®, thương hiệu đã đăng ký của The MathWorks, Inc.; EconLab là công cụ học tập độc lập, phi thương mại, không liên kết với MathWorks.',
+    'Code follows the language of MATLAB®, a registered trademark of The MathWorks, Inc.; EconLab is an independent, non-commercial learning tool, not affiliated with MathWorks.');
   function showAbout() {
     showModal(L('Giới thiệu & miễn trừ trách nhiệm', 'About & disclaimer'), L(`
-      <p><b>EconLab</b> (tên cũ: MATLAB Web) là trình mô phỏng chạy mã ngôn ngữ MATLAB hoàn toàn trên trình duyệt, phục vụ giảng dạy, học tập và nghiên cứu: các nhà nghiên cứu, nghiên cứu sinh và học viên làm mô hình lý thuyết kinh tế (tăng trưởng, DSGE, quy hoạch động, cân bằng tổng quát, tác nhân không đồng nhất) khi chưa có giấy phép MATLAB.</p>
+      <p><b>EconLab</b> là môi trường tính toán số chạy hoàn toàn trên trình duyệt, phục vụ giảng dạy, học tập và nghiên cứu: các nhà nghiên cứu, nghiên cứu sinh và học viên làm mô hình lý thuyết kinh tế (tăng trưởng, DSGE, quy hoạch động, cân bằng tổng quát, tác nhân không đồng nhất) khi chưa có giấy phép phần mềm thương mại.</p>
       ${DISCLAIMER}
       <h4>Cách hoạt động</h4>
-      <p>Mã MATLAB được dịch sang Python rồi chạy bằng <b>NumPy/SciPy/SymPy</b> trong trình duyệt qua Pyodide (WebAssembly). Các thuật toán số là các thư viện đã được kiểm chứng lâu năm: MINPACK (fsolve), LAPACK (đại số tuyến tính, QZ), Dormand–Prince (ode45), Brent (fzero), Nelder–Mead (fminsearch), SLSQP (fmincon). Mã và dữ liệu không rời khỏi máy của bạn.</p>
-      <h4>Khác biệt chính so với MATLAB</h4>
+      <p>Mã <code>.m</code> được dịch sang Python rồi chạy bằng <b>NumPy/SciPy/SymPy</b> trong trình duyệt qua Pyodide (WebAssembly). Các thuật toán số là các thư viện đã được kiểm chứng lâu năm: MINPACK (fsolve), LAPACK (đại số tuyến tính, QZ), Dormand–Prince (ode45), Brent (fzero), Nelder–Mead (fminsearch), SLSQP (fmincon). Mã và dữ liệu không rời khỏi máy của bạn.</p>
+      <h4>Khác biệt chính so với phần mềm thương mại</h4>
       <ul>
-        <li><code>rand</code> cho cùng chuỗi số với MATLAB sau <code>rng(seed)</code>; <code>randn</code> thì khác (MATLAB dùng Ziggurat).</li>
+        <li><code>rand</code> cho cùng chuỗi số chuẩn sau <code>rng(seed)</code>; <code>randn</code> thì khác (phương pháp Ziggurat).</li>
         <li>Dynare-mini chỉ là một phần của Dynare: nghiệm bậc 1 và 2, ước lượng Bayes, occbin, GMM; chưa có bậc 3 và identification.</li>
         <li>Chưa có: Simulink, App Designer, mảng nhiều hơn 2 chiều cho mọi hàm, tệp .mlx.</li>
-        <li>Vòng lặp vô hướng chậm hơn MATLAB (không có JIT): nên vector hóa (xem ví dụ VFI).</li>
+        <li>Vòng lặp vô hướng chậm hơn phần mềm có JIT: nên vector hóa (xem ví dụ VFI).</li>
       </ul>
       <p style="color:#6B7280">${TM_NOTE} Phiên bản ${APP_VERSION}.</p>
       <div class="btnrow"><button class="btn primary" data-act="closemodal">Đóng</button></div>`, `
-      <p><b>EconLab</b> (formerly MATLAB Web) runs code written in the MATLAB language entirely in your browser, for teaching, learning and research: for researchers, PhD students and students who build economic theory models (growth, DSGE, dynamic programming, general equilibrium, heterogeneous agents) without a MATLAB licence.</p>
+      <p><b>EconLab</b> is a numerical computing environment that runs entirely in your browser, for teaching, learning and research: for researchers, PhD students and students who build economic theory models (growth, DSGE, dynamic programming, general equilibrium, heterogeneous agents) without a commercial software licence.</p>
       ${DISCLAIMER}
       <h4>How it works</h4>
-      <p>MATLAB code is translated to Python and run with <b>NumPy/SciPy/SymPy</b> in the browser through Pyodide (WebAssembly). The numerical routines are long-tested libraries: MINPACK (fsolve), LAPACK (linear algebra, QZ), Dormand–Prince (ode45), Brent (fzero), Nelder–Mead (fminsearch), SLSQP (fmincon). Your code and data never leave your computer.</p>
-      <h4>Main differences from MATLAB</h4>
+      <p><code>.m</code> code is translated to Python and run with <b>NumPy/SciPy/SymPy</b> in the browser through Pyodide (WebAssembly). The numerical routines are long-tested libraries: MINPACK (fsolve), LAPACK (linear algebra, QZ), Dormand–Prince (ode45), Brent (fzero), Nelder–Mead (fminsearch), SLSQP (fmincon). Your code and data never leave your computer.</p>
+      <h4>Main differences from commercial software</h4>
       <ul>
-        <li><code>rand</code> gives the same numbers as MATLAB after <code>rng(seed)</code>; <code>randn</code> does not (MATLAB uses the Ziggurat method).</li>
+        <li><code>rand</code> gives the standard sequence after <code>rng(seed)</code>; <code>randn</code> does not (Ziggurat method).</li>
         <li>Dynare-mini covers part of Dynare: first- and second-order solutions, Bayesian estimation, occbin, GMM; no third order or identification.</li>
         <li>Not available: Simulink, App Designer, .mlx files, and N-dimensional arrays in every function.</li>
-        <li>Scalar loops are slower than in MATLAB (no JIT compiler): vectorize where you can (see the VFI example).</li>
+        <li>Scalar loops are slower than in software with a JIT compiler: vectorize where you can (see the VFI example).</li>
       </ul>
       <p style="color:#6B7280">${TM_NOTE} Version ${APP_VERSION}.</p>
       <div class="btnrow"><button class="btn primary" data-act="closemodal">Close</button></div>`));
   }
   function showQuickstart(first) {
     showModal(first ? L('Chào mừng đến với EconLab', 'Welcome to EconLab') : L('Hướng dẫn nhanh', 'Quick start'), L(`
-      <p>Giao diện được thiết kế giống môi trường MATLAB để bạn chuyển sang MATLAB thật dễ dàng:</p>
+      <p>Giao diện gồm các vùng quen thuộc:</p>
       <ul>
         <li><b>Current Folder</b> (trái): các tệp của bạn, được lưu trong trình duyệt. Nhấp đúp để mở; chuột phải để chạy, đổi tên, tải về.</li>
         <li><b>Editor</b> (giữa trên): soạn script <code>.m</code>. <kbd>F5</kbd> chạy cả tệp, <kbd>Ctrl</kbd>+<kbd>Enter</kbd> chạy section hiện tại (các đoạn bắt đầu bằng <code>%%</code>), <kbd>F9</kbd> chạy đoạn đang chọn.</li>
@@ -1641,9 +1641,9 @@ On your computer, code runs with your Python (faster, no 4 GB limit), and every 
       <p>Mở <b>HOME → Ví dụ</b> và chọn <i>Làm quen</i> hoặc một mô hình (Solow–Ramsey, VFI, RBC, Aiyagari), rồi bấm <b>Run</b>.</p>
       <p>Lần đầu mở trang, trình duyệt cần tải bộ máy tính toán (~30 MB), những lần sau sẽ nhanh hơn nhờ cache. Nút <b>EN</b> ở góc trên bên phải chuyển sang tiếng Anh.</p>
       ${DISCLAIMER}
-      ${first ? '<label class="ackrow"><input type="checkbox" id="ack-disclaimer"> Tôi hiểu đây là trình mô phỏng phục vụ học tập, kết quả chỉ mang tính tham khảo và không thay thế được MATLAB thật.</label>' : ''}
+      ${first ? '<label class="ackrow"><input type="checkbox" id="ack-disclaimer"> Tôi hiểu đây là trình mô phỏng phục vụ học tập, kết quả chỉ mang tính tham khảo và không thay thế được phần mềm thương mại.</label>' : ''}
       <div class="btnrow"><button class="btn" data-act="openexample" data-file="gioi_thieu.m" ${first ? 'disabled' : ''}>Mở ví dụ Làm quen</button><button class="btn primary" data-act="${first ? 'ackdisclaimer' : 'closemodal'}" ${first ? 'disabled' : ''}>Đã hiểu</button></div>`, `
-      <p>The interface follows the layout of the MATLAB desktop, so moving to real MATLAB later is easy:</p>
+      <p>The interface has these areas:</p>
       <ul>
         <li><b>Current Folder</b> (left): your files, stored in the browser. Double-click to open; right-click to run, rename or download.</li>
         <li><b>Editor</b> (top middle): write <code>.m</code> scripts. <kbd>F5</kbd> runs the file, <kbd>Ctrl</kbd>+<kbd>Enter</kbd> runs the current section (blocks starting with <code>%%</code>), <kbd>F9</kbd> runs the selection.</li>
@@ -1655,7 +1655,7 @@ On your computer, code runs with your Python (faster, no 4 GB limit), and every 
       <p>Open <b>HOME → Examples</b>, pick <i>Getting started</i> or a model (Solow–Ramsey, VFI, RBC, Aiyagari), then press <b>Run</b>.</p>
       <p>On the first visit the browser downloads the engine (about 30 MB); later visits are faster thanks to the cache. The <b>VI</b> button at the top right switches to Vietnamese.</p>
       ${DISCLAIMER}
-      ${first ? '<label class="ackrow"><input type="checkbox" id="ack-disclaimer"> I understand this is a learning simulator: results are for reference only and it is not a substitute for MATLAB.</label>' : ''}
+      ${first ? '<label class="ackrow"><input type="checkbox" id="ack-disclaimer"> I understand this is a learning simulator: results are for reference only and it is not a substitute for commercial software.</label>' : ''}
       <div class="btnrow"><button class="btn" data-act="openexample" data-file="gioi_thieu.m" ${first ? 'disabled' : ''}>Open the Getting started example</button><button class="btn primary" data-act="${first ? 'ackdisclaimer' : 'closemodal'}" ${first ? 'disabled' : ''}>I understand</button></div>`));
     if (first) {
       const cb = $('#ack-disclaimer');
@@ -2022,7 +2022,7 @@ On your computer, code runs with your Python (faster, no 4 GB limit), and every 
     store.set('drafts', {});
     if (!state.tabs.length) activateTab(-1);
     renderTabs();
-    appendOut(L(`<span class="help"><b>EconLab</b> — trình mô phỏng MATLAB phục vụ các nhà nghiên cứu. <b>Kết quả chỉ mang tính tham khảo, không thay thế được MATLAB thật</b> (<a href="#" data-act="about">chi tiết</a>). Gõ <code>help</code> để xem trợ giúp.</span>`, `<span class="help"><b>EconLab</b>: a free simulator for MATLAB-language code, for teaching and learning. <b>Results are for reference only; it is not MATLAB® and not affiliated with MathWorks</b> (<a href="#" data-act="about">details</a>). Type <code>help</code> for help.</span>`), 'html');
+    appendOut(L(`<span class="help"><b>EconLab</b> — tính toán số và mô hình kinh tế trên trình duyệt. <b>Kết quả chỉ mang tính tham khảo</b> (<a href="#" data-act="about">chi tiết</a>). Gõ <code>help</code> để xem trợ giúp.</span>`, `<span class="help"><b>EconLab</b>: numerical computing and economic models in your browser, for teaching and learning. <b>Results are for reference only</b> (<a href="#" data-act="about">details</a>). Type <code>help</code> for help.</span>`), 'html');
     renderHist();
     initExtras();
     await registerSync();

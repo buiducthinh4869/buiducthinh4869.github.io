@@ -1,7 +1,7 @@
 %% BẢNG DỮ LIỆU (TABLE) VÀ HỒI QUY THEO CÔNG THỨC
 % Tạo dữ liệu giả về tiền lương theo vùng, ghi ra CSV rồi đọc lại bằng
 % readtable, sau đó lọc, sắp xếp, thống kê theo nhóm và chạy hồi quy
-% bằng công thức như trong MATLAB thật.
+% bằng công thức.
 
 %% 1. Tạo dữ liệu và ghi ra tệp CSV
 rng(1);

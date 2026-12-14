@@ -10,7 +10,7 @@
   "usmacro2.dta"
  ],
  "do": [
-  "1_Stata_co_ban_auto.do",
+  "1_Co_ban_auto.do",
   "2_RCT_Thornton2008_HIV.do",
   "3_DID_Castle_Doctrine.do",
   "4_IV_Card1995.do",
@@ -20,7 +20,7 @@
   "8_DSGE_NewKeynesian_RBC.do"
  ],
  "do_en": [
-  "1_Stata_basics_auto.do",
+  "1_Basics_auto.do",
   "2_RCT_Thornton2008_HIV.do",
   "3_DID_Castle_Doctrine.do",
   "4_IV_Card1995.do",

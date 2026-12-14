@@ -1,7 +1,7 @@
 * ==============================================================================
-* DO-FILE 1: CÁC LỆNH STATA CƠ BẢN
-* Dữ liệu: auto.dta (74 mẫu xe ô tô bán ở Mỹ năm 1978), bộ dữ liệu ví dụ kinh điển
-*          của Stata, tải trực tiếp từ GitHub của Mixtape.
+* DO-FILE 1: CÁC LỆNH CƠ BẢN
+* Dữ liệu: auto.dta (74 mẫu xe ô tô bán ở Mỹ năm 1978), bộ dữ liệu ví dụ
+*          kinh điển, tải trực tiếp từ GitHub của Mixtape.
 * Nội dung:
 *   1. Nạp và xem dữ liệu        5. Gộp, đổi cấu trúc dữ liệu (collapse, merge)
 *   2. Thống kê mô tả            6. Hồi quy và kiểm định

@@ -49,7 +49,7 @@ def cmd_xtcointtest(ip, cmd, rest, by):
     sub, _, tail = rest.strip().partition(' ')
     sub = sub.lower()
     if sub in ('pedroni', 'westerlund'):
-        raise StataError(f'xtcointtest {sub} is not available in EconStat (Stata computes it in a compiled library); '
+        raise StataError(f'xtcointtest {sub} is not available in EconStat (it needs a compiled library); '
                          'use xtcointtest kao', 199)
     if sub != 'kao':
         raise StataError(f'{sub} is not a valid test', 198)

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EconLab — Chạy code ngôn ngữ MATLAB® trên trình duyệt (tham khảo, không thay thế MATLAB)</title>
-<meta name="description" content="Trình mô phỏng MATLAB chạy trong trình duyệt (NumPy/SciPy qua WebAssembly) phục vụ các nhà nghiên cứu. Kết quả chỉ mang tính tham khảo, không thay thế MATLAB thật.">
+<title>EconLab — Tính toán số và mô hình kinh tế trên trình duyệt (phục vụ học tập)</title>
+<meta name="description" content="EconLab: môi trường tính toán số miễn phí chạy trong trình duyệt, phục vụ giảng dạy và học tập mô hình kinh tế. Kết quả chỉ mang tính tham khảo.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23264653'/%3E%3Cpath d='M10 8H7v16h3M22 8h3v16h-3' stroke='%23fff' stroke-width='2.4' fill='none'/%3E%3Ccircle cx='13' cy='13' r='1.6' fill='%23E9C46A'/%3E%3Ccircle cx='19' cy='13' r='1.6' fill='%23fff'/%3E%3Ccircle cx='13' cy='19' r='1.6' fill='%23fff'/%3E%3Ccircle cx='19' cy='19' r='1.6' fill='%23E9C46A'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/dialog/dialog.css">
@@ -206,7 +206,7 @@
   <!-- ================= DISCLAIMER (always visible) ================= -->
   <div id="disclaimer-bar" role="note">
     <svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-info"/></svg>
-    <span data-en="&lt;b&gt;Note:&lt;/b&gt; this is a free, non-commercial &lt;b&gt;simulator for MATLAB-language code&lt;/b&gt;, made for teaching and learning. Results are &lt;b&gt;for reference only&lt;/b&gt; and it is &lt;b&gt;not a substitute for MATLAB®&lt;/b&gt;. Not affiliated with or endorsed by MathWorks. Check results you publish with MATLAB or GNU Octave."><b>Lưu ý:</b> Đây chỉ là <b>trình mô phỏng MATLAB</b> phục vụ các nhà nghiên cứu và người học. Kết quả <b>chỉ mang tính tham khảo</b> và <b>không thay thế được MATLAB® thật</b>. Với kết quả đưa vào nghiên cứu hay công bố, hãy kiểm tra lại bằng MATLAB hoặc GNU Octave.</span>
+    <span data-en="&lt;b&gt;Note:&lt;/b&gt; EconLab is a free, non-commercial learning tool. Results are &lt;b&gt;for reference only&lt;/b&gt;; check results you publish with official software or GNU Octave. Code follows the language of MATLAB®, a registered trademark of The MathWorks, Inc.; EconLab is not affiliated with MathWorks."><b>Lưu ý:</b> EconLab là công cụ học tập miễn phí, phi thương mại. Kết quả <b>chỉ mang tính tham khảo</b>; với kết quả đưa vào nghiên cứu hay công bố, hãy kiểm tra lại bằng phần mềm chính thức hoặc GNU Octave. Mã viết theo ngôn ngữ của MATLAB®, thương hiệu đã đăng ký của The MathWorks, Inc.; EconLab không liên kết với MathWorks.</span>
     <a href="#" data-act="about">Chi tiết</a>
   </div>
 
@@ -256,7 +256,7 @@
         <div id="cmd-banner" data-en="New here? See the &lt;a href=&quot;#&quot; data-act=&quot;quickstart&quot;&gt;Quick start&lt;/a&gt; or open an &lt;a href=&quot;#&quot; data-act=&quot;examplesmenu2&quot;&gt;example model&lt;/a&gt;.">Bạn mới dùng? Xem <a href="#" data-act="quickstart">Hướng dẫn nhanh</a> hoặc mở <a href="#" data-act="examplesmenu2">mô hình mẫu</a>.</div>
         <div id="cmd" class="pane-body" tabindex="-1">
           <div id="cmd-out"></div>
-          <div id="cmd-line"><span class="fx" title="Gõ lệnh MATLAB rồi Enter. ↑/↓: lịch sử lệnh, Tab: gợi ý tên hàm/biến">fx</span><span class="prompt">&gt;&gt;</span><textarea id="cmd-input" rows="1" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea></div>
+          <div id="cmd-line"><span class="fx" title="Gõ lệnh rồi Enter. ↑/↓: lịch sử lệnh, Tab: gợi ý tên hàm/biến">fx</span><span class="prompt">&gt;&gt;</span><textarea id="cmd-input" rows="1" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea></div>
         </div>
       </section>
     </section>
@@ -278,7 +278,7 @@
     <span id="st-engine"></span>
     <span class="st-spacer"></span>
     <span id="st-pos"></span>
-    <a href="#" data-act="about" class="st-disclaimer">Trình mô phỏng phục vụ nghiên cứu — kết quả tham khảo, không thay thế MATLAB®</a>
+    <a href="#" data-act="about" class="st-disclaimer">Công cụ học tập — kết quả chỉ mang tính tham khảo</a>
   </footer>
 </div>
 

@@ -1,7 +1,7 @@
 %% AIYAGARI WITH EGM AND THE YOUNG DISTRIBUTION (EconLab's HA toolkit)
 % Households: max E sum beta^t u(c), a' = (1+r)a + w z - c, a' >= 0.
 % rouwenhorst, young_transition and markov_stationary are additions of
-% EconLab (MATLAB itself does not ship them; in MATLAB you write them yourself or
+% EconLab (other software usually does not ship them; there you write them yourself or
 % use the toolkits of Kopecky, QuantEcon...). Try: profile on / profile viewer.
 clear; close all;
 

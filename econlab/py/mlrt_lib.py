@@ -2160,7 +2160,7 @@ def _b_version(*a, nargout=1): return '9.14 (EconLab simulator, NumPy/SciPy engi
 @bi('ver')
 def _b_ver(*a, nargout=1):
     import scipy
-    _out('-----------------------------------------------------------------\nEconLab (a free learning simulator for MATLAB-language code; results for reference only; not affiliated with MathWorks)\nEngine: Python %s, NumPy %s, SciPy %s (%s)\n-----------------------------------------------------------------\n' % (sys.version.split()[0], np.__version__, scipy.__version__, _ENGINE_KIND[0]))
+    _out('-----------------------------------------------------------------\nEconLab (a free learning tool; results for reference only)\nEngine: Python %s, NumPy %s, SciPy %s (%s)\n-----------------------------------------------------------------\n' % (sys.version.split()[0], np.__version__, scipy.__version__, _ENGINE_KIND[0]))
 @bi('computer')
 def _b_computer(*a, nargout=1): return 'WASM'
 @bi('ispc')

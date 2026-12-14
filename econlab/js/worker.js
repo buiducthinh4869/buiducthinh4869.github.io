@@ -139,7 +139,7 @@ async function init() {
     await py.loadPackage(['numpy']);
     post('status', { text: WL('Đang tải SciPy (lần đầu khá lâu, sau đó được lưu cache)…', 'Loading SciPy (slow the first time, cached afterwards)…'), progress: 55 });
     await py.loadPackage(['scipy']);
-    post('status', { text: WL('Đang khởi tạo bộ máy MATLAB…', 'Starting the engine…'), progress: 85 });
+    post('status', { text: WL('Đang khởi tạo bộ máy…', 'Starting the engine…'), progress: 85 });
     const parts = await Promise.all(RUNTIME_PARTS.map(p => fetch(p + VERSION_TAG).then(r => {
       if (!r.ok) throw new Error(WL('Không tải được ', 'Could not load ') + p);
       return r.text();

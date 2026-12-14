@@ -1,13 +1,13 @@
-# EconStat (formerly Stata Web / tên cũ: Stata Web)
+# EconStat
 
 **[English](#english) · [Tiếng Việt](#tiếng-việt)** — giao diện có hai ngôn ngữ, đổi bằng nút **VI / EN** (hoặc `?lang=en` / `?lang=vi` trên URL).
 
-> Stata® là nhãn hiệu đã đăng ký của StataCorp LLC. EconStat là dự án giáo dục độc lập, không liên kết với và không được StataCorp bảo trợ.
-> Stata® is a registered trademark of StataCorp LLC. EconStat is an independent educational project, not affiliated with or endorsed by StataCorp.
+> Lệnh viết theo cú pháp do-file của Stata®, nhãn hiệu đã đăng ký của StataCorp LLC. EconStat là dự án giáo dục độc lập, không liên kết với StataCorp.
+> Commands follow the do-file syntax of Stata®, a registered trademark of StataCorp LLC. EconStat is an independent educational project, not affiliated with StataCorp.
 
 ## English
 
-EconStat runs Stata-style do-files entirely in the browser (Python/Pyodide), for teaching and research: data management, descriptive statistics, regression, panel data, time series, DSGE models (dsge, dsgenl, Bayesian estimation with bayes: dsge), and causal inference (RCT, IV, DID, matching, RDD, SCM).
+EconStat runs do-files entirely in the browser (Python/Pyodide), for teaching and research: data management, descriptive statistics, regression, panel data, time series, DSGE models (dsge, dsgenl, Bayesian estimation with bayes: dsge), and causal inference (RCT, IV, DID, matching, RDD, SCM).
 
 **Try it:** https://buiducthinh4869.github.io/econstat/?lang=en
 
@@ -16,11 +16,11 @@ EconStat runs Stata-style do-files entirely in the browser (Python/Pyodide), for
 - Large files (e.g. CEPII BACI): files over 32 MB are read straight from disk when needed instead of being copied into the browser's memory; `import delimited` and `use` read them block by block. Load only what you need with `use varlist if exp using file.dta` (the `if` is applied while reading). Everything in memory is stored as double, so a year of BACI (~10 million rows) needs about 0.5 GB, and the browser allows about 2–4 GB in total.
 - Eight example do-files in English (`examples/do_en`) and Vietnamese (`examples/do`), all using real data downloaded directly from GitHub. Type `help` for the list of supported commands.
 
-**Important:** EconStat is an emulator for teaching and research and is not a substitute for Stata. All results are for reference only; users are responsible for checking them in Stata before using them in research, theses or publications. EconStat accepts no liability for how results are used.
+**Important:** EconStat is an emulator for teaching and research and is not a substitute for commercial statistical software. All results are for reference only; users are responsible for checking them with official software before using them in research, theses or publications. EconStat accepts no liability for how results are used.
 
 ## Tiếng Việt
 
-Mô phỏng cú pháp Stata chạy hoàn toàn trong trình duyệt (Python/Pyodide), phục vụ giảng dạy và nghiên cứu, gồm các phương pháp suy diễn nhân quả: RCT, IV, DID (TWFE, didregress, csdid, sdid), matching (psmatch2, teffects psmatch, teffects nnmatch với khoảng cách Mahalanobis/ematch/biasadj, kmatch), RDD (rdrobust, rdplot, rddensity), SCM (synth2); cùng mô hình DSGE tuyến tính và phi tuyến (dsge, dsgenl, vce(robust), estat policy/transition/stable/steady/covariance, irf, predict dynamic(), ước lượng Bayes bằng bayes: dsge với bayesstats, bayesgraph, bayesirf).
+Kinh tế lượng với do-file chạy hoàn toàn trong trình duyệt (Python/Pyodide), phục vụ giảng dạy và nghiên cứu, gồm các phương pháp suy diễn nhân quả: RCT, IV, DID (TWFE, didregress, csdid, sdid), matching (psmatch2, teffects psmatch, teffects nnmatch với khoảng cách Mahalanobis/ematch/biasadj, kmatch), RDD (rdrobust, rdplot, rddensity), SCM (synth2); cùng mô hình DSGE tuyến tính và phi tuyến (dsge, dsgenl, vce(robust), estat policy/transition/stable/steady/covariance, irf, predict dynamic(), ước lượng Bayes bằng bayes: dsge với bayesstats, bayesgraph, bayesirf).
 Ngoài ra có các mô hình phi tuyến poisson, nbreg, ppmlhdfe, tobit, ologit/oprobit, mlogit và các lệnh dữ liệu decode, split, tsfill, fillin, contract, winsor2.
 
 **Chuỗi thời gian:** dfuller, pperron, kpss, zandrews, arima, arch/garch/egarch/tarch, var, svar, irf, vecrank, vec, ardl (bounds test PSS/Kripfganz–Schneider).
@@ -35,14 +35,14 @@ Ngoài ra có các mô hình phi tuyến poisson, nbreg, ppmlhdfe, tobit, ologit
 
 ## Lưu ý quan trọng
 
-Lưu ý: EconStat chỉ là công cụ mô phỏng Stata phục vụ học tập, không thay thế được phần mềm Stata. Mọi kết quả chỉ mang tính tham khảo; người dùng tự chịu trách nhiệm kiểm tra lại bằng Stata trước khi đưa vào nghiên cứu, luận văn hay công bố. EconStat không chịu trách nhiệm về việc sử dụng kết quả.
+Lưu ý: EconStat chỉ là công cụ mô phỏng phục vụ học tập, không thay thế được phần mềm thống kê thương mại. Mọi kết quả chỉ mang tính tham khảo; người dùng tự chịu trách nhiệm kiểm tra lại bằng phần mềm chính thức trước khi đưa vào nghiên cứu, luận văn hay công bố. EconStat không chịu trách nhiệm về việc sử dụng kết quả.
 
 ## Do-file mẫu
 Tám do-file trong `examples/do` (bản tiếng Anh tương ứng trong `examples/do_en`), đều dùng dữ liệu thật tải trực tiếp từ GitHub (không cần mô phỏng hay tải file lên):
 
 | File | Nội dung | Dữ liệu |
 |---|---|---|
-| `1_Stata_co_ban_auto.do` | Các lệnh Stata cơ bản | auto.dta |
+| `1_Co_ban_auto.do` | Các lệnh cơ bản | auto.dta |
 | `2_RCT_Thornton2008_HIV.do` | RCT: cân bằng, ATE, dose-response, randomization inference | Thornton (2008, AER) |
 | `3_DID_Castle_Doctrine.do` | DiD 2x2, TWFE, event study, Callaway–Sant'Anna | Cheng & Hoekstra (2013, JHR) |
 | `4_IV_Card1995.do` | IV/2SLS, giai đoạn 1, Wald, kiểm định sau IV | Card (1995) |
@@ -52,16 +52,16 @@ Tám do-file trong `examples/do` (bản tiếng Anh tương ứng trong `example
 | `8_DSGE_NewKeynesian_RBC.do` | DSGE: New Keynesian tuyến tính (dsge), RBC phi tuyến (dsgenl), ma trận chính sách, trạng thái dừng, IRF, kịch bản giả định, sai số chuẩn robust, dự báo động, ước lượng Bayes | usmacro2 (FRED); Stata [DSGE] Intro 3e |
 
 ## Giới hạn
-- Hỗ trợ khoảng 210 lệnh có trong bộ do-file mẫu (thư mục `examples/do`), không phải toàn bộ Stata.
-- Bộ sinh số ngẫu nhiên khác Stata: dữ liệu mô phỏng bằng `rnormal`/`runiform` cho kết quả gần nhưng không trùng từng chữ số.
+- Hỗ trợ khoảng 210 lệnh có trong bộ do-file mẫu (thư mục `examples/do`).
+- Bộ sinh số ngẫu nhiên khác phần mềm thương mại: dữ liệu mô phỏng bằng `rnormal`/`runiform` cho kết quả gần nhưng không trùng từng chữ số.
 - `teffects psmatch`: sai số chuẩn theo Abadie–Imbens (2006), chưa hiệu chỉnh cho propensity score ước lượng (AI 2016).
-- `teffects nnmatch`: đã đối chiếu với output của Stata trên cattaneo2 (hệ số và sai số chuẩn AI robust khớp đến mọi chữ số với ví dụ trong manual và Stata blog, kể cả ematch và biasadj); chưa có `osample()`, `generate()`, `dtolerance()`.
+- `teffects nnmatch`: đã đối chiếu với kết quả công bố trên cattaneo2 (hệ số và sai số chuẩn AI robust khớp đến mọi chữ số với ví dụ đã công bố, kể cả ematch và biasadj); chưa có `osample()`, `generate()`, `dtolerance()`.
 - `kmatch`: băng thông theo quy tắc pair-matching, sai số chuẩn coi trọng số là cố định.
 - `ppmlhdfe`: chưa hỗ trợ `d()`/`predict`; `margins` chưa hỗ trợ sau poisson, nbreg, tobit, ologit, mlogit.
-- `synth2`: tối ưu hóa V bằng Nelder–Mead; trọng số có thể lệch nhẹ so với Stata.
+- `synth2`: tối ưu hóa V bằng Nelder–Mead; trọng số có thể lệch nhẹ so với phần mềm thương mại.
 
 - `xtabond2` với difference GMM in ra Wald chi2 đúng thay vì `chi2(0) = .` như bản gốc; `xtdpdsys` one-step không robust có thể lệch nhẹ sai số chuẩn so với `xtdpd`.
-- `xtunitroot breitung, robust` chưa hỗ trợ; `xtcointtest` mới có `kao` (pedroni/westerlund của Stata nằm trong thư viện Mata biên dịch).
+- `xtunitroot breitung, robust` chưa hỗ trợ; `xtcointtest` mới có `kao` (pedroni/westerlund cần thư viện biên dịch).
 - `xthreg`: thuật toán theo Hansen (1999) (bản gốc là thư viện Mata biên dịch) nên lưới ngưỡng/bootstrap có thể lệch nhẹ; `qregpd` chưa có `optimize(mcmc)`; `xtmg, robust` chưa hỗ trợ; RE logit/probit dùng Gauss–Hermite thích nghi 12 điểm.
 
 ## Phát triển

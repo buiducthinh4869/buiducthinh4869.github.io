@@ -17,7 +17,7 @@ z = b * c              % tích vô hướng (1x3 nhân 3x1)
 B = A'                 % chuyển vị
 eig(A)                 % trị riêng
 
-%% 3. Chỉ số: MATLAB đếm từ 1, dùng end cho phần tử cuối
+%% 3. Chỉ số: đếm từ 1, dùng end cho phần tử cuối
 v = 10:10:100;
 v(1)
 v(end)

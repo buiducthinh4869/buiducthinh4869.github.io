@@ -1,7 +1,7 @@
 %% AIYAGARI BẰNG EGM VÀ PHÂN PHỐI YOUNG (bộ công cụ HA của EconLab)
 % Hộ gia đình: max E sum beta^t u(c), a' = (1+r)a + w z - c, a' >= 0.
 % Các hàm rouwenhorst, young_transition, markov_stationary là phần bổ sung
-% của EconLab (MATLAB thật không có sẵn; trong MATLAB bạn tự viết hoặc
+% của EconLab (phần mềm khác thường không có sẵn; khi đó bạn tự viết hoặc
 % dùng bộ công cụ của Kopecky, QuantEcon...). Thử: profile on / profile viewer.
 clear; close all;
 

@@ -1,0 +1,47 @@
+/* E-commerce atlas, Amazon chapter (ecommerce-amazon.html). Shared hero, tab and card classes live in style.css (.ec-*);
+   this file only adds what the chapter needs. SVG classes carry the prefix am-. Colours: Amazon #2a6fc0 (marks), price ink-blue,
+   shipping sand, import fee plum; text stays ink. */
+.ecom-amazon .am-enc { flex: 1 1 100%; color: #8fa0ad; font-size: 0.74rem; }
+.ecom-amazon .ec-ki { align-items: center; }
+.ecom-amazon .ec-lost { position: absolute; left: 1rem; bottom: 0.5rem; margin: 0; font: 0.8125rem var(--sans); background: #13222e; color: #f4f1e8; padding: 0.3rem 0.6rem; border-radius: 6px; }
+.ecom-amazon .ec-flat0 { background: #0b1620; }
+.ecom-amazon .ec-flatcv { display: block; }
+.ecom-amazon .ec-hero .ec-stage { min-height: 300px; }
+.ecom-amazon .ec-glnote { color: #c4d0d9; }
+.ecom-amazon .ec-hero .ec-retry { color: #9cc3d6; border-color: #2c3c49; }
+.ecom-amazon .ec-pin { height: clamp(620px, 92vh, 880px); height: clamp(620px, 92svh, 880px); }
+@media (max-width: 599px) { .ecom-amazon .ec-pin { height: auto; min-height: 94svh; } .ecom-amazon .ec-hero .ec-stage { min-height: 58svh; } }
+.ecom-amazon .ec-cchips { max-width: 100%; }
+.ecom-amazon .ec-cchip { white-space: nowrap; }
+.am-svg { display: block; max-width: 100%; height: auto; font-family: var(--sans); overflow: visible; }
+.am-svg text { fill: var(--muted); font-family: var(--sans); font-size: 12px; }
+.am-svg text.k { fill: var(--ink); }
+.am-svg text.s { font-size: 11px; }
+.am-svg text.halo { paint-order: stroke; stroke: var(--paper); stroke-width: 3px; stroke-linejoin: round; }
+.am-svg .grid line { stroke: var(--rule); stroke-dasharray: 2 3; }
+.am-svg .axis path, .am-svg .axis line { stroke: #b9b6ab; }
+.am-svg .axis text { font-size: 11px; }
+.am-hit { fill: transparent; pointer-events: all; cursor: pointer; }
+.am-hit:hover, .am-hit:focus { fill: rgba(35, 39, 43, 0.06); outline: none; }
+.am-hit:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.am-dot { stroke: var(--paper); stroke-width: 1; }
+.am-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem 1.4rem; }
+@media (max-width: 679px) { .am-grid { grid-template-columns: minmax(0, 1fr); } }
+.am-panel h3 { font: 500 0.875rem/1.35 var(--sans); margin: 0 0 0.2rem; color: var(--ink); }
+.am-panel p { font: 0.78rem/1.4 var(--sans); color: var(--muted); margin: 0 0 0.3rem; }
+.am-sel { margin: 0 0 1rem; display: flex; flex-wrap: wrap; gap: 0.4rem 0.8rem; align-items: center; font: 0.8125rem/1.4 var(--sans); color: var(--muted); }
+.am-note { font: 0.78rem/1.45 var(--sans); color: var(--muted); margin: 0.5rem 0 0; max-width: 40rem; }
+.am-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.6rem; margin-top: 1rem; }
+@media (max-width: 679px) { .am-two { grid-template-columns: minmax(0, 1fr); } }
+.am-mini { font: 0.8125rem/1.45 var(--sans); color: var(--ink); }
+.am-mini h4 { font: 500 0.85rem/1.3 var(--sans); margin: 0 0 0.2rem; }
+.am-mini p { margin: 0 0 0.2rem; color: var(--muted); }
+.am-mini b { color: var(--ink); font-weight: 500; }
+.am-tab { width: 100%; max-width: 44rem; border-collapse: collapse; font: 0.78rem/1.35 var(--sans); color: var(--ink); margin-top: 0.8rem; }
+.am-tab th, .am-tab td { text-align: left; padding: 0.28rem 0.5rem 0.28rem 0; border-bottom: 1px solid var(--rule); vertical-align: baseline; }
+.am-tab th { font-weight: 500; color: var(--muted); font-size: 0.72rem; }
+.am-tab td.n, .am-tab th.n { text-align: right; font-variant-numeric: tabular-nums; padding-right: 0; padding-left: 0.5rem; }
+.am-tabw { overflow-x: auto; }
+.am-key { display: inline-flex; align-items: center; gap: 0.35rem; margin-right: 0.9rem; font: 0.78rem/1.4 var(--sans); color: var(--ink); }
+.am-key i { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 2px; }
+.ecom-amazon .at-gloss dt { margin-top: 0.8rem; }

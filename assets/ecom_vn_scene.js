@@ -260,6 +260,8 @@
       var fcol = neutral ? C3(T.axis) : C3(V.mix(pal.pale, pal.fill, tint));
       if (neutral) fcol = C3(V.mix(T.bg, T.axis, 0.2 + 0.2 * tint));
       o.fill.material.color.copy(fcol);
+      // Lazada's see-through fills are drawn first, so they never veil the Tiki ridge of the row behind (Thinh saw the back rows dimmed)
+      var ro = lzOn(o) ? -1 : 1; o.fill.renderOrder = ro; if (o.stk) o.stk.renderOrder = ro; if (o.wf) o.wf.renderOrder = ro;
       o.fill.material.opacity = 0.96 * A * (1 - split) * lzA(o);
       o.fill.material.depthWrite = o.fill.material.opacity > 0.7;
       o.fill.visible = o.fill.material.opacity > 0.01;

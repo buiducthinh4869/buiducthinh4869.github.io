@@ -2175,6 +2175,8 @@ html:not(.js) .tl-lab { display: none; }
 .ec-hero.ec-light .ec-stbtn { color: #23272b; border-color: #d3cec2; }
 .ec-hero.ec-light .ec-stbtn:hover:not(:disabled) { border-color: #1f5f7a; color: #23272b; }
 .ec-hero.ec-light .ec-playbtn[aria-pressed="true"] { background: #23272b; color: #faf9f5; border-color: #23272b; }
+.ec-playbtn[aria-pressed="true"]:hover:not(:disabled) { color: #0b1620; }
+.ec-hero.ec-light .ec-playbtn[aria-pressed="true"]:hover:not(:disabled) { color: #faf9f5; }
 .ec-hero.ec-light .ec-play { color: #5d6266; }
 .ec-hero.ec-light .ec-secs { accent-color: #1f5f7a; }
 .ec-hero.ec-light .ec-stbtn:focus-visible, .ec-hero.ec-light .ec-secs:focus-visible, .ec-hero.ec-light .ec-chip:focus-visible { outline-color: #1f5f7a; }

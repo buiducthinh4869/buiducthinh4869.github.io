@@ -1,231 +1,374 @@
-/* E-commerce atlas, Amazon chapter: the hero scene "The road to Vietnam" (three.js, no renderer or canvas of its own).
-   EC.scenes.amazon(THREE, data, {mini, dark}) -> api {scene, camera, resize, tick, setStep, setBright, pick, dispose, ...}.
-   data = cols.json (hero) or mini.json (overview window): {cats:[{k,en,vi,sh_en,sh_vi,n,import_share_p50,...}], c[], p[], s[], i[], t[]}
-   in US$, one entry per detail page that showed shipping and an import fee, sorted by category then price.
-   One column per page, rows by category (wrapped at LINE columns), three stacked segments: price, shipping, import fee.
-   Height = log10(US$) (the column top is the log of price, of price + shipping, or of the landed total, by view); the
-   segments share that height in proportion to their part of the total. A dashed ring at the height of the landed total.
-   EC.amazonLayout(data, mini) is plain geometry, shared with the flat fallback (ecom_amazon_flat.js). */
+/* E-commerce atlas, Amazon chapter: the hero scene "What it costs, and what it costs at the door" (three.js, no renderer or canvas of its own).
+   EC.scenes.amazon(THREE, data, {mini, theme}) -> {scene, camera, resize(w, h), tick(dt, t), setStep(k), setBright(b), pick(x, y), setTheme(k), bg(),
+   labels(), dispose(), ...}. The chapter hero (mini: false, data = layers.json plus the per-page prices) and the overview window (mini: true,
+   data = mini.json: the top 4 groups) use this same function. This file is loaded alone by the overview page, so it carries the palette and the
+   few texts it needs (EC.am = chapter helpers, shared with ecom_amazon_core.js).
+   Ridges: one row per group in depth, sorted by median price (cheapest at the back); x = log10 US$; height = Gaussian KDE (one grid, one height
+   scale for all rows). Three layers per row, shades of the group colour: price (light), + shipping (darker), + import fee = landed (darkest).
+   Groups with 5-19 pages show their pages as dots (three thin lanes) and the three medians. Floor arrows join the medians (price to p+s, p+s to
+   landed), labelled "+US$X". Steps: 1 price, 2 + shipping, 3 + import fee (mini mode shows step 3). Text is never drawn here: labels() gives
+   HTML overlay labels {x, y, text, cls, col, a} in CSS px (collision-free by an estimated width), pick() gives {title, rows, col, k}. */
 (function () {
   "use strict";
   var E = window.EC = window.EC || {};
+  var A = E.am = E.am || {};
   E.scenes = E.scenes || {};
-  var UNIT = 0.8;                       // scene units per decade of US$
-  function hlog(v) { return Math.max(0.03, Math.log10(Math.max(v, 1))) * UNIT; }
 
-  // heights of the three segments for column i in view m (0 price, 1 + shipping, 2 + import fee) -> [hp, hs, hi, top]
-  function heights(d, i, m) {
-    var P = d.p[i], S = d.s[i], I = d.i[i], T = d.t[i];
-    if (m === 0) { var a = hlog(P); return [a, 0, 0, a]; }
-    if (m === 1) { var sum = P + S, t1 = hlog(sum); return [t1 * P / sum, t1 * S / sum, 0, t1]; }
-    var s2 = P + S + I, t2 = hlog(T);
-    return [t2 * P / s2, t2 * S / s2, t2 * I / s2, t2];
-  }
-
-  E.amazonHeights = heights;
-  E.amazonLayout = function (d, mini) {
-    var line = mini ? 30 : 36, sp = 0.34, gap = mini ? 0.5 : 0.62, nc = d.cats.length, n = d.c.length;
-    var cnt = [], z0 = [], nl = [], k, zc = 0, i;
-    for (k = 0; k < nc; k++) cnt.push(0);
-    for (i = 0; i < n; i++) cnt[d.c[i]]++;
-    for (k = 0; k < nc; k++) { nl.push(Math.max(1, Math.ceil(cnt[k] / line))); z0.push(zc); zc += nl[k] * sp + gap; }
-    var x = new Float32Array(n), z = new Float32Array(n), seen = [];
-    for (k = 0; k < nc; k++) seen.push(0);
-    for (i = 0; i < n; i++) {
-      k = d.c[i]; var j = seen[k]++;
-      x[i] = (j % line) * sp; z[i] = z0[k] + Math.floor(j / line) * sp;
-    }
-    var rows = [];
-    for (k = 0; k < nc; k++) rows.push({ k: k, x0: -0.5, zc: z0[k] + (nl[k] - 1) * sp / 2, z0: z0[k], z1: z0[k] + (nl[k] - 1) * sp, n: cnt[k] });
-    var maxw = 0;
-    for (k = 0; k < nc; k++) maxw = Math.max(maxw, Math.min(cnt[k], line));
-    return { x: x, z: z, rows: rows, sp: sp, width: (Math.max(maxw, 2) - 1) * sp, depth: Math.max(zc - gap, sp), line: line, w: sp * 0.7 };
+  // ------------------------------------------------------------------ palette: 8 hues x [light, mid, darkest] per theme + a grey ramp (Other)
+  // Validated with the dataviz validate_palette.js (mid shades: categorical, adjacent pairs in slot order; each ramp: --ordinal); see PROGRESS_E_amazon.md.
+  A.PAL = {
+    light: { bg: "#faf9f5", ink: "#23272b", muted: "#5d6266", grid: "#e4e1d8", gridHi: "#cfc9ba", floor: "#f1eee4", axis: "#a39d8f", edge: "#23272b",
+      s: [["#5ba0f6", "#1d76d8", "#02519e"], ["#fd9261", "#db601e", "#a44103"], ["#51c4a5", "#029c7d", "#047059"], ["#c48604", "#926303", "#634203"],
+          ["#ee8fb4", "#ca5f8c", "#9e3766"], ["#53a753", "#048117", "#02570c"], ["#aca7ff", "#8477ec", "#604fc0"], ["#e26f69", "#bf3a3a", "#910015"]],
+      g: ["#b4b1a6", "#86837a", "#585650"] },
+    dark: { bg: "#0b1620", ink: "#f4f1e8", muted: "#a9b8c4", grid: "#1b2b38", gridHi: "#2c3f4e", floor: "#0f1d2a", axis: "#5b6b78", edge: "#ffffff",
+      s: [["#80b9fe", "#368ff0", "#0066c0"], ["#fead8b", "#ee7136", "#bd4b03"], ["#70d8ba", "#1db191", "#02856b"], ["#e1a64f", "#b97d07", "#875a00"],
+          ["#ffaac6", "#ee6a9d", "#c14176"], ["#71c570", "#359f3a", "#007613"], ["#bdb3ff", "#9584ec", "#6f5cc0"], ["#ff9b97", "#e85f61", "#ba343b"]],
+      g: ["#c9d1d7", "#97a3ad", "#6c7882"] }
+  };
+  A.LJ = { p: 0, ps: 1, pi: 1, psi: 2 };                  // shade of a layer = how many parts were added to the price
+  A.LAYERS = ["p", "ps", "pi", "psi"];
+  A.thm = function (th) { return th === "light" || th === "dark" ? th : (E.theme ? E.theme() : "dark"); };
+  A.pal = function (th) { return A.PAL[A.thm(th)]; };
+  A.shade = function (ci, ly, th) { var P = A.pal(th), j = typeof ly === "number" ? ly : A.LJ[ly]; return (ci >= 8 ? P.g : P.s[ci])[j]; };
+  A.rgb = function (h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; };
+  A.mix = function (a, b, t) {
+    var x = A.rgb(a), y = A.rgb(b);
+    return "#" + [0, 1, 2].map(function (i) { return ("0" + Math.round(x[i] + (y[i] - x[i]) * t).toString(16)).slice(-2); }).join("");
+  };
+  A.edge = function (ci, ly, th) { return A.mix(A.shade(ci, ly, th), A.pal(th).edge, 0.3); };   // outline of a layer
+  A.gname = function (g, short) { return E.vi() ? (short ? g.sh_vi : g.vi) : (short ? g.sh_en : g.en); };
+  A.tickV = [1, 3, 10, 30, 100, 300, 1000, 3000, 10000];
+  A.tick = function (v) { return E.vi() ? E.nf(v, 0) + " US$" : "US$" + E.nf(v, 0); };
+  A.axTicks = function (lo, hi, few) {
+    return A.tickV.filter(function (v) { var l = Math.log10(v); return l >= lo - 1e-9 && l <= hi + 1e-9 && (!few || v === 10 || v === 100 || v === 1000); });
+  };
+  A.rowsOf = function (data) {      // groups in depth order: ascending median price, the cheapest at the back
+    return data.groups.slice().sort(function (a, b) { return a.med.p - b.med.p; });
+  };
+  E.add({
+    l_p: "Price", l_ps: "Price + shipping", l_pi: "Price + import fee", l_psi: "Landed: price + shipping + import fee",
+    ls_p: "Price", ls_ps: "+ Shipping", ls_pi: "+ Import fee", ls_psi: "Landed total",
+    ax_title: "Price in US$ (log scale: each step right multiplies the price)", ax_short: "Price in US$ (log scale)",
+    cd_n: "Product pages", cd_med: "{l}, median", cd_ratio: "Landed ÷ price, median", cd_zero: "Pages with no import fee",
+    cd_pts: "Few pages in this group: dots and medians only", cd_gap: "Median goes up by"
+  }, {
+    l_p: "Giá", l_ps: "Giá + phí gửi", l_pi: "Giá + phí nhập khẩu", l_psi: "Tới nơi: giá + phí gửi + phí nhập khẩu",
+    ls_p: "Giá", ls_ps: "+ Phí gửi", ls_pi: "+ Phí nhập khẩu", ls_psi: "Tổng tới nơi",
+    ax_title: "Giá bằng US$ (thang log: mỗi bước sang phải là một lần nhân giá)", ax_short: "Giá bằng US$ (thang log)",
+    cd_n: "Trang sản phẩm", cd_med: "{l}, trung vị", cd_ratio: "Tổng ÷ giá, trung vị", cd_zero: "Trang không có phí nhập khẩu",
+    cd_pts: "Nhóm này có ít trang: chỉ hiện chấm và trung vị", cd_gap: "Trung vị tăng thêm"
+  });
+  // rows of the hover card for a group
+  A.cardRows = function (g, mini) {
+    var r = [[E.t("cd_n"), E.int(g.n)], [E.t("cd_med", { l: E.t("l_p") }), E.usd(g.med.p)], [E.t("cd_med", { l: E.t("l_ps") }), E.usd(g.med.ps)],
+      [E.t("cd_med", { l: E.t("l_psi") }), E.usd(g.med.psi)]];
+    if (g.ratio_p50 != null) r.push([E.t("cd_ratio"), E.times(g.ratio_p50)]);
+    if (g.zero_import != null) r.push([E.t("cd_zero"), E.pct(g.zero_import)]);
+    if (g.kind === "pts") r.push(E.t("cd_pts"));
+    return r;
   };
 
-  var COL = { dark: { p: 0x3b82d1, s: 0xe3c48c, i: 0xb5589f, bg: 0x0b1620, ring: 0xf4f1e8 },
-              light: { p: 0x2a6fc0, s: 0xcfa75d, i: 0x9a3f86, bg: 0xf3f0e8, ring: 0x23272b } };
-  E.amazonColours = COL;
+  // ------------------------------------------------------------------ the scene
+  var W = 6;                          // half width of the floor (scene units)
+  var LY = ["p", "ps", "psi"];
 
   E.scenes.amazon = function (THREE, data, opts) {
     opts = opts || {};
-    var mini = !!opts.mini, pal = opts.dark === false ? COL.light : COL.dark;
-    var n = data.c.length, lay = E.amazonLayout(data, mini);
-    var scene = new THREE.Scene();
-    var camera = new THREE.PerspectiveCamera(mini ? 38 : 34, 1, 0.1, 200);
-    var amb = new THREE.AmbientLight(0xffffff, 1.55), dir = new THREE.DirectionalLight(0xffffff, 1.7);
-    dir.position.set(-3, 8, 5); scene.add(amb); scene.add(dir);
-    var geo = new THREE.BoxGeometry(1, 1, 1), meshes = [], key = ["p", "s", "i"], q;
-    for (q = 0; q < 3; q++) {
-      var mat = new THREE.MeshLambertMaterial({ color: 0xffffff });
-      var im = new THREE.InstancedMesh(geo, mat, n); im.frustumCulled = false;
-      im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-      meshes.push(im); scene.add(im);
-    }
-    // dashed rings at the landed total: static line segments, 10 dashes per ring
-    var DASH = 10, R0 = lay.w * 0.78, rp = new Float32Array(n * DASH * 6), rc = new Float32Array(n * DASH * 6), j, a0, a1, o;
-    for (q = 0; q < n; q++) {
-      var cy = hlog(data.t[q]);
-      for (j = 0; j < DASH; j++) {
-        a0 = (j / DASH) * Math.PI * 2; a1 = ((j + 0.55) / DASH) * Math.PI * 2; o = (q * DASH + j) * 6;
-        rp[o] = lay.x[q] + Math.cos(a0) * R0; rp[o + 1] = cy; rp[o + 2] = lay.z[q] + Math.sin(a0) * R0;
-        rp[o + 3] = lay.x[q] + Math.cos(a1) * R0; rp[o + 4] = cy; rp[o + 5] = lay.z[q] + Math.sin(a1) * R0;
-      }
-    }
-    var rg = new THREE.BufferGeometry();
-    rg.setAttribute("position", new THREE.BufferAttribute(rp, 3));
-    rg.setAttribute("color", new THREE.BufferAttribute(rc, 3));
-    var ring = new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ vertexColors: true }));
-    ring.frustumCulled = false; scene.add(ring);
+    THREE.ColorManagement.enabled = false;
+    var mini = !!opts.mini, th = opts.theme === "light" || opts.theme === "dark" ? opts.theme : opts.dark === false ? "light" : opts.dark === true ? "dark" : A.thm();
+    var grid = data.grid, ax = data.axis, HMAX = mini ? 2.7 : 2.5, ZSP = mini ? 1.55 : 1.22;
+    var rows = A.rowsOf(data), nR = rows.length, i, j, r;
+    var X = function (lp) { return (lp - ax.lo) / (ax.hi - ax.lo) * 2 * W - W; };
+    var gi0 = Math.max(0, Math.ceil((ax.lo - grid.lo) / grid.step - 1e-9)), gi1 = Math.floor((ax.hi - grid.lo) / grid.step + 1e-9), NG = gi1 - gi0 + 1;
+    var scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(mini ? 30 : 27, 1, 0.1, 400);
+    var geos = [], mats = [];
+    function G(g) { geos.push(g); return g; }
+    function M(m) { mats.push(m); return m; }
+    var DMAX = 0;
+    rows.forEach(function (g) {
+      if (g.kind !== "dens") return;
+      g._d = {};
+      LY.forEach(function (ly) { var d = E.dens(g.dens[ly]); g._d[ly] = d; for (var q = gi0; q <= gi1; q++) if (d[q] > DMAX) DMAX = d[q]; });
+    });
+    var HS = HMAX / Math.max(DMAX, 1e-9);
+    var z0 = -(nR - 1) / 2 * ZSP, zRow = function (k) { return z0 + k * ZSP; }, zFront = zRow(nR - 1);
 
-    // state
-    var st = { mode: mini ? 0 : 0, cur: new Float32Array(n * 4), from: new Float32Array(n * 4), to: new Float32Array(n * 4), u: 1, dur: 0.9,
-               ringOn: false, filter: -1, bright: 1, hi: -1, hover: -1, dirty: true, W: 300, H: 200, step: 1 };
-    var dummy = new THREE.Object3D(), colTmp = new THREE.Color(), bg = new THREE.Color(pal.bg), base = [new THREE.Color(pal.p), new THREE.Color(pal.s), new THREE.Color(pal.i)];
-    var ringCol = new THREE.Color(pal.ring);
-    function setTarget(m, instant) {
-      var i, h;
-      st.mode = m;
-      for (i = 0; i < n; i++) { h = heights(data, i, m); st.to[i * 4] = h[0]; st.to[i * 4 + 1] = h[1]; st.to[i * 4 + 2] = h[2]; st.to[i * 4 + 3] = h[3]; }
-      if (instant || E.reduced()) { st.cur.set(st.to); st.u = 1; }
-      else { st.from.set(st.cur); st.u = 0; }
+    // ---- floor, tick lines, row baselines
+    var fl = new THREE.Mesh(G(new THREE.PlaneGeometry(2 * W + 1.4, zFront - z0 + 2.9)), M(new THREE.MeshBasicMaterial({ color: 0xffffff })));
+    fl.geometry.rotateX(-Math.PI / 2); fl.position.set(0, -0.012, (z0 + zFront) / 2 + 0.3); fl.renderOrder = -10; scene.add(fl);
+    var gridMat = M(new THREE.LineBasicMaterial({ color: 0xffffff })), gridHiMat = M(new THREE.LineBasicMaterial({ color: 0xffffff }));
+    var axisMat = M(new THREE.LineBasicMaterial({ color: 0xffffff }));
+    var ticks = A.axTicks(ax.lo, ax.hi, false);
+    ticks.forEach(function (v) {
+      var x = X(Math.log10(v)), hi = v === 10 || v === 100 || v === 1000, l = new THREE.Line(G(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, 0, z0 - 0.7), new THREE.Vector3(x, 0, zFront + 0.9)])), hi ? gridHiMat : gridMat);
+      l.renderOrder = -9; scene.add(l);
+    });
+    var axl = new THREE.Line(G(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-W, 0, zFront + 0.9), new THREE.Vector3(W, 0, zFront + 0.9)])), axisMat);
+    axl.renderOrder = -8; scene.add(axl);
+    rows.forEach(function (g, k) {
+      var l = new THREE.Line(G(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-W, 0.004, zRow(k)), new THREE.Vector3(W, 0.004, zRow(k))])), axisMat);
+      l.renderOrder = -7; scene.add(l);
+    });
+
+    // ---- per-row objects
+    var FILL = [0.93, 0.9, 0.9], R = [], pointRows = [];
+    function strip(d) {
+      var v = new Float32Array(NG * 6), l = new Float32Array(NG * 3), idx = [], q, x, y;
+      for (q = 0; q < NG; q++) {
+        x = X(grid.lo + (gi0 + q) * grid.step); y = Math.min(HMAX * 1.3, d[gi0 + q] * HS);
+        v.set([x, 0, 0, x, y, 0], 6 * q); l.set([x, y, 0.006], 3 * q);
+        if (q) { var a = 2 * (q - 1); idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+      }
+      var fg = G(new THREE.BufferGeometry()); fg.setAttribute("position", new THREE.BufferAttribute(v, 3)); fg.setIndex(idx);
+      var lg = G(new THREE.BufferGeometry()); lg.setAttribute("position", new THREE.BufferAttribute(l, 3));
+      return [fg, lg];
+    }
+    function heightAt(d, lp) {
+      var f = (lp - grid.lo) / grid.step, a = Math.max(0, Math.min(d.length - 2, Math.floor(f))), t = Math.max(0, Math.min(1, f - a));
+      return Math.min(HMAX * 1.3, (d[a] * (1 - t) + d[a + 1] * t) * HS);
+    }
+    var ZL = [-0.2, 0, 0.2];          // lanes of a points row, one per layer
+    rows.forEach(function (g, k) {
+      var o = { g: g, k: k, z: zRow(k), fills: [], lines: [], meds: [], arrows: [], pts: g.kind !== "dens" };
+      var grp = new THREE.Group(); grp.position.z = o.z; scene.add(grp); o.grp = grp;
+      LY.forEach(function (ly, jj) {
+        var lp = Math.log10(g.med[ly]), x = X(lp), top;
+        if (!o.pts) {
+          var s = strip(g._d[ly]);
+          var fm = M(new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: FILL[jj], depthWrite: false, side: THREE.DoubleSide }));
+          var lm = M(new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 1 }));
+          var f = new THREE.Mesh(s[0], fm), l = new THREE.Line(s[1], lm);
+          f.renderOrder = k * 10 + jj; l.renderOrder = k * 10 + jj + 0.5; f.visible = l.visible = false;
+          grp.add(f); grp.add(l); o.fills.push(f); o.lines.push(l);
+          top = heightAt(g._d[ly], lp);
+        } else top = 0.34;
+        var mm = M(new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 }));
+        var zz = o.pts ? ZL[jj] : 0.012, ml = new THREE.Line(G(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, 0, zz), new THREE.Vector3(x, top, zz)])), mm);
+        ml.renderOrder = k * 10 + 6 + jj * 0.1; ml.visible = false; grp.add(ml); o.meds.push(ml);
+      });
+      // floor arrows: p -> p+s (lane 1), p+s -> landed (lane 2)
+      for (j = 0; j < 2; j++) {
+        var xa = X(Math.log10(g.med[LY[j]])), xb = X(Math.log10(g.med[LY[j + 1]])), zl = (o.pts ? 0.52 : 0.2) + j * 0.2, hl = Math.min(0.2, (xb - xa) * 0.5), hw = 0.075;
+        function ribbon(wd, ext) {
+          var v = new Float32Array([xa - ext, 0.015, zl - wd, xb - hl, 0.015, zl - wd, xb - hl, 0.015, zl + wd, xa - ext, 0.015, zl + wd,
+            xb + ext, 0.015, zl, xb - hl - ext, 0.015, zl - hw - wd * 0.6, xb - hl - ext, 0.015, zl + hw + wd * 0.6]);
+          var gg = G(new THREE.BufferGeometry()); gg.setAttribute("position", new THREE.BufferAttribute(v, 3)); gg.setIndex([0, 1, 2, 0, 2, 3, 4, 5, 6]);
+          return gg;
+        }
+        var hm = M(new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthTest: false, depthWrite: false, side: THREE.DoubleSide }));
+        var am = M(new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthTest: false, depthWrite: false, side: THREE.DoubleSide }));
+        var hmesh = new THREE.Mesh(ribbon(0.032, 0.03), hm), amesh = new THREE.Mesh(ribbon(0.016, 0), am);
+        hmesh.renderOrder = 900 + k; amesh.renderOrder = 920 + k; hmesh.visible = amesh.visible = false;
+        grp.add(hmesh); grp.add(amesh);
+        o.arrows.push({ h: hmesh, a: amesh, xa: xa, xb: xb, z: o.z + zl, gap: g.med[LY[j + 1]] - g.med[LY[j]] });
+      }
+      // hit area
+      if (o.pts) {
+        var hq = new THREE.Mesh(G(new THREE.PlaneGeometry(2 * W, 0.7)), M(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide })));
+        hq.position.set(0, 0.3, 0.04); hq.renderOrder = -20; grp.add(hq); o.hit = hq;
+        // dots: one Points object per layer, gathered below
+        o.dots = g.pts || [];
+        pointRows.push(o);
+      }
+      R.push(o);
+    });
+    // dots of the points rows: round, in screen px, one Points object per (row, layer) so each carries its group's shade
+    var PVS = "uniform float uPx; void main() { gl_PointSize = uPx; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }";
+    var PFS = "uniform vec3 uCol; uniform float uA; void main() { float d = length(gl_PointCoord - .5); if (d > .5) discard; float e = 1. - smoothstep(.36, .5, d); gl_FragColor = vec4(uCol, uA * e); }";
+    pointRows.forEach(function (o) {
+      o.dobj = [];
+      LY.forEach(function (ly, jj) {
+        var pos = [];
+        o.dots.forEach(function (pp, q) { var jit = (((q * 2654435761) >>> 0) % 1000) / 1000 - 0.5; pos.push(X(Math.log10(pp[jj])), 0.03, o.z + ZL[jj] + jit * 0.09); });
+        var gg = G(new THREE.BufferGeometry()); gg.setAttribute("position", new THREE.BufferAttribute(new Float32Array(pos), 3));
+        var u = { uPx: { value: 6 }, uCol: { value: new THREE.Color(0xffffff) }, uA: { value: 0 } };
+        var sm = M(new THREE.ShaderMaterial({ vertexShader: PVS, fragmentShader: PFS, uniforms: u, transparent: true, depthWrite: false, depthTest: false }));
+        var pt = new THREE.Points(gg, sm); pt.frustumCulled = false; pt.renderOrder = o.k * 10 + 5 + jj * 0.1; pt.visible = false; scene.add(pt);
+        o.dobj.push({ obj: pt, u: u, n: pos.length / 3 });
+      });
+    });
+
+    // ---- state
+    var st = { cur: [0, 0, 0], tgt: [0, 0, 0], wait: [0, 0, 0], arr: [0, 0], atgt: [0, 0], awt: [0, 0], bright: 1, hover: -1, step: mini ? 3 : 1, W: 300, H: 300, dpr: 1, dirty: true };
+    var view = { yaw: mini ? -0.36 : -0.42, pitch: mini ? 0.62 : 0.52, zoom: 1, d: 30, tx: 0, ty: 0.8, tz: 0 };
+    var home = { yaw: view.yaw, pitch: view.pitch };
+    function ease(u) { return u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; }
+    function paint() {
+      var P = A.PAL[th];
+      fl.material.color.set(P.floor); gridMat.color.set(P.grid); gridHiMat.color.set(P.gridHi); axisMat.color.set(P.axis);
+      scene.background = new THREE.Color(P.bg);
+      R.forEach(function (o) {
+        var ci = o.g.ci;
+        LY.forEach(function (ly, jj) {
+          if (!o.pts) { o.fills[jj].material.color.set(A.shade(ci, jj, th)); o.lines[jj].material.color.set(A.edge(ci, jj, th)); }
+          o.meds[jj].material.color.set(A.edge(ci, jj, th));
+          if (o.pts) o.dobj[jj].u.uCol.value.set(A.shade(ci, jj, th));
+        });
+        o.arrows.forEach(function (a) { a.h.material.color.set(P.bg); a.a.material.color.set(P.ink); });
+      });
       st.dirty = true;
     }
-    function writeMatrices() {
-      var i, b, hh, m;
-      for (i = 0; i < n; i++) {
-        b = 0;
-        for (m = 0; m < 3; m++) {
-          hh = st.cur[i * 4 + m];
-          dummy.position.set(lay.x[i], b + hh / 2, lay.z[i]);
-          dummy.scale.set(hh < 0.004 ? 0 : lay.w, Math.max(hh, 0.0001), hh < 0.004 ? 0 : lay.w);
-          dummy.updateMatrix(); meshes[m].setMatrixAt(i, dummy.matrix);
-          b += hh;
-        }
-      }
-      for (m = 0; m < 3; m++) { meshes[m].instanceMatrix.needsUpdate = true; meshes[m].boundingSphere = null; meshes[m].boundingBox = null; }
+
+    // ---- apply state to the objects
+    function apply() {
+      var b = st.bright;
+      R.forEach(function (o) {
+        var dim = st.hover >= 0 && st.hover !== o.k ? 0.62 : 1;
+        LY.forEach(function (ly, jj) {
+          var u = ease(st.cur[jj]), on = st.cur[jj] > 0.002;
+          if (!o.pts) {
+            var f = o.fills[jj], l = o.lines[jj];
+            f.visible = l.visible = on; f.scale.y = l.scale.y = Math.max(0.001, u);
+            f.material.opacity = FILL[jj] * b * dim; l.material.opacity = b * (st.hover === o.k ? 1 : dim);
+          }
+          var mm = o.meds[jj]; mm.visible = on && u > 0.6; mm.material.opacity = b * Math.max(0, (u - 0.6) / 0.4) * dim;
+          if (o.pts) { var d = o.dobj[jj]; d.u.uA.value = b * u * dim; d.obj.visible = on && d.n > 0; d.u.uPx.value = (mini ? 3.6 : 5.4) * st.dpr; }
+        });
+        o.arrows.forEach(function (a, q) {
+          var v = st.arr[q], on = v > 0.01 && Math.abs(a.xb - a.xa) > 0.12;
+          a.h.visible = a.a.visible = on; a.h.material.opacity = 0.85 * v * b * dim; a.a.material.opacity = v * b * dim;
+        });
+      });
     }
-    function dim(i) { return st.filter >= 0 && data.c[i] !== st.filter; }
-    function writeColours() {
-      var i, m, f = st.bright;
-      for (i = 0; i < n; i++) {
-        var dd = dim(i);
-        for (m = 0; m < 3; m++) {
-          colTmp.copy(base[m]).multiplyScalar(f);
-          if (dd) colTmp.lerp(bg, 0.86);
-          else if (st.hover === i) colTmp.lerp(new THREE.Color(0xffffff), 0.35);
-          meshes[m].setColorAt(i, colTmp);
-        }
-        var rcol = (st.ringOn && !dd) ? ringCol : bg, jj, oo;
-        for (jj = 0; jj < DASH; jj++) {
-          oo = (i * DASH + jj) * 6;
-          rc[oo] = rc[oo + 3] = rcol.r * f; rc[oo + 1] = rc[oo + 4] = rcol.g * f; rc[oo + 2] = rc[oo + 5] = rcol.b * f;
-        }
+
+    // ---- camera fit: the floor, the rows and the axis inside the frame; room on the left for row labels, below for the axis
+    var fc = new THREE.PerspectiveCamera(camera.fov, 1, 0.1, 400), fv = new THREE.Vector3();
+    function fit() {
+      var phone = st.W < 600, lab = mini ? 0.2 : phone ? 0.25 : 0.14, Lm = -1 + 2 * lab, Rm = 0.97, Tm = 0.94, Bm = mini ? -0.9 : -0.72;
+      var cp = Math.cos(home.pitch), sp = Math.sin(home.pitch), pts = [], tx = 0, ty = 0.8, tz = (z0 + zFront) / 2, d = 30, pass, k, lo, hi, m, bb;
+      [-W - 0.3, W + 0.3].forEach(function (x) { [z0 - 0.7, zFront + 1.0].forEach(function (z) { [0, HMAX].forEach(function (y) { pts.push([x, y, z]); }); }); });
+      fc.aspect = camera.aspect; fc.updateProjectionMatrix();
+      function bounds(dd) {
+        fc.position.set(tx + dd * Math.sin(home.yaw) * cp, ty + dd * sp, tz + dd * Math.cos(home.yaw) * cp); fc.lookAt(tx, ty, tz); fc.updateMatrixWorld(true);
+        var b = [9, -9, 9, -9];
+        pts.forEach(function (q) { fv.set(q[0], q[1], q[2]).project(fc); b[0] = Math.min(b[0], fv.x); b[1] = Math.max(b[1], fv.x); b[2] = Math.min(b[2], fv.y); b[3] = Math.max(b[3], fv.y); });
+        return b;
       }
-      for (m = 0; m < 3; m++) meshes[m].instanceColor.needsUpdate = true;
-      rg.attributes.color.needsUpdate = true;
-      ring.visible = st.ringOn;
-    }
-    // camera ---------------------------------------------------------------------------------------------------
-    var ctr = new THREE.Vector3(lay.width / 2, 1.0, lay.depth / 2);
-    var HOME = mini ? { yaw: -0.5, pitch: 0.5, zoom: 1.0, tz: 0.5 } : { yaw: -0.45, pitch: 0.55, zoom: 1.0, tz: 0.5 };
-    var miniMode = -2, view = { yaw: HOME.yaw, pitch: HOME.pitch, zoom: HOME.zoom, tz: HOME.tz, tx: 0.5 }, tw = null, pass = null;
-    function fitDist() {
-      var r = 0.5 * Math.sqrt(lay.width * lay.width + lay.depth * lay.depth) + 1.2, asp = st.W / Math.max(st.H, 1);
-      var vf = camera.fov * Math.PI / 180, hf = 2 * Math.atan(Math.tan(vf / 2) * asp);
-      return r / Math.sin(Math.min(vf, hf) / 2) * (mini ? 0.62 : 0.8);
+      for (pass = 0; pass < 4; pass++) {
+        lo = 4; hi = 400;
+        for (k = 0; k < 30; k++) { m = (lo + hi) / 2; bb = bounds(m); if ((bb[1] - bb[0]) <= (Rm - Lm) && (bb[3] - bb[2]) <= (Tm - Bm)) hi = m; else lo = m; }
+        d = hi; bb = bounds(d);
+        // shift the target so the box is centred in the free area
+        var halfH = d * Math.tan(camera.fov * Math.PI / 360), halfW = halfH * camera.aspect, cx = (bb[0] + bb[1]) / 2, cy = (bb[2] + bb[3]) / 2;
+        var right = new THREE.Vector3(), up = new THREE.Vector3(), fwd = new THREE.Vector3();
+        fc.matrixWorld.extractBasis(right, up, fwd);
+        var dx = (Lm + Rm) / 2 - cx, dy = (Tm + Bm) / 2 - cy;
+        tx -= right.x * dx * halfW + up.x * dy * halfH; ty -= right.y * dx * halfW + up.y * dy * halfH; tz -= right.z * dx * halfW + up.z * dy * halfH;
+      }
+      view.d = d * 1.01; view.tx = tx; view.ty = ty; view.tz = tz;
     }
     function place() {
-      var d = fitDist() / view.zoom, cp = Math.cos(view.pitch), tx = lay.width * view.tx, tz = lay.depth * view.tz;
-      camera.position.set(tx + Math.sin(view.yaw) * cp * d, ctr.y + Math.sin(view.pitch) * d, tz + Math.cos(view.yaw) * cp * d);
-      camera.lookAt(tx, ctr.y, tz);
-      camera.updateMatrixWorld(true);
+      var d = view.d / view.zoom, cp = Math.cos(view.pitch);
+      camera.position.set(view.tx + d * Math.sin(view.yaw) * cp, view.ty + d * Math.sin(view.pitch), view.tz + d * Math.cos(view.yaw) * cp);
+      camera.lookAt(view.tx, view.ty, view.tz); camera.updateMatrixWorld(true);
     }
-    function ease(u) { return u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; }
-    function goView(v, ms) {
-      if (!ms || E.reduced()) { for (var k in v) view[k] = v[k]; tw = null; st.dirty = true; return; }
-      tw = { f: { yaw: view.yaw, pitch: view.pitch, zoom: view.zoom, tz: view.tz, tx: view.tx }, to: v, t: 0, ms: ms };
+
+    // ---- labels (HTML overlay, CSS px), greedy placement by priority with an estimated text width
+    var pv = new THREE.Vector3();
+    function proj(x, y, z) { pv.set(x, y, z).project(camera); return { x: (pv.x + 1) / 2 * st.W, y: (1 - pv.y) / 2 * st.H, vis: pv.z < 1 }; }
+    function labels() {
+      place();
+      var out = [], phone = st.W < 600, fs = mini ? 10.5 : phone ? 11 : 12.5, cw = fs * 0.6, hh = fs + 5, pri = [], P = A.PAL[th];
+      function add(p, x, y, text, cls, col, a, w) { pri.push({ p: p, x: x, y: y, text: text, cls: cls, col: col, a: a, w: w || text.length * cw }); }
+      var tk = A.axTicks(ax.lo, ax.hi, mini || phone), zt = zFront + 1.45;
+      tk.forEach(function (v) { var q = proj(X(Math.log10(v)), 0, zt); add(1, q.x, q.y, A.tick(v), "am-lb am-lx", P.muted, "c"); });
+      R.forEach(function (o) {
+        var q = proj(-W - 0.2, 0.02, o.z), g = o.g, nm = A.gname(g, true);
+        add(2, q.x, q.y - 3, mini || phone ? nm : nm + " · " + E.int(g.n), "am-lb am-lr", A.shade(g.ci, th === "dark" ? 0 : 2, th), "r");
+      });
+      if (!mini) {                     // axis title under the lowest tick label, kept inside the stage
+        var tq = tk.map(function (v) { return proj(X(Math.log10(v)), 0, zt); }), my = 0, mx = 0;
+        tq.forEach(function (q) { my = Math.max(my, q.y); mx += q.x / tq.length; });
+        add(0, Math.max(st.W * 0.32, Math.min(st.W * 0.68, mx)), Math.min(st.H - 9, my + 24), E.t(phone ? "ax_short" : "ax_title"), "am-lb am-lt", P.muted, "c");
+      }
+      if (!mini) R.forEach(function (o) {
+        o.arrows.forEach(function (a, q) {
+          if (st.arr[q] < 0.5 || Math.abs(a.xb - a.xa) < 0.5) return;
+          var m = proj((a.xa + a.xb) / 2, 0, a.z + 0.02), txt = "+" + E.usd(a.gap, a.gap < 100 ? 0 : 0);
+          add(4 + q, m.x, m.y + 9, txt, "am-lb am-la", P.ink, "c");
+        });
+      });
+      pri.sort(function (u, v) { return u.p - v.p; });
+      var placed = [];
+      pri.forEach(function (l) {
+        var x0 = l.a === "c" ? l.x - l.w / 2 : l.a === "r" ? l.x - l.w : l.x, box = [x0, l.y - hh / 2, x0 + l.w, l.y + hh / 2], ok = l.x > -40 && l.x < st.W + 40 && l.y > 0 && l.y < st.H;
+        if (l.a !== "c" && x0 < 2) ok = ok && l.a === "r" ? (l.x - l.w >= -2) : ok;
+        for (var q = 0; ok && q < placed.length; q++) { var b2 = placed[q]; if (box[0] < b2[2] + 2 && box[2] > b2[0] - 2 && box[1] < b2[3] && box[3] > b2[1]) ok = false; }
+        if (ok) { placed.push(box); out.push({ x: Math.round(l.x * 10) / 10, y: Math.round(l.y * 10) / 10, text: l.text, cls: l.cls, col: l.col, a: l.a }); }
+      });
+      return out;
     }
-    function rowFrac(k) { return lay.depth > 0 ? lay.rows[k].zc / lay.depth : 0.5; }
+
+    // ---- picking
+    var ray = new THREE.Raycaster(), v2 = new THREE.Vector2();
+    function pick(px, py) {
+      if (Math.abs(px) <= 1 && Math.abs(py) <= 1 && st.W > 4) v2.set(px, py); else v2.set(px / st.W * 2 - 1, -(py / st.H) * 2 + 1);
+      place(); scene.updateMatrixWorld(true); ray.setFromCamera(v2, camera);
+      var objs = [], map = [];
+      R.forEach(function (o) { if (o.pts) { objs.push(o.hit); map.push(o); } else o.fills.forEach(function (f) { if (f.visible) { objs.push(f); map.push(o); } }); });
+      var hits = ray.intersectObjects(objs, false);
+      if (!hits.length) return null;
+      var o = map[objs.indexOf(hits[0].object)], g = o.g;
+      return { title: A.gname(g), rows: A.cardRows(g, mini), col: A.shade(g.ci, 1, th), k: g.k, row: o.k, g: g };
+    }
+
+    // ---- api
     var api = {
-      scene: scene, camera: camera, layout: lay, view: view, data: data, state: st,
-      resize: function (w, h) { st.W = w; st.H = h; camera.aspect = w / Math.max(h, 1); camera.updateProjectionMatrix(); place(); st.dirty = true; },
+      scene: scene, camera: camera, rows: R, view: view, state: st, theme: function () { return th; },
+      resize: function (w, h) {
+        if (!(w > 0 && h > 0)) return;
+        var ph = !mini && w < 600, was = st.W < 600;
+        if (ph !== was || !st.sized) { home.yaw = ph ? -0.16 : -0.42; home.pitch = ph ? 1.0 : 0.52; view.yaw = home.yaw; view.pitch = home.pitch; view.zoom = 1; }
+        if (mini) { var tall = h > w * 1.05; home.yaw = tall ? -0.18 : -0.36; home.pitch = tall ? 1.05 : 0.62; view.pitch = home.pitch; if (E.reduced()) view.yaw = home.yaw; }
+        st.sized = true; st.W = w; st.H = h; camera.aspect = w / h; camera.updateProjectionMatrix(); fit(); place(); st.dirty = true; },
       setStep: function (k) {
-        st.step = k; pass = null; st.hi = -1;
-        if (k <= 3) { api.setMode(k - 1); api.setRing(k >= 3); goView({ yaw: HOME.yaw, pitch: HOME.pitch, zoom: HOME.zoom, tz: HOME.tz, tx: 0.5 }, 900); }
-        else if (k === 4) {
-          api.setMode(2); api.setRing(true);
-          var first = rowFrac(0), last = rowFrac(lay.rows.length - 1);
-          if (E.reduced()) { goView({ yaw: -0.5, pitch: 0.5, zoom: 1, tz: 0.5, tx: 0.5 }, 0); st.hi = -1; }
-          else {
-            goView({ yaw: -1.0, pitch: 0.42, zoom: 1.9, tz: first, tx: 0.2 }, 900);
-            pass = { t0: -1, delay: 1.0, dur: 11, from: first, to: last };
-          }
-        } else { api.setMode(st.mode); api.setRing(true); goView({ yaw: HOME.yaw, pitch: HOME.pitch, zoom: HOME.zoom, tz: HOME.tz, tx: 0.5 }, 900); }
+        var n = k >= 3 ? 3 : k >= 2 ? 2 : 1, re = E.reduced();
+        st.step = k;
+        for (j = 0; j < 3; j++) {
+          var t = j < n ? 1 : 0; st.wait[j] = 0; st.tgt[j] = t;
+          if (re) st.cur[j] = t;
+        }
+        for (j = 0; j < 2; j++) { var ta = j + 1 < n ? 1 : 0; st.awt[j] = re ? 0 : 0.55; st.atgt[j] = ta; if (re || !ta) st.arr[j] = ta; }
         st.dirty = true;
       },
-      setMode: function (m) { if (m !== st.mode || st.u < 1) setTarget(m); else setTarget(m, true); },
-      setRing: function (on) { st.ringOn = !!on; writeColours(); st.dirty = true; },
-      setFilter: function (k) { st.filter = k == null ? -1 : k; writeColours(); st.dirty = true; },
-      setHover: function (i) { if (i !== st.hover) { st.hover = i; writeColours(); st.dirty = true; } },
-      setBright: function (b) { st.bright = Math.max(0, Math.min(1, b)); amb.intensity = 1.55 * (0.25 + 0.75 * st.bright); dir.intensity = 1.7 * st.bright; writeColours(); st.dirty = true; },
-      setView: function (v, ms) { pass = null; st.hi = -1; goView(v, ms || 0); st.dirty = true; },
-      home: function () { api.setView({ yaw: HOME.yaw, pitch: HOME.pitch, zoom: HOME.zoom, tz: HOME.tz, tx: 0.5 }, 500); },
-      stopPass: function () { pass = null; },
-      isPassing: function () { return !!pass; },
+      setBright: function (b) { st.bright = Math.max(0, Math.min(1, +b)); st.dirty = true; },
+      setHover: function (k) { if (k !== st.hover) { st.hover = k; st.dirty = true; } },
+      setTheme: function (k) { th = k === "light" ? "light" : "dark"; paint(); },
+      bg: function () { return A.PAL[th].bg; },
+      labels: labels, pick: pick, project: proj,
+      setView: function (v) { for (var k in v) view[k] = v[k]; st.dirty = true; },
+      home: function () { view.yaw = home.yaw; view.pitch = home.pitch; view.zoom = 1; fit(); st.dirty = true; },
+      refit: function () { fit(); st.dirty = true; },
       tick: function (dt, t) {
-        var need = false;
-        if (mini) {                     // slow cheap rise loop: price, + shipping, + import fee, hold, restart; a small sway at 8 fps
-          var ph = (t % 10) / 10, want = ph < 0.05 ? -1 : ph < 0.25 ? 0 : ph < 0.5 ? 1 : 2;
-          if (want !== miniMode) {
-            miniMode = want;
-            if (want < 0) { st.cur.fill(0); st.to.fill(0); st.from.fill(0); st.u = 1; st.dirty = true; }
-            else { st.dur = 1.8; setTarget(want); }
+        var need = false, q, sp = dt / 0.85;
+        for (q = 0; q < 3; q++) {
+          if (st.cur[q] !== st.tgt[q]) {
+            if (st.wait[q] > 0) { st.wait[q] -= dt; need = true; continue; }
+            var s = st.tgt[q] > st.cur[q] ? sp : sp * 1.6;
+            st.cur[q] = st.tgt[q] > st.cur[q] ? Math.min(st.tgt[q], st.cur[q] + s) : Math.max(st.tgt[q], st.cur[q] - s); need = true;
           }
-          var yw = HOME.yaw + Math.sin(Math.floor(t * 8) / 8 * 0.15) * 0.12;
-          if (yw !== view.yaw) { view.yaw = yw; need = true; }
         }
-        if (st.u < 1) { st.u = Math.min(1, st.u + dt / st.dur); var e = ease(st.u), i; for (i = 0; i < n * 4; i++) st.cur[i] = st.from[i] + (st.to[i] - st.from[i]) * e; need = true; }
-        if (st.u < 1 || st.dirty) writeMatrices();
-        if (tw) {
-          tw.t += dt * 1000; var u = Math.min(1, tw.t / tw.ms), f = ease(u), k;
-          for (k in tw.to) view[k] = tw.f[k] + (tw.to[k] - tw.f[k]) * f;
-          if (u >= 1) tw = null; need = true;
+        for (q = 0; q < 2; q++) {
+          if (st.arr[q] !== st.atgt[q]) {
+            if (st.awt[q] > 0 && st.atgt[q] > st.arr[q]) { st.awt[q] -= dt; need = true; continue; }
+            st.arr[q] = st.atgt[q] > st.arr[q] ? Math.min(st.atgt[q], st.arr[q] + dt / 0.5) : Math.max(st.atgt[q], st.arr[q] - dt / 0.3); need = true;
+          }
         }
-        if (pass) {
-          if (pass.t0 < 0) pass.t0 = t;
-          var pu = Math.max(0, Math.min(1, (t - pass.t0 - pass.delay) / pass.dur));
-          view.tz = pass.from + (pass.to - pass.from) * ease(pu);
-          var best = 0, bd = 1e9, r;
-          for (r = 0; r < lay.rows.length; r++) { var dd = Math.abs(rowFrac(r) - view.tz); if (dd < bd) { bd = dd; best = r; } }
-          st.hi = best; need = true;
-          if (pu >= 1) { pass = null; st.hi = lay.rows.length - 1; }
+        if (mini && !E.reduced()) {
+          var yw = home.yaw + Math.sin(Math.floor(t * 8) / 8 * 0.35) * 0.1;
+          if (Math.abs(yw - view.yaw) > 1e-6) { view.yaw = yw; need = true; }
         }
-        if (st.dirty || need) { place(); st.dirty = false; return true; }
+        if (need || st.dirty) { apply(); place(); st.dirty = false; return true; }
         return false;
       },
-      project: function (x, y, z) {
-        var v = new THREE.Vector3(x, y, z).project(camera);
-        return { x: (v.x + 1) / 2 * st.W, y: (1 - v.y) / 2 * st.H, vis: v.z < 1 };
-      },
-      rowAnchors: function () { return lay.rows.map(function (r) { return { k: r.k, x: r.x0, z: r.zc }; }); },
-      pick: function (px, py) {
-        var rc2 = new THREE.Raycaster(), nd = new THREE.Vector2(px / st.W * 2 - 1, -(py / st.H) * 2 + 1);
-        rc2.setFromCamera(nd, camera);
-        var hits = rc2.intersectObjects(meshes, false), h;
-        for (h = 0; h < hits.length; h++) {
-          var id = hits[h].instanceId;
-          if (id != null && !dim(id)) return { i: id, c: data.c[id], p: data.p[id], s: data.s[id], im: data.i[id], t: data.t[id] };
-        }
-        return null;
-      },
       dispose: function () {
-        geo.dispose(); rg.dispose(); ring.material.dispose();
-        meshes.forEach(function (m) { m.material.dispose(); m.dispose(); });
+        geos.forEach(function (g) { g.dispose(); }); mats.forEach(function (m) { m.dispose(); }); scene.clear();
       }
     };
-    // initial state: price segments only (or the loop's start in mini mode), no ring
-    setTarget(0, true); writeMatrices(); writeColours(); ring.visible = false; place();
-    if (mini) { st.cur.fill(0); st.from.fill(0); st.to.fill(0); st.u = 1; writeMatrices(); }
+    api.setStep(mini ? 3 : 1);
+    if (mini && !E.reduced()) { st.cur = [0, 0, 0]; st.wait = [0.1, 0.9, 1.7]; st.awt = [1.5, 2.3]; }
+    paint(); api.resize(300, 300);
     return api;
   };
 })();

@@ -1,18 +1,96 @@
 /* E-commerce atlas, Amazon chapter (ecommerce-amazon.html). Shared hero, tab and card classes live in style.css (.ec-*);
    this file only adds what the chapter needs. SVG classes carry the prefix am-. Colours: Amazon #2a6fc0 (marks), price ink-blue,
    shipping sand, import fee plum; text stays ink. */
+/* ---- hero (v2.1): ridges in 3D, then 2D panels; both themes (.ec-hero.ec-light / .ec-dark come from EC.applyTheme) ---- */
 .ecom-amazon .am-enc { flex: 1 1 100%; color: #8fa0ad; font-size: 0.74rem; }
+.ecom-amazon .ec-hero.ec-light .am-enc { color: #5d6266; }
 .ecom-amazon .ec-ki { align-items: center; }
+.ecom-amazon .am-sw { width: 12px; height: 12px; border-radius: 2px; display: inline-block; flex: 0 0 auto; }
+.ecom-amazon .am-sw-hue { width: auto; height: auto; display: inline-flex; gap: 2px; background: none !important; }
+.ecom-amazon .am-sw-hue i { width: 7px; height: 12px; border-radius: 1px; display: inline-block; }
+.ecom-amazon .am-sw-dot { width: 9px; height: 9px; border-radius: 50%; }
+.ecom-amazon .am-sw-arr { width: 18px; height: 0; border-radius: 0; border-top: 2px solid; border-right: 6px solid transparent; position: relative; }
 .ecom-amazon .ec-lost { position: absolute; left: 1rem; bottom: 0.5rem; margin: 0; font: 0.8125rem var(--sans); background: #13222e; color: #f4f1e8; padding: 0.3rem 0.6rem; border-radius: 6px; }
-.ecom-amazon .ec-flat0 { background: #0b1620; }
+.ecom-amazon .ec-flat0 { background: transparent; }
 .ecom-amazon .ec-flatcv { display: block; }
-.ecom-amazon .ec-hero .ec-stage { min-height: 300px; }
 .ecom-amazon .ec-glnote { color: #c4d0d9; }
+.ecom-amazon .ec-hero.ec-light .ec-glnote { color: #5d6266; }
 .ecom-amazon .ec-hero .ec-retry { color: #9cc3d6; border-color: #2c3c49; }
-.ecom-amazon .ec-pin { height: clamp(620px, 92vh, 880px); height: clamp(620px, 92svh, 880px); }
-@media (max-width: 599px) { .ecom-amazon .ec-pin { height: auto; min-height: 94svh; } .ecom-amazon .ec-hero .ec-stage { min-height: 58svh; } }
-.ecom-amazon .ec-cchips { max-width: 100%; }
-.ecom-amazon .ec-cchip { white-space: nowrap; }
+.ecom-amazon .ec-hero.ec-light .ec-retry { color: #1f5f7a; border-color: #d3cec2; }
+.ecom-amazon .ec-pin { height: auto; min-height: 0; overflow: hidden; }
+.ecom-amazon .am-bar { margin: 0; }
+.ecom-amazon .am-bar .ec-stepnav { margin-bottom: 0.7rem; }
+.ecom-amazon .ec-hero .ec-stage { flex: none; height: clamp(440px, 66vh, 640px); height: clamp(440px, 66svh, 640px); min-height: 0; }
+.ecom-amazon .ec-hero.am-2d .ec-stage { height: auto; margin: 0.6rem 0 0; }
+.ecom-amazon .ec-hhead { min-height: 5.6rem; }
+.ecom-amazon .ec-sub { max-width: 62rem; }
+.am-3d { position: absolute; inset: 0; }
+.am-3d[hidden], .am-2dp[hidden] { display: none; }
+.am-2dp { position: relative; }
+.am-lbs { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.am-lb { position: absolute; font: 12.5px/1 var(--sans); white-space: nowrap; transform: translate(-50%, -50%); pointer-events: none; }
+.am-lb[data-a="r"] { transform: translate(-100%, -50%); }
+.am-lb[data-a="l"] { transform: translate(0, -50%); }
+.am-lr { font-weight: 500; }
+.am-lt { font-size: 12px; }
+.am-la { font-weight: 500; font-size: 11.5px; }
+.ec-hero.ec-dark .am-lb { text-shadow: 0 0 3px #0b1620, 0 0 3px #0b1620, 0 0 5px #0b1620; }
+.ec-hero.ec-light .am-lb { text-shadow: 0 0 3px #faf9f5, 0 0 3px #faf9f5, 0 0 5px #faf9f5; }
+@media (max-width: 599px) { .am-lb { font-size: 11px; } .am-la { font-size: 10.5px; } .ecom-amazon .ec-hhead { min-height: 0; } }
+/* controls rows of steps 4 and 5 */
+.ecom-amazon .ec-ctl { margin-top: 0.5rem; }
+.am-tc { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.6rem; }
+.am-tcn { font: 0.78rem/1.2 var(--sans); opacity: 0.8; margin-left: auto; }
+.am-prog { height: 6px; border-radius: 3px; background: rgba(127, 140, 150, 0.28); margin: 0.6rem 0 0.5rem; overflow: hidden; }
+.am-prog i { display: block; height: 100%; background: #9cc3d6; width: 0; }
+.ec-hero.ec-light .am-prog i { background: #1f5f7a; }
+.am-gl { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.am-gc { display: inline-flex; align-items: center; gap: 0.4rem; font: 0.78rem/1.25 var(--sans); }
+.am-gdot { display: inline-block; width: 0.62rem; height: 0.62rem; border-radius: 50%; flex: 0 0 auto; }
+.am-xc { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; margin: 0 0 0.45rem; }
+.am-xnote { font: 0.78rem/1.4 var(--sans); opacity: 0.85; margin: 0.1rem 0 0; }
+.ecom-amazon .am-tg[aria-pressed="true"] { font-weight: 500; }
+.ec-secsl { white-space: nowrap; }
+@media (max-width: 599px) {
+  .am-gl { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -0.9rem; padding-right: 0.9rem; }
+  .am-gl::-webkit-scrollbar { display: none; }
+  .am-gc { flex: 0 0 auto; }
+  .ecom-amazon .ec-hero .ec-stage { height: 360px; min-height: 0; }
+  .ecom-amazon .ec-hero.am-2d .ec-stage { height: auto; min-height: 0; }
+}
+/* the 2D panel (EC.am.panel); the variables follow the hero theme, on the page paper they stay light */
+.am-pn { --pn-ink: #23272b; --pn-muted: #5d6266; --pn-grid: #e4e1d8; --pn-card: #f3f0e8; color: var(--pn-ink); font-family: var(--sans); }
+.ec-hero.ec-dark .am-pn { --pn-ink: #f4f1e8; --pn-muted: #a9b8c4; --pn-grid: #22323f; --pn-card: #13222e; }
+.ec-hero.ec-light .am-pn { --pn-ink: #23272b; --pn-muted: #5d6266; --pn-grid: #e4e1d8; --pn-card: #f3f0e8; }
+.am-pn-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.3rem 1.2rem; margin: 0 0 0.4rem; }
+.am-pn-t { margin: 0; font: 0.95rem/1.3 var(--sans); }
+.am-pn-t b { font-weight: 500; }
+.am-pn-n { color: var(--pn-muted); }
+.am-pn-sw { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 50%; margin-right: 0.45rem; vertical-align: -0.05rem; }
+.am-pn-lg { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; margin: 0; font: 0.78rem/1.3 var(--sans); color: var(--pn-muted); }
+.am-pn-li { display: inline-flex; align-items: center; gap: 0.35rem; transition: opacity 0.3s; }
+.am-pn-li i { display: inline-block; width: 1.3rem; height: 0.7rem; border-radius: 2px; border: 1px solid; }
+.am-pn-body { display: grid; grid-template-columns: minmax(0, 1fr) 15.5rem; gap: 0.6rem 1.2rem; align-items: start; }
+.am-pn-main { min-width: 0; }
+.am-pn-how { font: 0.78rem/1.45 var(--sans); color: var(--pn-muted); margin: 0.5rem 0 0; max-width: 56rem; }
+.am-pnsvg { width: 100%; height: auto; }
+.am-pnsvg text { font-family: var(--sans); font-size: 12px; fill: var(--pn-muted); }
+.am-pnsvg .am-tk { font-size: 11px; }
+.am-pnsvg .am-at { font-size: 11.5px; }
+.am-pnsvg .am-ml { font-size: 12.5px; font-weight: 500; }
+.am-pnsvg .am-lyr { transition: opacity 0.45s ease; }
+.am-hit2 { cursor: crosshair; }
+.am-sd { margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 0.5rem 0.8rem; font: 0.8125rem/1.35 var(--sans); border-top: 2px solid var(--pn-grid); padding: 0.7rem 0 0; }
+.am-sd dt { color: var(--pn-muted); transition: opacity 0.3s; }
+.am-sd dd { margin: 0; text-align: right; font-weight: 500; font-variant-numeric: tabular-nums; transition: opacity 0.3s; }
+.am-sd dt[hidden], .am-sd dd[hidden] { display: none; }
+.am-pn-li, .am-sd dt, .am-sd dd { color: inherit; }
+.am-pn-li { color: var(--pn-muted); }
+.am-sd dt { color: var(--pn-muted); }
+.am-sd dd { color: var(--pn-ink); }
+@media (max-width: 899px) { .am-pn-body { grid-template-columns: minmax(0, 1fr); } .am-sd { grid-template-columns: 1fr auto; } }
+@media (prefers-reduced-motion: reduce) { .am-pnsvg .am-lyr, .am-pn-li, .am-sd dt, .am-sd dd { transition: none; } }
+/* page figures on the paper */
 .am-svg { display: block; max-width: 100%; height: auto; font-family: var(--sans); overflow: visible; }
 .am-svg text { fill: var(--muted); font-family: var(--sans); font-size: 12px; }
 .am-svg text.k { fill: var(--ink); }
@@ -45,3 +123,15 @@
 .am-key { display: inline-flex; align-items: center; gap: 0.35rem; margin-right: 0.9rem; font: 0.78rem/1.4 var(--sans); color: var(--ink); }
 .am-key i { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 2px; }
 .ecom-amazon .at-gloss dt { margin-top: 0.8rem; }
+/* A1: the hero's 2D panel on the page paper (light) */
+.am-a1pn { margin: 1.6rem 0 0.4rem; }
+.am-a1pn-h { font: 500 0.95rem/1.35 var(--sans); color: var(--ink); margin: 0 0 0.5rem; }
+.am-a1pn .am-gl { margin: 0 0 0.8rem; }
+.am-a1pn .ec-cchip { color: var(--ink); border-color: #d3cec2; }
+.am-a1pn .ec-cchip:hover { border-color: #86837a; color: var(--ink); }
+.am-a1pn .ec-cchip[aria-pressed="true"] { color: #faf9f5; background: #23272b; border-color: #23272b; }
+/* the pressed Play button keeps its text on hover (style.css hover rule sets the same colour as the pressed fill) */
+.ecom-amazon .ec-hero .ec-playbtn[aria-pressed="true"]:hover:not(:disabled) { color: #0b1620; }
+.ecom-amazon .ec-hero.ec-light .ec-playbtn[aria-pressed="true"]:hover:not(:disabled) { color: #faf9f5; }
+.ecom-amazon .ec-hero.am-2d .ec-key { display: none; }
+.am-pn-li[hidden] { display: none; }

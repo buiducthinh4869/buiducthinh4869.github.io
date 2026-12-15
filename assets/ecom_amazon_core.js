@@ -1,5 +1,6 @@
 /* E-commerce atlas, Amazon chapter: small helpers shared by the chapter's scripts (EC.am).
-   Data: data/ecommerce/amazon/{meta,cols,mini,seller,slots,research}.json through EC.data. Text tables in EC.add(en, vi);
+   Data: data/ecommerce/amazon/{meta,cols,layers,mini,seller,slots,research}.json through EC.data.
+   v2.1: A.hero() loads meta + layers + cols and sorts the per-page prices for empirical shares (palettes: ecom_amazon_scene.js). Text tables in EC.add(en, vi);
    every number shown comes from those files. Tooltips are built with textContent only. */
 (function () {
   "use strict";
@@ -19,6 +20,33 @@
     c_price: "Giá", c_ship: "Phí gửi về Việt Nam", c_imp: "Phí nhập khẩu", c_landed: "Tổng khi hàng tới nơi", c_ratio: "Tổng / giá", c_cat: "Nhóm hàng",
     am_loadfail: "Không tải được dữ liệu cho hình này."
   });
+
+
+  // ------------------------------------------------------------------ v2.1: hero data (palettes, layer names and tick helpers live in ecom_amazon_scene.js,
+  // which the overview page loads on its own)
+  // share of sorted values below x
+  A.below = function (arr, x) {
+    var lo = 0, hi = arr.length;
+    while (lo < hi) { var m = (lo + hi) >> 1; if (arr[m] < x) lo = m + 1; else hi = m; }
+    return arr.length ? lo / arr.length : 0;
+  };
+  // hero data: {M: meta, L: layers, K: cols, G: groups by k (with .v = sorted per-page values by layer, .pts = per-page [p, ps, pi, psi]), ALL}
+  A.hero = function () {
+    return Promise.all([A.get("meta.json"), A.get("layers.json"), A.get("cols.json")]).then(function (r) {
+      var M = r[0], L = r[1], K = r[2], n = K.p.length, i, k, ly, by = {};
+      var g = L.groups.slice(); g.push(L.all);
+      g.forEach(function (o) { by[o.k] = o; o.pts = []; });
+      for (i = 0; i < n; i++) {
+        var P = K.p[i], S = K.s[i], I = K.i[i], T = K.t[i], row = [P, P + S, P + I, T];
+        by[K.c[i]].pts.push(row); L.all.pts.push(row);
+      }
+      g.forEach(function (o) {
+        o.v = {};
+        A.LAYERS.forEach(function (l, j) { o.v[l] = Float64Array.from(o.pts.map(function (q) { return q[j]; })).sort(); });
+      });
+      return { M: M, L: L, K: K, G: L.groups, ALL: L.all, by: by, grid: L.grid, axis: L.axis };
+    });
+  };
 
   A.el = function (tag, cls, text) {
     var e = doc.createElement(tag);

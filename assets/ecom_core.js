@@ -111,11 +111,14 @@
   // ------------------------------------------------------------------ platforms and chapters (fixed colours, design order)
   // Colours checked with the dataviz validator on paper #faf9f5 and the dark stage #0b1620 (adjacent pairs pass; any
   // two platforms reach the 6-8 floor band, so every mark also carries its platform name).
+  // v2.1: a dark-theme variant per platform (dk), validated on #0b1620 (adjacent pairs pass; all pairs WARN 7.1 protan,
+  // so marks keep their platform name). EC.pcol(k) = paper colour (figures on the page); EC.pcol(k, EC.theme()) in heroes.
   E.PLAT = [
-    { k: "shopify", col: "#0f8a6a", ch: "shopify" }, { k: "etsy", col: "#b8860b", ch: "etsy" },
-    { k: "amazon", col: "#2a6fc0", ch: "amazon" }, { k: "lazada", col: "#e0608f", ch: "vn" }, { k: "tiki", col: "#b83232", ch: "vn" }
+    { k: "shopify", col: "#0f8a6a", dk: "#1a9a76", ch: "shopify" }, { k: "etsy", col: "#b8860b", dk: "#c5951a", ch: "etsy" },
+    { k: "amazon", col: "#2a6fc0", dk: "#3d82d4", ch: "amazon" }, { k: "lazada", col: "#e0608f", dk: "#e8709c", ch: "vn" }, { k: "tiki", col: "#b83232", dk: "#c93c3c", ch: "vn" }
   ];
-  E.pcol = function (k) { for (var i = 0; i < E.PLAT.length; i++) if (E.PLAT[i].k === k) return E.PLAT[i].col; return "#6b6f72"; };
+  E.pcol = function (k, th) { for (var i = 0; i < E.PLAT.length; i++) if (E.PLAT[i].k === k) return th === "dark" ? E.PLAT[i].dk : E.PLAT[i].col; return th === "dark" ? "#8fa0ad" : "#6b6f72"; };
+  E.hcol = function (k) { return E.pcol(k, E.theme()); };
   E.pname = function (k) { return E.t("p_" + k); };
   E.CH = [
     { k: "shopify", page: "ecommerce-shopify.html" }, { k: "etsy", page: "ecommerce-etsy.html" },
@@ -261,6 +264,117 @@
     });
     var want = E.hget("tab"), ok = btns.some(function (b) { return b.getAttribute("data-tab") === want; });
     show(ok ? want : btns[0].getAttribute("data-tab"), false);
+  };
+
+  // ------------------------------------------------------------------ theme (R2): one choice for all five pages
+  // localStorage ecomTheme = light | dark; without a choice: prefers-color-scheme, else light. Hash th=light|dark wins
+  // (links, QA) without being stored. Every .ec-hero (and [data-ec-themed]) gets .ec-light / .ec-dark; <html data-ec-theme>.
+  var TKEY = "ecomTheme", themeFns = [];
+  function stored() { try { var v = localStorage.getItem(TKEY); return v === "light" || v === "dark" ? v : null; } catch (e) { return null; } }
+  E.theme = function () {
+    var h = E.hget("th"); if (h === "light" || h === "dark") return h;
+    var s = stored(); if (s) return s;
+    return window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  };
+  E.dark = function () { return E.theme() === "dark"; };
+  E.onTheme = function (fn) { themeFns.push(fn); };
+  var lastTh = null;
+  function applyTheme(force) {
+    var k = E.theme(); root.setAttribute("data-ec-theme", k);
+    doc.querySelectorAll(".ec-hero, [data-ec-themed]").forEach(function (el) { el.classList.toggle("ec-light", k === "light"); el.classList.toggle("ec-dark", k === "dark"); });
+    doc.querySelectorAll(".ec-theme button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-th") === k)); });
+    if (k !== lastTh || force) { var was = lastTh; lastTh = k; if (was != null) run(themeFns); }
+  }
+  E.applyTheme = function () { applyTheme(false); };
+  E.setTheme = function (k) {
+    if (k !== "light" && k !== "dark") return;
+    try { localStorage.setItem(TKEY, k); } catch (e) { /* storage blocked: the switch still works for this page */ }
+    if (E.hget("th")) E.hset({ th: null });
+    applyTheme(false);
+  };
+  window.addEventListener("storage", function (e) { if (e.key === TKEY) applyTheme(false); });
+  if (window.matchMedia) { var mq = matchMedia("(prefers-color-scheme: dark)"); var mqf = function () { if (!stored()) applyTheme(false); }; if (mq.addEventListener) mq.addEventListener("change", mqf); }
+  E.onHash(function () { applyTheme(false); });
+  E.add({ th_light: "Light", th_dark: "Dark", th_group: "Colour theme" }, { th_light: "Sáng", th_dark: "Tối", th_group: "Giao diện màu" });
+  // "Light | Dark" switch for a hero toolbar
+  E.themeSwitch = function (host) {
+    var g = doc.createElement("span"); g.className = "ec-theme"; g.setAttribute("role", "group");
+    ["light", "dark"].forEach(function (k) {
+      var b = doc.createElement("button"); b.type = "button"; b.setAttribute("data-th", k); b.setAttribute("aria-pressed", String(E.theme() === k));
+      b.addEventListener("click", function () { E.setTheme(k); }); g.appendChild(b);
+    });
+    function txt() { g.setAttribute("aria-label", E.t("th_group")); g.children[0].textContent = E.t("th_light"); g.children[1].textContent = E.t("th_dark"); }
+    txt(); E.onLang(txt);
+    if (host) host.appendChild(g);
+    applyTheme(false);
+    return g;
+  };
+  if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", function () { applyTheme(false); }); else applyTheme(false);
+
+  // ------------------------------------------------------------------ steps (R1): chips, ‹ ›, arrow keys, Play
+  // Steps change only by the reader: chips, the ‹ › buttons, ArrowLeft/Right while focus is inside `scope` (not in a
+  // field), or Play (seconds per step 2-15, default 5), which stops on any pointer, key or wheel input outside its own
+  // controls and at the last step. Nothing here listens to scroll.
+  // o: {host, scope, steps: [{k, label()}], cur, onGo(k), play: true}; returns {el, set(k), stop(), cur()}
+  E.add({ st_prev: "Previous step", st_next: "Next step", st_play: "Play", st_pause: "Pause", st_secs: "{n} s per step", st_steps: "Steps", st_speed: "Seconds per step" },
+    { st_prev: "Bước trước", st_next: "Bước sau", st_play: "Chạy", st_pause: "Dừng", st_secs: "{n} giây mỗi bước", st_steps: "Các bước", st_speed: "Số giây mỗi bước" });
+  E.stepper = function (o) {
+    var nav = doc.createElement("div"); nav.className = "ec-stepnav"; nav.setAttribute("role", "tablist");
+    var cur = o.cur, timer = null, secs = 5, chips = [];
+    var prev = doc.createElement("button"); prev.type = "button"; prev.className = "ec-stbtn"; prev.textContent = "‹";
+    var next = doc.createElement("button"); next.type = "button"; next.className = "ec-stbtn"; next.textContent = "›";
+    nav.appendChild(prev);
+    o.steps.forEach(function (s, i) {
+      var b = doc.createElement("button"); b.type = "button"; b.className = "ec-chip"; b.setAttribute("role", "tab"); b.dataset.k = s.k;
+      var n = doc.createElement("b"); n.textContent = String(i + 1); b.appendChild(n); b.appendChild(doc.createElement("span"));
+      b.addEventListener("click", function () { stop(); go(s.k); });
+      chips.push(b); nav.appendChild(b);
+    });
+    nav.appendChild(next);
+    var pl = null, rng = null, lab = null;
+    if (o.play !== false) {
+      var wrap = doc.createElement("span"); wrap.className = "ec-play";
+      pl = doc.createElement("button"); pl.type = "button"; pl.className = "ec-stbtn ec-playbtn";
+      rng = doc.createElement("input"); rng.type = "range"; rng.min = "2"; rng.max = "15"; rng.step = "1"; rng.value = "5"; rng.className = "ec-secs";
+      lab = doc.createElement("span"); lab.className = "ec-secsl";
+      wrap.appendChild(pl); wrap.appendChild(rng); wrap.appendChild(lab); nav.appendChild(wrap);
+      pl.addEventListener("click", function () { if (timer) stop(); else start(); });
+      rng.addEventListener("input", function () { secs = +rng.value; txt(); if (timer) { clearInterval(timer); timer = setInterval(tickP, secs * 1000); } });
+    }
+    function idx(k) { for (var i = 0; i < o.steps.length; i++) if (o.steps[i].k === k) return i; return 0; }
+    function mark() {
+      chips.forEach(function (b, i) { var on = o.steps[i].k === cur; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
+      var i = idx(cur); prev.disabled = i === 0; next.disabled = i === o.steps.length - 1;
+    }
+    function txt() {
+      nav.setAttribute("aria-label", E.t("st_steps"));
+      chips.forEach(function (b, i) { b.lastChild.textContent = o.steps[i].label(); });
+      prev.setAttribute("aria-label", E.t("st_prev")); next.setAttribute("aria-label", E.t("st_next"));
+      if (pl) { pl.textContent = timer ? "❚❚ " + E.t("st_pause") : "▶ " + E.t("st_play"); pl.setAttribute("aria-pressed", String(!!timer)); rng.setAttribute("aria-label", E.t("st_speed")); lab.textContent = E.t("st_secs", { n: secs }); }
+    }
+    function go(k) { if (k === cur) return; cur = k; mark(); o.onGo(k); }
+    function step(d) { var i = idx(cur) + d; if (i >= 0 && i < o.steps.length) go(o.steps[i].k); }
+    function tickP() { if (idx(cur) >= o.steps.length - 1) { stop(); return; } step(1); if (idx(cur) >= o.steps.length - 1) stop(); }
+    function start() { if (idx(cur) >= o.steps.length - 1) go(o.steps[0].k); timer = setInterval(tickP, secs * 1000); txt(); }
+    function stop() { if (!timer) return; clearInterval(timer); timer = null; txt(); }
+    prev.addEventListener("click", function () { stop(); step(-1); });
+    next.addEventListener("click", function () { stop(); step(1); });
+    var scope = o.scope || o.host;
+    if (scope) {
+      if (!scope.hasAttribute("tabindex") && !/^(BUTTON|A|INPUT|SELECT)$/.test(scope.tagName)) scope.tabIndex = -1;
+      scope.addEventListener("keydown", function (e) {
+        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+        var t = e.target && e.target.tagName; if (t === "INPUT" || t === "SELECT" || t === "TEXTAREA") return;
+        e.preventDefault(); stop(); step(e.key === "ArrowRight" ? 1 : -1);
+        var b = chips[idx(cur)]; if (b && nav.contains(doc.activeElement)) b.focus();
+      });
+    }
+    ["pointerdown", "keydown", "wheel"].forEach(function (ev) {
+      doc.addEventListener(ev, function (e) { if (timer && !(pl && (e.target === pl || e.target === rng))) stop(); }, { capture: true, passive: true });
+    });
+    txt(); mark(); E.onLang(txt);
+    if (o.host) o.host.appendChild(nav);
+    return { el: nav, set: function (k) { cur = k; mark(); }, stop: stop, cur: function () { return cur; }, playing: function () { return !!timer; } };
   };
 
   // ------------------------------------------------------------------ slot select shared within a page (hash kw=)

@@ -165,18 +165,18 @@
     });
     var tw = E.el("div", "ec-theme"); tw.setAttribute("role", "group"); tw.setAttribute("aria-label", E.t("th_l"));
     ["dark", "light"].forEach(function (k) {
-      var b = E.el("button", null, E.t("th_" + k)); b.type = "button"; b.dataset.th = k; b.setAttribute("aria-pressed", String(E.theme === k));
+      var b = E.el("button", null, E.t("th_" + k)); b.type = "button"; b.dataset.th = k; b.setAttribute("aria-pressed", String(E.etTh === k));
       b.addEventListener("click", function () { setTheme(k, true); }); tw.appendChild(b);
     });
     navEl.appendChild(tw);
     text();
   }
   function setTheme(k, user) {
-    E.theme = k === "light" ? "light" : "dark";
-    hero.classList.toggle("ec-light", E.theme === "light");
-    navEl.querySelectorAll(".ec-theme button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.th === E.theme)); });
-    if (user) { try { localStorage.setItem("ec-hero-theme", E.theme); } catch (e) { /* private mode */ } E.hs.set("th", E.theme === "light" ? "light" : null); }
-    if (S && S.theme) S.theme(E.theme);
+    E.etTh = k === "light" ? "light" : "dark";
+    hero.classList.toggle("ec-light", E.etTh === "light");
+    navEl.querySelectorAll(".ec-theme button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.th === E.etTh)); });
+    if (user) { try { localStorage.setItem("ec-hero-theme", E.etTh); } catch (e) { /* private mode */ } E.hs.set("th", E.etTh === "light" ? "light" : null); }
+    if (S && S.theme) S.theme(E.etTh);
   }
   function seg(label, opts, cur, fn) {
     var w = E.el("div", "ec-seg");
@@ -231,7 +231,7 @@
 
   // ---------------------------------------------------------------- overlay: axis, row labels, leaders, gaps
   var PAL = { dark: ["#f4f1e8", "#9fb0bd", "rgba(11,22,32,0.92)"], light: ["#23272b", "#6b6f72", "rgba(243,240,232,0.94)"] }, TXT, MUT, HALO;
-  function pal() { var p = PAL[E.theme] || PAL.dark; TXT = p[0]; MUT = p[1]; HALO = p[2]; }
+  function pal() { var p = PAL[E.etTh] || PAL.dark; TXT = p[0]; MUT = p[1]; HALO = p[2]; }
   function tink(ti) { return E.tcol ? E.tcol(E.terms[ti], "txt") : TXT; }
   function lab(ctx, s, x, y, al, colr, wt, sz) {
     ctx.font = (wt || "") + " " + (sz || 12) + "px 'Be Vietnam Pro', system-ui, sans-serif"; ctx.textAlign = al || "left";

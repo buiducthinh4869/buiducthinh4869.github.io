@@ -30,9 +30,9 @@
     light: { BG: 0xf3f0e8, INK: 0x23272b, RULE: 0xddd7c9, AXIS: 0xa39d8f, add: false,
       k: { fill: ["m", 0.3], line: ["d", 0.15], rf: ["m", 0.13], rl: ["m", 0.5], cf: ["m", 0.55], cl: ["d", 0.25], dot: ["d", 0.25], pA: ["d", 0], pD: ["d", 0.3], pL: ["m", 0.42], txt: ["d", 0.25] } }
   };
-  E.theme = E.theme || "dark";
+  E.etTh = E.etTh || "dark";
   E.tcol = function (t, k, th) {   // colour of term t for role k in theme th, as "#rrggbb" (used by the overlay labels too)
-    var T = TH[th || E.theme], r = T.k[k], h = function (x) { return [parseInt(x.slice(1, 3), 16), parseInt(x.slice(3, 5), 16), parseInt(x.slice(5, 7), 16)]; };
+    var T = TH[th || E.etTh], r = T.k[k], h = function (x) { return [parseInt(x.slice(1, 3), 16), parseInt(x.slice(3, 5), 16), parseInt(x.slice(5, 7), 16)]; };
     var a = h(t.line), bg = [T.BG >> 16 & 255, T.BG >> 8 & 255, T.BG & 255], o;
     if (r[0] === "m") o = bg.map(function (v, i) { return v + (a[i] - v) * r[1]; });
     else if (r[0] === "l") o = a.map(function (v) { return v + (255 - v) * r[1]; });
@@ -73,7 +73,7 @@
     box.appendChild(cv); box.appendChild(ov); host.appendChild(box);
     var R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: false });
     R.outputColorSpace = THREE.LinearSRGBColorSpace;
-    R.setClearColor(TH[E.theme].BG, 1);
+    R.setClearColor(TH[E.etTh].BG, 1);
     var scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(28, 1, 0.1, 300);
     var S = { THREE: THREE, box: box, ov: ov, cam: cam, W: W, HS: HS, X: X, lost: false };
     var col = function (h) { return new THREE.Color(h); }, tc3 = function (t, k) { return col(E.tcol(t, k)); };
@@ -111,7 +111,7 @@
 
     // ---------------------------------------------------------------- floor and axis
     var floor = new THREE.Group(); scene.add(floor);
-    var DEPTH = 6.4, gm = new THREE.LineBasicMaterial({ color: TH[E.theme].RULE }), am = new THREE.LineBasicMaterial({ color: TH[E.theme].AXIS });
+    var DEPTH = 6.4, gm = new THREE.LineBasicMaterial({ color: TH[E.etTh].RULE }), am = new THREE.LineBasicMaterial({ color: TH[E.etTh].AXIS });
     function seg(a, b, c, m) { var g = new THREE.BufferGeometry().setFromPoints([a, b]); var l = new THREE.Line(g, m); c.add(l); return l; }
     S.floor = function (z0, z1) {   // tick lines across the rows shown, the price axis just in front of the front row
       floor.children.slice().forEach(function (o) { o.geometry.dispose(); floor.remove(o); });
@@ -147,7 +147,7 @@
       uZ: { value: rowZ }, uA: { value: rowA }, uL: { value: lift }, uRain: { value: 0 }, uRise: { value: 0 }, uPA: { value: 1 },
       uSplit: { value: 0 }, uC: { value: -1 }, uH: { value: 1 }, uPx: { value: 2.2 }, uDpr: { value: 1 }
     };
-    var pm = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms: U, transparent: true, depthWrite: false, blending: TH[E.theme].add ? THREE.AdditiveBlending : THREE.NormalBlending });
+    var pm = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms: U, transparent: true, depthWrite: false, blending: TH[E.etTh].add ? THREE.AdditiveBlending : THREE.NormalBlending });
     var pts = new THREE.Points(pg, pm); pts.frustumCulled = false; pts.renderOrder = 5; scene.add(pts);
 
     // ---------------------------------------------------------------- ridges
@@ -173,8 +173,8 @@
     });
 
     // country split (rest of world under the country), arrows and dots
-    var arrowM = new THREE.LineBasicMaterial({ color: TH[E.theme].INK, transparent: true, opacity: 0 });
-    var headM = new THREE.MeshBasicMaterial({ color: TH[E.theme].INK, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false });
+    var arrowM = new THREE.LineBasicMaterial({ color: TH[E.etTh].INK, transparent: true, opacity: 0 });
+    var headM = new THREE.MeshBasicMaterial({ color: TH[E.etTh].INK, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false });
     S.country = function (iso) {
       S.iso = iso;
       var C = E.ridges.countries[iso], ci = E.cByIso[iso] ? E.cByIso[iso].ix : -1;
@@ -213,7 +213,7 @@
     };
 
     // median line on the floor (dashed), joining the rows shown
-    var medG = new THREE.BufferGeometry(), medM = new THREE.LineDashedMaterial({ color: TH[E.theme].INK, dashSize: 0.12, gapSize: 0.1, transparent: true, opacity: 0, depthTest: false });
+    var medG = new THREE.BufferGeometry(), medM = new THREE.LineDashedMaterial({ color: TH[E.etTh].INK, dashSize: 0.12, gapSize: 0.1, transparent: true, opacity: 0, depthTest: false });
     var medL = new THREE.Line(medG, medM); medL.renderOrder = 6; scene.add(medL);
     function medUpd() {
       if (st.med < 0.01) { medL.visible = false; return; }
@@ -351,7 +351,7 @@
 
     // ---------------------------------------------------------------- theme switch: recolour everything in place
     S.theme = function (k) {
-      E.theme = TH[k] ? k : "dark"; var T = TH[E.theme];
+      E.etTh = TH[k] ? k : "dark"; var T = TH[E.etTh];
       R.setClearColor(T.BG, 1); gm.color.set(T.RULE); am.color.set(T.AXIS);
       arrowM.color.set(T.INK); headM.color.set(T.INK); medM.color.set(T.INK);
       pm.blending = T.add ? THREE.AdditiveBlending : THREE.NormalBlending; pm.needsUpdate = true;

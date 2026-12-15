@@ -170,7 +170,6 @@
     if (dir) st.dir = dir;
     var was = st.step; st.step = 5; q = ""; E.hideCard();
     ctl.hidden = false; hero.classList.add("ec-x"); text(); apply(true); save(); if (V && was !== 5) V.resize();
-    if (fromList && was === 4) hero.scrollIntoView({ block: "nearest" });
   }
   // ---------------------------------------------------------------- controls of the explore step
   var segF, segT, find, chips;

@@ -2085,6 +2085,15 @@ html:not(.js) .tl-lab { display: none; }
 .nav-menu .nav-gl { margin: 0.55rem 1rem 0.1rem; font-family: var(--sans); font-size: 0.72rem; line-height: 1.3; color: var(--muted); white-space: nowrap; }
 .nav-menu .nav-gl:first-child { margin-top: 0.1rem; }
 .nav-menu .nav-gl ~ .nav-gl { padding-top: 0.5rem; border-top: 1px solid var(--rule); }
+/* E-commerce group in the Atlases menu (v2.1): overview, then the four chapters indented with their platform dots.
+   The menu scrolls inside itself when it is taller than the window (phones). */
+.nav-menu { max-height: calc(100vh - 5.5rem); max-height: calc(100svh - 5.5rem); overflow-y: auto; overscroll-behavior: contain; }
+.site-nav .nav-menu .nav-sub a.nav-ch { padding-left: calc(2.1rem - 2px); font-size: 0.92em; display: flex; align-items: center; gap: 0.45rem; }
+.nav-dot { display: inline-block; flex: 0 0 auto; width: 0.5rem; height: 0.5rem; border-radius: 50%; }
+.nav-dot + .nav-dot { margin-left: -0.3rem; }
+.nav-dot-shopify { background: #0f8a6a; } .nav-dot-etsy { background: #b8860b; } .nav-dot-amazon { background: #2a6fc0; }
+.nav-dot-tiki { background: #b83232; } .nav-dot-lazada { background: #e0608f; }
+.site-nav .nav-menu .nav-sub.is-current > a:first-child[aria-current="true"] { border-left-color: var(--rule); }
 /* hero, version 2 (2026-12-15): a dark stage with three views chosen by tabs; scrolling only scrolls the page */
 .ec-hero { position: relative; margin: 1.5rem 0 0; }
 .ec-pin { display: flex; flex-direction: column; height: clamp(640px, 94vh, 920px); height: clamp(640px, 94svh, 920px); background: #0b1620; color: #f4f1e8; border-radius: 20px; padding: 1.1rem 1.5rem 0.9rem; box-sizing: border-box; overflow: hidden; }
@@ -2152,7 +2161,23 @@ html:not(.js) .tl-lab { display: none; }
 .ec-theme button { font: 500 0.78rem/1.2 var(--sans); color: #c4d0d9; background: none; border: 0; border-radius: 999px; padding: 0.3rem 0.8rem; cursor: pointer; }
 .ec-theme button[aria-pressed="true"] { background: #f4f1e8; color: #0b1620; }
 /* hero, light theme (stone stage, as the Trade hero's Light) */
-.ec-hero.ec-light .ec-pin { background: #f3f0e8; color: #23272b; outline: 1px solid #e4e1d8; outline-offset: -1px; }
+.ec-hero.ec-light .ec-pin { background: #faf9f5; color: #23272b; outline: 1px solid #e4e1d8; outline-offset: -1px; }
+/* step controls (v2.1, R1): ‹ chips › and Play with seconds per step; no scroll steps anywhere */
+.ec-stepnav { align-items: center; }
+.ec-stbtn { font: 500 0.875rem/1.2 var(--sans); color: #c4d0d9; background: transparent; border: 1px solid #2c3c49; border-radius: 999px; min-width: 2rem; height: 2rem; padding: 0 0.6rem; cursor: pointer; }
+.ec-stbtn:hover:not(:disabled) { border-color: #6f8394; color: #f4f1e8; }
+.ec-stbtn:disabled { opacity: 0.35; cursor: default; }
+.ec-stbtn:focus-visible, .ec-secs:focus-visible { outline: 2px solid #9cc3d6; outline-offset: 2px; }
+.ec-play { display: inline-flex; align-items: center; gap: 0.45rem; margin-left: 0.4rem; font: 0.75rem/1.2 var(--sans); color: #a9b8c4; }
+.ec-playbtn { padding: 0 0.85rem; }
+.ec-playbtn[aria-pressed="true"] { background: #f4f1e8; color: #0b1620; border-color: #f4f1e8; }
+.ec-secs { width: 5.5rem; accent-color: #9cc3d6; }
+.ec-hero.ec-light .ec-stbtn { color: #23272b; border-color: #d3cec2; }
+.ec-hero.ec-light .ec-stbtn:hover:not(:disabled) { border-color: #1f5f7a; color: #23272b; }
+.ec-hero.ec-light .ec-playbtn[aria-pressed="true"] { background: #23272b; color: #faf9f5; border-color: #23272b; }
+.ec-hero.ec-light .ec-play { color: #5d6266; }
+.ec-hero.ec-light .ec-secs { accent-color: #1f5f7a; }
+.ec-hero.ec-light .ec-stbtn:focus-visible, .ec-hero.ec-light .ec-secs:focus-visible, .ec-hero.ec-light .ec-chip:focus-visible { outline-color: #1f5f7a; }
 .ec-hero.ec-light .ec-big, .ec-hero.ec-light .ec-head { color: #23272b; }
 .ec-hero.ec-light .ec-sub, .ec-hero.ec-light .ec-key { color: #5d6266; }
 .ec-hero.ec-light .ec-key { border-top-color: #e1dccf; }

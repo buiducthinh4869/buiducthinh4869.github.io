@@ -21,12 +21,12 @@
   // ---------------------------------------------------------------- text per step
   function words() {
     var H = M.headline, st = RD.stat, dl = E.pct(st.lazada.cut_med), dt = E.pct(st.tiki.cut_med);
-    if (step === 0) return [E.int(H.items), E.t("h1"), E.t("s1", { n: E.int(M.slots.length) })];
+    if (step === 0) return [E.t("big_items", { n: E.int(H.items) }), E.t("h1"), E.t("s1", { n: E.int(M.slots.length) })];
     if (step === 1) return [E.t("big_disc", { lz: E.pct(H.lazada_disc_share), tk: E.pct(H.tiki_disc_share) }), E.t("h2", { lz: E.pct(H.lazada_disc_share), tk: E.pct(H.tiki_disc_share) }), E.t("s2", { dl: dl, dt: dt })];
     if (step === 2) return [E.t("big_depth", { lz: E.pct(H.lazada_depth_median), tk: E.pct(H.tiki_depth_median) }), E.t("h3", { lz: E.pct(H.lazada_depth_median), tk: E.pct(H.tiki_depth_median) }), E.t("s3")];
     if (step === 3) return [E.t("big_ub", { lz: E.pct(H.lazada_units_below), tk: E.pct(H.tiki_units_below) }), E.t("h4", { lz: E.pct(H.lazada_units_below), tk: E.pct(H.tiki_units_below) }), E.t("s4")];
     var n = 0; ["lazada", "tiki"].forEach(function (p) { if (plat === "both" || plat === p) RD.plat[p].cells.forEach(function (c, s) { if (hlSlot == null || hlSlot === s) n += c.n; }); });
-    return [E.int(n), E.t("h5"), E.t("s5")];
+    return [E.t("big_items", { n: E.int(n) }), E.t("h5"), E.t("s5")];
   }
   function text() {
     if (!M) return;
@@ -51,7 +51,7 @@
     if (m === "band") [4, 0, 1, 2, 3].forEach(function (b) { add(sw("box", T.ramp[b === 4 ? 0 : b + 1]), b === 4 ? E.t("k_none") : V.bandName(b)); });
     if (m === "kind") { [1, 2, 0].forEach(function (j) { add(sw("box", T.kind[j]), E.t("kd" + j)); }); }
     if (m === "org") { for (var o = 0; o < 6; o++) add(sw("box", T.org[o]), E.t("o" + o)); }
-    if (plat === "both") { add(sw("edge", T.ink), E.t("k_solid")); add(sw("edgeD", T.ink), E.t("k_dash")); }
+    if (plat === "both") { add(sw("edge", T.ink), E.t("k_solid")); add(sw("edgeD", T.ink), E.t("k_dash")); if (k === 1) add(sw("arrow", T.ink), E.t("k_tl")); }
     else add(sw("edge", T.ink), E.t(plat === "tiki" ? "k_one_t" : "k_one_l"));
     if ((m === "kind" || m === "org") && plat === "both") add(sw("box", T.axis), E.t("k_note_l"));
     items.forEach(function (it) { var s = V.el("span", "ec-ki"); s.appendChild(it[0]); s.appendChild(document.createTextNode(it[1])); keyEl.appendChild(s); });
@@ -110,7 +110,7 @@
         var on = l.cls.indexOf("on") > 0;
         lab(l.text, l.x - 11, l.y, "right", T.ink, on ? "600" : "", l.s);
         ctx.fillStyle = l.c; ctx.fillRect(l.x - 8, l.y - (on ? 4.5 : 3.5), on ? 9 : 7, on ? 9 : 7);
-      } else if (l.cls === "drop") lab(l.text, l.x, l.y, l.a, T.ink, "500", l.s);
+      } else if (l.cls === "drop" || l.cls === "pend") lab(l.text, l.x, l.y, l.a, T.ink, "500", l.s);
       else lab(l.text, l.x, l.y, l.a, l.cls === "vnd" ? T.muted : T.ink === "#23272b" ? "#4a4f53" : T.muted, "", l.s);
     });
     var sz = ph ? 10 : 10.5;

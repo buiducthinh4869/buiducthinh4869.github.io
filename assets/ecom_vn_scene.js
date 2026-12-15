@@ -15,13 +15,13 @@
   E.scenes = E.scenes || {};
   E.add({
     sc_items: "Items", sc_orig: "Median original price", sc_sell: "Median selling price", sc_disc: "Share discounted", sc_depth: "Median discount depth",
-    sc_sold: "Median sold", sc_ss: "Items showing sales", sc_ub: "Units sold below the term median", sc_kw: "Vietnamese search word", sc_few: "not enough items",
+    sc_sold: "Median sold", sc_ss: "Items showing sales", sc_ub: "Units sold below the term median", sc_kw: "Vietnamese search word", sc_kw_en: "English search term", sc_end: "each row: Tiki in front, Lazada behind", sc_few: "not enough items",
     sc_med: "Fewer than 30 items: medians only", sc_round: "Lazada counts are rounded (for example 1.1K); sales are cumulative.",
     sc_ess: "Sales are uneven: the sold-weighted curve rests on about {n} items.", sc_none: "no gap", sc_vnd: "VND", sc_axis: "price in US$ (log scale) →",
     sc_link: "Seller insights for {t} ↓", sc_kd0: "Other seller", sc_kd1: "Official store", sc_kd2: "Trusted store"
   }, {
     sc_items: "Sản phẩm", sc_orig: "Giá gốc trung vị", sc_sell: "Giá bán trung vị", sc_disc: "Tỷ lệ giảm giá", sc_depth: "Mức giảm trung vị",
-    sc_sold: "Số đã bán trung vị", sc_ss: "Sản phẩm có hiển thị số đã bán", sc_ub: "Số lượng bán ở giá dưới trung vị của từ khóa", sc_kw: "Từ khóa tiếng Việt", sc_few: "chưa đủ sản phẩm",
+    sc_sold: "Số đã bán trung vị", sc_ss: "Sản phẩm có hiển thị số đã bán", sc_ub: "Số lượng bán ở giá dưới trung vị của từ khóa", sc_kw: "Từ khóa tiếng Việt", sc_kw_en: "Từ khóa tiếng Anh", sc_end: "mỗi hàng: Tiki ở trước, Lazada ở sau", sc_few: "chưa đủ sản phẩm",
     sc_med: "Dưới 30 sản phẩm: chỉ có trung vị", sc_round: "Số của Lazada được làm tròn (ví dụ 1,1K); số đã bán là tích lũy.",
     sc_ess: "Doanh số không đều: đường cong theo số đã bán dựa trên khoảng {n} sản phẩm.", sc_none: "không chênh", sc_vnd: "đồng", sc_axis: "giá bằng US$ (thang log) →",
     sc_link: "Góc nhìn người bán cho {t} ↓", sc_kd0: "Người bán khác", sc_kd1: "Gian hàng chính hãng", sc_kd2: "Gian hàng tin cậy"
@@ -377,15 +377,24 @@
         out.push({ x: q.x, y: q.y, text: txt, cls: "row" + (q.s === hl || (hov && q.s === hov.slot) ? " on" : ""), a: "right", s: sz, c: pal.line, slot: q.s, rank: q.r });
       });
       S.rowLabels = use.map(function (q) { return q.s; });
+      // Both: which ridge of a row is which, at the right end of the front row
+      if (plat === "both" && !mini && order.length) {
+        var oF = byKey["tiki" + order[0]];
+        if (oF && oF.a > 0.5) {
+          var pe = project(X(G1), 0.05, oF.z), te = E.t("sc_end"), we = tw(te, sz, "500"), xe = Math.min(pe[0], vw - 6);
+          var be = { x0: xe - we, x1: xe, y0: pe[1] - 20, y1: pe[1] - 8 };
+          if (be.x0 > 2 && be.y0 > 2) { boxes.push(be); out.push({ x: xe, y: pe[1] - 14, text: te, cls: "pend", a: "right", s: sz }); }
+        }
+      }
       // "-N%" at the head of each floor arrow (step 2), biggest drops first, same collision pass
-      if (st.arrow > 0.5) {
-        out.forEach(function (l) { if (l.cls !== "row" && l.cls.indexOf("row") !== 0) { var w0 = tw(l.text, l.s); boxes.push({ x0: l.x - w0 / 2, x1: l.x + w0 / 2, y0: l.y - 7, y1: l.y + 7 }); } });
+      if (st.arrow > 0.5 || mini) {   // mini: the -N% labels stay on through the whole loop
+        out.forEach(function (l) { if (l.cls.indexOf("row") !== 0 && l.cls !== "pend") { var w0 = tw(l.text, l.s); boxes.push({ x0: l.x - w0 / 2, x1: l.x + w0 / 2, y0: l.y - 7, y1: l.y + 7 }); } });
         var ar = cells.filter(function (o) { return o.med && o.a > 0.5 && o.c.o50 > 0 && 1 - o.c.p50 / o.c.o50 >= 0.005; });
         ar.sort(function (a, b) { return a.c.p50 / a.c.o50 - b.c.p50 / b.c.o50; });
         var nA = 0, mxA = mini ? 2 : ph ? 6 : 14;
         ar.forEach(function (o) {
           if (nA >= mxA) return;
-          var x1 = X(Math.log10(o.c.p50)), p = project(x1, 0.02, o.z + 0.13), txt = "−" + E.pct(1 - o.c.p50 / o.c.o50), s2 = ph ? 10 : 10.5, w = tw(txt, s2, "500");
+          var x1 = X(Math.log10(o.c.p50)), p = project(x1, 0.02, o.z + 0.13), txt = (plat === "both" && !mini ? (o.p === "tiki" ? "T " : "L ") : "") + "−" + E.pct(1 - o.c.p50 / o.c.o50), s2 = ph ? 10 : 10.5, w = tw(txt, s2, "500");
           var bx = { x0: p[0] - w - 5, x1: p[0] - 3, y0: p[1] - 6, y1: p[1] + 6 };
           if (bx.x0 < 2 || bx.y0 < 2 || bx.y1 > vh - 2) return;
           for (var u = 0; u < boxes.length; u++) { var c = boxes[u]; if (bx.x0 < c.x1 && bx.x1 > c.x0 && bx.y0 < c.y1 && bx.y1 > c.y0) return; }
@@ -416,7 +425,7 @@
     function priceTxt(x) { return E.vi() ? E.usd(x, x < 10 ? 2 : 0) + " (" + vndTxt(x * rate) + ")" : E.usd(x, x < 10 ? 2 : 0); }
     function card(o) {
       var c = o.c, t = terms[o.slot] || ["", ""], rows = [];
-      if (!E.vi()) rows.push([E.t("sc_kw"), t[1]]);
+      rows.push(E.vi() ? [E.t("sc_kw_en"), t[0]] : [E.t("sc_kw"), t[1]]);   // always the other-language term
       rows.push([E.t("sc_items"), E.int(c.n)]);
       if (c.st === "few") { rows.push(E.t("sc_few")); return { title: E.pname(o.p) + " · " + (E.vi() ? t[1] : t[0]), rows: rows, colour: palette(theme)[o.r].line }; }
       rows.push([E.t("sc_orig"), priceTxt(c.o50)], [E.t("sc_sell"), priceTxt(c.p50)]);
@@ -438,7 +447,7 @@
       if (t0 == null) t0 = t || 0;
       if (mini) {   // loop: hold at the original prices, morph to the selling prices, hold, back (reduced motion: the end state)
         if (E.reduced()) { if (still) return false; still = true; st.morph = 1; st.solid = 1; st.ghost = 1; st.arrow = 1; target(); apply(); return true; }
-        var el = ((t || 0) - t0) % 8, m = el < 1.2 ? 0 : el < 2.6 ? ease((el - 1.2) / 1.4) : el < 5.6 ? 1 : el < 7 ? 1 - ease((el - 5.6) / 1.4) : 0;
+        var el = ((t || 0) - t0) % 8, m = el < 0.6 ? 0 : el < 1.6 ? ease((el - 0.6) / 1.0) : el < 7.2 ? 1 : 1 - ease((el - 7.2) / 0.8);   // drop state held ~6 of 8 s
         if (el - lastT < 1 / 30 && el >= lastT && !need) return false;
         lastT = el; st.morph = m; st.solid = m; st.ghost = m > 0.02 ? 1 : 0; st.arrow = m; apply(); return true;
       }

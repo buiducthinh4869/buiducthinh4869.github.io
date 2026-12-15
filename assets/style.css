@@ -2270,3 +2270,6 @@ html:not(.js) .tl-lab { display: none; }
 .ec-m3lab span { color: #5d6266; }
 .ec-m3vn { border-color: #23272b; border-width: 1.5px; }
 @media (max-width: 599px) { .ec-m3map { height: 250px; } .ec-m3gl { height: 134%; } .ec-m3sp { display: none; } }
+/* the term selector sticks only over the figures that follow it (S1-S4) */
+.ec-termgroup { position: relative; }
+.ec-termgroup + .ec-sec { margin-top: 2.5rem; }

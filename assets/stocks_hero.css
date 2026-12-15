@@ -196,3 +196,4 @@ button.sa-lab-sec b{font-weight:500}button.sa-lab-sec span{display:inline;margin
 }
 @media (max-width:899px){.sah-stage{height:min(56vh,460px);height:min(56svh,460px);min-height:300px}}
 @media (max-width:599px){.sa-hero{border-radius:14px;padding:.6rem .55rem .5rem}}
+.sa-gbar.sa-gbar-free{position:relative;top:auto}

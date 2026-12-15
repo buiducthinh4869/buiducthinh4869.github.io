@@ -255,6 +255,8 @@
     })(s);
   }
   function barH() { return bar ? bar.offsetHeight : 52; }
+  // the page bar never covers the city: it scrolls away while the city is on screen and sticks again below it
+  if (bar && "IntersectionObserver" in window) new IntersectionObserver(function (es) { bar.classList.toggle("sa-gbar-free", es[es.length - 1].isIntersecting); }).observe(root);
   function setBar() { root.style.setProperty("--sa-bar", barH() + "px"); }
   function mid() { var b = barH(); return b + (window.innerHeight - b) * 0.5; }
   function jump(s) { H.go(s); }   // tabs choose the view; scrolling only scrolls the page

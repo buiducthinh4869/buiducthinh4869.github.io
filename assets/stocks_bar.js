@@ -26,7 +26,7 @@
 
   // search box with a listbox of matches
   var inp = el("input", "sa-gb-in"), list = el("ul", "sa-gb-list"), hits = [], sel = -1;
-  inp.type = "search"; inp.autocomplete = "off"; inp.setAttribute("role", "combobox"); inp.setAttribute("aria-expanded", "false");
+  inp.type = "search"; inp.autocomplete = "off"; inp.setAttribute("role", "combobox"); inp.setAttribute("aria-expanded", "false"); inp.setAttribute("aria-autocomplete", "list");
   inp.setAttribute("aria-controls", "sa-gb-list"); list.id = "sa-gb-list"; list.setAttribute("role", "listbox"); list.hidden = true;
   find.appendChild(inp); find.appendChild(list);
   function match(q) {
@@ -41,7 +41,7 @@
   function showList() {
     list.textContent = ""; hits = match(inp.value); sel = hits.length ? 0 : -1;
     if (!inp.value.trim()) { list.hidden = true; inp.setAttribute("aria-expanded", "false"); return; }
-    if (!hits.length) list.appendChild(el("li", "sa-gb-nores", S.t("gb_nores")));
+    if (!hits.length) { var nr = el("li", "sa-gb-nores", S.t("gb_nores")); nr.setAttribute("role", "option"); nr.setAttribute("aria-disabled", "true"); list.appendChild(nr); }
     hits.forEach(function (r, i) {
       var li = el("li", "sa-gb-opt"); li.id = "sa-gb-o" + i; li.setAttribute("role", "option");
       li.appendChild(el("b", null, r.s)); li.appendChild(document.createTextNode(" " + S.name(r) + (S.st.s.indexOf(r.s) >= 0 ? " ✓" : "")));

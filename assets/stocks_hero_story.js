@@ -327,7 +327,7 @@
     H.loadThree().then(function (T) {
       if (my !== token) return; var im;
       try { im = H.cityImpl(slot, T, tier); } catch (e) { H.glLog(true); fall(); return; }
-      im.onLost = function (lost) { if (lost) { H.glLog(true); setNote(["h_lost", "h_retry", function () { mount(); }]); } else setNote(null); };
+      im.onLost = function (lost) { if (my !== token) return; if (lost) { H.glLog(true); setNote(["h_lost", "h_retry", function () { mount(); }]); } else { setNote(null); mount(); } };
       ok(im);
     }).catch(function (e) { S.warn(e); fall(); });
   }

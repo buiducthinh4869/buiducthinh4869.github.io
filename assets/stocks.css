@@ -37,3 +37,5 @@
 .sa .at-about h3{font-size:1.05rem;margin:1.4rem 0 .4rem}
 .sa .sa-eq{font-family:var(--mono,ui-monospace,monospace);font-size:.85rem;background:#f3f0e8;padding:.5rem .7rem;border-radius:4px;overflow-x:auto;white-space:pre-wrap}
 .sa .sa-src li{margin:.3rem 0}
+
+@media (max-width:599px){.sa-gbar .sa-gb-l,.sa-gbar .sa-gb-none{display:none}.sa-gbar .sa-chips:has(> .sa-gb-none:only-child){display:none}}

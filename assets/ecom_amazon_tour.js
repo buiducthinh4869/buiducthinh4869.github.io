@@ -12,12 +12,12 @@
     t_play: "Play tour", t_pause: "Pause tour", t_prev: "Previous group", t_next: "Next group", t_secs: "{n} s per group", t_speed: "Seconds per group",
     t_list: "Go to a group", t_prog: "Progress through the groups", t_of: "Group {i} of {n}",
     x_group: "Group", x_s: "+ Shipping", x_i: "+ Import fee", x_add: "Add to the price:",
-    x_note: "The import fee is Amazon's deposit estimate, not a tariff schedule."
+    x_note: "The import fee is Amazon's deposit estimate, not a tariff schedule. The darkest shade is Amazon's own landed total; on a few pages it differs slightly from price + shipping + fee."
   }, {
     t_play: "Chạy chuyến tham quan", t_pause: "Dừng chuyến tham quan", t_prev: "Nhóm trước", t_next: "Nhóm sau", t_secs: "{n} giây mỗi nhóm", t_speed: "Số giây mỗi nhóm",
     t_list: "Chuyển đến một nhóm", t_prog: "Tiến độ qua các nhóm", t_of: "Nhóm {i} trên {n}",
     x_group: "Nhóm", x_s: "+ Phí gửi", x_i: "+ Phí nhập khẩu", x_add: "Cộng thêm vào giá:",
-    x_note: "Phí nhập khẩu là khoản đặt cọc ước tính của Amazon, không phải biểu thuế."
+    x_note: "Phí nhập khẩu là khoản đặt cọc ước tính của Amazon, không phải biểu thuế. Sắc đậm nhất là tổng tới nơi do chính Amazon báo; ở một số ít trang, tổng này hơi khác giá + phí gửi + phí nhập khẩu."
   });
 
   function chip(txt, ci, th) {

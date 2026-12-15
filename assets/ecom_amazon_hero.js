@@ -15,12 +15,12 @@
     h2: "Shipping to Vietnam moves every ridge to the right",
     s2: "Darker shade: price + shipping. The median shipping quoted for Vietnam is {v}, so the median of price + shipping is {w} against {p} for the price alone. The floor arrows show how far each group's median moves.",
     h3: "…and at the door in Vietnam",
-    s3: "Darkest shade: price + shipping + Amazon's import-fee estimate, the landed total. Its median is {t}, {x} the price of the same page; {z} of the pages show no import fee. The import fee is Amazon's deposit estimate, not a tariff schedule.",
+    s3: "Darkest shade: price + shipping + Amazon's import-fee estimate, the landed total. Its median is {t}, {x} the price of the same page; {z} of the pages show no import fee. The import fee is Amazon's deposit estimate, not a tariff schedule; the darkest shade is Amazon's own landed total, which on a few pages differs slightly from price + shipping + fee.",
     h4: "One group at a time, in full", s4: "Median landed total ÷ price among the group's pages. Price appears first, then shipping, then the import fee; the tour stops when you touch anything but its own controls.",
     h5: "Pick a group, then add shipping and the import fee", s5: "Pages in the chosen group. Add the parts one by one, in either order; point anywhere on the axis to read the share of pages below that price.",
     big5: "{n} pages",
     k_l0: "Price (light shade)", k_l1: "+ Shipping (darker)", k_l2: "+ Import fee: landed total (darkest)", k_hue: "Each group has its own colour",
-    k_dot: "Dots: one page each, for groups with 5 to 19 pages", k_arr: "Floor arrow: how far the median moves",
+    k_dot: "Dots: one page each, for groups with 5 to 19 pages", k_arr: "Floor arrow: how far the median moves; the amount sits at the row's right end (darker swatch: shipping, darkest: import fee)",
     k_enc: "Ridge height = how many pages sit at that price; rows run from the cheapest median at the back to the dearest in front.",
     zin: "Zoom in", zout: "Zoom out", reset: "Reset view",
     nogl: "The 3D view is not available here, so this is a flat picture of the same ridges.",
@@ -32,12 +32,12 @@
     h2: "Phí gửi về Việt Nam đẩy mọi dải núi sang phải",
     s2: "Sắc đậm hơn: giá + phí gửi. Phí gửi trung vị báo cho Việt Nam là {v}, nên trung vị của giá + phí gửi là {w}, so với {p} khi chỉ có giá. Các mũi tên trên sàn cho thấy trung vị của từng nhóm dịch bao xa.",
     h3: "…và khi hàng tới tận cửa ở Việt Nam",
-    s3: "Sắc đậm nhất: giá + phí gửi + khoản ước tính phí nhập khẩu của Amazon, tức tổng khi hàng tới nơi. Trung vị là {t}, gấp {x} giá của chính trang đó; {z} số trang không có phí nhập khẩu. Phí nhập khẩu là khoản đặt cọc ước tính của Amazon, không phải biểu thuế.",
+    s3: "Sắc đậm nhất: giá + phí gửi + khoản ước tính phí nhập khẩu của Amazon, tức tổng khi hàng tới nơi. Trung vị là {t}, gấp {x} giá của chính trang đó; {z} số trang không có phí nhập khẩu. Phí nhập khẩu là khoản đặt cọc ước tính của Amazon, không phải biểu thuế; sắc đậm nhất là tổng tới nơi do chính Amazon báo, ở một số ít trang tổng này hơi khác giá + phí gửi + phí nhập khẩu.",
     h4: "Từng nhóm một, đầy đủ", s4: "Trung vị của tổng khi hàng tới nơi chia cho giá trong các trang của nhóm. Giá hiện trước, rồi phí gửi, rồi phí nhập khẩu; chuyến tham quan dừng khi bạn chạm vào bất kỳ thứ gì ngoài các nút của nó.",
     h5: "Chọn một nhóm, rồi cộng thêm phí gửi và phí nhập khẩu", s5: "Số trang của nhóm đã chọn. Cộng từng phần, theo thứ tự tùy ý; rê chuột lên trục để đọc tỷ lệ trang có giá thấp hơn mức đó.",
     big5: "{n} trang",
     k_l0: "Giá (sắc nhạt)", k_l1: "+ Phí gửi (đậm hơn)", k_l2: "+ Phí nhập khẩu: tổng tới nơi (đậm nhất)", k_hue: "Mỗi nhóm một màu riêng",
-    k_dot: "Chấm: mỗi chấm một trang, cho nhóm có 5 đến 19 trang", k_arr: "Mũi tên trên sàn: trung vị dịch bao xa",
+    k_dot: "Chấm: mỗi chấm một trang, cho nhóm có 5 đến 19 trang", k_arr: "Mũi tên trên sàn: trung vị dịch bao xa; số tiền ở cuối hàng bên phải (ô đậm hơn: phí gửi, đậm nhất: phí nhập khẩu)",
     k_enc: "Độ cao dải = số trang có giá đó; các hàng đi từ trung vị rẻ nhất ở phía sau đến đắt nhất ở phía trước.",
     zin: "Phóng to", zout: "Thu nhỏ", reset: "Đặt lại góc nhìn",
     nogl: "Chưa mở được hình 3D ở đây, nên đây là ảnh phẳng của cùng các dải núi.",
@@ -97,7 +97,13 @@
     for (i = 0; i < L.length; i++) {
       e = pool[i];
       if (!e) { e = A.el("span"); lbs.appendChild(e); pool[i] = e; }
-      e.className = L[i].cls; e.textContent = L[i].text; e.style.left = L[i].x + "px"; e.style.top = L[i].y + "px"; e.style.color = L[i].col; e.setAttribute("data-a", L[i].a); e.hidden = false;
+      var key = L[i].text + (L[i].sw ? L[i].sw.join("") : "");
+      if (e._k !== key) {              // plates with swatches: rebuilt only when the text or the colours change
+        e._k = key; e.textContent = "";
+        if (L[i].parts) L[i].parts.forEach(function (t, q) { var s = A.el("i", "am-lsw"); s.style.background = L[i].sw[q]; if (q) e.appendChild(document.createTextNode(" ")); e.appendChild(s); e.appendChild(document.createTextNode(t)); });
+        else e.textContent = L[i].text;
+      }
+      e.className = L[i].cls; e.style.left = L[i].x + "px"; e.style.top = L[i].y + "px"; e.style.color = L[i].col; e.setAttribute("data-a", L[i].a); e.hidden = false;
     }
     for (; i < pool.length; i++) pool[i].hidden = true;
   }

@@ -6,7 +6,7 @@
    Ridges: one row per group in depth, sorted by median price (cheapest at the back); x = log10 US$; height = Gaussian KDE (one grid, one height
    scale for all rows). Three layers per row, shades of the group colour: price (light), + shipping (darker), + import fee = landed (darkest).
    Groups with 5-19 pages show their pages as dots (three thin lanes) and the three medians. Floor arrows join the medians (price to p+s, p+s to
-   landed), labelled "+US$X". Steps: 1 price, 2 + shipping, 3 + import fee (mini mode shows step 3). Text is never drawn here: labels() gives
+   landed); their amounts "+US$X" sit on a plate at each row's right end (labels() items with parts[] and sw[] swatch colours). Steps: 1 price, 2 + shipping, 3 + import fee (mini mode shows step 3). Text is never drawn here: labels() gives
    HTML overlay labels {x, y, text, cls, col, a} in CSS px (collision-free by an estimated width), pick() gives {title, rows, col, k}. */
 (function () {
   "use strict";
@@ -282,20 +282,33 @@
         tq.forEach(function (q) { my = Math.max(my, q.y); mx += q.x / tq.length; });
         add(0, Math.max(st.W * 0.32, Math.min(st.W * 0.68, mx)), Math.min(st.H - 9, my + 24), E.t(phone ? "ax_short" : "ax_title"), "am-lb am-lt", P.muted, "c");
       }
+      // amounts of the floor arrows: one plate per row at the row's right end (past the landed median), text in ink on the background colour,
+      // a swatch in the group's shade of each added layer (darker: + shipping, darkest: + import fee). Every row gets one unless it still collides
+      // after the nudges of the collision pass.
       if (!mini) R.forEach(function (o) {
-        o.arrows.forEach(function (a, q) {
-          if (st.arr[q] < 0.5 || Math.abs(a.xb - a.xa) < 0.5) return;
-          var m = proj((a.xa + a.xb) / 2, 0, a.z + 0.02), txt = "+" + E.usd(a.gap, a.gap < 100 ? 0 : 0);
-          add(4 + q, m.x, m.y + 9, txt, "am-lb am-la", P.ink, "c");
-        });
+        var na = st.arr[1] >= 0.5 ? 2 : st.arr[0] >= 0.5 ? 1 : 0, parts = [], sw = [], w = 10, q;
+        if (!na) return;
+        for (q = 0; q < na; q++) { parts.push("+" + E.usd(o.arrows[q].gap, 0)); sw.push(A.shade(o.g.ci, q + 1, th)); w += parts[q].length * cw + 11 + (q ? 6 : 0); }
+        var e = proj(W - 0.05, 0.02, o.z);
+        pri.push({ p: 4, x: e.x, y: e.y - hh / 2 - 1, text: parts.join(" "), cls: "am-lb am-la", col: P.ink, a: "r", w: w, parts: parts, sw: sw, nudge: true });
       });
       pri.sort(function (u, v) { return u.p - v.p; });
-      var placed = [];
+      var placed = [], DY = [0, -5, 5, -10, 10, -15, 15];
       pri.forEach(function (l) {
-        var x0 = l.a === "c" ? l.x - l.w / 2 : l.a === "r" ? l.x - l.w : l.x, box = [x0, l.y - hh / 2, x0 + l.w, l.y + hh / 2], ok = l.x > -40 && l.x < st.W + 40 && l.y > 0 && l.y < st.H;
-        if (l.a !== "c" && x0 < 2) ok = ok && l.a === "r" ? (l.x - l.w >= -2) : ok;
-        for (var q = 0; ok && q < placed.length; q++) { var b2 = placed[q]; if (box[0] < b2[2] + 2 && box[2] > b2[0] - 2 && box[1] < b2[3] && box[3] > b2[1]) ok = false; }
-        if (ok) { placed.push(box); out.push({ x: Math.round(l.x * 10) / 10, y: Math.round(l.y * 10) / 10, text: l.text, cls: l.cls, col: l.col, a: l.a }); }
+        var x0 = l.a === "c" ? l.x - l.w / 2 : l.a === "r" ? l.x - l.w : l.x, ok0 = l.x > -40 && l.x < st.W + 40 && l.y > 0 && l.y < st.H, box, ok, dy, t;
+        if (l.a !== "c" && x0 < 2) ok0 = ok0 && l.a === "r" ? (l.x - l.w >= -2) : ok0;
+        if (l.nudge) ok0 = ok0 && x0 >= 2 && l.x <= st.W - 2;
+        for (t = 0; t < (l.nudge ? DY.length : 1); t++) {
+          dy = DY[t]; box = [x0, l.y + dy - hh / 2, x0 + l.w, l.y + dy + hh / 2]; ok = ok0 && (!l.nudge || (box[1] > 0 && box[3] < st.H));
+          for (var q = 0; ok && q < placed.length; q++) { var b2 = placed[q]; if (box[0] < b2[2] + 2 && box[2] > b2[0] - 2 && box[1] < b2[3] && box[3] > b2[1]) ok = false; }
+          if (ok) break;
+        }
+        if (ok) {
+          placed.push(box);
+          var r = { x: Math.round(l.x * 10) / 10, y: Math.round((l.y + dy) * 10) / 10, text: l.text, cls: l.cls, col: l.col, a: l.a };
+          if (l.parts) { r.parts = l.parts; r.sw = l.sw; }
+          out.push(r);
+        }
       });
       return out;
     }

@@ -33,7 +33,10 @@
 .am-lb[data-a="l"] { transform: translate(0, -50%); }
 .am-lr { font-weight: 500; }
 .am-lt { font-size: 12px; }
-.am-la { font-weight: 500; font-size: 11.5px; }
+.am-la { font-weight: 500; font-size: 11.5px; font-variant-numeric: tabular-nums; padding: 2px 5px; border-radius: 3px; white-space: pre; }
+.am-lsw { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 3px; vertical-align: 0; }
+.ec-hero.ec-dark .am-la { background: #0b1620; text-shadow: none; }
+.ec-hero.ec-light .am-la { background: #faf9f5; text-shadow: none; }
 .ec-hero.ec-dark .am-lb { text-shadow: 0 0 3px #0b1620, 0 0 3px #0b1620, 0 0 5px #0b1620; }
 .ec-hero.ec-light .am-lb { text-shadow: 0 0 3px #faf9f5, 0 0 3px #faf9f5, 0 0 5px #faf9f5; }
 @media (max-width: 599px) { .am-lb { font-size: 11px; } .am-la { font-size: 10.5px; } .ecom-amazon .ec-hhead { min-height: 0; } }

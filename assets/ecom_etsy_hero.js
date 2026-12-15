@@ -1,5 +1,7 @@
-/* E-commerce atlas hero, part 2 of 3: the opening figure (section.ec-hero), version 2 (Thinh, 2026-12-15).
-   A dark stage with three views the reader picks with tabs; scrolling only scrolls the page (no scroll story).
+/* E-commerce atlas hero, part 2 of 3: the opening figure (section.ec-hero), version 2 (Thinh, 2026-12-15), v2.1 rules:
+   three views the reader picks with EC.stepper (numbered chips, ‹ ›, arrow keys, Play); scrolling only scrolls the page.
+   Light | Dark through the shared theme (EC.themeSwitch, EC.theme(), EC.onTheme; light = paper #faf9f5). A click on a
+   curve chooses that term below and shows a plain link "Seller insights for <term> ↓"; nothing scrolls by itself.
    Views: "spread" (all search terms, how far apart prices are; default), "ext" (the narrowest and widest search terms,
    with Both | one | the other to zoom), "who" (one seller country against everyone else: country chips and search,
    ranking by listings or median price, Top 5 | Top 8 | All). Every number comes from the JSON (meta, terms, ridges).
@@ -35,7 +37,7 @@
     c_spread: "Price gap (top over bottom of the range)", c_pers: "Listings that can be personalised", c_n: "Listings", c_p50: "Median price",
     c_p10: "Near the bottom of the range (10th percentile)", c_p90: "Near the top of the range (90th percentile)",
     band: "Price band", b_lo: "Cheapest third", b_mid: "Middle third", b_hi: "Dearest third", b_all: "All", c_col: "{c}", r_col: "Everyone else",
-    click: "Click to see this search term in the tabs below.", rank_lab: "#{k} {t} · {v}", th_dark: "Dark", th_light: "Light", th_l: "Background"
+    click: "Click to see this search term in the tabs below.", rank_lab: "#{k} {t} · {v}", go_link: "Seller insights for {t} ↓"
   }, {
     v_spread: "Giá chênh nhau bao xa?", v_ext: "Chênh ít nhất và nhiều nhất", v_who: "Giá theo nước của người bán",
     s2_h: "Cùng một từ khóa, giá rất khác nhau",
@@ -59,13 +61,13 @@
     c_spread: "Mức chênh giá (đầu đắt so với đầu rẻ)", c_pers: "Tin đăng cho phép cá nhân hóa", c_n: "Số tin đăng", c_p50: "Giá trung vị",
     c_p10: "Gần đầu rẻ của dải giá (phân vị 10)", c_p90: "Gần đầu đắt của dải giá (phân vị 90)",
     band: "Khoảng giá", b_lo: "Một phần ba rẻ nhất", b_mid: "Một phần ba giữa", b_hi: "Một phần ba đắt nhất", b_all: "Tất cả", c_col: "{c}", r_col: "Người bán khác",
-    click: "Bấm để xem từ khóa này ở các thẻ bên dưới.", rank_lab: "#{k} {t} · {v}", th_dark: "Tối", th_light: "Sáng", th_l: "Nền"
+    click: "Bấm để xem từ khóa này ở các thẻ bên dưới.", rank_lab: "#{k} {t} · {v}", go_link: "Góc nhìn người bán cho {t} ↓"
   });
   var stage = hero.querySelector(".ec-stage"), bigEl = hero.querySelector(".ec-big"), headEl = hero.querySelector(".ec-head"),
     subEl = hero.querySelector(".ec-sub"), ctl = hero.querySelector(".ec-ctl"), navEl = hero.querySelector(".ec-stepnav"),
     cardHost = hero.querySelector(".ec-cardhost"), keyEl = hero.querySelector(".ec-key");
   if (!keyEl) { keyEl = E.el("div", "ec-key"); stage.parentNode.insertBefore(keyEl, stage.nextSibling); }
-  var S = null, view = "", ext = "both", hov = -1, M, nT, intro = false, dragged = false;
+  var S = null, view = "", ext = "both", hov = -1, M, nT, intro = false, dragged = false, sp = null, goEl = null, goId = null;
   var VIEWS = ["spread", "ext", "who"];
   E._hero = { get S() { return S; }, get view() { return view; } };
 
@@ -103,8 +105,8 @@
   function text() {
     if (!M || !view) return;
     var w = words(); bigEl.textContent = w[0]; headEl.textContent = w[1]; subEl.textContent = w[2];
-    navEl.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-selected", String(b.dataset.v === view)); });
-    key();
+    if (sp) sp.set(view);
+    key(); goLink();
     if (S) S.box.setAttribute("aria-label", w[1]);
   }
 
@@ -155,28 +157,20 @@
   }
 
   // ---------------------------------------------------------------- tabs and controls
-  function nav() {
-    navEl.textContent = ""; navEl.setAttribute("role", "tablist"); navEl.setAttribute("aria-label", E.t("views"));
-    VIEWS.forEach(function (v, k) {
-      var b = E.el("button", "ec-chip"); b.type = "button"; b.dataset.v = v; b.setAttribute("role", "tab");
-      b.appendChild(E.el("b", null, String(k + 1))); b.appendChild(document.createTextNode(E.t("v_" + v)));
-      b.addEventListener("click", function () { go(v); });
-      navEl.appendChild(b);
-    });
-    var tw = E.el("div", "ec-theme"); tw.setAttribute("role", "group"); tw.setAttribute("aria-label", E.t("th_l"));
-    ["dark", "light"].forEach(function (k) {
-      var b = E.el("button", null, E.t("th_" + k)); b.type = "button"; b.dataset.th = k; b.setAttribute("aria-pressed", String(E.etTh === k));
-      b.addEventListener("click", function () { setTheme(k, true); }); tw.appendChild(b);
-    });
-    navEl.appendChild(tw);
+  function nav() {   // EC.stepper in place of the old chip row, with the shared Light | Dark switch at its end
+    sp = E.stepper({ scope: hero, steps: VIEWS.map(function (v) { return { k: v, label: function () { return E.t("v_" + v); } }; }), cur: view, onGo: function (v) { go(v); } });
+    navEl.parentNode.replaceChild(sp.el, navEl); navEl = sp.el;
+    var tsw = E.themeSwitch(null); sp.el.parentNode.insertBefore(tsw, sp.el.nextSibling);   // own line: the chip row scrolls sideways on phones
     text();
   }
-  function setTheme(k, user) {
-    E.etTh = k === "light" ? "light" : "dark";
-    hero.classList.toggle("ec-light", E.etTh === "light");
-    navEl.querySelectorAll(".ec-theme button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.th === E.etTh)); });
-    if (user) { try { localStorage.setItem("ec-hero-theme", E.etTh); } catch (e) { /* private mode */ } E.hs.set("th", E.etTh === "light" ? "light" : null); }
-    if (S && S.theme) S.theme(E.etTh);
+  E.onTheme(function () { if (S && S.theme) S.theme(E.theme()); if (S) S.dirty(); goLink(); drawFlat(); });
+  function goLink() {   // a plain link to the Seller-insights tab for the term last clicked (R1: the reader clicks it)
+    if (!goEl) { goEl = E.el("p", "ec-golink"); goEl.hidden = true; cardHost.parentNode.insertBefore(goEl, cardHost); }
+    goEl.textContent = ""; var t = goId && E.termById[goId];
+    goEl.hidden = !t; if (!t) return;
+    var a = E.el("a", null, E.t("go_link", { t: E.tlabel(t) })); a.href = "#ec-tabs";
+    a.addEventListener("click", function () { E.set("tab", "seller"); });
+    goEl.appendChild(a);
   }
   function seg(label, opts, cur, fn) {
     var w = E.el("div", "ec-seg");
@@ -230,11 +224,13 @@
   ["c", "rk", "top"].forEach(function (k) { E.on(k, function () { controls(); text(); if (view === "who") apply(); drawFlat(); }); });
 
   // ---------------------------------------------------------------- overlay: axis, row labels, leaders, gaps
-  var PAL = { dark: ["#f4f1e8", "#9fb0bd", "rgba(11,22,32,0.92)"], light: ["#23272b", "#6b6f72", "rgba(243,240,232,0.94)"] }, TXT, MUT, HALO;
-  function pal() { var p = PAL[E.etTh] || PAL.dark; TXT = p[0]; MUT = p[1]; HALO = p[2]; }
+  var PAL = { dark: ["#f4f1e8", "#9fb0bd", "rgba(11,22,32,0.92)"], light: ["#23272b", "#5d6266", "rgba(250,249,245,0.94)"] }, TXT, MUT, HALO;
+  function pal() { var p = PAL[S && S.themeNow ? S.themeNow() : E.theme()] || PAL.dark; TXT = p[0]; MUT = p[1]; HALO = p[2]; }
   function tink(ti) { return E.tcol ? E.tcol(E.terms[ti], "txt") : TXT; }
+  var boxes = []; E._hero.boxes = function () { return boxes; };   // label boxes of the last frame (QA overlap test)
   function lab(ctx, s, x, y, al, colr, wt, sz) {
     ctx.font = (wt || "") + " " + (sz || 12) + "px 'Be Vietnam Pro', system-ui, sans-serif"; ctx.textAlign = al || "left";
+    var tw = ctx.measureText(s).width, bx0 = al === "right" ? x - tw : al === "center" ? x - tw / 2 : x; boxes.push({ t: s, x0: bx0, x1: bx0 + tw, y0: y - (sz || 12) / 2, y1: y + (sz || 12) / 2 });
     ctx.lineWidth = 4; ctx.lineJoin = "round"; ctx.strokeStyle = HALO; ctx.strokeText(s, x, y);
     ctx.fillStyle = colr || TXT; ctx.fillText(s, x, y);
     return ctx.measureText(s).width;
@@ -243,7 +239,7 @@
     if (!S) return;
     var ov = S.ov, ctx = ov.getContext("2d"), d = S.dpr, st = S.st;
     pal();
-    ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, S.w, S.h); ctx.textBaseline = "middle";
+    ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, S.w, S.h); ctx.textBaseline = "middle"; boxes = [];
     S.ticks.forEach(function (tk) {
       var p = S.project(tk.x, 0, S.axisZ + 0.15);
       var s = E.vi() ? E.nf(tk.v) + " " + E.t("ax_pre") : E.t("ax_pre") + E.nf(tk.v);
@@ -289,8 +285,10 @@
       var withA = rows.filter(function (ti) { var f = S.info(ti); return f && f.gap != null; });
       var show = gap >= 13 ? withA : withA.slice().sort(function (a, b) { return Math.abs(S.info(b).gap) - Math.abs(S.info(a).gap); }).slice(0, phone ? 3 : 6);
       show.forEach(function (ti) {
-        var f = S.info(ti), p = S.project(f.x1, 0, S.rowZ(ti) + 0.16);
-        lab(ctx, E.spct(f.gap), p[0] + (f.x1 >= f.x0 ? 6 : -6), p[1] + 1, f.x1 >= f.x0 ? "left" : "right", TXT, "600");
+        var f = S.info(ti), p = S.project(f.x1, 0, S.rowZ(ti) + 0.16), s = E.spct(f.gap), al = f.x1 >= f.x0 ? "left" : "right", x = p[0] + (f.x1 >= f.x0 ? 6 : -6);
+        ctx.font = "600 12px 'Be Vietnam Pro', system-ui, sans-serif"; var tw = ctx.measureText(s).width, x0 = al === "left" ? x : x - tw;
+        if (boxes.some(function (q) { return x0 < q.x1 + 2 && x0 + tw > q.x0 - 2 && p[1] - 7 < q.y1 && p[1] + 7 > q.y0; })) return;   // no label over another
+        lab(ctx, s, x, p[1] + 1, al, TXT, "600");
       });
     }
   }
@@ -360,8 +358,8 @@
       var r = box.getBoundingClientRect(), ti = S.hit(e.clientX - r.left, e.clientY - r.top);
       if (ti < 0) return;
       if (e.pointerType === "touch" || E.phone()) { if (hov !== ti) { hover(ti, e); return; } }
-      E.set("term", E.terms[ti].id); E.set("tab", "seller");
-      var tabs = document.getElementById("ec-tabs"); if (tabs) tabs.scrollIntoView({ behavior: E.reduced() ? "auto" : "smooth" });
+      E.set("term", E.terms[ti].id); E.set("tab", "seller");   // the tab below follows; the page does not move
+      goId = E.terms[ti].id; goLink();
     });
     function reset() { dragged = false; S.to(S.home(), E.reduced() ? 0 : 600); if (view === "ext") apply(); }
     box.addEventListener("dblclick", reset);
@@ -406,7 +404,7 @@
     }).catch(function (e) { busy = false; E.warn(e); noGL(); });
   }
   E.onLang(function () {
-    nav(); if (M) { controls(); text(); extPills(); } if (S) S.dirty();
+    if (M) { controls(); text(); extPills(); } if (S) S.dirty();
     if (note) { note.querySelector("p").textContent = E.t("nogl"); note.querySelector("button").textContent = E.t("retry"); }
     if (S) S.box.querySelectorAll(".ec-zoom button").forEach(function (b) { b.setAttribute("aria-label", E.t(b.dataset.k)); b.title = E.t(b.dataset.k); });
     drawFlat();
@@ -416,8 +414,7 @@
 
   E.core().then(function () {
     M = E.meta; nT = E.terms.length;
-    var th = E.hs.get("th"); if (!th) { try { th = localStorage.getItem("ec-hero-theme"); } catch (e) { th = null; } }
-    setTheme(th);
+    try { localStorage.removeItem("ec-hero-theme"); } catch (e) { /* the old per-hero key (v2.0) is retired: EC.theme() decides */ }
     var v = E.hs.get("v"), old = E.hs.get("step");
     view = VIEWS.indexOf(v) >= 0 ? v : old === "5" || old === "4" ? "who" : old === "3" ? "ext" : "spread";
     nav(); controls(); text(); extPills();

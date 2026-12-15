@@ -1,5 +1,6 @@
-/* E-commerce atlas v2.0, Shopify chapter, part 3 of 6: the hero "Who ships where" (section.ec-hero).
-   Five steps chosen by chips (no scroll story, no automatic turning): 1 stores light up, 2 home only, 3 arcs, 4 Vietnam, 5 explore
+/* E-commerce atlas v2.1, Shopify chapter, part 3 of 6: the hero "Who ships where" (section.ec-hero).
+   Five steps chosen with EC.stepper (numbered chips, ‹ ›, arrow keys, Play; no scroll story, no automatic turning) and a Light | Dark
+   switch (EC.themeSwitch, shared choice): 1 stores light up, 2 home only, 3 arcs, 4 Vietnam, 5 explore
    (Ships from | Ships to, country search, top partners, hover card). Drag turns the globe, + / - / reset, double-click resets;
    a plain wheel scrolls the page, Ctrl or Cmd + wheel zooms. Hash: step, c (ISO2), dir (from | to). Every number comes from
    hero.json, countries.json and pairs.json. WebGL 2 refused: E.glNote + the flat map (ecom_shopify_flat.js).
@@ -63,11 +64,12 @@
     sh_n_of: "{n} cửa hàng ({p})"
   });
   var stage = hero.querySelector(".ec-stage"), bigEl = hero.querySelector(".ec-big"), headEl = hero.querySelector(".ec-head"), subEl = hero.querySelector(".ec-sub"),
-    ctl = hero.querySelector(".ec-ctl"), navEl = hero.querySelector(".ec-stepnav"), keyEl = hero.querySelector(".ec-key"), cardHost = hero.querySelector(".ec-cardhost"),
+    ctl = hero.querySelector(".ec-ctl"), bar = hero.querySelector(".ec-toolbar"), keyEl = hero.querySelector(".ec-key"), cardHost = hero.querySelector(".ec-cardhost"),
     pin = hero.querySelector(".ec-pin");
-  var st = { step: 1, c: "US", dir: "from" }, V = null, H, MIN, list = el("div", "sh-list"), q = "", hovT = 0, userMoved = false;
+  var st = { step: 1, c: "US", dir: "from" }, sp = null, V = null, H, MIN, list = el("div", "sh-list"), q = "", hovT = 0, userMoved = false;
   S.hero = S.hero || {}; S.state = st;
   var phone = function () { return E.phone(); };
+  function PL() { return S.pal(E.theme()); }
 
   function nm(i) { return S.cname(i); }
   function ci() { var i = S.ix[st.c]; return i == null ? S.ix.US : i; }
@@ -97,7 +99,7 @@
     function add(sw, txt) { var s = el("span", "ec-ki"); s.appendChild(sw); s.appendChild(document.createTextNode(txt)); keyEl.appendChild(s); }
     function dot(c) { var d = el("span", "ec-sw sh-sw"); d.style.background = c; return d; }
     var k = st.step;
-    H.groups.forEach(function (g, i) { add(dot(g.col), S.gname(g.k) + " · " + nfmt(H.step1.by_group[i])); });
+    H.groups.forEach(function (g, i) { add(dot(PL().grp[i]), S.gname(g.k) + " · " + nfmt(H.step1.by_group[i])); });
     if (k === 2) add(el("span", "ec-sw sh-sw sh-sw-hi"), E.t("sh_k_home"));
     if (k === 4) add(el("span", "ec-sw sh-sw sh-sw-hi"), E.t("sh_k_vn"));
     if (k === 2 || k === 4) add(el("span", "ec-sw sh-sw sh-sw-dim"), E.t("sh_k_dim"));
@@ -134,19 +136,19 @@
     function lab(x, em) { var c = S.cs[x]; lb.push({ lon: c.lon, lat: c.lat, text: nm(x), em: em }); }
     if (k === 1) H.step1.top_countries.slice(0, top).forEach(function (t) { lab(t[0]); });
     if (k === 3) {
-      a = H.step3.arcs.map(function (o) { return arc(o[0], o[1], o[2], "#f4f1e8"); });
-      rg = H.step3.rings.slice(0, phone() ? 3 : 6).map(function (o) { var c = S.cs[o[0]]; return { lon: c.lon, lat: c.lat, share: o[2], r: 3 + 4 * Math.sqrt(o[2]), col: "#f4f1e8" }; });
+      a = H.step3.arcs.map(function (o) { return arc(o[0], o[1], o[2], PL().arc); });
+      rg = H.step3.rings.slice(0, phone() ? 3 : 6).map(function (o) { var c = S.cs[o[0]]; return { lon: c.lon, lat: c.lat, share: o[2], r: 3 + 4 * Math.sqrt(o[2]), col: PL().arc }; });
       var seen = {}; H.step3.arcs.forEach(function (o) { if (!seen[o[0]] && Object.keys(seen).length < top) { seen[o[0]] = 1; lab(o[0]); } });
     }
     if (k === 4) {
-      var vn = H.step4.vn_idx; a = H.step4.arcs.map(function (o) { return arc(o[0], vn, o[1], "#ffe08a", true); });
+      var vn = H.step4.vn_idx; a = H.step4.arcs.map(function (o) { return arc(o[0], vn, o[1], PL().vn, true); });
       lab(vn, true); H.step4.origins.slice(0, phone() ? 3 : 5).forEach(function (o) { lab(o[0]); });
       sc = { lon: S.cs[vn].lon - 10, lat: 36, zoom: 1 };
     }
     if (k === 5) {
       var r = ranking(), c = S.cs[i];
-      if (st.dir === "from") { foc = i; if (c.nl >= MIN) a = S.out[i].slice(0, 14).map(function (o) { return arc(i, o[0], o[1], "#f4f1e8"); }); if (c.nl >= MIN && c.row > 0.02) rg.push({ lon: c.lon, lat: c.lat, share: c.row, r: 4, col: "#f4f1e8" }); }
-      else a = r.slice(0, 14).map(function (o) { return arc(o[0], i, o[1], "#ffe08a"); });
+      if (st.dir === "from") { foc = i; if (c.nl >= MIN) a = S.out[i].slice(0, 14).map(function (o) { return arc(i, o[0], o[1], PL().arc); }); if (c.nl >= MIN && c.row > 0.02) rg.push({ lon: c.lon, lat: c.lat, share: c.row, r: 4, col: PL().arc }); }
+      else a = r.slice(0, 14).map(function (o) { return arc(o[0], i, o[1], PL().vn); });
       lab(i, true); r.slice(0, top).forEach(function (o) { lab(o[0]); });
       sc = { lon: c.lon, lat: Math.max(-40, Math.min(58, c.lat + 8)), zoom: 1 };
     }
@@ -159,7 +161,7 @@
   function text() {
     if (!H) return;
     var w = words(); bigEl.textContent = w[0]; headEl.textContent = w[1]; subEl.textContent = w[2];
-    navEl.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-selected", String(+b.dataset.k === st.step)); });
+    if (sp) sp.set(st.step);
     key(); drawList(); ctlDraw(); place();
     if (V && V.box) V.box.setAttribute("aria-label", E.t("sh_globe") + ": " + w[1]);
   }
@@ -232,10 +234,10 @@
   function glView(THREE) {
     var box = el("div", "ec-stagebox"); stage.appendChild(box);
     var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false }), dpr = Math.min(window.devicePixelRatio || 1, 2);
-    renderer.setPixelRatio(dpr); renderer.setClearColor(0x0b1620, 1);
+    renderer.setPixelRatio(dpr); renderer.setClearColor(new THREE.Color(PL().bg), 1);
     var cv = renderer.domElement; cv.className = "ec-gl"; box.appendChild(cv);
     var ov = el("canvas", "ec-ov"); box.appendChild(ov); var ctx = ov.getContext("2d");
-    var api = E.scenes.shopify(THREE, { pts: S.pts, cols: H.groups.map(function (g) { return g.col; }), cs: S.cs }, { dark: true });
+    var api = E.scenes.shopify(THREE, { pts: S.pts, cs: S.cs }, { theme: E.theme() });
     var o = { box: box, api: api, dts: [] }, W = 1, Hh = 1, raf = 0, last = 0, visible = true, drag = null, pointers = {}, pinch = null, lost = false, base = { lon: -30, lat: 28, zoom: 1 };
     cv.setAttribute("role", "img"); cv.style.touchAction = "pan-y";
     var z = el("div", "ec-zoom");
@@ -267,6 +269,7 @@
       kick();
     };
     o.setHover = function (k3) { api.setHover(k3); kick(); };
+    o.setTheme = function (k) { api.setTheme(k); renderer.setClearColor(new THREE.Color(S.pal(k).bg), 1); kick(); };
     function rel(ev) { var r = cv.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; }
     cv.addEventListener("pointerdown", function (ev) {
       pointers[ev.pointerId] = [ev.clientX, ev.clientY]; var ids = Object.keys(pointers);
@@ -318,22 +321,20 @@
       E.glNote(stage, function () { V.destroy(); V = null; stage.classList.remove("sh-flat"); startView(); });
     });
   }
-  function nav() {
-    navEl.textContent = ""; navEl.setAttribute("role", "tablist"); navEl.setAttribute("aria-label", E.t("sh_steps"));
-    for (var k = 1; k <= 5; k++) {
-      var b = el("button", "ec-chip"); b.type = "button"; b.dataset.k = k; b.setAttribute("role", "tab"); b.appendChild(el("b", null, String(k))); b.appendChild(document.createTextNode(E.t("sh_s" + k)));
-      b.addEventListener("click", function (e) { go(+e.currentTarget.dataset.k); }); navEl.appendChild(b);
-    }
-    navEl.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-selected", String(+b.dataset.k === st.step)); });
+  function toolbar() {   // EC.stepper (chips, ‹ ›, arrow keys, Play) and the shared Light | Dark switch
+    var steps = []; [1, 2, 3, 4, 5].forEach(function (k) { steps.push({ k: k, label: function () { return E.t("sh_s" + k); } }); });
+    sp = E.stepper({ host: bar, scope: hero, steps: steps, cur: st.step, onGo: function (k) { go(k); } });
+    E.themeSwitch(bar);
   }
   S.load().then(function () {
     H = S.hero; MIN = S.meta.thresholds.min_stats_n;
     var h = E.hget(), s = +h.step; if (s >= 1 && s <= 5) st.step = s;
     if (h.c && S.ix[h.c] != null) st.c = h.c; if (h.dir === "to") st.dir = "to";
     if (h.c || h.dir) st.step = 5;
-    nav(); ctl.hidden = st.step !== 5; hero.classList.toggle("ec-x", st.step === 5); text();
+    toolbar(); ctl.hidden = st.step !== 5; hero.classList.toggle("ec-x", st.step === 5); text();
     if (!phone()) stage.appendChild(list);
-    E.onLang(function () { nav(); text(); apply(false); }); E.onWidth(function () { place(); text(); if (V) { V.resize(); apply(false); } });
+    E.onLang(function () { text(); apply(false); });
+    E.onTheme(function () { if (V) V.setTheme(E.theme()); text(); apply(false); }); E.onWidth(function () { place(); text(); if (V) { V.resize(); apply(false); } });
     E.facts(S.meta);
     E.whenSeen(hero, startView);
   }).catch(function (e) { E.warn(e); subEl.textContent = E.t("fail"); });

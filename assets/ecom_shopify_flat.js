@@ -19,11 +19,12 @@
       function X(lon, g) { return g.ox + (((lon - st.lon0 + 540) % 360 + 360) % 360 - 180) * g.s; }
       function Y(lat, g) { return g.oy + (TOP - lat) * g.s; }
       function land(g) {   // land is painted once per size and centre
-        var k = [st.W, st.Hh, st.dpr, Math.round(st.lon0 * 4)].join("/");
+        var k = [st.W, st.Hh, st.dpr, Math.round(st.lon0 * 4), E.theme()].join("/");
         if (st.key === k && st.land) return st.land;
         var c = document.createElement("canvas"); c.width = Math.round(st.W * st.dpr); c.height = Math.round(st.Hh * st.dpr);
         var x = c.getContext("2d"); x.setTransform(st.dpr, 0, 0, st.dpr, 0, 0);
-        S.paintLand(x, geo, function (lo) { return g.ox + (lo - st.lon0) * g.s; }, function (la) { return Y(la, g); }, "#1c3347", "#34566b", 0.6, -1e4, 1e5);
+        var pl = S.pal(E.theme()); x.fillStyle = pl.sea; x.fillRect(0, 0, st.W, st.Hh);
+        S.paintLand(x, geo, function (lo) { return g.ox + (lo - st.lon0) * g.s; }, function (la) { return Y(la, g); }, pl.land, pl.border, 0.6, -1e4, 1e5);
         st.key = k; st.land = c; return c;
       }
       function alphaOf(i, step, foc) {
@@ -36,10 +37,10 @@
       function draw() {
         var g = geom(), sp = st.sp, W = st.W, Hh = st.Hh, i, j, sz = E.phone() ? 1.5 : 1.7;
         cv.width = Math.round(W * st.dpr); cv.height = Math.round(Hh * st.dpr); cv.style.width = W + "px"; cv.style.height = Hh + "px";
-        ctx.setTransform(st.dpr, 0, 0, st.dpr, 0, 0); ctx.fillStyle = "#0b1620"; ctx.fillRect(0, 0, W, Hh);
+        ctx.setTransform(st.dpr, 0, 0, st.dpr, 0, 0); var PL = S.pal(E.theme()); ctx.fillStyle = PL.bg; ctx.fillRect(0, 0, W, Hh);
         ctx.drawImage(land(g), 0, 0, W, Hh);
         if (st.hov && geo[st.hov]) {
-          ctx.strokeStyle = "#f4f1e8"; ctx.lineWidth = 1.3;
+          ctx.strokeStyle = PL.hov; ctx.lineWidth = 1.3;
           geo[st.hov].forEach(function (poly) { poly.forEach(function (r) { ctx.beginPath(); var pen = false, px = 0; r.forEach(function (p, k) { var x = X(p[0], g); if (!k || Math.abs(x - px) > W / 2) ctx.moveTo(x, Y(p[1], g)); else ctx.lineTo(x, Y(p[1], g)); px = x; }); ctx.stroke(); }); });
         }
         var by = {}, a, key;
@@ -48,7 +49,7 @@
           (by[key] = by[key] || []).push(i);
         }
         Object.keys(by).forEach(function (k) {
-          var p = k.split("/"); ctx.fillStyle = hexa(groups[+p[0]].col, +p[1] / 20);
+          var p = k.split("/"); ctx.fillStyle = hexa(PL.grp[+p[0]], Math.min(1, +p[1] / 20 * PL.am));
           by[k].forEach(function (idx) { ctx.fillRect(X(pts.lon[idx], g) - sz / 2, Y(pts.lat[idx], g) - sz / 2, sz, sz); });
         });
         var nmax = 1; sp.arcs.forEach(function (r) { if (r.n > nmax) nmax = r.n; });
@@ -59,7 +60,7 @@
         });
         ctx.globalAlpha = 1;
         sp.rings.forEach(function (r) {
-          ctx.strokeStyle = r.col || "#f4f1e8"; ctx.globalAlpha = 0.85; ctx.lineWidth = 1 + 4 * (r.share || 0.3); ctx.setLineDash([2, 4]);
+          ctx.strokeStyle = r.col || PL.arc; ctx.globalAlpha = 0.85; ctx.lineWidth = 1 + 4 * (r.share || 0.3); ctx.setLineDash([2, 4]);
           ctx.beginPath(); ctx.arc(X(r.lon, g), Y(r.lat, g), Math.max(5, (r.r || 5) * g.s * 1.2), 0, 7); ctx.stroke(); ctx.setLineDash([]);
         });
         ctx.globalAlpha = 1; ctx.font = "500 " + (E.phone() ? 11 : 12) + "px 'Be Vietnam Pro', system-ui, sans-serif"; ctx.textBaseline = "middle";
@@ -73,9 +74,9 @@
             ok = bx;
           }
           if (!ok) return; boxes.push(ok);
-          ctx.fillStyle = L.em ? "#ffe08a" : "#f4f1e8"; ctx.strokeStyle = "#0b1620"; ctx.lineWidth = 3;
+          ctx.fillStyle = L.em ? PL.em : PL.ink; ctx.strokeStyle = PL.halo; ctx.lineWidth = 3;
           ctx.strokeText(L.text, ok[0], (ok[1] + ok[3]) / 2); ctx.fillText(L.text, ok[0], (ok[1] + ok[3]) / 2);
-          ctx.beginPath(); ctx.arc(px, py, 2.2, 0, 7); ctx.fillStyle = "#f4f1e8"; ctx.fill();
+          ctx.beginPath(); ctx.arc(px, py, 2.2, 0, 7); ctx.fillStyle = PL.ink; ctx.fill();
         });
       }
       function pick(ev) {
@@ -97,6 +98,7 @@
       var V = {
         box: box,
         setSpec: function (sp) { st.sp = sp; st.lon0 = sp.view.lon; draw(); },
+        setTheme: function () { st.key = ""; draw(); },
         setHover: function (k3) { if (k3 !== st.hov) { st.hov = k3; draw(); } },
         resize: function () { st.W = Math.max(1, box.clientWidth); st.Hh = Math.max(1, box.clientHeight); st.dpr = Math.min(2, window.devicePixelRatio || 1); draw(); },
         destroy: function () { box.remove(); }

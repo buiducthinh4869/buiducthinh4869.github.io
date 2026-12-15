@@ -1,6 +1,8 @@
 /* E-commerce atlas v2.0, Shopify chapter, part 2 of 6: the globe scene, EC.scenes.shopify(THREE, data, opts).
    Contract (overview and chapter): returns {scene, camera, resize(w, h), tick(dt, t) -> true if a new frame is needed,
-   setStep(k), setBright(b), pick(x, y), dispose()}; it creates no renderer and no canvas. opts {mini, dark}.
+   setStep(k), setBright(b), pick(x, y), dispose()}; it creates no renderer and no canvas. opts {mini, theme: "light"|"dark", dark (old flag, = theme dark)}.
+   v2.1 contract additions (AGENT_COMMON_E.md): setTheme(k), bg() -> "#rrggbb" clear colour, labels() -> [{x, y, text, cls}] in CSS px
+   (mini: the four largest store countries, HTML overlay), pick(x, y) in mini mode -> {title, rows}; mini mode builds its own arcs.
    Full mode (the chapter hero) also has: view / setView(lon, lat, zoom, ms), setArcs, setRings, setLabels, setFocus, setHover,
    overlay(ctx) (arcs with widths, rings, labels drawn on a 2D canvas above the GL canvas), project(lon, lat).
    data (full): {pts (S.decode), cols, cs}; data (mini): mini.json {arcs: [[lon1, lat1, lon2, lat2, stores]], pts: [[lon, lat, group]], cols}.
@@ -12,14 +14,14 @@
   if (!E || !S) return;
   E.scenes = E.scenes || {};
   var VS_P = [
-    "attribute vec4 aA; attribute vec4 aB; uniform vec3 uCols[6]; uniform float uSize, uDpr, uHome, uVn, uDim, uFoc, uBr; varying vec4 vC;",
+    "attribute vec4 aA; attribute vec4 aB; uniform vec3 uCols[6]; uniform float uSize, uDpr, uHome, uVn, uDim, uFoc, uBr, uAm; varying vec4 vC;",
     "void main() {",
     "  vec4 wp = modelMatrix * vec4(position, 1.); float face = smoothstep(.96, 1.06, dot(wp.xyz, cameraPosition));",
-    "  float a = .62, sz = uSize;",
+    "  float a = .62 * uAm, sz = uSize;",
     "  a *= mix(1., mix(.015, 1.4, aA.y), uHome); sz *= mix(1., mix(.55, 1.15, aA.y), uHome);",
     "  a *= mix(1., mix(.02, 1., aA.z), uVn); sz *= mix(1., mix(.6, 2., aA.z), uVn);",
     "  if (uFoc > -.5) a *= abs(aB.x - uFoc) < .5 ? 1. : .12;",
-    "  vC = vec4(uCols[int(aA.x + .5)], a * face * (1. - uDim) * uBr);",
+    "  vC = vec4(uCols[int(aA.x + .5)], min(1., a * face * (1. - uDim)) * uBr);",
     "  gl_PointSize = sz * uDpr * mix(.55, 1., face); gl_Position = projectionMatrix * viewMatrix * wp; }"].join("\n");
   var FS_P = "varying vec4 vC; void main() { float d = length(gl_PointCoord - .5); if (d > .5 || vC.a < .004) discard; gl_FragColor = vec4(vC.rgb, vC.a * (1. - smoothstep(.15, .5, d))); }";
   var VS_D = [
@@ -34,12 +36,13 @@
     "  vC = vec4(aC, aAl * face * uBr); gl_Position = projectionMatrix * viewMatrix * wp; }"].join("\n");
   var FS_L = "varying vec4 vC; void main() { gl_FragColor = vC; }";
   var VS_E = "varying vec2 vUv; varying float vN; void main() { vUv = uv; vec4 wp = modelMatrix * vec4(position, 1.); vN = dot(normalize(wp.xyz), normalize(cameraPosition - wp.xyz)); gl_Position = projectionMatrix * viewMatrix * wp; }";
-  var FS_E = "uniform sampler2D uTex; uniform float uBr; varying vec2 vUv; varying float vN; void main() { vec3 c = texture2D(uTex, vUv).rgb; c = mix(c, vec3(.16, .31, .40), pow(1. - clamp(vN, 0., 1.), 3.) * .55); gl_FragColor = vec4(c * (.35 + .65 * uBr), 1.); }";
+  var FS_E = "uniform sampler2D uTex; uniform float uBr; uniform vec3 uRim, uBg; varying vec2 vUv; varying float vN; void main() { vec3 c = texture2D(uTex, vUv).rgb; c = mix(c, uRim, pow(1. - clamp(vN, 0., 1.), 3.) * .55); gl_FragColor = vec4(mix(uBg, c, .35 + .65 * uBr), 1.); }";
   function hex(c) { var n = parseInt(c.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; }
 
   E.scenes.shopify = function (THREE, data, opts) {
     opts = opts || {};
     var mini = !!opts.mini, phone = E.phone(), reduced = E.reduced(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var th = opts.theme === "light" ? "light" : "dark", PL = S.pal(th);
     var scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, 0.05, 50), world = new THREE.Group(); scene.add(world);
     var W = 1, H = 1, A = {}, geoP = null, geo = null, pending = true, anim = 0;
     var view = { lon: mini ? 20 : -30, lat: mini ? 22 : 28, zoom: 1 }, go = null;
@@ -60,17 +63,18 @@
       aA[i * 4] = pts.grp[i]; aA[i * 4 + 1] = pts.flag[i] & 1 ? 1 : 0; aA[i * 4 + 2] = pts.flag[i] & 2 ? 1 : 0; aA[i * 4 + 3] = pts.flag[i] & 16 ? 1 : 0;
       aB[i * 4] = pts.c[i]; aB[i * 4 + 1] = (i * 0.618) % 1;
     }
-    var cols = (data.cols || []).map(hex), cv3 = []; cols.forEach(function (c) { cv3.push(new THREE.Vector3(c[0], c[1], c[2])); });
+    var cv3 = []; PL.grp.forEach(function (h) { var c = hex(h); cv3.push(new THREE.Vector3(c[0], c[1], c[2])); });
     var pg = new THREE.BufferGeometry();
     pg.setAttribute("position", new THREE.BufferAttribute(pos, 3)); pg.setAttribute("aA", new THREE.BufferAttribute(aA, 4)); pg.setAttribute("aB", new THREE.BufferAttribute(aB, 4));
-    var PU = { uCols: { value: cv3 }, uSize: { value: mini ? 1.5 : phone ? 2.0 : 2.3 }, uDpr: { value: dpr }, uHome: { value: 0 }, uVn: { value: 0 }, uDim: { value: 0 }, uFoc: { value: -1 }, uBr: { value: 1 } };
-    var pm = new THREE.ShaderMaterial({ uniforms: PU, vertexShader: VS_P, fragmentShader: FS_P, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending });
+    var PU = { uCols: { value: cv3 }, uSize: { value: mini ? 1.5 : phone ? 2.0 : 2.3 }, uDpr: { value: dpr }, uHome: { value: 0 }, uVn: { value: 0 }, uDim: { value: 0 }, uFoc: { value: -1 }, uBr: { value: 1 }, uAm: { value: PL.am } };
+    var blend = function () { return PL.add ? THREE.AdditiveBlending : THREE.NormalBlending; };
+    var pm = new THREE.ShaderMaterial({ uniforms: PU, vertexShader: VS_P, fragmentShader: FS_P, transparent: true, depthTest: false, depthWrite: false, blending: blend() });
     var points = new THREE.Points(pg, pm); points.frustumCulled = false; points.renderOrder = 2; world.add(points);
 
     // ---------------------------------------------------------------- earth
     var TW = mini ? 1024 : phone ? 2048 : 4096, tc = document.createElement("canvas"); tc.width = TW; tc.height = TW / 2;
     var tx = tc.getContext("2d"), tex = new THREE.CanvasTexture(tc); tex.wrapS = THREE.RepeatWrapping; tex.anisotropy = 4;
-    tx.fillStyle = "#0e1c28"; tx.fillRect(0, 0, TW, TW / 2); tex.needsUpdate = true;
+    tx.fillStyle = PL.sea; tx.fillRect(0, 0, TW, TW / 2); tex.needsUpdate = true;
     var NX = 121, NY = 61, ep = new Float32Array(NX * NY * 3), eu = new Float32Array(NX * NY * 2), ei = [], j, k;
     for (j = 0; j < NY; j++) for (k = 0; k < NX; k++) {
       var lo2 = (-180 + k * 3) * RAD, la2 = (-90 + j * 3) * RAD, q = j * NX + k;
@@ -79,27 +83,31 @@
     }
     for (j = 0; j < NY - 1; j++) for (k = 0; k < NX - 1; k++) { var b = j * NX + k; ei.push(b, b + 1, b + NX, b + 1, b + NX + 1, b + NX); }
     var eg = new THREE.BufferGeometry(); eg.setAttribute("position", new THREE.BufferAttribute(ep, 3)); eg.setAttribute("uv", new THREE.BufferAttribute(eu, 2)); eg.setIndex(ei);
-    var EU = { uTex: { value: tex }, uBr: { value: 1 } };
+    var hv = function (h) { var c = hex(h); return new THREE.Vector3(c[0], c[1], c[2]); };
+    var EU = { uTex: { value: tex }, uBr: { value: 1 }, uRim: { value: new THREE.Vector3(PL.rim[0], PL.rim[1], PL.rim[2]) }, uBg: { value: hv(PL.bg) } };
     var earth = new THREE.Mesh(eg, new THREE.ShaderMaterial({ uniforms: EU, vertexShader: VS_E, fragmentShader: FS_E, side: THREE.FrontSide }));
     earth.frustumCulled = false; world.add(earth);
+    function paintEarth() {
+      tx.fillStyle = PL.sea; tx.fillRect(0, 0, TW, TW / 2);
+      if (geo) S.paintLand(tx, geo, function (lo) { return (lo + 180) / 360 * TW; }, function (la) { return (90 - la) / 180 * TW / 2; }, PL.land, PL.border, mini ? (th === "light" ? 0.8 : 0) : Math.max(1, TW / 2200), 3, TW - 3);
+      tex.needsUpdate = true;
+    }
     S.geo().then(function (g) {
-      geo = g;
-      S.paintLand(tx, g, function (lo) { return (lo + 180) / 360 * TW; }, function (la) { return (90 - la) / 180 * TW / 2; }, "#1c3347", "#34566b", mini ? 0 : Math.max(1, TW / 2200), 3, TW - 3);
-      tex.needsUpdate = true; pending = false; anim = Math.max(anim, 2);
+      geo = g; paintEarth(); pending = false; anim = Math.max(anim, 2);
       if (A.onGeo) A.onGeo(g);
     }, function () { pending = false; });
 
     // ---------------------------------------------------------------- arcs: GL lines (mini), dots along them
     var arcs = [], lines = null, dotsG = null, dots = null, CAP = 900, DP = new Float32Array(CAP * 3), DD = new Float32Array(CAP * 4);
     dotsG = new THREE.BufferGeometry(); dotsG.setAttribute("position", new THREE.BufferAttribute(DP, 3)); dotsG.setAttribute("aD", new THREE.BufferAttribute(DD, 4));
-    dots = new THREE.Points(dotsG, new THREE.ShaderMaterial({ uniforms: { uSize: { value: mini ? 2.2 : 3.6 }, uDpr: { value: dpr }, uBr: { value: 1 } }, vertexShader: VS_D, fragmentShader: FS_P.replace("vC.a < .004", "vC.a < .004"), transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending }));
+    dots = new THREE.Points(dotsG, new THREE.ShaderMaterial({ uniforms: { uSize: { value: mini ? 2.2 : 3.6 }, uDpr: { value: dpr }, uBr: { value: 1 } }, vertexShader: VS_D, fragmentShader: FS_P.replace("vC.a < .004", "vC.a < .004"), transparent: true, depthTest: false, depthWrite: false, blending: blend() }));
     dots.frustumCulled = false; dots.renderOrder = 3; dotsG.setDrawRange(0, 0); world.add(dots);
     var BR = { value: 1 }, nd = 0, nmax = 1;
     // list items: {lon1, lat1, lon2, lat2, n, col (hex), a (alpha), w (px; default from n), hl (bool)}
     A.setArcs = function (list) {
       list = list || []; nmax = 1; list.forEach(function (o) { if (o.n > nmax) nmax = o.n; });
       arcs = list.map(function (o, idx) {
-        var g = S.arcXYZ(o.lon1, o.lat1, o.lon2, o.lat2, 48, o.lift), c = hex(o.col || "#9fd0e6");
+        var g = S.arcXYZ(o.lon1, o.lat1, o.lon2, o.lat2, 48, o.lift), c = hex(o.col || PL.arc);
         return { o: o, xyz: g.xyz, d: g.d, c: c, a: o.a == null ? 0.8 : o.a, w: o.w || (0.7 + 4.6 * Math.sqrt(o.n / nmax)), ph: (idx * 0.381966) % 1 };
       });
       var m = 0; arcs.forEach(function (a) { a.nd = Math.min(5, Math.max(1, Math.round(Math.sqrt(a.o.n) / 9))); if (mini) a.nd = 2; m += a.nd; });
@@ -112,12 +120,12 @@
           for (var s = 0; s < 47; s++) {
             for (var e = 0; e < 2; e++) {
               var t = s + e; lp[p * 3] = a.xyz[t * 3]; lp[p * 3 + 1] = a.xyz[t * 3 + 1]; lp[p * 3 + 2] = a.xyz[t * 3 + 2];
-              la3[p] = 0.12 + 0.3 * Math.sqrt(a.o.n / nmax); lc[p * 3] = a.c[0]; lc[p * 3 + 1] = a.c[1]; lc[p * 3 + 2] = a.c[2]; p++;
+              la3[p] = (th === "light" ? 0.22 : 0.12) + 0.3 * Math.sqrt(a.o.n / nmax); lc[p * 3] = a.c[0]; lc[p * 3 + 1] = a.c[1]; lc[p * 3 + 2] = a.c[2]; p++;
             }
           }
         });
         var lg = new THREE.BufferGeometry(); lg.setAttribute("position", new THREE.BufferAttribute(lp, 3)); lg.setAttribute("aAl", new THREE.BufferAttribute(la3, 1)); lg.setAttribute("aC", new THREE.BufferAttribute(lc, 3));
-        lines = new THREE.LineSegments(lg, new THREE.ShaderMaterial({ uniforms: { uBr: BR }, vertexShader: VS_L, fragmentShader: FS_L, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending }));
+        lines = new THREE.LineSegments(lg, new THREE.ShaderMaterial({ uniforms: { uBr: BR }, vertexShader: VS_L, fragmentShader: FS_L, transparent: true, depthTest: false, depthWrite: false, blending: blend() }));
         lines.frustumCulled = false; lines.renderOrder = 1; world.add(lines);
       }
       anim = Math.max(anim, 2); moveDots(0, 0);
@@ -156,7 +164,7 @@
       ctx.setTransform(dprv, 0, 0, dprv, 0, 0); ctx.clearRect(0, 0, W, H); ctx.lineCap = "round"; ctx.lineJoin = "round";
       var o = {};
       if (hovK && geo && geo[hovK]) {
-        ctx.strokeStyle = "#f4f1e8"; ctx.lineWidth = 1.4; ctx.globalAlpha = 0.9;
+        ctx.strokeStyle = PL.hov; ctx.lineWidth = 1.4; ctx.globalAlpha = 0.9;
         geo[hovK].forEach(function (poly) { poly.forEach(function (r) { var P = []; for (var i = 0; i < r.length; i += 2) { var v = ll(r[i][0], r[i][1], 1.004); P.push(proj(v[0], v[1], v[2], {})); } strokePts(ctx, P); }); });
       }
       arcs.slice().sort(function (a, b) { return a.w - b.w; }).forEach(function (a) {
@@ -171,7 +179,7 @@
           var lo2 = rg.lon * RAD + Math.atan2(Math.sin(bb) * Math.sin(d) * Math.cos(la1), Math.cos(d) - Math.sin(la1) * Math.sin(la2));
           var v = ll(lo2 / RAD, la2 / RAD, 1.004); P.push(proj(v[0], v[1], v[2], {}));
         }
-        ctx.strokeStyle = rg.col || "#f4f1e8"; ctx.globalAlpha = 0.85; ctx.lineWidth = 1 + 4.5 * (rg.share || 0.3); ctx.setLineDash([2, 4]); strokePts(ctx, P); ctx.setLineDash([]);
+        ctx.strokeStyle = rg.col || PL.arc; ctx.globalAlpha = 0.85; ctx.lineWidth = 1 + 4.5 * (rg.share || 0.3); ctx.setLineDash([2, 4]); strokePts(ctx, P); ctx.setLineDash([]);
       });
       ctx.globalAlpha = 1;
       var boxes = [], fs = phone ? 11 : 12; ctx.font = "500 " + fs + "px 'Be Vietnam Pro', system-ui, sans-serif"; ctx.textBaseline = "middle";
@@ -184,10 +192,10 @@
           if (boxes.some(function (c) { return bx[0] < c[2] + 3 && bx[2] > c[0] - 3 && bx[1] < c[3] + 3 && bx[3] > c[1] - 3; })) continue;
           ok = bx;
         }
-        if (!ok) return; boxes.push(ok);
-        ctx.fillStyle = L.em ? "#ffe08a" : "#f4f1e8"; ctx.strokeStyle = "#0b1620"; ctx.lineWidth = 3; ctx.globalAlpha = 0.95;
+        if (!ok) return; boxes.push(ok); A.boxes = boxes;
+        ctx.fillStyle = L.em ? PL.em : PL.ink; ctx.strokeStyle = PL.halo; ctx.lineWidth = 3; ctx.globalAlpha = 0.95;
         ctx.strokeText(L.text, ok[0], (ok[1] + ok[3]) / 2); ctx.fillText(L.text, ok[0], (ok[1] + ok[3]) / 2);
-        ctx.beginPath(); ctx.arc(p.x, p.y, 2.2, 0, 7); ctx.fillStyle = "#f4f1e8"; ctx.fill();
+        ctx.beginPath(); ctx.arc(p.x, p.y, 2.2, 0, 7); ctx.fillStyle = PL.ink; ctx.fill();
       });
       ctx.globalAlpha = 1;
     };
@@ -211,6 +219,30 @@
     };
     A.setFocus = function (i) { PU.uFoc.value = i == null ? -1 : i; anim = Math.max(anim, 2); };
     A.setBright = function (b) { br = b; PU.uBr.value = b; EU.uBr.value = b; BR.value = b; dots.material.uniforms.uBr.value = b; anim = Math.max(anim, 2); };
+    // ---------------------------------------------------------------- themes, background, HTML labels, mini arcs
+    A.theme = function () { return th; };
+    A.bg = function () { return PL.bg; };
+    A.setTheme = function (k) {
+      k = k === "light" ? "light" : "dark"; if (k === th) return;
+      th = k; PL = S.pal(th);
+      var i = 0; PL.grp.forEach(function (h) { var c = hex(h); cv3[i].set(c[0], c[1], c[2]); i++; });
+      PU.uAm.value = PL.am; [pm, dots.material].forEach(function (m) { m.blending = blend(); m.needsUpdate = true; });
+      if (lines) { lines.material.blending = blend(); lines.material.needsUpdate = true; }
+      var r = PL.rim; EU.uRim.value.set(r[0], r[1], r[2]); var b = hex(PL.bg); EU.uBg.value.set(b[0], b[1], b[2]);
+      paintEarth();
+      if (mini && data.arcs) A.setArcs(miniArcs());
+      anim = Math.max(anim, 3);
+    };
+    function miniArcs() { return data.arcs.map(function (r) { return { lon1: r[0], lat1: r[1], lon2: r[2], lat2: r[3], n: r[4], col: PL.arc }; }); }
+    A.labels = function () {   // mini mode: the largest store countries as HTML overlay items (x, y = centre, CSS px)
+      var out = [];
+      if (!mini || !data.top || W < 200) return out;
+      data.top.forEach(function (c) {
+        var p = A.project(c[0], c[1]); if (p.f < 0.8) return;
+        out.push({ x: p.x, y: p.y - 11, text: E.vi() ? c[3] : c[2], cls: "" });
+      });
+      return out;
+    };
     A.tick = function (dt, t) {
       var need = false;
       if (go) {
@@ -228,6 +260,16 @@
       return need || pending;
     };
     A.pick = function (x, y) {
+      if (mini && data.arcs) {   // contract: {title, rows}; the shipping route nearest to the pointer
+        var best = null, bd = 18 * 18;
+        arcs.forEach(function (a) {
+          for (var i = 0; i < 48; i += 3) {
+            var q = proj(a.xyz[i * 3], a.xyz[i * 3 + 1], a.xyz[i * 3 + 2], {}); if (q.f < 0.5) continue;
+            var d = (q.x - x) * (q.x - x) + (q.y - y) * (q.y - y); if (d < bd) { bd = d; best = a; }
+          }
+        });
+        return best ? { title: E.t("sh_route"), rows: [[E.t("sh_stores"), E.int(best.o.n)]] } : null;
+      }
       if (!geo) return null;
       var ray = new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2(x / W * 2 - 1, 1 - y / H * 2), camera);
       var o = ray.ray.origin, d = ray.ray.direction, bq = o.dot(d), c = o.dot(o) - 1, disc = bq * bq - c;
@@ -243,6 +285,7 @@
     };
     A.count = function () { return n; };
     apply();
+    if (mini && data.arcs) A.setArcs(miniArcs());
     return A;
   };
 })();

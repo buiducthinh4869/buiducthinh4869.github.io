@@ -12,7 +12,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css?v=20261215e1">
 <link rel="stylesheet" href="assets/atlas_toc.css?v=20261215d">
-<link rel="stylesheet" href="assets/ecom_shopify.css?v=20261215v2d">
+<link rel="stylesheet" href="assets/ecom_shopify.css?v=20261215e2">
 </head>
 <body class="atlas-page ecom-page ecom-shopify">
 <header class="site-header">
@@ -40,7 +40,7 @@
 
   <section class="ec-hero" id="ec-hero" aria-label="Who ships where: Shopify stores and the countries they ship to / Ai giao hàng tới đâu: các cửa hàng Shopify và những nước họ giao tới">
     <div class="ec-pin">
-      <div class="ec-stepnav"></div>
+      <div class="ec-toolbar"></div>
       <div class="ec-hhead">
         <p class="ec-big" aria-live="polite"></p>
         <div class="ec-htext"><p class="ec-head"></p><p class="ec-sub"></p></div>
@@ -117,7 +117,7 @@
 <section class="at-sec ec-sec" id="sh-s2" aria-labelledby="h-sh-s2">
   <div class="at-head">
     <h2 id="h-sh-s2"><span data-l="en">How common are sales, and how deep?</span><span data-l="vi" lang="vi">Giảm giá phổ biến đến mức nào, và sâu bao nhiêu?</span></h2>
-    <p class="at-how"><span data-l="en">One row per country where the store is based, for countries with at least <span data-ecv="s2.min_stores" data-fmt="int"></span> stores; the first two rows compare stores in European Union member states with all others. Left: the share of products that are on sale. Right: the depth of the cut, the median over variants on sale, with the middle half as a line. A product counts as on sale when a compare-at price lies above its price.</span><span data-l="vi" lang="vi">Mỗi hàng là một nước đặt cửa hàng, với các nước có ít nhất <span data-ecv="s2.min_stores" data-fmt="int"></span> cửa hàng; hai hàng đầu so các cửa hàng ở nước thành viên Liên minh châu Âu với tất cả nước còn lại. Bên trái: tỷ lệ sản phẩm đang giảm giá. Bên phải: độ sâu của đợt giảm, là trung vị trên các biến thể đang giảm giá, với nửa giữa là một đoạn thẳng. Một sản phẩm được tính là đang giảm giá khi có giá so sánh cao hơn giá bán.</span></p>
+    <p class="at-how"><span data-l="en">One row per country where the store is based, for countries with at least <span data-ecv="s2.min_stores" data-fmt="int"></span> stores; the first two rows compare stores in European Union member states with all others. Left panel: share of products on sale. Right panel: how deep the sale is, among products on sale (dot the median, line the middle half). A product is on sale when a variant's compare-at price is above its price; depth = <span data-num-ok>1</span> − price ÷ compare-at price. Green rows: stores in an EU member state; violet rows: stores elsewhere; under each country, its number of stores.</span><span data-l="vi" lang="vi">Mỗi hàng là một nước đặt cửa hàng, với các nước có ít nhất <span data-ecv="s2.min_stores" data-fmt="int"></span> cửa hàng; hai hàng đầu so các cửa hàng ở nước thành viên Liên minh châu Âu với tất cả nước còn lại. Ô trái: tỷ lệ sản phẩm đang giảm giá. Ô phải: mức giảm sâu bao nhiêu, trong các sản phẩm đang giảm giá (chấm là trung vị, đoạn thẳng là nửa giữa). Một sản phẩm đang giảm giá khi giá so sánh của một biến thể cao hơn giá bán; độ sâu = <span data-num-ok>1</span> − giá bán ÷ giá so sánh. Hàng màu xanh: cửa hàng ở nước thành viên EU; hàng màu tím: cửa hàng ở nước khác; dưới tên mỗi nước là số cửa hàng của nước đó.</span></p>
   </div>
   <p class="ec-take" aria-live="polite"></p>
   <figure class="ec-fig" data-sh="s2"><div class="ec-plot"></div>
@@ -128,7 +128,7 @@
 <section class="at-sec ec-sec" id="sh-s3" aria-labelledby="h-sh-s3">
   <div class="at-head">
     <h2 id="h-sh-s3"><span data-l="en">What do prices look like in each currency?</span><span data-l="vi" lang="vi">Giá trông thế nào trong từng đồng tiền?</span></h2>
-    <p class="at-how"><span data-l="en">One row per currency in which stores price their products, for currencies with at least <span data-ecv="s3.min_products" data-fmt="int"></span> products. Prices are the lowest variant price of each product, converted to US$ at the exchange rate of the collection date, on a log scale. The shape shows where products pile up; the dot is the median and the line the span from the <span data-num-ok>10th</span> to the <span data-num-ok>90th</span> percentile. Mixed goods: a shape describes the whole shop window, not one product.</span><span data-l="vi" lang="vi">Mỗi hàng là một đồng tiền mà các cửa hàng dùng để định giá, với các đồng có ít nhất <span data-ecv="s3.min_products" data-fmt="int"></span> sản phẩm. Giá là giá của biến thể rẻ nhất của mỗi sản phẩm, quy đổi sang US$ theo tỷ giá ngày thu thập, trên thang log. Hình dạng cho thấy sản phẩm tập trung ở đâu; chấm là trung vị và đoạn thẳng là khoảng từ phân vị <span data-num-ok>10</span> đến <span data-num-ok>90</span>. Hàng hóa lẫn lộn: hình dạng mô tả cả gian hàng, không phải một sản phẩm.</span></p>
+    <p class="at-how"><span data-l="en">One row per currency in which stores price their products, for currencies with at least <span data-ecv="s3.min_products" data-fmt="int"></span> products. Prices are the lowest variant price of each product, converted to US$ at the exchange rate of the collection date, on a log scale. One ridge per currency, the largest at the back, each in its own colour: the height shows where products pile up; on the floor in front of each ridge the dot is the median and the bar the span from the <span data-num-ok>10th</span> to the <span data-num-ok>90th</span> percentile. Hover a ridge for its numbers; drag to turn. Mixed goods: a shape describes the whole shop window, not one product.</span><span data-l="vi" lang="vi">Mỗi hàng là một đồng tiền mà các cửa hàng dùng để định giá, với các đồng có ít nhất <span data-ecv="s3.min_products" data-fmt="int"></span> sản phẩm. Giá là giá của biến thể rẻ nhất của mỗi sản phẩm, quy đổi sang US$ theo tỷ giá ngày thu thập, trên thang log. Mỗi đồng tiền một dải, đồng lớn nhất ở phía sau, mỗi đồng một màu: độ cao cho thấy sản phẩm tập trung ở đâu; trên sàn trước mỗi dải, chấm là trung vị và thanh là khoảng từ phân vị <span data-num-ok>10</span> đến <span data-num-ok>90</span>. Di chuột lên một dải để xem số liệu; kéo để xoay. Hàng hóa lẫn lộn: hình dạng mô tả cả gian hàng, không phải một sản phẩm.</span></p>
   </div>
   <p class="ec-take" aria-live="polite"></p>
   <figure class="ec-fig" data-sh="s3"><div class="ec-plot"></div>
@@ -214,12 +214,13 @@
 <script src="assets/site.js?v=20261213n"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="assets/ecom_core.js?v=20261215e1" defer></script>
-<script src="assets/ecom_shopify_core.js?v=20261215v2d" defer></script>
-<script src="assets/ecom_shopify_scene.js?v=20261215v2d" defer></script>
-<script src="assets/ecom_shopify_flat.js?v=20261215v2d" defer></script>
-<script src="assets/ecom_shopify_hero.js?v=20261215e1" defer></script>
-<script src="assets/ecom_shopify_seller.js?v=20261215v2d" defer></script>
+<script src="assets/ecom_shopify_core.js?v=20261215e2" defer></script>
+<script src="assets/ecom_shopify_scene.js?v=20261215e2" defer></script>
+<script src="assets/ecom_shopify_flat.js?v=20261215e2" defer></script>
+<script src="assets/ecom_shopify_hero.js?v=20261215e2" defer></script>
+<script src="assets/ecom_shopify_seller.js?v=20261215e2" defer></script>
 <script src="assets/ecom_shopify_research.js?v=20261215v2d" defer></script>
+<script src="assets/ecom_shopify_ridges.js?v=20261215e2" defer></script>
 <script src="assets/ecom_shopify_page.js?v=20261215v2d" defer></script>
 </body>
 </html>

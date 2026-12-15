@@ -55,7 +55,7 @@
     var st = { morph: 0, solid: 0, ghost: 0, split: 0, wt: 0, arrow: 0, med: 0, rise: 1, yaw: -0.58, pitch: 0.5, dist: 34, tx: 0, ty: 0.6, tz: 0 };
     // few (chapter hero, both the default; Thinh, 2026-12-16: 33 rows at once were too dense): only every FEW-th term in the order
     // of the Tiki median, plus the chosen term, with rows further apart; setFew(false) brings back all 33
-    var few = !mini && opts.few !== false, FEW = 3;
+    var few = opts.few !== false, FEW = 3;
     function inFew(o) { return !few || o.r % FEW === 0 || o.slot === hl; }
     var moved = false, dirty = true, tws = [], t0 = null, lastT = 0, sp = 0.5, still = false;
     function to(o, ms, delay, fn) {
@@ -194,7 +194,7 @@
     // ---------------------------------------------------------------- layout: rows, platforms, alpha
     function target(keep) {
       var both = plat === "both", n = order.length;
-      sp = mini ? 0.42 : few ? 1.15 / FEW : both ? 0.5 : 0.42;
+      sp = few ? 1.15 / FEW : both ? 0.5 : 0.42;
       var dl = both ? (few ? 0.42 : 0.2) : 0, h = both && !few ? 0.7 : 1, z0 = 1e9, z1 = -1e9;
       cells.forEach(function (o) {
         var show = (plat === "both" || plat === o.p) && inFew(o);
@@ -303,7 +303,7 @@
         }
       }
     }
-    var S = {}, lights = null, lt = 0, lon = true;
+    var S = {}, tIn = null, lights = null, lt = 0, lon = true;
     function upOf(o) { var u = cl(st.rise * 2.2 - o.r / (NR - 1) * 1.2, 0, 1); return 1 - Math.pow(1 - u, 3); }   // entrance: rows grow from the floor, front to back
     function apply(now) {
       if (Math.abs(ext.z0 - extT.z0) > 1e-3 || Math.abs(ext.z1 - extT.z1) > 1e-3) { ext.z0 = extT.z0; ext.z1 = extT.z1; }
@@ -452,10 +452,15 @@
     function tick(dt, t) {
       var need = dirty; dirty = false;
       if (t0 == null) t0 = t || 0;
+      if (mini && !E.reduced() && t > 0) {   // the window: rows grow from the floor once, then the lights never stop
+        if (tIn == null) { tIn = t; t0 = t; } lt += dt; if (lights) lights.time(lt);
+        st.rise = cl((t - tIn) / 1.9, 0, 1);
+      }
       if (mini) {   // loop: hold at the original prices, morph to the selling prices, hold, back (reduced motion: the end state)
         if (E.reduced()) { if (still) return false; still = true; st.morph = 1; st.solid = 1; st.ghost = 1; st.arrow = 1; target(); apply(); return true; }
-        var el = ((t || 0) - t0) % 8, m = el < 0.6 ? 0 : el < 1.6 ? ease((el - 0.6) / 1.0) : el < 7.2 ? 1 : 1 - ease((el - 7.2) / 0.8);   // drop state held ~6 of 8 s
-        if (el - lastT < 1 / 30 && el >= lastT && !need) return false;
+        var el = ((t || 0) - t0) % 14, m = el < 4 ? 0 : el < 5.2 ? ease((el - 4) / 1.2) : el < 13 ? 1 : 1 - ease(el - 13);   // original prices 4 s, then the drop
+        if (el - lastT < 1 / 30 && el >= lastT && !need) return !!lights;
+        if (m === st.morph && st.rise >= 1 && !need) { lastT = el; return !!lights; }   // only the lights move
         lastT = el; st.morph = m; st.solid = m; st.ghost = m > 0.02 ? 1 : 0; st.arrow = m; apply(); return true;
       }
       if (tws.length) {
@@ -475,9 +480,9 @@
       return need;
     }
     function setPoints(p) {   // chapter hero: the lights (ecom_vn_lights.js); S.alive = a frame is wanted although no ridge moves
-      if (lights || mini || !V.lights) return;
+      if (lights || !V.lights) return;
       lights = V.lights(THREE, { cells: cells, byKey: byKey, G: G, X: X, st: st, palette: palette, HS: HS, CAP: CAP,
-        get: function () { return { theme: theme, mode: mode, bright: bright, few: few, phone: vw < 600, dpr: Math.min(2.5, window.devicePixelRatio || 1) }; } });
+        get: function () { return { theme: theme, mode: mode, bright: bright, few: few, phone: vw < 600, small: mini && vw < 320, dpr: Math.min(2.5, window.devicePixelRatio || 1) }; } });
       lights.load(p); lights.tails(!E.reduced()); root.add(lights.obj); dirty = true;
     }
     function setLights(b) { lon = !!b; if (lights) lights.obj.visible = lon; dirty = true; }

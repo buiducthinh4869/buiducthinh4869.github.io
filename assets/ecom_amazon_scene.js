@@ -77,7 +77,7 @@
     opts = opts || {};
     THREE.ColorManagement.enabled = false;
     var mini = !!opts.mini, th = opts.theme === "light" || opts.theme === "dark" ? opts.theme : opts.dark === false ? "light" : opts.dark === true ? "dark" : A.thm();
-    var grid = data.grid, ax = data.axis, HMAX = mini ? 2.7 : 2.5, ZSP = mini ? 1.55 : 1.22;
+    var grid = data.grid, ax = data.axis, HMAX = mini ? 4 : 2.5, ZSP = mini ? 2.7 : 1.22, loopT = null, loopK = 0;
     var rows = A.rowsOf(data), nR = rows.length, i, j, r;
     var X = function (lp) { return (lp - ax.lo) / (ax.hi - ax.lo) * 2 * W - W; };
     var gi0 = Math.max(0, Math.ceil((ax.lo - grid.lo) / grid.step - 1e-9)), gi1 = Math.floor((ax.hi - grid.lo) / grid.step + 1e-9), NG = gi1 - gi0 + 1;
@@ -193,7 +193,6 @@
     var st = { cur: [0, 0, 0], tgt: [0, 0, 0], wait: [0, 0, 0], arr: [0, 0], atgt: [0, 0], awt: [0, 0], bright: 1, hover: -1, step: mini ? 3 : 1, W: 300, H: 300, dpr: 1, dirty: true };
     var view = { yaw: mini ? -0.36 : -0.42, pitch: mini ? 0.62 : 0.52, zoom: 1, d: 30, tx: 0, ty: 0.8, tz: 0 };
     var home = { yaw: view.yaw, pitch: view.pitch };
-    var silk = null, stT = 0, silkOn = true;   // the threads of the chapter hero (ecom_amazon_silk.js)
     function ease(u) { return u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; }
     function paint() {
       var P = A.PAL[th];
@@ -213,7 +212,7 @@
 
     // ---- apply state to the objects
     function apply() {
-      var b = st.bright; if (silk) silk.sync();
+      var b = st.bright;
       R.forEach(function (o) {
         var dim = st.hover >= 0 && st.hover !== o.k ? 0.62 : 1;
         LY.forEach(function (ly, jj) {
@@ -347,13 +346,6 @@
         st.dirty = true;
       },
       setBright: function (b) { st.bright = Math.max(0, Math.min(1, +b)); st.dirty = true; },
-      setPages: function (cols) {
-        if (silk || mini || !A.silk) return;
-        silk = A.silk(THREE, { rows: R, cols: cols, X: X, heightAt: heightAt, st: st, theme: function () { return th; } });
-        silk.objs.forEach(function (m) { scene.add(m); }); st.dirty = true;
-      },
-      setSilk: function (b) { silkOn = !!b; if (silk) silk.objs.forEach(function (m) { m.visible = silkOn; }); st.dirty = true; },
-      get alive() { return !!silk && silkOn && !E.reduced(); },      // threads move although no ridge does: draw, but leave the labels
       setHover: function (k) { if (k !== st.hover) { st.hover = k; st.dirty = true; } },
       setTheme: function (k) { th = k === "light" ? "light" : "dark"; paint(); },
       bg: function () { return A.PAL[th].bg; },
@@ -363,7 +355,10 @@
       refit: function () { fit(); st.dirty = true; },
       tick: function (dt, t) {
         var need = false, q, sp = dt / 0.85;
-        if (silk && silkOn && !E.reduced()) { stT += dt; silk.time(stT); }
+        if (mini && !E.reduced() && t > 0) {   // the window replays the chapter's three steps: the ridges rise one after another (Thinh, 2026-12-16)
+          if (loopT == null) loopT = t;
+          var le = (t - loopT) % 13, lk = le < 2.4 ? 1 : le < 4.8 ? 2 : 3; if (lk !== loopK) { loopK = lk; api.setStep(lk); }
+        }
         for (q = 0; q < 3; q++) {
           if (st.cur[q] !== st.tgt[q]) {
             if (st.wait[q] > 0) { st.wait[q] -= dt; need = true; continue; }
@@ -385,12 +380,11 @@
         return false;
       },
       dispose: function () {
-        if (silk) silk.dispose();
         geos.forEach(function (g) { g.dispose(); }); mats.forEach(function (m) { m.dispose(); }); scene.clear();
       }
     };
     api.setStep(mini ? 3 : 1);
-    if (mini && !E.reduced()) { st.cur = [0, 0, 0]; st.wait = [0.1, 0.9, 1.7]; st.awt = [1.5, 2.3]; }
+    if (mini && !E.reduced()) { api.setStep(1); st.cur = [0, 0, 0]; }
     paint(); api.resize(300, 300);
     return api;
   };

@@ -91,10 +91,10 @@
     var S = { THREE: THREE, scene: scene, box: box, ov: ov, cam: cam, W: W, HS: HS, X: X, lost: false, w: 1, h: 1, dpr: 1, bright: 1, vs: 1 };
     // the overview's upright window (Thinh, 2026-12-16: it was too small to read): taller ridges (S.vs), wider rows, less turn
     var tall = function () { return mini && S.h >= S.w * 0.95; };
-    var col = function (h) { return new THREE.Color(h); }, tc3 = function (t, k) { if (mini && k === "fill") k = "cf"; return col(E.tcol(t, k, th)); };   // the small window takes the fuller fill, so it does not look faint
+    var col = function (h) { return new THREE.Color(h); }, tc3 = function (t, k) { if (mini && !P.n && k === "fill") k = "cf"; return col(E.tcol(t, k, th)); };   // the small window takes the fuller fill, so it does not look faint
 
     // ---------------------------------------------------------------- state (tweened)
-    var st = { rain: 0, rise: 0, pa: 1, split: 0, fill: 0, line: 0, med: 0, arrow: 0, rest: 0, yaw: 0, pitch: 0.42, dist: 30, tx: 0, ty: 0.5, tz: 0 };
+    var st = { grow: 1, rain: 0, rise: 0, pa: 1, split: 0, fill: 0, line: 0, med: 0, arrow: 0, rest: 0, yaw: 0, pitch: 0.42, dist: 30, tx: 0, ty: 0.5, tz: 0 };
     var rowZ = new Float32Array(MAXR), rowA = new Float32Array(MAXR), lift = new Float32Array(MAXR);
     var rowZt = new Float32Array(MAXR), rowAt = new Float32Array(MAXR), liftT = new Float32Array(MAXR);
     S.st = st;
@@ -335,9 +335,9 @@
           rowZ[i] += dz * kk; rowA[i] += da * kk; lift[i] += dl * (E.reduced() ? 1 : 0.25); busy = true;
         } else { rowZ[i] = rowZt[i]; rowA[i] = rowAt[i]; lift[i] = liftT[i]; }
       }
-      U.uRain.value = st.rain; U.uRise.value = st.rise; U.uPA.value = st.pa; U.uSplit.value = st.split;
+      U.uRain.value = st.rain; U.uRise.value = st.rise; U.uPA.value = st.pa * BRT; U.uH.value = S.vs; U.uSplit.value = st.split;
       rid.forEach(function (r, ti) {
-        var a = rowA[ti]; r.g.position.set(0, lift[ti], rowZ[ti]); r.g.scale.y = S.vs; r.g.visible = a > 0.01;
+        var a = rowA[ti]; r.g.position.set(0, lift[ti], rowZ[ti]); r.g.scale.y = S.vs * (mini ? Math.max(0.001, st.grow) : 1); r.g.visible = a > 0.01;
         a *= BRT;
         r.fill.material.opacity = st.fill * a * 0.96 * (1 - st.split);
         r.fill.material.depthWrite = r.fill.material.opacity > 0.7;   // a faded ridge must not hide what is behind it
@@ -434,10 +434,10 @@
     // their listing counts (each series integrates to one, so the pool does too), as the hero's spread view draws them
     var all = data.terms.map(function (t, k) { var a = t.c.n, b = t.r.n, s = a + b || 1; return rd[k].map(function (v, j) { return (a * cd[k][j] + b * v) / s; }); });
     var C = { t: data.terms.map(function (t, k) { return { n: t.c.n, p50: t.c.p50, d: t.c.d, r: { n: t.r.n, p50: t.r.p50, d: t.r.d } }; }) };
-    var D = { terms: terms, grid: grid, dens: all, dotN: 1, country: function () { return C; }, cix: function () { return -1; } };
-    var S = make(THREE, D, { mini: true, theme: th, w: 400, h: 300 }), order = terms.map(function (t) { return t.i; }), t0 = null;
+    var D = { terms: terms, grid: grid, dens: all, dotN: 1, country: function () { return C; }, cix: function () { return -1; }, P: data.P };   // data.P = the five terms' listings (added by the overview; none: ridges only)
+    var S = make(THREE, D, { mini: true, theme: th, w: 400, h: 300 }), order = terms.map(function (t) { return t.i; }), t0 = null, cyc = 0;
     S.rows(order, 0); S.country(data.country);
-    S.to({ rain: 0, rise: 1, pa: 0, fill: 1, line: 1, med: 0, split: 0, arrow: 0 }, 0);   // the spread state from the first frame: no rain, no split
+    S.to({ rain: 1, rise: 1, pa: data.P ? 0.7 : 0, fill: 1, line: 1, med: 0, split: 0, arrow: 0 }, 0);   // the spread state from the first frame: no rain, no split
     var home = function () { var h = S.home(); S.to(h, 0); };
     home();
     function cname() { return E.vi() ? data.country_vi : data.country_en; }
@@ -445,7 +445,14 @@
       scene: S.scene, camera: S.cam,
       resize: function (w, h) { if (w > 0 && h > 0) { S.resize(w, h); S.rows(order, 0); home(); S.advance(); } /* advance: rows and camera in place now, before the page fits the view; under reduced motion no later tick comes */ },
       tick: function (dt, t) {
-        if (t0 == null) t0 = t;
+        if (!E.reduced() && t > 0) {   // as the chapter's opening: the curves rise and the listings drop in; every 16 s the drops fall again
+          if (t0 == null) { t0 = t; S.st.grow = 0; S.st.rain = 0; S.to({ grow: 1 }, 1300, 150); S.to({ rain: 1 }, 2200, 500); }
+          else if (data.P) {
+            var c = Math.floor((t - t0) / 16), f = (t - t0) % 16;
+            if (c >= cyc && f > 15.2 && cyc === c) { cyc = c + 1; S.to({ pa: 0 }, 600); }
+            else if (cyc === c && c > 0 && S.st.pa < 0.01) { S.st.rain = 0; S.st.pa = 0.7; S.to({ rain: 1 }, 2400); }
+          }
+        }
         return S.advance();
       },
       setStep: function () { /* one state: the spread of every term, ridges of all listings */ },

@@ -24,7 +24,7 @@
     c_disc: "Share discounted", c_depth: "Median discount", c_on: "On topic", c_median_only: "Median only (10 to 29 items)", c_click: "Click to open the chapter",
     key_pts: "one dot = one item", key_curve: "price curve", key_bar: "10th to 90th percentile", key_dot: "median",
     key_disc: "fill = share discounted, from fewer to more", stage_label: "Five platforms, one search term",
-    key_win: "Each window is a live, reduced copy of the chapter's opening figure, in the platform's colour."
+    key_win: "Each window is a live, reduced copy of the chapter's opening figure, with its effect: dots and lights are single listings, and only their prices are data."
   }, {
     st_1: "Năm nền tảng", st_7: "Một mặt sàn", st_8: "Khám phá",
     s0_head: "Năm nền tảng, một câu hỏi", s0_sub: "Mỗi ô chạy một bản nhỏ, sống động của hình mở đầu một chương. Bấm vào ô, hoặc nút của ô, để mở chương đó; chọn một bước ở trên, hoặc bấm Chạy.",
@@ -38,7 +38,7 @@
     c_disc: "Tỷ lệ giảm giá", c_depth: "Mức giảm trung vị", c_on: "Đúng chủ đề", c_median_only: "Chỉ có trung vị (10 đến 29 sản phẩm)", c_click: "Bấm để mở chương",
     key_pts: "một chấm = một sản phẩm", key_curve: "đường cong giá", key_bar: "phân vị 10 tới 90", key_dot: "trung vị",
     key_disc: "màu nền = tỷ lệ giảm giá, từ ít tới nhiều", stage_label: "Năm nền tảng, một từ khóa",
-    key_win: "Mỗi ô là bản thu nhỏ, sống động của hình mở đầu một chương, theo màu của nền tảng."
+    key_win: "Mỗi ô là bản thu gọn đang chạy của hình mở đầu mỗi chương, kèm hiệu ứng của chương đó: mỗi chấm, mỗi đốm sáng là một sản phẩm, và chỉ vị trí theo giá là dữ liệu."
   });
 
   var H = E.ovHero = {};
@@ -355,11 +355,27 @@
     Object.keys(MINI).forEach(function (k) {
       var ch = MINI[k];
       E.data("overview", "mini/" + ch + ".json").then(function (d) {
+        return ch === "etsy" ? etsyPts(d) : d;
+      }).then(function (d) {
         miniData[k] = d;
         try { minis[k] = mkMini(k, d); if (minis[k]) minis[k]._w = 0; } catch (e) { E.warn(e); }
         full = true; needs = 3; kick();
+        if (ch === "vn" && minis[k]) E.data("vn", "points.json").then(function (p) {   // the lights of the chapter (ecom_vn_lights.js)
+          if (minis[k] && minis[k].setPoints) { minis[k].setPoints(p); minis[k]._w = 0; needs = 3; kick(); }
+        }).catch(E.warn);
       }).catch(E.warn);
     });
+  }
+  // the listings of the window's five terms, from the chapter's points.bin (u8 term | u8 country | u8 rand | pad | i16 log10 price);
+  // without them the window shows the ridges alone
+  function etsyPts(d) {
+    return Promise.all([E.data("etsy", "meta.json"), E.data("etsy", "terms.json"), E.data("etsy", "points.bin")]).then(function (a) {
+      var n = a[0].points.n, buf = a[2], off = 3 * n + n % 2, T = new Uint8Array(buf, 0, n), C = new Uint8Array(buf, n, n), R = new Uint8Array(buf, 2 * n, n), L = new Int16Array(buf.slice(off, off + 2 * n)), map = {}, ix = [], i;
+      d.terms.forEach(function (t, j) { a[1].forEach(function (q, m) { if (q.id === t.id) map[m] = j; }); });
+      for (i = 0; i < n; i++) if (map[T[i]] != null) ix.push(i);
+      d.P = { n: ix.length, scale: a[0].points.logp_scale, term: ix.map(function (j) { return map[T[j]]; }), country: ix.map(function (j) { return C[j]; }), rand: ix.map(function (j) { return R[j]; }), lp: ix.map(function (j) { return L[j]; }) };
+      return d;
+    }).catch(function (e) { E.warn(e); return d; });
   }
   function onTheme() {
     th = E.theme();

@@ -50,23 +50,26 @@
   var showAll = false;
   function drawS5(P) {
     var th = EC.meta.thresholds, w = P.w, phn = ph(), cs = EC.countries.filter(function (c) { return c.lon != null && c.listings >= th.dot_n; });
+    var solid = cs.filter(function (c) { return c.listings >= th.grey_below; }), col = d3.scaleQuantile(solid.map(function (c) { return c.median_usd; }), RAMP);
+    function fill(c) { return c.listings < th.grey_below ? GREY : col(c.median_usd); }
+    function posTxt(c) { return c.n_pos >= th.dot_n && c.median_pos != null ? EC.t("s5_pval", { p: pct0(c.median_pos) }) : "–"; }
+    function cardOf(c) {
+      return { h: EC.cname(c.iso2), rows: [[EC.t("s5_list"), EC.nf(c.listings)], [EC.t("s5_shops"), EC.nf(c.shops)], [EC.t("s5_med"), EC.usd(c.median_usd)], [EC.t("s5_pos"), posTxt(c)]],
+        m: c.listings < th.grey_below ? [EC.t("s5_grey", { n: EC.nf(th.grey_below) })] : [] };
+    }
+    var labs = cs.slice(0, phn ? 3 : 6).map(function (c) { return c.iso2; }); if (labs.indexOf("VN") < 0 && EC.cByIso.VN) labs.push("VN");
+    var vn = EC.cByIso.VN, is3d = EC.map3d && EC.map3d(P.plot, { cs: cs, fill: fill, card: cardOf, labels: labs });
+    if (!is3d) {
     var proj = d3.geoEqualEarth().fitWidth(w, { type: "Sphere" }), yt = proj([0, 83])[1], yb = proj([0, -57])[1], tr = proj.translate();
     proj.translate([tr[0], tr[1] - yt + 6]);
     var h = Math.ceil(yb - yt + 12), svg = mk(P.plot, w, h, EC.t("s5_size"));
     svg.append("path").attr("d", d3.geoPath(proj)(P.land)).attr("fill", LAND);
     var rmax = phn ? 16 : 34, r = d3.scaleSqrt([0, d3.max(cs, function (c) { return c.listings; })], [0, rmax]);
-    var solid = cs.filter(function (c) { return c.listings >= th.grey_below; }), col = d3.scaleQuantile(solid.map(function (c) { return c.median_usd; }), RAMP);
-    function fill(c) { return c.listings < th.grey_below ? GREY : col(c.median_usd); }
     var rad = function (c) { return Math.max(1.8, r(c.listings)); };
     var dots = svg.selectAll("circle.c").data(cs.slice().sort(function (a, b) { return b.listings - a.listings; })).enter().append("circle").attr("class", "c")
       .attr("cx", function (c) { return proj([c.lon, c.lat])[0]; }).attr("cy", function (c) { return proj([c.lon, c.lat])[1]; }).attr("r", rad)
       .attr("fill", fill).attr("fill-opacity", 0.88).attr("stroke", PAPER).attr("stroke-width", 0.8);
-    function posTxt(c) { return c.n_pos >= th.dot_n && c.median_pos != null ? EC.t("s5_pval", { p: pct0(c.median_pos) }) : "–"; }
-    EC.hover(dots, function (c) {
-      return { h: EC.cname(c.iso2), rows: [[EC.t("s5_list"), EC.nf(c.listings)], [EC.t("s5_shops"), EC.nf(c.shops)], [EC.t("s5_med"), EC.usd(c.median_usd)], [EC.t("s5_pos"), posTxt(c)]],
-        m: c.listings < th.grey_below ? [EC.t("s5_grey", { n: EC.nf(th.grey_below) })] : [] };
-    });
-    var vn = EC.cByIso.VN;
+    EC.hover(dots, cardOf);
     if (vn && vn.lon != null && vn.listings >= th.dot_n) {
       var p = proj([vn.lon, vn.lat]);
       svg.append("circle").attr("cx", p[0]).attr("cy", p[1]).attr("r", rad(vn) + 2.5).attr("fill", "none").attr("stroke", INK).attr("stroke-width", 1.5).attr("pointer-events", "none");
@@ -75,6 +78,7 @@
     (phn ? [] : cs.slice(0, 2)).forEach(function (c) {
       var p = proj([c.lon, c.lat]); tx(svg, p[0] - rad(c) - 4, p[1] - (c.iso2 === "US" ? 0 : 6), EC.cname(c.iso2), { a: "end", c: INK, halo: 1 });
     });
+    }
     // key
     var kh = 60, key = mk(P.plot, w, kh, ""), sw = phn ? 32 : 54, q = col.quantiles(), k0 = 2;
     RAMP.forEach(function (c, i) { key.append("rect").attr("x", k0 + i * sw).attr("y", 4).attr("width", sw - 1).attr("height", 8).attr("fill", c); });
@@ -83,7 +87,7 @@
     var gx = k0 + RAMP.length * sw + 10;
     key.append("rect").attr("x", gx).attr("y", 4).attr("width", sw - 1).attr("height", 8).attr("fill", GREY);
     tx(key, gx, 26, EC.t("s5_fewk"));
-    tx(key, k0, 56, EC.t("s5_size") + " · " + EC.t("s5_vn"));
+    if (!is3d) tx(key, k0, 56, EC.t("s5_size") + " · " + EC.t("s5_vn"));
     // table
     var box = EC.el("div", "ec-tabwrap"); P.plot.appendChild(box);
     function fillTable() {

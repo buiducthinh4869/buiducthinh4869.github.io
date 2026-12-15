@@ -2256,3 +2256,16 @@ html:not(.js) .tl-lab { display: none; }
 /* home page: the two atlas groups */
 .home-gl { font-family: var(--sans); font-weight: 400; color: var(--muted); margin: 1rem 0 0.25rem; }
 .home-gl + .entries { margin-top: 0; }
+/* E-commerce S5: 3D seller-country map (ecom_map.js) */
+.ec-m3 { margin: 0 0 0.6rem; }
+.ec-m3bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem 0.6rem; font: 0.8125rem/1.4 var(--sans); margin-bottom: 0.6rem; }
+.ec-m3l { color: var(--muted); }
+.ec-m3sp { flex: 1 1 1rem; }
+.ec-m3map { position: relative; height: min(70vh, 620px); border-radius: 12px; overflow: hidden; outline: 1px solid var(--rule); outline-offset: -1px; }
+.ec-m3key, .ec-m3hint { font: 0.75rem/1.45 var(--sans); color: var(--muted); margin: 0.45rem 0 0; }
+.ec-m3key { color: var(--ink); }
+.ec-m3lab { font: 0.72rem/1.25 var(--sans); background: rgba(250,249,245,0.94); border: 1px solid #cfc9bb; border-radius: 6px; padding: 0.15rem 0.45rem; color: #23272b; text-align: center; pointer-events: none; transform: translateY(-6px); white-space: nowrap; }
+.ec-m3lab b { display: block; font-weight: 600; }
+.ec-m3lab span { color: #5d6266; }
+.ec-m3vn { border-color: #23272b; border-width: 1.5px; }
+@media (max-width: 599px) { .ec-m3map { height: 62vh; } .ec-m3sp { display: none; } }

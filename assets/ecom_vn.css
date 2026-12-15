@@ -1,0 +1,38 @@
+/* E-commerce atlas, chapter "Tiki and Lazada" (ecommerce-vn.html): hero key marks, explore controls, seller figures. */
+.ecom-vn .ec-sw.ec-vn-dot { width: 10px; height: 10px; border-radius: 50%; }
+.ecom-vn .ec-sw.ec-vn-pale { width: 10px; height: 10px; border-radius: 50%; background: rgba(244, 241, 232, 0.5); border: 1px solid #c4d0d9; box-sizing: border-box; }
+.ecom-vn .ec-sw.ec-vn-stalk { width: 2px; height: 14px; background: #c4d0d9; }
+.ecom-vn .ec-sw.ec-vn-line { width: 24px; height: 3px; background: #f4f1e8; }
+.ecom-vn .ec-vn-sel { font: inherit; font-size: 0.8125rem; color: #f4f1e8; background: #0f1d29; border: 1px solid #2c3c49; border-radius: 999px; padding: 0.2rem 0.7rem; max-width: 14rem; }
+.ecom-vn .ec-toast { position: absolute; left: 1.5rem; bottom: 0.5rem; margin: 0; font: 0.8125rem var(--sans); background: #13222e; color: #f4f1e8; padding: 0.3rem 0.6rem; border: 1px solid #2c3c49; border-radius: 6px; max-width: calc(100% - 3rem); }
+.ecom-vn .ec-toast[hidden] { display: none; }
+.ecom-vn .ec-hero.ec-failed .ec-stage::after { content: "…"; }
+.ecom-vn .vn-svg { display: block; max-width: 100%; height: auto; font-family: var(--sans); font-size: 12px; overflow: visible; }
+.ecom-vn .vn-svg text { fill: var(--muted); font-family: var(--sans); }
+.ecom-vn .vn-svg text.k { fill: var(--ink); }
+.ecom-vn .vn-svg text.halo { paint-order: stroke; stroke: var(--paper); stroke-width: 3px; stroke-linejoin: round; }
+.ecom-vn .vn-svg .grid line { stroke: var(--rule); stroke-dasharray: 2 3; }
+.ecom-vn .vn-svg .axis line, .ecom-vn .vn-svg .axis path { stroke: var(--rule); }
+.ecom-vn .vn-hit { fill: transparent; pointer-events: all; cursor: pointer; }
+.ecom-vn .vn-hit:hover, .ecom-vn .vn-hit:focus { fill: rgba(35, 39, 43, 0.06); }
+.ecom-vn .vn-hit:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.ecom-vn .vn-row { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; font: 0.8125rem/1.4 var(--sans); color: var(--ink); margin: 0.5rem 0; align-items: center; }
+.ecom-vn .vn-key { display: inline-flex; align-items: center; gap: 0.4rem; }
+.ecom-vn .vn-key i { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 50%; }
+.ecom-vn .vn-2col { display: flex; flex-wrap: wrap; gap: 1rem 2rem; }
+.ecom-vn .vn-2col > * { flex: 1 1 18rem; min-width: 0; }
+.ecom-vn .vn-pnl-h { font: 500 0.8125rem var(--sans); margin: 0 0 0.2rem; color: var(--ink); }
+.ecom-vn .vn-note { overflow-wrap: anywhere; font: 0.75rem/1.45 var(--sans); color: var(--muted); max-width: 40rem; margin: 0.4rem 0 0; }
+.ecom-vn .vn-code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.78rem; word-break: break-all; }
+.ecom-vn .ec-tsel select { max-width: 70vw; }
+@media (max-width: 599px) {
+  .ecom-vn .ec-vn-sel { max-width: 9rem; }
+  .ecom-vn .vn-svg { font-size: 11px; }
+  .ecom-vn .ec-toast { left: 0.9rem; }
+}
+.ecom-vn .vn-gap { margin-top: 1.5rem; }
+@media (min-width: 640px) { .ecom-vn .vn-2col-n > * { flex: 1 1 0; } }
+.ecom-vn .vn-sw { display: inline-block; width: 0.7rem; height: 0.7rem; margin-right: 0.45rem; vertical-align: -0.05rem; }
+.ecom-vn .vn-wide { max-width: 100%; }
+.ecom-vn .vn-total td { font-weight: 500; }
+.ecom-vn .ec-fig .ec-tab { margin: 0.75rem 0 0; }

@@ -28,7 +28,23 @@
       return true;
     } catch (e) { return false; }
   };
-  var W = 6, HMAX = 2.1, MAXR = 40, PAPER = 0xfaf9f5, INK = 0x23272b, RULE = 0xd9d5ca;
+  var W = 6, HMAX = 2.1, MAXR = 40;
+  // two stage themes (2026-12-15, as the Trade hero): dark (default) and light; E.THEMES is shared with ecom_hero.js
+  var TH = E.THEMES = {
+    dark: { BG: 0x0b1620, INK: 0xf4f1e8, RULE: 0x22323f, AXIS: 0x5b6b78, add: true,
+      k: { fill: ["m", 0.24], line: ["l", 0.25], rf: ["m", 0.17], rl: ["m", 0.6], cf: ["m", 0.62], cl: ["l", 0.45], dot: ["l", 0.45], pA: ["l", 0.12], pD: ["l", 0.4], pL: ["m", 0.5], txt: ["l", 0.35] } },
+    light: { BG: 0xf3f0e8, INK: 0x23272b, RULE: 0xddd7c9, AXIS: 0xa39d8f, add: false,
+      k: { fill: ["m", 0.3], line: ["d", 0.15], rf: ["m", 0.13], rl: ["m", 0.5], cf: ["m", 0.55], cl: ["d", 0.25], dot: ["d", 0.25], pA: ["d", 0], pD: ["d", 0.3], pL: ["m", 0.42], txt: ["d", 0.25] } }
+  };
+  E.theme = E.theme || "dark";
+  E.tcol = function (t, k, th) {   // colour of term t for role k in theme th, as "#rrggbb" (used by the overlay labels too)
+    var T = TH[th || E.theme], r = T.k[k], h = function (x) { return [parseInt(x.slice(1, 3), 16), parseInt(x.slice(3, 5), 16), parseInt(x.slice(5, 7), 16)]; };
+    var a = h(t.line), bg = [T.BG >> 16 & 255, T.BG >> 8 & 255, T.BG & 255], o;
+    if (r[0] === "m") o = bg.map(function (v, i) { return v + (a[i] - v) * r[1]; });
+    else if (r[0] === "l") o = a.map(function (v) { return v + (255 - v) * r[1]; });
+    else o = h(t.dark).map(function (v) { return v * (1 - r[1]); });
+    return "#" + o.map(function (v) { return ("0" + Math.round(v).toString(16)).slice(-2); }).join("");
+  };
   E.scene = function (host) {
     return Promise.all([E.loadThree(), E.points()]).then(function (a) { return make(host, a[0], a[1]); });
   };
@@ -41,14 +57,14 @@
     "void main() {",
     "  int r = int(aRow + .5); float t = clamp(uRain * 1.8 - aR * .8, 0., 1.); float e = t * t * (3. - 2. * t);",
     "  float r2 = fract(aR * 7.31 + .137); float h = sqrt(r2) * aDen * uH * uRise;",
-    "  vec3 p = vec3(position.x, (1. - e) * 5. + h + uL[r], uZ[r]);",
+    "  vec3 p = vec3(position.x, (1. - e) * 5. + h + uL[r], uZ[r] + .02);",
     "  bool isC = abs(aC - uC) < .5;",
     "  vC = mix(aCol, isC ? aColD : aColL, uSplit);",
     "  vA = uPA * uA[r] * step(.0001, t) * mix(1., isC ? 1. : .55, uSplit);",
     "  vec4 mv = modelViewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * mv;",
-    "  gl_PointSize = uPx * uDpr * (isC && uSplit > .5 ? 1.6 : 1.) * 18. / max(2., -mv.z); }"].join("\n");
+    "  gl_PointSize = uPx * uDpr * (isC && uSplit > .5 ? 1.5 : 1.) * 18. / max(2., -mv.z); }"].join("\n");
   var FS = "varying vec3 vC; varying float vA; void main() { float d = length(gl_PointCoord - .5); if (d > .5 || vA < .003) discard;" +
-    " gl_FragColor = vec4(vC, vA * (1. - smoothstep(.3, .5, d))); }";
+    " gl_FragColor = vec4(vC, vA * (1. - smoothstep(.18, .5, d))); }";
 
   function make(host, THREE, P) {
     THREE.ColorManagement.enabled = false;
@@ -63,10 +79,10 @@
     box.appendChild(cv); box.appendChild(ov); host.appendChild(box);
     var R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: false });
     R.outputColorSpace = THREE.LinearSRGBColorSpace;
-    R.setClearColor(PAPER, 1);
+    R.setClearColor(TH[E.theme].BG, 1);
     var scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(28, 1, 0.1, 300);
     var S = { THREE: THREE, box: box, ov: ov, cam: cam, W: W, HS: HS, X: X, lost: false };
-    var col = function (h) { return new THREE.Color(h); };
+    var col = function (h) { return new THREE.Color(h); }, tc3 = function (t, k) { return col(E.tcol(t, k)); };
 
     // ---------------------------------------------------------------- state (tweened)
     var st = { rain: 0, rise: 0, pa: 1, split: 0, fill: 0, line: 0, med: 0, arrow: 0, rest: 0, yaw: 0, pitch: 0.42, dist: 30, tx: 0, ty: 0.5, tz: 0 };
@@ -84,7 +100,7 @@
     };
     var rowMs = 700;
     S.rows = function (order, ms) {   // order: term indices from the back row to the front; others hidden
-      var n = order.length, sp = Math.min(S.w < 600 ? 2.4 : 0.85, (S.w < 600 ? 14 : 10) / Math.max(1, n - 1));
+      var n = order.length, sp = Math.min(S.w < 600 ? 2.4 : 1.1, (S.w < 600 ? 15 : 15) / Math.max(1, n - 1));
       S.sp = sp;
       for (var i = 0; i < MAXR; i++) rowAt[i] = 0;
       order.forEach(function (ti, k) { rowZt[ti] = -((n - 1) / 2 - k) * sp; rowAt[ti] = 1; });
@@ -101,7 +117,7 @@
 
     // ---------------------------------------------------------------- floor and axis
     var floor = new THREE.Group(); scene.add(floor);
-    var DEPTH = 6.4, gm = new THREE.LineBasicMaterial({ color: RULE }), am = new THREE.LineBasicMaterial({ color: 0xb9b4a8 });
+    var DEPTH = 6.4, gm = new THREE.LineBasicMaterial({ color: TH[E.theme].RULE }), am = new THREE.LineBasicMaterial({ color: TH[E.theme].AXIS });
     function seg(a, b, c, m) { var g = new THREE.BufferGeometry().setFromPoints([a, b]); var l = new THREE.Line(g, m); c.add(l); return l; }
     S.floor = function (z0, z1) {   // tick lines across the rows shown, the price axis just in front of the front row
       floor.children.slice().forEach(function (o) { o.geometry.dispose(); floor.remove(o); });
@@ -117,7 +133,7 @@
     // ---------------------------------------------------------------- points
     var n = P.n, pos = new Float32Array(n * 3), aRow = new Float32Array(n), aR = new Float32Array(n), aDen = new Float32Array(n), aC = new Float32Array(n);
     var cA = new Float32Array(n * 3), cD = new Float32Array(n * 3), cL = new Float32Array(n * 3);
-    var tc = terms.map(function (t) { return [col(t.line), col(t.dark), col(t.light)]; });
+    var tc = terms.map(function (t) { return [tc3(t, "pA"), tc3(t, "pD"), tc3(t, "pL")]; });
     for (var i = 0; i < n; i++) {
       var lp = P.lp[i] / P.scale, ti = P.term[i], gi = (lp - G0) / (G1 - G0) * (NG - 1), g0 = Math.max(0, Math.min(NG - 2, Math.floor(gi))), f = Math.max(0, Math.min(1, gi - g0));
       pos[3 * i] = Math.max(-W * 1.03, Math.min(W * 1.03, X(lp)));
@@ -126,7 +142,7 @@
       var c = tc[ti];
       cA[3 * i] = c[0].r; cA[3 * i + 1] = c[0].g; cA[3 * i + 2] = c[0].b;
       cD[3 * i] = c[1].r; cD[3 * i + 1] = c[1].g; cD[3 * i + 2] = c[1].b;
-      cL[3 * i] = c[2].r * 0.75 + c[0].r * 0.25; cL[3 * i + 1] = c[2].g * 0.75 + c[0].g * 0.25; cL[3 * i + 2] = c[2].b * 0.75 + c[0].b * 0.25;
+      cL[3 * i] = c[2].r; cL[3 * i + 1] = c[2].g; cL[3 * i + 2] = c[2].b;
     }
     var pg = new THREE.BufferGeometry();
     pg.setAttribute("position", new THREE.BufferAttribute(pos, 3));
@@ -137,15 +153,15 @@
       uZ: { value: rowZ }, uA: { value: rowA }, uL: { value: lift }, uRain: { value: 0 }, uRise: { value: 0 }, uPA: { value: 1 },
       uSplit: { value: 0 }, uC: { value: -1 }, uH: { value: 1 }, uPx: { value: 2.2 }, uDpr: { value: 1 }
     };
-    var pm = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms: U, transparent: true, depthWrite: false });
+    var pm = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms: U, transparent: true, depthWrite: false, blending: TH[E.theme].add ? THREE.AdditiveBlending : THREE.NormalBlending });
     var pts = new THREE.Points(pg, pm); pts.frustumCulled = false; pts.renderOrder = 5; scene.add(pts);
 
     // ---------------------------------------------------------------- ridges
-    function strip(d, scale, yOff) {   // filled area between the floor and the curve, and its outline
+    function strip(d, scale, yOff, zo) {   // filled area between the floor and the curve, and its outline
       var v = new Float32Array(NG * 6), l = new Float32Array(NG * 3), idx = [];
       for (var i = 0; i < NG; i++) {
         var x = X(grid[i]), y = Math.min(HMAX * 1.35, d[i] * scale) + (yOff || 0);
-        v.set([x, 0, 0, x, y, 0], 6 * i); l.set([x, y, 0], 3 * i);
+        v.set([x, 0, zo || 0, x, y, zo || 0], 6 * i); l.set([x, y, (zo || 0) + 0.008], 3 * i);
         if (i) { var a = 2 * (i - 1); idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
       }
       var fg = new THREE.BufferGeometry(); fg.setAttribute("position", new THREE.BufferAttribute(v, 3)); fg.setIndex(idx);
@@ -154,30 +170,32 @@
     }
     var rid = terms.map(function (t, ti) {
       var g = new THREE.Group(), s = strip(dens[ti], HS);
-      var fm = new THREE.MeshBasicMaterial({ color: col(t.light), transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
-      var lm = new THREE.LineBasicMaterial({ color: col(t.line), transparent: true, opacity: 0 });
+      var fm = new THREE.MeshBasicMaterial({ color: tc3(t, "fill"), transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
+      var lm = new THREE.LineBasicMaterial({ color: tc3(t, "line"), transparent: true, opacity: 0 });
       var fill = new THREE.Mesh(s[0], fm), line = new THREE.Line(s[1], lm);
+      fill.renderOrder = 1; line.renderOrder = 2;   // every fill first (back to front), so a ridge hides the lines behind it
       g.add(fill); g.add(line); scene.add(g);
       return { g: g, fill: fill, line: line, split: null, t: t };
     });
 
     // country split (rest of world under the country), arrows and dots
-    var arrowM = new THREE.LineBasicMaterial({ color: INK, transparent: true, opacity: 0 });
-    var headM = new THREE.MeshBasicMaterial({ color: INK, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false });
+    var arrowM = new THREE.LineBasicMaterial({ color: TH[E.theme].INK, transparent: true, opacity: 0 });
+    var headM = new THREE.MeshBasicMaterial({ color: TH[E.theme].INK, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false });
     S.country = function (iso) {
+      S.iso = iso;
       var C = E.ridges.countries[iso], ci = E.cByIso[iso] ? E.cByIso[iso].ix : -1;
       U.uC.value = ci;
       rid.forEach(function (r, ti) {
         if (r.split) { r.g.remove(r.split); r.split.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.material && o.material !== arrowM && o.material !== headM) o.material.dispose(); }); }
         var s = new THREE.Group(), row = C.t[ti], rest = row.r, t = r.t, info = { n: row.n };
         var rs = strip(E.dens(rest.d), HS);
-        s.add(new THREE.Mesh(rs[0], new THREE.MeshBasicMaterial({ color: col(t.light), transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide })));
-        s.add(new THREE.Line(rs[1], new THREE.LineBasicMaterial({ color: col(t.line), transparent: true, opacity: 0 })));
+        s.add(new THREE.Mesh(rs[0], new THREE.MeshBasicMaterial({ color: tc3(t, "rf"), transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide })));
+        s.add(new THREE.Line(rs[1], new THREE.LineBasicMaterial({ color: tc3(t, "rl"), transparent: true, opacity: 0 })));
         s.userData.kind = ["rf", "rl"];
         if (row.d) {
-          var cs = strip(E.dens(row.d), HS);
-          s.add(new THREE.Mesh(cs[0], new THREE.MeshBasicMaterial({ color: col(t.dark), transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide })));
-          s.add(new THREE.Line(cs[1], new THREE.LineBasicMaterial({ color: col(t.dark), transparent: true, opacity: 0 })));
+          var cs = strip(E.dens(row.d), HS, 0, 0.012);
+          s.add(new THREE.Mesh(cs[0], new THREE.MeshBasicMaterial({ color: tc3(t, "cf"), transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide })));
+          s.add(new THREE.Line(cs[1], new THREE.LineBasicMaterial({ color: tc3(t, "cl"), transparent: true, opacity: 0 })));
           s.userData.kind.push("cf", "cl");
         }
         if (row.n >= E.meta.thresholds.dot_n && rest.n) {   // arrow on the floor, slightly in front of the row
@@ -189,19 +207,20 @@
           s.userData.kind.push("a", "h");
           if (!row.d) {   // few listings: a dot at the country's median
             var dg = new THREE.CircleGeometry(0.07, 18); dg.rotateX(-Math.PI / 2);
-            var dot = new THREE.Mesh(dg, new THREE.MeshBasicMaterial({ color: col(t.dark), transparent: true, opacity: 0, depthWrite: false }));
+            var dot = new THREE.Mesh(dg, new THREE.MeshBasicMaterial({ color: tc3(t, "dot"), transparent: true, opacity: 0, depthWrite: false }));
             dot.position.set(x1, 0.02, z); s.add(dot); s.userData.kind.push("dot");
           }
           info.x0 = x0; info.x1 = x1; info.gap = row.p50 / rest.p50 - 1;
         }
+        s.children.forEach(function (o, j) { var kd = s.userData.kind[j]; o.renderOrder = kd === "rf" || kd === "cf" ? 1 : kd === "a" || kd === "h" || kd === "dot" ? 4 : 2; if (kd === "a" || kd === "h" || kd === "dot") o.material.depthTest = false; });
         r.split = s; r.info = info; r.g.add(s);
       });
       S.dirty();
     };
 
     // median line on the floor (dashed), joining the rows shown
-    var medG = new THREE.BufferGeometry(), medM = new THREE.LineDashedMaterial({ color: INK, dashSize: 0.12, gapSize: 0.1, transparent: true, opacity: 0 });
-    var medL = new THREE.Line(medG, medM); scene.add(medL);
+    var medG = new THREE.BufferGeometry(), medM = new THREE.LineDashedMaterial({ color: TH[E.theme].INK, dashSize: 0.12, gapSize: 0.1, transparent: true, opacity: 0, depthTest: false });
+    var medL = new THREE.Line(medG, medM); medL.renderOrder = 6; scene.add(medL);
     function medUpd() {
       if (st.med < 0.01) { medL.visible = false; return; }
       var p = [];
@@ -218,7 +237,7 @@
     // the default camera: the floor, the shown rows and the axis fill the frame, with room on the left for the row
     // labels; the target is moved so the box sits in the middle of the free area (three passes)
     S.home = function () {
-      var zs = [], ph = S.w < 600, lab = ph ? 0.02 : 0.2, PT = ph ? 0.85 : 0.6, YW = ph ? 0 : -0.32, cp = Math.cos(PT), sp = Math.sin(PT);   // tilted and turned a little so the ridges separate
+      var zs = [], ph = S.w < 600, lab = ph ? 0.02 : 0.1, PT = ph ? 0.78 : 0.5, YW = ph ? -0.22 : -0.58, cp = Math.cos(PT), sp = Math.sin(PT);   // tilted and turned clearly, so the picture reads as 3D (Thinh, 2026-12-15)
       for (var i = 0; i < MAXR; i++) if (rowAt[i] > 0.5) zs.push(rowZt[i]);
       var z0 = zs.length ? Math.min.apply(null, zs) : -DEPTH, pts = [];
       [-W, W].forEach(function (x) { [z0 - 0.2, S.axisZ + 0.3].forEach(function (z) { [0, HMAX].forEach(function (y) { pts.push([x, y, z]); }); }); });
@@ -291,16 +310,18 @@
       U.uRain.value = st.rain; U.uRise.value = st.rise; U.uPA.value = st.pa; U.uSplit.value = st.split;
       rid.forEach(function (r, ti) {
         var a = rowA[ti]; r.g.position.set(0, lift[ti], rowZ[ti]); r.g.visible = a > 0.01;
-        r.fill.material.opacity = st.fill * a * 0.85 * (1 - st.split);
+        r.fill.material.opacity = st.fill * a * 0.96 * (1 - st.split);
+        r.fill.material.depthWrite = r.fill.material.opacity > 0.7;   // a faded ridge must not hide what is behind it
         r.line.material.opacity = st.line * a * (1 - st.split);
         if (r.split) r.split.children.forEach(function (o, j) {
           var kd = r.split.userData.kind[j];
-          o.material.opacity = kd === "rf" ? st.split * a * 0.8 : kd === "rl" ? st.split * a : kd === "cf" ? st.split * a * 0.45 :
+          o.material.opacity = kd === "rf" ? st.split * a * 0.96 : kd === "rl" ? st.split * a : kd === "cf" ? st.split * a * 0.92 :
             kd === "cl" ? st.split * a : kd === "dot" ? st.split * a : 1;
+          if (kd === "rf" || kd === "cf") o.material.depthWrite = o.material.opacity > 0.7;
         });
       });
       arrowM.opacity = headM.opacity = st.arrow;
-      medM.opacity = st.med * 0.8; medUpd();
+      medM.opacity = st.med; medUpd();
       place();
       R.render(scene, cam);
       if (S.onFrame) S.onFrame();
@@ -333,6 +354,25 @@
     S.median = function (ti) { return X(Math.log10(terms[ti].p50)); };
     S.info = function (ti) { return rid[ti].info; };
     S.peak = function (ti) { var d = dens[ti], m = 0; for (var i = 0; i < d.length; i++) m = Math.max(m, d[i]); return Math.min(HMAX * 1.35, m * HS); };
+
+    // ---------------------------------------------------------------- theme switch: recolour everything in place
+    S.theme = function (k) {
+      E.theme = TH[k] ? k : "dark"; var T = TH[E.theme];
+      R.setClearColor(T.BG, 1); gm.color.set(T.RULE); am.color.set(T.AXIS);
+      arrowM.color.set(T.INK); headM.color.set(T.INK); medM.color.set(T.INK);
+      pm.blending = T.add ? THREE.AdditiveBlending : THREE.NormalBlending; pm.needsUpdate = true;
+      var nc = terms.map(function (t) { return [tc3(t, "pA"), tc3(t, "pD"), tc3(t, "pL")]; });
+      for (var i = 0; i < n; i++) {
+        var c = nc[P.term[i]];
+        cA[3 * i] = c[0].r; cA[3 * i + 1] = c[0].g; cA[3 * i + 2] = c[0].b;
+        cD[3 * i] = c[1].r; cD[3 * i + 1] = c[1].g; cD[3 * i + 2] = c[1].b;
+        cL[3 * i] = c[2].r; cL[3 * i + 1] = c[2].g; cL[3 * i + 2] = c[2].b;
+      }
+      ["aCol", "aColD", "aColL"].forEach(function (a) { pg.getAttribute(a).needsUpdate = true; });
+      rid.forEach(function (r) { r.fill.material.color.copy(tc3(r.t, "fill")); r.line.material.color.copy(tc3(r.t, "line")); });
+      if (S.iso) S.country(S.iso);
+      S.dirty();
+    };
 
     // ---------------------------------------------------------------- context loss
     cv.addEventListener("webglcontextlost", function (e) { e.preventDefault(); S.lost = true; if (S.onLost) S.onLost(); });

@@ -1,0 +1,1 @@
+lanes.csv: one row per platform x search term (Tiki and Lazada, search of 26 Nov 2026), on-topic items with a price. median_usd = median selling price in US$ (Vietcombank mid rate of the scrape date); median_vnd = median_usd x the same rate. median_sold counts the items that show sales (Lazada counts are rounded, e.g. 1.1K); cells below 10 items have no median.

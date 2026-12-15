@@ -1,0 +1,74 @@
+/* E-commerce atlas v2.0, Shopify chapter (ecommerce-shopify.html). Shared hero, tab and card classes live in style.css (.ec-*);
+   this file adds what the chapter needs. Hero classes carry the prefix sh-, SVG classes sh-svg. Shopify green #0f8a6a marks the
+   chapter (chips, ink-marks on paper); the stage uses currency colours chosen for the dark navy stage, not platform colours. */
+.ecom-shopify .ec-pin { height: clamp(640px, 94vh, 900px); height: clamp(640px, 94svh, 900px); }
+.ecom-shopify .ec-hero .ec-stage { min-height: 300px; }
+.ecom-shopify .ec-stage.sh-flat > .sh-list { top: 3.2rem; }
+.ecom-shopify .ec-glnote { color: #c4d0d9; background: rgba(11, 22, 32, 0.82); border-radius: 8px; padding: 0.15rem 0.5rem; width: fit-content; max-width: calc(100% - 3rem); margin: 0.4rem 1.5rem 0; font: 0.8125rem/1.45 var(--sans); position: relative; z-index: 3; }
+.ecom-shopify .ec-hero .ec-retry { color: #9cc3d6; background: none; border: 1px solid #2c3c49; border-radius: 999px; padding: 0.1rem 0.7rem; margin-left: 0.4rem; cursor: pointer; font: inherit; }
+.ecom-shopify .ec-flatbox { cursor: grab; }
+.ecom-shopify .ec-flatcv { display: block; width: 100%; height: 100%; }
+.ecom-shopify .ec-cchips { max-width: 100%; }
+.ecom-shopify .ec-cchip { white-space: nowrap; }
+.ecom-shopify .ec-ctl .ec-crow { align-items: center; }
+.ecom-shopify .ec-hero .ec-cfind { width: 10rem; }
+.ecom-shopify .ec-pin.sh-lost .ec-sub { color: #ffe08a; }
+/* the ranking list: an overlay on the stage on wide screens, a block under the stage on phones */
+.sh-list { font: 0.78rem/1.35 var(--sans); color: #f4f1e8; }
+.sh-list[hidden] { display: none; }
+.ec-stage > .sh-list { position: absolute; left: 1.5rem; top: 0.6rem; width: 16.5rem; z-index: 2; background: rgba(11, 22, 32, 0.84); border: 1px solid #1e2d39; border-radius: 12px; padding: 0.55rem 0.7rem 0.45rem; }
+.sh-lt { margin: 0 0 0.35rem; color: #a9b8c4; font-size: 0.75rem; }
+.sh-ol { list-style: none; margin: 0; padding: 0; }
+.sh-ol li { margin: 0; padding: 0; }
+.sh-lr { position: relative; display: flex; justify-content: space-between; gap: 0.6rem; width: 100%; font: inherit; color: #f4f1e8; background: none; border: 0; border-radius: 4px; padding: 0.16rem 0.1rem 0.28rem; cursor: pointer; text-align: left; }
+.sh-lr:hover, .sh-lr:focus-visible { background: #13222e; outline: none; }
+.sh-lr:focus-visible { outline: 2px solid #9cc3d6; }
+.sh-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sh-v { color: #c4d0d9; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sh-bar { position: absolute; left: 0.1rem; bottom: 0.06rem; height: 2px; max-width: calc(100% - 0.2rem); background: #5fd3f3; opacity: 0.8; border-radius: 1px; }
+.ec-pin > .sh-list { margin: 0.5rem 0 0.2rem; border-top: 1px solid #1e2d39; padding-top: 0.4rem; }
+/* key swatches */
+.sh-sw { width: 9px; height: 9px; border-radius: 50%; }
+.sh-sw-hi { background: #ffe08a; box-shadow: 0 0 6px #ffe08a; }
+.sh-sw-dim { background: #7d8e9b; opacity: 0.3; }
+.sh-sw-arc { width: 26px; height: 0; border-top: 2px solid #f4f1e8; }
+.sh-sw-dot { width: 6px; height: 6px; background: #ffe08a; }
+.sh-sw-ring { width: 14px; height: 14px; border: 2px dashed #f4f1e8; border-radius: 50%; box-sizing: border-box; }
+@media (max-width: 599px) {
+  .ecom-shopify .ec-pin { height: auto; min-height: 94svh; }
+  .ecom-shopify .ec-hero .ec-stage { min-height: 46svh; }
+  .ecom-shopify .ec-zoom { flex-direction: row; left: 0.6rem; right: auto; top: auto; bottom: 0.5rem; }
+  .ecom-shopify .ec-glnote { margin: 0.4rem 0.9rem 0; }
+  .ecom-shopify .ec-key { gap: 0.3rem 0.9rem; font-size: 0.72rem; }
+  .ecom-shopify .ec-hero .ec-cfind { width: 8.5rem; }
+}
+/* chapter figures on paper */
+.sh-svg { display: block; max-width: 100%; height: auto; font-family: var(--sans); overflow: visible; }
+.sh-svg text { fill: var(--muted); font-family: var(--sans); font-size: 12px; }
+.sh-svg text.k { fill: var(--ink); }
+.sh-svg text.s { font-size: 11px; }
+.sh-svg text.halo { paint-order: stroke; stroke: var(--paper); stroke-width: 3px; stroke-linejoin: round; }
+.sh-svg .grid line { stroke: var(--rule); stroke-dasharray: 2 3; }
+.sh-svg .axis path, .sh-svg .axis line { stroke: #b9b6ab; }
+.sh-svg .axis text { font-size: 11px; }
+.sh-svg .sh-ref { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 4 3; }
+.sh-svg .sh-rng { stroke: #9ab8ae; stroke-width: 4; stroke-linecap: round; }
+.sh-svg .sh-stem { stroke: #b9b6ab; stroke-width: 1.5; }
+.sh-svg .sh-mk { stroke: var(--paper); stroke-width: 1; }
+.sh-hit { fill: transparent; pointer-events: all; cursor: pointer; }
+.sh-hit:hover, .sh-hit:focus { fill: rgba(35, 39, 43, 0.06); outline: none; }
+.sh-hit:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.sh-sel { margin: 0 0 1rem; display: flex; flex-wrap: wrap; gap: 0.4rem 0.8rem; align-items: center; font: 0.8125rem/1.4 var(--sans); color: var(--muted); }
+.sh-note { font: 0.78rem/1.45 var(--sans); color: var(--muted); margin: 0.5rem 0 0; max-width: 40rem; }
+.sh-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem 1.6rem; margin-top: 0.8rem; }
+@media (max-width: 679px) { .sh-two { grid-template-columns: minmax(0, 1fr); } }
+.sh-tab { width: 100%; max-width: 44rem; border-collapse: collapse; font: 0.78rem/1.35 var(--sans); color: var(--ink); margin-top: 0.8rem; }
+.sh-tab th, .sh-tab td { text-align: left; padding: 0.28rem 0.5rem 0.28rem 0; border-bottom: 1px solid var(--rule); vertical-align: baseline; }
+.sh-tab th { font-weight: 500; color: var(--muted); font-size: 0.72rem; }
+.sh-tab td.n, .sh-tab th.n { text-align: right; font-variant-numeric: tabular-nums; padding-right: 0; padding-left: 0.5rem; }
+.sh-tab tr.sh-on td { background: #eef3ef; }
+.sh-tab tr.sh-grey td { color: var(--muted); }
+.sh-tabw { overflow-x: auto; }
+.sh-key { display: inline-flex; align-items: center; gap: 0.35rem; margin-right: 0.9rem; font: 0.78rem/1.4 var(--sans); color: var(--ink); }
+.sh-key i { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 2px; }
+.ecom-shopify .at-gloss dt { margin-top: 0.8rem; }

@@ -98,7 +98,7 @@
               f.classList.remove("ec-failed");
             } catch (e) { EC.warn(e); f.classList.add("ec-failed"); }
           }
-          go(); EC.onLang(go); EC.onWidth(plot, go);
+          go(); EC.onLang(go); EC.fitWidth(plot, go);
           if (perTerm) EC.on("term", go);
         });
       });
@@ -173,7 +173,7 @@
         var px = d3.pointer(ev)[0], near = all.filter(function (a) { return Math.abs(a.x - px) < 7; })[0];
         var l = near ? L(near.v) : x.invert(px), price = near ? near.v : Math.pow(10, l);
         cur.style("display", null).attr("x1", x(l)).attr("x2", x(l));
-        EC.tip.show(ev, EC.card({ h: EC.usd(price), sub: near ? (near.q === 50 ? EC.t("median") : EC.t("pth", { n: near.q })) : null, rows: [[EC.t("s1_below"), pct0(near ? near.q / 100 : cdf(l))]], m: near ? [] : [EC.t("s1_smooth")] }));
+        EC.tip.show(ev, EC.tcard({ h: EC.usd(price), sub: near ? (near.q === 50 ? EC.t("median") : EC.t("pth", { n: near.q })) : null, rows: [[EC.t("s1_below"), pct0(near ? near.q / 100 : cdf(l))]], m: near ? [] : [EC.t("s1_smooth")] }));
       }).on("pointerleave", function () { cur.style("display", "none"); EC.tip.hide(); });
     // personalisable vs not
     if (rows.length) {

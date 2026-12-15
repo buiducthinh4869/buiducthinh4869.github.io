@@ -90,7 +90,7 @@
             plot.textContent = ""; fig.classList.remove("ec-failed");
             try { render(fig, plot, S, w); } catch (e) { E.warn(e); fig.classList.add("ec-failed"); }
           };
-          go(); E.onLang(go); E.onWidth(plot, go);
+          go(); E.onLang(go); E.fitWidth(plot, go);
           if (document.fonts && document.fonts.ready) document.fonts.ready.then(go);   // label widths are measured, so redraw once the fonts are in
         });
       });

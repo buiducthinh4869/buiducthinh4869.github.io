@@ -2274,3 +2274,25 @@ html:not(.js) .tl-lab { display: none; }
 .ec-termgroup { position: relative; }
 .ec-termgroup + .ec-sec { margin-top: 2.5rem; }
 .ec-term { font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+
+/* ---------- E-commerce atlas v2.0 shared (ecom_core.js; overview and every chapter; 2026-12-15) ---------- */
+/* Platform colours (marks and chips only; text stays ink): Shopify #0f8a6a, Etsy #b8860b, Amazon #2a6fc0, Lazada #e0608f, Tiki #b83232 */
+.ec-chnav { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 1.2rem; font: 0.875rem/1.4 var(--sans); color: var(--muted); margin: 0.2rem 0 0.8rem; }
+.ec-chnav a { color: var(--accent); text-decoration: none; }
+.ec-chnav a:hover { text-decoration: underline; }
+.ec-chnav-off { color: #a9aca9; }
+.ec-chnav-dots { display: inline-flex; gap: 0.4rem; align-items: center; margin-left: auto; }
+.ec-chdot { display: inline-block; width: 0.55rem; height: 0.55rem; border-radius: 50%; border: 1.5px solid var(--dc, var(--muted)); background: transparent; }
+.ec-chdot.is-on { background: var(--dc, var(--muted)); }
+.ec-chnav-bottom { margin: 2.5rem 0 0; padding-top: 0.9rem; border-top: 1px solid var(--rule); }
+.ec-card2 { position: fixed; z-index: 60; display: none; max-width: 18rem; background: #fffefb; color: var(--ink); border: 1px solid var(--rule); border-radius: 6px; padding: 0.55rem 0.7rem; font: 0.78rem/1.4 var(--sans); pointer-events: none; }
+.ec-card2 p { margin: 0; display: flex; justify-content: space-between; gap: 1rem; }
+.ec-card2 p.ec-card2-h { font-weight: 500; margin-bottom: 0.3rem; justify-content: flex-start; gap: 0.45rem; align-items: center; }
+.ec-card2 p.ec-card2-note { display: block; color: var(--muted); margin-top: 0.3rem; }
+.ec-card2 b { font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ec-card2 .ec-sw { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 50%; flex: 0 0 auto; }
+.ec-glnote { font: 0.85rem/1.5 var(--sans); color: var(--muted); margin: 0.5rem 0; }
+.ec-retry { font: inherit; color: var(--accent); background: none; border: 1px solid var(--rule); border-radius: 999px; padding: 0.1rem 0.7rem; cursor: pointer; }
+.ec-sel { font: 0.875rem/1.3 var(--sans); max-width: 100%; color: var(--ink); background: #fffefb; border: 1px solid var(--rule); border-radius: 6px; padding: 0.25rem 0.5rem; }
+.ec-pchip { display: inline-flex; align-items: center; gap: 0.35rem; font: 0.8rem/1.3 var(--sans); }
+.ec-pchip::before { content: ""; width: 0.65rem; height: 0.65rem; border-radius: 50%; background: var(--pc, var(--muted)); }

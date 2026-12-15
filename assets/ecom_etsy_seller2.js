@@ -139,7 +139,7 @@
     svg.append("rect").attr("x", m.l).attr("y", m.t).attr("width", w - m.l - m.r).attr("height", h - m.t - m.b).attr("fill", "transparent")
       .on("pointermove pointerenter", function (ev) {
         var k = Math.max(0, Math.min(100, Math.round(x.invert(d3.pointer(ev)[0])))); cur.style("display", null).attr("x1", x(k)).attr("x2", x(k));
-        EC.tip.show(ev, EC.card({ h: EC.t("s6_hx") + " " + pct0(k / 100), rows: [[EC.t("s6_hy"), EC.pct(L[k][1], 1)]] }));
+        EC.tip.show(ev, EC.tcard({ h: EC.t("s6_hx") + " " + pct0(k / 100), rows: [[EC.t("s6_hy"), EC.pct(L[k][1], 1)]] }));
       }).on("pointerleave", function () { cur.style("display", "none"); EC.tip.hide(); });
     sub(b, EC.t("s6_tab"));
     var tb = EC.el("table", "ec-tab"), hd = EC.el("tr");

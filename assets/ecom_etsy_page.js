@@ -1,10 +1,11 @@
 /* E-commerce atlas: tabs (Seller insights | Research notes, role="tablist", hash tab=seller|research) and the term
    selector shared by the Seller tab's per-term figures (EC.termSelect). A click on a ridge in the hero sets the term
-   and the tab (EC.set), and this file shows the tab. Arrow keys move between tabs. */
+   and the tab (EC.set), and this file shows the tab. Arrow keys move between tabs. Also fills the chapter nav (EC.navAll). */
 (function () {
   "use strict";
   var E = window.EC, bar = document.getElementById("ec-tabs");
   if (!E || !bar) return;
+  if (E.navAll) E.navAll("etsy");   // chapter nav at the top and the bottom (shared core)
   var tabs = Array.prototype.slice.call(bar.querySelectorAll("[role=tab]"));
   function show(k) {
     tabs.forEach(function (b) {

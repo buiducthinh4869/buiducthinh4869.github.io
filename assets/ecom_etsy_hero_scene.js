@@ -21,13 +21,7 @@
     threeP.catch(function () { threeP = null; });
     return threeP;
   };
-  E.glOK = function () {   // the probe context is given back at once
-    try {
-      var g = document.createElement("canvas").getContext("webgl2"); if (!g) return false;
-      var x = g.getExtension("WEBGL_lose_context"); if (x) x.loseContext();
-      return true;
-    } catch (e) { return false; }
-  };
+  // E.glOK (WebGL 2 probe, honours hash gl=flat) comes from the shared ecom_core.js
   var W = 6, HMAX = 2.1, MAXR = 40;
   // two stage themes (2026-12-15, as the Trade hero): dark (default) and light; E.THEMES is shared with ecom_hero.js
   var TH = E.THEMES = {

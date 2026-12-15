@@ -141,12 +141,12 @@
         var f = map.queryRenderedFeatures(ev.point, { layers: ["ext", "land"] }).filter(function (x) { return S.hit && S.hit[x.id]; })[0];
         map.getCanvas().style.cursor = f ? "pointer" : "";
         if (!f) { EC.tip.hide(); return; }
-        EC.tip.show(ev.originalEvent, EC.card(S.o.card(S.hit[f.id])));
+        EC.tip.show(ev.originalEvent, EC.tcard(S.o.card(S.hit[f.id])));
       });
       map.on("mouseout", function () { EC.tip.hide(); });
       map.on("click", function (ev) {
         var f = map.queryRenderedFeatures(ev.point, { layers: ["ext", "land"] }).filter(function (x) { return S.hit && S.hit[x.id]; })[0];
-        if (f) EC.tip.show(ev.originalEvent, EC.card(S.o.card(S.hit[f.id])));
+        if (f) EC.tip.show(ev.originalEvent, EC.tcard(S.o.card(S.hit[f.id])));
       });
     }).catch(function (e) { EC.warn(e); box.appendChild(EC.el("p", "ec-empty", "The map could not be loaded. / Không tải được bản đồ.")); });
     S.paint = S.paint || function () {};

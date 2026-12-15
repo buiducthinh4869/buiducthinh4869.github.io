@@ -321,7 +321,7 @@
     return o;
   }
   function hover(ti, ev) {
-    if (ti === hov) { if (ti >= 0 && ev && !E.phone()) E.tip.show(ev, E.card(card(ti))); return; }
+    if (ti === hov) { if (ti >= 0 && ev && !E.phone()) E.tip.show(ev, E.tcard(card(ti))); return; }
     hov = ti;
     if (!S) return;
     S.lift(ti);
@@ -332,8 +332,8 @@
     });
     S.dirty();
     if (ti < 0) { E.tip.hide(); return; }
-    if (E.phone()) { cardHost.textContent = ""; cardHost.appendChild(E.card(card(ti))); }
-    else if (ev) E.tip.show(ev, E.card(card(ti)));
+    if (E.phone()) { cardHost.textContent = ""; cardHost.appendChild(E.tcard(card(ti))); }
+    else if (ev) E.tip.show(ev, E.tcard(card(ti)));
   }
 
   // ---------------------------------------------------------------- gestures: turn, zoom, reset (every view)
@@ -412,7 +412,7 @@
     drawFlat();
   });
   function drawFlat() { if (flat && E.flat) E.flat(flat, E.st.c, E.phone() ? 5 : 8); }
-  E.onWidth(stage, drawFlat);
+  E.fitWidth(stage, drawFlat);
 
   E.core().then(function () {
     M = E.meta; nT = E.terms.length;

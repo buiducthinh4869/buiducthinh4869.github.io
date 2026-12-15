@@ -32,7 +32,7 @@
       kind: ["#b3ada0", "#257de0", "#e76624"],                                        // other, official, trusted
       org: ["#257de0", "#e76624", "#6a4ce2", "#008a17", "#e24d8b", "#b3ada0"] },      // Vietnam, China, Korea, Japan, other country, not shown (grey = context, outside the validated set)
     dark: { bg: "#0b1620", ink: "#f4f1e8", muted: "#9fb0bd", rule: "#22323f", axis: "#5b6b78", floor: "#0f1d29", halo: "rgba(11,22,32,0.92)",
-      even: 0.55, odd: 0.69, hi: 0.70, fillT: 0.62, paleT: 0.4, lift: 0.22,   // brighter ridges on the dark stage (Thinh, 2026-12-16)
+      even: 0.55, odd: 0.69, hi: 0.70, fillT: 0.74, paleT: 0.54, lift: 0.3,   // brighter ridges on the dark stage (Thinh, 2026-12-16)
       ramp: ["#3a4a57", "#1757ac", "#257de0", "#6aabf1", "#b6d5f8"],                 // deeper = lighter on the dark stage
       kind: ["#6f7d88", "#338ced", "#e76624"],
       org: ["#338ced", "#e76624", "#9887ef", "#0aac23", "#e24d8b", "#6f7d88"] }

@@ -95,7 +95,7 @@
         for (var q = 0; q < src.length; q++) a.array[q * 4 + 2] = src[q]; a.needsUpdate = true;
       }
       U.uMode.value = e.mode === "kind" || e.mode === "org" ? 2 : 1; U.uBand.value = st.split; U.uMorph.value = st.morph; U.uDrop.value = st.arrow; U.uWt.value = st.wt;
-      U.uBr.value = e.bright * (dark ? 0.62 : 0.6) * (1 - 0.3 * st.split - 0.35 * st.wt);   // calm on purpose (Thinh: the first version glared)
+      U.uBr.value = e.bright * (dark ? 0.74 : 0.6) * (1 - 0.3 * st.split - 0.35 * st.wt);   // calm on purpose (Thinh: the first version glared)
       U.uDpr.value = e.dpr; U.uSize.value = (e.few ? 7 : 5) * (e.small ? 0.6 : e.phone ? 0.8 : 1); U.uGlow.value = dark ? 1 : 0;
       // normal blending in both themes: lights that overlap do not add up to white
     };

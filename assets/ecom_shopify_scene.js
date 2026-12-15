@@ -41,7 +41,7 @@
 
   E.scenes.shopify = function (THREE, data, opts) {
     opts = opts || {};
-    var mini = !!opts.mini, phone = E.phone(), reduced = E.reduced(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var mini = !!opts.mini, phone = E.phone(), reduced = E.reduced(), dpr = Math.min(2.5, window.devicePixelRatio || 1);
     var th = opts.theme === "light" ? "light" : "dark", PL = S.pal(th);
     var scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, 0.05, 50), world = new THREE.Group(); scene.add(world);
     var W = 1, H = 1, A = {}, geoP = null, geo = null, pending = true, anim = 0;
@@ -100,6 +100,7 @@
     // ---------------------------------------------------------------- arcs: GL lines (mini), dots along them
     var arcs = [], lines = null, dotsG = null, dots = null, CAP = 900, DP = new Float32Array(CAP * 3), DD = new Float32Array(CAP * 4);
     dotsG = new THREE.BufferGeometry(); dotsG.setAttribute("position", new THREE.BufferAttribute(DP, 3)); dotsG.setAttribute("aD", new THREE.BufferAttribute(DD, 4));
+    dotsG.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 3);   // finite and fixed: the dots stay near the unit globe (no NaN sphere on the first render)
     dots = new THREE.Points(dotsG, new THREE.ShaderMaterial({ uniforms: { uSize: { value: mini ? 2.2 : 3.6 }, uDpr: { value: dpr }, uBr: { value: 1 } }, vertexShader: VS_D, fragmentShader: FS_P.replace("vC.a < .004", "vC.a < .004"), transparent: true, depthTest: false, depthWrite: false, blending: blend() }));
     dots.frustumCulled = false; dots.renderOrder = 3; dotsG.setDrawRange(0, 0); world.add(dots);
     var BR = { value: 1 }, nd = 0, nmax = 1;
@@ -132,11 +133,11 @@
     };
     var tt = 0;
     function moveDots(dt, t) {
-      var m = 0, ab = reduced ? 0 : 1;
+      var m = 0, ab = reduced ? 0 : 1; if (!isFinite(t)) t = 0;
       arcs.forEach(function (a) {
         for (var q = 0; q < a.nd; q++, m++) {
-          var s = reduced ? (a.ph + q / a.nd) % 1 : ((t * (0.07 + 0.05 / Math.max(0.35, a.d)) + a.ph + q / a.nd) % 1), f = s * 47, i0 = Math.min(46, Math.floor(f)), w = f - i0;
-          for (var c = 0; c < 3; c++) DP[m * 3 + c] = a.xyz[i0 * 3 + c] * (1 - w) + a.xyz[(i0 + 1) * 3 + c] * w;
+          var s = reduced ? (a.ph + q / a.nd) % 1 : ((t * (0.07 + 0.05 / Math.max(0.35, a.d)) + a.ph + q / a.nd) % 1); if (!isFinite(s)) s = 0; var f = s * 47, i0 = Math.min(46, Math.floor(f)), w = f - i0;
+          for (var c = 0; c < 3; c++) { var v = a.xyz[i0 * 3 + c] * (1 - w) + a.xyz[(i0 + 1) * 3 + c] * w; DP[m * 3 + c] = isFinite(v) ? v : 0; }   // never a NaN position
           DD[m * 4] = a.c[0]; DD[m * 4 + 1] = a.c[1]; DD[m * 4 + 2] = a.c[2]; DD[m * 4 + 3] = (reduced ? 0 : 1) * Math.min(1, 1.8 * Math.sin(Math.PI * s)) * 0.9 * (mini ? 0.8 : a.o.hl === false ? 0.5 : 1);
         }
       });

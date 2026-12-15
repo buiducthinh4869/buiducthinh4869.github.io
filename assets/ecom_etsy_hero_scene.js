@@ -3,8 +3,8 @@
    comes near (as the Trade hero).
    - EC.scenes.etsy(THREE, mini.json, {mini: true, theme}) follows the window contract of AGENT_COMMON_E.md: no renderer,
      {scene, camera, resize(w, h), tick(dt, t), setStep, setBright, pick(x, y) -> {title, rows}, setTheme, bg, labels, dispose}.
-     It is the hero's "who" view for the default seller country (the five largest terms, that country against everyone else),
-     built by the same make() with the same colours (term colours from mini.json, themes from E.THEMES).
+     It is the hero's "spread" view for the five largest terms (ridges of all listings, the default seller country and the
+     rest pooled), built by the same make() with the same colours (term colours from mini.json, themes from E.THEMES).
    - Price runs left to right on a log axis (x), search terms recede into depth (z), one row each; height = density.
    - Every priced listing is one vertex of a THREE.Points; its fall, rise, row and colour are computed in the vertex
      shader from uniforms (row depth, row alpha, lift per row), so 21,000 points cost almost nothing.
@@ -89,7 +89,7 @@
     }
     var scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(28, 1, 0.1, 300);
     var S = { THREE: THREE, scene: scene, box: box, ov: ov, cam: cam, W: W, HS: HS, X: X, lost: false, w: 1, h: 1, dpr: 1, bright: 1 };
-    var col = function (h) { return new THREE.Color(h); }, tc3 = function (t, k) { return col(E.tcol(t, k, th)); };
+    var col = function (h) { return new THREE.Color(h); }, tc3 = function (t, k) { if (mini && k === "fill" && th === "light") k = "cf"; return col(E.tcol(t, k, th)); };   // the small light window takes the fuller fill, so it does not look faint
 
     // ---------------------------------------------------------------- state (tweened)
     var st = { rain: 0, rise: 0, pa: 1, split: 0, fill: 0, line: 0, med: 0, arrow: 0, rest: 0, yaw: 0, pitch: 0.42, dist: 30, tx: 0, ty: 0.5, tz: 0 };
@@ -416,13 +416,15 @@
     var g = data.grid, grid = [], i; for (i = 0; i < g.n; i++) grid.push(g.x0 + (g.x1 - g.x0) * i / (g.n - 1));
     var fb = E.pcol ? E.pcol("etsy") : "#a8740f";
     var terms = data.terms.map(function (t, k) { return { i: k, id: t.id, label_en: t.label_en, label_vi: t.label_vi, line: t.line || fb, dark: t.dark || fb, p50: t.r.p50, n: t.n }; });
-    var cd = data.terms.map(function (t) { return E.dens(t.c.d); }), rd = data.terms.map(function (t) { return E.dens(t.r.d); }), mx = 0;
-    cd.concat(rd).forEach(function (d) { for (var j = 0; j < d.length; j++) mx = Math.max(mx, d[j]); });
+    var cd = data.terms.map(function (t) { return E.dens(t.c.d); }), rd = data.terms.map(function (t) { return E.dens(t.r.d); });
+    // the window's number is the spread, so its ridges are every listing of the term: the country and the rest pooled by
+    // their listing counts (each series integrates to one, so the pool does too), as the hero's spread view draws them
+    var all = data.terms.map(function (t, k) { var a = t.c.n, b = t.r.n, s = a + b || 1; return rd[k].map(function (v, j) { return (a * cd[k][j] + b * v) / s; }); });
     var C = { t: data.terms.map(function (t, k) { return { n: t.c.n, p50: t.c.p50, d: t.c.d, r: { n: t.r.n, p50: t.r.p50, d: t.r.d } }; }) };
-    var D = { terms: terms, grid: grid, dens: rd, dmax: mx, dotN: 1, country: function () { return C; }, cix: function () { return -1; } };
+    var D = { terms: terms, grid: grid, dens: all, dotN: 1, country: function () { return C; }, cix: function () { return -1; } };
     var S = make(THREE, D, { mini: true, theme: th, w: 400, h: 300 }), order = terms.map(function (t) { return t.i; }), t0 = null;
     S.rows(order, 0); S.country(data.country);
-    S.to({ rain: 1, rise: 1, pa: 0, fill: 0, line: 0, med: 0, split: 0, arrow: 0 }, 0);
+    S.to({ rain: 0, rise: 1, pa: 0, fill: 1, line: 1, med: 0, split: 0, arrow: 0 }, 0);   // the spread state from the first frame: no rain, no split
     var home = function () { var h = S.home(); S.to(h, 0); };
     home();
     function cname() { return E.vi() ? data.country_vi : data.country_en; }
@@ -430,10 +432,10 @@
       scene: S.scene, camera: S.cam,
       resize: function (w, h) { if (w > 0 && h > 0) { S.resize(w, h); S.rows(order, 0); home(); } },
       tick: function (dt, t) {
-        if (t0 == null) { t0 = t; S.to({ split: 1, arrow: 1 }, E.reduced() ? 0 : 1100, 150); }
+        if (t0 == null) t0 = t;
         return S.advance();
       },
-      setStep: function () { /* one state: the default country against everyone else */ },
+      setStep: function () { /* one state: the spread of every term, ridges of all listings */ },
       setBright: function (b) { S.bright = Math.max(0, Math.min(1, +b)); S.dirty(); },
       setTheme: function (k) { if (k === "light" || k === "dark") { S.theme(k); S.dirty(); } },
       bg: function () { return S.bg(); },

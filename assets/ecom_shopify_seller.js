@@ -120,28 +120,44 @@
   E.add({
     sh_s2_pl: "Share of products on sale", sh_s2_pr: "How deep the sale is, among products on sale",
     sh_s2_al: "products on sale, % of all products", sh_s2_ar: "depth of the sale, % of the compare-at price",
+    sh_s2_al_s: "% of all products", sh_s2_ar_s: "% of the compare-at price",
     sh_s2_eu: "Store in an EU member state", sh_s2_ot: "Store in another country", sh_s2_bar: "Bar: share on sale", sh_s2_dot: "Dot: median depth", sh_s2_mid: "Line: middle half of the depths", sh_s2_n: "{n} stores"
   }, {
     sh_s2_pl: "Tỷ lệ sản phẩm đang giảm giá", sh_s2_pr: "Mức giảm sâu bao nhiêu, trong các sản phẩm đang giảm giá",
     sh_s2_al: "sản phẩm đang giảm giá, % trên mọi sản phẩm", sh_s2_ar: "độ sâu của đợt giảm, % của giá so sánh",
+    sh_s2_al_s: "% trên mọi sản phẩm", sh_s2_ar_s: "% của giá so sánh",
     sh_s2_eu: "Cửa hàng ở nước thành viên EU", sh_s2_ot: "Cửa hàng ở nước khác", sh_s2_bar: "Cột: tỷ lệ đang giảm giá", sh_s2_dot: "Chấm: độ sâu trung vị", sh_s2_mid: "Đoạn thẳng: nửa giữa các độ sâu", sh_s2_n: "{n} cửa hàng"
   });
   S.reg("s2", sellerData, function (s, D, W) {
     var d = D.s2, phone = W < 560, lw = phone ? 104 : 190, gap = phone ? 14 : 36, vlw = phone ? 34 : 40, pw = Math.max(64, (W - lw - gap - 2 * vlw - 4) / 2), rh = 32, top = 44;
     var rows = [{ nm: E.t(phone ? "sh_eu_s" : "sh_eu"), d: d.eu.eu, st: d.eu.eu.stores, col: CEU, grp: 1 }, { nm: E.t(phone ? "sh_rest_s" : "sh_rest"), d: d.eu.rest, st: d.eu.rest.stores, col: COT, grp: 1 }];
     d.countries.forEach(function (c) { var eu = EUC.indexOf(S.cs[c.c].iso2) >= 0; rows.push({ nm: S.cname(c.c), d: c, st: c.stores, col: eu ? CEU : COT }); });
-    var H = top + rows.length * rh + 52, svg = S.mk(s.plot, W, H), g = svg.append("g");
+    var H = top + rows.length * rh + 52, svg = S.mk(s.plot, W, H), g = svg.append("g"), ox1 = lw, ox2 = lw + pw + vlw + gap;
+    function wrap(x, y, txt, w, cls, lh) {   // phone: text wrapped to w px with tspans (10% slack: the web font may load after the measure); returns the line count
+      var t = g.append("text").attr("class", cls).attr("x", x).attr("y", y), line = [], n = 1, ts = t.append("tspan").attr("x", x);
+      txt.split(/\s+/).forEach(function (wd) {
+        line.push(wd); ts.text(line.join(" "));
+        if (line.length > 1 && ts.node().getComputedTextLength() > w * 0.9) { line.pop(); ts.text(line.join(" ")); line = [wd]; n++; ts = t.append("tspan").attr("x", x).attr("dy", lh).text(wd); }
+      });
+      return n;
+    }
+    if (phone) {   // each panel title on its own lines, wrapped to its panel; the rows start below the longer one
+      var nl = Math.max(wrap(ox1, 14, E.t("sh_s2_pl"), pw + vlw + gap / 2 - 4, "k", 15), wrap(ox2, 14, E.t("sh_s2_pr"), W - ox2 - 2, "k", 15));
+      top = 14 + (nl - 1) * 15 + 30;
+    }
     var xm = d3.max(rows, function (r) { return r.d.on_sale; }), x1 = d3.scaleLinear().domain([0, Math.ceil(xm * 20) / 20]).range([0, pw]);
     var x2 = d3.scaleLinear().domain([0, Math.max(0.6, Math.ceil(d3.max(rows, function (r) { return r.d.p75 || 0; }) * 10) / 10)]).range([0, pw]);
-    var ox1 = lw, ox2 = lw + pw + vlw + gap, bot = top - 6 + rows.length * rh;
-    [[ox1, x1, "sh_s2_pl", "sh_s2_al"], [ox2, x2, "sh_s2_pr", "sh_s2_ar"]].forEach(function (p) {
+    var bot = top - 6 + rows.length * rh, axl = 1;
+    [[ox1, x1, "sh_s2_pl", "sh_s2_al", pw + vlw + gap / 2 - 4], [ox2, x2, "sh_s2_pr", "sh_s2_ar", W - ox2 - 2]].forEach(function (p) {
       var tv = p[1].ticks(phone ? 3 : 5);
       g.append("g").attr("class", "grid").selectAll("line").data(tv).enter().append("line").attr("x1", function (v) { return p[0] + p[1](v); }).attr("x2", function (v) { return p[0] + p[1](v); }).attr("y1", top - 6).attr("y2", bot);
       var ax = g.append("g").attr("class", "axis").attr("transform", "translate(" + p[0] + "," + (bot + 4) + ")").call(d3.axisBottom(p[1]).tickValues(tv).tickFormat(function (v) { return E.pct(v); }));
       ax.selectAll("text").attr("class", "s");
+      if (phone) { axl = Math.max(axl, wrap(p[0], bot + 38, E.t(p[3] + "_s"), p[4], "s", 13)); return; }   // phone: short axis title under its own panel
       g.append("text").attr("class", "k").attr("x", p[0]).attr("y", 14).text(E.t(p[2]));   // panel title
       g.append("text").attr("class", "s").attr("x", p[0] + pw).attr("y", bot + 38).attr("text-anchor", "end").text(E.t(p[3]));   // axis title with its unit
     });
+    H = bot + 38 + (axl - 1) * 13 + 12; svg.attr("viewBox", "0 0 " + W + " " + H).attr("height", H);
     rows.forEach(function (r, i) {
       var cy = top + i * rh + rh / 2 - 6;
       if (i === 2) g.append("line").attr("x1", 0).attr("x2", W).attr("y1", cy - rh / 2).attr("y2", cy - rh / 2).attr("stroke", "#e4e1d8");

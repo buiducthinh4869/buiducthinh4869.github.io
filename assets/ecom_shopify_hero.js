@@ -233,7 +233,7 @@
   // ---------------------------------------------------------------- GL view (pointer, buttons, loop)
   function glView(THREE) {
     var box = el("div", "ec-stagebox"); stage.appendChild(box);
-    var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false }), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false }), dpr = Math.min(2.5, window.devicePixelRatio || 1);
     renderer.setPixelRatio(dpr); renderer.setClearColor(new THREE.Color(PL().bg), 1);
     var cv = renderer.domElement; cv.className = "ec-gl"; box.appendChild(cv);
     var ov = el("canvas", "ec-ov"); box.appendChild(ov); var ctx = ov.getContext("2d");

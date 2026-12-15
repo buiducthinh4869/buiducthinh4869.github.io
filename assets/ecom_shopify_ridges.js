@@ -206,6 +206,15 @@
     var tw = ctx.measureText(s).width, bx0 = al === "right" ? x - tw : al === "center" ? x - tw / 2 : x; boxes.push({ t: s, x0: bx0, x1: bx0 + tw, y0: y - (sz || 12) / 2, y1: y + (sz || 12) / 2 });
     ctx.lineWidth = 4; ctx.lineJoin = "round"; ctx.strokeStyle = halo; ctx.strokeText(s, x, y); ctx.fillStyle = colr; ctx.fillText(s, x, y);
   }
+  function rowLab(ctx, s, x, y, al, col, rep, wt, sz, T0) {   // row name in ink on a plate of the background; a swatch carries the row colour
+    ctx.font = wt + " " + sz + "px 'Be Vietnam Pro', system-ui, sans-serif"; ctx.textAlign = "left";
+    var tw = ctx.measureText(s).width, sw = sz - 3, W2 = sw + 4 + tw, x0 = Math.max(3, al === "right" ? x - W2 : x);
+    ctx.globalAlpha = 0.9; ctx.fillStyle = T0.bg; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x0 - 3, y - sz / 2 - 2, W2 + 6, sz + 4, 3) : ctx.rect(x0 - 3, y - sz / 2 - 2, W2 + 6, sz + 4); ctx.fill(); ctx.globalAlpha = 1;
+    if (rep) { ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.setLineDash([2, 1.5]); ctx.strokeRect(x0 + 0.8, y - sw / 2 + 0.8, sw - 1.6, sw - 1.6); ctx.setLineDash([]); }   // repeated colour: dashed, as its ridge outline
+    else { ctx.fillStyle = col; ctx.fillRect(x0, y - sw / 2, sw, sw); }
+    ctx.fillStyle = T0.ink; ctx.fillText(s, x0 + sw + 4, y);
+    boxes.push({ t: s, x0: x0, x1: x0 + W2, y0: y - sz / 2, y1: y + sz / 2 });
+  }
   function labels() {
     if (!A) return;
     var ctx = A.ov.getContext("2d"), d = A.dpr, T0 = TH[th], phone = E.phone();
@@ -223,8 +232,8 @@
     rows.forEach(function (r, i) {
       if (gap < 12 && i % 2 && hov !== i) return;
       var c = colOf(i), w = hov === i ? "700" : "500", s = r.cur + " · " + compact(r.n);
-      if (phone) lab(ctx, r.cur, ys[i][0] + 2, ys[i][1] - 6, "left", c, w, 11, T0.bg);
-      else lab(ctx, s, Math.max(4, ys[i][0] - 8), ys[i][1] - 3, "right", c, w, 12, T0.bg);
+      if (phone) rowLab(ctx, r.cur, ys[i][0] + 2, ys[i][1] - 6, "left", c, i >= NV, w, 11, T0);
+      else rowLab(ctx, s, Math.max(4, ys[i][0] - 8), ys[i][1] - 3, "right", c, i >= NV, w, 12, T0);
       if (!phone && (gap >= 17 || hov === i)) { var q = A.project(HW, 0, A.z(i)); lab(ctx, E.t("sh_rg_med", { v: usdS(r.p50) }), Math.min(A.w - 4, q[0] + 8), q[1] - 3, "left", T0.mut, "400", 11, T0.bg); }
     });
   }

@@ -17,7 +17,7 @@
     p1s: "These are the raw estimates.",
     p2: "At this horizon the raw estimates are about {x} times larger than the gaps past rankings went on to show. The buildings shrink to the calibrated estimate. Verdict for the {hz}: {v}.",
     p3: "{d}: the highest fifth of the ranking came out ahead of the lowest fifth in {w} of {t} months so far.",
-    p3z: "{a} to {b}: the highest fifth came out ahead of the lowest fifth in {w} of {t} months. In {y} it did so in {wy} of {ty}{cmp}.",
+    p3z: "{a} to {b}: the highest fifth came out ahead of the lowest fifth in {w} of {t} months; in the validation years 2020–2022, {v} of {vt} (before costs). In {y} it did so in {wy} of {ty}{cmp}.",
     p3c: ", against {r} of the months before", p3f: " It came out ahead less often than before.",
     p3s: "Building: the model's raw estimate that month. Ring: what the stock actually did over the market the next month (brown above, blue below). {c} of the {m} stocks ranked on this date are still among the {n} drawn. Results stop in {y}; later months are held back.",
     p4: "The cost block asks whether the cost of a firm's inputs helps predict its gross margin. It is exploratory and did not pass its gate: across {k} groups of firms it called the direction right in {hit} of cases.",
@@ -36,7 +36,7 @@
     p1s: "Đây là các ước lượng thô.",
     p2: "Ở tầm này, ước lượng thô lớn gấp khoảng {x} lần chênh lệch mà các bảng xếp hạng trước đây thực sự cho thấy. Các tòa nhà co về ước lượng đã hiệu chỉnh. Nhận định cho {hz}: {v}.",
     p3: "{d}: đến nay nhóm một phần năm cao nhất của bảng xếp hạng đã đi trước nhóm thấp nhất trong {w} trên {t} tháng.",
-    p3z: "{a} đến {b}: nhóm một phần năm cao nhất đi trước nhóm thấp nhất trong {w} trên {t} tháng. Năm {y}: {wy} trên {ty}{cmp}.",
+    p3z: "{a} đến {b}: nhóm một phần năm cao nhất đi trước nhóm thấp nhất trong {w} trên {t} tháng; trong các năm kiểm định 2020–2022: {v} trên {vt} (trước chi phí). Năm {y}: {wy} trên {ty}{cmp}.",
     p3c: ", so với {r} số tháng trước đó", p3f: " Nhóm cao đi trước ít thường xuyên hơn trước.",
     p3s: "Tòa nhà: ước lượng thô của mô hình trong tháng đó. Vòng sáng: điều mã đã làm so với thị trường ở tháng sau (nâu là trên, xanh là dưới). {c} trong {m} mã được xếp hạng ở ngày này vẫn nằm trong {n} mã được vẽ. Kết quả dừng ở {y}; các tháng sau được giữ lại.",
     p4: "Khối chi phí hỏi chi phí đầu vào của doanh nghiệp có giúp dự báo biên lợi nhuận gộp hay không. Đây là phần thăm dò và chưa qua cổng: trên {k} nhóm doanh nghiệp, khối đoán đúng chiều trong {hit} số trường hợp.",
@@ -101,7 +101,8 @@
     if (j === last) {
       var wy = w.c - (i0 ? wins[i0 - 1].c : 0), ty = last - i0 + 1, rb = i0 ? wins[i0 - 1].c / i0 : null, cmp = "";
       if (rb != null) cmp = S.t("p3c", { r: S.pct(rb) });
-      sEl.textContent = S.t("p3z", { a: S.date(past[0].d, true), b: S.date(p.d, true), w: S.nf(w.c), t: S.nf(last + 1), y: yL, wy: S.nf(wy), ty: S.nf(ty), cmp: cmp }) + (rb != null && wy / ty < rb ? S.t("p3f") : "");
+      var vw = 0, vt = 0; past.forEach(function (q, k2) { if (q.d >= "2020-01" && q.d < "2023-01") { vt++; vw += wins[k2].w; } });
+      sEl.textContent = S.t("p3z", { a: S.date(past[0].d, true), b: S.date(p.d, true), w: S.nf(w.c), t: S.nf(last + 1), y: yL, wy: S.nf(wy), ty: S.nf(ty), v: S.nf(vw), vt: S.nf(vt), cmp: cmp }) + (rb != null && wy / ty < rb ? S.t("p3f") : "");
     } else sEl.textContent = S.t("p3", { d: S.date(p.d, true), w: S.nf(w.c), t: S.nf(j + 1) });
     subEl.textContent = S.t("p3s", { c: S.nf(rep.cnt), m: S.nf(p.s.length), n: S.nf(H.n), y: yL });
     dateEl.hidden = false; dateEl.textContent = S.date(p.d, true);
@@ -168,7 +169,7 @@
     all.push([S.t("t1_all"), g.mean, "", true]);
     all.forEach(function (r) {
       var d = el("div", "sah-t1" + (r[3] ? " sah-t1a" : "")), nm = el("span", "sah-t1n", r[0]), tr = el("span", "sah-t1t"), bx = el("i"), v = el("span", "sah-t1v", S.pct(r[1]));
-      bx.style.width = Math.round(r[1] * 100) + "%"; bx.style.background = H.div(r[1] - 0.5, 0.2); tr.appendChild(bx);
+      bx.style.width = Math.round(r[1] * 100) + "%"; bx.style.background = T1.gate.pass ? H.div(r[1] - 0.5, 0.2) : S.C.none; tr.appendChild(bx);
       d.appendChild(nm); d.appendChild(tr); d.appendChild(v); if (r[2]) nm.title = r[2]; p.appendChild(d);
     });
     var cs = root.querySelector('.sah-const[data-for="4"]'); if (cs) { var c = cs.cloneNode(true); c.hidden = false; c.removeAttribute("data-for"); c.className = "sah-kh sah-gate"; p.appendChild(c); }
@@ -242,7 +243,7 @@
       if (!onlyCols) st.setH(zeros(), ms);
       if (T1) st.setCol(H.items.map(function (it) {
         var f = T1.firms[it.s], g = f && T1.sectors.filter(function (x) { return x.k === f.group; })[0];
-        return g ? H.div(g.hit - 0.5, 0.2) : dimCol();
+        return g ? (T1.gate.pass ? H.div(g.hit - 0.5, 0.2) : S.C.none) : dimCol();
       }));
     } else { if (!onlyCols) st.setH(hs("cal"), ms); st.setCol(cols(H.mode, "cal")); }
     st.setSel(S.cur && S.st.s.indexOf(S.cur) >= 0 && H.idx[S.cur] != null ? H.idx[S.cur] : -1);

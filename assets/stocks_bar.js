@@ -80,7 +80,7 @@
     b.title = S.t("gb_act", { s: sym });
     var sw = el("span", "sa-chip-sw"); sw.style.background = col; b.appendChild(sw);
     b.appendChild(el("span", "sa-chip-n", sym));
-    if (r && !S.narrow()) b.appendChild(el("span", "sa-chip-d", S.name(r)));
+    if (r && !S.narrow() && S.name(r).indexOf(sym) !== 0) b.appendChild(el("span", "sa-chip-d", S.name(r)));
     var x = el("span", "sa-chip-x", "×"); x.setAttribute("role", "button"); x.tabIndex = 0; x.setAttribute("aria-label", S.t("gb_rm", { s: sym }));
     x.addEventListener("click", function (ev) { ev.stopPropagation(); S.unpin(sym); });
     x.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); ev.stopPropagation(); S.unpin(sym); } });
@@ -105,7 +105,8 @@
   S.load("hero").then(function (h) {
     stocks = h.stocks.slice().sort(function (a, b) { return (b.cap || 0) - (a.cap || 0); });
     stocks.forEach(function (r) { bySym[r.s] = r; });
-    S.st.s = S.st.s.filter(function (s) { return bySym[s]; });   // drop unknown codes from the hash
+    var okS = S.st.s.filter(function (s) { return bySym[s]; }).slice(0, S.MAXP);   // drop unknown codes from the hash
+    if (okS.join() !== S.st.s.join()) S.set("s", okS);
     paint(); bar.classList.add("sa-gbar-on");
   }).catch(function (e) { S.fail(bar, e); });
 })();

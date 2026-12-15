@@ -7,7 +7,7 @@
   "use strict";
   var SA = window.SA, d3 = window.d3, P = SA && SA.Q;
   if (!SA || !d3 || !P) return;
-  var doc = document, C = SA.C, HZ4 = ["week", "month", "quarter", "year"], LAST_OUT = "2022-11-30";
+  var doc = document, C = SA.C, HZ4 = ["month", "quarter", "year"], LAST_OUT = "2022-11-30";
 
   SA.add({
     p4_week: "Week", p4_find: "Stock", p4_nodata: "{s} has no ranking in this edition: too little data.",
@@ -15,9 +15,9 @@
     p4_take2: "{s} is ranked {r} of {n} for {h} by fm-0.9, with a calibrated estimate of {e} against the market. At this horizon: {v}.",
     p4_who: "{n} · {c}", p4_full: "Four stocks are pinned already: showing {s} without pinning it.", p4_notrk: "not ranked",
     p4_card: "The two models side by side", p4_cards: "Rank, estimate against the market, the range that holds 80% of the time, and the share of the stock's rank group that beat the market in 2020–2022 (realised). Grey: no clear difference yet. The beat share is kept for fm-0.9 only.",
-    p4_hz: "Horizon", p4_rk: "Rank", p4_est: "Estimate", p4_rng: "80% range", p4_bt: "Beat share", p4_nov3: "No estimate of either model for this stock.",
+    p4_hz: "Horizon", p4_rk: "Rank", p4_est: "Calibrated estimate", p4_rng: "80% range", p4_bt: "Beat share", p4_nov3: "No estimate of either model for this stock.",
     p4_gate: "{m}, {h}: {v}", p4_cell: "{a} of {b}",
-    p4_blk: "What adds to the estimate, {h}", p4_blks: "fm-0.9, points of estimate by block of signals. The bars add up to the total.",
+    p4_blk: "What adds to the estimate, {h}", p4_blks: "fm-0.9, points of the calibrated estimate (as in Part I) by block of signals. The bars add up to the total.",
     p4_tot: "Total", p4_base: "Base", p4_miss: "Missing data", p4_trend: "Trend", p4_liq: "Liquidity", p4_flow: "Flows", p4_fund: "Fundamentals",
     p4_icc: "Valuation gap against the sector", p4_iccs: "ICC, the discount rate that makes the price match the value of expected earnings, in points above the market median. Line: the stock; dashed: the sector median.",
     p4_sec: "sector median", p4_icct: "On {d}, the ICC of {s} was {a} points from the market median; the sector median was {b}.",
@@ -34,9 +34,9 @@
     p4_take2: "{s} xếp hạng {r} trên {n} cho {h} theo fm-0.9, với ước lượng đã hiệu chỉnh là {e} so với thị trường. Ở tầm này: {v}.",
     p4_who: "{n} · {c}", p4_full: "Đã ghim đủ bốn mã: đang xem {s} mà không ghim.", p4_notrk: "chưa xếp hạng",
     p4_card: "Hai mô hình cạnh nhau", p4_cards: "Hạng, ước lượng so với thị trường, khoảng chứa 80% khả năng, và tỷ lệ mã cùng nhóm hạng đã vượt thị trường trong 2020–2022 (thực tế). Màu xám: chưa thấy khác biệt rõ. Tỷ lệ vượt chỉ có cho fm-0.9.",
-    p4_hz: "Tầm", p4_rk: "Hạng", p4_est: "Ước lượng", p4_rng: "Khoảng 80%", p4_bt: "Tỷ lệ vượt", p4_nov3: "Mã này chưa có ước lượng của mô hình nào.",
+    p4_hz: "Tầm", p4_rk: "Hạng", p4_est: "Ước lượng đã hiệu chỉnh", p4_rng: "Khoảng 80%", p4_bt: "Tỷ lệ vượt", p4_nov3: "Mã này chưa có ước lượng của mô hình nào.",
     p4_gate: "{m}, {h}: {v}", p4_cell: "{a} trên {b}",
-    p4_blk: "Điều gì góp vào ước lượng, {h}", p4_blks: "fm-0.9, điểm ước lượng theo từng khối tín hiệu. Các thanh cộng lại bằng tổng.",
+    p4_blk: "Điều gì góp vào ước lượng, {h}", p4_blks: "fm-0.9, điểm của ước lượng đã hiệu chỉnh (như Phần I) theo từng khối tín hiệu. Các thanh cộng lại bằng tổng.",
     p4_tot: "Tổng", p4_base: "Nền", p4_miss: "Thiếu dữ liệu", p4_trend: "Xu hướng", p4_liq: "Thanh khoản", p4_flow: "Dòng tiền", p4_fund: "Cơ bản",
     p4_icc: "Khoảng cách định giá so với ngành", p4_iccs: "ICC, tỷ lệ chiết khấu làm giá khớp với giá trị lợi nhuận kỳ vọng, tính bằng điểm trên trung vị thị trường. Đường liền: mã; nét đứt: trung vị ngành.",
     p4_sec: "trung vị ngành", p4_icct: "Ngày {d}, ICC của {s} lệch {a} điểm so với trung vị thị trường; trung vị ngành là {b}.",
@@ -52,6 +52,7 @@
   var S4 = { fig: null, D: null, sym: null, stock: {}, full: false };
   function cur() { return S4.sym || SA.active("HPG"); }
   function verdict(sb, m, h) { var r = sb.rows[m] && sb.rows[m][h]; return r ? r.verdict : "none"; }
+  function cf(sb, m, h) { var c = sb.calib && sb.calib[m]; return c && c[h] != null ? c[h] : 1; }
   function ink(v, verd) { return verd === "none" || verd === "reverse" ? C.none : v >= 0 ? C.up : C.down; }
 
   // ------------------------------------------------------------------ line chart with a keyboard scrub (ICC, estimates)
@@ -76,7 +77,7 @@
       var xs = x(new Date(o.split));
       if (xs > ml && xs < W - mr) {
         svg.appendChild(P.sv("line", { x1: xs, x2: xs, y1: mt, y2: H - mb, stroke: C.muted, "stroke-dasharray": "2 3" }));
-        P.axisText(svg, xs - 4, mt + 10, o.splitTxt, "end");
+        if (o.splitTxt) P.axisText(svg, xs - 4, mt + 10, o.splitTxt, "end");
       }
     }
     o.series.forEach(function (s) {
@@ -116,17 +117,17 @@
     ["fm-0.9", "struct-1.0"].forEach(function (m) {
       var g = P.el("tr", "sa-grp"), c = P.el("td", null, m); c.colSpan = 5; c.style.borderLeft = "4px solid " + SA.MC[m]; g.appendChild(c); t.appendChild(g);
       HZ4.forEach(function (h) {
-        var r = (now[m] || {})[h], tr = P.el("tr"), vd = h === "week" ? "none" : verdict(ctx.sb, m, h);
+        var r = (now[m] || {})[h], tr = P.el("tr"), vd = verdict(ctx.sb, m, h), e = r ? r[2] * cf(ctx.sb, m, h) : null;
         var hc = P.el("td", null, h === "week" ? SA.t("p4_week") : SA.t(h));
         if (h === SA.st.h) hc.className = "is-h";
         tr.appendChild(hc);
         var beat = m === "fm-0.9" && r && h !== "week" ? SA.beatOf(ctx.hero, r[0], h) : null;
-        [r ? SA.t("p4_cell", { a: SA.nf(r[0]), b: SA.nf(r[1]) }) : "–", r ? SA.sp(r[2] * 100, 2) : "–",
+        [r ? SA.t("p4_cell", { a: SA.nf(r[0]), b: SA.nf(r[1]) }) : "–", r ? SA.sp(e * 100, 2) : "–",
          r ? SA.sp(r[3] * 100, 0) + " … " + SA.sp(r[4] * 100, 0) : "–", beat != null ? SA.pct(beat) : "–"].forEach(function (v, j) {
-          var td = P.el("td", "num", v); if (j === 1 && r) td.style.color = ink(r[2], vd); tr.appendChild(td);
+          var td = P.el("td", "num", v); if (j === 1 && r) td.style.color = ink(e, vd); tr.appendChild(td);
         });
         tr.className = vd === "none" ? "is-none" : "";
-        if (r) P.tip(tr, m + " · " + (h === "week" ? SA.t("p4_week") : SA.t(h)), [[SA.t("p4_est"), SA.sp(r[2] * 100, 2)], [SA.t("p4_rng"), SA.sp(r[3] * 100, 0) + " … " + SA.sp(r[4] * 100, 0)], SA.t("v_" + vd)]);
+        if (r) P.tip(tr, m + " · " + (h === "week" ? SA.t("p4_week") : SA.t(h)), [[SA.t("p4_est"), SA.sp(e * 100, 2)], [SA.t("p4_rng"), SA.sp(r[3] * 100, 0) + " … " + SA.sp(r[4] * 100, 0)], SA.t("v_" + vd)]);
         t.appendChild(tr);
       });
     });
@@ -134,14 +135,14 @@
   }
 
   function blocksPanel(grid, ctx) {
-    var h = SA.st.h, pn = P.panel(grid, "", SA.t("p4_blk", { h: SA.t("hz_" + h) }), SA.t("p4_blks")), r = ctx.st.horizons && ctx.st.horizons[h];
+    var h = SA.st.h, pn = P.panel(grid, "", SA.t("p4_blk", { h: SA.t("hz_" + h) }), SA.t("p4_blks")), r = ctx.st.horizons && ctx.st.horizons[h], f = cf(ctx.sb, "fm-0.9", h);
     if (!r) return P.note(pn);
     var vd = verdict(ctx.sb, "fm-0.9", h), keys = [["trend", "p4_trend", C.groups.trend], ["liquidity", "p4_liq", C.groups.liquidity], ["flows", "p4_flow", C.groups.flows],
       ["fundamentals", "p4_fund", C.groups.fundamentals], ["missing", "p4_miss", C.muted], ["base", "p4_base", C.muted]];
-    var vmax = 0.0001; keys.forEach(function (k) { vmax = Math.max(vmax, Math.abs(r.groups[k[0]] || 0)); }); vmax = Math.max(vmax, Math.abs(r.mu));
+    var vmax = 0.0001; keys.forEach(function (k) { vmax = Math.max(vmax, Math.abs((r.groups[k[0]] || 0) * f)); }); vmax = Math.max(vmax, Math.abs(r.mu * f));
     var ul = P.el("div", "sa-list");
     keys.concat([["mu", "p4_tot", C.ink]]).forEach(function (k) {
-      var v = (k[0] === "mu" ? r.mu : r.groups[k[0]] || 0) * 100;
+      var v = (k[0] === "mu" ? r.mu : r.groups[k[0]] || 0) * f * 100;
       var row = P.row({ name: SA.t(k[1]), v: v, vmax: vmax * 100, col: vd === "none" ? C.none : k[2], txt: P.sg(v, 2), tipT: SA.t(k[1]), tipL: [[SA.t("p4_est"), P.sg(v, 2) + " " + SA.t("pp_pts")], SA.t("v_" + vd)] });
       if (k[0] === "mu") row.classList.add("is-total"); ul.appendChild(row);
     });
@@ -167,15 +168,17 @@
     if (!due.length) return P.note(pn, SA.t("p4_nopast"));
     var vd = verdict(ctx.sb, "struct-1.0", "month"), ec = vd === "none" ? C.none : SA.MC["struct-1.0"];
     var ov = due.map(function (r) { return r[2]; }).sort(d3.ascending), ev = past.map(function (r) { return r[1]; });
-    var yd = [Math.min(0, d3.min(ev), d3.quantile(ov, 0.04)), Math.max(0, d3.max(ev), d3.quantile(ov, 0.96))];
-    var k = due.filter(function (r) { return r[1] * r[2] > 0; }).length, box = P.el("div");
+    var pad = function (lo, hi) { var m = (hi - lo) * 0.08 || 0.5; return [lo - m, hi + m]; };
+    var ye = pad(Math.min(0, d3.min(ev)), Math.max(0, d3.max(ev))), yo = pad(Math.min(0, d3.quantile(ov, 0.03)), Math.max(0, d3.quantile(ov, 0.97)));
+    var k = due.filter(function (r) { return r[1] * r[2] > 0; }).length, boxA = P.el("div"), boxB = P.el("div");
     pn.appendChild(P.el("p", "hs-take", SA.t(vd === "none" ? "p4_hit" : "p4_hit2", { k: SA.nf(k), n: SA.nf(due.length) })));
-    pn.appendChild(box);
-    var byd = {}; due.forEach(function (r) { byd[r[0]] = r[2]; });
-    lines(box, { label: SA.t("p4_a11", { s: ctx.sym }), yd: yd, dp: 0, H: 240, split: "2023-01-01", splitTxt: SA.t("p4_sealed"),
-      tip: function (i) { var r = past[i], o = r[0] <= LAST_OUT ? r[2] : null; return [[SA.t("p4_est2"), P.sg(r[1], 2)], [SA.t("p4_out"), o == null ? "–" : P.sg(o, 1)]]; },
-      series: [{ d: past.map(function (r) { return [r[0], r[1]]; }), c: ec }], dots: due,
-      keys: [[ec, SA.t("p4_est2") + (vd === "none" ? " · " + SA.t("v_none") : "")], [C.ink, SA.t("p4_out"), true]] });
+    pn.appendChild(boxA); pn.appendChild(boxB);
+    var tip = function (i) { var r = past[i], o = r[0] <= LAST_OUT ? r[2] : null; return [[SA.t("p4_est2"), P.sg(r[1], 2)], [SA.t("p4_out"), o == null ? "–" : P.sg(o, 1)]]; };
+    var est = past.map(function (r) { return [r[0], r[1]]; });
+    lines(boxA, { label: SA.t("p4_a11", { s: ctx.sym }), yd: ye, dp: 1, H: 150, split: "2023-01-01", splitTxt: SA.t("p4_sealed"), tip: tip,
+      series: [{ d: est, c: ec }], keys: [[ec, SA.t("p4_est2") + (vd === "none" ? " · " + SA.t("v_none") : "")]] });
+    lines(boxB, { label: SA.t("p4_a11", { s: ctx.sym }), yd: yo, dp: 0, H: 190, split: "2023-01-01", tip: tip,
+      series: [{ d: est, c: "none" }], dots: due, keys: [[C.ink, SA.t("p4_out"), true]] });
   }
 
   function cmpPanel(grid, ctx) {

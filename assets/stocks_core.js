@@ -213,7 +213,7 @@
     if (S.noHash) return;
     var q = (location.hash || "").replace(/^#/, "").split("&");
     q.forEach(function (kv) {
-      var p = kv.split("="), k = p[0], v = decodeURIComponent(p[1] || "");
+      var p = kv.split("="), k = p[0], v; try { v = decodeURIComponent(p[1] || ""); } catch (e) { return; }
       if (k === "s") S.st.s = v.split(",").map(function (x) { return x.trim().toUpperCase(); }).filter(function (x) { return /^[A-Z0-9]{3,4}$/.test(x); }).slice(0, 4);
       else if (k === "h" && HZ.indexOf(v) >= 0) S.st.h = v;
       else if (k === "sv" && (v === "2d" || v === "3d")) S.st.sv = v;

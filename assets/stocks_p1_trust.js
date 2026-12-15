@@ -12,7 +12,7 @@
     r_take3: "The {h} horizon rests on about {k} independent period.",
     r_rule_s: "How the verdict is set",
     r_rule: "Rule, set before the test: no clear difference yet if |t| < 1 or fewer than 5 independent periods; weak signal if 1 ≤ t < 2 (or t ≥ 2 with fewer than 10 independent periods); signal if t ≥ 2 with at least 10 independent periods; reversed if t ≤ −1 with at least 5 independent periods. t is the top − bottom fifth after costs divided by its standard error (Newey–West or block bootstrap, the smaller |t|). Independent periods are formation dates whose outcome windows overlap by at most 10%. Costs: 0.4% per round trip times the share of new names. Estimates too wide by 1 / b_within: how many times the gap between two stocks' estimates exceeds the gap that came true on the same date. The validation years also served to choose the settings, so these results are optimistic.",
-    r_bh: "How often each rank group beat the market", r_bl: "Lowest five", r_bhh: "Highest five", r_b_lo: "lowest tenth", r_b_hi: "highest tenth",
+    r_bh: "How often each rank group beat the market", r_bl: "Lowest five", r_bhh: "Highest five", r_b_lo: "lowest tenth", r_b_lo2: "lowest", r_b_hi2: "highest", r_b_hi: "highest tenth",
     r_btake: "At the {h} horizon the five highest-ranked stocks beat the market in {a} of periods and the five lowest in {b} ({seg}). {v}.",
     r_bnote: "Each dot is the share of dates on which the stocks of a rank group ended above the market. Ten tenths from the lowest to the highest estimate, with the highest five and lowest five at the ends. Grey: no clear difference yet.",
     r_dates: "{n} dates", r_half: "half",
@@ -29,7 +29,7 @@
     r_take3: "Tầm {h} chỉ dựa trên khoảng {k} kỳ độc lập.",
     r_rule_s: "Nhận định được đặt ra thế nào",
     r_rule: "Quy tắc ghi trước khi kiểm định: chưa thấy khác biệt rõ khi |t| < 1 hoặc dưới 5 kỳ độc lập; tín hiệu yếu khi 1 ≤ t < 2 (hoặc t ≥ 2 nhưng dưới 10 kỳ độc lập); có tín hiệu khi t ≥ 2 và ít nhất 10 kỳ độc lập; ngược chiều khi t ≤ −1 với ít nhất 5 kỳ độc lập. t là chênh lệch nhóm đỉnh − nhóm đáy sau phí chia cho sai số chuẩn (Newey–West hoặc bootstrap khối, lấy |t| nhỏ hơn). Kỳ độc lập là các ngày lập có khoảng kết quả chồng nhau không quá 10%. Phí: 0,4% mỗi vòng mua bán nhân tỷ lệ mã mới. Ước lượng rộng hơn thực tế 1 / b_within: chênh lệch ước lượng giữa hai mã lớn gấp mấy lần chênh lệch đã xảy ra trong cùng ngày. Các năm kiểm định cũng dùng để chọn cấu hình, nên kết quả này lạc quan.",
-    r_bh: "Mỗi nhóm hạng đã vượt thị trường bao nhiêu lần", r_bl: "Năm mã thấp nhất", r_bhh: "Năm mã cao nhất", r_b_lo: "mười phần thấp nhất", r_b_hi: "mười phần cao nhất",
+    r_bh: "Mỗi nhóm hạng đã vượt thị trường bao nhiêu lần", r_bl: "Năm mã thấp nhất", r_bhh: "Năm mã cao nhất", r_b_lo: "mười phần thấp nhất", r_b_lo2: "thấp nhất", r_b_hi2: "cao nhất", r_b_hi: "mười phần cao nhất",
     r_btake: "Ở tầm {h}, năm mã xếp cao nhất vượt thị trường trong {a} số kỳ và năm mã thấp nhất trong {b} ({seg}). {v}.",
     r_bnote: "Mỗi chấm là tỷ lệ ngày mà các mã của một nhóm hạng kết thúc trên thị trường. Mười nhóm từ ước lượng thấp nhất đến cao nhất, hai đầu là năm mã cao nhất và năm mã thấp nhất. Màu xám: chưa thấy khác biệt rõ.",
     r_dates: "{n} ngày", r_half: "một nửa",
@@ -111,8 +111,8 @@
       svg.append("text").attr("x", x("b")).attr("y", ph - m.b + 16).attr("text-anchor", "start").attr("font-size", 10.5).attr("fill", S.C.muted).attr("dx", -8).text(S.t("r_bl"));
       svg.append("text").attr("x", x("t")).attr("y", ph - m.b + 16).attr("text-anchor", "end").attr("font-size", 10.5).attr("fill", S.C.muted).attr("dx", 8).text(S.t("r_bhh"));
       if (pw >= 300) {
-        svg.append("text").attr("x", x(1)).attr("y", ph - m.b + 31).attr("text-anchor", "start").attr("font-size", 10).attr("fill", S.C.muted).text("◂ " + S.t("r_b_lo"));
-        svg.append("text").attr("x", x(10)).attr("y", ph - m.b + 31).attr("text-anchor", "end").attr("font-size", 10).attr("fill", S.C.muted).text(S.t("r_b_hi") + " ▸");
+        svg.append("text").attr("x", x(1)).attr("y", ph - m.b + 31).attr("text-anchor", "start").attr("font-size", 10).attr("fill", S.C.muted).text("◂ " + S.t("r_b_lo2"));
+        svg.append("text").attr("x", x(10)).attr("y", ph - m.b + 31).attr("text-anchor", "end").attr("font-size", 10).attr("fill", S.C.muted).text(S.t("r_b_hi2") + " ▸");
       } else {
         svg.append("text").attr("x", x(1)).attr("y", ph - m.b + 31).attr("text-anchor", "start").attr("font-size", 10).attr("fill", S.C.muted).text("◂");
         svg.append("text").attr("x", x(10)).attr("y", ph - m.b + 31).attr("text-anchor", "end").attr("font-size", 10).attr("fill", S.C.muted).text("▸");

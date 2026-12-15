@@ -1,5 +1,5 @@
 /* Stock atlas, Part IV (one stock), the two cost panels of block D tier 1: cost structure sigma with the input weights of
-   the stock's group, and the cost shock of the quarter not yet reported with the exchange-rate move and the history of
+   the stock's group, and the cost shock of the latest quarter with data with the exchange-rate move and the history of
    the forecast margin change against the reported one (to 2022Q3). Exploratory: the block did not pass its gate, so the
    model's forecasts are drawn in SA.C.none. P.cost(grid, ctx) with ctx = {sym, row, hero, t1}. Text in SA.add. */
 (function () {
@@ -12,8 +12,8 @@
     c_str: "What the costs of {s} are made of", c_strs: "Bar: share of raw materials in the costs by element of the latest annual report (σ). Rows: the inputs of its group, as a share of all costs.",
     c_sig: "Raw materials, share of costs (σ)", c_rest: "Labour, depreciation, services, other", c_grp: "Group: {g}", c_miss: "No σ of its own in the annual report: the median of its group is used.",
     c_noin: "This group has no priced input in the block; only the price of its output enters.", c_in: "Weight among the group's inputs",
-    c_sh: "Cost shock and exchange rate", c_shs: "Year-on-year moves of the quarter not yet reported. Bars: the margin change the block forecast and the one reported, in points.",
-    c_dcin: "Input prices of the group, year on year", c_dc: "Cost shock (σ times the input move)", c_fx: "Exchange rate, year on year", c_q: "Quarter {q}, not yet reported",
+    c_sh: "Cost shock and exchange rate", c_shs: "Year-on-year moves of the latest quarter with data. Bars: the margin change the block forecast and the one reported, in points.",
+    c_dcin: "Input prices of the group, year on year", c_dc: "Cost shock (σ times the input move)", c_fx: "Exchange rate, year on year", c_q: "Input prices to {q}, exchange rate to {fx} (latest quarters with data)",
     c_fc: "Forecast", c_act: "Reported", c_dgm: "Change in gross margin from a year earlier, points", c_nohist: "No forecast history for this stock in the test window.",
     c_take: "Block D reads a cost shock of {a} for {q} (input prices {b}, weighted by σ). Exploratory: no clear difference yet in the test window.",
     c_out: "Not in the input–output block: {r}.",
@@ -25,8 +25,8 @@
     c_str: "Chi phí của {s} gồm những gì", c_strs: "Thanh: tỷ trọng nguyên vật liệu trong chi phí theo yếu tố của báo cáo năm gần nhất (σ). Các dòng: đầu vào của nhóm, tính theo tỷ trọng trong toàn bộ chi phí.",
     c_sig: "Nguyên vật liệu, tỷ trọng trong chi phí (σ)", c_rest: "Nhân công, khấu hao, dịch vụ, khác", c_grp: "Nhóm: {g}", c_miss: "Báo cáo năm không có σ riêng của mã: dùng trung vị của nhóm.",
     c_noin: "Nhóm này không có đầu vào có giá trong khối; chỉ giá đầu ra được dùng.", c_in: "Trọng số trong đầu vào của nhóm",
-    c_sh: "Cú sốc chi phí và tỷ giá", c_shs: "Biến động so với cùng kỳ năm trước của quý chưa báo cáo. Cột: thay đổi biên lợi nhuận gộp mà khối dự báo và con số đã báo cáo, tính bằng điểm.",
-    c_dcin: "Giá đầu vào của nhóm, so với cùng kỳ", c_dc: "Cú sốc chi phí (σ nhân biến động đầu vào)", c_fx: "Tỷ giá, so với cùng kỳ", c_q: "Quý {q}, chưa báo cáo",
+    c_sh: "Cú sốc chi phí và tỷ giá", c_shs: "Biến động so với cùng kỳ năm trước của quý gần nhất có số liệu. Cột: thay đổi biên lợi nhuận gộp mà khối dự báo và con số đã báo cáo, tính bằng điểm.",
+    c_dcin: "Giá đầu vào của nhóm, so với cùng kỳ", c_dc: "Cú sốc chi phí (σ nhân biến động đầu vào)", c_fx: "Tỷ giá, so với cùng kỳ", c_q: "Giá đầu vào đến quý {q}, tỷ giá đến quý {fx} (các quý gần nhất có số liệu)",
     c_fc: "Dự báo", c_act: "Đã báo cáo", c_dgm: "Thay đổi biên lợi nhuận gộp so với một năm trước, điểm", c_nohist: "Mã này không có lịch sử dự báo trong giai đoạn kiểm tra.",
     c_take: "Khối D đọc cú sốc chi phí {a} cho {q} (giá đầu vào {b}, nhân với σ). Thăm dò: chưa thấy khác biệt rõ trong giai đoạn kiểm tra.",
     c_out: "Không nằm trong khối đầu vào–đầu ra: {r}.",
@@ -58,13 +58,14 @@
     P.tip(b, SA.t("c_sig"), [[SA.t("c_sig"), SA.pct(sig, 1)], [SA.t("c_rest"), SA.pct(1 - sig, 1)], SA.t("pp_explo")]);
     pn.appendChild(svg);
     if (f.sigma_miss) pn.appendChild(P.el("p", "sa-note", SA.t("c_miss")));
+    var CVI = {"Aluminum": "Nhôm", "Barley": "Lúa mạch", "Coal, Australian": "Than, Úc", "Cotton, A Index": "Bông, chỉ số A", "Crude oil, Brent": "Dầu thô Brent", "Fish meal": "Bột cá", "Iron ore, cfr spot": "Quặng sắt, giao ngay CFR", "Maize": "Ngô", "Natural gas index": "Chỉ số khí tự nhiên", "Palm oil": "Dầu cọ", "Phosphate rock": "Quặng phốt phát", "Soybean meal": "Khô đậu tương", "Sugar, world": "Đường, thế giới", "Zinc": "Kẽm"}, cn = function (k) { return SA.lang() === "vi" && CVI[k] ? CVI[k] : k; };
     var ws = Object.keys(g.w || {});
     if (!ws.length) return pn.appendChild(P.el("p", "sa-note", SA.t("c_noin")));
     var list = P.el("div", "sa-list"), vmax = 0;
     ws.forEach(function (k) { vmax = Math.max(vmax, g.w[k] * sig); });
     ws.sort(function (a, c) { return g.w[c] - g.w[a]; }).forEach(function (k) {
-      list.appendChild(P.row({ name: k, v: g.w[k] * sig, vmax: vmax * 2, col: C.none, txt: SA.pct(g.w[k] * sig, 0),
-        tipT: k, tipL: [[SA.t("c_in"), SA.pct(g.w[k], 0)], [SA.t("c_sig"), SA.pct(sig, 0)], SA.t("pp_explo")] }));
+      list.appendChild(P.row({ name: cn(k), v: g.w[k] * sig, vmax: vmax * 2, col: C.none, txt: SA.pct(g.w[k] * sig, 0),
+        tipT: cn(k), tipL: [[SA.t("c_in"), SA.pct(g.w[k], 0)], [SA.t("c_sig"), SA.pct(sig, 0)], SA.t("pp_explo")] }));
     });
     pn.appendChild(list);
   }
@@ -76,7 +77,7 @@
     hd(SA.t("c_dc"), f.dc == null ? SA.t("pp_na") : SA.sp(f.dc, 1));
     hd(SA.t("c_fx"), f.dfx == null ? SA.t("pp_na") : SA.sp(f.dfx, 1));
     pn.appendChild(heads);
-    if (f.live_q) pn.appendChild(P.el("p", "sa-note", SA.t("c_q", { q: SA.qlab(f.live_q) }) + (f.dc != null ? ". " + SA.t("c_take", { a: SA.sp(f.dc, 1), q: SA.qlab(f.live_q), b: SA.sp(f.dc_in, 1) }) : "")));
+    if (f.live_q) pn.appendChild(P.el("p", "sa-note", SA.t("c_q", { q: SA.qlab(f.live_q), fx: f.fx_q ? SA.qlab(f.fx_q) : SA.t("pp_na") }) + (f.dc != null ? ". " + SA.t("c_take", { a: SA.sp(f.dc, 1), q: SA.qlab(f.live_q), b: SA.sp(f.dc_in, 1) }) : "")));
     var h = (f.hist || []).filter(function (r) { return r[1] != null || r[2] != null; });
     if (!h.length) return pn.appendChild(P.el("p", "sa-note", SA.t("c_nohist")));
     var W = P.width(pn), nar = W < 520, ml = 34, mr = 6, mt = 8, mb = 26, H = nar ? 170 : 190;
@@ -97,7 +98,7 @@
       g.appendChild(P.sv("rect", { x: x(r[0]), width: x.bandwidth(), y: mt, height: H - mt - mb, fill: "transparent" }));
       P.tip(g, SA.qlab(r[0]), [[SA.t("c_fc"), P.sg(r[1], 1)], [SA.t("c_act"), P.sg(r[2], 1)], SA.t("pp_explo") + " · " + SA.t("pp_none")]);
       svg.appendChild(g);
-      if (!nar || i % 2 === 0) P.axisText(svg, x(r[0]) + x.bandwidth() / 2, H - 8, r[0].slice(2, 4) + "Q" + r[0].slice(5), "middle");
+      if (i % (nar ? 4 : 2) === 0) P.axisText(svg, x(r[0]) + x.bandwidth() / 2, H - 8, r[0].slice(2, 4) + "Q" + r[0].slice(5), "middle");
     });
     pn.appendChild(svg);
     var lg = P.el("p", "sa-legend");

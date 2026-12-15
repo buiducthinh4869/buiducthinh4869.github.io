@@ -10,13 +10,13 @@
     b_take2: "The model struct-1.0 itself has {v} at the {h} horizon.",
     b_note: "Model struct-1.0 only. Grey: belief before the validation years (prior). Orange: belief at the end of 2022 (posterior). Each with its 90% interval; each row has its own scale and the vertical line is zero. κ is the payoff to the value signal (ICC), β the payoff to the short-term signals. Not updated after 2022, because the holdout is still closed.",
     b_path: "Belief through time, {h} horizon (mean and 90% interval)", b_hz_month: "month", b_hz_quarter: "quarter", b_hz_year: "year",
-    io_tag: "Exploratory", io_take: "Over {w}, a forecast built from input costs agreed in direction with the change in gross margin for {h} of firm-quarters, short of the {need} set in advance. It has not passed its gate.",
+    io_tag: "Exploratory", io_take: "Over {w}, a forecast built from input costs agreed in direction with the change in gross margin on average in {h} of firms per quarter, short of the {need} set in advance. It has not passed its gate.",
     io_take2: "By sector it reached the bar in {s}. In the other {n} it did not.", io_take2n: "In no sector did it reach the bar.",
     io_need: "55%", io_nest: "The nested layer, which puts the cost shock into the return equation, was not run, because the first layer did not pass its gate. No result is shown for it.",
     io_hit: "Right direction, by sector", io_rho: "Rank correlation, by sector", io_q: "Right direction, by quarter", io_firms: "{n} firms",
     io_nums_h: "Right direction", io_nums_r: "Rank correlation", io_nums_s: "Sectors with a positive correlation", io_need_l: "bar {v}",
     io_note: "Each row is a group of sectors with the firms that have a mapped input cost. Grey: has not reached the bar, or the rank correlation is not positive. Colour: both hold. A firm-quarter is right when the sign of the forecast change in gross margin matches the sign of the change that came true. Window {w}. Financial and real estate firms are outside this block. Exploratory: the real test is the holdout, which is still closed.",
-    io_det: "Numbers behind the gate", io_det_t: "Forecast against outcome, mean over {n} quarters: rank correlation {r} (90% range {lo} … {hi}); right direction {h} (90% range {hlo} … {hhi}); rank correlation of the growth variant {g}. Sectors with a positive correlation: {sp} of {sn}. Rules fixed before the results: correlation, direction at 55% or more, and at least two thirds of the sectors positive. The direction rule was missed, so the layer does not pass.",
+    io_det: "Numbers behind the gate", io_det_t: "Forecast against outcome, mean over {n} quarters: rank correlation {r} (90% range {lo} … {hi}); right direction {h} (90% range {hlo} … {hhi}); rank correlation of the growth variant {g}. Sectors with a positive correlation: {sp} of {sn}. Rules fixed before the results: mean rank correlation at least 0.15 with t at least 2; direction right in 55% or more, with the lower end of the 90% range above 50%; and at least half of the sectors with a positive correlation. The direction rule was missed, so the layer does not pass.",
     io_of: "{a} of {b}"
   }, {
     b_kappa: "κ (tín hiệu giá trị)", b_beta: "β (tín hiệu ngắn hạn)", b_prior: "01/2015", b_post: "cuối 2022", b_ppos: "P(>0) {p}",
@@ -30,7 +30,7 @@
     io_hit: "Đúng chiều, theo ngành", io_rho: "Tương quan thứ hạng, theo ngành", io_q: "Đúng chiều, theo quý", io_firms: "{n} mã",
     io_nums_h: "Đúng chiều", io_nums_r: "Tương quan thứ hạng", io_nums_s: "Ngành có tương quan dương", io_need_l: "mức {v}",
     io_note: "Mỗi dòng là một nhóm ngành cùng các mã có chi phí đầu vào đã ánh xạ. Xám: chưa tới mức đặt trước, hoặc tương quan thứ hạng không dương. Có màu: cả hai đều đạt. Một mã-quý được tính là đúng khi dấu thay đổi biên lợi nhuận gộp dự báo trùng dấu thay đổi đã xảy ra. Giai đoạn {w}. Ngân hàng, tài chính và bất động sản nằm ngoài khối này. Thăm dò: phép thử thật là holdout, hiện vẫn đóng.",
-    io_det: "Các số sau cổng", io_det_t: "Dự báo so với kết quả, trung bình {n} quý: tương quan thứ hạng {r} (khoảng 90% {lo} … {hi}); đúng chiều {h} (khoảng 90% {hlo} … {hhi}); tương quan thứ hạng của biến thể tăng trưởng {g}. Ngành có tương quan dương: {sp} trên {sn}. Quy tắc đặt trước khi có kết quả: tương quan dương, đúng chiều từ 55% trở lên, và ít nhất hai phần ba số ngành có tương quan dương. Quy tắc đúng chiều không đạt, nên tầng này không qua cổng.",
+    io_det: "Các số sau cổng", io_det_t: "Dự báo so với kết quả, trung bình {n} quý: tương quan thứ hạng {r} (khoảng 90% {lo} … {hi}); đúng chiều {h} (khoảng 90% {hlo} … {hhi}); tương quan thứ hạng của biến thể tăng trưởng {g}. Ngành có tương quan dương: {sp} trên {sn}. Quy tắc đặt trước khi có kết quả: tương quan thứ hạng trung bình từ 0,15 trở lên với t từ 2 trở lên; đúng chiều từ 55% trở lên, với cận dưới khoảng 90% trên 50%; và ít nhất một nửa số ngành có tương quan dương. Quy tắc đúng chiều không đạt, nên tầng này không qua cổng.",
     io_of: "{a} trên {b}"
   });
 
@@ -87,10 +87,10 @@
     var need = S.t("io_need"), bar = 0.55;
     var hitS = T.sectors.filter(function (s) { return s.hit >= bar && s.rho > 0; }), nm = function (s) { return vi ? s.vi : s.en; };
     q.take.textContent = P.fill(S.t("io_take"), { w: w, h: S.pct(g.hit_dgm.mean, 0), need: need }) + " " +
-      (hitS.length ? P.fill(S.t("io_take2"), { s: hitS.map(nm).join(", ").toLowerCase(), n: S.nf(T.sectors.length - hitS.length) }) : S.t("io_take2n"));
+      (!g.pass ? "" : hitS.length ? P.fill(S.t("io_take2"), { s: hitS.map(nm).join(", ").toLowerCase(), n: S.nf(T.sectors.length - hitS.length) }) : S.t("io_take2n"));
     P.el("span", "sa-io-tag", S.t("io_tag") + " · " + P.vlab("none").toLowerCase(), q.plot);
     var nums = P.el("div", "sa-io-nums", null, q.plot);
-    [[S.t("io_nums_h"), S.pct(g.hit_dgm.mean, 0), S.t("io_need_l", { v: need }), true], [S.t("io_nums_r"), S.nf(g.rho_dgm.mean, 2), "", !g.pass_rho],
+    [[S.t("io_nums_h"), S.pct(g.hit_dgm.mean, 0), S.t("io_need_l", { v: need }), !g.pass_hit], [S.t("io_nums_r"), S.nf(g.rho_dgm.mean, 2), "", !g.pass_rho],
      [S.t("io_nums_s"), S.t("io_of", { a: S.nf(g.n_sectors_pos), b: S.nf(g.n_sectors) }), "", !g.pass_sectors]].forEach(function (n) {
       var d = P.el("div", n[3] ? "sa-no" : null, null, nums); P.el("b", null, n[1], d); P.el("span", null, n[0] + (n[2] ? " · " + n[2] : ""), d);
     });
@@ -103,7 +103,7 @@
       svg.append("text").attr("x", x(v)).attr("y", H - 8).attr("text-anchor", "middle").attr("font-size", 10).attr("fill", S.C.muted).text(S.pct(v, 0)); });
     svg.append("line").attr("x1", x(bar)).attr("x2", x(bar)).attr("y1", 4).attr("y2", H - 22).attr("stroke", S.C.muted).attr("stroke-width", 1.2);
     rows.forEach(function (s, i) {
-      var y = 6 + i * rh + rh / 2, ok = s.hit >= bar && s.rho > 0, c = ok ? S.C.up : S.C.none, gg = svg.append("g");
+      var y = 6 + i * rh + rh / 2, ok = s.hit >= bar && s.rho > 0, c = ok && T.gate.pass ? S.C.up : S.C.none, gg = svg.append("g");
       gg.append("rect").attr("x", 0).attr("y", y - rh / 2).attr("width", pw).attr("height", rh).attr("fill", "transparent");
       gg.append("text").attr("x", lw - 8).attr("y", y).attr("dy", "0.35em").attr("text-anchor", "end").attr("font-size", sm ? 10.5 : 12).attr("fill", S.C.ink).text(sm && nm(s).length > 17 ? nm(s).slice(0, 16) + "…" : nm(s));
       gg.append("line").attr("x1", x(0.3)).attr("x2", x(s.hit)).attr("y1", y).attr("y2", y).attr("stroke", S.C.rule);

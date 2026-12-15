@@ -129,7 +129,7 @@
       if (e.key === "Enter") { var b = ul.querySelector("button"); if (b) { e.preventDefault(); b.click(); } }
       else if (e.key === "Escape") { ul.hidden = true; }
     });
-    doc.addEventListener("click", function (e) { if (!w.contains(e.target)) ul.hidden = true; });
+    w.addEventListener("focusout", function (e) { if (!e.relatedTarget || !w.contains(e.relatedTarget)) setTimeout(function () { if (!w.contains(doc.activeElement)) ul.hidden = true; }, 150); });
     return w;
   };
   P.data = function () { return SA.loadAll(["hero", "diag", "tier1", "scoreboard"]); };

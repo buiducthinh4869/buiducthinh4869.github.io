@@ -57,7 +57,7 @@
     }
     return { type: "Polygon", coordinates: big.map(function (ring) { return ring.map(function (p) { return [c[0] + (p[0] - c[0]) * s, iy(cy + (my(p[1]) - cy) * s)]; }); }) };
   }
-  var VIEWS = { world: { center: [15, 28], zoom: 1.05, pitch: 48, bearing: -12 }, eu: { center: [16, 49], zoom: 3.1, pitch: 55, bearing: -14 },
+  var VIEWS = { world: { center: [14, 30], zoom: 1.42, pitch: 45, bearing: -10 }, eu: { center: [16, 49], zoom: 3.1, pitch: 55, bearing: -14 },
     as: { center: [100, 25], zoom: 2.3, pitch: 52, bearing: -10 }, am: { center: [-85, 25], zoom: 1.9, pitch: 50, bearing: -10 } };
   var M = null, mode = "n";   // one map per page, kept across redraws
 
@@ -70,8 +70,8 @@
   };
   function build(o0) {
     var S = { o: o0 }, phn = EC.phone();
-    var wrap = EC.el("div", "ec-m3"), bar = EC.el("div", "ec-m3bar"), box = EC.el("div", "ec-m3map"), hint = EC.el("p", "ec-m3hint"), keyN = EC.el("p", "ec-m3key");
-    wrap.appendChild(bar); wrap.appendChild(box); wrap.appendChild(keyN); wrap.appendChild(hint);
+    var wrap = EC.el("div", "ec-m3"), bar = EC.el("div", "ec-m3bar"), box0 = EC.el("div", "ec-m3map"), box = EC.el("div", "ec-m3gl"), hint = EC.el("p", "ec-m3hint"), keyN = EC.el("p", "ec-m3key");
+    box0.appendChild(box); wrap.appendChild(bar); wrap.appendChild(box0); wrap.appendChild(keyN); wrap.appendChild(hint);
     S.wrap = wrap; var view = "world";
     function seg(opts, cur, fn) {
       var g = EC.el("div", "se-seg"); g.setAttribute("role", "group");
@@ -94,10 +94,10 @@
       S.byIso3 = byIso3;
       var cols = { type: "FeatureCollection", features: feats.map(function (q) { return { type: "Feature", id: q.id, properties: { id: q.id }, geometry: shrink(q, 0.5) }; }) };
       var land = { type: "FeatureCollection", features: feats };
-      var v0 = phn ? { center: [20, 25], zoom: 0.35, pitch: 40, bearing: -10 } : VIEWS.world;
+      var v0 = phn ? { center: [30, 8], zoom: 0.05, pitch: 20, bearing: -4 } : VIEWS.world;
       var map = new ml.Map({
         container: box, attributionControl: false, scrollZoom: false, dragRotate: true, cooperativeGestures: false, touchPitch: false, pitchWithRotate: false,
-        renderWorldCopies: false, minZoom: 0, maxZoom: 6, maxPitch: 65, center: v0.center, zoom: v0.zoom, pitch: v0.pitch, bearing: v0.bearing,
+        renderWorldCopies: false, minZoom: phn ? 0 : 0.9, maxZoom: 6, maxPitch: 65, center: v0.center, zoom: v0.zoom, pitch: v0.pitch, bearing: v0.bearing,
         style: { version: 8, sources: { g: { type: "geojson", data: land, promoteId: "id" }, t: { type: "geojson", data: cols, promoteId: "id" } }, layers: [
           { id: "bg", type: "background", paint: { "background-color": "#dbe6ea" } },
           { id: "land", type: "fill", source: "g", paint: { "fill-color": ["coalesce", ["feature-state", "base"], "#efebe1"] } },
@@ -131,7 +131,12 @@
           marks.push(new ml.Marker({ element: el, anchor: "bottom" }).setLngLat([c.lon, c.lat]).addTo(map));
         });
       };
-      map.on("load", function () { map.setLight({ anchor: "map", position: [1.4, 210, 35], intensity: 0.4 }); S.paint(); });
+      map.on("load", function () {
+        map.setLight({ anchor: "map", position: [1.4, 210, 35], intensity: 0.4 });
+        try { map.setSky({ "sky-color": "#dbe6ea", "horizon-color": "#dbe6ea", "fog-color": "#dbe6ea", "sky-horizon-blend": 1, "horizon-fog-blend": 1, "fog-ground-blend": 1 }); } catch (e) { /* older MapLibre */ }
+        map.resize(); map.jumpTo(v0);   // the box may have been resized or moved while the map loaded
+        S.paint();
+      });
       map.on("mousemove", function (ev) {
         var f = map.queryRenderedFeatures(ev.point, { layers: ["ext", "land"] }).filter(function (x) { return S.hit && S.hit[x.id]; })[0];
         map.getCanvas().style.cursor = f ? "pointer" : "";

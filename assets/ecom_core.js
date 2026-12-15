@@ -319,18 +319,19 @@
   E.add({ st_prev: "Previous step", st_next: "Next step", st_play: "Play", st_pause: "Pause", st_secs: "{n} s per step", st_steps: "Steps", st_speed: "Seconds per step" },
     { st_prev: "Bước trước", st_next: "Bước sau", st_play: "Chạy", st_pause: "Dừng", st_secs: "{n} giây mỗi bước", st_steps: "Các bước", st_speed: "Số giây mỗi bước" });
   E.stepper = function (o) {
-    var nav = doc.createElement("div"); nav.className = "ec-stepnav"; nav.setAttribute("role", "tablist");
+    var nav = doc.createElement("div"); nav.className = "ec-stepnav";
+    var row = doc.createElement("div"); row.className = "ec-steprow"; row.setAttribute("role", "tablist"); nav.appendChild(row);
     var cur = o.cur, timer = null, secs = 5, chips = [];
     var prev = doc.createElement("button"); prev.type = "button"; prev.className = "ec-stbtn"; prev.textContent = "‹";
     var next = doc.createElement("button"); next.type = "button"; next.className = "ec-stbtn"; next.textContent = "›";
-    nav.appendChild(prev);
+    row.appendChild(prev);
     o.steps.forEach(function (s, i) {
       var b = doc.createElement("button"); b.type = "button"; b.className = "ec-chip"; b.setAttribute("role", "tab"); b.dataset.k = s.k;
       var n = doc.createElement("b"); n.textContent = String(i + 1); b.appendChild(n); b.appendChild(doc.createElement("span"));
       b.addEventListener("click", function () { stop(); go(s.k); });
-      chips.push(b); nav.appendChild(b);
+      chips.push(b); row.appendChild(b);
     });
-    nav.appendChild(next);
+    row.appendChild(next);
     var pl = null, rng = null, lab = null;
     if (o.play !== false) {
       var wrap = doc.createElement("span"); wrap.className = "ec-play";
@@ -347,7 +348,7 @@
       var i = idx(cur); prev.disabled = i === 0; next.disabled = i === o.steps.length - 1;
     }
     function txt() {
-      nav.setAttribute("aria-label", E.t("st_steps"));
+      row.setAttribute("aria-label", E.t("st_steps"));
       chips.forEach(function (b, i) { b.lastChild.textContent = o.steps[i].label(); });
       prev.setAttribute("aria-label", E.t("st_prev")); next.setAttribute("aria-label", E.t("st_next"));
       if (pl) { pl.textContent = timer ? "❚❚ " + E.t("st_pause") : "▶ " + E.t("st_play"); pl.setAttribute("aria-pressed", String(!!timer)); rng.setAttribute("aria-label", E.t("st_speed")); lab.textContent = E.t("st_secs", { n: secs }); }

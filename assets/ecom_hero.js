@@ -16,12 +16,13 @@
     s1_h: "Every dot is one listing for sale on Etsy",
     s1_s: "{k} search terms, one row each, cheapest at the back. Price per listing in US$ at ECB rates of {fx}.",
     s2_h: "Same search, very different prices",
-    s2_s: "Each curve shows how a search term's listings spread over prices. In the middle term, the 90th percentile price is {x} the 10th. The dashed line joins the medians.",
+    s2_s: "Each curve shows how a search term's listings spread over prices. Across the {k} search terms, the median spread is {x}: the 90th percentile price over the 10th. The dashed line joins the medians.",
     s3_h: "From {t1} apart for {a} to {t2} apart for {b}",
-    s3_s: "Prices N× apart: the 90th over the 10th percentile. A wide spread often means Etsy returns mixed goods under one search term.",
+    s3_s: "Prices N× apart: the 90th percentile price over the 10th, after dropping the cheapest and dearest 1%. A wide spread often means Etsy returns mixed goods under one search term.",
     s4_h: "Sellers from {c} ask less than sellers elsewhere in {x} of {y} search terms",
     s4_s: "Dark: listings from {c}. Light: the rest of the world. Arrows run from the rest of the world's median to {c}'s median, with the gap in percent. A term needs at least {d} listings from {c} for an arrow and {r} for a curve.",
     s5_h: "Explore: what sellers from {c} list, and at what price",
+    s5_sf: "The picture shows {c}'s top search terms by listings: dark curves for {c}, light for the rest of the world, arrows from the rest's median to {c}'s.",
     s5_s: "Rows are {c}'s top search terms by {by}; number one at the back. Drag to turn, use + and −, double-click to reset. Point at a ridge for details; click it to open the term below.",
     big_of: "{x} of {y}", by_n: "listings", by_p: "median price",
     vn_why: "Vietnam is not the default: it has {n} priced listings so far, too few for most search terms; the count grows as the daily panel grows.",
@@ -40,12 +41,13 @@
     s1_h: "Mỗi chấm là một tin đăng bán hàng trên Etsy",
     s1_s: "{k} từ khóa tìm kiếm, mỗi từ một hàng, rẻ nhất ở phía sau. Giá mỗi tin đăng tính bằng US$ theo tỷ giá ECB ngày {fx}.",
     s2_h: "Cùng một từ khóa, giá rất khác nhau",
-    s2_s: "Mỗi đường cong cho thấy tin đăng của một từ khóa trải ra trên các mức giá. Ở từ khóa nằm giữa, giá phân vị 90 bằng {x} giá phân vị 10. Đường đứt nét nối các trung vị.",
+    s2_s: "Mỗi đường cong cho thấy tin đăng của một từ khóa trải ra trên các mức giá. Trên {k} từ khóa, độ phân tán trung vị là {x}: giá phân vị 90 chia giá phân vị 10. Đường đứt nét nối các trung vị.",
     s3_h: "Từ chênh {t1} ở {a} đến chênh {t2} ở {b}",
-    s3_s: "Giá chênh N lần: phân vị 90 chia phân vị 10. Độ phân tán rộng thường là do Etsy trả về nhiều loại hàng dưới cùng một từ khóa.",
+    s3_s: "Giá chênh N lần: giá phân vị 90 chia giá phân vị 10, sau khi bỏ 1% rẻ nhất và 1% đắt nhất. Độ phân tán rộng thường là do Etsy trả về nhiều loại hàng dưới cùng một từ khóa.",
     s4_h: "Người bán từ {c} chào giá thấp hơn người bán nơi khác ở {x} trên {y} từ khóa",
     s4_s: "Màu đậm: tin đăng từ {c}. Màu nhạt: phần còn lại của thế giới. Mũi tên đi từ trung vị của phần còn lại của thế giới đến trung vị của {c}, kèm mức chênh theo phần trăm. Một từ khóa cần ít nhất {d} tin đăng từ {c} để có mũi tên và {r} để có đường cong.",
     s5_h: "Khám phá: người bán từ {c} đăng gì, với giá nào",
+    s5_sf: "Hình cho thấy các từ khóa hàng đầu của {c} theo số tin đăng: đường đậm cho {c}, đường nhạt cho phần còn lại của thế giới, mũi tên từ trung vị phần còn lại đến trung vị của {c}.",
     s5_s: "Các hàng là những từ khóa hàng đầu của {c} theo {by}; số một ở phía sau. Kéo để xoay, dùng + và −, bấm đúp để đặt lại. Rê chuột lên một sườn để xem chi tiết; bấm vào để mở từ khóa đó ở bên dưới.",
     big_of: "{x} trên {y}", by_n: "số tin đăng", by_p: "giá trung vị",
     vn_why: "Việt Nam không là nước mặc định: hiện mới có {n} tin đăng có giá, quá ít với phần lớn từ khóa; con số này sẽ tăng khi bảng theo ngày dài thêm.",
@@ -88,11 +90,11 @@
     var fxd = new Date(fx + "T12:00:00Z").toLocaleDateString(E.vi() ? "vi-VN" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
     switch (step) {
       case 1: return [E.nf(h.n), E.t("s1_h"), E.t("s1_s", { k: E.nf(nT), fx: fxd })];
-      case 2: return [E.times(h.median_spread), E.t("s2_h"), E.t("s2_s", { x: E.times(h.median_spread) })];
+      case 2: return [E.times(h.median_spread), E.t("s2_h"), E.t("s2_s", { x: E.times(h.median_spread), k: E.nf(nT) })];
       case 3: return [E.times(sub === "a" ? h.tight_spread : h.wide_spread), E.t("s3_h", { t1: E.times(h.tight_spread), a: E.tlabel(tt), t2: E.times(h.wide_spread), b: E.tlabel(tw) }), E.t("s3_s")];
       case 4: return [E.t("big_of", { x: E.nf(C.below), y: E.nf(C.terms_10) }), E.t("s4_h", { c: cn, x: E.nf(C.below), y: E.nf(C.terms_10) }),
         E.t("s4_s", { c: cn, d: E.nf(M.thresholds.dot_n), r: E.nf(M.thresholds.ridge_n) })];
-      default: return [E.nf(C.n), E.t("s5_h", { c: cn }), E.t("s5_s", { c: cn, by: E.t(E.st.rk === "p" ? "by_p" : "by_n") })];
+      default: return [E.nf(C.n), E.t("s5_h", { c: cn }), E.t(note ? "s5_sf" : "s5_s", { c: cn, by: E.t(E.st.rk === "p" ? "by_p" : "by_n") })];
     }
   }
   function text() {
@@ -209,7 +211,7 @@
     ctl.appendChild(r2);
     ctl.appendChild(E.el("p", "ec-vnwhy", E.t("vn_why", { n: E.nf(E.ridges.countries.VN.n) })));
   }
-  ["c", "rk", "top"].forEach(function (k) { E.on(k, function () { controls(); text(); if (step >= 4) apply(); }); });
+  ["c", "rk", "top"].forEach(function (k) { E.on(k, function () { controls(); text(); if (step >= 4) apply(); drawFlat(); }); });
 
   // ---------------------------------------------------------------- overlay: axis, row labels, leaders, gaps
   function lab(ctx, s, x, y, al, colr, wt) {
@@ -348,7 +350,7 @@
     var p = E.el("p", null, E.t("nogl")), b = E.el("button", "se-btn ec-retry", E.t("retry")); b.type = "button";
     b.addEventListener("click", start); note.appendChild(p); note.appendChild(b); stage.appendChild(note);
     flat = E.el("div", "ec-flat"); stage.appendChild(flat);
-    if (E.flat) E.flat(flat, M.default_country, 8);
+    drawFlat();
     setTimeout(start, 1500);
   }
   document.addEventListener("visibilitychange", function () { if (!document.hidden && note) start(); });
@@ -368,7 +370,9 @@
       apply(E.reduced());
     }).catch(function (e) { busy = false; E.warn(e); noGL(); });
   }
-  E.onLang(function () { nav(); if (M) { controls(); text(); } if (S) S.dirty(); if (note) { note.querySelector("p").textContent = E.t("nogl"); note.querySelector("button").textContent = E.t("retry"); } if (flat && E.flat) E.flat(flat, M.default_country, 8); });
+  E.onLang(function () { nav(); if (M) { controls(); text(); } if (S) S.dirty(); if (note) { note.querySelector("p").textContent = E.t("nogl"); note.querySelector("button").textContent = E.t("retry"); } drawFlat(); });
+  function drawFlat() { if (flat && E.flat) E.flat(flat, E.st.c, E.phone() ? 5 : 8); }
+  E.onWidth(stage, drawFlat);
 
   E.core().then(function () {
     M = E.meta; T = E.terms; nT = T.length;

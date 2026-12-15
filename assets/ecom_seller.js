@@ -282,7 +282,7 @@
     EC.hover(g, function (a) { return { h: EC.tlabel(a.t), rows: [[EC.t("s4_rho"), EC.nf(a.rho, 2)], [EC.t("s4_n"), EC.nf(a.n)]], m: [EC.t("s4_click")] }; });
     g.on("click", function (_, a) { EC.set("term", a.t.id); });
     var neg = list.filter(function (a) { return a.rho < 0; }).length, mine = list.filter(function (a) { return a.t.id === cur.id; })[0];
-    var take = D.median_rho == null ? "" : EC.t("s4_take", { rho: EC.nf(D.median_rho, 2), k: EC.nf(D.n_negative), m: EC.nf(list.length) });
+    var take = D.median_rho == null ? "" : EC.t("s4_take", { rho: EC.nf(D.median_rho, 2), k: EC.nf(neg), m: EC.nf(list.length) });
     if (take && mine) take += EC.t("s4_take2", { term: EC.tlabel(cur), r: EC.nf(mine.rho, 2) });
     return { take: take, note: EC.t("s4_note") };
   }

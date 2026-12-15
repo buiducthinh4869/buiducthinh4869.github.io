@@ -50,22 +50,22 @@ SI,Slovenia,Slovenia,14,11,34.8428,0.382
 BR,Brazil,Brasil,12,6,22.08,0.1035
 IE,Ireland,Cộng hòa Ireland,11,7,5.377,0.1073
 HR,Croatia,Croatia,10,6,42.9352,0.5594
-DK,Denmark,Đan Mạch,8,6,33.5494,0.3018
-GE,Georgia,Gruzia,8,5,134.5,0.5119
-PE,Peru,Peru,7,6,41.41,0.4782
-RS,Serbia,Serbia,7,7,19.9,0.7169
-SK,Slovakia,Slovakia,5,3,45.1666,0.0806
-GT,Guatemala,Guatemala,4,1,266.2968,0.3175
-KE,Kenya,Kenya,4,2,60.0,0.3882
-EG,Egypt,Ai Cập,3,3,19.99,0.1154
-KZ,Kazakhstan,Kazakhstan,3,2,32.8,0.0503
-MD,Moldova,Moldova,2,2,35.4053,0.2816
-PR,Puerto Rico,Puerto Rico,2,1,40.0,0.9873
-AN,AN,AN,1,1,37.6389,0.5892
-GU,Guam,Guam,1,1,5.99,0.9749
-ML,Mali,Mali,1,1,31.9823,0.8478
-MT,Malta,Malta,1,1,16.1309,0.792
-NG,Nigeria,Nigeria,1,1,160.0,0.0522
-NI,Nicaragua,Nicaragua,1,1,9.09,0.1571
-RU,Russia,Nga,1,1,15.99,0.4181
-VE,Venezuela,Venezuela,1,1,179.0,0.2338
+DK,Denmark,Đan Mạch,8,6,,
+GE,Georgia,Gruzia,8,5,,
+PE,Peru,Peru,7,6,,
+RS,Serbia,Serbia,7,7,,
+SK,Slovakia,Slovakia,5,3,,
+GT,Guatemala,Guatemala,4,1,,
+KE,Kenya,Kenya,4,2,,
+EG,Egypt,Ai Cập,3,3,,
+KZ,Kazakhstan,Kazakhstan,3,2,,
+MD,Moldova,Moldova,2,2,,
+PR,Puerto Rico,Puerto Rico,2,1,,
+AN,Netherlands Antilles,Antille thuộc Hà Lan,1,1,,
+GU,Guam,Guam,1,1,,
+ML,Mali,Mali,1,1,,
+MT,Malta,Malta,1,1,,
+NG,Nigeria,Nigeria,1,1,,
+NI,Nicaragua,Nicaragua,1,1,,
+RU,Russia,Nga,1,1,,
+VE,Venezuela,Venezuela,1,1,,

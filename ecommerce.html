@@ -13,7 +13,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css?v=20261215e3">
 <link rel="stylesheet" href="assets/atlas_toc.css?v=20261215d">
-<link rel="stylesheet" href="assets/ecom_overview.css?v=20261215e3">
+<link rel="stylesheet" href="assets/ecom_overview.css?v=20261215e4">
 </head>
 <body class="atlas-page ecom-page ecom-overview">
 <header class="site-header">
@@ -75,7 +75,7 @@
           <span class="ov-toch"><span data-l="en">Etsy</span><span data-l="vi" lang="vi">Etsy</span></span>
           <span class="ov-tocd"><span data-l="en">One common search for one-off and handmade goods: prices by search term and seller country, search placement, shops and reviews.</span><span data-l="vi" lang="vi">Một ô tìm kiếm chung cho hàng độc bản và thủ công: giá theo từ khóa và nước người bán, vị trí tìm kiếm, cửa hàng và đánh giá.</span></span>
           <span class="ov-tocbig"><span data-ecv="chapters.etsy.median_spread" data-fmt="times"></span></span>
-          <span class="ov-toccap"><span data-l="en">median spread of prices within a search term <span data-num-ok>(90th ÷ 10th percentile)</span></span><span data-l="vi" lang="vi">độ phân tán giá trung vị trong một từ khóa <span data-num-ok>(phân vị 90 ÷ phân vị 10)</span></span></span>
+          <span class="ov-toccap"><span data-l="en">median spread of prices within a search term <span data-num-ok>(90th ÷ 10th percentile)</span>, over the Etsy chapter's <span data-ecv="chapters.etsy.terms" data-fmt="int"></span> search terms</span><span data-l="vi" lang="vi">độ phân tán giá trung vị trong một từ khóa <span data-num-ok>(phân vị 90 ÷ phân vị 10)</span>, qua <span data-ecv="chapters.etsy.terms" data-fmt="int"></span> từ khóa của chương Etsy</span></span>
           <span class="ov-tocgo"><span data-l="en">Open chapter →</span><span data-l="vi" lang="vi">Mở chương →</span></span>
         </span>
         <span class="ov-tocimg"><img class="ov-thl" src="assets/ecom_thumbs/etsy_light.webp?v=20261215e2" width="320" height="200" alt="" loading="lazy"><img class="ov-thd" src="assets/ecom_thumbs/etsy_dark.webp?v=20261215e2" width="320" height="200" alt="" loading="lazy"></span>
@@ -110,7 +110,7 @@
   <section class="at-sec ec-sec" id="ov-o1" aria-labelledby="h-ov-o1">
     <div class="at-head">
       <h2 id="h-ov-o1"><span data-l="en">How wide do prices spread within one search?</span><span data-l="vi" lang="vi">Giá trải rộng đến đâu trong một tìm kiếm?</span></h2>
-      <p class="at-how"><span data-l="en">The spread of a search term on a platform is the price at the <span data-num-ok>90th</span> percentile divided by the price at the <span data-num-ok>10th</span>, among the items the search returns that match the term. First one term on all five platforms, then every term at once, platform by platform.</span><span data-l="vi" lang="vi">Độ phân tán của một từ khóa trên một nền tảng là giá ở phân vị <span data-num-ok>90</span> chia cho giá ở phân vị <span data-num-ok>10</span>, trong các sản phẩm tìm kiếm trả về khớp với từ khóa. Trước hết là một từ khóa trên cả năm nền tảng, rồi mọi từ khóa cùng lúc, theo từng nền tảng.</span></p>
+      <p class="at-how"><span data-l="en">The spread of a search term on a platform is the price at the <span data-num-ok>90th</span> percentile divided by the price at the <span data-num-ok>10th</span>, among the items the search returns that match the term. First one term on all five platforms, then every term at once, platform by platform. This section uses the <span data-ecv="slots_ok" data-fmt="int"></span> search terms shared by the five platforms and the overview's thresholds, so its numbers can differ from a chapter's headline, which uses that chapter's own terms and rules.</span><span data-l="vi" lang="vi">Độ phân tán của một từ khóa trên một nền tảng là giá ở phân vị <span data-num-ok>90</span> chia cho giá ở phân vị <span data-num-ok>10</span>, trong các sản phẩm tìm kiếm trả về khớp với từ khóa. Trước hết là một từ khóa trên cả năm nền tảng, rồi mọi từ khóa cùng lúc, theo từng nền tảng. Phần này dùng <span data-ecv="slots_ok" data-fmt="int"></span> từ khóa chung của năm nền tảng và các ngưỡng của trang tổng quan, nên số liệu có thể khác con số chính của một chương, vốn dùng từ khóa và quy tắc riêng của chương đó.</span></p>
     </div>
     <p class="ov-take" data-ov-take="o1" hidden></p>
     <p class="ov-cav" data-ov-take="o1c" hidden></p>
@@ -150,7 +150,6 @@
     <p class="ov-take" data-ov-take="o4" hidden></p>
     <p class="ov-take" data-ov-take="o4b" hidden></p>
     <div class="ov-fig ov-endfig" data-ov="o4"></div>
-    <p class="ov-cav" data-ov-take="o4c" hidden></p>
   </section>
 
   <section class="at-sec ec-sec" id="ov-o5" aria-labelledby="h-ov-o5">
@@ -203,19 +202,19 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="assets/ecom_core.js?v=20261215e3" defer></script>
 <script src="assets/ecom_shopify_core.js?v=20261215e2" defer></script>
-<script src="assets/ecom_shopify_scene.js?v=20261215e2" defer></script>
-<script src="assets/ecom_etsy_hero_scene.js?v=20261215e2" defer></script>
-<script src="assets/ecom_amazon_scene.js?v=20261215e2" defer></script>
+<script src="assets/ecom_shopify_scene.js?v=20261215e4" defer></script>
+<script src="assets/ecom_etsy_hero_scene.js?v=20261215e4" defer></script>
+<script src="assets/ecom_amazon_scene.js?v=20261215e4" defer></script>
 <script src="assets/ecom_vn_pal.js?v=20261215e2" defer></script>
-<script src="assets/ecom_vn_scene.js?v=20261215e2" defer></script>
+<script src="assets/ecom_vn_scene.js?v=20261215e4" defer></script>
 <script src="assets/ecom_ov_floor.js?v=20261215e2" defer></script>
-<script src="assets/ecom_ov_win.js?v=20261215e2" defer></script>
+<script src="assets/ecom_ov_win.js?v=20261215e4" defer></script>
 <script src="assets/ecom_ov_flat.js?v=20261215e2" defer></script>
-<script src="assets/ecom_ov_hero.js?v=20261215e2" defer></script>
+<script src="assets/ecom_ov_hero.js?v=20261215e4" defer></script>
 <script src="assets/ecom_ov_sec1c.js?v=20261215e2" defer></script>
-<script src="assets/ecom_ov_sec1.js?v=20261215e2" defer></script>
+<script src="assets/ecom_ov_sec1.js?v=20261215e4" defer></script>
 <script src="assets/ecom_ov_sec2.js?v=20261215e2" defer></script>
 <script src="assets/ecom_ov_end3d.js?v=20261215e2" defer></script>
-<script src="assets/ecom_ov_end.js?v=20261215e2" defer></script>
+<script src="assets/ecom_ov_end.js?v=20261215e4" defer></script>
 </body>
 </html>

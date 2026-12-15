@@ -14,7 +14,7 @@
   E.add({
     st_1: "Five platforms", st_7: "One floor", st_8: "Explore",
     s0_head: "Five platforms, one question", s0_sub: "Every window runs a small live version of one chapter's opening figure. Click a window, or its button, to open that chapter; choose a step above, or press Play.",
-    items_label: "items priced on the five platforms in this atlas",
+    items_label: "items matching the {k} search terms",
     fold_head: "Same search, five platforms",
     fold_sub: "“{t}”: the widest spread ({w}) is {x} as wide as the narrowest ({n}). Each dot is one item; curves show where prices bunch.",
     ex_head: "Pick a search term", ex_sub: "Hover a row for its numbers; click a row to open that platform's chapter at this term. Drag to turn the floor.",
@@ -28,7 +28,7 @@
   }, {
     st_1: "Năm nền tảng", st_7: "Một mặt sàn", st_8: "Khám phá",
     s0_head: "Năm nền tảng, một câu hỏi", s0_sub: "Mỗi ô chạy một bản nhỏ, sống động của hình mở đầu một chương. Bấm vào ô, hoặc nút của ô, để mở chương đó; chọn một bước ở trên, hoặc bấm Chạy.",
-    items_label: "sản phẩm có giá trên năm nền tảng trong bản đồ này",
+    items_label: "sản phẩm khớp với {k} từ khóa",
     fold_head: "Cùng một tìm kiếm, năm nền tảng",
     fold_sub: "“{t}”: độ phân tán rộng nhất ({w}) bằng {x} độ phân tán hẹp nhất ({n}). Mỗi chấm là một sản phẩm; đường cong cho thấy giá tụ ở đâu.",
     ex_head: "Chọn một từ khóa", ex_sub: "Rê chuột lên một hàng để xem số liệu; bấm để mở chương của nền tảng đó ở từ khóa này. Kéo để xoay mặt sàn.",
@@ -70,7 +70,7 @@
   // ------------------------------------------------------------------ text above the stage
   function texts() {
     var big = "", head = "", sub = "";
-    if (step === 1) { big = E.int(meta.total_items); head = E.t("s0_head"); sub = E.t("items_label") + ". " + E.t("s0_sub"); }
+    if (step === 1) { big = E.int(meta.total_items); head = E.t("s0_head"); sub = E.t("items_label", { k: E.int(hero.slots.length) }) + ". " + E.t("s0_sub"); }
     else if (step <= 6) {
       var k = plats()[step - 2].k, h = E.ovHeadline(meta, k);
       head = h.big + " " + h.sentence; sub = h.rows.map(function (r) { return r[0] + ": " + r[1]; }).join(" · ");
@@ -294,7 +294,7 @@
         if (!m) return;
         if (!due) { any = true; return; }
         var ww = Math.round(r.w), hh = Math.round(r.h);
-        if (m._w !== ww || m._h !== hh) { m.resize(ww, hh); m._w = ww; m._h = hh; w.force = true; }
+        if (m._w !== ww || m._h !== hh) { m.resize(ww, hh); m._w = ww; m._h = hh; w.force = true; try { E.ovFit(THREE, m, ww, hh); } catch (e) { E.warn(e); } }
         var need = E.reduced() ? (w.force ? true : false) : m.tick(w.acc, tSec); w.acc = 0;
         if (need === false && !full && !w.force) return;
         w.force = false; if (need !== false && !E.reduced()) any = true;

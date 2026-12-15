@@ -20,6 +20,8 @@
     sp_b_h: "Typical spread by platform", sp_b_how: "Each row summarises one platform's spreads over the search terms it has enough items for: the box runs from the 25th to the 75th percentile of those spreads, the thick mark is their median, each faint dot is one term.",
     sp_b_axis: "spread: 90th-percentile price ÷ 10th-percentile price (log scale)", sp_b_terms: "{n} terms",
     sp_take: "Across {k} search terms, the median spread is {list}. {order}",
+    sp_rules: "Every spread in this section uses the {k} search terms shared by the five platforms and the overview's rule of at least {n} items per platform and term.",
+    sp_cmp: " The {p} chapter's headline ({c}) is computed over its own {t} search terms with that chapter's rules, so it differs from the {v} here.",
     sp_yes: "The medians narrow steadily along the design order, from {a} to {b}.",
     sp_no: "The medians do not narrow along the design order: {low} is the narrowest ({lv}), and the median rises again from {r1} ({v1}) to {r2} ({v2}).",
     sp_no2: " {top} has the widest median ({tv}).",
@@ -34,6 +36,8 @@
     sp_b_h: "Độ phân tán điển hình theo nền tảng", sp_b_how: "Mỗi hàng tóm tắt độ phân tán của một nền tảng qua các từ khóa có đủ sản phẩm: hộp chạy từ phân vị 25 tới phân vị 75 của các độ phân tán đó, vạch đậm là trung vị, mỗi chấm mờ là một từ khóa.",
     sp_b_axis: "độ phân tán: giá phân vị 90 ÷ giá phân vị 10 (thang log)", sp_b_terms: "{n} từ khóa",
     sp_take: "Qua {k} từ khóa, độ phân tán trung vị là {list}. {order}",
+    sp_rules: "Mọi độ phân tán trong phần này dùng {k} từ khóa chung của năm nền tảng và quy tắc của trang tổng quan: ít nhất {n} sản phẩm cho mỗi nền tảng và từ khóa.",
+    sp_cmp: " Con số chính của chương {p} ({c}) được tính trên {t} từ khóa riêng của chương đó theo quy tắc của chương, nên khác với {v} ở đây.",
     sp_yes: "Các trung vị hẹp dần theo thứ tự thiết kế, từ {a} tới {b}.",
     sp_no: "Các trung vị không hẹp dần theo thứ tự thiết kế: {low} hẹp nhất ({lv}), rồi trung vị tăng lại từ {r1} ({v1}) lên {r2} ({v2}).",
     sp_no2: " {top} có trung vị rộng nhất ({tv}).",
@@ -158,7 +162,13 @@
       order = E.t("sp_no", { low: E.pname(P[lo]), lv: E.times(m[lo]), r1: E.pname(P[r]), v1: E.times(m[r]), r2: E.pname(P[Math.min(P.length - 1, r + 1)]), v2: E.times(m[Math.min(P.length - 1, r + 1)]) }) +
         E.t("sp_no2", { top: E.pname(P[hiI]), tv: E.times(m[hiI]) });
     }
-    return E.t("sp_take", { k: E.int(D.meta.slots_ok), list: list, order: order });
+    // chapters whose own headline is a median spread (Etsy): say why it differs from the number here
+    var cmp = "", ch = D.meta.chapters || {};
+    P.forEach(function (k, i) {
+      var c = ch[k] || {}, v = c.median_spread;
+      if (typeof v === "number" && E.times(v) !== E.times(m[i])) cmp += E.t("sp_cmp", { p: E.pname(k), c: E.times(v), t: c.terms != null ? E.int(c.terms) : "", v: E.times(m[i]) });
+    });
+    return E.t("sp_take", { k: E.int(D.meta.slots_ok), list: list, order: order }) + cmp;
   }
 
   function draw() {
@@ -174,7 +184,7 @@
     host.appendChild(key);
     var a = el("div", "sp-a"); host.appendChild(a); partA(a);
     host.appendChild(el("h3", "ov-h3 sp-h", E.t("sp_b_h")));
-    host.appendChild(el("p", "sp-how", E.t("sp_b_how")));
+    host.appendChild(el("p", "sp-how", E.t("sp_b_how") + " " + E.t("sp_rules", { k: E.int(D.meta.slots_ok), n: E.int(D.meta.thresholds.n_cell) })));
     var b = el("div", "sp-b"); host.appendChild(b); var ts = partB(b);
     take("o1", takeText(ts)); take("o1c", E.t("sp_cav"));
     var c = el("div", "sp-c"); host.appendChild(c);

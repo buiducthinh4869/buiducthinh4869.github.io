@@ -52,7 +52,7 @@
     // ---------------------------------------------------------------- scene, state
     var scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(FOV, 1.6, 0.1, 300);
     var vw = 600, vh = 400, bright = 1, step = 0, mode = "term", plat = mini ? PLS[0] : "both", hl = null, hov = null, lifted = null;
-    var st = { morph: 0, solid: 0, ghost: 0, split: 0, wt: 0, arrow: 0, med: 0, yaw: -0.58, pitch: 0.5, dist: 34, tx: 0, ty: 0.6, tz: 0 };
+    var st = { morph: 0, solid: 0, ghost: 0, split: 0, wt: 0, arrow: 0, med: 0, rise: 1, yaw: -0.58, pitch: 0.5, dist: 34, tx: 0, ty: 0.6, tz: 0 };
     // few (chapter hero, both the default; Thinh, 2026-12-16: 33 rows at once were too dense): only every FEW-th term in the order
     // of the Tiki median, plus the chosen term, with rows further apart; setFew(false) brings back all 33
     var few = !mini && opts.few !== false, FEW = 3;
@@ -227,7 +227,7 @@
       var vis = o.a > 0.01;
       o.g.visible = vis; if (!vis) return;
       o.g.position.set(0, o.lift, 0);
-      var T = TH[theme], pal = palette(theme)[o.r], z = o.z, br = (0.35 + 0.65 * bright), A = o.a * br, hs = o.hs;
+      var T = TH[theme], pal = palette(theme)[o.r], z = o.z, br = (0.35 + 0.65 * bright), A = o.a * br, hs = o.hs * (o.up = upOf(o));
       if (o.base) o.base.visible = plat !== "both" || o.p === "tiki";
       var neutral = (mode === "kind" || mode === "org") && o.p === "lazada";
       if (neutral) A *= 0.4;   // Lazada has no seller type or origin: context only, faded
@@ -303,7 +303,8 @@
         }
       }
     }
-    var S = {};
+    var S = {}, lights = null, lt = 0, lon = true;
+    function upOf(o) { var u = cl(st.rise * 2.2 - o.r / (NR - 1) * 1.2, 0, 1); return 1 - Math.pow(1 - u, 3); }   // entrance: rows grow from the floor, front to back
     function apply(now) {
       if (Math.abs(ext.z0 - extT.z0) > 1e-3 || Math.abs(ext.z1 - extT.z1) > 1e-3) { ext.z0 = extT.z0; ext.z1 = extT.z1; }
       var T = TH[theme];
@@ -312,6 +313,7 @@
       arrowM.color.set(T.ink); arrowM.opacity = st.arrow * bright;
       scene.background = C3(T.bg);
       cells.forEach(function (o) { updateCell(o, now); });
+      if (lights) lights.sync();
       place();
     }
 
@@ -469,8 +471,17 @@
       });
       if (Math.abs(ext.z0 - extT.z0) > 1e-3 || Math.abs(ext.z1 - extT.z1) > 1e-3) { ext.z0 += (extT.z0 - ext.z0) * kk; ext.z1 += (extT.z1 - ext.z1) * kk; need = true; }
       if (need) apply(t);
+      if (lights && lon && !E.reduced()) { lt += dt; lights.time(lt); }
       return need;
     }
+    function setPoints(p) {   // chapter hero: the lights (ecom_vn_lights.js); S.alive = a frame is wanted although no ridge moves
+      if (lights || mini || !V.lights) return;
+      lights = V.lights(THREE, { cells: cells, byKey: byKey, G: G, X: X, st: st, palette: palette, HS: HS, CAP: CAP,
+        get: function () { return { theme: theme, mode: mode, bright: bright, few: few, phone: vw < 600, dpr: Math.min(2.5, window.devicePixelRatio || 1) }; } });
+      lights.load(p); lights.tails(!E.reduced()); root.add(lights.obj); dirty = true;
+    }
+    function setLights(b) { lon = !!b; if (lights) lights.obj.visible = lon; dirty = true; }
+    function enter() { if (E.reduced()) return; st.rise = 0; to({ rise: 1 }, 1900, 100, function (u) { return u; }); }
 
     // ---------------------------------------------------------------- steps and controls (hero)
     function setStep(k, now) {
@@ -507,12 +518,12 @@
       dirty = true; apply();
     }
     S.fitView = function (ms) { var hm = home(); S.homeCam = hm; moved = false; to(hm, ms || 0); };
-    function dispose() { geos.forEach(function (g) { g.dispose(); }); mats.forEach(function (m) { m.dispose(); }); cells.forEach(function (o) { if (o.stk) { o.stk.geometry.dispose(); o.stk.material.dispose(); } }); scene.clear(); }
+    function dispose() { if (lights) lights.dispose(); geos.forEach(function (g) { g.dispose(); }); mats.forEach(function (m) { m.dispose(); }); cells.forEach(function (o) { if (o.stk) { o.stk.geometry.dispose(); o.stk.material.dispose(); } }); scene.clear(); }
     function cellOf(p, s) { return byKey[p + s] || null; }
     var api = {
       scene: scene, camera: camera, resize: resize, tick: tick, setStep: setStep, setBright: function (b) { bright = cl(+b, 0, 1); dirty = true; apply(); },
       pick: pickAt, setTheme: setTheme, bg: function () { return TH[theme].bg; }, labels: labels, dispose: dispose,
-      setPlat: setPlat, setColour: setColour, setFew: setFew, nShown: function () { return few ? order.filter(function (s, r) { return r % FEW === 0 || s === hl; }).length : order.length; }, setHL: setHL, setHover: setHover, view: view, home: function () { return home(); }, project: project, hit: hit, cell: cellOf,
+      setPlat: setPlat, setColour: setColour, setPoints: setPoints, setLights: setLights, enter: enter, get alive() { return !!lights && lon && !E.reduced(); }, setFew: setFew, nShown: function () { return few ? order.filter(function (s, r) { return r % FEW === 0 || s === hl; }).length : order.length; }, setHL: setHL, setHover: setHover, view: view, home: function () { return home(); }, project: project, hit: hit, cell: cellOf,
       state: st, order: order, cardOf: function (p, s) { var o = byKey[p + s]; return o ? card(o) : null; }, X: X, dirty: function () { dirty = true; },
       get step() { return step; }, get plat() { return plat; }, get mode() { return mode; }, get theme() { return theme; }, get hl() { return hl; }, get rowsShown() { return S.rowLabels || []; },
       fit: function (ms) { S.fitView(ms); }, midpoint: function () { return extT; }

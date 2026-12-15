@@ -22,6 +22,8 @@
     k_l0: "Price (light shade)", k_l1: "+ Shipping (darker)", k_l2: "+ Import fee: landed total (darkest)", k_hue: "Each group has its own colour",
     k_dot: "Dots: one page each, for groups with 5 to 19 pages", k_arr: "Floor arrow: how far the median moves; the amount sits at the row's right end (darker swatch: shipping, darkest: import fee)",
     k_enc: "Ridge height = how many pages sit at that price; rows run from the cheapest median at the back to the dearest in front.",
+    k_silk1: "One thread = one page (up to 18 per group), standing at its price (the sway is only an effect)", k_silk2: "One thread = one page (up to 18 per group), from its price to price + shipping (the curve is only an effect)", k_silk3: "One thread = one page (up to 18 per group), from its price over price + shipping to the landed total (the curve is only an effect)",
+    fx_on: "Show threads", fx_off: "Hide threads",
     zin: "Zoom in", zout: "Zoom out", reset: "Reset view",
     nogl: "The 3D view is not available here, so this is a flat picture of the same ridges.",
     lost: "The graphics card paused this view. It comes back by itself, or reload the page.", swz: "Ctrl or Cmd + wheel zooms the 3D view."
@@ -39,6 +41,8 @@
     k_l0: "Giá (sắc nhạt)", k_l1: "+ Phí gửi (đậm hơn)", k_l2: "+ Phí nhập khẩu: tổng tới nơi (đậm nhất)", k_hue: "Mỗi nhóm một màu riêng",
     k_dot: "Chấm: mỗi chấm một trang, cho nhóm có 5 đến 19 trang", k_arr: "Mũi tên trên sàn: trung vị dịch bao xa; số tiền ở cuối hàng bên phải (ô đậm hơn: phí gửi, đậm nhất: phí nhập khẩu)",
     k_enc: "Độ cao dải = số trang có giá đó; các hàng đi từ trung vị rẻ nhất ở phía sau đến đắt nhất ở phía trước.",
+    k_silk1: "Mỗi sợi tơ là một trang (tối đa 18 sợi mỗi nhóm), đứng ở mức giá của trang đó (đung đưa chỉ là hiệu ứng)", k_silk2: "Mỗi sợi tơ là một trang (tối đa 18 sợi mỗi nhóm), đi từ giá tới giá + phí gửi (độ cong chỉ là hiệu ứng)", k_silk3: "Mỗi sợi tơ là một trang (tối đa 18 sợi mỗi nhóm), đi từ giá qua giá + phí gửi tới tổng tới nơi (độ cong chỉ là hiệu ứng)",
+    fx_on: "Hiện sợi tơ", fx_off: "Ẩn sợi tơ",
     zin: "Phóng to", zout: "Thu nhỏ", reset: "Đặt lại góc nhìn",
     nogl: "Chưa mở được hình 3D ở đây, nên đây là ảnh phẳng của cùng các dải núi.",
     lost: "Card đồ họa tạm dừng hình này. Hình sẽ tự trở lại, hoặc hãy tải lại trang.", swz: "Ctrl hoặc Cmd + con lăn để phóng to hình 3D."
@@ -47,7 +51,7 @@
   var bar = hero.querySelector(".am-bar"), bigEl = hero.querySelector(".ec-big"), headEl = hero.querySelector(".ec-head"), subEl = hero.querySelector(".ec-sub"),
     ctl = hero.querySelector(".ec-ctl"), stage = hero.querySelector(".ec-stage"), keyEl = hero.querySelector(".ec-key");
   var D, step = 1, S = null, flat = null, THREE = null, renderer = null, raf = 0, last = 0, lost = false, box, glc, lbs, pool = [], hover = -1, down = null, W = 300, H = 300;
-  var st3, st2, tcEl, xcEl, pn, tour, explore, stp, cur = null, frames = [];
+  var st3, st2, tcEl, xcEl, pn, tour, explore, stp, cur = null, frames = [], fx = true, seen = true, fxBtn = null;
 
   function stepOfHash() { var v = +E.hget("hs"); return v >= 1 && v <= 5 ? v : 1; }
   function texts() {
@@ -72,6 +76,10 @@
     var h = A.el("span", "ec-ki"), sw = A.el("span", "ec-sw am-sw am-sw-hue");
     [0, 1, 2, 3, 4, 5, 6, 7].forEach(function (c) { var q = A.el("i"); q.style.background = A.shade(c, 1, T); sw.appendChild(q); });
     h.appendChild(sw); h.appendChild(A.el("span", null, E.t("k_hue"))); keyEl.appendChild(h);
+    if (step <= 3 && S && fx) {
+      var t = A.el("span", "ec-ki"), ts = A.el("span", "ec-sw am-sw am-sw-silk"); ts.style.borderColor = A.PAL[T].ink;
+      t.appendChild(ts); t.appendChild(A.el("span", null, E.t("k_silk" + step))); keyEl.appendChild(t);
+    }
     if (step <= 3) {
       var d = A.el("span", "ec-ki"), dd = A.el("span", "ec-sw am-sw am-sw-dot"); dd.style.background = A.PAL[T].g[1];
       d.appendChild(dd); d.appendChild(A.el("span", null, E.t("k_dot"))); keyEl.appendChild(d);
@@ -89,7 +97,9 @@
     var t0 = performance.now(), dt = last ? Math.min(0.1, (ts - last) / 1000) : 0.016; last = ts;
     var need = S.tick(dt, ts / 1000);
     if (need) { renderer.render(S.scene, S.camera); drawLabels(); frames.push(performance.now() - t0); if (frames.length > 600) frames.shift(); }
-    if (need || S.state.cur.some(function (c, i) { return c !== S.state.tgt[i]; })) raf = requestAnimationFrame(frame); else last = 0;
+    var live = S.alive && seen && !document.hidden;
+    if (!need && live) renderer.render(S.scene, S.camera);
+    if (need || live || S.state.cur.some(function (c, i) { return c !== S.state.tgt[i]; })) raf = requestAnimationFrame(frame); else last = 0;
   }
   function drawLabels() {
     if (!lbs) return;
@@ -166,6 +176,13 @@
       var z = A.el("div", "ec-zoom"), bt = [["+", "zin", function () { zoom(1.25); }], ["−", "zout", function () { zoom(0.8); }], ["↺", "reset", reset]];
       bt.forEach(function (b) { var x = A.el("button", "se-btn", b[0]); x.type = "button"; x.setAttribute("aria-label", E.t(b[1])); x.title = E.t(b[1]); x.addEventListener("click", b[2]); z.appendChild(x); });
       st3.appendChild(z);
+      if (!E.reduced()) {
+        fxBtn = A.el("button", "se-btn am-fx"); fxBtn.type = "button"; fxText();
+        fxBtn.addEventListener("click", function () { fx = !fx; S.setSilk(fx); fxText(); buildKey(); dirty(); }); st3.appendChild(fxBtn);
+      }
+      A.get("cols.json").then(function (c) { if (S) { S.setPages(c); S.setSilk(fx); buildKey(); dirty(); } }).catch(E.warn);
+      if (window.IntersectionObserver) new IntersectionObserver(function (es) { seen = es[es.length - 1].isIntersecting; if (seen) dirty(); }).observe(box);   // only pauses the threads off screen
+      document.addEventListener("visibilitychange", function () { if (!document.hidden) dirty(); });
       pointerSetup();
       glc.addEventListener("webglcontextlost", function (e) { e.preventDefault(); lost = true; showLost(true); });
       glc.addEventListener("webglcontextrestored", function () { lost = false; showLost(false); dirty(); });
@@ -173,6 +190,7 @@
       if (window.ResizeObserver) new ResizeObserver(function () { sizeStage(); }).observe(stage);
     });
   }
+  function fxText() { if (fxBtn) { fxBtn.textContent = E.t(fx ? "fx_off" : "fx_on"); } }
   function showLost(on) {
     var p = stage.querySelector(".ec-lost");
     if (!on) { if (p) p.remove(); return; }
@@ -218,7 +236,7 @@
       stp = E.stepper({ host: bar, scope: hero, cur: step, steps: [1, 2, 3, 4, 5].map(function (k) { return { k: k, label: function () { return E.t("st" + k); } }; }), onGo: function (k) { go(k, true); } });
       E.themeSwitch(stp.el);
       E.onTheme(retheme);
-      E.onLang(function () { texts(); buildKey(); drawLabels(); if (flat) flat.draw(); if (step === 4) tour.redraw(); else if (step === 5) explore.redraw(); });
+      E.onLang(function () { texts(); buildKey(); fxText(); drawLabels(); if (flat) flat.draw(); if (step === 4) tour.redraw(); else if (step === 5) explore.redraw(); });
       E.onWidth(function () { sizeStage(); if (step === 4) tour.redraw(); else if (step === 5) explore.redraw(); });
       E.onHash(function () { var k = stepOfHash(); if (k !== step) { stp.set(k); go(k, false); } });
       if (E.hget("gl") !== "flat" && E.glOK()) startGL().then(function () { go(step, false); }).catch(function (e) { E.warn(e); fallback(); });

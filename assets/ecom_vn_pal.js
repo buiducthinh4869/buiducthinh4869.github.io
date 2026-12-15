@@ -33,7 +33,6 @@
       org: ["#257de0", "#e76624", "#6a4ce2", "#008a17", "#e24d8b", "#b3ada0"] },      // Vietnam, China, Korea, Japan, other country, not shown (grey = context, outside the validated set)
     dark: { bg: "#0b1620", ink: "#f4f1e8", muted: "#9fb0bd", rule: "#22323f", axis: "#5b6b78", floor: "#0f1d29", halo: "rgba(11,22,32,0.92)",
       even: 0.55, odd: 0.69, hi: 0.70, fillT: 0.62, paleT: 0.4, lift: 0.22,   // brighter ridges on the dark stage (Thinh, 2026-12-16)
-     
       ramp: ["#3a4a57", "#1757ac", "#257de0", "#6aabf1", "#b6d5f8"],                 // deeper = lighter on the dark stage
       kind: ["#6f7d88", "#338ced", "#e76624"],
       org: ["#338ced", "#e76624", "#9887ef", "#0aac23", "#e24d8b", "#6f7d88"] }
@@ -54,7 +53,7 @@
   V.termCol = function (theme, r, n) {
     var T = TH[theme] || TH.light, q = RANK[theme === "dark" ? "dark" : "light"][r % 33], h = (30 + 360 * q[0] / 33) % 360, L = q[1];
     var line = V.oklch(L, 0.12, h);
-    var w = theme === "dark" ? V.oklch(0.8, 0.14, h) : V.oklch(Math.max(0.34, L - 0.17), 0.12, h);
+    var w = theme === "dark" ? V.oklch(0.69, 0.12, h) : V.oklch(Math.max(0.34, L - 0.17), 0.12, h);
     if (T.lift) return { line: V.mix(line, "#ffffff", T.lift), fill: V.mix(T.bg, line, T.fillT), pale: V.mix(T.bg, line, T.paleT), w: w, hue: h };
     return { line: line, fill: V.mix(T.bg, line, T.fillT), pale: V.mix(T.bg, line, T.paleT), w: w, hue: h };
   };

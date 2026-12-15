@@ -3,7 +3,7 @@
    3 depth, 4 what sells, 5 explore. Platform switch Tiki | Lazada | Both; light and dark themes (EC.themeSwitch). The scene is
    EC.scenes.vn (ecom_vn_scene.js, the same function the overview window uses); this file makes the renderer, the labels (canvas
    over the stage, device-pixel crisp), gestures, hover card, legend and the 2D fallback (ecom_vn_flat.js). Rows: every third search term at first, "All 33" on request (Thinh, 2026-12-16). Data: meta.json and
-   ridges.json only. Hash: st (2..5), rw (all), pf (tiki | lazada), hl (search term), cb (band | kind | org), th (theme, core).
+   ridges.json, then points.json for the lights (ecom_vn_lights.js). Hash: st (2..5), rw (all), pf (tiki | lazada), hl (search term), cb (band | kind | org), th (theme, core).
    Drag turns the stage, Ctrl or Cmd + wheel zooms, + / - / reset buttons, double-click resets. Wheel scrolls the page. */
 (function () {
   "use strict";
@@ -12,7 +12,7 @@
   var stage = hero.querySelector(".ec-stage"), bigEl = hero.querySelector(".ec-big"), headEl = hero.querySelector(".ec-head"), subEl = hero.querySelector(".ec-sub"),
     ctl = hero.querySelector(".ec-ctl"), tool = hero.querySelector(".ec-tool"), keyEl = hero.querySelector(".ec-key"), host = hero.querySelector(".ec-cardhost");
   var M, RD, S = null, renderer = null, box = null, ov = null, step = 0, plat = "both", mode = "term", hlSlot = null, sel = null, hov = null, stp = null;
-  var themeEl = null, raf = 0, last = 0, flat = null, note = null, busy = false, benchOn = 0, needOv = true, allRows = false, linkEl = null, dragged = false;
+  var themeEl = null, raf = 0, last = 0, flat = null, note = null, busy = false, benchOn = 0, needOv = true, allRows = false, fx = true, seen = true, linkEl = null, dragged = false;
   var MODES = ["term", "band", "kind", "org"], PLN = ["both", "tiki", "lazada"];
   E.vnHero = { get S() { return S; }, get step() { return step; }, get plat() { return plat; } };
   function th() { return E.theme(); }
@@ -51,6 +51,7 @@
     if (m === "band") [4, 0, 1, 2, 3].forEach(function (b) { add(sw("box", T.ramp[b === 4 ? 0 : b + 1]), b === 4 ? E.t("k_none") : V.bandName(b)); });
     if (m === "kind") { [1, 2, 0].forEach(function (j) { add(sw("box", T.kind[j]), E.t("kd" + j)); }); }
     if (m === "org") { for (var o = 0; o < 6; o++) add(sw("box", T.org[o]), E.t("o" + o)); }
+    if (S && fx) add(sw("light", V.mix(pal.line, T.ink, 0.2)), E.t(k === 1 ? "k_fly" : k === 3 ? "k_lsold" : "k_light"));
     if (plat === "both") { add(sw("edge", T.ink), E.t("k_solid")); add(sw("edgeD", T.ink), E.t("k_dash")); if (k === 1) add(sw("arrow", T.ink), E.t("k_tl")); }
     else add(sw("edge", T.ink), E.t(plat === "tiki" ? "k_one_t" : "k_one_l"));
     if ((m === "kind" || m === "org") && plat === "both") add(sw("box", T.axis), E.t("k_note_l"));
@@ -70,6 +71,7 @@
     var row = V.el("div", "ec-crow");
     row.appendChild(seg(E.t("c_plat"), [["tiki", E.pname("tiki")], ["lazada", E.pname("lazada")], ["both", E.t("both")]], plat, setPlat));
     if (S) row.appendChild(seg(E.t("c_rows"), [[false, E.t("rows_few")], [true, E.t("rows_all", { n: E.int(M.slots.length) })]], allRows, setRows));
+    if (S && !E.reduced()) row.appendChild(seg(E.t("c_fx"), [[true, E.t("fx_on")], [false, E.t("fx_off")]], fx, setFx));
     if (step === 4) {
       var w = V.el("div", "ec-seg"), s = V.el("select", "ec-sel ec-vn-sel"); w.appendChild(V.el("span", "ec-seg-l", E.t("c_term")));
       var o0 = V.el("option", null, E.t("all_terms")); o0.value = ""; s.appendChild(o0);
@@ -86,6 +88,7 @@
     controls(); text(); E.hset({ pf: plat === "both" ? null : plat }); needOv = true; wake();
   }
   function setRows(a) { allRows = a; if (S) S.setFew(!a); controls(); text(); E.hset({ rw: a ? "all" : null }); needOv = true; wake(); }
+  function setFx(b) { fx = b; if (S) S.setLights(b); controls(); keyDraw(); wake(); }
   function setSlot(s) { hlSlot = s; sel = s; applyHL(); text(); showLink(); E.hset({ hl: s }); wake(); }
   function setMode(m) {
     mode = m; if (S) { S.setColour(m); plat = S.plat; }
@@ -195,8 +198,9 @@
     if (!S || !renderer) return;
     if (benchOn) { S.view({ yaw: -0.58 + 0.25 * Math.sin(ts / 700) }, 0); S.dirty(); }
     var need = S.tick(dt, ts / 1000);
-    if (need || needOv || benchOn) { renderer.render(S.scene, S.camera); overlay(); }
-    if (need || benchOn) raf = requestAnimationFrame(frame);
+    var live = S.alive && seen && !document.hidden;   // the lights move: draw the stage, not the labels
+    if (need || needOv || benchOn || live) { renderer.render(S.scene, S.camera); if (need || needOv || benchOn) overlay(); }
+    if (need || benchOn || live) raf = requestAnimationFrame(frame);
   }
   function wake() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
   E.vnHero.bench = function (ms) {
@@ -215,7 +219,7 @@
     b.addEventListener("click", start); note.appendChild(p); note.appendChild(b); stage.appendChild(note);
     flat = V.el("div", "ec-flat"); stage.appendChild(flat); drawFlat(); setTimeout(start, 1500);
   }
-  document.addEventListener("visibilitychange", function () { if (!document.hidden && note) start(); });
+  document.addEventListener("visibilitychange", function () { if (document.hidden) return; if (note) start(); else wake(); });
   function size() {
     if (!S || !renderer) return;
     var w = box.clientWidth, h = box.clientHeight, d = pr();
@@ -239,7 +243,9 @@
       gestures(); box.setAttribute("role", "img"); box.setAttribute("aria-label", E.t("fig_alt", { n: M.slots.length }));
       if (window.ResizeObserver) new ResizeObserver(function () { size(); }).observe(box); else E.onWidth(size);
       S.setPlat(plat, 0); plat = S.plat; if (mode !== "term") S.setColour(mode);
-      size(); go(step, true); S.setHL(step === 4 ? hlSlot : null); wake();
+      size(); go(step, true); S.setHL(step === 4 ? hlSlot : null); S.enter(); wake();
+      if (window.IntersectionObserver) new IntersectionObserver(function (es) { seen = es[es.length - 1].isIntersecting; if (seen) wake(); }).observe(box);   // only pauses the lights off screen
+      V.load("points.json").then(function (p) { if (S) { S.setPoints(p); S.setLights(fx); wake(); } }).catch(E.warn);
     }).catch(function (e) { busy = false; E.warn(e); noGL(); });
   }
   E.onLang(function () {

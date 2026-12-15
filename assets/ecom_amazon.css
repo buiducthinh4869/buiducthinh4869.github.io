@@ -138,3 +138,8 @@
 .ecom-amazon .ec-hero.ec-light .ec-playbtn[aria-pressed="true"]:hover:not(:disabled) { color: #faf9f5; }
 .ecom-amazon .ec-hero.am-2d .ec-key { display: none; }
 .am-pn-li[hidden] { display: none; }
+
+/* the silk threads of the hero (ecom_amazon_silk.js) */
+.ecom-amazon .am-sw-silk { width: 24px; height: 9px; background: none; border: 0 solid; border-top-width: 1.5px; border-radius: 50% 50% 0 0; }
+.ecom-amazon .ec-hero .am-fx { position: absolute; left: 1rem; top: 0.4rem; font: 0.75rem/1.4 var(--sans); padding: 0.2rem 0.75rem; border-radius: 999px; background: #13222e; color: #f4f1e8; border: 1px solid #2c3c49; }
+.ecom-amazon .ec-hero.ec-light .am-fx { background: #faf9f5; color: #23272b; border-color: #d3cec2; }

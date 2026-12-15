@@ -69,3 +69,6 @@
 .ecom-vn .vn-wide { max-width: 100%; }
 .ecom-vn .vn-total td { font-weight: 500; }
 .ecom-vn .ec-fig .ec-tab { margin: 0.75rem 0 0; }
+
+/* the lights of the hero (ecom_vn_lights.js) */
+.ec-vn-sw.light { width: 9px; height: 9px; border: 0; border-radius: 50%; background: var(--a); box-shadow: 0 0 5px 1px var(--a); margin: 0 3px; }

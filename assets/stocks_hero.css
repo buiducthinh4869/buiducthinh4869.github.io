@@ -113,3 +113,62 @@
 .sah-pin{position:relative;top:auto;height:min(680px,82vh);height:min(680px,82svh);min-height:460px}
 .sah-steps{display:none!important}
 @media (max-width:599px){.sah-pin{height:auto;min-height:0}.sah-stage{min-height:320px}.sah-text{max-height:none}}
+
+/* v3 (2026-12-15): sector styled buildings, district card, floating labels, play bar */
+.sa-lab{pointer-events:auto;cursor:pointer}
+.sa-lab:not(.sa-lab-sec)::after{content:"";position:absolute;left:-3px;top:100%;width:2px;height:16px;background:var(--lc,var(--hi));opacity:.85}
+.sa-lab-pin{font-weight:500;box-shadow:0 0 0 1px var(--lc,var(--hi))}
+.sa-lab-big{opacity:.92}
+button.sa-lab-sec{font:inherit;font-family:var(--sans);font-size:11px;letter-spacing:.01em;border:0;background:transparent;padding:2px 3px;color:var(--hm);cursor:pointer;text-shadow:0 0 3px var(--hb),0 0 3px var(--hb),0 0 2px var(--hb)}
+button.sa-lab-sec:hover,button.sa-lab-sec:focus-visible{color:var(--hi);text-decoration:underline;outline:none}
+button.sa-lab-sec.sa-lab-on{color:var(--hi);font-weight:500}
+.sah-dcard{position:absolute;left:10px;top:10px;z-index:3;width:min(20rem,58%);max-height:calc(100% - 20px);overflow:auto;box-sizing:border-box;background:var(--hl);border:1px solid var(--hr);padding:.45rem .6rem .5rem;font-family:var(--sans);font-size:.78rem;color:var(--hi)}
+.sah-dcard[hidden]{display:none}
+.sa-hero[data-step="3"] .sah-dcard{top:3.1rem;max-height:calc(100% - 3.6rem)}
+.sah-dc-h{display:flex;align-items:center;gap:.4rem;margin:0 0 .15rem}
+.sah-dc-h i{width:10px;height:10px;flex:none}.sah-dc-h b{font-weight:500;font-size:.86rem}
+.sah-dc-nav{margin-left:auto;display:inline-flex;gap:3px}
+.sah-dc-nav .sah-cb{min-width:30px;min-height:30px;padding:0;font-size:1rem}
+.sah-dc-x{min-height:30px;padding:0 .5rem}
+.sah-dc-m{margin:0 0 .35rem;color:var(--hm);max-width:none}
+.sah-dc-t{display:flex;justify-content:space-between;color:var(--hm);font-size:.72rem;margin:0 0 .15rem;border-bottom:1px solid var(--hr);padding-bottom:.15rem}
+.sah-dc-r{display:grid;grid-template-columns:2.9rem minmax(0,1fr) auto 3.3rem;gap:.35rem;align-items:center;width:100%;text-align:left;font:inherit;font-size:.76rem;color:var(--hi);background:transparent;border:0;border-left:3px solid transparent;padding:.08rem .2rem;min-height:28px;cursor:pointer}
+.sah-dc-r:hover,.sah-dc-r:focus-visible{background:var(--hp);outline:none}
+.sah-dc-r b{font-weight:500}.sah-dc-c{color:var(--hm);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sah-pbar{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .5rem;margin:.4rem 0 0;font-family:var(--sans);font-size:.78rem;color:var(--hi)}
+.sah-pbar[hidden]{display:none}
+.sah-pplay{min-width:5.6rem}
+.sah-pstep{min-width:34px;padding:0;font-size:1rem}
+.sah-pbar>.sah-rng{flex:1 1 10rem;min-width:8rem}
+.sah-pdate{font-variant-numeric:tabular-nums;min-width:5.5rem;font-weight:500}
+.sah-pdate.sah-held,.sah-date.sah-held{color:var(--hm)}
+.sah-pspm{display:inline-flex;align-items:center;gap:.35rem}
+.sah-rspm{width:6.5rem;flex:none}
+.sah-pout{font-variant-numeric:tabular-nums;min-width:2.6rem;color:var(--hm)}
+@media (max-width:599px){
+  .sah-dcard{left:4px;right:4px;width:auto;top:auto;bottom:50px;max-height:48%}
+  .sa-hero[data-step="3"] .sah-dcard{top:auto;max-height:42%}
+  .sah-pbar{gap:.25rem .35rem}.sah-pspm .sah-seg-l{font-size:.7rem}.sah-rspm{width:5rem}
+  .sah-pbar>.sah-rng{flex-basis:100%;order:5}
+}
+@media (pointer:coarse){.sah-dc-r{min-height:44px}.sah-dc-nav .sah-cb,.sah-dc-x,.sah-pstep{min-height:44px;min-width:44px}}
+
+/* v3b: a wide stage, like the housing atlas map; the story text sits under it */
+.sah-pin{height:auto!important;min-height:0!important;overflow:visible;padding:.55rem 0 .6rem;background:transparent}
+.sa-hero{background:var(--hb);padding:0 .8rem .4rem;box-sizing:border-box}
+.sah-grid{display:flex;flex-direction:column;gap:.9rem}
+.sah-main{min-height:0}
+.sah-stage{flex:none;height:min(78vh,800px);height:min(78svh,800px);min-height:420px;border-radius:6px}
+.sah-text{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.2rem 2.4rem;max-height:none!important;overflow:visible;padding:0}
+.sah-text>.sah-h,.sah-text>.sah-s,.sah-text>.sah-sub{grid-column:1}
+.sah-text>.sah-x{grid-column:2;grid-row:1/span 6}
+@media (min-width:1000px){
+  .sa-hero{width:min(100vw - 3rem,1520px);margin-left:calc(50% - min(50vw - 1.5rem,760px));border-radius:8px}
+}
+@media (max-width:899px){
+  .sah-text{grid-template-columns:minmax(0,1fr)}.sah-text>.sah-x{grid-column:1;grid-row:auto}
+  .sah-stage{height:min(66vh,560px);height:min(66svh,560px);min-height:340px}
+  .sah-sub{display:block}
+}
+@media (max-width:599px){.sa-hero{padding:0 .4rem .3rem}.sah-stage{min-height:300px}}
+.sah-date{background:var(--hl);padding:.15rem .45rem;border-radius:4px}

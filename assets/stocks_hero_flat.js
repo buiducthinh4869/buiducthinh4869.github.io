@@ -13,6 +13,7 @@
     impl.resize = function (w, h) { W = w; Hh = h; dpr = Math.min(window.devicePixelRatio || 1, 2); cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.width = w + "px"; cv.style.height = h + "px"; };
     impl.setCols = function (c) { cols = c; };
     impl.setTheme = function () { /* colours are read from H.T at each draw */ };
+    impl.pickSec = function (px, py) { var hit = null; (impl.secPolys || []).forEach(function (o) { if (inside(o[1], px, py)) hit = o[0]; }); return hit; };
     function poly(pts, fill, stroke, sw, alpha) {
       ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
       for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
@@ -56,12 +57,19 @@
       }
       pits.forEach(function (o) { box(o[0]); });
       var g = rect(c, w, h, -H.CW / 2 - 2, -H.CD / 2 - 2, H.CW / 2 + 2, H.CD / 2 + 2, 0);
-      if (!g.some(function (z) { return z[2] <= 1; })) poly(g, T.GR, null, 0, T.GA);
+      if (!g.some(function (z) { return z[2] <= 1; })) poly(g, T.ROAD || T.GR, null, 0, 1);
+      var sp = []; impl.secPolys = sp;
       H.secs.forEach(function (s) {
-        var q = rect(c, w, h, s.cx - s.w / 2 + 0.25, s.cz - s.h / 2 + 0.25, s.cx + s.w / 2 - 0.25, s.cz + s.h / 2 - 0.25, 0.02);
-        if (!q.some(function (z) { return z[2] <= 1; })) poly(q, H.secColor(s.code), null, 0, T.PA);
+        var q = rect(c, w, h, s.cx - s.pw / 2, s.cz - s.ph / 2, s.cx + s.pw / 2, s.cz + s.ph / 2, 0.02);
+        if (!q.some(function (z) { return z[2] <= 1; })) { poly(q, H.secColor(s.code), null, 0, T.PA); sp.push([s.code, q]); }
       });
       order.forEach(function (o) { box(o[0]); });
+      (S.st.s || []).forEach(function (sym) {   // beams for the pinned stocks
+        var j = H.idx[sym]; if (j == null) return;
+        var it = items[j], y0 = Math.max(0, e[j]), a0 = H.proj(c, w, h, it.x, y0, it.z), a1 = H.proj(c, w, h, it.x, y0 + 40, it.z);
+        if (a0[2] <= 1 || a1[2] <= 1) return;
+        ctx.globalAlpha = 0.55; ctx.strokeStyle = S.pinCol(sym); ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(a0[0], a0[1]); ctx.lineTo(a1[0], a1[1]); ctx.stroke(); ctx.globalAlpha = 1;
+      });
       if (st.ring) for (i = 0; i < n; i++) {
         var r = st.ring[i]; if (r == null || isNaN(r)) continue;
         var rad = Math.max(items[i].w, items[i].d) / 2 + 0.5 + Math.min(Math.abs(r), 30) / 30 * 2.8, pts = [], k, ok = true;

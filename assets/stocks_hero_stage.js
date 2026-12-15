@@ -9,8 +9,8 @@
   H.FOV = FOV;
   H.camHome = function (w, h, is2d) {
     var tf = Math.tan(FOV * RAD / 2), asp = Math.max(0.3, w / h), ph = w < 600;
-    var dW = H.CW * (is2d ? 0.54 : 0.62) / (tf * asp), dD = H.CD * (is2d ? 0.54 : 0.78) / tf;
-    return { yaw: is2d ? 0 : -0.42, pitch: is2d ? 89 : (ph ? 52 : 46), dist: Math.max(dW, dD, 60) * (is2d ? 1 : 1.04), tx: 0, tz: 0 };
+    var dW = H.CW * (is2d ? 0.54 : 0.5) / (tf * asp), dD = H.CD * (is2d ? 0.54 : 0.64) / tf;
+    return { yaw: is2d ? 0 : -0.42, pitch: is2d ? 89 : (ph ? 56 : 46), dist: Math.max(dW, dD, 60) * (is2d ? 1 : (ph ? 1.22 : 1.04)), tx: 0, tz: 0 };
   };
   /* project a world point: camera c, canvas w x h; returns [sx, sy, depth] (depth <= 0: behind) */
   H.proj = function (c, w, h, x, y, z) {
@@ -48,10 +48,28 @@
       draw();
       if (live) raf = requestAnimationFrame(frame);
     }
+    st.hv = 0; st.time = 0; st.animOn = false;
     function draw() {
-      for (var i = 0; i < n; i++) st.eff[i] = st.cur[i] * (1 - st.k2) + (st.k2 > 0 ? 0.12 : 0);
+      var ch = false;
+      for (var i = 0; i < n; i++) { var v = st.cur[i] * (1 - st.k2) + (st.k2 > 0 ? 0.12 : 0); if (v !== st.eff[i]) { st.eff[i] = v; ch = true; } }
+      if (ch) st.hv++;
+      if (st.fsec && !st.ct && (st.cam.dist > st.fdist * 2.3 || Math.hypot(st.cam.tx - st.fsec.cx, st.cam.tz - st.fsec.cz) > Math.max(st.fsec.w, st.fsec.h) * 0.9)) st.clearSec();
       impl.render(st); placeLabels();
     }
+    // the life of the city: a frame loop only while the city is on screen, the tab is visible and motion is allowed
+    var vis = true, lraf = 0, lastF = 0;
+    function loop(now) {
+      lraf = 0;
+      if (!(impl.anim && vis && !document.hidden && !S.reduced())) { st.animOn = false; draw(); return; }
+      st.animOn = true; lraf = requestAnimationFrame(loop);
+      if (impl.tier !== "full" && now - lastF < 32) return;
+      lastF = now; st.time = now / 1000; if (!raf) draw();
+    }
+    st.live = function () { if (!lraf) lraf = requestAnimationFrame(loop); };
+    var io = "IntersectionObserver" in window ? new IntersectionObserver(function (es) { vis = es[es.length - 1].isIntersecting; st.live(); }) : null;
+    if (io) io.observe(slot);
+    function onVis() { st.live(); }
+    document.addEventListener("visibilitychange", onVis);
     st.kick = function () { if (!raf) raf = requestAnimationFrame(frame); };
     function start(ms) {
       dur = S.dur(ms); t0 = performance.now();
@@ -76,18 +94,24 @@
       b.pitch = Math.max(8, Math.min(89, b.pitch)); b.dist = Math.max(18, Math.min(420, b.dist));
       st.cf = null; st.ct = b; start(ms == null ? 600 : ms);
     };
-    st.home = function (ms) { st.view(H.camHome(st.w, st.h, st.is2d), ms); };
+    st.home = function (ms) { st.clearSec(); st.view(H.camHome(st.w, st.h, st.is2d), ms); };
     st.set2d = function (on, ms) {
       st.is2d = !!on; st.k2t = on ? 1 : 0;
       var hm = H.camHome(st.w, st.h, st.is2d); st.ct = hm; st.cf = null; start(ms == null ? 700 : ms);
     };
     st.zoom = function (f) { st.view({ dist: (st.ct || st.cam).dist * f }, 220); };
     st.turn = function (dy) { st.view({ yaw: (st.ct || st.cam).yaw + dy }, 220); };
-    st.flyTo = function (i) {
-      var it = H.items[i], sx = it.sx, size = Math.max(sx.w, sx.h);
-      var d = Math.max(34, Math.min(st.cam.dist, size * 1.5 + 22));
-      st.view({ tx: sx.cx, tz: sx.cz, dist: d }, 800);
+    st.flyTo = function (i) { st.flySec(H.items[i].sec, 800); };
+    /* fly to a district and keep it as the focus until the reader leaves it (zooms far out or turns away) */
+    st.flySec = function (code, ms) {
+      var s = H.secBy[code]; if (!s) return;
+      var tf = Math.tan(FOV * RAD / 2), asp = Math.max(0.3, st.w / st.h), sz = Math.max(s.w / asp, s.h) * 0.75 + 6;
+      var d = Math.max(26, Math.min(160, sz / tf * 0.95));
+      st.fsec = s; st.fdist = d;
+      st.view({ tx: s.cx, tz: s.cz, dist: d, pitch: st.is2d ? 89 : 50 }, ms == null ? 900 : ms);
+      if (st.cb.sec) st.cb.sec(code);
     };
+    st.clearSec = function () { if (!st.fsec) return; st.fsec = null; if (st.cb.sec) st.cb.sec(null); };
     st.resize = function () {
       var r = slot.getBoundingClientRect(), w = Math.max(160, Math.round(r.width)), h = Math.max(160, Math.round(r.height));
       if (w === st.w && h === st.h) return;
@@ -101,8 +125,19 @@
     st.setLabels = function (list) {
       st.labs = list; st.labEl.textContent = "";
       list.forEach(function (l) {
-        var e = document.createElement("div"); e.className = "sa-lab" + (l.sec ? " sa-lab-sec" : "") + (l.cls ? " " + l.cls : "");
-        if (l.col) e.style.borderLeftColor = l.col;
+        var e = document.createElement(l.sec ? "button" : "div"); e.className = "sa-lab" + (l.sec ? " sa-lab-sec" : "") + (l.cls ? " " + l.cls : "");
+        if (l.sec) { e.type = "button"; e.addEventListener("click", function (ev) { ev.stopPropagation(); if (st.cb.labSec) st.cb.labSec(l); }); }
+        else {
+          e.addEventListener("pointerenter", function (ev) { if (st.cb.labHover) st.cb.labHover(l, ev); });
+          e.addEventListener("pointerleave", function () { if (st.cb.labLeave) st.cb.labLeave(l); });
+          e.addEventListener("click", function (ev) { if (st.cb.labPick) st.cb.labPick(l, ev); });
+          e.tabIndex = 0; e.setAttribute("role", "button"); e.setAttribute("aria-label", l.text + (l.sub ? " " + l.sub : ""));
+          e.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); if (st.cb.labPick) st.cb.labPick(l, ev); } });
+          e.addEventListener("focus", function () { var r = e.getBoundingClientRect(); if (st.cb.labHover) st.cb.labHover(l, { clientX: r.left + 4, clientY: r.bottom }); });
+          e.addEventListener("blur", function () { if (st.cb.labLeave) st.cb.labLeave(l); });
+        }
+        if (l.col) { e.style.borderLeftColor = l.col; e.style.setProperty("--lc", l.col); }
+        if (l.sec) e.setAttribute("aria-label", S.t("d_fly", { s: l.text }));
         var b = document.createElement("b"); b.textContent = l.text; e.appendChild(b);
         if (l.sub) { var sp = document.createElement("span"); sp.textContent = l.sub; e.appendChild(sp); }
         st.labEl.appendChild(e); l.el = e; l.ww = Math.max(40, l.text.length * 7 + 14); l.hh = l.sub ? 32 : 20;
@@ -113,9 +148,10 @@
       var boxes = [], w = st.w, h = st.h;
       st.labs.forEach(function (l) {
         var y = l.sec ? 0.2 : (st.eff[l.i] > 0 ? st.eff[l.i] : 0.2);
+        if (l.sec) y = H.PL || 0; else if (l.i != null && impl.tops) y = impl.tops[l.i];
         var p = H.proj(st.cam, w, h, l.x, y + (l.sec ? 0 : 0.4), l.z), ok = p[2] > 1;
         if (ok) {
-          var wd = l.ww, x0 = l.sec ? p[0] - wd / 2 : p[0] + 3, y0 = l.sec ? p[1] - 9 : p[1] - l.hh - 4;
+          var wd = l.ww, x0 = l.sec ? p[0] - wd / 2 : p[0] - 1, y0 = l.sec ? p[1] - 9 : p[1] - l.hh - 16;
           if (l.sec) { var q = H.proj(st.cam, w, h, l.x + l.sw / 2, 0, l.z), q2 = H.proj(st.cam, w, h, l.x - l.sw / 2, 0, l.z); if (Math.abs(q[0] - q2[0]) < wd * 0.8) ok = false; }
           if (ok && (x0 < -4 || x0 + wd > w + 4 || y0 < 0 || y0 + l.hh > h)) ok = false;
           if (ok && !l.force) for (var b = 0; b < boxes.length; b++) { var o = boxes[b]; if (x0 < o[2] && x0 + wd > o[0] && y0 < o[3] && y0 + l.hh > o[1]) { ok = false; break; } }
@@ -157,7 +193,9 @@
     function up(e) {
       var was = ptr[e.pointerId]; delete ptr[e.pointerId]; var left = Object.keys(ptr).length;
       if (was && np === 1 && left === 0 && e.type === "pointerup" && moved < 8 && Date.now() - downT < 600) {
-        var q = pos(e), i = impl.pick(q[0], q[1], st); if (st.cb.pick) st.cb.pick(i, e);
+        var q = pos(e), i = impl.pick(q[0], q[1], st);
+        if (i < 0 && impl.pickSec) { var sc = impl.pickSec(q[0], q[1], st); if (sc && st.cb.pickSec) { st.cb.pickSec(sc, e); np = left; return; } }
+        if (st.cb.pick) st.cb.pick(i, e);
       }
       np = left;
     }
@@ -174,11 +212,12 @@
       var k = e.key, c = st.ct || st.cam;
       if (k === "ArrowLeft") st.turn(-0.2); else if (k === "ArrowRight") st.turn(0.2);
       else if (k === "ArrowUp") st.view({ pitch: c.pitch + 6 }, 160); else if (k === "ArrowDown") st.view({ pitch: c.pitch - 6 }, 160);
+      else if (k === "Escape" && st.fsec) st.home(500);
       else if (k === "+" || k === "=") st.zoom(0.8); else if (k === "-" || k === "_") st.zoom(1.25); else if (k === "Home") st.home(400); else return;
       e.preventDefault();
     };
     var ro = null; if ("ResizeObserver" in window) { ro = new ResizeObserver(function () { st.resize(); }); ro.observe(slot); } else window.addEventListener("resize", st.resize);
-    st.dispose = function () { if (ro) ro.disconnect(); else window.removeEventListener("resize", st.resize); if (raf) cancelAnimationFrame(raf); impl.dispose(); if (st.labEl.parentNode) st.labEl.parentNode.removeChild(st.labEl); };
+    st.dispose = function () { if (io) io.disconnect(); document.removeEventListener("visibilitychange", onVis); if (lraf) cancelAnimationFrame(lraf); if (ro) ro.disconnect(); else window.removeEventListener("resize", st.resize); if (raf) cancelAnimationFrame(raf); impl.dispose(); if (st.labEl.parentNode) st.labEl.parentNode.removeChild(st.labEl); };
     return st;
   };
 })();

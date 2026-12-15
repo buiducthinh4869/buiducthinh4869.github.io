@@ -1,10 +1,9 @@
-/* Stock atlas hero, part 5 of 6: the story (steps 0 to 5) and the glue. The stage sticks while the reader scrolls
-   past invisible blocks (.sah-step); the block across the middle of the screen sets the step. Chips and Skip jump
-   to a step. Steps: 0 the market today, 1 the ranking (raw estimates), 2 how far to trust it (calibrated, score
-   board), 3 was it right? (replay of past ranking dates to 2022, ring = what happened a month later),
-   4 input costs (tier 1: accuracy by sector, did not pass), 5 explore (panel in stocks_hero_panel.js).
-   Mounts the renderer by tier (full, lite, flat), handles a missing WebGL (note, Try again) and the theme.
-   Every number comes from hero.json and tier1.json; constants sit in the .sah-const elements of the page. */
+/* Stock atlas hero "Market city": the story and the glue. Tabs (chips) choose the view; scrolling only scrolls.
+   Views: 0 the market today (heights by market value), 1 the ranking (raw estimates), 2 how far to trust it
+   (calibrated, score board), 3 was it right? (replay of past months, stocks_hero_play.js), 4 input costs (tier 1, did
+   not pass its gate), 5 explore (panel in stocks_hero_panel.js). Mounts the renderer by tier (full, lite, flat), handles
+   a missing WebGL (note, Try again) and Day / Night. Every number comes from hero.json and tier1.json; constants sit
+   in the .sah-const elements of the page. */
 (function () {
   "use strict";
   var S = window.SA, H = S && S.H, root = document.getElementById("sa-hero");
@@ -12,7 +11,7 @@
   S.add({
     n_0: "Today", n_1: "Ranking", n_2: "Trust", n_3: "Check", n_4: "Costs", n_5: "Explore", n_nav: "Steps of the story",
     t_0: "The market today", t_1: "The model's ranking", t_2: "How far can it be trusted?", t_3: "Has it been right?", t_4: "Input costs", t_5: "Explore",
-    p0: "{n} stocks in {k} sectors, data of {d}. Each district is a sector and its area is its share of the market's value. The largest, {sec}, holds {p}.",
+    p0: "{n} stocks in {k} sectors, data of {d}. Each island is a sector: the larger its share of the market's value, the larger the island. The largest, {sec}, holds {p}. Click an island's name to fly there.",
     p1: "The model ranks the {n} stocks by how far each may end up above or below the market over the {hz}. A building rises for a stock estimated above the market and a pit sinks for one estimated below. Highest: {a}. Lowest: {b}.",
     p1s: "These are the raw estimates.",
     p2: "At this horizon the raw estimates are about {x} times larger than the gaps past rankings went on to show. The buildings shrink to the calibrated estimate. Verdict for the {hz}: {v}.",
@@ -31,7 +30,7 @@
   }, {
     n_0: "Hôm nay", n_1: "Xếp hạng", n_2: "Tin cậy", n_3: "Đối chiếu", n_4: "Chi phí", n_5: "Khám phá", n_nav: "Các bước của câu chuyện",
     t_0: "Thị trường hôm nay", t_1: "Mô hình xếp hạng", t_2: "Tin được đến đâu?", t_3: "Đã đúng chưa?", t_4: "Chi phí đầu vào", t_5: "Khám phá",
-    p0: "{n} mã trong {k} ngành, dữ liệu ngày {d}. Mỗi khu là một ngành, diện tích khu là phần của ngành trong vốn hóa thị trường. Khu lớn nhất, {sec}, chiếm {p}.",
+    p0: "{n} mã trong {k} ngành, dữ liệu ngày {d}. Mỗi hòn đảo là một ngành: ngành chiếm phần vốn hóa thị trường càng lớn thì đảo càng rộng. Đảo lớn nhất, {sec}, chiếm {p}. Bấm tên một đảo để bay đến đó.",
     p1: "Mô hình xếp hạng {n} mã theo mức mỗi mã có thể vượt hoặc kém thị trường trong {hz}. Tòa nhà mọc lên với mã được ước lượng trên thị trường, hố chìm xuống với mã dưới thị trường. Cao nhất: {a}. Thấp nhất: {b}.",
     p1s: "Đây là các ước lượng thô.",
     p2: "Ở tầm này, ước lượng thô lớn gấp khoảng {x} lần chênh lệch mà các bảng xếp hạng trước đây thực sự cho thấy. Các tòa nhà co về ước lượng đã hiệu chỉnh. Nhận định cho {hz}: {v}.",
@@ -53,14 +52,13 @@
   var q = function (s) { return root.querySelector(s); };
   var navEl = q(".sah-nav"), thEl = q(".sah-th"), hEl = q(".sah-h"), sEl = q(".sah-s"), subEl = q(".sah-sub"), xEl = q(".sah-x"), slot = q(".sah-slot"),
     cornerEl = q(".sah-corner"), msgEl = q(".sah-msg"), keyEl = q(".sah-key"), dateEl = q(".sah-date"), sayEl = q(".sah-say"),
-    blocks = [].slice.call(root.querySelectorAll(".sah-step")), bar = document.querySelector(".sa-gbar"), NST = 6;
-  var st = null, step = -1, token = 0, T1 = null, past = null, wins = [], noteSpec = null, panels = {}, sayT = 0;
-  var rep = { j: 0, timer: 0, playing: false };
+    pbarEl = q(".sah-pbar"), dcEl = q(".sah-dcard"), bar = document.querySelector(".sa-gbar"), NST = 6;
+  var st = null, step = -1, token = 0, T1 = null, past = null, noteSpec = null, panels = {}, sayT = 0, R = H.rep;
   H.step = 0; H.mode = "est"; H.stage = function () { return st; };
   H.say = function (t) { sayEl.textContent = t; clearTimeout(sayT); if (t) sayT = setTimeout(function () { sayEl.textContent = ""; }, 4500); };
 
   // ------------------------------------------------------------------ data helpers
-  function capH() { var mx = 0; H.items.forEach(function (it) { mx = Math.max(mx, Math.sqrt(it.cap || 0)); }); return H.items.map(function (it) { return 0.6 + Math.sqrt(it.cap || 0) / (mx || 1) * H.HCLAMP * 0.9; }); }
+  function capH() { var mx = 0; H.items.forEach(function (it) { mx = Math.max(mx, it.cap || 0); }); return H.items.map(function (it) { return 0.8 + Math.pow((it.cap || 0) / (mx || 1), 0.36) * H.HCLAMP * 1.25; }); }
   function zeros() { var a = [], i; for (i = 0; i < H.n; i++) a.push(0); return a; }
   function hs(kind) { var k = H.kOf(); return H.items.map(function (it) { return H.height(it, kind, k); }); }
   function cols(mode, kind) { var k = H.kOf(); return H.items.map(function (it) { return H.colour(it, mode, k, kind); }); }
@@ -69,78 +67,41 @@
   function codes(list) { return list.map(function (it) { return it.s; }).join(", "); }
   function hzK() { return H.HZ[H.kOf()]; }
   function loadT1() { return T1 ? Promise.resolve(T1) : S.load("tier1").then(function (t) { T1 = t; return t; }); }
-  function prep() {
-    past = H.hero.past; var cum = 0;
-    wins = past.map(function (p) {
-      var n = p.y.length, qn = Math.max(5, Math.round(n * 0.2)), a = 0, b = 0, i;
-      for (i = 0; i < qn; i++) { a += p.y[i]; b += p.y[n - 1 - i]; }
-      var w = a > b ? 1 : 0; cum += w; return { w: w, c: cum };
-    });
-  }
+  function prep() { past = H.hero.past; R.prep(); }
 
-  // ------------------------------------------------------------------ the replay (step 3)
-  function repShow(j, ms) {
-    if (!past || !st) return;
-    rep.j = j; var p = past[j], a = zeros(), c = H.items.map(dimCol), ring = [], cnt = 0, i;
-    for (i = 0; i < H.n; i++) ring.push(null);
-    p.s.forEach(function (code, i2) {
-      var x = H.idx[code]; if (x == null) return; cnt++;
-      a[x] = Math.max(-H.HCLAMP, Math.min(H.HCLAMP, p.m[i2] * H.hu[0]));
-      c[x] = H.div(p.m[i2], H.vmaxRaw[0] * 0.55); ring[x] = p.y[i2];
-    });
-    rep.cnt = cnt; st.setH(a, ms); st.setCol(c); st.setRing(ring);
-    if (step === 3) repText();
-  }
-  H.repInfo = function (sym) {
-    if (!past) return null;
-    var p = past[rep.j], i = p.s.indexOf(sym); if (i < 0) return [S.t("rep_none")];
-    return [[S.t("rp_d"), S.date(p.d)], [S.t("rp_e"), S.sp(p.m[i])], [S.t("rp_y"), S.sp(p.y[i]), p.y[i] >= 0 ? S.C.up : S.C.down]];
-  };
+  // ------------------------------------------------------------------ text of the replay (step 3; the replay itself is in stocks_hero_play.js)
   function repText() {
-    var j = rep.j, p = past[j], w = wins[j], last = past.length - 1, yL = past[last].d.slice(0, 4), i0 = 0, k;
+    var j = R.j, p = R.cur(), last = R.nPast - 1; if (!p) return;
+    var yL = past[last].d.slice(0, 4), i0 = 0, k, pn = panels[3];
+    dateEl.hidden = false; dateEl.textContent = S.date(p.d, true);
+    dateEl.classList.toggle("sah-late", !p.live && p.d.slice(0, 4) === yL); dateEl.classList.toggle("sah-held", !!p.live);
+    if (p.live) {
+      sEl.textContent = S.t("p3l", { d: S.date(p.d, true), y: R.firstLive() });
+      subEl.textContent = S.t("p3ls", { y: R.firstLive(), c: S.nf(R.cnt), n: S.nf(H.n) });
+      if (pn) pn.tally.textContent = S.t("tally", { w: S.nf(R.wins[last].c), t: S.nf(last + 1) });
+      return;
+    }
+    var w = R.wins[j];
     for (k = 0; k <= last; k++) if (past[k].d.slice(0, 4) === yL) { i0 = k; break; }
     if (j === last) {
-      var wy = w.c - (i0 ? wins[i0 - 1].c : 0), ty = last - i0 + 1, rb = i0 ? wins[i0 - 1].c / i0 : null, cmp = "";
+      var wy = w.c - (i0 ? R.wins[i0 - 1].c : 0), ty = last - i0 + 1, rb = i0 ? R.wins[i0 - 1].c / i0 : null, cmp = "";
       if (rb != null) cmp = S.t("p3c", { r: S.pct(rb) });
-      var vw = 0, vt = 0; past.forEach(function (q, k2) { if (q.d >= "2020-01" && q.d < "2023-01") { vt++; vw += wins[k2].w; } });
+      var vw = 0, vt = 0; past.forEach(function (q2, k2) { if (q2.d >= "2020-01" && q2.d < "2023-01") { vt++; vw += R.wins[k2].w; } });
       sEl.textContent = S.t("p3z", { a: S.date(past[0].d, true), b: S.date(p.d, true), w: S.nf(w.c), t: S.nf(last + 1), y: yL, wy: S.nf(wy), ty: S.nf(ty), v: S.nf(vw), vt: S.nf(vt), cmp: cmp }) + (rb != null && wy / ty < rb ? S.t("p3f") : "");
     } else sEl.textContent = S.t("p3", { d: S.date(p.d, true), w: S.nf(w.c), t: S.nf(j + 1) });
-    subEl.textContent = S.t("p3s", { c: S.nf(rep.cnt), m: S.nf(p.s.length), n: S.nf(H.n), y: yL });
-    dateEl.hidden = false; dateEl.textContent = S.date(p.d, true);
-    dateEl.classList.toggle("sah-late", p.d.slice(0, 4) === yL);
-    var pn = panels[3]; if (pn) {
-      pn.rng.value = j; pn.rng.setAttribute("aria-valuetext", S.date(p.d, true));
-      pn.tally.textContent = S.t("tally", { w: S.nf(w.c), t: S.nf(j + 1) });
-      pn.btn.textContent = S.t(rep.playing ? "pause" : "play");
-    }
+    subEl.textContent = S.t("p3s", { c: S.nf(R.cnt), m: S.nf(p.s.length), n: S.nf(H.n), y: yL });
+    if (pn) pn.tally.textContent = S.t("tally", { w: S.nf(w.c), t: S.nf(j + 1) });
   }
-  function pause() { clearTimeout(rep.timer); rep.playing = false; var pn = panels[3]; if (pn) pn.btn.textContent = S.t("play"); }
-  function tick() {
-    var yl = past[past.length - 1].d.slice(0, 4);
-    rep.timer = setTimeout(function () {
-      var j = rep.j + 1; if (j >= past.length) { pause(); return; }
-      repShow(j, 140);
-      if (j === past.length - 1) { pause(); repText(); return; }
-      tick();
-    }, past[rep.j].d.slice(0, 4) === yl ? 760 : 170);
-  }
-  function play() {
-    if (rep.playing) { pause(); repText(); return; }
-    if (rep.j >= past.length - 1) repShow(0, 0);
-    rep.playing = true; repText(); tick();
-  }
+  R.onShow = function () { if (step === 3) { repText(); labels(); } };
+  H.repInfo = function (sym) { return R.info(sym); };
 
   // ------------------------------------------------------------------ extra panels in the text column
   function buildPanels() {
     xEl.textContent = ""; panels = {};
     var p2 = el("div", "sah-xp"); p2.dataset.for = "2"; p2.hidden = step !== 2; panels[2] = p2; xEl.appendChild(p2); scoreboard();
     var p3 = el("div", "sah-xp"); p3.dataset.for = "3"; p3.hidden = step !== 3; xEl.appendChild(p3);
-    var row = el("div", "sah-rrow"), b = btn("sah-btn sah-play", S.t("play"), play), r = el("input", "sah-rng");
-    r.type = "range"; r.min = 0; r.max = past.length - 1; r.value = rep.j; r.setAttribute("aria-label", S.t("date"));
-    r.addEventListener("input", function () { pause(); repShow(+r.value, 0); });
-    row.appendChild(b); row.appendChild(r); p3.appendChild(row);
     var ta = el("p", "sah-tally"); ta.setAttribute("aria-live", "off"); p3.appendChild(ta);
-    panels[3] = { box: p3, btn: b, rng: r, tally: ta };
+    panels[3] = { box: p3, tally: ta };
     var p4 = el("div", "sah-xp"); p4.dataset.for = "4"; p4.hidden = step !== 4; panels[4] = p4; xEl.appendChild(p4);
     var p5 = H.panelBuild ? H.panelBuild() : el("div"); p5.classList.add("sah-xp"); p5.dataset.for = "5"; p5.hidden = step !== 5; panels[5] = p5; xEl.appendChild(p5);
     if (T1) tier1Panel();
@@ -202,21 +163,34 @@
     [].forEach.call(cur, function (b, i) { b.setAttribute("aria-pressed", i === s ? "true" : "false"); if (i === s) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
     [].forEach.call(xEl.children, function (c) { c.hidden = +c.dataset.for !== s; });
     dateEl.hidden = s !== 3;
+    if (pbarEl) pbarEl.hidden = s === 4;
   }
   function labels() {
     if (!st) return;
-    var k = H.kOf(), L = [], T = H.T, seen = {};
+    var k = H.kOf(), L = [], T = H.T, seen = {}, kind = step === 1 ? "raw" : "cal";
+    function sub(it) { return step === 3 ? null : S.sp(it.r[kind][k]); }
     S.st.s.forEach(function (sym) {
       var i = H.idx[sym]; if (i == null) return; var it = H.items[i]; seen[i] = 1;
-      L.push({ key: sym, text: sym, sub: step === 1 ? S.sp(it.r.raw[k]) : S.sp(it.r.cal[k]), col: S.pinCol(sym), x: it.x, z: it.z, i: i, force: true });
+      var v = step === 3 ? null : sub(it);
+      if (step === 3) { var p = R.cur(), x = p ? p.s.indexOf(sym) : -1; v = x >= 0 ? S.sp(p.m[x]) : null; }
+      L.push({ key: sym, text: sym, sub: v, col: S.pinCol(sym), x: it.x, z: it.z, i: i, force: true, cls: "sa-lab-pin" });
     });
-    if (step === 1 || step === 2 || step === 5) H.ranked(k).forEach(function (it) {
-      if (seen[it.i]) return;
-      L.push({ key: it.s, text: it.s, sub: S.sp(it.r[step === 1 ? "raw" : "cal"][k]), col: it.r.r[k] <= 5 ? T.UP : T.DN, x: it.x, z: it.z, i: it.i });
+    if (step === 3) R.ranked().forEach(function (o) {
+      if (seen[o.i]) return; seen[o.i] = 1; var it = H.items[o.i];
+      L.push({ key: it.s, text: it.s, sub: S.sp(o.v), col: o.up ? T.UP : T.DN, x: it.x, z: it.z, i: it.i, cls: o.up ? "sa-lab-up" : "sa-lab-dn" });
     });
-    if (step !== 3) H.secs.forEach(function (s) { L.push({ key: "s" + s.code, text: secLabel(s.code), sec: true, x: s.cx, z: s.cz, sw: s.w }); });
+    else if (step !== 4) H.ranked(k).forEach(function (it) {
+      if (seen[it.i]) return; seen[it.i] = 1; var up = it.r.r[k] <= 5;
+      L.push({ key: it.s, text: it.s, sub: sub(it), col: up ? T.UP : T.DN, x: it.x, z: it.z, i: it.i, cls: up ? "sa-lab-up" : "sa-lab-dn" });
+    });
+    if (st.fsec) st.fsec.big.forEach(function (it) {
+      if (seen[it.i]) return; seen[it.i] = 1;
+      L.push({ key: it.s, text: it.s, sub: S.cap(it.cap), col: H.secColor(it.sec), x: it.x, z: it.z, i: it.i, cls: "sa-lab-big" });
+    });
+    H.secs.forEach(function (s) { L.push({ key: "s" + s.code, text: secLabel(s.code), sec: true, code: s.code, x: s.cx, z: s.cz, sw: s.w, cls: st.fsec === s ? "sa-lab-on" : "" }); });
     st.setLabels(L);
   }
+  H.labels = labels;
   function legend() {
     keyEl.textContent = ""; var T = H.T, rows = [];
     if (step === 1 || step === 2 || (step === 5 && H.mode === "est")) rows = [[T.UP, "k_up"], [T.DN, "k_dn"], [S.UPS[1], "k_t5"], [S.DNS[1], "k_b5"]];
@@ -235,11 +209,11 @@
   function apply(ms, onlyCols) {
     if (!st || !H.hero) return;
     var s = step < 0 ? 0 : step;
-    if (s !== 3) { pause(); st.setRing(null); }
+    if (s !== 3) { R.pause(); st.setRing(null); }
     if (s === 0) { if (!onlyCols) st.setH(capH(), ms); st.setCol(cols("sec")); }
     else if (s === 1) { if (!onlyCols) st.setH(hs("raw"), ms); st.setCol(cols("est", "raw")); }
     else if (s === 2) { if (!onlyCols) st.setH(hs("cal"), ms); st.setCol(cols("est", "cal")); }
-    else if (s === 3) { if (past) repShow(rep.j, 0); }
+    else if (s === 3) { if (past) R.show(R.j, 0); }
     else if (s === 4) {
       if (!onlyCols) st.setH(zeros(), ms);
       if (T1) st.setCol(H.items.map(function (it) {
@@ -248,7 +222,7 @@
       }));
     } else { if (!onlyCols) st.setH(hs("cal"), ms); st.setCol(cols(H.mode, "cal")); }
     st.setSel(S.cur && S.st.s.indexOf(S.cur) >= 0 && H.idx[S.cur] != null ? H.idx[S.cur] : -1);
-    labels(); legend(); scoreboard();
+    labels(); legend(); scoreboard(); if (H.dcRefresh) H.dcRefresh();
   }
   H.refresh = function () { apply(0, true); text(); };
   H.reapply = function () { apply(600); text(); };
@@ -259,23 +233,30 @@
     camFor(s);
     if (s === 3) {
       text();
-      if (S.reduced()) repShow(past.length - 1, 0); else { repShow(0, 0); rep.playing = false; play(); }
-      labels(); legend();
+      if (R.touched) R.show(R.j, 400);
+      else if (S.reduced()) R.show(R.nPast - 1, 0);
+      else { R.show(0, 0); R.playing = false; R.play(); }
+      R.touched = false; labels(); legend();
     } else if (s === 4 && !T1) { apply(700); loadT1().then(function () { tier1Panel(); if (step === 4) { apply(0, true); text(); } }).catch(function (e) { S.fail(xEl, e); }); }
     else { if (s === 4) tier1Panel(); apply(prev === 3 ? 400 : 800); }
   }
   H.go = function (s) { if (s !== step) enter(s); };
   // idle life: a very slow orbit after 6 s without input, only while the hero is on screen (none under reduced motion)
   var idleT = Date.now(), vis = true, lastT = 0;
-  ["pointerdown", "wheel", "keydown", "touchstart"].forEach(function (e) { root.addEventListener(e, function () { idleT = Date.now(); }, { passive: true }); });
-  if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { vis = es[0].isIntersecting; }).observe(root);
+  ["pointerdown", "pointermove", "wheel", "keydown", "touchstart"].forEach(function (e) { root.addEventListener(e, function () { idleT = Date.now(); }, { passive: true }); });
+  function orbGo() { if (!orbRaf && vis && !document.hidden && !S.reduced()) orbRaf = requestAnimationFrame(orbit); }
+  if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { vis = es[es.length - 1].isIntersecting; orbGo(); }).observe(root);
+  document.addEventListener("visibilitychange", orbGo);
+  var orbRaf = 0;
   function orbit(t) {
-    requestAnimationFrame(orbit); var dt = lastT ? Math.min(50, t - lastT) : 0; lastT = t;
-    if (!st || !vis || document.hidden || S.reduced() || st.ct || S.st.sv === "2d" || Date.now() - idleT < 6000) return;
+    orbRaf = 0; var dt = lastT ? Math.min(50, t - lastT) : 0; lastT = t;
+    if (!vis || document.hidden || S.reduced()) { lastT = 0; return; }
+    orbRaf = requestAnimationFrame(orbit);
+    if (!st || st.ct || S.st.sv === "2d" || Date.now() - idleT < 6000) return;
     if (!st.impl || (st.impl.tier !== "full" && st.impl.tier !== "lite")) return;
     st.cam.yaw += dt * 0.00005; st.kick();
   }
-  requestAnimationFrame(orbit);
+  orbGo();
 
   // ------------------------------------------------------------------ chips, scroll, theme
   function nav() {
@@ -291,7 +272,7 @@
   function jump(s) { H.go(s); }   // tabs choose the view; scrolling only scrolls the page
   function themeSeg() {
     thEl.textContent = ""; thEl.setAttribute("role", "group"); thEl.setAttribute("aria-label", S.t("h_theme"));
-    ["dark", "light"].forEach(function (k) {
+    ["light", "dark"].forEach(function (k) {
       var b = btn("sah-btn", S.t("h_" + k), function () { S.set("th", k); }); b.setAttribute("aria-pressed", H.theme === k ? "true" : "false"); thEl.appendChild(b);
     });
   }
@@ -318,6 +299,7 @@
       st = H.makeStage(slot, im); st.resize(); H.wireStage(st);
       if (S.st.sv === "2d") st.set2d(true, 0);
       apply(0); camFor(step < 0 ? 0 : step); if (step === 3) enter(3);
+      st.live();
     }
     function fall() { if (my !== token) return; ok(H.flatImpl(slot)); setNote(["h_nogl", "h_try3d", function () { setNote(null); mount("lite"); }]); }
     if (tier === "flat") { setNote(S.st.gl === "flat" ? null : ["h_flat"]); ok(H.flatImpl(slot)); return; }
@@ -337,7 +319,7 @@
     slot.addEventListener("keydown", function (e) { if (st) st.keys(e); });
     H.cornerBuild(cornerEl); nav(); themeSeg(); setBar();
     if (bar && "ResizeObserver" in window) new ResizeObserver(setBar).observe(bar);
-    prep(); text(); buildPanels(); enter(step < 0 ? 0 : step); mount();
+    prep(); if (pbarEl) R.bar(pbarEl); text(); buildPanels(); enter(step < 0 ? 0 : step); mount();
   }
   S.onLang(function () { if (!H.hero || !past) return; nav(); themeSeg(); H.cornerBuild(cornerEl); setNote(noteSpec); buildPanels(); text(); if (st) { labels(); legend(); } });
   S.onResize(function () { setBar(); if (H.panelRefresh) H.panelRefresh(); });

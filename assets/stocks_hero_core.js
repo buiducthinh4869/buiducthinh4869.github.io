@@ -7,14 +7,18 @@
 (function () {
   "use strict";
   var S = window.SA; if (!S) return;
-  var H = S.H = { HZ: ["month", "quarter", "year"], CW: 132, CD: 84, HMAX: 12, HCLAMP: 22 };
+  var H = S.H = { HZ: ["month", "quarter", "year"], CW: 250, CD: 158, HMAX: 12, HCLAMP: 22, STREET: 17, PL: 0.9 };
 
   // ------------------------------------------------------------------ themes
   // Dark: ink-grey stage, ground a lighter slate so the dark brown top five keep a rim; Light: paper tones.
   // Others: neutral to light brown (above the market) or to light blue-grey (below). Top five and bottom five: SA.UPS, SA.DNS.
   H.THEMES = {
-    dark: { BG: "#14181c", GR: "#2b3238", GA: 0.55, INK: "#f4f1e8", MUT: "#b8c4cc", RIM: "#0c0f12", RIMA: 0.55, LAB: "rgba(20,24,28,.93)", PA: 0.34, NEU: "#cfcac0", UP: "#c58b57", DN: "#86a2b2", EDGE: "#566069", RING: ["#e0a56e", "#8fb4c8"] },
-    light: { BG: "#f3f0e8", GR: "#ebe6da", GA: 0.55, INK: "#23272b", MUT: "#6b6f72", RIM: "#5b5446", RIMA: 0.35, LAB: "rgba(250,249,245,.95)", PA: 0.22, NEU: "#c4bfb3", UP: "#b07a4c", DN: "#7391a1", EDGE: "#b3ac9c", RING: ["#7a431c", "#2b4a5c"] }
+    dark: { NIGHT: 1, BG: "#0d1318", GR: "#1c2329", ROAD: "#252b31", GA: 0.55, INK: "#f4f1e8", MUT: "#b8c4cc", RIM: "#0c0f12", RIMA: 0.55, LAB: "rgba(16,21,26,.92)", PA: 0.3, NEU: "#cfcac0", UP: "#c58b57", DN: "#86a2b2", EDGE: "#566069", RING: ["#e0a56e", "#8fb4c8"],
+      ROOF: "#4a3a33", STONE: "#a7a39a", WHITE: "#b9bcbd", DARKP: "#2c3237", GLASS: "#5d7e8e", PIT: "#161b20", MARK: "#59636b",
+      SIDE: "#2b333a", GRASS: "#17211c", WATER: "#0f2c3d", SKY: ["#04080d", "#16222c"] },
+    light: { NIGHT: 0, BG: "#f3f0e8", GR: "#f1ede3", ROAD: "#7b7f83", GA: 0.55, INK: "#23272b", MUT: "#6b6f72", RIM: "#5b5446", RIMA: 0.35, LAB: "rgba(250,249,245,.95)", PA: 0.24, NEU: "#c4bfb3", UP: "#b07a4c", DN: "#7391a1", EDGE: "#b3ac9c", RING: ["#7a431c", "#2b4a5c"],
+      ROOF: "#8a5a44", STONE: "#efe9dc", WHITE: "#f4f2ec", DARKP: "#6e6a64", GLASS: "#a9c3cf", PIT: "#8c8577", MARK: "#f7f4ec",
+      SIDE: "#a8a497", GRASS: "#c4cdb0", WATER: "#3f88ad", SKY: ["#cfdbe2", "#f1eee6"] }
   };
   var thFns = [];
   H.onTheme = function (f) { thFns.push(f); };
@@ -67,22 +71,22 @@
   // ------------------------------------------------------------------ text
   S.add({
     h_title: "Market city", h_turn: "Turn", h_zin: "Zoom in", h_zout: "Zoom out", h_view: "View", h_3d: "3D", h_2d: "2D", h_reset: "Reset view",
-    h_theme: "Background", h_dark: "Dark", h_light: "Light", h_retry: "Try again", h_skip: "Skip, explore now", h_next: "Next step", h_prev: "Previous step",
+    h_theme: "Time of day", h_dark: "Night", h_light: "Day", h_retry: "Try again", h_skip: "Skip, explore now", h_next: "Next step", h_prev: "Previous step",
     h_nogl: "The browser did not give this view 3D graphics just now. The simple view below shows the same city.", h_try3d: "Try 3D again",
     h_lost: "The graphics card was reset. The city comes back by itself in a moment.", h_flat: "Simple view: this device draws the city without 3D graphics.",
-    h_hint: "Drag to turn the city. Two fingers zoom. Tap a building for its card and to pin it.", h_pinned: "{s} pinned", h_full: "Four stocks are pinned already. Remove one in the bar first.",
+    h_hint: "Drag to turn the city. Two fingers zoom. Click a district name to fly there; tap a building for its card and to pin it.", h_pinned: "{s} pinned", h_full: "Four stocks are pinned already. Remove one in the bar first.",
     h_alt: "The market as a city. Each district is a sector, each building a stock. Height is the model estimate for {hz}. Step: {st}.",
     h_up: "Estimate above the market", h_dn: "Estimate below the market", h_top: "Top five", h_bot: "Bottom five", h_oth: "Other stocks",
-    h_base: "Base of a building: market value (square root); in the first view its height too. District area: sector market value."
+    h_base: "A building grows with the stock's market value (in the first view its height too); a district grows with its sector's market value. Building style follows the sector. Cranes, traffic, smoke, paper and lit windows are decoration only: size, height and colour carry the data."
   }, {
     h_title: "Thành phố thị trường", h_turn: "Xoay", h_zin: "Phóng to", h_zout: "Thu nhỏ", h_view: "Kiểu xem", h_3d: "3D", h_2d: "2D", h_reset: "Về góc nhìn đầu",
-    h_theme: "Nền", h_dark: "Tối", h_light: "Sáng", h_retry: "Thử lại", h_skip: "Bỏ qua, khám phá ngay", h_next: "Bước sau", h_prev: "Bước trước",
+    h_theme: "Thời điểm", h_dark: "Đêm", h_light: "Ngày", h_retry: "Thử lại", h_skip: "Bỏ qua, khám phá ngay", h_next: "Bước sau", h_prev: "Bước trước",
     h_nogl: "Trình duyệt chưa cấp đồ họa 3D cho hình này. Chế độ đơn giản bên dưới vẽ cùng thành phố.", h_try3d: "Thử lại 3D",
     h_lost: "Card đồ họa vừa khởi động lại. Thành phố sẽ tự hiện lại sau giây lát.", h_flat: "Chế độ đơn giản: thiết bị này vẽ thành phố không dùng đồ họa 3D.",
-    h_hint: "Kéo để xoay thành phố. Hai ngón tay để phóng to. Chạm vào một tòa nhà để xem thẻ và ghim mã.", h_pinned: "Đã ghim {s}", h_full: "Đã ghim đủ bốn mã. Hãy bỏ bớt một mã ở thanh trang.",
+    h_hint: "Kéo để xoay thành phố. Hai ngón tay để phóng to. Bấm tên một khu để bay đến đó; chạm vào một tòa nhà để xem thẻ và ghim mã.", h_pinned: "Đã ghim {s}", h_full: "Đã ghim đủ bốn mã. Hãy bỏ bớt một mã ở thanh trang.",
     h_alt: "Thị trường như một thành phố. Mỗi khu là một ngành, mỗi tòa nhà là một mã. Chiều cao là ước lượng của mô hình cho {hz}. Bước: {st}.",
     h_up: "Ước lượng trên thị trường", h_dn: "Ước lượng dưới thị trường", h_top: "Năm mã cao", h_bot: "Năm mã thấp", h_oth: "Các mã khác",
-    h_base: "Đáy tòa nhà: vốn hóa (căn bậc hai); ở khung đầu tiên, chiều cao cũng theo vốn hóa. Diện tích khu: vốn hóa của ngành."
+    h_base: "Tòa nhà càng lớn khi vốn hóa của mã càng lớn (ở khung đầu tiên, chiều cao cũng vậy); khu phố càng rộng khi vốn hóa của ngành càng lớn. Kiểu tòa nhà theo ngành. Cần cẩu, xe cộ, khói, giấy tờ và cửa sổ sáng đèn chỉ để trang trí: kích thước, chiều cao và màu mới mang dữ liệu."
   });
 
   // ------------------------------------------------------------------ colours
@@ -98,6 +102,10 @@
     return H.mix(T.NEU, v >= 0 ? T.UP : T.DN, q);
   };
   H.secColor = function (code) { return S.secCol(code, H.theme === "dark"); };
+  /* building style by ICB sector, drawn by stocks_hero_city.js (H.PARTS) */
+  H.ARCH = { "8600": "villa", "8300": "bank", "8700": "fin", "8500": "ins", "4500": "hosp", "2700": "ware", "3300": "show", "2300": "cons",
+    "3500": "food", "1300": "chem", "1700": "mill", "7500": "util", "0500": "oil", "5300": "shop", "3700": "house", "5500": "media",
+    "6500": "tele", "9500": "tech", "5700": "hotel" };
 
   // ------------------------------------------------------------------ data and layout
   function worst(row, side) {
@@ -115,7 +123,7 @@
       list = list.slice(row.length);
     }
   }
-  var GAP = 0.3, MINS = 0.5;
+  var GAP = 0.5, MINS = 0.55;
   function pack(list, k, W, Hh) {   // squares, shelf by shelf; returns positions or null when they do not fit
     var x = 0, y = 0, rh = 0, pos = [], rows = [], row = [], used = 0;
     function endRow() { row.forEach(function (p) { p.y = y + (rh - p.s) / 2; }); rows.push(row); row = []; }
@@ -137,7 +145,7 @@
   H.init = function (hero) {
     if (H.hero === hero) return H;
     H.hero = hero; H.n = hero.n;
-    var items = hero.stocks.map(function (r, i) { return { i: i, r: r, s: r.s, sec: r.sec, cap: r.cap, sd: Math.sqrt(r.cap) }; }), by = {};
+    var items = hero.stocks.map(function (r, i) { return { i: i, r: r, s: r.s, sec: r.sec, cap: r.cap, sd: Math.pow(r.cap, 0.36) }; }), by = {};
     H.items = items; H.idx = {};
     items.forEach(function (it) { H.idx[it.s] = it.i; (by[it.sec] = by[it.sec] || []).push(it); });
     var secs = Object.keys(by).map(function (c) {
@@ -145,18 +153,48 @@
       return { code: c, list: l, v: l.reduce(function (p, r) { return p + r.cap; }, 0) };
     }).sort(function (a, b) { return b.v - a.v; });
     var tot = secs.reduce(function (p, s) { return p + s.v; }, 0), CW = H.CW, CD = H.CD;
-    secs.forEach(function (s) { s.a = s.v / tot * CW * CD; s.share = s.v / tot; });
+    // each district keeps a moat of open ground (a street of H.STREET) around it: the treemap is laid out on
+    // (sqrt(area) + street)^2, with the market-value area A0 chosen so the padded areas fill the city exactly
+    var lo = 0, hi = CW * CD, A0 = 0, P = H.STREET;
+    for (var it2 = 0; it2 < 40; it2++) {
+      A0 = (lo + hi) / 2;
+      var sum = secs.reduce(function (q, s) { var r = Math.sqrt(s.v / tot * A0) + P; return q + r * r; }, 0);
+      if (sum > CW * CD) hi = A0; else lo = A0;
+    }
+    secs.forEach(function (s) { var r = Math.sqrt(s.v / tot * A0) + P; s.a = r * r; s.share = s.v / tot; });
     squarify(secs, 0, 0, CW, CD);
     var kk = 1e9;   // one scale for the districts of any size; specks of a district get their own, so their buildings stay visible
-    secs.forEach(function (s) { s.bx = s.x + GAP * 2; s.by = s.y + GAP * 2; s.bw = Math.max(1, s.w - GAP * 4); s.bh = Math.max(1, s.h - GAP * 4); s.own = bestK(s.list, s.bw, s.bh); if (s.share >= 0.012) kk = Math.min(kk, s.own); });
+    var IN = H.STREET / 2 + 1.1;   // half a street, then the wall walk of the district, before the first lot
+    secs.forEach(function (s) { s.bx = s.x + IN; s.by = s.y + IN; s.bw = Math.max(1, s.w - IN * 2); s.bh = Math.max(1, s.h - IN * 2); s.own = bestK(s.list, s.bw, s.bh); if (s.share >= 0.012) kk = Math.min(kk, s.own); });
     secs.forEach(function (s) {
       var k0 = s.share >= 0.012 ? kk : Math.min(s.own, kk * 1.5), p = null, f = 1;
       while (!(p = pack(s.list, k0 * f, s.bw, s.bh)) && f > 0.02) f *= 0.9;
       if (!p) { MINS = 0.05; p = pack(s.list, k0 * f, s.bw, s.bh); MINS = 0.5; }
-      var ox = s.bx + (s.bw - p.w) / 2, oy = s.by + (s.bh - p.h) / 2;
-      p.pos.forEach(function (q) { var it = q.it; it.w = it.d = q.s; it.x = ox + q.x + q.s / 2 - CW / 2; it.z = oy + q.y + q.s / 2 - CD / 2; it.sx = s; });
+      // same building sizes everywhere; within its district the lots are spread out over the block (a narrower
+      // shelf width when that fills the block better), so a district reads as a town, not a row of boxes
+      var kk0 = k0 * f, best = p, ba = 1e9;
+      [1, 0.82, 0.66, 0.52, 0.4, 0.3].forEach(function (fw) {
+        var q2 = pack(s.list, kk0, s.bw * fw, s.bh); if (!q2) return;
+        var d = Math.abs(Math.log((q2.w / q2.h) / (s.bw / s.bh))); if (d < ba) { ba = d; best = q2; }
+      });
+      p = best;
+      var fx = Math.min(3.2, Math.max(1, (s.bw - 0.6) / p.w)), fy = Math.min(3.2, Math.max(1, (s.bh - 0.6) / p.h));
+      var ox = s.bx + (s.bw - p.w * fx) / 2, oy = s.by + (s.bh - p.h * fy) / 2;
+      p.pos.forEach(function (q) { var it = q.it; it.w = it.d = q.s; it.x = ox + (q.x + q.s / 2) * fx - CW / 2; it.z = oy + (q.y + q.s / 2) * fy - CD / 2; it.sx = s; });
       s.cx = s.x + s.w / 2 - CW / 2; s.cz = s.y + s.h / 2 - CD / 2;
+      s.pw = Math.max(0.6, s.w - H.STREET); s.ph = Math.max(0.6, s.h - H.STREET);   // the block (plate) inside its streets
+      s.big = s.list.slice(0, 5);
     });
+    // street centre lines: the edges of the district rectangles, without repeats
+    var seen = {}, st = [];
+    secs.forEach(function (s) {
+      [[s.x, s.y, s.x + s.w, s.y], [s.x, s.y + s.h, s.x + s.w, s.y + s.h], [s.x, s.y, s.x, s.y + s.h], [s.x + s.w, s.y, s.x + s.w, s.y + s.h]].forEach(function (e) {
+        var k = e.map(function (v) { return Math.round(v * 10); }).join(","); if (seen[k]) return; seen[k] = 1;
+        var L = Math.hypot(e[2] - e[0], e[3] - e[1]); if (L < 2) return;
+        st.push([e[0] - CW / 2, e[1] - CD / 2, e[2] - CW / 2, e[3] - CD / 2, L]);
+      });
+    });
+    H.streets = st;
     H.secs = secs; H.secBy = {}; secs.forEach(function (s) { H.secBy[s.code] = s; });
     H.hu = H.HZ.map(function (z, k) {
       var a = items.map(function (it) { return Math.abs(it.r.raw[k]); }).sort(function (x, y) { return x - y; });

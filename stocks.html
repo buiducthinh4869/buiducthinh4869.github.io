@@ -13,8 +13,9 @@
 <link rel="stylesheet" href="assets/style.css?v=20261215j">
 <link rel="stylesheet" href="assets/atlas_toc.css?v=20261215d">
 <link rel="stylesheet" href="assets/stocks.css?v=20261215i">
-<link rel="stylesheet" href="assets/stocks_hero.css?v=20261215i">
+<link rel="stylesheet" href="assets/stocks_hero.css?v=20261215k">
 <link rel="stylesheet" href="assets/stocks_p12.css?v=20261215i">
+<link rel="stylesheet" href="assets/stocks_top.css?v=20261215k">
 <link rel="stylesheet" href="assets/stocks_p34.css?v=20261215i">
 </head>
 <body class="atlas-page stocks-page">
@@ -51,31 +52,25 @@
         <div class="sah-th"></div>
       </div>
       <div class="sah-grid">
+        <div class="sah-main">
+          <div class="sah-stage">
+            <div class="sah-slot"></div>
+            <div class="sah-corner"></div>
+            <p class="sah-date" hidden></p>
+            <div class="sah-dcard" hidden></div>
+            <div class="sah-msg" role="status" hidden></div>
+          </div>
+          <div class="sah-pbar"></div>
+          <div class="sah-key"></div>
+          <p class="sah-say" aria-live="polite"></p>
+        </div>
         <div class="sah-text">
           <h3 class="sah-h"></h3>
           <p class="sah-s" aria-live="polite"></p>
           <p class="sah-sub"></p>
           <div class="sah-x"></div>
         </div>
-        <div class="sah-main">
-          <div class="sah-stage">
-            <div class="sah-slot"></div>
-            <div class="sah-corner"></div>
-            <p class="sah-date" hidden></p>
-            <div class="sah-msg" role="status" hidden></div>
-          </div>
-          <div class="sah-key"></div>
-          <p class="sah-say" aria-live="polite"></p>
-        </div>
       </div>
-    </div>
-    <div class="sah-steps" aria-hidden="true">
-      <div class="sah-step" data-step="0"></div>
-      <div class="sah-step" data-step="1"></div>
-      <div class="sah-step" data-step="2"></div>
-      <div class="sah-step sah-step-l" data-step="3"></div>
-      <div class="sah-step" data-step="4"></div>
-      <div class="sah-step sah-step-x" data-step="5"></div>
     </div>
     <p class="sah-const" data-for="4" data-num-ok hidden><span data-l="en">The gate asked for the direction to be right in at least 55% of cases.</span><span data-l="vi" lang="vi">Cổng yêu cầu đoán đúng chiều ít nhất 55% số trường hợp.</span></p>
     <noscript><p class="sah-nojs"><span data-l="en">The market city needs JavaScript. The sections below work without it.</span><span data-l="vi" lang="vi">Thành phố thị trường cần JavaScript. Các mục bên dưới vẫn đọc được.</span></p></noscript>
@@ -110,16 +105,26 @@
 
 <!-- PART12:BEGIN (stocks_p1_*.js, stocks_p2_*.js) -->
   <p class="at-act" data-toc-act><span data-l="en">I. Which stocks, and how far to trust it</span><span data-l="vi" lang="vi">I. Mã nào, và tin được đến đâu</span></p>
-  <section class="at-sec" id="sa-top" aria-labelledby="h-sa-top">
+  <section class="at-sec vq-topsec" id="sa-top" aria-labelledby="h-sa-top">
     <div class="at-head">
-      <h2 id="h-sa-top"><span data-l="en">Which stocks does the model place highest and lowest?</span><span data-l="vi" lang="vi">Mô hình xếp mã nào cao nhất, thấp nhất?</span></h2>
-      <p class="at-how"><span data-l="en">The five stocks at each end of the ranking for the horizon in the bar above, with their estimates at all three horizons as returns over the market. Click a stock to pin it.</span><span data-l="vi" lang="vi">Năm mã ở mỗi đầu bảng xếp hạng theo tầm chọn ở thanh phía trên, kèm ước lượng ở cả ba tầm, tính bằng mức vượt thị trường. Bấm vào một mã để ghim.</span></p>
+      <h2 id="h-sa-top"><span data-l="en">Five stocks furthest above the market, five furthest below</span><span data-l="vi" lang="vi">Năm mã vượt thị trường nhiều nhất, năm mã kém thị trường nhiều nhất</span></h2>
+      <p class="at-how"><span data-l="en">Each line is the return over the market the model estimates for one stock, from today out to one year, calibrated by default (the Raw button shows the model’s own numbers). The black line is the market. Pick a horizon to rank by; hover or tap the chart to read the value at each horizon. The matrix and the small curves below show the same ten stocks.</span><span data-l="vi" lang="vi">Mỗi đường là lợi suất vượt thị trường mô hình kỳ vọng cho một mã, từ hôm nay đến một năm, mặc định đã hiệu chỉnh (nút Thô hiện số gốc của mô hình). Đường đen là thị trường. Chọn tầm để xếp hạng; rê chuột hoặc chạm vào hình để đọc giá trị ở từng tầm. Ma trận và các hình nhỏ bên dưới cho thấy cùng mười mã đó.</span></p>
     </div>
-    <figure class="hs-fig" data-sa="top">
-      <div class="hs-bar"></div>
-      <p class="hs-take"></p>
-      <div class="hs-plot"></div>
-      <p class="hs-note"></p>
+    <figure class="hs-fig vq-tb" data-vq="top">
+      <div class="hs-bar vq-tb-bar"></div>
+      <div class="vq-tb-past" hidden><label class="vq-tb-lb"><input type="range" min="0" max="0" step="1" value="0"></label><span class="vq-tb-date"></span><span class="vq-tb-kind"></span></div>
+      <div class="vq-tb-prog"><i></i></div>
+      <p class="hs-take" aria-live="polite"></p>
+      <p class="vq-tb-take2"></p>
+      <div class="hs-legend vq-tb-lg"></div>
+      <div class="vq-tb-stage"><div class="hs-plot vq-tb-main"></div><aside class="vq-tb-panel" aria-live="polite"></aside></div>
+      <div class="vq-tb-card" hidden aria-live="polite"></div>
+      <div class="vq-tb-sub">
+        <div><div class="vq-tb-cap vq-tb-capE"><span></span><span></span></div><div class="vq-tb-heat"></div></div>
+        <div><div class="vq-tb-cap vq-tb-capF"><span></span><span></span></div><div class="vq-tb-sm"></div></div>
+      </div>
+      <p class="hs-fail"></p>
+      <figcaption><p class="hs-note vq-tb-note"></p><p class="hs-note vq-tb-pnote" data-num-ok><span data-l="en">Beat rate: how often stocks in the same rank group (top 5, bottom 5 or tenth) beat the market in 2020–2022. It can be near 50% even for the top group: returns over the market are skewed, so the typical outcome is below the mean.</span><span data-l="vi" lang="vi">Tỷ lệ vượt: số lần các mã cùng nhóm hạng (5 mã đầu, 5 mã cuối hoặc nhóm mười phần trăm) vượt thị trường trong 2020–2022. Tỷ lệ này có thể gần 50% ngay cả với nhóm đầu: lợi suất vượt thị trường bị lệch, nên kết quả điển hình thấp hơn trung bình.</span></p></figcaption>
     </figure>
   </section>
   <section class="at-sec" id="sa-trust" aria-labelledby="h-sa-trust">
@@ -307,15 +312,20 @@
 <script src="assets/stocks_sect.js?v=20261215i" defer></script>
 <script src="assets/stocks_bar.js?v=20261215i" defer></script>
 <!-- SCRIPTS:HERO -->
-<script src="assets/stocks_hero_core.js?v=20261215i" defer></script>
-<script src="assets/stocks_hero_stage.js?v=20261215i" defer></script>
-<script src="assets/stocks_hero_city.js?v=20261215i" defer></script>
-<script src="assets/stocks_hero_flat.js?v=20261215i" defer></script>
-<script src="assets/stocks_hero_panel.js?v=20261215i" defer></script>
-<script src="assets/stocks_hero_story.js?v=20261215i" defer></script>
+<script src="assets/stocks_hero_core.js?v=20261215k" defer></script>
+<script src="assets/stocks_hero_stage.js?v=20261215k" defer></script>
+<script src="assets/stocks_hero_decor.js?v=20261215k" defer></script>
+<script src="assets/stocks_hero_city.js?v=20261215k" defer></script>
+<script src="assets/stocks_hero_flat.js?v=20261215k" defer></script>
+<script src="assets/stocks_hero_panel.js?v=20261215k" defer></script>
+<script src="assets/stocks_hero_play.js?v=20261215k" defer></script>
+<script src="assets/stocks_hero_story.js?v=20261215k" defer></script>
 <!-- SCRIPTS:PART12 -->
 <script src="assets/stocks_p1_util.js?v=20261215i" defer></script>
-<script src="assets/stocks_p1_top.js?v=20261215i" defer></script>
+<script src="assets/stocks_top_vq.js?v=20261215k" defer></script>
+<script src="assets/stocks_top_tx.js?v=20261215k" defer></script>
+<script src="assets/stocks_top_panel.js?v=20261215k" defer></script>
+<script src="assets/stocks_top.js?v=20261215k" defer></script>
 <script src="assets/stocks_p1_trust.js?v=20261215i" defer></script>
 <script src="assets/stocks_p2_steps.js?v=20261215i" defer></script>
 <script src="assets/stocks_p2_diag.js?v=20261215i" defer></script>

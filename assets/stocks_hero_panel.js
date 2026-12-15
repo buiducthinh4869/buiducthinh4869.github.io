@@ -10,13 +10,17 @@
     x_view: "View", x_col: "Colour by", x_hz: "Horizon", x_find: "Find a stock", x_find_ph: "Code or name", x_top: "Highest estimates, {hz}",
     m_est: "Estimate", m_beat: "Beat rate of rank group", m_sec: "Sector", m_dc: "Cost shock",
     x_nodc: "Cost-shock colouring is off: the cost block did not pass its gate, so it stays out of the ranking.",
-    x_nomatch: "No stock with that code", x_pinned: "{s} pinned", x_row: "Pin {s}"
+    x_nomatch: "No stock with that code", x_pinned: "{s} pinned", x_row: "Pin {s}",
+    d_share: "{p} of the market's value · {n} stocks", d_big: "Five largest by market value", d_est: "Estimate, {hz}", d_city: "Whole city",
+    d_prev: "Previous district", d_next: "Next district", d_card: "District card", d_fly: "Fly to the {s} district"
   }, {
     c_turnl: "Xoay trái", c_turnr: "Xoay phải", c_in: "Phóng to", c_out: "Thu nhỏ", c_reset: "Về góc nhìn đầu", c_nav: "Điều khiển góc nhìn",
     x_view: "Kiểu xem", x_col: "Tô màu theo", x_hz: "Tầm", x_find: "Tìm một mã", x_find_ph: "Mã hoặc tên", x_top: "Ước lượng cao nhất, {hz}",
     m_est: "Ước lượng", m_beat: "Tỷ lệ vượt của nhóm hạng", m_sec: "Ngành", m_dc: "Cú sốc chi phí",
     x_nodc: "Tô màu theo cú sốc chi phí đang tắt: khối chi phí chưa qua cổng nên không nằm trong bảng xếp hạng.",
-    x_nomatch: "Không có mã nào với mã này", x_pinned: "Đã ghim {s}", x_row: "Ghim {s}"
+    x_nomatch: "Không có mã nào với mã này", x_pinned: "Đã ghim {s}", x_row: "Ghim {s}",
+    d_share: "{p} vốn hóa thị trường · {n} mã", d_big: "Năm mã vốn hóa lớn nhất", d_est: "Ước lượng, {hz}", d_city: "Cả thành phố",
+    d_prev: "Khu trước", d_next: "Khu sau", d_card: "Thẻ khu phố", d_fly: "Bay đến khu {s}"
   });
   function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
   function btn(c, x, fn) { var b = el("button", c, x); b.type = "button"; if (fn) b.addEventListener("click", fn); return b; }
@@ -42,12 +46,19 @@
 
   // ------------------------------------------------------------------ hover card, click, fly
   H.hoverInfo = function (i) {
-    var it = H.items[i], r = it.r, title = r.s + " · " + S.name(r), rl = H.step === 3 && H.repInfo ? H.repInfo(r.s) : null;
-    return { title: title, lines: rl || S.stockLines(r, S.st.h, H.hero) };
+    var it = H.items[i], r = it.r, title = r.s + " · " + S.name(r), rl = H.step === 3 && H.rep ? H.rep.info(r.s) : null;
+    return { title: title, lines: rl ? rl.concat(S.stockLines(r, S.st.h, H.hero).slice(0, 2)) : S.stockLines(r, S.st.h, H.hero) };
   };
   H.wireStage = function (st) {
     st.cb.hover = function (i, e) { if (i < 0) { S.tip.hide(); return; } var f = H.hoverInfo(i); S.tip.show(e, f.title, f.lines); };
     st.cb.leave = function () { S.tip.hide(); };
+    // floating labels: full card on hover, click pins; district names fly to the district
+    st.cb.labHover = function (l, e) { if (l.i == null) return; var f = H.hoverInfo(l.i); S.tip.show(e, f.title, f.lines); st.setHi(l.i); };
+    st.cb.labLeave = function () { S.tip.hide(); st.setHi(-1); };
+    st.cb.labPick = function (l, e) { if (l.i == null) return; var it = H.items[l.i]; if (e && e.pointerType && e.pointerType !== "mouse") { var f = H.hoverInfo(l.i); S.tip.show(e, f.title, f.lines); } if (S.pin(it.s)) H.say(S.t("h_pinned", { s: it.s })); };
+    st.cb.labSec = function (l) { st.flySec(l.code); };
+    st.cb.pickSec = function (code) { S.tip.hide(); st.flySec(code); };
+    st.cb.sec = function (code) { H.distCard(code); if (H.labels) H.labels(); };
     st.cb.pick = function (i, e) {
       if (i < 0) { S.tip.hide(); return; }
       var it = H.items[i];
@@ -63,6 +74,43 @@
   S.on("full", function () { H.say(S.t("h_full")); });
   document.addEventListener("pointerdown", function (e) { if (!e.target.closest || !e.target.closest(".sah-slot")) S.tip.hide(); });
   window.addEventListener("scroll", function () { S.tip.hide(); }, { passive: true });
+
+  // ------------------------------------------------------------------ district card (stage overlay), shown while a district is the focus
+  var dcCode = null;
+  function secName(code) { var s = S.SECT[code]; return s ? (S.vi() ? s.vi : s.en) : S.secName(H.secBy[code].list[0].r); }
+  H.distCard = function (code) {
+    var host = document.querySelector("#sa-hero .sah-dcard"); if (!host) return;
+    dcCode = code; host.textContent = "";
+    if (!code || !H.secBy[code]) { host.hidden = true; return; }
+    var s = H.secBy[code], k = H.kOf(), kind = H.step === 1 ? "raw" : "cal", i = H.secs.indexOf(s);
+    host.hidden = false; host.setAttribute("role", "region"); host.setAttribute("aria-label", S.t("d_card"));
+    var hd = el("div", "sah-dc-h"), sw = el("i"); sw.style.background = H.secColor(code);
+    hd.appendChild(sw); hd.appendChild(el("b", null, secName(code)));
+    var nav = el("span", "sah-dc-nav");
+    [["‹", "d_prev", -1], ["›", "d_next", 1]].forEach(function (d) {
+      var b = btn("sah-btn sah-cb", d[0], function () { var t = H.secs[(i + d[2] + H.secs.length) % H.secs.length]; var sg = H.stage(); if (sg) sg.flySec(t.code); });
+      b.setAttribute("aria-label", S.t(d[1])); b.title = S.t(d[1]); nav.appendChild(b);
+    });
+    var x = btn("sah-btn sah-dc-x", S.t("d_city"), function () { var sg = H.stage(); if (sg) sg.home(700); });
+    nav.appendChild(x); hd.appendChild(nav); host.appendChild(hd);
+    host.appendChild(el("p", "sah-dc-m", S.t("d_share", { p: S.pct(s.share, s.share < 0.1 ? 1 : 0), n: S.nf(s.list.length) })));
+    var th = el("div", "sah-dc-t"); th.appendChild(el("span", null, S.t("d_big"))); th.appendChild(el("span", null, H.step === 3 ? "" : S.t("d_est", { hz: S.t("hz_" + H.HZ[k]) }))); host.appendChild(th);
+    s.big.forEach(function (it) {
+      var r = it.r, b = btn("sah-dc-r"), v = r[kind][k], pc = S.pinCol(r.s);
+      b.appendChild(el("b", null, r.s)); b.appendChild(el("span", "sah-rn", S.name(r))); b.appendChild(el("span", "sah-dc-c", S.cap(r.cap)));
+      var ve = el("span", "sah-rv", H.step === 3 ? "" : S.sp(v)); if (H.step !== 3) ve.style.color = v >= 0 ? H.T.UP : H.T.DN; b.appendChild(ve);
+      if (pc) b.style.borderLeftColor = pc;
+      b.setAttribute("aria-label", S.t("x_row", { s: r.s + " " + S.name(r) }));
+      b.addEventListener("click", function () { if (S.pin(r.s)) H.say(S.t("h_pinned", { s: r.s })); });
+      function show(ev) { var f = H.hoverInfo(it.i); S.tip.show(ev, f.title, f.lines); var sg = H.stage(); if (sg) sg.setHi(it.i); }
+      function hide() { S.tip.hide(); var sg = H.stage(); if (sg) sg.setHi(-1); }
+      b.addEventListener("mouseenter", show); b.addEventListener("focus", show); b.addEventListener("mouseleave", hide); b.addEventListener("blur", hide);
+      host.appendChild(b);
+    });
+  };
+  function dcRefresh() { if (dcCode) H.distCard(dcCode); }
+  S.onLang(dcRefresh); S.on("h", dcRefresh); S.on("s", dcRefresh);
+  H.dcRefresh = dcRefresh;
 
   // ------------------------------------------------------------------ explore panel (step 5)
   var box = null, listEl = null;

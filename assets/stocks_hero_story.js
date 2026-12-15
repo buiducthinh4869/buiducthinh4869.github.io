@@ -60,6 +60,7 @@
   H.say = function (t) { sayEl.textContent = t; clearTimeout(sayT); if (t) sayT = setTimeout(function () { sayEl.textContent = ""; }, 4500); };
 
   // ------------------------------------------------------------------ data helpers
+  function capH() { var mx = 0; H.items.forEach(function (it) { mx = Math.max(mx, Math.sqrt(it.cap || 0)); }); return H.items.map(function (it) { return 0.6 + Math.sqrt(it.cap || 0) / (mx || 1) * H.HCLAMP * 0.9; }); }
   function zeros() { var a = [], i; for (i = 0; i < H.n; i++) a.push(0); return a; }
   function hs(kind) { var k = H.kOf(); return H.items.map(function (it) { return H.height(it, kind, k); }); }
   function cols(mode, kind) { var k = H.kOf(); return H.items.map(function (it) { return H.colour(it, mode, k, kind); }); }
@@ -228,14 +229,14 @@
     if (!st) return;
     if (st.is2d) { st.home(s === 5 ? 300 : 800); return; }
     var h = H.camHome(st.w, st.h, false);
-    if (s === 0 || s === 4) h.pitch = Math.min(62, h.pitch + 16);
+    if (s === 4) h.pitch = Math.min(62, h.pitch + 16);
     st.view(h, 900);
   }
   function apply(ms, onlyCols) {
     if (!st || !H.hero) return;
     var s = step < 0 ? 0 : step;
     if (s !== 3) { pause(); st.setRing(null); }
-    if (s === 0) { if (!onlyCols) st.setH(zeros(), ms); st.setCol(cols("sec")); }
+    if (s === 0) { if (!onlyCols) st.setH(capH(), ms); st.setCol(cols("sec")); }
     else if (s === 1) { if (!onlyCols) st.setH(hs("raw"), ms); st.setCol(cols("est", "raw")); }
     else if (s === 2) { if (!onlyCols) st.setH(hs("cal"), ms); st.setCol(cols("est", "cal")); }
     else if (s === 3) { if (past) repShow(rep.j, 0); }
@@ -264,6 +265,17 @@
     else { if (s === 4) tier1Panel(); apply(prev === 3 ? 400 : 800); }
   }
   H.go = function (s) { if (s !== step) enter(s); };
+  // idle life: a very slow orbit after 6 s without input, only while the hero is on screen (none under reduced motion)
+  var idleT = Date.now(), vis = true, lastT = 0;
+  ["pointerdown", "wheel", "keydown", "touchstart"].forEach(function (e) { root.addEventListener(e, function () { idleT = Date.now(); }, { passive: true }); });
+  if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { vis = es[0].isIntersecting; }).observe(root);
+  function orbit(t) {
+    requestAnimationFrame(orbit); var dt = lastT ? Math.min(50, t - lastT) : 0; lastT = t;
+    if (!st || !vis || document.hidden || S.reduced() || st.ct || S.st.sv === "2d" || Date.now() - idleT < 6000) return;
+    if (!st.impl || (st.impl.tier !== "full" && st.impl.tier !== "lite")) return;
+    st.cam.yaw += dt * 0.00005; st.kick();
+  }
+  requestAnimationFrame(orbit);
 
   // ------------------------------------------------------------------ chips, scroll, theme
   function nav() {
@@ -272,25 +284,11 @@
       var b = btn("sah-chip"), n = el("b", null, String(s + 1)), l = el("span", "sah-cl", S.t("n_" + s));
       b.appendChild(n); b.appendChild(l); b.title = S.t("t_" + s); b.addEventListener("click", function () { jump(s); }); navEl.appendChild(b);
     })(s);
-    var sk = btn("sah-btn sah-skip", S.t("h_skip"), function () { jump(5); }); navEl.appendChild(sk);
   }
   function barH() { return bar ? bar.offsetHeight : 52; }
   function setBar() { root.style.setProperty("--sa-bar", barH() + "px"); }
   function mid() { var b = barH(); return b + (window.innerHeight - b) * 0.5; }
-  function jump(s) {
-    var y;
-    if (s === 0) y = window.scrollY + root.getBoundingClientRect().top - barH() - 8;
-    else y = window.scrollY + blocks[s].getBoundingClientRect().top - mid() + 2;
-    window.scrollTo({ top: Math.max(0, y), behavior: S.reduced() ? "auto" : "smooth" });
-    if (S.reduced()) H.go(s);
-  }
-  var rq = 0;
-  function onScroll() {
-    rq = 0; var m = mid(), cur = 0;
-    blocks.forEach(function (b, i) { if (b.getBoundingClientRect().top < m) cur = i; });
-    H.go(cur);
-  }
-  window.addEventListener("scroll", function () { if (!rq) rq = requestAnimationFrame(onScroll); }, { passive: true });
+  function jump(s) { H.go(s); }   // tabs choose the view; scrolling only scrolls the page
   function themeSeg() {
     thEl.textContent = ""; thEl.setAttribute("role", "group"); thEl.setAttribute("aria-label", S.t("h_theme"));
     ["dark", "light"].forEach(function (k) {
@@ -339,7 +337,7 @@
     slot.addEventListener("keydown", function (e) { if (st) st.keys(e); });
     H.cornerBuild(cornerEl); nav(); themeSeg(); setBar();
     if (bar && "ResizeObserver" in window) new ResizeObserver(setBar).observe(bar);
-    prep(); text(); buildPanels(); enter(step < 0 ? 0 : step); mount(); onScroll();
+    prep(); text(); buildPanels(); enter(step < 0 ? 0 : step); mount();
   }
   S.onLang(function () { if (!H.hero || !past) return; nav(); themeSeg(); H.cornerBuild(cornerEl); setNote(noteSpec); buildPanels(); text(); if (st) { labels(); legend(); } });
   S.onResize(function () { setBar(); if (H.panelRefresh) H.panelRefresh(); });

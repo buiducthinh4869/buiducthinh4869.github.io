@@ -13,18 +13,18 @@
   // Dark: ink-grey stage, ground a lighter slate so the dark brown top five keep a rim; Light: paper tones.
   // Others: neutral to light brown (above the market) or to light blue-grey (below). Top five and bottom five: SA.UPS, SA.DNS.
   H.THEMES = {
-    dark: { BG: "#14181c", GR: "#2b3238", GA: 0.55, INK: "#f4f1e8", MUT: "#b8c4cc", RIM: "#f4f1e8", RIMA: 0.85, LAB: "rgba(20,24,28,.93)", PA: 0.34, NEU: "#cfcac0", UP: "#c58b57", DN: "#86a2b2", EDGE: "#566069", RING: ["#e0a56e", "#8fb4c8"] },
-    light: { BG: "#f3f0e8", GR: "#e1dccf", GA: 0.55, INK: "#23272b", MUT: "#6b6f72", RIM: "#23272b", RIMA: 0.8, LAB: "rgba(250,249,245,.95)", PA: 0.22, NEU: "#c4bfb3", UP: "#b07a4c", DN: "#7391a1", EDGE: "#b3ac9c", RING: ["#7a431c", "#2b4a5c"] }
+    dark: { BG: "#14181c", GR: "#2b3238", GA: 0.55, INK: "#f4f1e8", MUT: "#b8c4cc", RIM: "#0c0f12", RIMA: 0.55, LAB: "rgba(20,24,28,.93)", PA: 0.34, NEU: "#cfcac0", UP: "#c58b57", DN: "#86a2b2", EDGE: "#566069", RING: ["#e0a56e", "#8fb4c8"] },
+    light: { BG: "#f3f0e8", GR: "#ebe6da", GA: 0.55, INK: "#23272b", MUT: "#6b6f72", RIM: "#5b5446", RIMA: 0.35, LAB: "rgba(250,249,245,.95)", PA: 0.22, NEU: "#c4bfb3", UP: "#b07a4c", DN: "#7391a1", EDGE: "#b3ac9c", RING: ["#7a431c", "#2b4a5c"] }
   };
   var thFns = [];
   H.onTheme = function (f) { thFns.push(f); };
   H.setTheme = function (k, quiet) {
-    k = H.THEMES[k] ? k : "dark"; H.theme = k; H.T = H.THEMES[k];
+    k = H.THEMES[k] ? k : "light"; H.theme = k; H.T = H.THEMES[k];
     if (!quiet) thFns.forEach(function (f) { try { f(k); } catch (e) { S.warn(e); } });
   };
   H.savedTheme = function () {
     if (/(^|[#&])th=/.test(location.hash)) return S.st.th;
-    try { return localStorage.getItem("sa-hero-theme") || "dark"; } catch (e) { return "dark"; }
+    try { return localStorage.getItem("sa-hero-theme") || "light"; } catch (e) { return "light"; }
   };
   H.setTheme(H.savedTheme(), true);
   S.st.th = H.theme;
@@ -73,7 +73,7 @@
     h_hint: "Drag to turn the city. Two fingers zoom. Tap a building for its card and to pin it.", h_pinned: "{s} pinned", h_full: "Four stocks are pinned already. Remove one in the bar first.",
     h_alt: "The market as a city. Each district is a sector, each building a stock. Height is the model estimate for {hz}. Step: {st}.",
     h_up: "Estimate above the market", h_dn: "Estimate below the market", h_top: "Top five", h_bot: "Bottom five", h_oth: "Other stocks",
-    h_base: "Base of a building: market value (square root). District area: sector market value."
+    h_base: "Base of a building: market value (square root); in the first view its height too. District area: sector market value."
   }, {
     h_title: "Thành phố thị trường", h_turn: "Xoay", h_zin: "Phóng to", h_zout: "Thu nhỏ", h_view: "Kiểu xem", h_3d: "3D", h_2d: "2D", h_reset: "Về góc nhìn đầu",
     h_theme: "Nền", h_dark: "Tối", h_light: "Sáng", h_retry: "Thử lại", h_skip: "Bỏ qua, khám phá ngay", h_next: "Bước sau", h_prev: "Bước trước",
@@ -82,7 +82,7 @@
     h_hint: "Kéo để xoay thành phố. Hai ngón tay để phóng to. Chạm vào một tòa nhà để xem thẻ và ghim mã.", h_pinned: "Đã ghim {s}", h_full: "Đã ghim đủ bốn mã. Hãy bỏ bớt một mã ở thanh trang.",
     h_alt: "Thị trường như một thành phố. Mỗi khu là một ngành, mỗi tòa nhà là một mã. Chiều cao là ước lượng của mô hình cho {hz}. Bước: {st}.",
     h_up: "Ước lượng trên thị trường", h_dn: "Ước lượng dưới thị trường", h_top: "Năm mã cao", h_bot: "Năm mã thấp", h_oth: "Các mã khác",
-    h_base: "Đáy tòa nhà: vốn hóa (căn bậc hai). Diện tích khu: vốn hóa của ngành."
+    h_base: "Đáy tòa nhà: vốn hóa (căn bậc hai); ở khung đầu tiên, chiều cao cũng theo vốn hóa. Diện tích khu: vốn hóa của ngành."
   });
 
   // ------------------------------------------------------------------ colours

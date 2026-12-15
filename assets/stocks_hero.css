@@ -108,3 +108,8 @@
 }
 @media (pointer:coarse){.sah-btn,.sah-chip,.sah-in{min-height:44px}.sah-corner .sah-cb{min-width:44px;min-height:44px}.sah-th .sah-btn{min-height:44px}.sah-row{min-height:44px}.sah-th .sah-btn,.sah-chip{min-height:44px}}
 @media (prefers-reduced-motion:reduce){.sah-btn,.sah-chip{transition:none}}
+
+/* v2: no scroll story; the reader picks a view with the tabs */
+.sah-pin{position:relative;top:auto;height:min(680px,82vh);height:min(680px,82svh);min-height:460px}
+.sah-steps{display:none!important}
+@media (max-width:599px){.sah-pin{height:auto;min-height:0}.sah-stage{min-height:320px}.sah-text{max-height:none}}

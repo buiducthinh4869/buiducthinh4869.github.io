@@ -11,16 +11,20 @@
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, tier === "full" ? 2 : 1.25));
     var cv = renderer.domElement; cv.className = "sa-cv"; cv.setAttribute("aria-hidden", "true"); slot.appendChild(cv);
     var scene = new T.Scene(), cam = new T.PerspectiveCamera(H.FOV, 1.6, 2, 1400);
-    scene.add(new T.AmbientLight(0xffffff, 0.56 * Math.PI));
-    var dl = new T.DirectionalLight(0xffffff, 0.5 * Math.PI); dl.position.set(-0.35, 1, 0.45); scene.add(dl);
+    var sh = tier === "full";
+    if (sh) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; }
+    var hemi = new T.HemisphereLight(0xfff8ec, 0xcfc6b4, 0.62 * Math.PI); scene.add(hemi);
+    var dl = new T.DirectionalLight(0xfff3e0, 0.62 * Math.PI), R = Math.max(H.CW, H.CD) * 0.75;
+    dl.position.set(-R * 0.55, R * 1.1, R * 0.7); scene.add(dl); scene.add(dl.target);
+    if (sh) { dl.castShadow = true; dl.shadow.mapSize.set(2048, 2048); var oc = dl.shadow.camera; oc.left = -R; oc.right = R; oc.top = R; oc.bottom = -R; oc.near = 1; oc.far = R * 4; dl.shadow.bias = -0.0006; dl.shadow.radius = 4; }
     var geo = new T.BoxGeometry(1, 1, 1); geo.translate(0, 0.5, 0);
-    var mat = new T.MeshLambertMaterial({ color: 0xffffff });
-    var mesh = new T.InstancedMesh(geo, mat, n); mesh.instanceMatrix.setUsage(T.DynamicDrawUsage); mesh.frustumCulled = false;
+    var mat = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.72, metalness: 0 });
+    var mesh = new T.InstancedMesh(geo, mat, n); mesh.instanceMatrix.setUsage(T.DynamicDrawUsage); mesh.frustumCulled = false; mesh.castShadow = sh; mesh.receiveShadow = sh;
     var rimM = new T.MeshBasicMaterial({ color: th.RIM, side: T.BackSide, transparent: true, opacity: th.RIMA });
     var rim = new T.InstancedMesh(geo, rimM, n); rim.instanceMatrix.setUsage(T.DynamicDrawUsage); rim.frustumCulled = false;
     scene.add(mesh); scene.add(rim);
-    var gm = new T.MeshBasicMaterial({ color: th.GR, transparent: true, opacity: th.GA, depthWrite: false, side: T.DoubleSide });
-    var ground = new T.Mesh(new T.PlaneGeometry(H.CW + 4, H.CD + 4), gm); ground.rotation.x = -Math.PI / 2; ground.position.y = 0; ground.renderOrder = 1; scene.add(ground);
+    var gm = new T.MeshStandardMaterial({ color: th.GR, roughness: 1, metalness: 0 });
+    var ground = new T.Mesh(new T.PlaneGeometry(H.CW + 4, H.CD + 4), gm); ground.rotation.x = -Math.PI / 2; ground.position.y = 0; ground.renderOrder = 1; ground.receiveShadow = sh; ground.position.y = -0.02; scene.add(ground);
     var plates = H.secs.map(function (s) {
       var m = new T.MeshBasicMaterial({ color: H.secColor(s.code), transparent: true, opacity: th.PA, depthWrite: false, side: T.DoubleSide });
       var p = new T.Mesh(new T.PlaneGeometry(Math.max(0.5, s.w - 0.5), Math.max(0.5, s.h - 0.5)), m);
@@ -40,7 +44,7 @@
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     };
     impl.setTheme = function () {
-      th = H.T; rimM.color.set(th.RIM); rimM.opacity = th.RIMA; gm.color.set(th.GR); gm.opacity = th.GA;
+      th = H.T; rimM.color.set(th.RIM); rimM.opacity = th.RIMA; gm.color.set(th.GR);
       plates.forEach(function (p, i) { p.material.color.set(H.secColor(H.secs[i].code)); p.material.opacity = th.PA; });
     };
     impl.render = function (st) {
@@ -50,7 +54,7 @@
       for (i = 0; i < n; i++) {
         var it = items[i]; h = e[i]; a = Math.max(Math.abs(h), 0.05);
         P.set(it.x, h < 0 ? h : 0, it.z); Sc.set(it.w, a, it.d); M.compose(P, Q, Sc); mesh.setMatrixAt(i, M);
-        P.set(it.x, (h < 0 ? h : 0) - 0.12, it.z); Sc.set(it.w + 0.34, a + 0.24, it.d + 0.34); M.compose(P, Q, Sc); rim.setMatrixAt(i, M);
+        P.set(it.x, (h < 0 ? h : 0) - 0.05, it.z); Sc.set(it.w + 0.12, a + 0.1, it.d + 0.12); M.compose(P, Q, Sc); rim.setMatrixAt(i, M);
       }
       mesh.instanceMatrix.needsUpdate = true; rim.instanceMatrix.needsUpdate = true; dirty = true;
       var k = 0;

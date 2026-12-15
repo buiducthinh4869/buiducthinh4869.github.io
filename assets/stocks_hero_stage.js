@@ -10,7 +10,7 @@
   H.camHome = function (w, h, is2d) {
     var tf = Math.tan(FOV * RAD / 2), asp = Math.max(0.3, w / h), ph = w < 600;
     var dW = H.CW * (is2d ? 0.54 : 0.62) / (tf * asp), dD = H.CD * (is2d ? 0.54 : 0.78) / tf;
-    return { yaw: is2d ? 0 : -0.42, pitch: is2d ? 89 : (ph ? 48 : 38), dist: Math.max(dW, dD, 60) * (ph && !is2d ? 1 : 1), tx: 0, tz: 0 };
+    return { yaw: is2d ? 0 : -0.42, pitch: is2d ? 89 : (ph ? 52 : 46), dist: Math.max(dW, dD, 60) * (is2d ? 1 : 1.04), tx: 0, tz: 0 };
   };
   /* project a world point: camera c, canvas w x h; returns [sx, sy, depth] (depth <= 0: behind) */
   H.proj = function (c, w, h, x, y, z) {

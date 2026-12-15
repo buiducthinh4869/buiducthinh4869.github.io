@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en" data-lang="en" data-title-en="Stock atlas | Bui Duc Thinh" data-title-vi="Bản đồ cổ phiếu | Bùi Đức Thịnh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stock atlas | Bui Duc Thinh</title>
+<meta name="description" content="Which Vietnamese stocks a statistical model ranks above or below the market, how far those estimates can be trusted, what the model does step by step, and where it has been right or wrong.">
+<script>(function(){var l="en";try{l=localStorage.getItem("lang")||l}catch(e){}if(l!=="vi")l="en";var r=document.documentElement;r.setAttribute("data-lang",l);r.lang=l;r.classList.add("js");})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css?v=20261215j">
+<link rel="stylesheet" href="assets/atlas_toc.css?v=20261215d">
+<link rel="stylesheet" href="assets/stocks.css?v=20261215e">
+<link rel="stylesheet" href="assets/stocks_hero.css?v=20261215e">
+<link rel="stylesheet" href="assets/stocks_p12.css?v=20261215e">
+<link rel="stylesheet" href="assets/stocks_p34.css?v=20261215e">
+</head>
+<body class="atlas-page stocks-page">
+<header class="site-header">
+  <div class="wrap">
+    <a class="site-name" href="index.html"><span data-l="en">Bui Duc Thinh</span><span data-l="vi" lang="vi">Bùi Đức Thịnh</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="index.html"><span data-l="en">Home</span><span data-l="vi" lang="vi">Trang chủ</span></a><a href="research.html"><span data-l="en">Research</span><span data-l="vi" lang="vi">Nghiên cứu</span></a><div class="nav-group is-current"><button type="button" class="nav-trigger" aria-expanded="false" aria-controls="nav-atlases"><span data-l="en">Atlases</span><span data-l="vi" lang="vi">Bản đồ dữ liệu</span></button><div class="nav-menu" id="nav-atlases"><p class="nav-gl"><span data-l="en">Policy, trade &amp; climate</span><span data-l="vi" lang="vi">Chính sách, thương mại và khí hậu</span></p><a href="storms.html"><span data-l="en">Storms</span><span data-l="vi" lang="vi">Bão</span></a><a href="carbon.html"><span data-l="en">Carbon pricing</span><span data-l="vi" lang="vi">Giá carbon</span></a><a href="trade.html"><span data-l="en">Trade</span><span data-l="vi" lang="vi">Thương mại</span></a><p class="nav-gl"><span data-l="en">Markets &amp; prices</span><span data-l="vi" lang="vi">Thị trường và giá</span></p><a href="housing.html"><span data-l="en">Housing</span><span data-l="vi" lang="vi">Nhà đất</span></a><a href="ecommerce.html"><span data-l="en">E-commerce</span><span data-l="vi" lang="vi">Thương mại điện tử</span></a><a href="stocks.html" aria-current="page"><span data-l="en">Stocks</span><span data-l="vi" lang="vi">Chứng khoán</span></a></div></div><a href="teaching.html"><span data-l="en">Teaching</span><span data-l="vi" lang="vi">Giảng dạy</span></a><a href="writing.html"><span data-l="en">Writing</span><span data-l="vi" lang="vi">Bài viết</span></a><a href="cv.html"><span data-l="en">CV</span><span data-l="vi" lang="vi">CV</span></a>
+      <span class="lang-switch" role="group" aria-label="Language / Ngôn ngữ">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="vi" aria-pressed="false">VI</button>
+      </span>
+    </nav>
+  </div>
+</header>
+<main><div class="wrap atlas sa">
+  <div class="at-head at-top">
+  <h1 class="page-title"><span data-l="en">Stock atlas</span><span data-l="vi" lang="vi">Bản đồ cổ phiếu</span></h1>
+  <p class="page-lede"><span data-l="en">A statistical model ranks about two hundred and thirty liquid Vietnamese stocks by how far they may move above or below the market over the next month, quarter and year. This atlas shows the ranking, how far it can be trusted, what the model does step by step, and where it has been right and wrong. It is research, not advice.</span><span data-l="vi" lang="vi">Một mô hình thống kê xếp hạng khoảng hai trăm ba mươi cổ phiếu Việt Nam đủ thanh khoản theo mức có thể vượt hoặc kém thị trường trong tháng, quý và năm tới. Bản đồ này cho thấy bảng xếp hạng, mức tin được, mô hình làm gì từng bước, và mô hình đã đúng, sai ở đâu. Đây là nghiên cứu, không phải khuyến nghị đầu tư.</span></p>
+  </div>
+  <div class="cp-meta">
+    <p class="at-start"><a href="#sa-primer"><span data-l="en">New to stock models? Start with the guide in plain words ↓</span><span data-l="vi" lang="vi">Chưa quen với mô hình cổ phiếu? Hãy đọc phần giải thích dễ hiểu trước ↓</span></a></p>
+    <p class="cp-version"><span data-l="en">Version <span data-meta="version"></span> · data of <span data-meta="data_date"></span> · <span data-meta="n_stocks"></span> stocks</span><span data-l="vi" lang="vi">Phiên bản <span data-meta="version"></span> · dữ liệu ngày <span data-meta="data_date"></span> · <span data-meta="n_stocks"></span> mã</span></p>
+  </div>
+
+  <div class="sa-gbar se-text" role="region" aria-label="Pinned stocks and horizon / Mã đã ghim và tầm dự báo"></div>
+
+<!-- HERO:BEGIN (stocks_hero_*.js) -->
+  <section class="sa-hero" id="sa-hero" aria-labelledby="h-sa-hero">
+    <div class="sah-pin">
+      <div class="sah-top">
+        <h2 id="h-sa-hero" class="sah-title"><span data-l="en">Market city</span><span data-l="vi" lang="vi">Thành phố thị trường</span></h2>
+        <div class="sah-nav" role="group"></div>
+        <div class="sah-th"></div>
+      </div>
+      <div class="sah-grid">
+        <div class="sah-text">
+          <h3 class="sah-h"></h3>
+          <p class="sah-s" aria-live="polite"></p>
+          <p class="sah-sub"></p>
+          <div class="sah-x"></div>
+        </div>
+        <div class="sah-main">
+          <div class="sah-stage">
+            <div class="sah-slot"></div>
+            <div class="sah-corner"></div>
+            <p class="sah-date" hidden></p>
+            <div class="sah-msg" role="status" hidden></div>
+          </div>
+          <div class="sah-key"></div>
+          <p class="sah-say" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+    <div class="sah-steps" aria-hidden="true">
+      <div class="sah-step" data-step="0"></div>
+      <div class="sah-step" data-step="1"></div>
+      <div class="sah-step" data-step="2"></div>
+      <div class="sah-step sah-step-l" data-step="3"></div>
+      <div class="sah-step" data-step="4"></div>
+      <div class="sah-step sah-step-x" data-step="5"></div>
+    </div>
+    <p class="sah-const" data-for="4" data-num-ok hidden><span data-l="en">The gate asked for the direction to be right in at least 55% of cases.</span><span data-l="vi" lang="vi">Cổng yêu cầu đoán đúng chiều ít nhất 55% số trường hợp.</span></p>
+    <noscript><p class="sah-nojs"><span data-l="en">The market city needs JavaScript. The sections below work without it.</span><span data-l="vi" lang="vi">Thành phố thị trường cần JavaScript. Các mục bên dưới vẫn đọc được.</span></p></noscript>
+  </section>
+<!-- HERO:END -->
+
+<!-- PRIMER:BEGIN -->
+  <section class="at-sec at-primer" id="sa-primer" aria-labelledby="h-sa-primer">
+    <div class="at-head">
+    <h2 id="h-sa-primer"><span data-l="en">Stock models in plain words</span><span data-l="vi" lang="vi">Mô hình cổ phiếu, nói một cách dễ hiểu</span></h2>
+    <p class="at-how"><span data-l="en">Six short paragraphs for readers new to the topic, folded away until you open them. Anywhere on the page, a term with a dotted underline shows its meaning when you point at it or tap it.</span><span data-l="vi" lang="vi">Sáu đoạn ngắn cho người mới, gấp lại cho đến khi bạn mở. Ở bất kỳ đâu trên trang, thuật ngữ có gạch chấm bên dưới sẽ hiện nghĩa khi bạn trỏ chuột hoặc chạm vào.</span></p>
+    </div>
+    <details class="at-pfold" id="sa-primer-fold">
+    <summary><span data-l="en">Open the guide: six short paragraphs</span><span data-l="vi" lang="vi">Mở phần giải thích: sáu đoạn ngắn</span></summary>
+    <div class="at-pbody">
+    <h3><span data-l="en">What is ranked</span><span data-l="vi" lang="vi">Xếp hạng cái gì</span></h3>
+    <p><span data-l="en">The model does not forecast prices. It ranks stocks by their likely excess return: how far each may end up above or below the market as a whole. A stock near the top is one the model expects to do better than most others, not one that must rise.</span><span data-l="vi" lang="vi">Mô hình không dự báo giá. Nó xếp hạng các mã theo lợi suất vượt thị trường có thể có: mỗi mã có thể đi trên hay dưới cả thị trường bao xa. Mã ở đầu bảng là mã mô hình ước lượng sẽ đi trên phần lớn các mã khác, không phải mã chắc chắn tăng.</span></p>
+    <h3><span data-l="en">Three horizons</span><span data-l="vi" lang="vi">Ba tầm dự báo</span></h3>
+    <p><span data-l="en">Each stock gets an estimate for the next month, quarter and year. The page bar at the top switches the horizon for every figure. Longer horizons have fewer independent periods to check against, so their track record is thinner.</span><span data-l="vi" lang="vi">Mỗi mã có một ước lượng cho tháng, quý và năm tới. Thanh trên cùng đổi tầm cho mọi hình. Tầm càng dài thì càng ít giai đoạn độc lập để đối chiếu, nên bằng chứng càng mỏng.</span></p>
+    <h3><span data-l="en">Signals and weights</span><span data-l="vi" lang="vi">Tín hiệu và trọng số</span></h3>
+    <p><span data-l="en">The inputs are public facts: valuation ratios such as P/E and P/B, profitability such as ROE, size, past momentum and liquidity. Each signal gets a weight from how it lined up with later excess returns in the past. The estimate is the weighted sum.</span><span data-l="vi" lang="vi">Đầu vào là các số liệu công khai: chỉ số định giá như P/E và P/B, khả năng sinh lời như ROE, quy mô, đà quá khứ và thanh khoản. Mỗi tín hiệu có một trọng số theo mức nó đi cùng lợi suất vượt thị trường sau đó trong quá khứ. Ước lượng là tổng có trọng số.</span></p>
+    <h3><span data-l="en">Raw and calibrated</span><span data-l="vi" lang="vi">Thô và đã hiệu chỉnh</span></h3>
+    <p><span data-l="en">Raw estimates tend to overstate the gaps between stocks. The calibrated estimate shrinks them by how much past rankings actually came true, so a calibrated estimate is the one to read.</span><span data-l="vi" lang="vi">Ước lượng thô thường phóng đại khoảng cách giữa các mã. Ước lượng đã hiệu chỉnh co chúng lại theo mức xếp hạng quá khứ đã thành hiện thực, nên đây là con số nên đọc.</span></p>
+    <h3><span data-l="en">How it is checked</span><span data-l="vi" lang="vi">Kiểm tra ra sao</span></h3>
+    <p data-num-ok><span data-l="en">Every past ranking date is compared with what happened next. The main score is the rank correlation (IC) between the ranking and later excess returns, and how often the top group beat the bottom group. Results from 2023 on are kept closed as a holdout for a final test, so no realised result after 2022 appears on this page.</span><span data-l="vi" lang="vi">Mỗi ngày xếp hạng quá khứ được so với những gì xảy ra sau đó. Thước đo chính là tương quan hạng (IC) giữa thứ hạng và lợi suất vượt thị trường sau đó, cùng số lần nhóm cao thắng nhóm thấp. Kết quả từ 2023 được giữ lại làm holdout cho phép thử cuối, nên trang không có kết quả thực tế nào sau 2022.</span></p>
+    <h3><span data-l="en">What it is not</span><span data-l="vi" lang="vi">Trang này không phải là gì</span></h3>
+    <p><span data-l="en">This is research on whether public data carry information about later returns. It is not advice, it shows no prices, and a stock's place in the ranking says nothing certain about its future.</span><span data-l="vi" lang="vi">Đây là nghiên cứu xem dữ liệu công khai có chứa thông tin về lợi suất sau đó hay không. Trang không phải lời khuyên, không hiện giá, và vị trí của một mã trong bảng xếp hạng không nói điều gì chắc chắn về tương lai của nó.</span></p>
+    </div>
+    </details>
+  </section>
+<!-- PRIMER:END -->
+
+<!-- PART12:BEGIN (stocks_p1_*.js, stocks_p2_*.js) -->
+  <p class="at-act" data-toc-act><span data-l="en">I. Which stocks, and how far to trust it</span><span data-l="vi" lang="vi">I. Mã nào, và tin được đến đâu</span></p>
+  <section class="at-sec" id="sa-top" aria-labelledby="h-sa-top">
+    <div class="at-head">
+      <h2 id="h-sa-top"><span data-l="en">Which stocks does the model place highest and lowest?</span><span data-l="vi" lang="vi">Mô hình xếp mã nào cao nhất, thấp nhất?</span></h2>
+      <p class="at-how"><span data-l="en">The five stocks at each end of the ranking for the horizon in the bar above, with their estimates at all three horizons as returns over the market. Click a stock to pin it.</span><span data-l="vi" lang="vi">Năm mã ở mỗi đầu bảng xếp hạng theo tầm chọn ở thanh phía trên, kèm ước lượng ở cả ba tầm, tính bằng mức vượt thị trường. Bấm vào một mã để ghim.</span></p>
+    </div>
+    <figure class="hs-fig" data-sa="top">
+      <div class="hs-bar"></div>
+      <p class="hs-take"></p>
+      <div class="hs-plot"></div>
+      <p class="hs-note"></p>
+    </figure>
+  </section>
+  <section class="at-sec" id="sa-trust" aria-labelledby="h-sa-trust">
+    <div class="at-head">
+      <h2 id="h-sa-trust"><span data-l="en">How far can the estimates be trusted?</span><span data-l="vi" lang="vi">Tin được ước lượng đến đâu?</span></h2>
+      <p class="at-how"><span data-l="en">One row per horizon. The verdict follows a rule written before the test. A grey result means no clear difference yet. Below it, how often each rank group really beat the market.</span><span data-l="vi" lang="vi">Mỗi tầm một dòng. Nhận định theo quy tắc ghi trước khi kiểm định. Kết quả màu xám nghĩa là chưa thấy khác biệt rõ. Bên dưới là tỷ lệ mỗi nhóm hạng đã thật sự vượt thị trường.</span></p>
+    </div>
+    <figure class="hs-fig" data-sa="trust">
+      <div class="hs-bar"></div>
+      <p class="hs-take"></p>
+      <div class="hs-plot"></div>
+      <p class="hs-note"></p>
+    </figure>
+    <h3 class="sa-h3 sa-h3s"><span data-l="en">How often each rank group beat the market</span><span data-l="vi" lang="vi">Mỗi nhóm hạng đã vượt thị trường bao nhiêu lần</span></h3>
+    <figure class="hs-fig" data-sa="beat">
+      <div class="hs-bar"></div>
+      <p class="hs-take"></p>
+      <div class="hs-plot"></div>
+      <p class="hs-note"></p>
+    </figure>
+  </section>
+  <section class="at-sec" id="sa-compare" aria-labelledby="h-sa-compare">
+    <div class="at-head">
+      <h2 id="h-sa-compare"><span data-l="en">Do the two models differ?</span><span data-l="vi" lang="vi">Hai mô hình có khác nhau không?</span></h2>
+      <p class="at-how"><span data-l="en">fm-0.9 is the default model. struct-1.0 sets the weight of each signal by Bayesian updating from a prior fixed before the data. Both are judged on the same years by the same rule.</span><span data-l="vi" lang="vi">fm-0.9 là mô hình mặc định. struct-1.0 đặt trọng số mỗi tín hiệu bằng cập nhật Bayes từ một tiên nghiệm cố định trước khi có dữ liệu. Cả hai được đánh giá trên cùng các năm, theo cùng một quy tắc.</span></p>
+    </div>
+    <figure class="hs-fig" data-sa="compare">
+      <div class="hs-bar"></div>
+      <p class="hs-take"></p>
+      <div class="hs-plot"></div>
+      <p class="hs-note"></p>
+    </figure>
+  </section>
+  <p class="at-act" data-toc-act><span data-l="en">II. What the model does</span><span data-l="vi" lang="vi">II. Mô hình làm gì</span></p>
+  <section class="at-sec" id="sa-steps" aria-labelledby="h-sa-steps">
+    <div class="at-head">
+      <h2 id="h-sa-steps"><span data-l="en">What does the model do, step by step?</span><span data-l="vi" lang="vi">Mô hình làm gì, từng bước?</span></h2>
+      <p class="at-how"><span data-l="en">Six steps from data to result. Each card has one sentence, one figure and the number behind it. The equations are folded under each card.</span><span data-l="vi" lang="vi">Sáu bước từ dữ liệu đến kết quả. Mỗi thẻ có một câu, một hình và con số đi kèm. Phương trình được gấp bên dưới mỗi thẻ.</span></p>
+    </div>
+    <figure class="hs-fig" data-sa="steps">
+      <div class="hs-bar"></div>
+      <p class="hs-take"></p>
+      <div class="hs-plot"></div>
+      <p class="hs-note"></p>
+    </figure>
+  </section>
+  <section class="at-sec" id="sa-waterfall" aria-labelledby="h-sa-waterfall">
+    <div class="at-head">
+      <h2 id="h-sa-waterfall"><span data-l="en">What is one stock’s estimate made of?</span><span data-l="vi" lang="vi">Ước lượng của một mã gồm những phần nào?</span></h2>
+      <p class="at-how"><span data-l="en">Pin a stock in the bar above. The bars add up the parts of its raw estimate by signal group, then show the calibrated estimate that the rest of the page uses.</span><span data-l="vi" lang="vi">Hãy ghim một mã ở thanh phía trên. Các thanh cộng các phần của ước lượng thô theo nhóm tín hiệu, rồi cho thấy ước lượng đã hiệu chỉnh mà phần còn lại của trang dùng.</span></p>
+    </div>
+    <figure class="hs-fig" data-sa="waterfall">
+      <div class="hs-bar"></div>
+      <p class="hs-take"></p>
+      <div class="hs-plot"></div>
+      <p class="hs-note"></p>
+    </figure>
+  </section>
+  <section class="at-sec" id="sa-fail" aria-labelledby="h-sa-fail">
+    <div class="at-head">
+      <h2 id="h-sa-fail"><span data-l="en">Where has the model failed?</span><span data-l="vi" lang="vi">Mô hình đã sai ở đâu?</span></h2>
+      <p class="at-how" data-num-ok><span data-l="en">Rank agreement (IC) between the estimate and the outcome, by year and signal group, then by sector. Years up to 2019 are a pseudo out-of-sample check.</span><span data-l="vi" lang="vi">Mức khớp thứ tự (IC) giữa ước lượng và kết quả, theo năm và nhóm tín hiệu, rồi theo ngành. Các năm đến 2019 là kiểm tra giả ngoài mẫu.</span></p>
+    </div>
+    <figure class="hs-fig" data-sa="failmap">
+      <div class="hs-bar"></div>
+      <p class="hs-take"></p>
+      <div class="hs-plot"></div>
+      <p class="hs-note"></p>
+    </figure>
+    <figure class="hs-fig" data-sa="fsec">
+      <div class="hs-bar"></div>
+      <p class="hs-take"></p>
+      <div class="hs-plot"></div>
+      <p class="hs-note"></p>
+    </figure>
+  </section>
+  <section class="at-sec" id="sa-calib" aria-labelledby="h-sa-calib">
+    <div class="at-head">
+      <h2 id="h-sa-calib"><span data-l="en">Do higher estimates come out higher?</span><span data-l="vi" lang="vi">Ước lượng cao hơn có cho kết quả cao hơn không?</span></h2>
+      <p class="at-how"><span data-l="en">Stocks are sorted into ten groups by estimate on every date. For each group, the average estimate and the average outcome over the market.</span><span data-l="vi" lang="vi">Các mã được chia thành mười nhóm theo ước lượng trong từng ngày. Với mỗi nhóm, ước lượng trung bình và kết quả trung bình so với thị trường.</span></p>
+    </div>
+    <figure class="hs-fig" data-sa="calib">
+      <div class="hs-bar"></div>
+      <p class="hs-take"></p>
+      <div class="hs-plot"></div>
+      <p class="hs-note"></p>
+    </figure>
+  </section>
+  <section class="at-sec" id="sa-bayes" aria-labelledby="h-sa-bayes">
+    <div class="at-head">
+      <h2 id="h-sa-bayes"><span data-l="en">How does the model update its beliefs?</span><span data-l="vi" lang="vi">Mô hình cập nhật niềm tin theo Bayes ra sao?</span></h2>
+      <p class="at-how"><span data-l="en">This section is about struct-1.0 only. It starts from a prior fixed before the data and updates it one period at a time. The picture compares the belief before and after the validation years.</span><span data-l="vi" lang="vi">Mục này chỉ nói về struct-1.0. Mô hình bắt đầu từ một tiên nghiệm cố định trước khi có dữ liệu và cập nhật từng kỳ. Hình so niềm tin trước và sau các năm kiểm định.</span></p>
+    </div>
+    <figure class="hs-fig" data-sa="bayes">
+      <div class="hs-bar"></div>
+      <p class="hs-take"></p>
+      <div class="hs-plot"></div>
+      <p class="hs-note"></p>
+    </figure>
+  </section>
+  <section class="at-sec" id="sa-io" aria-labelledby="h-sa-io">
+    <div class="at-head">
+      <h2 id="h-sa-io"><span data-l="en">Does the input-output block help?</span><span data-l="vi" lang="vi">Khối đầu vào–đầu ra có giúp không?</span></h2>
+      <p class="at-how"><span data-l="en">Block D asks whether the cost of a firm’s inputs helps predict its gross margin. It is exploratory and has not passed its gate.</span><span data-l="vi" lang="vi">Khối D hỏi chi phí đầu vào của doanh nghiệp có giúp dự báo biên lợi nhuận gộp hay không. Đây là phần thăm dò và chưa qua cổng.</span></p>
+    </div>
+    <figure class="hs-fig" data-sa="io">
+      <div class="hs-bar"></div>
+      <p class="hs-take"></p>
+      <div class="hs-plot"></div>
+      <p class="hs-note"></p>
+    </figure>
+  </section>
+<!-- PART12:END -->
+
+<!-- PART34:BEGIN (stocks_p3.js, stocks_p4.js, ...) -->
+  <p class="at-act" data-toc-act><span data-l="en">III. By sector</span><span data-l="vi" lang="vi">III. Theo ngành</span></p>
+  <section class="at-sec" id="sa-p3" aria-labelledby="h-sa-p3">
+    <div class="at-head">
+    <h2 id="h-sa-p3"><span data-l="en">How does the model read each sector?</span><span data-l="vi" lang="vi">Mô hình đọc từng ngành ra sao?</span></h2>
+    <p class="at-how"><span data-l="en">Pick a sector. The first chart sets the index of its input costs beside the median gross margin of its firms, by quarter. Next come how much of a cost move the sector tends to pass into prices, how well the model ordered its stocks in the past, and today's ranking inside it. The cost block is exploratory: it has not passed its test. Banks, insurance, financial services and real estate are outside it.</span><span data-l="vi" lang="vi">Chọn một ngành. Hình đầu đặt chỉ số chi phí đầu vào cạnh biên lợi nhuận gộp trung vị của các doanh nghiệp, theo quý. Tiếp theo là mức chuyển biến động chi phí sang giá mà ngành thường làm, mô hình đã xếp thứ tự các mã của ngành đúng đến mức nào trong quá khứ, và bảng xếp hạng hôm nay trong ngành. Khối chi phí còn ở mức thăm dò: chưa qua phép thử. Ngân hàng, bảo hiểm, dịch vụ tài chính và bất động sản nằm ngoài khối này.</span></p>
+    </div>
+    <figure class="sa-fig" data-sa="sector"><div class="sa-out" aria-live="polite"></div></figure>
+  </section>
+
+  <p class="at-act" data-toc-act><span data-l="en">IV. One stock</span><span data-l="vi" lang="vi">IV. Một mã</span></p>
+  <section class="at-sec" id="sa-one" aria-labelledby="h-sa-one">
+    <div class="at-head">
+    <h2 id="h-sa-one"><span data-l="en">What does the model say about one stock?</span><span data-l="vi" lang="vi">Mô hình nói gì về một mã?</span></h2>
+    <p class="at-how" data-num-ok><span data-l="en">The stock is the last one pinned in the bar above, or the one you search for here. The panels show its rank and estimate in both models, what the estimate is made of, how its valuation sits against its sector, how past estimates compared with what happened (to 2022 only), and, where the cost block covers it, its cost structure and cost shock. Pin two or more stocks to see them side by side. Research, not advice.</span><span data-l="vi" lang="vi">Mã là mã ghim sau cùng ở thanh phía trên, hoặc mã bạn tìm ở đây. Các ô cho thấy hạng và ước lượng của hai mô hình, ước lượng gồm những gì, định giá của mã so với ngành, ước lượng trước đây so với điều đã xảy ra (chỉ đến 2022), và nếu khối chi phí có bao phủ mã thì có cả cơ cấu chi phí và cú sốc chi phí. Ghim từ hai mã để xem cạnh nhau. Đây là nghiên cứu, không phải khuyến nghị đầu tư.</span></p>
+    </div>
+    <figure class="sa-fig" data-sa="one"><div class="sa-out" aria-live="polite"></div></figure>
+  </section>
+<!-- PART34:END -->
+
+<!-- ABOUT:BEGIN -->
+  <section class="at-sec at-about" id="sa-about" aria-labelledby="h-sa-about">
+    <div class="at-head">
+    <h2 id="h-sa-about"><span data-l="en">About this atlas</span><span data-l="vi" lang="vi">Về bản đồ này</span></h2>
+    <p class="at-how"><span data-l="en">Sources and licences, the full method with its equations, the closed holdout, the number of trials, limits, and the version history.</span><span data-l="vi" lang="vi">Nguồn và giấy phép, phương pháp đầy đủ kèm phương trình, holdout còn đóng, số lần thử, giới hạn và lịch sử phiên bản.</span></p>
+    </div>
+    <details class="at-pfold" id="sa-about-fold">
+    <summary><span data-l="en">Open: sources, method, limits, versions</span><span data-l="vi" lang="vi">Mở: nguồn, phương pháp, giới hạn, phiên bản</span></summary>
+    <div class="at-pbody">
+    <h3><span data-l="en">Sources and licences</span><span data-l="vi" lang="vi">Nguồn và giấy phép</span></h3>
+    <ul class="sa-src" data-about="sources"></ul>
+    <h3><span data-l="en">The ranking model (fm-0.9)</span><span data-l="vi" lang="vi">Mô hình xếp hạng (fm-0.9)</span></h3>
+    <p><span data-l="en">On each date, a cross-sectional regression of later excess returns on standardised signals gives one weight per signal (Fama–MacBeth). The weight used for today blends an exponentially weighted average of past weights with a prior that only fixes the expected sign.</span><span data-l="vi" lang="vi">Ở mỗi ngày, hồi quy chéo lợi suất vượt thị trường sau đó theo các tín hiệu đã chuẩn hóa cho ra một trọng số cho mỗi tín hiệu (Fama–MacBeth). Trọng số dùng cho hôm nay trộn trung bình có trọng số mũ của các trọng số quá khứ với một tiên nghiệm chỉ cố định dấu kỳ vọng.</span></p>
+    <p class="sa-eq" data-num-ok>m_i = Σ_k λ_k · z_ik      λ_k = w · EWMA_h(λ̂_k,t) + (1 − w) · sign_k · |λ̄_k|</p>
+    <h3><span data-l="en">The structural model (struct-1.0)</span><span data-l="vi" lang="vi">Mô hình cấu trúc (struct-1.0)</span></h3>
+    <p><span data-l="en">Block A computes each firm's implied cost of capital (ICC) from its market value and a fading forecast of return on equity. Block B relates later excess returns to firm characteristics. A Kalman filter and a Bayesian update combine both into one estimate per stock.</span><span data-l="vi" lang="vi">Khối A tính chi phí vốn ngầm định (ICC) của mỗi doanh nghiệp từ giá trị thị trường và dự báo ROE nhạt dần. Khối B liên hệ lợi suất vượt thị trường sau đó với đặc điểm doanh nghiệp. Bộ lọc Kalman và cập nhật Bayes gộp hai khối thành một ước lượng cho mỗi mã.</span></p>
+    <p class="sa-eq" data-num-ok>V_0 = B_0 + Σ_t (ROE_t − r) · B_(t−1) / (1 + r)^t   →   r = ICC</p>
+    <h3><span data-l="en">The input–output block (exploratory)</span><span data-l="vi" lang="vi">Khối đầu vào–đầu ra (thăm dò)</span></h3>
+    <p><span data-l="en">For manufacturing firms, published commodity prices and the exchange rate give a cost shock weighted by each firm's cost share. The change in gross margin is modelled from that shock with a sector pass-through, estimated on an expanding window. The pre-registered gate was not passed, so these results are exploratory and do not enter the ranking.</span><span data-l="vi" lang="vi">Với doanh nghiệp sản xuất, giá hàng hóa đã công bố và tỷ giá cho ra cú sốc chi phí theo tỷ trọng chi phí của từng doanh nghiệp. Thay đổi biên lợi nhuận gộp được mô hình hóa từ cú sốc đó với hệ số chuyển chi phí của ngành, ước lượng trên cửa sổ mở rộng. Phép thử đăng ký trước chưa đạt, nên các kết quả này là thăm dò và không đi vào bảng xếp hạng.</span></p>
+    <p class="sa-eq" data-num-ok>Δc_i = σ_i · Σ_j w_ij · Δln P_j^VND      ΔGM_i,q = b_s · Δc_i,q−lag + ρ · ΔGM_i,q−4,   b_s = 1 − π_s</p>
+    <h3><span data-l="en">Calibration and checks</span><span data-l="vi" lang="vi">Hiệu chỉnh và kiểm định</span></h3>
+    <p><span data-l="en">The calibrated estimate multiplies the raw one by the within-date slope of later excess returns on past estimates. A horizon counts as a signal only when its rank correlation passes a test that allows for overlapping periods, and the top group beats the bottom group often enough. The validation window and the number of trials are listed below.</span><span data-l="vi" lang="vi">Ước lượng đã hiệu chỉnh bằng ước lượng thô nhân với độ dốc trong cùng ngày của lợi suất vượt thị trường sau đó theo ước lượng quá khứ. Một tầm chỉ được coi là có tín hiệu khi tương quan hạng qua phép thử có tính đến các giai đoạn chồng nhau, và nhóm cao thắng nhóm thấp đủ thường xuyên. Cửa sổ kiểm định và số lần thử ở dưới.</span></p>
+    <p data-num-ok><span data-l="en">Validation window: <span data-meta="valid"></span>. Model versions tried in total: <span data-meta="n_trials"></span>. Deflated Sharpe ratio (DSR) of the monthly portfolio, allowing for every trial: <span data-meta="dsr"></span>.</span><span data-l="vi" lang="vi">Cửa sổ kiểm định: <span data-meta="valid"></span>. Tổng số phiên bản mô hình đã thử: <span data-meta="n_trials"></span>. DSR của danh mục theo tháng, tính cả mọi lần thử: <span data-meta="dsr"></span>.</span></p>
+    <h3><span data-l="en">The holdout is still closed</span><span data-l="vi" lang="vi">Holdout vẫn còn đóng</span></h3>
+    <p data-num-ok><span data-l="en">Realised results from <span data-meta="holdout"></span> on have not been opened. They are kept for one final test of the frozen model. Rankings after 2022 appear on this page as estimates only.</span><span data-l="vi" lang="vi">Kết quả thực tế từ <span data-meta="holdout"></span> chưa được mở. Chúng được giữ cho một phép thử cuối của mô hình đã đóng băng. Xếp hạng sau 2022 chỉ hiện trên trang dưới dạng ước lượng.</span></p>
+    <h3><span data-l="en">Limits</span><span data-l="vi" lang="vi">Giới hạn</span></h3>
+    <ul>
+      <li data-num-ok><span data-l="en">The sample is short: the year horizon rests on about two independent periods, so its calibration is weak.</span><span data-l="vi" lang="vi">Mẫu ngắn: tầm năm dựa trên khoảng hai giai đoạn độc lập, nên hiệu chỉnh của tầm này yếu.</span></li>
+      <li data-num-ok><span data-l="en">The signal faded in 2022; a ranking that worked in the past may not keep working.</span><span data-l="vi" lang="vi">Tín hiệu mờ đi trong 2022; xếp hạng từng phù hợp trong quá khứ có thể không còn phù hợp.</span></li>
+      <li><span data-l="en">Estimates ignore trading costs and the limits on how much of a small stock can be bought.</span><span data-l="vi" lang="vi">Ước lượng chưa tính chi phí giao dịch và giới hạn khối lượng mua được ở mã nhỏ.</span></li>
+      <li><span data-l="en">Many model versions were tried; the DSR allows for this, but some selection effect may remain.</span><span data-l="vi" lang="vi">Nhiều phiên bản mô hình đã được thử; DSR có tính đến điều này, nhưng có thể vẫn còn ảnh hưởng của việc chọn lọc.</span></li>
+    </ul>
+    <h3><span data-l="en">Versions</span><span data-l="vi" lang="vi">Phiên bản</span></h3>
+    <ul data-about="changelog"></ul>
+    <p><span data-l="en">Code and full results: </span><span data-l="vi" lang="vi">Mã nguồn và toàn bộ kết quả: </span><a data-about="repo" href="https://github.com/buiducthinh4869/vnquant">github.com/buiducthinh4869/vnquant</a></p>
+    </div>
+    </details>
+  </section>
+<!-- ABOUT:END -->
+</div></main>
+<div class="sa-legal"><div class="wrap">
+  <p class="small"><span data-l="en">Source data: Vietcap, used with permission for non-commercial purposes.</span><span data-l="vi" lang="vi">Dữ liệu gốc: Vietcap, dùng với sự cho phép cho mục đích phi thương mại.</span></p>
+  <p class="small"><span data-l="en">Research only. Not investment advice.</span><span data-l="vi" lang="vi">Nội dung chỉ phục vụ nghiên cứu, không phải khuyến nghị đầu tư.</span></p>
+</div></div>
+<footer class="site-footer">
+  <div class="wrap"><p class="small">© 2026 <span data-l="en">Bui Duc Thinh</span><span data-l="vi" lang="vi">Bùi Đức Thịnh</span></p></div>
+</footer>
+<script src="assets/site.js?v=20261213n"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="assets/stocks_core.js?v=20261215e" defer></script>
+<script src="assets/stocks_sect.js?v=20261215e" defer></script>
+<script src="assets/stocks_bar.js?v=20261215e" defer></script>
+<!-- SCRIPTS:HERO -->
+<script src="assets/stocks_hero_core.js?v=20261215e" defer></script>
+<script src="assets/stocks_hero_stage.js?v=20261215e" defer></script>
+<script src="assets/stocks_hero_city.js?v=20261215e" defer></script>
+<script src="assets/stocks_hero_flat.js?v=20261215e" defer></script>
+<script src="assets/stocks_hero_panel.js?v=20261215e" defer></script>
+<script src="assets/stocks_hero_story.js?v=20261215e" defer></script>
+<!-- SCRIPTS:PART12 -->
+<script src="assets/stocks_p1_util.js?v=20261215e" defer></script>
+<script src="assets/stocks_p1_top.js?v=20261215e" defer></script>
+<script src="assets/stocks_p1_trust.js?v=20261215e" defer></script>
+<script src="assets/stocks_p2_steps.js?v=20261215e" defer></script>
+<script src="assets/stocks_p2_diag.js?v=20261215e" defer></script>
+<script src="assets/stocks_p2_bayes.js?v=20261215e" defer></script>
+<!-- SCRIPTS:PART34 -->
+<script src="assets/stocks_p3_util.js?v=20261215e" defer></script>
+<script src="assets/stocks_p3.js?v=20261215e" defer></script>
+<script src="assets/stocks_p4_cost.js?v=20261215e" defer></script>
+<script src="assets/stocks_p4.js?v=20261215e" defer></script>
+<script src="assets/stocks_terms.js?v=20261215e" defer></script>
+<script src="assets/atlas_toc.js?v=20261215d" defer></script>
+</body>
+</html>

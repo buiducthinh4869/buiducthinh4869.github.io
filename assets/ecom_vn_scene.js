@@ -53,6 +53,10 @@
     var scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(FOV, 1.6, 0.1, 300);
     var vw = 600, vh = 400, bright = 1, step = 0, mode = "term", plat = mini ? PLS[0] : "both", hl = null, hov = null, lifted = null;
     var st = { morph: 0, solid: 0, ghost: 0, split: 0, wt: 0, arrow: 0, med: 0, yaw: -0.58, pitch: 0.5, dist: 34, tx: 0, ty: 0.6, tz: 0 };
+    // few (chapter hero, both the default; Thinh, 2026-12-16: 33 rows at once were too dense): only every FEW-th term in the order
+    // of the Tiki median, plus the chosen term, with rows further apart; setFew(false) brings back all 33
+    var few = !mini && opts.few !== false, FEW = 3;
+    function inFew(o) { return !few || o.r % FEW === 0 || o.slot === hl; }
     var moved = false, dirty = true, tws = [], t0 = null, lastT = 0, sp = 0.5, still = false;
     function to(o, ms, delay, fn) {
       for (var key in o) {
@@ -104,9 +108,10 @@
       for (var q = 0; q < NG; q++) { a[o + 6 * q] = XS[q]; a[o + 6 * q + 1] = lo ? lo[q] : 0; a[o + 6 * q + 2] = z; a[o + 6 * q + 3] = XS[q]; a[o + 6 * q + 4] = hi[q]; a[o + 6 * q + 5] = z; }
       g.attributes.position.needsUpdate = true;
     }
-    function setRib(g, ys, z, w) {
-      var a = g.attributes.position.array;
+    function setRib(g, ys, z, w, trim) {   // trim: no edge where the curve lies on the floor (the thin floor line stays)
+      var a = g.attributes.position.array, w0 = w;
       for (var q = 0; q < NG; q++) {
+        if (trim) w = w0 * cl((ys[q] - 0.012) / 0.02, 0, 1);
         var q0 = q ? q - 1 : 0, q1 = q < NG - 1 ? q + 1 : q, dx = XS[q1] - XS[q0], dy = ys[q1] - ys[q0], l = Math.hypot(dx, dy) || 1, nx = -dy / l * w / 2, ny = dx / l * w / 2;
         a[6 * q] = XS[q] + nx; a[6 * q + 1] = ys[q] + ny; a[6 * q + 2] = z; a[6 * q + 3] = XS[q] - nx; a[6 * q + 4] = ys[q] - ny; a[6 * q + 5] = z;
       }
@@ -189,10 +194,10 @@
     // ---------------------------------------------------------------- layout: rows, platforms, alpha
     function target(keep) {
       var both = plat === "both", n = order.length;
-      sp = mini ? 0.42 : both ? 0.5 : 0.42;
-      var dl = both ? 0.2 : 0, h = both ? 0.7 : 1, z0 = 1e9, z1 = -1e9;
+      sp = mini ? 0.42 : few ? 1.15 / FEW : both ? 0.5 : 0.42;
+      var dl = both ? (few ? 0.42 : 0.2) : 0, h = both && !few ? 0.7 : 1, z0 = 1e9, z1 = -1e9;
       cells.forEach(function (o) {
-        var show = plat === "both" || plat === o.p;
+        var show = (plat === "both" || plat === o.p) && inFew(o);
         if (mode === "kind" || mode === "org") show = show && (o.p === "tiki" || plat === "both" || mini);
         o.zT = ((n - 1) / 2 - o.r) * sp - (both && o.p === "lazada" ? dl : 0);
         o.hsT = h; o.aT = show ? 1 : 0;
@@ -214,7 +219,7 @@
       var T = TH[theme], arr = mode === "kind" ? T.kind : mode === "org" ? T.org : T.ramp;
       return arr.map(C3);
     }
-    function lineW() { return plat === "both" ? 0.022 : LW; }
+    function lineW() { return plat === "both" && !few ? 0.022 : LW; }
 
     // ---------------------------------------------------------------- per-frame update
     function profile(arr, scl) { var a = new Float32Array(NG); for (var q = 0; q < NG; q++) a[q] = Y(arr[q] * HS * scl); return a; }
@@ -239,9 +244,9 @@
         for (var q = 0; q < NG; q++) top[q] = Y((o.dO[q] + (o.dS[q] - o.dO[q]) * morph) * HS * hs);
         o.top = top; o.hKey = key;
         setStrip(o.fill.geometry, 0, null, top, z);
-        setRib(o.line.geometry, top, z + 0.012, lineW());
+        setRib(o.line.geometry, top, z + 0.012, lineW(), true);
         o.oTop = o.oTop && o.oHs === hs ? o.oTop : profile(o.dO, hs); o.oHs = hs;
-        setRib(o.ghost.geometry, o.oTop, z + 0.006, lineW() * 0.7);
+        setRib(o.ghost.geometry, o.oTop, z + 0.006, lineW() * 0.7, true);
         o.sTop = o.sTop && o.sHs === hs ? o.sTop : profile(o.dS, hs); o.sHs = hs;
         setRib(o.base.geometry, o.zero, z + 0.002, 0.014); o.zset = z;
       }
@@ -285,7 +290,7 @@
         if (o.wf) {
           var wk = hs.toFixed(3) + "|" + z.toFixed(3);
           if (o.wKey !== wk) {
-            var wtop = profile(o.dW, hs); setStrip(o.wf.geometry, 0, null, wtop, z + 0.02); setRib(o.wl.geometry, wtop, z + 0.03, lineW());
+            var wtop = profile(o.dW, hs); setStrip(o.wf.geometry, 0, null, wtop, z + 0.02); setRib(o.wl.geometry, wtop, z + 0.03, lineW(), true);
             var mx = X(Math.log10(o.c.p50)), gi = cl((Math.log10(o.c.p50) - G0) / G.step, 0, NG - 1), g0 = Math.floor(gi), mh = o.sTop[g0] + (o.sTop[Math.min(NG - 1, g0 + 1)] - o.sTop[g0]) * (gi - g0);
             var ma = o.mt.geometry.attributes.position.array, mw = 0.016;
             ma.set([mx - mw, 0.01, z + 0.04, mx + mw, 0.01, z + 0.04, mx - mw, Math.max(0.2, mh * 1.15), z + 0.04, mx + mw, Math.max(0.2, mh * 1.15), z + 0.04, 0, 0, 0, 0, 0, 0]);
@@ -379,7 +384,7 @@
       S.rowLabels = use.map(function (q) { return q.s; });
       // Both: which ridge of a row is which, at the right end of the front row
       if (plat === "both" && !mini && order.length) {
-        var oF = byKey["tiki" + order[0]];
+        var oF = byKey["tiki" + order[0]];   // rank 0 is in the short list too
         if (oF && oF.a > 0.5) {
           var pe = project(X(G1), 0.05, oF.z), te = E.t("sc_end"), we = tw(te, sz, "500"), xe = Math.min(pe[0], vw - 6);
           var be = { x0: xe - we, x1: xe, y0: pe[1] - 20, y1: pe[1] - 8 };
@@ -486,6 +491,7 @@
       cells.forEach(function (o) { o.stkKey = ""; }); target(); dirty = true;
     }
     function setHL(s) { hl = s; target(); dirty = true; }
+    function setFew(b) { few = !!b; cells.forEach(function (o) { o.hKey = ""; }); target(); if (!moved) S.fitView(600); dirty = true; }
     function setHover(s, p) { hov = s == null ? null : { slot: s, plat: p }; lifted = s; target(true); dirty = true; }
     function view(o, ms) {
       moved = true;
@@ -506,7 +512,7 @@
     var api = {
       scene: scene, camera: camera, resize: resize, tick: tick, setStep: setStep, setBright: function (b) { bright = cl(+b, 0, 1); dirty = true; apply(); },
       pick: pickAt, setTheme: setTheme, bg: function () { return TH[theme].bg; }, labels: labels, dispose: dispose,
-      setPlat: setPlat, setColour: setColour, setHL: setHL, setHover: setHover, view: view, home: function () { return home(); }, project: project, hit: hit, cell: cellOf,
+      setPlat: setPlat, setColour: setColour, setFew: setFew, nShown: function () { return few ? order.filter(function (s, r) { return r % FEW === 0 || s === hl; }).length : order.length; }, setHL: setHL, setHover: setHover, view: view, home: function () { return home(); }, project: project, hit: hit, cell: cellOf,
       state: st, order: order, cardOf: function (p, s) { var o = byKey[p + s]; return o ? card(o) : null; }, X: X, dirty: function () { dirty = true; },
       get step() { return step; }, get plat() { return plat; }, get mode() { return mode; }, get theme() { return theme; }, get hl() { return hl; }, get rowsShown() { return S.rowLabels || []; },
       fit: function (ms) { S.fitView(ms); }, midpoint: function () { return extT; }

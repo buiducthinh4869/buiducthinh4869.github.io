@@ -101,7 +101,7 @@
     var arcs = [], lines = null, dotsG = null, dots = null, CAP = 900, DP = new Float32Array(CAP * 3), DD = new Float32Array(CAP * 4);
     dotsG = new THREE.BufferGeometry(); dotsG.setAttribute("position", new THREE.BufferAttribute(DP, 3)); dotsG.setAttribute("aD", new THREE.BufferAttribute(DD, 4));
     dotsG.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 3);   // finite and fixed: the dots stay near the unit globe (no NaN sphere on the first render)
-    dots = new THREE.Points(dotsG, new THREE.ShaderMaterial({ uniforms: { uSize: { value: mini ? 2.2 : 3.6 }, uDpr: { value: dpr }, uBr: { value: 1 } }, vertexShader: VS_D, fragmentShader: FS_P.replace("vC.a < .004", "vC.a < .004"), transparent: true, depthTest: false, depthWrite: false, blending: blend() }));
+    dots = new THREE.Points(dotsG, new THREE.ShaderMaterial({ uniforms: { uSize: { value: mini ? 2.2 : 3 }, uDpr: { value: dpr }, uBr: { value: 1 } }, vertexShader: VS_D, fragmentShader: FS_P.replace("vC.a < .004", "vC.a < .004"), transparent: true, depthTest: false, depthWrite: false, blending: blend() }));
     dots.frustumCulled = false; dots.renderOrder = 3; dotsG.setDrawRange(0, 0); world.add(dots);
     var BR = { value: 1 }, nd = 0, nmax = 1;
     // list items: {lon1, lat1, lon2, lat2, n, col (hex), a (alpha), w (px; default from n), hl (bool)}
@@ -109,7 +109,7 @@
       list = list || []; nmax = 1; list.forEach(function (o) { if (o.n > nmax) nmax = o.n; });
       arcs = list.map(function (o, idx) {
         var g = S.arcXYZ(o.lon1, o.lat1, o.lon2, o.lat2, 48, o.lift), c = hex(o.col || PL.arc);
-        return { o: o, xyz: g.xyz, d: g.d, c: c, a: o.a == null ? 0.8 : o.a, w: o.w || (0.7 + 4.6 * Math.sqrt(o.n / nmax)), ph: (idx * 0.381966) % 1 };
+        return { o: o, xyz: g.xyz, d: g.d, c: c, a: o.a == null ? 0.8 : o.a, w: o.w || (0.5 + 1.1 * Math.sqrt(o.n / nmax)), ph: (idx * 0.381966) % 1 };
       });
       var m = 0; arcs.forEach(function (a) { a.nd = Math.min(5, Math.max(1, Math.round(Math.sqrt(a.o.n) / 9))); if (mini) a.nd = 2; m += a.nd; });
       if (m > CAP) arcs.forEach(function (a) { a.nd = 1; });
@@ -171,7 +171,18 @@
       arcs.slice().sort(function (a, b) { return a.w - b.w; }).forEach(function (a) {
         var P = []; for (var i = 0; i < 48; i++) P.push(proj(a.xyz[i * 3], a.xyz[i * 3 + 1], a.xyz[i * 3 + 2], {}));
         ctx.strokeStyle = "rgb(" + Math.round(a.c[0] * 255) + "," + Math.round(a.c[1] * 255) + "," + Math.round(a.c[2] * 255) + ")";
-        ctx.globalAlpha = a.a * (a.o.hl === false ? 0.35 : 1); ctx.lineWidth = a.w * (reduced ? 1 : 1); strokePts(ctx, P);
+        // thin and soft (Thinh, 2026-12-16): a faint wide stroke under a fine line, both fading toward the two ends and toward the
+        // edge of the globe; drawn piece by piece with flat caps, so the pieces do not add up to beads
+        var al = a.a * (a.o.hl === false ? 0.35 : 1); ctx.lineCap = "butt";
+        [[a.w * 3.5, 0.1], [a.w, 0.85]].forEach(function (s) {
+          ctx.lineWidth = s[0];
+          for (var j = 0; j < 47; j++) {
+            var f = Math.min(P[j].f, P[j + 1].f); if (f < 0.03) continue;
+            ctx.globalAlpha = al * s[1] * f * (0.3 + 0.7 * Math.sin(Math.PI * (j + 0.5) / 47));
+            ctx.beginPath(); ctx.moveTo(P[j].x, P[j].y); ctx.lineTo(P[j + 1].x, P[j + 1].y); ctx.stroke();
+          }
+        });
+        ctx.lineCap = "round";
       });
       rings.forEach(function (rg) {   // rest of the world: a ring around the store country, thicker when more stores ship everywhere
         var P = [], c = ll(rg.lon, rg.lat), la1 = rg.lat * RAD, d = (rg.r || 5) * RAD;
@@ -180,7 +191,7 @@
           var lo2 = rg.lon * RAD + Math.atan2(Math.sin(bb) * Math.sin(d) * Math.cos(la1), Math.cos(d) - Math.sin(la1) * Math.sin(la2));
           var v = ll(lo2 / RAD, la2 / RAD, 1.004); P.push(proj(v[0], v[1], v[2], {}));
         }
-        ctx.strokeStyle = rg.col || PL.arc; ctx.globalAlpha = 0.85; ctx.lineWidth = 1 + 4.5 * (rg.share || 0.3); ctx.setLineDash([2, 4]); strokePts(ctx, P); ctx.setLineDash([]);
+        ctx.strokeStyle = rg.col || PL.arc; ctx.globalAlpha = 0.85; ctx.lineWidth = 0.8 + 1.4 * (rg.share || 0.3); ctx.setLineDash([1.5, 4]); strokePts(ctx, P); ctx.setLineDash([]);
       });
       ctx.globalAlpha = 1;
       var boxes = [], fs = phone ? 11 : 12; ctx.font = "500 " + fs + "px 'Be Vietnam Pro', system-ui, sans-serif"; ctx.textBaseline = "middle";
@@ -189,6 +200,7 @@
         var w = ctx.measureText(L.text).width, offs = [[8, -10], [8, 12], [-8 - w, -10], [-8 - w, 12]], ok = null;
         for (var i = 0; i < offs.length && !ok; i++) {
           var bx = [p.x + offs[i][0], p.y + offs[i][1] - 8, p.x + offs[i][0] + w, p.y + offs[i][1] + 8];
+          if (W > 600 && bx[2] > W - 60 && bx[1] < 145) continue;   // under the zoom buttons
           if (bx[0] < 4 || bx[2] > W - 4 || bx[1] < 4 || bx[3] > H - 4) continue;
           if (boxes.some(function (c) { return bx[0] < c[2] + 3 && bx[2] > c[0] - 3 && bx[1] < c[3] + 3 && bx[3] > c[1] - 3; })) continue;
           ok = bx;
@@ -202,7 +214,7 @@
     };
 
     // ---------------------------------------------------------------- camera, view, steps
-    function dist() { var f = Math.tan(camera.fov * RAD / 2); return (mini ? 1.4 : 1.22) / f / Math.min(1, W / H) / view.zoom; }
+    function dist() { var f = Math.tan(camera.fov * RAD / 2); return (mini ? 1.4 : 1.06) / f / Math.min(1, W / H) / view.zoom; }
     function apply() {
       world.rotation.set(view.lat * RAD, -view.lon * RAD, 0, "XYZ"); world.updateMatrixWorld(true);
       camera.position.set(0, 0, dist()); camera.updateMatrixWorld(); camera.updateProjectionMatrix();

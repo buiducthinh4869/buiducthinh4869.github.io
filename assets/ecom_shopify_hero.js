@@ -125,8 +125,8 @@
     });
     list.appendChild(ol);
   }
-  function place() {   // the list is an overlay on the stage on wide screens and sits under the stage on phones
-    var to = phone() ? pin : stage;
+  function place() {   // from 1000 px the list is in the text column beside the globe (CSS grid); below it an overlay on the stage; on phones under the stage
+    var to = phone() || window.matchMedia("(min-width: 1000px)").matches ? pin : stage;
     if (list.parentNode !== to) { if (to === pin) pin.insertBefore(list, keyEl); else stage.appendChild(list); }
   }
   // ---------------------------------------------------------------- what the view shows
@@ -136,6 +136,7 @@
     function lab(x, em) { var c = S.cs[x]; lb.push({ lon: c.lon, lat: c.lat, text: nm(x), em: em }); }
     if (k === 1) H.step1.top_countries.slice(0, top).forEach(function (t) { lab(t[0]); });
     if (k === 3) {
+      sc.zoom = 0.94;   // room for the arcs above the globe
       a = H.step3.arcs.map(function (o) { return arc(o[0], o[1], o[2], PL().arc); });
       rg = H.step3.rings.slice(0, phone() ? 3 : 6).map(function (o) { var c = S.cs[o[0]]; return { lon: c.lon, lat: c.lat, share: o[2], r: 3 + 4 * Math.sqrt(o[2]), col: PL().arc }; });
       var seen = {}; H.step3.arcs.forEach(function (o) { if (!seen[o[0]] && Object.keys(seen).length < top) { seen[o[0]] = 1; lab(o[0]); } });
@@ -309,7 +310,7 @@
   function startView() {
     if (V) return;
     if (E.glOK()) {
-      E.three().then(function (THREE) { if (V) return; V = glView(THREE); S.view = V; E.sh.hero.V = V; apply(false); V.setSpec(spec(), false); V.api.setView(spec().view.lon, spec().view.lat, 1); },
+      E.three().then(function (THREE) { if (V) return; V = glView(THREE); S.view = V; E.sh.hero.V = V; apply(false); V.setSpec(spec(), false); V.api.setView(spec().view.lon, spec().view.lat, spec().view.zoom); },
         function () { flat(); });
     } else flat();
   }
@@ -332,7 +333,7 @@
     if (h.c && S.ix[h.c] != null) st.c = h.c; if (h.dir === "to") st.dir = "to";
     if (h.c || h.dir) st.step = 5;
     toolbar(); ctl.hidden = st.step !== 5; hero.classList.toggle("ec-x", st.step === 5); text();
-    if (!phone()) stage.appendChild(list);
+    place();
     E.onLang(function () { text(); apply(false); });
     E.onTheme(function () { if (V) V.setTheme(E.theme()); text(); apply(false); }); E.onWidth(function () { place(); text(); if (V) { V.resize(); apply(false); } });
     E.facts(S.meta);

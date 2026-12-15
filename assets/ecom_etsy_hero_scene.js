@@ -31,7 +31,7 @@
   // two stage themes (R2, v2.1): the shared choice EC.theme(); light = site paper #faf9f5; E.THEMES is shared with ecom_etsy_hero.js
   var TH = E.THEMES = {
     dark: { BG: 0x0b1620, INK: 0xf4f1e8, RULE: 0x22323f, AXIS: 0x5b6b78, add: true,
-      k: { fill: ["m", 0.24], line: ["l", 0.25], rf: ["m", 0.17], rl: ["m", 0.6], cf: ["m", 0.62], cl: ["l", 0.45], dot: ["l", 0.45], pA: ["l", 0.12], pD: ["l", 0.4], pL: ["m", 0.5], txt: ["l", 0.35] } },
+      k: { fill: ["m", 0.42], line: ["l", 0.4], rf: ["m", 0.17], rl: ["m", 0.6], cf: ["m", 0.78], cl: ["l", 0.5], dot: ["l", 0.45], pA: ["l", 0.12], pD: ["l", 0.4], pL: ["m", 0.5], txt: ["l", 0.35] } },
     light: { BG: 0xfaf9f5, INK: 0x23272b, RULE: 0xddd7c9, AXIS: 0xa39d8f, add: false,
       k: { fill: ["m", 0.3], line: ["d", 0.15], rf: ["m", 0.13], rl: ["m", 0.5], cf: ["m", 0.55], cl: ["d", 0.25], dot: ["d", 0.25], pA: ["d", 0], pD: ["d", 0.3], pL: ["m", 0.42], txt: ["d", 0.25] } }
   };
@@ -88,8 +88,10 @@
       R.setClearColor(TH[th].BG, 1);
     }
     var scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(28, 1, 0.1, 300);
-    var S = { THREE: THREE, scene: scene, box: box, ov: ov, cam: cam, W: W, HS: HS, X: X, lost: false, w: 1, h: 1, dpr: 1, bright: 1 };
-    var col = function (h) { return new THREE.Color(h); }, tc3 = function (t, k) { if (mini && k === "fill" && th === "light") k = "cf"; return col(E.tcol(t, k, th)); };   // the small light window takes the fuller fill, so it does not look faint
+    var S = { THREE: THREE, scene: scene, box: box, ov: ov, cam: cam, W: W, HS: HS, X: X, lost: false, w: 1, h: 1, dpr: 1, bright: 1, vs: 1 };
+    // the overview's upright window (Thinh, 2026-12-16: it was too small to read): taller ridges (S.vs), wider rows, less turn
+    var tall = function () { return mini && S.h >= S.w * 0.95; };
+    var col = function (h) { return new THREE.Color(h); }, tc3 = function (t, k) { if (mini && k === "fill") k = "cf"; return col(E.tcol(t, k, th)); };   // the small window takes the fuller fill, so it does not look faint
 
     // ---------------------------------------------------------------- state (tweened)
     var st = { rain: 0, rise: 0, pa: 1, split: 0, fill: 0, line: 0, med: 0, arrow: 0, rest: 0, yaw: 0, pitch: 0.42, dist: 30, tx: 0, ty: 0.5, tz: 0 };
@@ -107,7 +109,8 @@
     };
     var rowMs = 700;
     S.rows = function (order, ms) {   // order: term indices from the back row to the front; others hidden
-      var n = order.length, sp = Math.min(S.w < 600 ? 2.4 : 1.1, (S.w < 600 ? 15 : 15) / Math.max(1, n - 1));
+      var n = order.length, sp = tall() ? 3.3 : Math.min(S.w < 600 ? 2.4 : 1.1, 15 / Math.max(1, n - 1));
+      S.vs = tall() ? 2 : 1;
       S.sp = sp;
       for (var i = 0; i < MAXR; i++) rowAt[i] = 0;
       order.forEach(function (ti, k) { rowZt[ti] = -((n - 1) / 2 - k) * sp; rowAt[ti] = 1; });
@@ -175,11 +178,20 @@
       var lg = new THREE.BufferGeometry(); lg.setAttribute("position", new THREE.BufferAttribute(l, 3));
       return [fg, lg];
     }
+    function ribbon(d) {   // the outline as a band with a width, so it stays unbroken and visible in the small window
+      var v = [], idx = [], hw = 0.035;
+      for (var i = 0; i < NG; i++) {
+        var a = Math.max(0, i - 1), b = Math.min(NG - 1, i + 1), dx = X(grid[b]) - X(grid[a]), dy = (d[b] - d[a]) * HS, l = Math.hypot(dx, dy) || 1, x = X(grid[i]), y = Math.min(HMAX * 1.35, d[i] * HS) + hw;
+        v.push(x - dy / l * hw, y + dx / l * hw, 0.03, x + dy / l * hw, y - dx / l * hw, 0.03);
+        if (i) { var k = 2 * (i - 1); idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
+      }
+      var g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(v, 3)); g.setIndex(idx); return g;
+    }
     var rid = terms.map(function (t, ti) {
       var g = new THREE.Group(), s = strip(dens[ti], HS);
       var fm = new THREE.MeshBasicMaterial({ color: tc3(t, "fill"), transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
-      var lm = new THREE.LineBasicMaterial({ color: tc3(t, "line"), transparent: true, opacity: 0 });
-      var fill = new THREE.Mesh(s[0], fm), line = new THREE.Line(s[1], lm);
+      var lm = new THREE.LineBasicMaterial({ color: tc3(t, "line"), transparent: true, opacity: 0, side: THREE.DoubleSide });
+      var fill = new THREE.Mesh(s[0], fm), line = mini ? new THREE.Mesh(ribbon(dens[ti]), lm) : new THREE.Line(s[1], lm);
       fill.renderOrder = 1; line.renderOrder = 2;   // every fill first (back to front), so a ridge hides the lines behind it
       g.add(fill); g.add(line); scene.add(g);
       return { g: g, fill: fill, line: line, split: null, t: t };
@@ -244,10 +256,10 @@
     // the default camera: the floor, the shown rows and the axis fill the frame, with room on the left for the row
     // labels; the target is moved so the box sits in the middle of the free area (three passes)
     S.home = function () {
-      var zs = [], ph = S.w < 600, lab = ph ? 0.02 : 0.1, PT = ph ? 0.78 : 0.5, YW = ph ? -0.22 : -0.58, cp = Math.cos(PT), sp = Math.sin(PT);   // tilted and turned clearly, so the picture reads as 3D (Thinh, 2026-12-15)
+      var zs = [], ph = S.w < 600, lab = ph ? 0.02 : 0.1, PT = ph ? 0.78 : 0.5, YW = ph ? -0.22 : -0.58, hm = HMAX * S.vs, cp = Math.cos(PT), sp = Math.sin(PT);   // tilted and turned clearly, so the picture reads as 3D (Thinh, 2026-12-15)
       for (var i = 0; i < MAXR; i++) if (rowAt[i] > 0.5) zs.push(rowZt[i]);
       var z0 = zs.length ? Math.min.apply(null, zs) : -DEPTH, pts = [];
-      [-W, W].forEach(function (x) { [z0 - 0.2, S.axisZ + 0.3].forEach(function (z) { [0, HMAX].forEach(function (y) { pts.push([x, y, z]); }); }); });
+      [-W, W].forEach(function (x) { [z0 - 0.2, S.axisZ + 0.3].forEach(function (z) { [0, hm].forEach(function (y) { pts.push([x, y, z]); }); }); });
       fc.aspect = cam.aspect; fc.fov = cam.fov; fc.updateProjectionMatrix();
       var L = -1 + 2 * lab, Rr = 0.97, Tp = 0.9, Bt = -0.84, tx = 0, ty = 0.5, d = 30;
       function bounds(dd) {
@@ -276,6 +288,7 @@
       cam.lookAt(st.tx, st.ty, st.tz);
       cam.updateMatrixWorld();
     }
+    S.place = place;
     var Vt = new THREE.Vector3();
     S.project = function (x, y, z) {
       Vt.set(x, y, z).project(cam);
@@ -324,7 +337,7 @@
       }
       U.uRain.value = st.rain; U.uRise.value = st.rise; U.uPA.value = st.pa; U.uSplit.value = st.split;
       rid.forEach(function (r, ti) {
-        var a = rowA[ti]; r.g.position.set(0, lift[ti], rowZ[ti]); r.g.visible = a > 0.01;
+        var a = rowA[ti]; r.g.position.set(0, lift[ti], rowZ[ti]); r.g.scale.y = S.vs; r.g.visible = a > 0.01;
         a *= BRT;
         r.fill.material.opacity = st.fill * a * 0.96 * (1 - st.split);
         r.fill.material.depthWrite = r.fill.material.opacity > 0.7;   // a faded ridge must not hide what is behind it
@@ -351,7 +364,7 @@
         var r = rid[ti], d = dens[ti];
         if (st.split > 0.5 && S.iso) { var C = D.country(S.iso); d = E.dens(C.t[ti].r.d); }
         var poly = [], z = rowZ[ti];
-        for (var i = 0; i < NG; i += 4) { var p = S.project(X(grid[i]), Math.max(0.06, Math.min(HMAX * 1.35, d[i] * HS)) + lift[ti], z); poly.push(p); }
+        for (var i = 0; i < NG; i += 4) { var p = S.project(X(grid[i]), Math.max(0.06, Math.min(HMAX * 1.35, d[i] * HS) * S.vs) + lift[ti], z); poly.push(p); }
         for (var j = NG - 1; j >= 0; j -= 8) { var q = S.project(X(grid[j]), 0, z + 0.12); poly.push(q); }
         if (inPoly(px, py, poly)) { best = ti; break; }
       }
@@ -430,7 +443,7 @@
     function cname() { return E.vi() ? data.country_vi : data.country_en; }
     return {
       scene: S.scene, camera: S.cam,
-      resize: function (w, h) { if (w > 0 && h > 0) { S.resize(w, h); S.rows(order, 0); home(); } },
+      resize: function (w, h) { if (w > 0 && h > 0) { S.resize(w, h); S.rows(order, 0); home(); S.advance(); } /* advance: rows and camera in place now, before the page fits the view; under reduced motion no later tick comes */ },
       tick: function (dt, t) {
         if (t0 == null) t0 = t;
         return S.advance();
@@ -439,12 +452,15 @@
       setBright: function (b) { S.bright = Math.max(0, Math.min(1, +b)); S.dirty(); },
       setTheme: function (k) { if (k === "light" || k === "dark") { S.theme(k); S.dirty(); } },
       bg: function () { return S.bg(); },
-      labels: function () {   // term names at the left end of each row, left-aligned (x, y = centre, CSS px)
-        var out = [];
+      // term names (x, y = centre, CSS px): above the thin right tail of each row in the upright window, so that no name covers a
+      // curve; at the left end in a wide one. The upright window also names two prices on the axis.
+      labels: function () {
+        var out = [], up = S.vs > 1;
         order.forEach(function (ti) {
-          var p = S.project(-S.W, 0, S.rowZ(ti)), s = E.vi() ? terms[ti].label_vi : terms[ti].label_en, tw = s.length * 6.4 + 6;
-          out.push({ x: p[0] + tw / 2 + 2, y: p[1] - 9, text: s, cls: "" });
+          var p = S.project(up ? S.W : -S.W, 0, S.rowZ(ti)), s = E.vi() ? terms[ti].label_vi : terms[ti].label_en, tw = s.length * 6.4 + 6;
+          out.push({ x: up ? p[0] - tw / 2 : p[0] + tw / 2 + 2, y: p[1] - (up ? 11 : 9), text: s, cls: "" });
         });
+        if (up) S.ticks.forEach(function (k) { if (k.v !== 10 && k.v !== 100) return; var q = S.project(k.x, 0, S.axisZ); out.push({ x: q[0], y: q[1] + 11, text: E.usd(k.v, 0), cls: "" }); });
         return out;
       },
       pick: function (x, y) {

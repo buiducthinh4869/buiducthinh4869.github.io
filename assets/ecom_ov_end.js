@@ -7,9 +7,10 @@
    phones (under 600 px): the phone view, a 2D list of the shares ending in 99 and in 00 per row, is shown there, and in browsers without WebGL 2. */
 (function () {
   "use strict";
-  var E = window.EC, doc = document, D = {}, S = { kind: "cents", plat: "all" }, sc = null, renderer = null, THREE = null, host, stage, cvs, labEl, visible = true, running = false, needs = 3, tw = null, last = 0;
+  var E = window.EC, doc = document, D = {}, S = { kind: "cents", plat: "all", all: false }, sc = null, renderer = null, THREE = null, host, stage, cvs, labEl, visible = true, running = false, needs = 3, tw = null, last = 0;
   var SPIKES = [99, 95, 90, 50, 0];
   E.add({
+    en_top: "Largest currencies", en_every: "All {n} rows", en_rows: "Currencies", en_topn: "Shown: up to {k} currencies per platform, those with the most prices ({a} of {b} rows).", en_c00: "end in 00", en_c99: "end in 99",
     en_h: "Share of prices with each two-digit ending, by platform and currency",
     en_how: "How to read: each ridge is one platform and currency (Shopify at the back, then Etsy, Lazada, Tiki at the front). Left to right are the endings 00 to 99; the height of a bar is the share of that row's prices with that ending, on one scale for every row. Drag to turn the figure; Ctrl or Cmd with the wheel zooms.",
     en_kind: "Rows", en_k_cents: "Cent currencies", en_k_thousands: "Thousands (VND, IDR)", en_k_all: "All", en_plat: "Platform", en_p_all: "All platforms",
@@ -33,6 +34,7 @@
     en_fb_h: "Phone view: the two commonest spikes", en_fb_n: "With more than 12 rows the 3D figure needs a wider screen. This list shows, for each row, the share of prices ending in 99 and in 00; rows are as in the chips above.",
     en_fb_99: "ending 99", en_fb_00: "ending 00", en_none: "No rows for this choice."
   }, {
+    en_top: "Tiền có nhiều giá nhất", en_every: "Cả {n} hàng", en_rows: "Loại tiền", en_topn: "Đang hiện: mỗi nền tảng tối đa {k} loại tiền có nhiều giá nhất ({a} trên {b} hàng).", en_c00: "đuôi 00", en_c99: "đuôi 99",
     en_h: "Tỷ lệ giá có từng đuôi hai chữ số, theo nền tảng và loại tiền",
     en_how: "Cách đọc: mỗi dải núi là một nền tảng và một loại tiền (Shopify ở phía sau, rồi Etsy, Lazada, Tiki ở phía trước). Từ trái sang phải là các đuôi 00 đến 99; chiều cao của cột là tỷ lệ giá của hàng đó có đuôi ấy, cùng một thang cho mọi hàng. Kéo để xoay; giữ Ctrl hoặc Cmd và lăn chuột để phóng to.",
     en_kind: "Hàng", en_k_cents: "Tiền có xu", en_k_thousands: "Theo nghìn (VND, IDR)", en_k_all: "Tất cả", en_plat: "Nền tảng", en_p_all: "Mọi nền tảng",
@@ -58,7 +60,14 @@
   });
   function el(tag, cls, txt) { var e = doc.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   function take(id, txt) { var t = doc.querySelector('[data-ov-take="' + id + '"]'); if (t) { t.textContent = txt || ""; t.hidden = !txt; } }
+  // TOPN (2026-12-16, Thinh: 27 rows at once were hard to read): at first each platform shows its TOPN currencies with the most
+  // prices; "All rows" brings back the rest. The order of the rows never changes.
+  var TOPN = 5;
   function rowsNow() {
+    var rs = rowsAll(); if (S.all) return rs;
+    return rs.filter(function (r) { return rs.filter(function (q) { return q.p === r.p && q.n > r.n; }).length < TOPN; });
+  }
+  function rowsAll() {
     return D.rows.filter(function (r) { return (S.kind === "all" || r.kind === S.kind) && (S.plat === "all" || r.p === S.plat); });
   }
   function share(r, e) { return r.c[e] / r.n; }
@@ -96,6 +105,8 @@
       var b = el("button", "ec-cchip"); b.type = "button"; b.setAttribute("data-p", k); b.addEventListener("click", function () { S.plat = k; E.hset({ ep: k === "all" ? null : k }); refresh(true); });
       plats.appendChild(b); D.platBtns.push(b);
     });
+    D.allG = el("div", "ec-cchips"); D.allG.setAttribute("role", "group"); bar.appendChild(D.allG);
+    D.allBtns = [false, true].map(function (v) { var b = el("button", "ec-cchip"); b.type = "button"; b.addEventListener("click", function () { S.all = v; E.hset({ er: v ? "all" : null }); refresh(true); }); D.allG.appendChild(b); return b; });
     var tools = el("div", "ov-endtools"); bar.appendChild(tools); E.themeSwitch(tools);
     D.head = el("p", "ec-head ov-endhead"); D.sub = el("p", "ec-sub"); D.defs = el("p", "ec-sub ov-defs"); pin.appendChild(D.head); pin.appendChild(D.sub); pin.appendChild(D.defs);
     stage = el("div", "ov-endstage"); stage.setAttribute("role", "img"); pin.appendChild(stage);
@@ -108,6 +119,9 @@
     D.kindBtns.forEach(function (b) { var k = b.getAttribute("data-k"); b.textContent = E.t("en_k_" + k); b.setAttribute("aria-pressed", String(S.kind === k)); });
     D.platBtns.forEach(function (b) { var k = b.getAttribute("data-p"); b.textContent = k === "all" ? E.t("en_p_all") : E.pname(k); b.setAttribute("aria-pressed", String(S.plat === k)); });
     D.head.textContent = E.t("en_h"); D.sub.textContent = E.t("en_how"); D.defs.textContent = defs();
+    var na = rowsAll().length, nt = na; if (!S.all) nt = rowsNow().length; else { S.all = false; nt = rowsNow().length; S.all = true; }
+    D.allG.hidden = nt === na; D.allG.setAttribute("aria-label", E.t("en_rows"));
+    D.allBtns.forEach(function (b, i) { b.textContent = i ? E.t("en_every", { n: E.int(na) }) : E.t("en_top"); b.setAttribute("aria-pressed", String(S.all === !!i)); });
     D.key.textContent = "";
     D.platforms.forEach(function (k) { var s = el("span", "ov-ki ec-pchip", E.pname(k)); s.style.setProperty("--pc", E.pcol(k, E.theme())); D.key.appendChild(s); });
     if (D.isFlat) { D.key.appendChild(el("span", "ov-ki ov-k-f99", E.t("en_fb_k99"))); D.key.appendChild(el("span", "ov-ki ov-k-f00", E.t("en_fb_k00"))); }
@@ -115,7 +129,7 @@
     // left out
     var skip = D.skipped.filter(function (s) { return s.p === "amazon" && s.currency === "USD"; })[0], list = [];
     if (skip) list.push(E.t("en_left_a", { n: E.int(skip.n) }));
-    D.note.textContent = list.length ? E.t("en_left", { list: list.join("; "), min: E.int(D.min_n) }) : "";
+    D.note.textContent = (!S.all && nt < na ? E.t("en_topn", { k: E.int(TOPN), a: E.int(nt), b: E.int(na) }) + " " : "") + (list.length ? E.t("en_left", { list: list.join("; "), min: E.int(D.min_n) }) : "");
   }
 
   // ------------------------------------------------------------------ takes, computed from the counts
@@ -148,7 +162,8 @@
     D.flat.hidden = !useFlat; stage.hidden = useFlat; D.defs.textContent = defs();
     if (useFlat) { flatList(rows); return; }
     sideList(rows);
-    sc.set(rows, E.theme(), maxShare(rows)); D.rowsNow = rows;
+    sc.pad = rows.length > LIST_MIN ? { l: 70, r: 110, t: 14, b: 52 } : { l: 150, r: 96, t: 14, b: 52 };   // room for the row labels
+    sc.set(rows, E.theme(), maxShare(rows)); D.rowsNow = rows; sc.home();
     sc.setGrow(anim && !E.reduced() ? 0 : 1);
     if (anim && !E.reduced()) tw = { t: 0, d: 0.7 };
     lsig = ""; needs = 3; kick();
@@ -179,7 +194,7 @@
     if (!rows.length) return;
     function span(cls, txt, x, y, tr) { var d = el("span", cls, txt); d.style.left = x + "px"; d.style.top = y + "px"; if (tr) d.style.transform = tr; labEl.appendChild(d); return d; }
     function hit(b, list, pad) { pad = pad || 0; return list.some(function (o) { return b.x0 < o.x1 + pad && b.x1 > o.x0 - pad && b.y0 < o.y1 + pad && b.y1 > o.y0 - pad; }); }
-    var zF = sc.zFront, n = rows.length, th = E.theme(), obst = [];
+    var zF = sc.zFront, n = rows.length, th = E.theme(), obst = [], few = n <= LIST_MIN;
     // x ticks under the front edge, and the axis title (names the kind of ending shown)
     var maxY = 0;
     [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 99].forEach(function (e) {
@@ -188,6 +203,7 @@
     });
     // axis title under the lowest tick, kept inside the stage
     var mid = sc.project(0, 0, zF + 0.9); span("ov-eaxis", axisTitle(rows), mid.x, Math.min(maxY + 22, D.h - 16), "translateX(-50%)");
+    if (few) { fewLabels(rows, span, th); return; }
     // the bars near 00 of every row are obstacles for the row labels (their projected columns, base to top)
     var pw = Math.max(3, Math.abs(sc.project(sc.xOf(99), 0, zF).x - sc.project(sc.xOf(0), 0, zF).x) / 99);
     rows.forEach(function (r, i) {
@@ -212,13 +228,13 @@
     obst = obst.concat(spk);
     // row labels left of the floor's left edge, past the 00 bars, joined to their row by a leader line; the front row first,
     // then the first and last row of each platform, then the rest from the front; a label that would touch a bar, a spike
-    // label or another label moves further left, else it is left out (the side list names every row)
+    // label or another label is left out (the side list names every row)
     var order = rows.map(function (r, i) { return { r: r, i: i, k: i === n - 1 ? 2 : (i === 0 || rows[i - 1].p !== r.p || i === n - 1 || rows[i + 1].p !== r.p) ? 1 : 0 }; })
       .sort(function (a, b) { return b.k - a.k || b.i - a.i; });
     var placed = [], leads = [], edge = sc.xOf(0) - 0.6;
     order.forEach(function (q) {
       var z = (q.i - (n - 1) / 2) * sc.zs, tw = q.r.currency.length * 7.4 + 22, a = sc.project(sc.xOf(0) - 0.5 * (sc.xOf(1) - sc.xOf(0)), 0, z);
-      for (var dx = 0.35; dx <= 3.2; dx += 0.45) {
+      for (var dx = 0.35; dx < 0.5; dx += 0.45) {
         var p = sc.project(edge - dx, 0, z), b = { x0: p.x - 4 - tw, x1: p.x - 2, y0: p.y - 8, y1: p.y + 8 };
         if (b.x0 < 2 || b.y0 < 2 || b.y1 > D.h - 2) continue;
         if (hit(b, obst, 1) || hit(b, placed, 2)) continue;
@@ -236,6 +252,18 @@
     var bar = el("span", "ov-escale"); bar.style.left = a.x + "px"; bar.style.top = b.y + "px"; bar.style.height = Math.max(8, a.y - b.y) + "px"; labEl.appendChild(bar);
     var sl = span("ov-escl", E.t("en_scale", { p: E.pct(target, 0) }), a.x + 6, b.y - 2, "");
     if (a.x + 6 + sl.offsetWidth > D.w - 4) { sl.style.left = (D.w - 4) + "px"; sl.style.top = (b.y - 18) + "px"; sl.style.transform = "translateX(-100%)"; }
+  }
+  // few rows: every row is named at its left end with its share ending in 00, and carries its share ending in 99 at its right end
+  function fewLabels(rows, span, th) {
+    var n = rows.length, dx = sc.xOf(1) - sc.xOf(0), hd = null;
+    rows.forEach(function (r, i) {
+      var z = (i - (n - 1) / 2) * sc.zs, a = sc.project(sc.xOf(0) - 4 * dx, 0, z), b = sc.project(sc.xOf(99) + 5 * dx, 0, z);
+      var d = span("ov-erow ov-efew", "", a.x, a.y, "translate(-100%, -50%)"), nm = el("i", "ec-pchip", E.pname(r.p) + " " + r.currency); nm.style.setProperty("--pc", E.pcol(r.p, th));
+      d.appendChild(nm); d.appendChild(el("b", null, E.pct(share(r, 0), 0)));
+      span("ov-erow ov-efew", "", b.x, b.y, "translateY(-50%)").appendChild(el("b", null, E.pct(share(r, 99), share(r, 99) < 0.01 ? 1 : 0)));
+      if (!i) hd = [a, b];
+    });
+    span("ov-ehd", E.t("en_c00"), hd[0].x, hd[0].y - 27, "translateX(-100%)"); span("ov-ehd", E.t("en_c99"), hd[1].x, hd[1].y - 27);
   }
   // axis title: the kind of ending in view (cents, thousands of đồng or rupiah, whole units)
   function axisTitle(rows) {
@@ -339,7 +367,7 @@
     E.whenSeen(host, function () {
       Promise.all([E.data("overview", "endings.json"), E.data("overview", "meta.json")]).then(function (a) {
         var d = a[0]; D.rows = d.rows; D.skipped = d.skipped; D.min_n = d.min_n; D.platforms = []; D.rows.forEach(function (r) { if (D.platforms.indexOf(r.p) < 0) D.platforms.push(r.p); });
-        D.gl = E.glOK(); var k = E.hget("ek"), p = E.hget("ep");
+        D.gl = E.glOK(); var k = E.hget("ek"), p = E.hget("ep"); S.all = E.hget("er") === "all";
         S.kind = k === "thousands" || k === "all" ? k : "cents"; S.plat = D.platforms.indexOf(p) >= 0 ? p : "all";
         host.classList.add("ec-hero"); host.setAttribute("data-ec-themed", ""); E.applyTheme();
         build(); takes(); stage.setAttribute("aria-label", E.t("en_h"));

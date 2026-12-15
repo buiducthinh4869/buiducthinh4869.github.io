@@ -239,7 +239,7 @@ html[data-ec-theme="dark"] .ov-tocimg { background: #0b1620; border-color: #2c3c
 .ov-endfig.ec-light .ec-head { color: #23272b; }
 .ov-endfig.ec-light .ec-sub { color: #5d6266; }
 .ov-defs { margin-top: 0.3rem; }
-.ov-endstage { position: relative; height: clamp(440px, 58vh, 560px); margin: 0.5rem -1.5rem 0.3rem; touch-action: pan-y; cursor: grab; }
+.ov-endstage { position: relative; height: clamp(440px, 58vh, 560px); margin: 0.5rem -1.5rem 0.3rem; touch-action: pan-y; cursor: grab; -webkit-user-select: none; user-select: none; }
 .ov-endstage[hidden] { display: none; }
 .ov-endstage .ov-gl { pointer-events: auto; z-index: 0; }
 .ov-endstage.has-list .ov-gl, .ov-endstage.has-list .ov-elabels { left: 12.5rem; width: calc(100% - 12.5rem); }
@@ -263,6 +263,12 @@ html[data-ec-theme="dark"] .ov-tocimg { background: #0b1620; border-color: #2c3c
 .ov-etick, .ov-eaxis, .ov-escl { color: #8fa0ad; }
 .ov-erow { color: #f4f1e8; font-size: 0.72rem; background: rgba(11, 22, 32, 0.85); padding: 0 4px; border-radius: 3px; }
 .ov-endfig.ec-light .ov-erow { background: rgba(250, 249, 245, 0.9); }
+.ov-efew { padding: 0 2px; background: none !important; }
+.ov-efew i { font-style: normal; margin-right: 0.45rem; }
+.ov-efew b { font-weight: 500; font-variant-numeric: tabular-nums; }
+.ov-ehd { color: #a9b8c4; font-size: 0.68rem; }
+.ov-endfig.ec-light .ov-ehd { color: #5d6266; }
+.ov-endbar .ec-cchips[hidden] { display: none; }
 .ov-spike { display: flex; flex-direction: column; align-items: center; transform: translateX(-50%); line-height: 1.1; color: #f4f1e8; background: rgba(11, 22, 32, 0.85); padding: 1px 3px; border-radius: 3px; }
 .ov-endfig.ec-light .ov-spike { background: rgba(250, 249, 245, 0.9); }
 .ov-eaxis { transform-origin: 50% 50%; }

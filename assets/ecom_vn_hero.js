@@ -2,8 +2,8 @@
    Five steps chosen by the reader (EC.stepper: chips, arrows, Play; nothing listens to scroll): 1 original prices, 2 the drop,
    3 depth, 4 what sells, 5 explore. Platform switch Tiki | Lazada | Both; light and dark themes (EC.themeSwitch). The scene is
    EC.scenes.vn (ecom_vn_scene.js, the same function the overview window uses); this file makes the renderer, the labels (canvas
-   over the stage, device-pixel crisp), gestures, hover card, legend and the 2D fallback (ecom_vn_flat.js). Data: meta.json and
-   ridges.json only. Hash: st (2..5), pf (tiki | lazada), hl (search term), cb (band | kind | org), th (theme, core).
+   over the stage, device-pixel crisp), gestures, hover card, legend and the 2D fallback (ecom_vn_flat.js). Rows: every third search term at first, "All 33" on request (Thinh, 2026-12-16). Data: meta.json and
+   ridges.json only. Hash: st (2..5), rw (all), pf (tiki | lazada), hl (search term), cb (band | kind | org), th (theme, core).
    Drag turns the stage, Ctrl or Cmd + wheel zooms, + / - / reset buttons, double-click resets. Wheel scrolls the page. */
 (function () {
   "use strict";
@@ -12,7 +12,7 @@
   var stage = hero.querySelector(".ec-stage"), bigEl = hero.querySelector(".ec-big"), headEl = hero.querySelector(".ec-head"), subEl = hero.querySelector(".ec-sub"),
     ctl = hero.querySelector(".ec-ctl"), tool = hero.querySelector(".ec-tool"), keyEl = hero.querySelector(".ec-key"), host = hero.querySelector(".ec-cardhost");
   var M, RD, S = null, renderer = null, box = null, ov = null, step = 0, plat = "both", mode = "term", hlSlot = null, sel = null, hov = null, stp = null;
-  var themeEl = null, raf = 0, last = 0, flat = null, note = null, busy = false, benchOn = 0, needOv = true, linkEl = null, dragged = false;
+  var themeEl = null, raf = 0, last = 0, flat = null, note = null, busy = false, benchOn = 0, needOv = true, allRows = false, linkEl = null, dragged = false;
   var MODES = ["term", "band", "kind", "org"], PLN = ["both", "tiki", "lazada"];
   E.vnHero = { get S() { return S; }, get step() { return step; }, get plat() { return plat; } };
   function th() { return E.theme(); }
@@ -21,7 +21,7 @@
   // ---------------------------------------------------------------- text per step
   function words() {
     var H = M.headline, st = RD.stat, dl = E.pct(st.lazada.cut_med), dt = E.pct(st.tiki.cut_med);
-    if (step === 0) return [E.t("big_items", { n: E.int(H.items) }), E.t("h1"), E.t("s1", { n: E.int(M.slots.length) })];
+    if (step === 0) return [E.t("big_items", { n: E.int(H.items) }), E.t("h1"), E.t(S && !allRows ? "s1f" : "s1", { n: E.int(M.slots.length), k: S ? E.int(S.nShown()) : "" })];
     if (step === 1) return [E.t("big_disc", { lz: E.pct(H.lazada_disc_share), tk: E.pct(H.tiki_disc_share) }), E.t("h2", { lz: E.pct(H.lazada_disc_share), tk: E.pct(H.tiki_disc_share) }), E.t("s2", { dl: dl, dt: dt })];
     if (step === 2) return [E.t("big_depth", { lz: E.pct(H.lazada_depth_median), tk: E.pct(H.tiki_depth_median) }), E.t("h3", { lz: E.pct(H.lazada_depth_median), tk: E.pct(H.tiki_depth_median) }), E.t("s3")];
     if (step === 3) return [E.t("big_ub", { lz: E.pct(H.lazada_units_below), tk: E.pct(H.tiki_units_below) }), E.t("h4", { lz: E.pct(H.lazada_units_below), tk: E.pct(H.tiki_units_below) }), E.t("s4")];
@@ -69,6 +69,7 @@
     ctl.textContent = "";
     var row = V.el("div", "ec-crow");
     row.appendChild(seg(E.t("c_plat"), [["tiki", E.pname("tiki")], ["lazada", E.pname("lazada")], ["both", E.t("both")]], plat, setPlat));
+    if (S) row.appendChild(seg(E.t("c_rows"), [[false, E.t("rows_few")], [true, E.t("rows_all", { n: E.int(M.slots.length) })]], allRows, setRows));
     if (step === 4) {
       var w = V.el("div", "ec-seg"), s = V.el("select", "ec-sel ec-vn-sel"); w.appendChild(V.el("span", "ec-seg-l", E.t("c_term")));
       var o0 = V.el("option", null, E.t("all_terms")); o0.value = ""; s.appendChild(o0);
@@ -84,6 +85,7 @@
     plat = p; if (S) { S.setPlat(p, E.reduced() ? 0 : 600); plat = S.plat; }
     controls(); text(); E.hset({ pf: plat === "both" ? null : plat }); needOv = true; wake();
   }
+  function setRows(a) { allRows = a; if (S) S.setFew(!a); controls(); text(); E.hset({ rw: a ? "all" : null }); needOv = true; wake(); }
   function setSlot(s) { hlSlot = s; sel = s; applyHL(); text(); showLink(); E.hset({ hl: s }); wake(); }
   function setMode(m) {
     mode = m; if (S) { S.setColour(m); plat = S.plat; }
@@ -115,7 +117,7 @@
     });
     var sz = ph ? 10 : 10.5;
     if (ph) lab(E.t("ax_usd_s"), 12, 14, "left", T.muted, "", sz);   // phone: no dong row, title at the top (clear of the ticks)
-    else { lab(E.t("ax_usd"), w - 12, h - 11, "right", T.muted, "", sz); lab(E.t("ax_rows"), 14, 14, "left", T.muted, "", sz); }
+    else { lab(E.t("ax_usd"), w - 12, h - 11, "right", T.muted, "", sz); lab(E.t(allRows ? "ax_rows" : "ax_rowsf", { n: E.int(M.slots.length) }), 14, 14, "left", T.muted, "", sz); }
     needOv = false;
   }
 
@@ -232,7 +234,7 @@
       renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.setClearColor(V.TH[th()].bg, 1);
       cv.addEventListener("webglcontextlost", function (e) { e.preventDefault(); var l = box.querySelector(".ec-lost"); if (l) l.hidden = false; });
       cv.addEventListener("webglcontextrestored", function () { var l = box.querySelector(".ec-lost"); if (l) l.hidden = true; needOv = true; S.dirty(); wake(); });
-      S = E.scenes.vn(THREE, Object.assign({}, RD, { terms: M.slots.map(function (s) { return [s.label_en, s.label_vi]; }), vnd_per_usd: M.vnd_per_usd }), { theme: th(), platform: plat === "lazada" ? "lazada" : "tiki" });
+      S = E.scenes.vn(THREE, Object.assign({}, RD, { terms: M.slots.map(function (s) { return [s.label_en, s.label_vi]; }), vnd_per_usd: M.vnd_per_usd }), { theme: th(), few: !allRows, platform: plat === "lazada" ? "lazada" : "tiki" });
       var lost = V.el("p", "ec-lost se-text", E.t("lost")); lost.hidden = true; box.appendChild(lost);
       gestures(); box.setAttribute("role", "img"); box.setAttribute("aria-label", E.t("fig_alt", { n: M.slots.length }));
       if (window.ResizeObserver) new ResizeObserver(function () { size(); }).observe(box); else E.onWidth(size);
@@ -251,6 +253,7 @@
   Promise.all([V.meta(), V.load("ridges.json")]).then(function (r) {
     M = r[0]; RD = r[1];
     var st = +E.hget("st"), pf = E.hget("pf"), hl = E.hget("hl"), cb = E.hget("cb");
+    allRows = E.hget("rw") === "all";
     step = st >= 2 && st <= 5 ? st - 1 : 0; plat = pf === "tiki" || pf === "lazada" ? pf : "both";
     hlSlot = hl != null && /^\d+$/.test(hl) && +hl < 33 ? +hl : null; sel = hlSlot; mode = MODES.indexOf(cb) > 0 ? cb : "term";
     stp = E.stepper({ host: tool, scope: hero, cur: step, steps: [0, 1, 2, 3, 4].map(function (k) { return { k: k, label: function () { return E.t("st" + (k + 1)); } }; }), onGo: function (k) { go(k); } });

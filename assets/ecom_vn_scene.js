@@ -2,7 +2,7 @@
    3D price ridges in the Etsy style: rows in depth = the 33 search terms sorted by Tiki median price (cheapest in front),
    price runs left to right on a log US$ axis (VND ticks in a second row), height = density of items. Near-opaque fills drawn
    back to front, bright edges (ribbons, so they stay visible at every pixel ratio), drag to turn (the page owns the gestures).
-   Platform: "tiki" | "lazada" | "both" (in Both every row has two thin ridges, Lazada behind Tiki, solid Tiki edge, dashed Lazada edge; Lazada drawn lighter beside Tiki).
+   Platform: "tiki" | "lazada" | "both" (in Both every row has two thin ridges, Lazada behind Tiki, solid Tiki edge, dashed Lazada edge; Lazada hollow beside Tiki).
    Steps 0..4: original prices (ghost ridge), the drop (original -> selling density morph, floor arrows), depth (stacked
    bands), what sells (third ridge: selling density weighted by units sold), explore (colour by term, depth, seller type, origin).
    Contract (no renderer here): EC.scenes.vn(THREE, data, {mini, theme, platform}) -> {scene, camera, resize(w, h, pr),
@@ -219,11 +219,10 @@
       var T = TH[theme], arr = mode === "kind" ? T.kind : mode === "org" ? T.org : T.ramp;
       return arr.map(C3);
     }
-    // Lazada is drawn lighter (toward the background) wherever it sits beside Tiki: Both, and the overview's Lazada window
-    // (Thinh, 2026-12-16: the two platforms read alike); LZF = fill, LZL = edge
-    var LZF = 0.55, LZL = 0.45;
+    // Lazada beside Tiki (Both, and the overview's Lazada window) is drawn hollow: see-through fill, full-colour edge;
+    // Tiki stays solid (Thinh, 2026-12-16: the platforms read alike; a faded Lazada was too faint). lzA = fill opacity factor
     function lzOn(o) { return o.p === "lazada" && (plat === "both" || mini); }
-    function lz(o, hex, t) { return lzOn(o) ? V.mix(hex, TH[theme].bg, t) : hex; }
+    function lzA(o) { return lzOn(o) ? (mini ? 0.45 : 0.28) : 1; }
     function lineW() { return plat === "both" && !few ? 0.022 : LW; }
 
     // ---------------------------------------------------------------- per-frame update
@@ -236,7 +235,7 @@
       if (o.base) o.base.visible = plat !== "both" || o.p === "tiki";
       var neutral = (mode === "kind" || mode === "org") && o.p === "lazada";
       if (neutral) A *= 0.4;   // Lazada has no seller type or origin: context only, faded
-      var lc = neutral ? C3(T.axis) : C3(lz(o, pal.line, LZL));
+      var lc = neutral ? C3(T.axis) : C3(pal.line);
       if (!o.full) {
         if (o.dot) { o.dot.position.set(X(Math.log10(step === 0 && st.morph < 0.5 ? (o.c.o50 || o.c.p50) : o.c.p50)), 0.02, z + 0.1); o.dot.material.color.copy(lc); o.dot.material.opacity = A; }
         return;
@@ -258,13 +257,13 @@
       o.base.material.color.copy(C3(T.rule)); o.base.material.opacity = A * 0.9;
       var tint = fillO;
       // fill: pale (original prices) -> full (selling prices); crossfade to the stacked bands when split > 0
-      var fcol = neutral ? C3(T.axis) : C3(lz(o, V.mix(pal.pale, pal.fill, tint), LZF));
+      var fcol = neutral ? C3(T.axis) : C3(V.mix(pal.pale, pal.fill, tint));
       if (neutral) fcol = C3(V.mix(T.bg, T.axis, 0.2 + 0.2 * tint));
       o.fill.material.color.copy(fcol);
-      o.fill.material.opacity = 0.96 * A * (1 - split);
+      o.fill.material.opacity = 0.96 * A * (1 - split) * lzA(o);
       o.fill.material.depthWrite = o.fill.material.opacity > 0.7;
       o.fill.visible = o.fill.material.opacity > 0.01;
-      o.line.material.color.copy(lc); o.line.material.opacity = (0.55 + 0.45 * (1 - split * 0.4)) * A;
+      o.line.material.color.copy(lc); o.line.material.opacity = (lzOn(o) ? 1 : 0.55 + 0.45 * (1 - split * 0.4)) * A;
       o.ghost.visible = st.ghost > 0.01;
       o.ghost.material.color.copy(lc); o.ghost.material.opacity = 0.5 * st.ghost * A;
       // stacked bands (depth, seller type, origin)
@@ -280,12 +279,12 @@
               for (q = 0; q < NG; q++) cum[q] += L[l][q];
               var hi = profile(cum, hs); setStrip(o.stk.geometry, l, lo, hi, z); lo = hi;
               var cc = pc[Math.min(l, pc.length - 1)], b0 = l * NG * 6;
-              if (neutral) cc = C3(T.axis); else if (lzOn(o)) cc = C3(lz(o, "#" + cc.getHexString(), LZF));
+              if (neutral) cc = C3(T.axis); 
               for (q = 0; q < NG * 2; q++) { col[b0 + 3 * q] = cc.r; col[b0 + 3 * q + 1] = cc.g; col[b0 + 3 * q + 2] = cc.b; }
             }
             o.stk.geometry.attributes.color.needsUpdate = true; o.stkKey = sk;
           }
-          o.stk.material.opacity = 0.97 * A * split; o.stk.visible = o.stk.material.opacity > 0.01;
+          o.stk.material.opacity = 0.97 * A * split * lzA(o); o.stk.visible = o.stk.material.opacity > 0.01;
           o.stk.material.depthWrite = o.stk.material.opacity > 0.7;
         }
       } else if (o.stk) o.stk.visible = false;
@@ -301,8 +300,8 @@
             ma.set([mx - mw, 0.01, z + 0.04, mx + mw, 0.01, z + 0.04, mx - mw, Math.max(0.2, mh * 1.15), z + 0.04, mx + mw, Math.max(0.2, mh * 1.15), z + 0.04, 0, 0, 0, 0, 0, 0]);
             o.mt.geometry.setIndex([0, 1, 2, 1, 3, 2]); o.mt.geometry.attributes.position.needsUpdate = true; o.wKey = wk;
           }
-          o.wf.material.color.copy(neutral ? C3(T.axis) : C3(lz(o, pal.w, LZF))); o.wf.material.opacity = 0.93 * A * st.wt; o.wf.material.depthWrite = o.wf.material.opacity > 0.7;
-          o.wl.material.color.copy(neutral ? C3(T.axis) : C3(lz(o, theme === "dark" ? V.mix(pal.w, "#ffffff", 0.45) : V.mix(pal.w, "#000000", 0.2), LZL)));
+          o.wf.material.color.copy(neutral ? C3(T.axis) : C3(pal.w)); o.wf.material.opacity = 0.93 * A * st.wt * lzA(o); o.wf.material.depthWrite = o.wf.material.opacity > 0.7;
+          o.wl.material.color.copy(neutral ? C3(T.axis) : C3(theme === "dark" ? V.mix(pal.w, "#ffffff", 0.45) : V.mix(pal.w, "#000000", 0.2)));
           o.wl.material.opacity = A * st.wt; o.mt.material.color.copy(C3(T.ink)); o.mt.material.opacity = 0.7 * A * st.wt;
           o.wf.visible = o.wl.visible = o.mt.visible = st.wt > 0.01;
         }

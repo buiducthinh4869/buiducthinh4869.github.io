@@ -52,7 +52,7 @@
           if (c.p50) { ctx.globalAlpha = dim; ctx.fillStyle = pal.line; ctx.beginPath(); ctx.arc(x(Math.log10(c.p50)), base - 2, 3, 0, 6.2832); ctx.fill(); ctx.globalAlpha = 1; }
           return;
         }
-        var line = neutral ? T.axis : (both0 && p === "lazada" ? V.mix(pal.line, T.bg, 0.4) : pal.line), dS = dec(c.s), dO = dec(c.o), yS = prof(dS, 1), yO = prof(dO, 1), sc = plats.length > 1 ? 0.6 : 1;
+        var line = neutral ? T.axis : pal.line, dS = dec(c.s), dO = dec(c.o), yS = prof(dS, 1), yO = prof(dO, 1), sc = plats.length > 1 ? 0.6 : 1;
         if (sc !== 1) { yS = prof(dS, sc); yO = prof(dO, sc); }
         var both = plats.length > 1, solid = !(both && p === "lazada");
         if (!both || p === "tiki") {

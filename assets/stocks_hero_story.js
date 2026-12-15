@@ -11,7 +11,7 @@
   S.add({
     n_0: "Today", n_1: "Ranking", n_2: "Trust", n_3: "Check", n_4: "Costs", n_5: "Explore", n_nav: "Steps of the story",
     t_0: "The market today", t_1: "The model's ranking", t_2: "How far can it be trusted?", t_3: "Has it been right?", t_4: "Input costs", t_5: "Explore",
-    p0: "{n} stocks in {k} sectors, data of {d}. Each island is a sector: the larger its share of the market's value, the larger the island. The largest, {sec}, holds {p}. Click an island's name to fly there.",
+    p0: "{n} stocks in {k} sectors, data of {d}. Each district is a sector with its own colour and each building is a stock: the larger a stock's market value, the larger its building. The label of a district gives the sector's share of the market's value; the largest, {sec}, holds {p}. Click a district's name to fly there.",
     p1: "The model ranks the {n} stocks by how far each may end up above or below the market over the {hz}. A building rises for a stock estimated above the market and a pit sinks for one estimated below. Highest: {a}. Lowest: {b}.",
     p1s: "These are the raw estimates.",
     p2: "At this horizon the raw estimates are about {x} times larger than the gaps past rankings went on to show. The buildings shrink to the calibrated estimate. Verdict for the {hz}: {v}.",
@@ -26,11 +26,11 @@
     sb_h: "Horizon", sb_x: "Raw over calibrated", sb_t: "Beat the market: top five · bottom five", sb_v: "Verdict", sb_n: "Share of rank-group dates, 2020–2022",
     t1_n: "{n} firms", t1_all: "All groups", t1_hit: "Direction called right", rep_none: "Not in the ranking on this date",
     rp_d: "Ranking date", rp_e: "Estimate (raw)", rp_y: "Result a month later, over the market", k_up: "Estimate above the market", k_dn: "Estimate below the market",
-    k_t5: "Top five", k_b5: "Bottom five", k_grey: "No clear difference yet"
+    k_t5: "Top five", k_b5: "Bottom five", k_n0: "Size and height: market value. Colour: sector.", k_n1: "Building: above the market. Pit: below the market.", k_grey: "No clear difference yet"
   }, {
     n_0: "Hôm nay", n_1: "Xếp hạng", n_2: "Tin cậy", n_3: "Đối chiếu", n_4: "Chi phí", n_5: "Khám phá", n_nav: "Các bước của câu chuyện",
     t_0: "Thị trường hôm nay", t_1: "Mô hình xếp hạng", t_2: "Tin được đến đâu?", t_3: "Đã đúng chưa?", t_4: "Chi phí đầu vào", t_5: "Khám phá",
-    p0: "{n} mã trong {k} ngành, dữ liệu ngày {d}. Mỗi hòn đảo là một ngành: ngành chiếm phần vốn hóa thị trường càng lớn thì đảo càng rộng. Đảo lớn nhất, {sec}, chiếm {p}. Bấm tên một đảo để bay đến đó.",
+    p0: "{n} mã trong {k} ngành, dữ liệu ngày {d}. Mỗi khu phố là một ngành với một màu riêng, mỗi tòa nhà là một cổ phiếu: vốn hóa của mã càng lớn thì tòa nhà càng to và cao. Nhãn của mỗi khu ghi tỷ trọng vốn hóa của ngành; lớn nhất là {sec}, chiếm {p}. Bấm tên một khu để bay đến đó.",
     p1: "Mô hình xếp hạng {n} mã theo mức mỗi mã có thể vượt hoặc kém thị trường trong {hz}. Tòa nhà mọc lên với mã được ước lượng trên thị trường, hố chìm xuống với mã dưới thị trường. Cao nhất: {a}. Thấp nhất: {b}.",
     p1s: "Đây là các ước lượng thô.",
     p2: "Ở tầm này, ước lượng thô lớn gấp khoảng {x} lần chênh lệch mà các bảng xếp hạng trước đây thực sự cho thấy. Các tòa nhà co về ước lượng đã hiệu chỉnh. Nhận định cho {hz}: {v}.",
@@ -45,7 +45,7 @@
     sb_h: "Tầm", sb_x: "Thô so với hiệu chỉnh", sb_t: "Vượt thị trường: năm mã cao · năm mã thấp", sb_v: "Nhận định", sb_n: "Tỷ lệ theo nhóm hạng, 2020–2022",
     t1_n: "{n} doanh nghiệp", t1_all: "Mọi nhóm", t1_hit: "Đoán đúng chiều", rep_none: "Không có trong bảng xếp hạng ngày này",
     rp_d: "Ngày xếp hạng", rp_e: "Ước lượng (thô)", rp_y: "Kết quả một tháng sau, so với thị trường", k_up: "Ước lượng trên thị trường", k_dn: "Ước lượng dưới thị trường",
-    k_t5: "Năm mã cao", k_b5: "Năm mã thấp", k_grey: "Chưa thấy khác biệt rõ"
+    k_t5: "Năm mã cao", k_b5: "Năm mã thấp", k_n0: "Tòa nhà càng to và cao: vốn hóa càng lớn. Màu: ngành.", k_n1: "Tòa nhà mọc lên: trên thị trường. Hố sâu xuống: dưới thị trường.", k_grey: "Chưa thấy khác biệt rõ"
   });
   function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
   function btn(c, x, fn) { var b = el("button", c, x); b.type = "button"; if (fn) b.addEventListener("click", fn); return b; }
@@ -58,7 +58,7 @@
   H.say = function (t) { sayEl.textContent = t; clearTimeout(sayT); if (t) sayT = setTimeout(function () { sayEl.textContent = ""; }, 4500); };
 
   // ------------------------------------------------------------------ data helpers
-  function capH() { var mx = 0; H.items.forEach(function (it) { mx = Math.max(mx, it.cap || 0); }); return H.items.map(function (it) { return 0.8 + Math.pow((it.cap || 0) / (mx || 1), 0.36) * H.HCLAMP * 1.25; }); }
+  function capH() { var mx = 0; H.items.forEach(function (it) { mx = Math.max(mx, it.cap || 0); }); return H.items.map(function (it) { return 0.8 + Math.pow((it.cap || 0) / (mx || 1), 0.36) * H.HCLAMP * 1.55; }); }
   function zeros() { var a = [], i; for (i = 0; i < H.n; i++) a.push(0); return a; }
   function hs(kind) { var k = H.kOf(); return H.items.map(function (it) { return H.height(it, kind, k); }); }
   function cols(mode, kind) { var k = H.kOf(); return H.items.map(function (it) { return H.colour(it, mode, k, kind); }); }
@@ -169,6 +169,7 @@
     if (!st) return;
     var k = H.kOf(), L = [], T = H.T, seen = {}, kind = step === 1 ? "raw" : "cal";
     function sub(it) { return step === 3 ? null : S.sp(it.r[kind][k]); }
+    function secLabs(share) { H.secs.forEach(function (s) { L.push({ key: "s" + s.code, text: secLabel(s.code), sub: share ? S.pct(s.share, s.share < 0.001 ? 2 : s.share < 0.1 ? 1 : 0) : null, sec: true, code: s.code, col: H.secColor(s.code), x: s.lx, z: s.lz, sw: s.w, cls: st.fsec === s ? "sa-lab-on" : "" }); }); }
     S.st.s.forEach(function (sym) {
       var i = H.idx[sym]; if (i == null) return; var it = H.items[i]; seen[i] = 1;
       var v = step === 3 ? null : sub(it);
@@ -179,7 +180,10 @@
       if (seen[o.i]) return; seen[o.i] = 1; var it = H.items[o.i];
       L.push({ key: it.s, text: it.s, sub: S.sp(o.v), col: o.up ? T.UP : T.DN, x: it.x, z: it.z, i: it.i, cls: o.up ? "sa-lab-up" : "sa-lab-dn" });
     });
-    else if (step !== 4) H.ranked(k).forEach(function (it) {
+    else if (step === 0) {   // today: names and shares of the districts, then the largest stocks; the estimates wait for the next tab
+      secLabs(true);
+      if (!st.fsec) H.items.slice().sort(function (a, b) { return b.cap - a.cap; }).slice(0, 5).forEach(function (it) { if (seen[it.i]) return; seen[it.i] = 1; L.push({ key: it.s, text: it.s, sub: S.cap(it.cap), col: H.secColor(it.sec), x: it.x, z: it.z, i: it.i, cls: "sa-lab-big" }); });
+    } else if (step !== 4) H.ranked(k).forEach(function (it) {
       if (seen[it.i]) return; seen[it.i] = 1; var up = it.r.r[k] <= 5;
       L.push({ key: it.s, text: it.s, sub: sub(it), col: up ? T.UP : T.DN, x: it.x, z: it.z, i: it.i, cls: up ? "sa-lab-up" : "sa-lab-dn" });
     });
@@ -187,7 +191,7 @@
       if (seen[it.i]) return; seen[it.i] = 1;
       L.push({ key: it.s, text: it.s, sub: S.cap(it.cap), col: H.secColor(it.sec), x: it.x, z: it.z, i: it.i, cls: "sa-lab-big" });
     });
-    H.secs.forEach(function (s) { L.push({ key: "s" + s.code, text: secLabel(s.code), sec: true, code: s.code, x: s.cx, z: s.cz, sw: s.w, cls: st.fsec === s ? "sa-lab-on" : "" }); });
+    if (step !== 0) secLabs(false);
     st.setLabels(L);
   }
   H.labels = labels;
@@ -195,13 +199,14 @@
     keyEl.textContent = ""; var T = H.T, rows = [];
     if (step === 1 || step === 2 || (step === 5 && H.mode === "est")) rows = [[T.UP, "k_up"], [T.DN, "k_dn"], [S.UPS[1], "k_t5"], [S.DNS[1], "k_b5"]];
     else if (step === 5 && H.mode === "beat") rows = [[T.UP, "k_up"], [T.DN, "k_dn"], [S.C.none, "k_grey"]];
+    if (step === 0 || rows.length) keyEl.appendChild(el("span", "sah-kn", S.t(step === 0 ? "k_n0" : "k_n1")));
     rows.forEach(function (r) { var s = el("span", "sah-ki"), i = el("i"); i.style.background = r[0]; s.appendChild(i); s.appendChild(document.createTextNode(S.t(r[1]))); keyEl.appendChild(s); });
   }
 
   // ------------------------------------------------------------------ apply a step to the stage
   function camFor(s) {
     if (!st) return;
-    if (st.is2d) { st.home(s === 5 ? 300 : 800); return; }
+    st.clearSec(); if (st.is2d) { st.home(s === 5 ? 300 : 800); return; }
     var h = H.camHome(st.w, st.h, false);
     if (s === 4) h.pitch = Math.min(62, h.pitch + 16);
     st.view(h, 900);
@@ -241,23 +246,6 @@
     else { if (s === 4) tier1Panel(); apply(prev === 3 ? 400 : 800); }
   }
   H.go = function (s) { if (s !== step) enter(s); };
-  // idle life: a very slow orbit after 6 s without input, only while the hero is on screen (none under reduced motion)
-  var idleT = Date.now(), vis = true, lastT = 0;
-  ["pointerdown", "pointermove", "wheel", "keydown", "touchstart"].forEach(function (e) { root.addEventListener(e, function () { idleT = Date.now(); }, { passive: true }); });
-  function orbGo() { if (!orbRaf && vis && !document.hidden && !S.reduced()) orbRaf = requestAnimationFrame(orbit); }
-  if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { vis = es[es.length - 1].isIntersecting; orbGo(); }).observe(root);
-  document.addEventListener("visibilitychange", orbGo);
-  var orbRaf = 0;
-  function orbit(t) {
-    orbRaf = 0; var dt = lastT ? Math.min(50, t - lastT) : 0; lastT = t;
-    if (!vis || document.hidden || S.reduced()) { lastT = 0; return; }
-    orbRaf = requestAnimationFrame(orbit);
-    if (!st || st.ct || S.st.sv === "2d" || Date.now() - idleT < 6000) return;
-    if (!st.impl || (st.impl.tier !== "full" && st.impl.tier !== "lite")) return;
-    st.cam.yaw += dt * 0.00005; st.kick();
-  }
-  orbGo();
-
   // ------------------------------------------------------------------ chips, scroll, theme
   function nav() {
     navEl.textContent = ""; navEl.setAttribute("aria-label", S.t("n_nav"));
@@ -278,7 +266,7 @@
   }
   S.on("th", function (k) { H.setTheme(k); });
   H.onTheme(function (k) {
-    try { localStorage.setItem("sa-hero-theme", k); } catch (e) { /* private mode */ }
+    try { localStorage.setItem("sa-hero-theme2", k); } catch (e) { /* private mode */ }
     root.setAttribute("data-th", k); themeSeg(); if (st) { st.impl.setTheme(); apply(0, true); st.kick(); }
   });
   root.setAttribute("data-th", H.theme);

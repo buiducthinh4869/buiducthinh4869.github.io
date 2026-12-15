@@ -172,3 +172,11 @@ button.sa-lab-sec.sa-lab-on{color:var(--hi);font-weight:500}
 }
 @media (max-width:599px){.sa-hero{padding:0 .4rem .3rem}.sah-stage{min-height:300px}}
 .sah-date{background:var(--hl);padding:.15rem .45rem;border-radius:4px}
+
+/* v4 (2026-12-15): glass city on a dark street map; district names with the sector colour */
+.sa-hero{--hb:#12141c}
+.sa-hero[data-th="light"]{--hb:#f3f0e8}
+button.sa-lab-sec{font-size:12px;font-weight:500;color:var(--hi);background:var(--hl);border-radius:3px;padding:2px 7px;text-shadow:none;white-space:nowrap}
+button.sa-lab-sec::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:.4em;background:var(--lc)}
+button.sa-lab-sec b{font-weight:500}button.sa-lab-sec span{display:inline;margin-left:.4em;color:var(--hm)}
+.sah-kn{color:var(--hi)}

@@ -56,11 +56,11 @@
         hits.push([i, polys]);
       }
       pits.forEach(function (o) { box(o[0]); });
-      var g = rect(c, w, h, -H.CW / 2 - 2, -H.CD / 2 - 2, H.CW / 2 + 2, H.CD / 2 + 2, 0);
+      var g = rect(c, w, h, -H.CW / 2 - 12, -H.CD / 2 - 12, H.CW / 2 + 12, H.CD / 2 + 12, 0);
       if (!g.some(function (z) { return z[2] <= 1; })) poly(g, T.ROAD || T.GR, null, 0, 1);
       var sp = []; impl.secPolys = sp;
       H.secs.forEach(function (s) {
-        var q = rect(c, w, h, s.cx - s.pw / 2, s.cz - s.ph / 2, s.cx + s.pw / 2, s.cz + s.ph / 2, 0.02);
+        var q = s.poly.map(function (p) { return H.proj(c, w, h, p[0], 0.02, p[1]); });
         if (!q.some(function (z) { return z[2] <= 1; })) { poly(q, H.secColor(s.code), null, 0, T.PA); sp.push([s.code, q]); }
       });
       order.forEach(function (o) { box(o[0]); });

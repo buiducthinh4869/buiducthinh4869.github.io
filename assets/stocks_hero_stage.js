@@ -9,8 +9,8 @@
   H.FOV = FOV;
   H.camHome = function (w, h, is2d) {
     var tf = Math.tan(FOV * RAD / 2), asp = Math.max(0.3, w / h), ph = w < 600;
-    var dW = H.CW * (is2d ? 0.54 : 0.5) / (tf * asp), dD = H.CD * (is2d ? 0.54 : 0.64) / tf;
-    return { yaw: is2d ? 0 : -0.42, pitch: is2d ? 89 : (ph ? 56 : 46), dist: Math.max(dW, dD, 60) * (is2d ? 1 : (ph ? 1.22 : 1.04)), tx: 0, tz: 0 };
+    var dW = H.CW * (is2d ? 0.57 : 0.5) / (tf * asp), dD = H.CD * (is2d ? 0.58 : 0.62) / tf;
+    return { yaw: is2d ? 0 : -0.42, pitch: is2d ? 89 : (ph ? 52 : 41), dist: Math.max(dW, dD, 60) * (is2d ? 1 : (ph ? 1.05 : 1.0)), tx: 2, tz: is2d ? 0 : 5 };
   };
   /* project a world point: camera c, canvas w x h; returns [sx, sy, depth] (depth <= 0: behind) */
   H.proj = function (c, w, h, x, y, z) {
@@ -91,7 +91,7 @@
     st.view = function (p, ms) {
       var b = { yaw: st.cam.yaw, pitch: st.cam.pitch, tx: st.cam.tx, tz: st.cam.tz, dist: st.cam.dist };
       for (var k in p) b[k] = p[k];
-      b.pitch = Math.max(8, Math.min(89, b.pitch)); b.dist = Math.max(18, Math.min(420, b.dist));
+      b.pitch = Math.max(8, Math.min(89, b.pitch)); b.dist = Math.max(18, Math.min(800, b.dist));
       st.cf = null; st.ct = b; start(ms == null ? 600 : ms);
     };
     st.home = function (ms) { st.clearSec(); st.view(H.camHome(st.w, st.h, st.is2d), ms); };
@@ -140,7 +140,7 @@
         if (l.sec) e.setAttribute("aria-label", S.t("d_fly", { s: l.text }));
         var b = document.createElement("b"); b.textContent = l.text; e.appendChild(b);
         if (l.sub) { var sp = document.createElement("span"); sp.textContent = l.sub; e.appendChild(sp); }
-        st.labEl.appendChild(e); l.el = e; l.ww = Math.max(40, l.text.length * 7 + 14); l.hh = l.sub ? 32 : 20;
+        st.labEl.appendChild(e); l.el = e; l.ww = Math.max(40, (l.text.length + (l.sec && l.sub ? l.sub.length + 1 : 0)) * 7 + (l.sec ? 26 : 14)); l.hh = l.sub && !l.sec ? 32 : 20;
       });
       st.kick();
     };
@@ -152,7 +152,7 @@
         var p = H.proj(st.cam, w, h, l.x, y + (l.sec ? 0 : 0.4), l.z), ok = p[2] > 1;
         if (ok) {
           var wd = l.ww, x0 = l.sec ? p[0] - wd / 2 : p[0] - 1, y0 = l.sec ? p[1] - 9 : p[1] - l.hh - 16;
-          if (l.sec) { var q = H.proj(st.cam, w, h, l.x + l.sw / 2, 0, l.z), q2 = H.proj(st.cam, w, h, l.x - l.sw / 2, 0, l.z); if (Math.abs(q[0] - q2[0]) < wd * 0.8) ok = false; }
+          if (l.sec) { var q = H.proj(st.cam, w, h, l.x + l.sw / 2, 0, l.z), q2 = H.proj(st.cam, w, h, l.x - l.sw / 2, 0, l.z); if (Math.abs(q[0] - q2[0]) < wd * (l.sub ? 0.5 : 0.7)) ok = false; }
           if (ok && (x0 < -4 || x0 + wd > w + 4 || y0 < 0 || y0 + l.hh > h)) ok = false;
           if (ok && !l.force) for (var b = 0; b < boxes.length; b++) { var o = boxes[b]; if (x0 < o[2] && x0 + wd > o[0] && y0 < o[3] && y0 + l.hh > o[1]) { ok = false; break; } }
           if (ok) { boxes.push([x0, y0, x0 + wd, y0 + l.hh]); l.el.style.transform = "translate(" + Math.round(x0) + "px," + Math.round(y0) + "px)"; }
@@ -162,11 +162,12 @@
     }
 
     // ---------------------------------------------------------------- input: drag turns (2D: pans), two fingers zoom, keys
-    var ptr = {}, np = 0, moved = 0, pd = 0, downT = 0, hov = 0;
+    var ptr = {}, np = 0, moved = 0, pan = false, pd = 0, downT = 0, hov = 0;
     var el = impl.el;
     function pos(e) { var r = el.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
     el.addEventListener("pointerdown", function (e) {
-      if (e.pointerType === "mouse" && e.button !== 0) return;
+      if (e.pointerType === "mouse" && e.button !== 0 && e.button !== 2) return;
+      pan = e.button === 2 || e.shiftKey;
       try { el.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ }
       ptr[e.pointerId] = [e.clientX, e.clientY]; np = Object.keys(ptr).length;
       if (np === 1) { moved = 0; downT = Date.now(); }
@@ -182,23 +183,25 @@
         if (moved < 6 && Date.now() - downT < 500) return;
         if (e.pointerType === "mouse") hide();
         if (st.is2d) { var s = st.cam.dist * Math.tan(FOV * RAD / 2) * 2 / st.h; st.cam.tx -= dx * s; st.cam.tz -= dy * s; }
+        else if (pan) { var s2 = st.cam.dist * Math.tan(FOV * RAD / 2) * 2 / st.h, cy = Math.cos(st.cam.yaw), sy = Math.sin(st.cam.yaw), ax = -dx * s2, az = -dy * s2 / Math.max(0.35, Math.sin(st.cam.pitch * RAD)); st.cam.tx = Math.max(-165, Math.min(165, st.cam.tx + ax * cy + az * sy)); st.cam.tz = Math.max(-110, Math.min(110, st.cam.tz - ax * sy + az * cy)); }
         else { st.cam.yaw -= dx * 0.007; st.cam.pitch = Math.max(10, Math.min(86, st.cam.pitch + dy * 0.25)); }
         st.kick();
       } else if (np === 2) {
         var k = Object.keys(ptr), d = Math.hypot(ptr[k[0]][0] - ptr[k[1]][0], ptr[k[0]][1] - ptr[k[1]][1]);
-        if (pd > 0 && d > 0) { st.cam.dist = Math.max(18, Math.min(420, st.cam.dist * pd / d)); st.kick(); }
+        if (pd > 0 && d > 0) { st.cam.dist = Math.max(18, Math.min(800, st.cam.dist * pd / d)); st.kick(); }
         pd = d;
       }
     });
     function up(e) {
       var was = ptr[e.pointerId]; delete ptr[e.pointerId]; var left = Object.keys(ptr).length;
-      if (was && np === 1 && left === 0 && e.type === "pointerup" && moved < 8 && Date.now() - downT < 600) {
+      if (was && !pan && np === 1 && left === 0 && e.type === "pointerup" && moved < 8 && Date.now() - downT < 600) {
         var q = pos(e), i = impl.pick(q[0], q[1], st);
         if (i < 0 && impl.pickSec) { var sc = impl.pickSec(q[0], q[1], st); if (sc && st.cb.pickSec) { st.cb.pickSec(sc, e); np = left; return; } }
         if (st.cb.pick) st.cb.pick(i, e);
       }
       np = left;
     }
+    el.addEventListener("contextmenu", function (e) { e.preventDefault(); });
     el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
     function hover(e) {
       if (hov) return; hov = requestAnimationFrame(function () {

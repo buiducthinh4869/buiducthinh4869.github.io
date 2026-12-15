@@ -207,8 +207,8 @@
   // ------------------------------------------------------------------ state and hash
   var HZ = ["month", "quarter", "year"];
   S.HZ = HZ;
-  S.st = { s: [], h: "quarter", sv: "3d", th: "light", gl: "", m: "fm-0.9" };
-  var DEF = { h: "quarter", sv: "3d", th: "light", m: "fm-0.9" };
+  S.st = { s: [], h: "quarter", sv: "3d", th: "dark", gl: "", m: "fm-0.9" };
+  var DEF = { h: "quarter", sv: "3d", th: "dark", m: "fm-0.9" };
   function readHash() {
     if (S.noHash) return;
     var q = (location.hash || "").replace(/^#/, "").split("&");

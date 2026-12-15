@@ -1,273 +1,150 @@
 /* Stock atlas hero "Market city", the three.js city (SA.H.cityImpl). three.js 0.170 (ES module from jsDelivr, unpkg
-   as fallback; loaded by H.loadThree in the core). Streets (ground) around one block per sector; on each block one
-   building per stock: a body with rounded vertical edges (footprint = market value, height = the data of the view,
-   colour = the data), and roof details in the style of its sector (H.PARTS: villas with gables, banks with columns
-   and a pediment, mills with chimneys, ...). A value below the market is a pit: the block is cut open by a stencil
-   so the hole is seen from above. Windows are drawn in the body shader: glass by day, some lit at night. Beams mark
-   the pinned stocks. Animated life (traffic, cranes, smoke, paper) is in stocks_hero_decor.js (H.decorImpl).
-   Tier lite: no antialiasing, no shadows, pixel ratio <= 1.25, less decoration. */
+   as fallback; loaded by H.loadThree in the core). Look (Thinh, 2026-12-15, after a picture of a glass city on a dark
+   street map; islands, sea and moving scenery were dropped because they hid the information): a quiet ground with thin
+   street lines, one tinted block per sector, one glass building with bright edges per stock (footprint = market value,
+   height = the data of the view, colour = sector or estimate), low grey blocks in between as scenery. A value below the
+   market is a pit: the ground is cut open by a stencil and the walls of the pit glow. Everything is unlit and nothing
+   moves by itself; a frame is drawn only when something changes. Tier lite: no antialiasing, pixel ratio <= 1.25,
+   fewer grey blocks. */
 (function () {
   "use strict";
   var S = window.SA, H = S && S.H; if (!H) return;
-  // [geometry, x, y, z, sx, sy, sz, role, flags]: x, z, sx, sz in units of the lot width; y, sy in units of min(w, 3.5).
-  // y is above the roof unless flag g (above the ground) or f (column from the ground to the roof). Emitters: s smoke, t steam, l flame, b blink.
-  var COLS = [-0.36, -0.12, 0.12, 0.36].map(function (x) { return ["cyl", x, 0, 0.58, 0.075, 1, 0.075, "stone", "f"]; });
-  H.PARTS = {
-    villa: [["pri", 0, 0, 0, 1.04, 0.42, 1.04, "roof"], ["cyl", 0.26, 0.06, -0.24, 0.1, 0.3, 0.1, "dark"]],
-    bank: [["box", 0, 0, 0, 1.24, 0.06, 1.24, "stone", "g"], ["box", 0, 0, 0, 1.06, 0.07, 1.06, "stone"], ["pri", 0, 0.07, 0, 1.06, 0.26, 1.06, "stone"]].concat(COLS),
-    fin: [["box", 0, 0, 0, 0.9, 0.04, 0.9, "green"], ["box", 0, 0, 0, 0.66, 0.34, 0.66, "glass"], ["box", 0, 0.34, 0, 0.34, 0.26, 0.34, "glass"], ["cyl", 0, 0.6, 0, 0.035, 0.5, 0.035, "dark", "b"]],
-    ins: [["box", 0, 0, 0, 0.92, 0.04, 0.92, "green"], ["box", 0, 0, 0, 0.8, 0.08, 0.8, "stone"], ["dom", 0, 0.08, 0, 0.72, 0.72, 0.72, "roof"]],
-    hosp: [["box", 0, 0, 0, 0.62, 0.1, 0.2, "cross"], ["box", 0, 0, 0, 0.2, 0.1, 0.62, "cross"]],
-    ware: [["bar", 0, 0, 0, 1.0, 0.72, 1.0, "roof"], ["box", 0.32, 0, 0.32, 0.12, 0.5, 0.12, "dark"]],
-    show: [["bar", 0, 0, 0, 1.0, 0.56, 1.0, "glass"], ["box", 0, 0, 0.44, 0.7, 0.2, 0.06, "accent"]],
-    cons: [["cyl", -0.22, 0, -0.12, 0.32, 0.78, 0.32, "stone"], ["cyl", 0.18, 0, -0.12, 0.32, 0.78, 0.32, "stone"], ["box", 0, 0, 0.3, 0.82, 0.14, 0.22, "dark"]],
-    food: [["cyl", -0.2, 0, -0.1, 0.3, 1.0, 0.3, "white"], ["cyl", 0.18, 0, -0.1, 0.3, 1.0, 0.3, "white"], ["dom", -0.2, 1.0, -0.1, 0.3, 0.3, 0.3, "white"], ["dom", 0.18, 1.0, -0.1, 0.3, 0.3, 0.3, "white"]],
-    chem: [["sph", 0.18, 0, 0.12, 0.44, 0.44, 0.44, "white"], ["cyl", -0.25, 0, -0.2, 0.11, 1.0, 0.11, "dark", "s"], ["cyl", -0.04, 0, -0.26, 0.08, 0.42, 0.08, "dark"]],
-    mill: [["box", 0, 0, -0.24, 0.8, 0.18, 0.32, "roof"], ["cyl", -0.2, 0, 0.08, 0.15, 1.15, 0.15, "dark", "s"], ["cyl", 0.2, 0, 0.14, 0.15, 0.85, 0.15, "dark", "s"]],
-    util: [["tow", 0, 0, 0, 0.8, 0.85, 0.8, "stone", "t"]],
-    oil: [["cyl", -0.2, 0, 0.15, 0.42, 0.26, 0.42, "white"], ["cyl", 0.2, 0, 0.22, 0.3, 0.2, 0.3, "white"], ["cyl", 0.28, 0, -0.26, 0.06, 1.1, 0.06, "dark", "l"]],
-    shop: [["box", 0, 0, 0, 1.0, 0.06, 1.0, "accent"], ["box", 0, 0.3, 0.56, 0.96, 0.04, 0.16, "accent", "g"], ["box", 0, 0.06, 0, 0.5, 0.2, 0.08, "screen"]],
-    house: [["pri", 0, 0, 0, 1.04, 0.34, 1.04, "roof"], ["box", 0, 0.28, 0.56, 0.9, 0.04, 0.16, "accent", "g"]],
-    media: [["box", -0.32, 0, 0, 0.05, 0.32, 0.05, "dark"], ["box", 0.32, 0, 0, 0.05, 0.32, 0.05, "dark"], ["box", 0, 0.3, 0, 0.88, 0.44, 0.06, "screen"]],
-    tele: [["box", 0, 0, 0, 0.9, 0.04, 0.9, "green"], ["box", 0, 0, 0, 0.55, 0.18, 0.55, "glass"], ["cyl", 0, 0.18, 0, 0.05, 1.3, 0.05, "dark", "b"], ["dom", 0.16, 0.18, 0.16, 0.26, 0.26, 0.26, "white"]],
-    tech: [["box", 0, 0, 0, 0.9, 0.04, 0.9, "green"], ["box", 0, 0, 0, 0.7, 0.24, 0.7, "glass"], ["box", 0, 0.24, 0, 0.42, 0.18, 0.42, "glass"], ["cyl", 0, 0.42, 0, 0.03, 0.4, 0.03, "dark", "b"]],
-    hotel: [["box", 0, 0, 0, 0.92, 0.03, 0.92, "green"], ["box", 0, 0, 0.1, 0.62, 0.05, 0.42, "pool"], ["box", 0, 0, -0.36, 0.9, 0.2, 0.16, "stone"], ["dom", -0.3, 0, 0.3, 0.16, 0.16, 0.16, "accent"]]
-  };
-  // large lots of some sectors get a taller style: stepped towers with planted terraces
-  var TER = function (r) { return [["box", 0, 0, 0, 0.92, 0.04, 0.92, "green"], ["box", 0, 0, 0, 0.68, 0.42, 0.68, r], ["box", 0, 0.42, 0, 0.8, 0.04, 0.8, "green"], ["box", 0, 0.42, 0, 0.44, 0.34, 0.44, r], ["box", 0, 0.76, 0, 0.56, 0.03, 0.56, "green"], ["cyl", 0, 0.76, 0, 0.04, 0.55, 0.04, "dark", "b"]]; };
-  H.PARTS.villa_big = TER("glass"); H.PARTS.fin_big = TER("glass"); H.PARTS.tech_big = TER("glass");
-  H.PARTS.bank_big = H.PARTS.bank.concat([["dom", 0, 0.33, 0, 0.36, 0.36, 0.36, "copper"]]);
-  H.PARTS.shop_big = [["box", 0, 0, 0, 0.92, 0.04, 0.92, "green"], ["bar", 0, 0, 0, 0.8, 0.4, 0.8, "glass"], ["box", 0, 0.3, 0.56, 0.96, 0.04, 0.16, "accent", "g"]];
-  H.style = function (it) { var a = H.ARCH[it.sec], b = a + "_big"; return it.w > 2.4 && H.PARTS[b] ? b : a; };
-  var GLOW = { cross: 1, screen: 1, pool: 1 };
-
-  function rprism(T, r, seg) {   // unit square prism, rounded vertical edges, y 0..1, smooth side normals
-    var pts = [], a = 0.5 - r, c = [[a, a], [-a, a], [-a, -a], [a, -a]], q, k;
-    for (q = 0; q < 4; q++) for (k = 0; k <= seg; k++) { var t = (q + k / seg) * Math.PI / 2; pts.push([c[q][0] + r * Math.cos(t), c[q][1] + r * Math.sin(t), Math.cos(t), Math.sin(t)]); }
-    var P = [], N = [], I = [], m = pts.length, i;
-    pts.forEach(function (p) { P.push(p[0], 0, p[1], p[0], 1, p[1]); N.push(p[2], 0, p[3], p[2], 0, p[3]); });
-    for (i = 0; i < m; i++) { var j = (i + 1) % m; I.push(2 * i, 2 * i + 1, 2 * j, 2 * i + 1, 2 * j + 1, 2 * j); }
-    var ct = P.length / 3; P.push(0, 1, 0); N.push(0, 1, 0); var cb = ct + 1; P.push(0, 0, 0); N.push(0, -1, 0);
-    var tb = cb + 1; pts.forEach(function (p) { P.push(p[0], 1, p[1], p[0], 0, p[1]); N.push(0, 1, 0, 0, -1, 0); });
-    for (i = 0; i < m; i++) { var j2 = (i + 1) % m; I.push(ct, tb + 2 * j2, tb + 2 * i); I.push(cb, tb + 2 * i + 1, tb + 2 * j2 + 1); }
-    var g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(P, 3)); g.setAttribute("normal", new T.Float32BufferAttribute(N, 3)); g.setIndex(I);
-    return g;
-  }
-  function geos(T) {
-    var G = {};
-    G.box = new T.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
-    G.cyl = new T.CylinderGeometry(0.5, 0.5, 1, 12).translate(0, 0.5, 0);
-    var sh = new T.Shape(); sh.moveTo(-0.5, 0); sh.lineTo(0.5, 0); sh.lineTo(0, 1); sh.lineTo(-0.5, 0);
-    G.pri = new T.ExtrudeGeometry(sh, { depth: 1, bevelEnabled: false }).translate(0, 0, -0.5);
-    G.bar = new T.CylinderGeometry(0.5, 0.5, 1, 14, 1, false, 0, Math.PI).rotateX(Math.PI / 2).rotateZ(Math.PI / 2);
-    G.dom = new T.SphereGeometry(0.5, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2);
-    G.sph = new T.SphereGeometry(0.5, 14, 10).translate(0, 0.5, 0);
-    var lp = []; for (var i = 0; i <= 10; i++) { var y = i / 10, u = (y - 0.72) / 0.72; lp.push(new T.Vector2(0.5 * (0.6 + 0.4 * u * u), y)); }
-    G.tow = new T.LatheGeometry(lp, 20);
-    return G;
-  }
+  var BASE = 0.8;   // every stock stands on the same low base, so a value near zero stays visible among the grey blocks
+  function hash(x, y) { var n = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; }
+  function noise(x, y) { var i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); var a = hash(i, j), b = hash(i + 1, j), c = hash(i, j + 1), d = hash(i + 1, j + 1); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; }
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 
   H.cityImpl = function (slot, T, tier) {
-    var items = H.items, n = items.length, th = H.T, full = tier === "full", killers = [];
-    var renderer = new T.WebGLRenderer({ antialias: full, alpha: false, stencil: true });
+    var items = H.items, n = items.length, full = tier === "full", killers = [], hw = H.CW / 2, hd = H.CD / 2, k;
+    var renderer = new T.WebGLRenderer({ antialias: full || !H.phone(), alpha: false, stencil: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, full ? 2 : 1.25));
     var cv = renderer.domElement; cv.className = "sa-cv"; cv.setAttribute("aria-hidden", "true"); slot.appendChild(cv);
-    var scene = new T.Scene(), cam = new T.PerspectiveCamera(H.FOV, 1.6, 1, 1600);
-    scene.fog = new T.Fog(th.BG, 200, 600);
-    renderer.toneMapping = T.NeutralToneMapping; renderer.toneMappingExposure = 1.0;
-    var skyC = document.createElement("canvas"); skyC.width = 4; skyC.height = 256; var sky = keep(new T.CanvasTexture(skyC)); sky.colorSpace = T.SRGBColorSpace;
-    function paintSky() { var g = skyC.getContext("2d"), gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, th.SKY[0]); gr.addColorStop(0.72, th.SKY[1]); gr.addColorStop(1, th.SKY[1]); g.fillStyle = gr; g.fillRect(0, 0, 4, 256); sky.needsUpdate = true; }
-    scene.background = sky;
-    if (full) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; }
-    var hemi = new T.HemisphereLight(0xfff8ec, 0xcfc6b4, 1); scene.add(hemi);
-    var dl = new T.DirectionalLight(0xfff3e0, 1), R = Math.max(H.CW, H.CD) * 0.72;
-    dl.position.set(-R * 0.55, R * 1.1, R * 0.7); scene.add(dl); scene.add(dl.target);
-    if (full) { dl.castShadow = true; dl.shadow.mapSize.set(4096, 4096); var oc = dl.shadow.camera; oc.left = -R; oc.right = R; oc.top = R; oc.bottom = -R; oc.near = 1; oc.far = R * 4; dl.shadow.bias = -0.0006; dl.shadow.normalBias = 0.02; dl.shadow.radius = 3; }
+    var scene = new T.Scene(), cam = new T.PerspectiveCamera(H.FOV, 1.6, 2, 2400); scene.background = new T.Color(); scene.fog = new T.Fog(0, 200, 900);
     function keep(o) { killers.push(o); return o; }
-    function inst(geo, mat, cnt, ro, cap) { var m = new T.InstancedMesh(geo, mat, Math.max(1, cap || cnt)); m.count = cnt; m.instanceMatrix.setUsage(T.DynamicDrawUsage); m.frustumCulled = false; if (ro != null) m.renderOrder = ro; scene.add(m); keep(m); return m; }
-    var ST_MARK = { stencilWrite: true, stencilRef: 1, stencilFunc: T.AlwaysStencilFunc, stencilZPass: T.ReplaceStencilOp, colorWrite: false, depthWrite: false };
-    var ST_OUT = { stencilWrite: true, stencilRef: 1, stencilFunc: T.NotEqualStencilFunc, stencilZPass: T.KeepStencilOp };
-    var ST_IN = { stencilWrite: true, stencilRef: 1, stencilFunc: T.EqualStencilFunc, stencilZPass: T.KeepStencilOp };
-    function mat(o, st) { var m = new T.MeshStandardMaterial(o); if (st) for (var k in st) m[k] = st[k]; return keep(m); }
+    function inst(geo, mat, cnt, ro) { var m = new T.InstancedMesh(geo, mat, Math.max(1, cnt)); m.count = cnt; m.instanceMatrix.setUsage(T.DynamicDrawUsage); m.frustumCulled = false; m.renderOrder = ro; m.setColorAt(0, new T.Color(1, 1, 1)); scene.add(m); return keep(m); }
+    function stencil(m, fn, mark) { m.stencilWrite = true; m.stencilRef = 1; m.stencilFunc = fn; m.stencilZPass = mark ? T.ReplaceStencilOp : T.KeepStencilOp; return m; }
 
-    // ---------------------------------------------------------------- ground, blocks, pit openings
-    var gm = mat({ color: th.WATER, roughness: 0.28, metalness: 0.08 }, ST_OUT);
-    var ground = new T.Mesh(keep(new T.PlaneGeometry(H.CW * 12, H.CD * 12)), gm); ground.rotation.x = -Math.PI / 2; ground.renderOrder = 1; ground.receiveShadow = full; scene.add(ground);
-    // each district stands on its own plinth: a chamfered slab with a bevelled edge, top tinted by the sector
-    var sideMat = mat({ color: 0xffffff, roughness: 0.85 }, ST_OUT);
-    function chamf(w, h, c) {
-      var sh = new T.Shape(), x = -w / 2, y = -h / 2;
-      sh.moveTo(x + c, y); sh.lineTo(x + w - c, y); sh.lineTo(x + w, y + c); sh.lineTo(x + w, y + h - c); sh.lineTo(x + w - c, y + h);
-      sh.lineTo(x + c, y + h); sh.lineTo(x, y + h - c); sh.lineTo(x, y + c); sh.lineTo(x + c, y); return sh;
-    }
-    // every district is an island in the sea: an irregular coast (smooth noise around the block), shallow water,
-    // a sand beach, grassy land with a few hills, then the raised town on its plinth
-    function coast(s, m, amp, seed) {
-      var w = s.pw / 2 + m, h = s.ph / 2 + m, r = Math.min(m + 2, w, h), pts = [], N = 96, k;
-      var ph = [0, 1, 2].map(function (q) { var x = Math.sin((seed + q) * 91.7) * 4375.5; return (x - Math.floor(x)) * 6.283; });
-      for (k = 0; k < N; k++) {
-        var a = k / N * 2 * Math.PI, ca = Math.cos(a), sa = Math.sin(a);
-        // point on the rounded rectangle in direction a (superellipse), pushed out by smooth noise
-        var e = 6, x = w * Math.sign(ca) * Math.pow(Math.abs(ca), 2 / e), z = h * Math.sign(sa) * Math.pow(Math.abs(sa), 2 / e);
-        var nz = amp * (0.55 * Math.sin(3 * a + ph[0]) + 0.3 * Math.sin(7 * a + ph[1]) + 0.15 * Math.sin(13 * a + ph[2]) + 0.6);
-        var ln = Math.hypot(x, z) || 1; pts.push(new T.Vector2(x + x / ln * nz, -(z + z / ln * nz)));
-      }
-      return new T.Shape(pts);
-    }
-    var sandMat = mat({ color: 0xe3d6b4, roughness: 1 }, ST_OUT), shallowMat = mat({ color: 0x9cc9cf, roughness: 0.4, transparent: true, opacity: 0.75, depthWrite: false }, ST_OUT);
-    var landMat = mat({ color: 0x9fb47a, roughness: 1 }, ST_OUT), hillMat = mat({ color: 0x86a064, roughness: 1, flatShading: true });
-    var hillG = keep(new T.IcosahedronGeometry(1, 1)), hills = [];
-    H.secs.forEach(function (s, si) {
-      var seed = si * 3.1 + 1, sz = Math.min(s.pw, s.ph), m = 2.4 + Math.min(4, sz * 0.12);
-      var sh = keep(new T.ShapeGeometry(coast(s, m + 3.2, 2.2, seed), 1)); sh.rotateX(-Math.PI / 2);
-      var sw = new T.Mesh(sh, shallowMat); sw.position.set(s.cx, 0.02, s.cz); sw.renderOrder = 1; scene.add(sw);
-      var bg2 = keep(new T.ExtrudeGeometry(coast(s, m, 1.8, seed), { depth: 0.25, bevelEnabled: true, bevelThickness: 0.2, bevelSize: 0.7, bevelSegments: 2, curveSegments: 1 }));
-      bg2.rotateX(-Math.PI / 2); bg2.translate(0, -0.25, 0);
-      var b = new T.Mesh(bg2, sandMat); b.position.set(s.cx, 0, s.cz); b.renderOrder = 1; b.receiveShadow = full; scene.add(b);
-      var lg = keep(new T.ExtrudeGeometry(coast(s, m - 1.3, 1.5, seed), { depth: 0.2, bevelEnabled: true, bevelThickness: 0.15, bevelSize: 0.5, bevelSegments: 2, curveSegments: 1 }));
-      lg.rotateX(-Math.PI / 2); lg.translate(0, 0.05, 0);
-      var ld = new T.Mesh(lg, landMat); ld.position.set(s.cx, 0, s.cz); ld.renderOrder = 2; ld.receiveShadow = full; scene.add(ld);
-      // hills in the green margin, at a few spots around the town
-      var nh = Math.min(7, 2 + Math.floor(sz / 9));
-      for (var q = 0; q < nh; q++) {
-        var a = (q / nh + 0.13 * Math.sin(seed + q)) * 2 * Math.PI, rx = s.pw / 2 + m * 0.42, rz = s.ph / 2 + m * 0.42;
-        var hx = s.cx + Math.cos(a) * rx, hz = s.cz + Math.sin(a) * rz, hr = 0.9 + m * 0.22 * (0.7 + 0.5 * Math.abs(Math.sin(seed * 7 + q)));
-        var hm = new T.Mesh(hillG, hillMat); hm.position.set(hx, 0.25, hz); hm.scale.set(hr * 1.3, hr * (0.55 + 0.5 * Math.abs(Math.cos(seed + q * 2))), hr);
-        hm.rotation.y = a; hm.castShadow = full; hm.receiveShadow = full; scene.add(hm); hills.push(hm);
-      }
-    });
-    var plates = H.secs.map(function (s) {
-      var w = s.pw, h = s.ph, c = Math.min(2.4, w / 5, h / 5), sh = chamf(w, h, c);
-      var g = keep(new T.ExtrudeGeometry(sh, { depth: H.PL - 0.24, bevelEnabled: true, bevelThickness: 0.12, bevelSize: 0.22, bevelSegments: 2, curveSegments: 1 }));
-      g.rotateX(-Math.PI / 2); g.translate(0, 0.12, 0);
-      var p = new T.Mesh(g, [mat({ color: 0xffffff, roughness: 0.92 }, ST_OUT), sideMat]);
-      p.position.set(s.cx, 0, s.cz); p.renderOrder = 2; p.receiveShadow = full; p.castShadow = full; p.userData.code = s.code; scene.add(p); return p;
-    });
-    var opGeo = keep(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2));
-    var openM = inst(opGeo, keep(new T.MeshBasicMaterial(ST_MARK)), n, 0);
-    var body = rprism(T, 0.15, 3); keep(body);
-    var pitM = inst(body, mat({ color: 0xffffff, roughness: 1, side: T.BackSide }, ST_IN), n, 3);
-
-    // ---------------------------------------------------------------- bodies with windows in the shader
-    var U = { uNight: { value: th.NIGHT }, uGlass: { value: new T.Color(0.6, 0.74, 0.84) } };
-    var bm = mat({ color: 0xffffff, roughness: 0.55, metalness: 0.04 });
-    bm.onBeforeCompile = function (sh) {
-      sh.uniforms.uNight = U.uNight; sh.uniforms.uGlass = U.uGlass;
-      sh.vertexShader = "varying vec3 vW; varying vec3 vC; varying vec3 vS; varying vec3 vNl; varying float vId;\n" + sh.vertexShader.replace("#include <project_vertex>",
-        "#include <project_vertex>\nvec4 wq = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\nwq = instanceMatrix * wq; vC = instanceMatrix[3].xyz; vS = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz)); vId = float(gl_InstanceID);\n#endif\nvW = (modelMatrix * wq).xyz; vNl = objectNormal;");
-      sh.fragmentShader = "uniform float uNight; uniform vec3 uGlass; varying vec3 vW; varying vec3 vC; varying vec3 vS; varying vec3 vNl; varying float vId;\n" + sh.fragmentShader.replace("#include <emissivemap_fragment>",
-        "#include <emissivemap_fragment>\nfloat wm = 0.0, lit = 0.0, hsh = 0.0, rf = 0.0; vec3 an = abs(vNl);\nfloat ao = 0.6 + 0.4 * smoothstep(0.0, 1.8, vW.y - vC.y);\nif (an.y < 0.5) {\n bool fx = an.x > an.z; float hz = fx ? vW.z - vC.z : vW.x - vC.x; float hw = 0.5 * (fx ? vS.z : vS.x); float tp = vC.y + vS.y;\n float gy = (vW.y - vC.y) / 0.62, ry = fract(gy), gx = hz / 0.5 + 0.5, rx = fract(gx);\n float band = step(0.26, ry) * step(ry, 0.9) * step(abs(hz), hw - 0.18) * step(vC.y + 0.25, vW.y) * step(vW.y, tp - 0.22);\n wm = band * (1.0 - step(rx, 0.07));\n rf = band;\n hsh = fract(sin(dot(vec3(floor(gx), floor(gy), vId * 1.37 + (fx ? 11.0 : 0.0) + sign(fx ? vNl.x : vNl.z) * 5.0), vec3(12.9898, 78.233, 37.719))) * 43758.5453);\n lit = wm * step(0.45, hsh);\n diffuseColor.rgb *= ao;\n}\nvec3 glassD = mix(diffuseColor.rgb, uGlass, 0.62) * (0.86 + 0.3 * smoothstep(vC.y, vC.y + vS.y, vW.y));\nvec3 glassN = diffuseColor.rgb * 0.22;\ndiffuseColor.rgb = mix(diffuseColor.rgb, mix(glassD, glassN, uNight), wm);\ndiffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.82, (rf - wm) * (1.0 - uNight));\ntotalEmissiveRadiance += lit * uNight * mix(vec3(1.0, 0.72, 0.4), vec3(1.0, 0.92, 0.72), hsh) * 0.95;");
-    };
-    var bodyM = inst(body, bm, n, 4); bodyM.castShadow = full; bodyM.receiveShadow = full;
-
-    // ---------------------------------------------------------------- floor slabs every few storeys and a wider podium at the foot
-    var LH = 1.86, NOLED = { villa: 1, house: 1, bank: 1, bank_big: 1, util: 1, ware: 1, show: 1 }, ledCap = 0;
-    var ledged = items.map(function (it) { var ok = !NOLED[H.style(it)]; if (ok) ledCap += 18; return ok; });
-    var ledM = inst(body, mat({ color: 0xffffff, roughness: 0.8 }), 0, 4, Math.max(1, ledCap)); ledM.castShadow = full; ledM.receiveShadow = full;
-    var podM = inst(body, mat({ color: 0xffffff, roughness: 0.75 }), n, 4); podM.castShadow = full; podM.receiveShadow = full;
-    var ledOwner = [];
-
-    // ---------------------------------------------------------------- roof details by sector
-    var G = geos(T); for (var gk in G) keep(G[gk]);
-    var parts = [], cnt = {};
-    items.forEach(function (it) {
-      (H.PARTS[H.style(it)] || []).forEach(function (p) {
-        var key = p[0] + (GLOW[p[7]] ? "*" : ""); var o = { i: it.i, p: p, key: key, j: cnt[key] || 0 }; cnt[key] = o.j + 1; parts.push(o);
+    // ---------------------------------------------------------------- ground: blocks of the sectors on one texture, street lines around
+    var PX = full ? 12 : 8, GW = H.CW + 40, GD = H.CD + 40, gc = document.createElement("canvas"); gc.width = GW * PX; gc.height = GD * PX;
+    var gtx = keep(new T.CanvasTexture(gc)); gtx.colorSpace = T.SRGBColorSpace; gtx.anisotropy = full ? 8 : 4;
+    function path(g, p) { g.beginPath(); p.forEach(function (q, i) { g[i ? "lineTo" : "moveTo"]((q[0] + GW / 2) * PX, (q[1] + GD / 2) * PX); }); g.closePath(); }
+    function paintGround() {
+      var g = gc.getContext("2d"), th = H.T, nt = th.NIGHT; g.globalAlpha = 1; g.fillStyle = th.BG; g.fillRect(0, 0, gc.width, gc.height);
+      H.secs.forEach(function (s) {
+        var c = H.secColor(s.code); path(g, s.poly); g.globalAlpha = nt ? 0.12 : 0.15; g.fillStyle = c; g.fill(); g.save(); g.clip();
+        g.globalAlpha = nt ? 0.12 : 0.16; g.strokeStyle = nt ? "#c9d2e6" : "#6f7480"; g.lineWidth = Math.max(1, PX * 0.07); g.beginPath();
+        streets[s.code].forEach(function (l) { for (var q = 0; q <= 16; q++) { var b = H.bend(l[0] + (l[2] - l[0]) * q / 16, l[1] + (l[3] - l[1]) * q / 16); g[q ? "lineTo" : "moveTo"]((b[0] + GW / 2) * PX, (b[1] + GD / 2) * PX); } }); g.stroke(); g.restore();
+        path(g, s.poly); g.globalAlpha = nt ? 0.42 : 0.5; g.strokeStyle = c; g.lineWidth = PX * 0.14; g.stroke();
       });
+      g.globalAlpha = 1; gtx.needsUpdate = true;
+    }
+    var bgMat = stencil(keep(new T.MeshBasicMaterial({ color: 0xffffff })), T.NotEqualStencilFunc), gMat = stencil(keep(new T.MeshBasicMaterial({ map: gtx, fog: false })), T.NotEqualStencilFunc);
+    var far = new T.Mesh(keep(new T.PlaneGeometry(6000, 6000).rotateX(-Math.PI / 2)), bgMat); far.position.y = -0.06; far.renderOrder = 1; scene.add(far);
+    var ground = new T.Mesh(keep(new T.PlaneGeometry(GW, GD).rotateX(-Math.PI / 2)), gMat); ground.renderOrder = 2; scene.add(ground);
+    // the street map around the city: a bent grid that fades out with distance
+    var lp = [], la = [], stp = 3;
+    function dOut(x, z) { return Math.hypot(Math.max(Math.abs(x) - hw, 0), Math.max(Math.abs(z) - hd, 0)); }
+    function bend(x, z) { var p = H.bend(x, z), f = clamp(dOut(x, z) / 90, 0, 1); p[0] += f * 44 * (noise(x * 0.013 + 5, z * 0.013) - 0.5); p[1] += f * 44 * (noise(x * 0.013, z * 0.013 + 9) - 0.5); return p; }
+    function riverZ(x) { return hd + 25 + 11 * Math.sin(x * 0.021 + 0.4) + 0.00045 * x * x; }
+    function fade(x, z) { var d = dOut(x, z); if (d < 6 && H.secs.some(function (q) { return Math.abs(x - q.ux) < q.pw / 2 + 0.8 && Math.abs(z - q.uz) < q.ph / 2 + 0.8; })) return 0; return clamp(1 - d / 175, 0, 1); }
+    [0, 1].forEach(function (dir) {
+      for (var a = -336; a <= 336; a += 6) for (var b = -336; b < 336; b += stp) {
+        var main = a % 24 === 0, x = dir ? a : b, z = dir ? b : a, x2 = dir ? x : x + stp, z2 = dir ? z + stp : z; if (!main && noise(x * 0.032 + 20, z * 0.032 + dir * 3) < 0.44) continue;
+        if ((Math.abs(z - riverZ(x)) < 6.5 || Math.abs(z2 - riverZ(x2)) < 6.5) && !(main && dir && a % 72 === 0)) continue;   // the river, with a few bridges
+        var fp = fade(x, z), fq = fade(x2, z2); if (!fp || !fq) continue; var p = bend(x, z), q = bend(x2, z2);
+        lp.push(p[0], 0, p[1], q[0], 0, q[1]); la.push(fp * (main ? 1 : 0.5), fq * (main ? 1 : 0.5));
+      }
     });
-    var PM = {};
-    Object.keys(cnt).forEach(function (key) {
-      var g = G[key.replace("*", "")], glow = key.indexOf("*") > 0;
-      var m = glow ? keep(new T.MeshBasicMaterial({ color: 0xffffff })) : mat({ color: 0xffffff, roughness: 0.7, side: key === "tow" ? T.DoubleSide : T.FrontSide });
-      PM[key] = inst(g, m, cnt[key], 4); PM[key].castShadow = full && !glow;
+    var rp = [], ri = []; for (k = 0; k <= 130; k++) { var rx = -325 + k * 5, wd = 5.2 + 1.6 * Math.sin(rx * 0.05), ra = bend(rx, riverZ(rx) - wd), rb = bend(rx, riverZ(rx) + wd); rp.push(ra[0], -0.03, ra[1], rb[0], -0.03, rb[1]); if (k < 130) ri.push(2 * k, 2 * k + 1, 2 * k + 2, 2 * k + 1, 2 * k + 3, 2 * k + 2); }
+    var rvG = keep(new T.BufferGeometry()); rvG.setAttribute("position", new T.Float32BufferAttribute(rp, 3)); rvG.setIndex(ri); var rvM = stencil(keep(new T.MeshBasicMaterial({ side: T.DoubleSide })), T.NotEqualStencilFunc), rv = new T.Mesh(rvG, rvM); rv.renderOrder = 2; scene.add(rv);
+    var lg = keep(new T.BufferGeometry()); lg.setAttribute("position", new T.Float32BufferAttribute(lp, 3)); lg.setAttribute("aA", new T.Float32BufferAttribute(la, 1));
+    var lm = keep(new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uC: { value: new T.Color() }, uA: { value: 0.3 } },
+      vertexShader: "attribute float aA; varying float vA; void main(){ vA = aA; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+      fragmentShader: "uniform vec3 uC; uniform float uA; varying float vA; void main(){ gl_FragColor = vec4(uC, vA * uA);\n#include <colorspace_fragment>\n}" }));
+    var lines = new T.LineSegments(lg, lm); lines.renderOrder = 3; scene.add(lines);
+
+    // ---------------------------------------------------------------- streets inside a block and the low grey blocks between the stocks
+    var streets = {}, low = [], cell = full ? 1.75 : 2.2;
+    H.secs.forEach(function (s, si) {
+      var x0 = s.ux - s.pw / 2, z0 = s.uz - s.ph / 2, L = streets[s.code] = [], x, z, nx = Math.max(1, Math.round(s.pw / (cell * 4))), nz = Math.max(1, Math.round(s.ph / (cell * 3)));
+      for (x = 1; x < nx; x++) L.push([x0 + s.pw * x / nx, z0, x0 + s.pw * x / nx, z0 + s.ph]); for (z = 1; z < nz; z++) L.push([x0, z0 + s.ph * z / nz, x0 + s.pw, z0 + s.ph * z / nz]);
+      for (z = 0; z < nz * 3; z++) for (x = 0; x < nx * 4; x++) {
+        var cw = s.pw / nx, ch = s.ph / nz, px = x0 + cw * Math.floor(x / 4) + 0.35 + (cw - 0.7) * (x % 4 + 0.5) / 4, pz = z0 + ch * Math.floor(z / 3) + 0.35 + (ch - 0.7) * (z % 3 + 0.5) / 3, r = hash(x + si * 100, z), r2 = hash(z + 50, x + si * 37);
+        if (r < 0.16) continue; var w = (cw - 0.7) / 4 * (0.6 + 0.3 * r2), d = (ch - 0.7) / 3 * (0.6 + 0.3 * hash(x, z + si));
+        if (s.list.some(function (it) { return Math.abs(px - it.x0) < (it.w + w) / 2 + 0.4 && Math.abs(pz - it.z0) < (it.d + d) / 2 + 0.4; })) continue;
+        low.push([px, pz, w, d, 0.12 + 0.62 * r2 * r2 * r + 0.1 * r]);
+      }
     });
+    // the same blocks, scattered evenly over the land around the districts, thinner with distance
+    for (var sx = -hw - 110; sx < hw + 110; sx += 3) for (var sz = -hd - 90; sz < hd + 70; sz += 3) {
+      var x1 = sx + 2.6 * (hash(sx, sz * 3) - 0.5), z1 = sz + 2.6 * (hash(sz, sx * 5) - 0.5), ds = dOut(x1, z1), h1 = hash(sx * 10, sz * 10); if (ds < 1 || h1 > 0.5 * (1 - ds / 115) || Math.abs(z1 - riverZ(x1)) < 8) continue;
+      low.push([x1, z1, 0.8 + 1.1 * hash(sx, 7 * sz), 0.8 + 1.1 * hash(sz, 11 * sx), 0.12 + 0.9 * h1 * hash(sx * 10, 3)]);
+    }
+
+    // ---------------------------------------------------------------- one shader for buildings, pits and grey blocks
+    var U = { uN: { value: 1 }, uBG: { value: new T.Color() } };
+    function glass(kind) {   // kind 0 building, 1 pit, 2 grey block
+      return keep(new T.ShaderMaterial({ side: kind === 1 ? T.BackSide : T.FrontSide, uniforms: U, defines: { KIND: kind },
+        vertexShader: ["varying vec3 vP; varying vec3 vS; varying vec3 vNl; varying vec3 vCol;", "void main(){ vS = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz)); vP = position * vS; vNl = normal; vCol = instanceColor; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0); }"].join("\n"),
+        fragmentShader: ["uniform float uN; uniform vec3 uBG; varying vec3 vP; varying vec3 vS; varying vec3 vNl; varying vec3 vCol;",
+          "void main(){",
+          " vec3 an = abs(vNl); bool top = an.y > 0.5; vec2 p = top ? vP.xz : vec2(an.x > 0.5 ? vP.z : vP.x, vP.y), s = top ? vS.xz : vec2(an.x > 0.5 ? vS.z : vS.x, vS.y);",
+          " vec2 e = top ? s * 0.5 - abs(p) : vec2(s.x * 0.5 - abs(p.x), min(p.y, s.y - p.y)); vec2 fw = max(fwidth(p), vec2(1e-4)); float m = min(e.x, e.y), px = max(fw.x, fw.y);",
+          " float sh = top ? 1.0 : an.x > 0.5 ? 0.72 : 0.9, u = clamp(p.y / max(s.y, 0.01), 0.0, 1.0); vec3 c = max(mix(vec3(dot(vCol, vec3(0.3, 0.59, 0.11))), vCol, 1.0 + 0.45 * uN), vec3(0.0)), hot = mix(c, vec3(1.0), 0.5), col;",
+          "#if KIND == 2",
+          " col = c * (top ? 1.0 : sh * 0.72) + (1.0 - smoothstep(0.0, px * 1.3, m)) * c * 0.25;",
+          "#else",
+          " float lw = min(0.035 + 0.011 * min(s.x, 5.0), s.x * 0.1), ln = 1.0 - smoothstep(lw, lw + px * 1.3, m), gl = exp(-m / (0.07 * min(s.x, 5.0) + 0.05));",
+          " float fy = p.y / 0.62, f2 = fw.y / 0.62, fl = top ? 0.0 : (1.0 - smoothstep(0.1, 0.1 + f2 * 1.5, abs(fract(fy) - 0.5))) * (1.0 - smoothstep(0.25, 0.7, f2));",
+          "#if KIND == 1",
+          " col = mix(uBG * 0.45, c, 0.10 + 0.5 * u * u) * (top ? 0.5 : sh); col = mix(col, hot, ln * 0.85); if (!top) col = mix(col, hot, 1.0 - smoothstep(0.10, 0.10 + px, s.y - p.y));",
+          "#else",
+          " vec3 dk = mix(uBG, c, top ? 0.4 : 0.1 + 0.42 * u * u) * sh, lt = mix(c, vec3(1.0), top ? 0.42 : 0.24 - 0.14 * (1.0 - u)) * (0.55 + 0.45 * sh);",
+          " col = mix(lt, dk, uN); col += uN * c * (0.5 * gl + 0.3 * fl * (0.35 + 0.65 * u)); col = mix(col, col * 0.86, (1.0 - uN) * fl); col = mix(col, mix(c * 0.55, hot * 1.12, uN), ln);",
+          "#endif", "#endif",
+          " gl_FragColor = vec4(min(col, vec3(1.0)), 1.0);", "#include <colorspace_fragment>", "}"].join("\n") }));
+    }
+    var box = keep(new T.BoxGeometry(1, 1, 1).translate(0, 0.5, 0)), flat1 = keep(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2));
+    var om = keep(new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); stencil(om, T.AlwaysStencilFunc, true);
+    var openM = inst(flat1, om, n, 0), pitM = inst(box, stencil(glass(1), T.EqualStencilFunc), n, 4), bodyM = inst(box, glass(0), n, 5), wideM = inst(box, bodyM.material, n, 5), lowM = inst(box, glass(2), low.length, 5);
+    // light of a building on the ground around it (dark), a soft shadow (light)
+    var hc = document.createElement("canvas"); hc.width = hc.height = 64; var hg = hc.getContext("2d"), gr = hg.createRadialGradient(32, 32, 8, 32, 32, 32); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.5, "rgba(255,255,255,.35)"); gr.addColorStop(1, "rgba(255,255,255,0)"); hg.fillStyle = gr; hg.fillRect(0, 0, 64, 64);
+    var haloMat = stencil(keep(new T.MeshBasicMaterial({ map: keep(new T.CanvasTexture(hc)), transparent: true, depthWrite: false, fog: false })), T.NotEqualStencilFunc), haloM = inst(flat1, haloMat, n, 3);
 
     // ---------------------------------------------------------------- beams for pinned stocks, rings of the replay
-    var bg = keep(new T.CylinderGeometry(1, 1, 1, 20, 1, true).translate(0, 0.5, 0));
-    var beamMat = keep(new T.MeshBasicMaterial({ transparent: true, opacity: 0.32, depthWrite: false, side: T.DoubleSide }));
-    var beams = inst(bg, beamMat, 0, 6, 4);
-    var brg = keep(new T.RingGeometry(0.72, 1, 40).rotateX(-Math.PI / 2));
-    var bringMat = keep(new T.MeshBasicMaterial({ transparent: true, opacity: 0.9, depthWrite: false, side: T.DoubleSide }));
-    var brings = inst(brg, bringMat, 0, 6, 4);
-    var rg = keep(new T.RingGeometry(0.78, 1, 36).rotateX(-Math.PI / 2));
-    var rings = inst(rg, keep(new T.MeshBasicMaterial({ side: T.DoubleSide, transparent: true, opacity: 0.95, depthTest: false })), 0, 7, n);
+    var beamMat = keep(new T.MeshBasicMaterial({ transparent: true, opacity: 0.4, depthWrite: false, side: T.DoubleSide })), beams = inst(keep(new T.CylinderGeometry(1, 1, 1, 20, 1, true).translate(0, 0.5, 0)), beamMat, 4, 7);
+    var brings = inst(keep(new T.RingGeometry(0.8, 1, 40).rotateX(-Math.PI / 2)), keep(new T.MeshBasicMaterial({ transparent: true, opacity: 0.9, depthWrite: false, side: T.DoubleSide })), 4, 7);
+    var rings = inst(keep(new T.RingGeometry(0.78, 1, 36).rotateX(-Math.PI / 2)), keep(new T.MeshBasicMaterial({ side: T.DoubleSide, transparent: true, opacity: 0.95, depthTest: false })), n, 8);
 
-    var M = new T.Matrix4(), P = new T.Vector3(), Q = new T.Quaternion(), Q0 = new T.Quaternion(), Sc = new T.Vector3(), C = new T.Color(), YA = new T.Vector3(0, 1, 0);
+    var M = new T.Matrix4(), P = new T.Vector3(), Q = new T.Quaternion(), Q0 = new T.Quaternion(), YA = new T.Vector3(0, 1, 0), Sc = new T.Vector3(), C = new T.Color(), HID = 1e-5;
     var ray = new T.Raycaster(), v2 = new T.Vector2(), lost = false, lastHv = -1, lastK2 = -1, cols = [];
-    var impl = { el: cv, tier: tier, onLost: null, anim: false, em: [], tops: new Float32Array(n) };
-    var decor = H.decorImpl ? H.decorImpl(T, scene, { tier: tier, keep: keep, inst: inst, mat: mat, impl: impl }) : null;
-    impl.anim = !!decor;
+    function set(m, j, x, y, z, sx, sy, sz, ry) { P.set(x, y, z); Sc.set(sx, sy, sz); M.compose(P, ry ? Q.setFromAxisAngle(YA, ry) : Q0, Sc); m.setMatrixAt(j, M); }
+    function up(m) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
+    low.forEach(function (b, j) { var p = bend(b[0], b[1]), q = bend(b[0] + 1, b[1]); set(lowM, j, p[0], 0, p[1], b[2], b[4], b[3], -Math.atan2(q[1] - p[1], q[0] - p[0]) || 1e-6); });
+    var impl = { el: cv, tier: tier, onLost: null, anim: false, tops: new Float32Array(n) };
     cv.addEventListener("webglcontextlost", function (e) { e.preventDefault(); lost = true; if (impl.onLost) impl.onLost(true); });
     cv.addEventListener("webglcontextrestored", function () { lost = false; lastHv = -1; if (impl.onLost) impl.onLost(false); });
     impl.resize = function (w, h) { renderer.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); };
 
-    function set(m, j, x, y, z, sx, sy, sz, q) { P.set(x, y, z); Sc.set(sx, sy, sz); M.compose(P, q || Q0, Sc); m.setMatrixAt(j, M); }
-    var HID = 1e-5, PL = H.PL;
     function place(st) {
-      var e = st.eff, flat = st.k2 > 0.5, i; impl.em = [];
-      for (i = 0; i < n; i++) {
-        var it = items[i], h = e[i], up = h >= 0, bh = up ? Math.max(h, 0.12) : 0, ph = up ? 0 : Math.max(-h, 0.12);
-        impl.tops[i] = PL + (up ? bh : 0);
-        if (up) set(bodyM, i, it.x, PL, it.z, it.w, bh, it.d); else set(bodyM, i, it.x, PL, it.z, HID, HID, HID);
-        if (!up) { set(pitM, i, it.x, PL - ph, it.z, it.w * 0.96, ph + 0.05, it.d * 0.96); set(openM, i, it.x, PL + 0.05, it.z, it.w * 0.96, 1, it.d * 0.96); }
-        else { set(pitM, i, it.x, 0, it.z, HID, HID, HID); set(openM, i, it.x, 0, it.z, HID, 1, HID); }
+      for (var i = 0; i < n; i++) {
+        var it = items[i], h = st.eff[i], hi = h >= 0, d = Math.max(-h, 0.25); impl.tops[i] = hi ? BASE + h : 0;
+        if (hi) { var v = it.w > 1.5 && h > 2.2 ? 1 + Math.floor(hash(i, 77) * 3) : 0, f = [1, 1, 0.8, 0.72][v], tp = BASE + h; set(bodyM, i, it.x, 0, it.z, it.w * f, tp, it.d * f, it.ry);
+          if (v > 1) set(wideM, i, it.x, 0, it.z, it.w, tp * (v === 2 ? 0.2 : 0.7), it.d, it.ry); else set(wideM, i, it.x, 0, it.z, HID, HID, HID); set(pitM, i, it.x, 0, it.z, HID, HID, HID); set(openM, i, it.x, 0, it.z, HID, 1, HID); }
+        else { set(bodyM, i, it.x, 0, it.z, HID, HID, HID); set(wideM, i, it.x, 0, it.z, HID, HID, HID); set(pitM, i, it.x, -d, it.z, it.w, d, it.d, it.ry); set(openM, i, it.x, 0.01, it.z, it.w, 1, it.d, it.ry); }
+        var g = it.w + 1.2 + Math.min(it.w, 3) * 0.9; set(haloM, i, it.x, 0.03, it.z, g, 1, g);
       }
-      var nl = 0; ledOwner = [];
-      for (i = 0; i < n; i++) {
-        var it2 = items[i], tp = impl.tops[i] - PL, big = !flat && e[i] >= 0 && tp > 2.6;
-        if (big && ledged[i]) set(podM, i, it2.x, PL, it2.z, it2.w * 1.12, 0.62, it2.d * 1.12); else set(podM, i, it2.x, PL, it2.z, HID, HID, HID);
-        if (!big || !ledged[i]) continue;
-        for (var y = LH; y < tp - 0.7 && nl < ledCap; y += LH) { set(ledM, nl, it2.x, PL + y, it2.z, it2.w * 1.06, 0.12, it2.d * 1.06); ledOwner.push(i); nl++; }
-      }
-      ledM.count = nl; ledM.instanceMatrix.needsUpdate = true; podM.instanceMatrix.needsUpdate = true; ledDirty = true;
-      parts.forEach(function (o) {
-        var it = items[o.i], p = o.p, m = PM[o.key], top = impl.tops[o.i], w = it.w, v = Math.min(w, 3.5), fl = p[8] || "";
-        if (flat || e[o.i] < 0) { set(m, o.j, it.x, 0, it.z, HID, HID, HID); return; }
-        var y = fl === "g" ? PL + Math.min(p[2] * v, (top - PL) * 0.45) : fl === "f" ? PL : top + p[2] * v, sy = fl === "f" ? (top - PL) * 0.94 : p[5] * v;
-        var x = it.x + p[1] * w, z = it.z + p[3] * w;
-        set(m, o.j, x, y, z, p[4] * w, Math.max(sy, HID), p[6] * w);
-        if (fl && "stlb".indexOf(fl) >= 0) impl.em.push({ k: fl, x: x, y: y + sy, z: z, w: w, i: o.i });
-      });
-      [bodyM, pitM, openM].forEach(function (m) { m.instanceMatrix.needsUpdate = true; m.boundingSphere = null; });
-      for (var k in PM) PM[k].instanceMatrix.needsUpdate = true;
-    }
-    function roleCol(role, base) {
-      var T2 = H.T;
-      switch (role) {
-        case "roof": return H.mix(base, T2.ROOF, 0.5);
-        case "stone": return T2.STONE; case "white": return T2.WHITE; case "dark": return T2.DARKP;
-        case "glass": return H.mix(base, T2.GLASS, 0.5);
-        case "accent": return H.mix(base, T2.NIGHT ? "#000000" : "#ffffff", 0.28);
-        case "cross": return "#d2453a";
-        case "screen": return T2.NIGHT ? "#a9d4ff" : "#c9d3d8";
-        case "pool": return T2.NIGHT ? "#3f8fb8" : "#6fb4d2";
-        case "copper": return T2.NIGHT ? "#4d6b62" : "#86b0a0";
-        case "green": return T2.NIGHT ? "#334a30" : "#8fae68";
-      }
-      return base;
-    }
-    var ledDirty = true;
-    function paintLed() {
-      ledOwner.forEach(function (i, j) { ledM.setColorAt(j, C.set(H.mix(cols[i] || S.C.none, H.T.NIGHT ? "#1d2328" : "#fbf8f1", H.T.NIGHT ? 0.55 : 0.7))); });
-      for (var i = 0; i < n; i++) podM.setColorAt(i, C.set(H.mix(cols[i] || S.C.none, H.T.NIGHT ? "#2a3036" : H.T.STONE, 0.6)));
-      if (ledM.instanceColor) ledM.instanceColor.needsUpdate = true; if (podM.instanceColor) podM.instanceColor.needsUpdate = true; ledDirty = false;
+      [bodyM, wideM, pitM, openM, haloM].forEach(function (m) { m.instanceMatrix.needsUpdate = true; m.boundingSphere = null; });
     }
     function paint() {
-      var i; ledDirty = true;
-      for (i = 0; i < n; i++) { bodyM.setColorAt(i, C.set(cols[i] || S.C.none)); pitM.setColorAt(i, C.set(H.mix(cols[i] || S.C.none, H.T.PIT, 0.18))); }
-      parts.forEach(function (o) { PM[o.key].setColorAt(o.j, C.set(roleCol(o.p[7], cols[o.i] || S.C.none))); });
-      [bodyM, pitM].forEach(function (m) { if (m.instanceColor) m.instanceColor.needsUpdate = true; });
-      for (var k in PM) if (PM[k].instanceColor) PM[k].instanceColor.needsUpdate = true;
+      var nt = H.T.NIGHT, i; for (i = 0; i < n; i++) { C.set(cols[i] || S.C.none); bodyM.setColorAt(i, C); wideM.setColorAt(i, C); pitM.setColorAt(i, C); haloM.setColorAt(i, nt ? C : C.set("#3c4048")); }
+      [bodyM, wideM, pitM, haloM].forEach(up);
     }
     impl.setCols = function (c) { cols = c; paint(); };
     function lights() {
-      th = H.T; var nt = th.NIGHT;
-      hemi.color.set(nt ? 0x8fa6c8 : 0xfff8ec); hemi.groundColor.set(nt ? 0x1c232b : 0xcfc6b4); hemi.intensity = (nt ? 0.5 : 0.62) * Math.PI;
-      dl.color.set(nt ? 0x9fb4d6 : 0xfff3e0); dl.intensity = (nt ? 0.32 : 0.62) * Math.PI;
-      U.uNight.value = nt; gm.color.set(th.WATER); sandMat.color.set(nt ? 0x5a5446 : 0xe3d6b4); shallowMat.color.set(nt ? 0x17394a : 0x9cc9cf); landMat.color.set(nt ? 0x223024 : 0x9fb47a); hillMat.color.set(nt ? 0x1d2a1f : 0x86a064); scene.fog.color.set(th.SKY[1]); paintSky();
-      plates.forEach(function (p) { p.material[0].color.set(H.mix(th.GR, H.secColor(p.userData.code), th.PA)); }); sideMat.color.set(th.SIDE);
-      beamMat.blending = nt ? T.AdditiveBlending : T.NormalBlending; beamMat.opacity = nt ? 0.42 : 0.3; beamMat.needsUpdate = true;
-      if (decor) decor.setTheme(nt);
+      var th = H.T, nt = th.NIGHT; U.uN.value = nt; U.uBG.value.set(th.BG); scene.background.set(th.BG); scene.fog.color.set(th.BG); bgMat.color.set(th.BG); rvM.color.set(nt ? "#1a2434" : "#cfdfe6"); lm.uniforms.uC.value.set(nt ? "#8e9bc0" : "#8b8f98"); lm.uniforms.uA.value = nt ? 0.3 : 0.45;
+      haloMat.blending = nt ? T.AdditiveBlending : T.NormalBlending; haloMat.opacity = nt ? 0.5 : 0.3; haloMat.needsUpdate = true;
+      low.forEach(function (b, j) { lowM.setColorAt(j, C.set(H.mix(nt ? "#2b2e39" : "#d6d4cd", nt ? "#4b5060" : "#ebe9e3", hash(j, 5)))); }); up(lowM); paintGround();
     }
     impl.setTheme = function () { lights(); paint(); };
     lights();
@@ -275,49 +152,28 @@
     impl.render = function (st) {
       if (lost) return;
       if (st.hv !== lastHv || st.k2 !== lastK2) { lastHv = st.hv; lastK2 = st.k2; place(st); }
-      if (ledDirty) paintLed();
-      var t = st.time || 0, live = !S.reduced() && st.animOn, i, k = 0, pul = live ? 0.5 + 0.5 * Math.sin(t * 2.6) : 0.6;
-      // beams: from the roof (or the floor of the pit) up, in the pin colour
-      var pins = (S.st.s || []).map(function (s) { return H.idx[s]; }).filter(function (x) { return x != null; });
-      pins.forEach(function (j, q) {
-        var it = items[j], y0 = st.eff[j] >= 0 ? impl.tops[j] : PL + st.eff[j], r = 0.3 + 0.05 * Math.min(it.w, 6), c = S.pinCol(it.s) || "#2a6fc0";
-        set(beams, q, it.x, y0, it.z, r, 48, r); beams.setColorAt(q, C.set(c));
-        var rr = Math.max(it.w, it.d) * 0.62 + 0.4 + (live ? (t * 0.9 % 1) * 2.2 : 0.8);
-        set(brings, q, it.x, PL + 0.08, it.z, rr, 1, rr); brings.setColorAt(q, C.set(c));
+      var i, q = 0, pins = (S.st.s || []).map(function (s) { return H.idx[s]; }).filter(function (x) { return x != null; });
+      pins.forEach(function (j, b) {
+        var it = items[j], r = 0.14 + 0.04 * Math.min(it.w, 6), rr2 = Math.max(it.w, it.d) * 0.72 + 0.5; C.set(S.pinCol(it.s) || "#2a6fc0");
+        set(beams, b, it.x, st.eff[j] >= 0 ? impl.tops[j] : st.eff[j], it.z, r, 40, r); beams.setColorAt(b, C); set(brings, b, it.x, 0.5, it.z, rr2, 1, rr2); brings.setColorAt(b, C);
       });
-      beams.count = brings.count = pins.length;
-      beamMat.opacity = (th.NIGHT ? 0.34 : 0.22) + 0.18 * pul; bringMat.opacity = live ? 0.9 * (1 - (t * 0.9 % 1)) : 0.8;
-      [beams, brings].forEach(function (m) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; });
+      beams.count = brings.count = pins.length; up(beams); up(brings);
       if (st.ring) for (i = 0; i < n; i++) {
-        var r2 = st.ring[i]; if (r2 == null || isNaN(r2)) continue;
-        var rad = Math.max(items[i].w, items[i].d) / 2 + 0.5 + Math.min(Math.abs(r2), 30) / 30 * 2.8;
-        set(rings, k, items[i].x, impl.tops[i] + 0.25, items[i].z, rad, 1, rad); rings.setColorAt(k, C.set(r2 >= 0 ? th.RING[0] : th.RING[1])); k++;
+        var v = st.ring[i]; if (v == null || isNaN(v)) continue; var rad = Math.max(items[i].w, items[i].d) / 2 + 0.5 + Math.min(Math.abs(v), 30) / 30 * 2.8;
+        set(rings, q, items[i].x, impl.tops[i] + 0.25, items[i].z, rad, 1, rad); rings.setColorAt(q, C.set(v >= 0 ? H.T.RING[0] : H.T.RING[1])); q++;
       }
-      rings.count = k; rings.instanceMatrix.needsUpdate = true; if (rings.instanceColor) rings.instanceColor.needsUpdate = true;
-      if (decor) decor.update(st, t, live);
+      rings.count = q; up(rings);
       var c = st.cam, p = c.pitch * Math.PI / 180;
-      cam.position.set(c.tx + c.dist * Math.sin(c.yaw) * Math.cos(p), c.dist * Math.sin(p), c.tz + c.dist * Math.cos(c.yaw) * Math.cos(p));
-      cam.lookAt(c.tx, 0, c.tz); cam.updateMatrixWorld();
-      scene.fog.near = c.dist * 1.1; scene.fog.far = c.dist * 3.4;
-      
-      renderer.render(scene, cam);
+      cam.position.set(c.tx + c.dist * Math.sin(c.yaw) * Math.cos(p), c.dist * Math.sin(p), c.tz + c.dist * Math.cos(c.yaw) * Math.cos(p)); cam.lookAt(c.tx, 0, c.tz); cam.updateMatrixWorld();
+      scene.fog.near = c.dist * 1.4; scene.fog.far = c.dist * 4; renderer.render(scene, cam);
     };
-    impl.pick = function (px, py, st) {
-      v2.set(px / st.w * 2 - 1, -(py / st.h) * 2 + 1); ray.setFromCamera(v2, cam);
-      var hit = ray.intersectObjects([bodyM, openM], false);
-      return hit.length && hit[0].instanceId != null ? hit[0].instanceId : -1;
-    };
+    function aim(px, py, st) { v2.set(px / st.w * 2 - 1, -(py / st.h) * 2 + 1); ray.setFromCamera(v2, cam); }
+    impl.pick = function (px, py, st) { aim(px, py, st); var hit = ray.intersectObjects([bodyM, wideM, openM], false); return hit.length && hit[0].instanceId != null ? hit[0].instanceId : -1; };
     impl.pickSec = function (px, py, st) {
-      v2.set(px / st.w * 2 - 1, -(py / st.h) * 2 + 1); ray.setFromCamera(v2, cam);
-      var hit = ray.intersectObjects(plates, false);
-      return hit.length ? hit[0].object.userData.code : null;
+      aim(px, py, st); var d = ray.ray.direction, o = ray.ray.origin; if (d.y >= 0) return null; var t = -o.y / d.y, x = o.x + d.x * t, z = o.z + d.z * t;
+      for (var i = 0; i < H.secs.length; i++) { var s = H.secs[i]; if (H.inPoly(s.poly, x, z)) return s.code; } return null;
     };
-    impl.dispose = function () {
-      if (decor) decor.dispose();
-      killers.forEach(function (o) { try { o.dispose(); } catch (e) { /* ignore */ } });
-      try { renderer.forceContextLoss(); } catch (e) { /* ignore */ }
-      renderer.dispose(); if (cv.parentNode) cv.parentNode.removeChild(cv);
-    };
+    impl.dispose = function () { killers.forEach(function (o) { try { o.dispose(); } catch (e) { /* ignore */ } }); try { renderer.forceContextLoss(); } catch (e) { /* ignore */ } renderer.dispose(); if (cv.parentNode) cv.parentNode.removeChild(cv); };
     return impl;
   };
 })();

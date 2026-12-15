@@ -1,42 +1,76 @@
 /* E-commerce atlas, chapter "Tiki and Lazada": the still 2D picture of the hero, used when WebGL 2 is refused (VN.flat).
-   Two panels side by side (Lazada, Tiki), one row per search term, price on a log axis; the dot sits at the selling price
-   (at the original price before step 2), a thin line shows the drop, colour as in the 3D view. Canvas 2D, no animation. */
+   The same ridges as the 3D view drawn flat (Canvas 2D, one row per search term, cheapest Tiki median at the bottom, the
+   fills of the back rows first), for the same step, platform and colour mode, in the chosen theme. Lazada is the dashed
+   outline over Tiki's fill when both are shown. No animation. */
 (function () {
   "use strict";
   var E = window.EC, V = window.VN;
   if (!E || !V) return;
-  V.flat = function (host, PT, o) {
+  function dec(l, m) { var s = atob(l.q), d = new Float32Array(s.length), mm = l.m || m; for (var i = 0; i < s.length; i++) d[i] = s.charCodeAt(i) / 255 * mm; return d; }
+  V.flat = function (host, RD, o) {
     host.textContent = "";
-    var w = Math.max(280, host.clientWidth || host.parentNode.clientWidth || 600), phone = w < 520, d = Math.min(2, window.devicePixelRatio || 1);
-    var rh = phone ? 9 : 12, top = 30, left = phone ? 0 : 110, h = top + 33 * rh + 26, cv = V.el("canvas", "ec-flatcv");
+    var w = Math.max(280, host.clientWidth || host.parentNode.clientWidth || 600), phone = w < 520, d = Math.min(2.5, window.devicePixelRatio || 1);
+    var T = V.TH[o.theme || E.theme()], n = RD.order.length, rh = phone ? 11 : 15, hm = rh * 3.2, top = 30 + hm * 0.4, left = phone ? 6 : 120, right = 10, bot = phone ? 40 : 52;
+    var h = Math.round(top + n * rh + hm * 0.2 + bot), cv = V.el("canvas", "ec-flatcv");
     cv.width = Math.round(w * d); cv.height = Math.round(h * d); cv.style.width = w + "px"; cv.style.height = h + "px";
-    cv.setAttribute("role", "img"); cv.setAttribute("aria-label", E.t("h5"));
+    cv.setAttribute("role", "img"); cv.setAttribute("aria-label", E.t("fig_alt", { n: n }));
     host.appendChild(cv);
-    var ctx = cv.getContext("2d"); ctx.scale(d, d); ctx.fillStyle = "#0b1620"; ctx.fillRect(0, 0, w, h); ctx.textBaseline = "middle";
-    var ax = PT.axis, gap = 14, pw = (w - left - gap - 8) / 2, c = PT.cols, i, k;
-    var mode = { platform: 0, band: 1, kind: 2, org: 3 }[o.mode] || 0, PAL = E.VN_PAL[mode];
-    function xp(lp, q) { return left + q * (pw + gap) + (lp - ax.lo) / (ax.hi - ax.lo) * pw; }
-    ctx.font = "11px 'Be Vietnam Pro', system-ui, sans-serif";
-    [0, 1].forEach(function (q) {
-      ctx.fillStyle = "#f4f1e8"; ctx.textAlign = "left"; ctx.font = "600 12px 'Be Vietnam Pro', system-ui, sans-serif";
-      ctx.fillText(E.pname(q ? "tiki" : "lazada"), xp(ax.lo, q), 10);
-      ctx.fillStyle = V.PCOL[q ? "tiki" : "lazada"]; ctx.fillRect(xp(ax.lo, q) - 0, top - 8, 18, 2);
-      ctx.strokeStyle = "#24384a"; ctx.fillStyle = "#9fb0bd"; ctx.textAlign = "center"; ctx.font = "10px 'Be Vietnam Pro', system-ui, sans-serif";
-      for (var lp = Math.ceil(ax.lo); lp <= ax.hi; lp++) {
-        if (phone && (lp - Math.ceil(ax.lo)) % 2) continue;
-        ctx.beginPath(); ctx.moveTo(xp(lp, q), top - 4); ctx.lineTo(xp(lp, q), top + 33 * rh); ctx.stroke();
-        ctx.fillText(V.usdS(Math.pow(10, lp)), xp(lp, q), top + 33 * rh + 10);
-      }
-    });
-    if (!phone) { ctx.textAlign = "right"; ctx.fillStyle = "#f4f1e8"; ctx.font = "10.5px 'Be Vietnam Pro', system-ui, sans-serif"; for (k = 0; k < 33; k++) ctx.fillText(V.slotLabel(k), left - 6, top + k * rh + rh / 2); }
-    for (i = 0; i < PT.n; i++) {
-      var q = c.plat[i], s = c.slot[i]; if (o.plat != null && o.plat !== q) continue;
-      var dim = o.slot != null && o.slot !== s, y = top + s * rh + rh / 2 + ((i * 7919) % 5 - 2) * (rh / 9), has = c.lo[i] != null;
-      var cat = mode === 0 ? (has ? q : 2) : mode === 1 ? c.band[i] : mode === 2 ? (c.kind[i] == null ? 3 : c.kind[i]) : (c.org[i] == null ? 5 : c.org[i]);
-      ctx.globalAlpha = dim ? 0.08 : 0.8; ctx.fillStyle = PAL[cat];
-      if (o.drop && has) { ctx.strokeStyle = PAL[cat]; ctx.globalAlpha = dim ? 0.04 : 0.25; ctx.beginPath(); ctx.moveTo(xp(c.lo[i], q), y); ctx.lineTo(xp(c.ls[i], q), y); ctx.stroke(); ctx.globalAlpha = dim ? 0.08 : 0.8; }
-      ctx.beginPath(); ctx.arc(xp(o.drop || !has ? c.ls[i] : c.lo[i], q), y, phone ? 1.4 : 1.8, 0, 6.2832); ctx.fill();
+    var ctx = cv.getContext("2d"); ctx.scale(d, d); ctx.fillStyle = T.bg; ctx.fillRect(0, 0, w, h); ctx.textBaseline = "middle";
+    var G = RD.grid, G1 = G.lo + G.step * (G.n - 1), pw = w - left - right, i;
+    function x(lp) { return left + (lp - G.lo) / (G1 - G.lo) * pw; }
+    var HS = hm / 2.2, CAP = hm * 1.1;
+    function hgt(v) { return CAP * Math.tanh(v * HS / CAP); }
+    var base0 = top + n * rh;   // baseline of the front row
+    ctx.font = "10px 'Be Vietnam Pro', system-ui, sans-serif"; ctx.textAlign = "center";
+    for (var lp = Math.ceil(G.lo); lp <= G1; lp++) {
+      if (phone && (lp - Math.ceil(G.lo)) % 2) continue;
+      ctx.strokeStyle = T.rule; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x(lp), top - hm * 0.3); ctx.lineTo(x(lp), base0 + 4); ctx.stroke();
+      ctx.fillStyle = T.muted; ctx.fillText(E.usd(Math.pow(10, lp), lp < 0 ? 1 : 0), x(lp), base0 + 14);
     }
-    ctx.globalAlpha = 1;
+    if (!phone) [1e4, 1e5, 1e6, 1e7].forEach(function (v) { var l2 = Math.log10(v / (RD.vnd_per_usd || 25800)); if (l2 > G.lo && l2 < G1) { ctx.fillStyle = T.muted; ctx.fillText(E.vi() ? (v >= 1e6 ? v / 1e6 + " triệu" : v / 1e3 + " nghìn") + " ₫" : (v >= 1e6 ? v / 1e6 + "m" : v / 1e3 + "k") + " ₫", x(l2), base0 + 27); } });
+    ctx.textAlign = "right"; ctx.fillStyle = T.muted; ctx.fillText(E.t("ax_usd"), w - right, h - 8);
+    var step = o.step, mode = o.mode, plats = o.plat === "both" ? ["lazada", "tiki"] : [o.plat];
+    function poly(ys, base, dash) { ctx.beginPath(); for (var q = 0; q < G.n; q++) { var px = x(G.lo + G.step * q); if (q) ctx.lineTo(px, base - ys[q]); else ctx.moveTo(px, base - ys[q]); } }
+    function fillBand(lo, hi, base, col, al) {
+      ctx.beginPath();
+      for (var q = 0; q < G.n; q++) { var px = x(G.lo + G.step * q); if (q) ctx.lineTo(px, base - hi[q]); else ctx.moveTo(px, base - hi[q]); }
+      for (q = G.n - 1; q >= 0; q--) ctx.lineTo(x(G.lo + G.step * q), base - (lo ? lo[q] : 0));
+      ctx.closePath(); ctx.globalAlpha = al; ctx.fillStyle = col; ctx.fill(); ctx.globalAlpha = 1;
+    }
+    function prof(a, sc) { var r = new Float32Array(G.n); for (var q = 0; q < G.n; q++) r[q] = hgt(a[q] * sc); return r; }
+    for (var r = n - 1; r >= 0; r--) {
+      var slot = RD.order[r], base = top + (n - 1 - r) * rh + hm * 0.0 + rh;
+      var pal = V.termCol(o.theme || E.theme(), r, n);
+      if (!phone && (r % 2 === 0 || r === n - 1 || slot === o.hl)) {
+        ctx.font = (slot === o.hl ? "600 " : "") + "11px 'Be Vietnam Pro', system-ui, sans-serif"; ctx.textAlign = "right"; ctx.fillStyle = T.ink; ctx.fillText(V.slotLabel(slot), left - 12, base - 3);
+        ctx.fillStyle = pal.line; ctx.fillRect(left - 9, base - 6, 6, 6);
+      }
+      ctx.strokeStyle = T.rule; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(left, base + 0.5); ctx.lineTo(left + pw, base + 0.5); ctx.stroke();
+      plats.forEach(function (p) {
+        var c = RD.plat[p].cells[slot], dim = o.hl != null && o.hl !== slot ? 0.3 : 1, neutral = (mode === "kind" || mode === "org") && p === "lazada";
+        if (c.st !== "full") {
+          if (c.p50) { ctx.globalAlpha = dim; ctx.fillStyle = pal.line; ctx.beginPath(); ctx.arc(x(Math.log10(c.p50)), base - 2, 3, 0, 6.2832); ctx.fill(); ctx.globalAlpha = 1; }
+          return;
+        }
+        var line = neutral ? T.axis : pal.line, dS = dec(c.s), dO = dec(c.o), yS = prof(dS, 1), yO = prof(dO, 1), sc = plats.length > 1 ? 0.6 : 1;
+        if (sc !== 1) { yS = prof(dS, sc); yO = prof(dO, sc); }
+        var both = plats.length > 1, solid = !(both && p === "lazada");
+        if (!both || p === "tiki") {
+          var stackKey = mode === "kind" ? "kd" : mode === "org" ? "og" : "bd", useStack = step === 2 || (step === 4 && mode !== "term");
+          if (useStack && c[stackKey]) {
+            var arr = mode === "kind" ? T.kind : mode === "org" ? T.org : T.ramp, cum = new Float32Array(G.n), lo = null;
+            c[stackKey].forEach(function (l, j) { var L = dec(l, c.s.m); for (var q = 0; q < G.n; q++) cum[q] += L[q]; var hi = prof(cum, sc); fillBand(lo, hi, base, neutral ? T.axis : arr[Math.min(j, arr.length - 1)], 0.95 * dim); lo = hi; });
+          } else if (step === 0) fillBand(null, yO, base, neutral ? T.axis : pal.pale, 0.95 * dim);
+          else fillBand(null, yS, base, neutral ? T.axis : pal.fill, 0.95 * dim);
+          if (step === 3 && c.w) fillBand(null, prof(dec(c.w), sc), base, neutral ? T.axis : pal.w, 0.9 * dim);
+        }
+        ctx.globalAlpha = dim; ctx.strokeStyle = line; ctx.lineWidth = 1.4;
+        if (step >= 1 && step !== 3 && (!both || p === "tiki")) { ctx.globalAlpha = 0.45 * dim; ctx.lineWidth = 1; poly(yO, base); ctx.stroke(); ctx.globalAlpha = dim; ctx.lineWidth = 1.4; }
+        ctx.setLineDash(solid ? [] : [4, 3]); poly(step === 0 ? yO : yS, base); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+        if (step === 1 && c.o50 && Math.abs(Math.log10(c.p50 / c.o50)) > 0.004 && (!both || p === "tiki")) {
+          ctx.globalAlpha = dim; ctx.strokeStyle = T.ink; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x(Math.log10(c.o50)), base + 1.5); ctx.lineTo(x(Math.log10(c.p50)), base + 1.5); ctx.stroke(); ctx.globalAlpha = 1;
+        }
+      });
+    }
   };
 })();

@@ -12,16 +12,26 @@
   E.add({
     sh_g_USD: "US dollar", sh_g_EUR: "Euro", sh_g_GBP: "Pound sterling", sh_g_ANC: "Australian, Canadian or New Zealand dollar",
     sh_g_INR: "Indian rupee", sh_g_OTH: "Other currencies",
-    sh_stores: "stores", sh_store1: "store", sh_none: "–", sh_notenough: "Fewer than {n} stores with a list: no figures shown.",
+    sh_stores: "stores", sh_route: "Shipping route", sh_store1: "store", sh_none: "–", sh_notenough: "Fewer than {n} stores with a list: no figures shown.",
     sh_load_fail: "The data for this figure could not be loaded."
   }, {
     sh_g_USD: "Đô la Mỹ", sh_g_EUR: "Euro", sh_g_GBP: "Bảng Anh", sh_g_ANC: "Đô la Úc, Canada hoặc New Zealand",
     sh_g_INR: "Rupee Ấn Độ", sh_g_OTH: "Các đồng tiền khác",
-    sh_stores: "cửa hàng", sh_store1: "cửa hàng", sh_none: "–", sh_notenough: "Dưới {n} cửa hàng có danh sách: không hiển thị số liệu.",
+    sh_stores: "cửa hàng", sh_route: "Tuyến giao hàng", sh_store1: "cửa hàng", sh_none: "–", sh_notenough: "Dưới {n} cửa hàng có danh sách: không hiển thị số liệu.",
     sh_load_fail: "Không tải được dữ liệu cho hình này."
   });
   S.GK = ["USD", "EUR", "GBP", "ANC", "INR", "OTH"];
   S.gname = function (k) { return E.t("sh_g_" + k); };
+  // ------------------------------------------------------------------ themes (R2): one palette per theme for the globe, the flat map and the key
+  // Currency colours (USD, EUR, GBP, ANC; INR and Other are neutrals) validated with the dataviz validator, all pairs, both modes:
+  // light on paper #faf9f5 (worst CVD 12.2, normal 23.1), dark on #0b1620 (worst CVD 11.0, normal 20.3). Arcs: cream on dark, plum on paper.
+  S.PAL = {
+    dark: { bg: "#0b1620", sea: "#0e1c28", land: "#1c3347", border: "#34566b", rim: [0.16, 0.31, 0.40], add: true, am: 1,
+      grp: ["#00abc1", "#8769d5", "#957f07", "#e9687c", "#f2f2f2", "#7d8e9b"], arc: "#f4f1e8", vn: "#ffe08a", ink: "#f4f1e8", halo: "#0b1620", em: "#ffe08a", hov: "#f4f1e8" },
+    light: { bg: "#faf9f5", sea: "#e2ddcf", land: "#faf8f2", border: "#c3bdab", rim: [0.82, 0.79, 0.71], add: false, am: 1.5,
+      grp: ["#006c97", "#b073da", "#928a07", "#ac2f39", "#23272b", "#868b8e"], arc: "#6b2d5c", vn: "#a4400a", ink: "#23272b", halo: "#faf9f5", em: "#8a3d00", hov: "#23272b" }
+  };
+  S.pal = function (th) { return S.PAL[th || E.theme()] || S.PAL.dark; };
 
   // ------------------------------------------------------------------ data
   var P = null;

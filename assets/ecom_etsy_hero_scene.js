@@ -1,5 +1,10 @@
-/* E-commerce atlas hero, part 1 of 3: the three.js scene (EC.scene). three.js 0.170 as an ES module from jsDelivr,
-   unpkg as fallback, loaded only when the hero comes near (as the Trade hero).
+/* E-commerce atlas hero, part 1 of 3: the three.js scene (EC.scene for the chapter hero, EC.scenes.etsy for the overview's
+   window: one code path, v2.1). three.js 0.170 as an ES module from jsDelivr, unpkg as fallback, loaded only when the hero
+   comes near (as the Trade hero).
+   - EC.scenes.etsy(THREE, mini.json, {mini: true, theme}) follows the window contract of AGENT_COMMON_E.md: no renderer,
+     {scene, camera, resize(w, h), tick(dt, t), setStep, setBright, pick(x, y) -> {title, rows}, setTheme, bg, labels, dispose}.
+     It is the hero's "spread" view for the five largest terms (ridges of all listings, the default seller country and the
+     rest pooled), built by the same make() with the same colours (term colours from mini.json, themes from E.THEMES).
    - Price runs left to right on a log axis (x), search terms recede into depth (z), one row each; height = density.
    - Every priced listing is one vertex of a THREE.Points; its fall, rise, row and colour are computed in the vertex
      shader from uniforms (row depth, row alpha, lift per row), so 21,000 points cost almost nothing.
@@ -23,24 +28,28 @@
   };
   // E.glOK (WebGL 2 probe, honours hash gl=flat) comes from the shared ecom_core.js
   var W = 6, HMAX = 2.1, MAXR = 40;
-  // two stage themes (2026-12-15, as the Trade hero): dark (default) and light; E.THEMES is shared with ecom_hero.js
+  // two stage themes (R2, v2.1): the shared choice EC.theme(); light = site paper #faf9f5; E.THEMES is shared with ecom_etsy_hero.js
   var TH = E.THEMES = {
     dark: { BG: 0x0b1620, INK: 0xf4f1e8, RULE: 0x22323f, AXIS: 0x5b6b78, add: true,
       k: { fill: ["m", 0.24], line: ["l", 0.25], rf: ["m", 0.17], rl: ["m", 0.6], cf: ["m", 0.62], cl: ["l", 0.45], dot: ["l", 0.45], pA: ["l", 0.12], pD: ["l", 0.4], pL: ["m", 0.5], txt: ["l", 0.35] } },
-    light: { BG: 0xf3f0e8, INK: 0x23272b, RULE: 0xddd7c9, AXIS: 0xa39d8f, add: false,
+    light: { BG: 0xfaf9f5, INK: 0x23272b, RULE: 0xddd7c9, AXIS: 0xa39d8f, add: false,
       k: { fill: ["m", 0.3], line: ["d", 0.15], rf: ["m", 0.13], rl: ["m", 0.5], cf: ["m", 0.55], cl: ["d", 0.25], dot: ["d", 0.25], pA: ["d", 0], pD: ["d", 0.3], pL: ["m", 0.42], txt: ["d", 0.25] } }
   };
-  E.theme = E.theme || "dark";
-  E.tcol = function (t, k, th) {   // colour of term t for role k in theme th, as "#rrggbb" (used by the overlay labels too)
-    var T = TH[th || E.theme], r = T.k[k], h = function (x) { return [parseInt(x.slice(1, 3), 16), parseInt(x.slice(3, 5), 16), parseInt(x.slice(5, 7), 16)]; };
+  E.tcol = function (t, k, th) {   // colour of term t for role k in theme th (default: the shared theme), as "#rrggbb"
+    var T = TH[th] || TH[E.theme()] || TH.dark, r = T.k[k], h = function (x) { return [parseInt(x.slice(1, 3), 16), parseInt(x.slice(3, 5), 16), parseInt(x.slice(5, 7), 16)]; };
     var a = h(t.line), bg = [T.BG >> 16 & 255, T.BG >> 8 & 255, T.BG & 255], o;
     if (r[0] === "m") o = bg.map(function (v, i) { return v + (a[i] - v) * r[1]; });
     else if (r[0] === "l") o = a.map(function (v) { return v + (255 - v) * r[1]; });
     else o = h(t.dark).map(function (v) { return v * (1 - r[1]); });
     return "#" + o.map(function (v) { return ("0" + Math.round(v).toString(16)).slice(-2); }).join("");
   };
-  E.scene = function (host) {
-    return Promise.all([E.loadThree(), E.points()]).then(function (a) { return make(host, a[0], a[1]); });
+  E.scene = function (host) {   // the chapter hero: data from ecom_etsy_core.js, its own renderer in host
+    return Promise.all([E.loadThree(), E.points()]).then(function (a) {
+      var D = { terms: E.terms, grid: E.grid, P: a[1], dotN: E.meta.thresholds.dot_n,
+        dens: E.terms.map(function (t) { return E.dens(E.ridges.terms[t.i].d); }),
+        country: function (iso) { return E.ridges.countries[iso]; }, cix: function (iso) { return E.cByIso[iso] ? E.cByIso[iso].ix : -1; } };
+      return make(a[0], D, { host: host, theme: E.theme() });
+    });
   };
 
   var VS = [
@@ -60,23 +69,27 @@
   var FS = "varying vec3 vC; varying float vA; void main() { float d = length(gl_PointCoord - .5); if (d > .5 || vA < .003) discard;" +
     " gl_FragColor = vec4(vC, vA * (1. - smoothstep(.18, .5, d))); }";
 
-  function make(host, THREE, P) {
+  function make(THREE, D, o) {
     THREE.ColorManagement.enabled = false;
-    var terms = E.terms, nT = terms.length, grid = E.grid, G0 = grid[0], G1 = grid[grid.length - 1], NG = grid.length;
+    var host = o.host, mini = !!o.mini, th = TH[o.theme] ? o.theme : "dark", P = D.P || { n: 0 };
+    var terms = D.terms, nT = terms.length, grid = D.grid, G0 = grid[0], G1 = grid[grid.length - 1], NG = grid.length;
     var XA = Math.min(G0, 0) - 0.04, XB = Math.max(G1, 3) + 0.04;   // the axis always shows US$1 to US$1,000
     var X = function (lp) { return (lp - XA) / (XB - XA) * 2 * W - W; };
-    var dens = terms.map(function (t) { return E.dens(E.ridges.terms[t.i].d); });
-    var DMAX = 0; dens.forEach(function (d) { for (var i = 0; i < d.length; i++) DMAX = Math.max(DMAX, d[i]); });
+    var dens = D.dens;
+    var DMAX = D.dmax || 0; if (!DMAX) dens.forEach(function (d) { for (var i = 0; i < d.length; i++) DMAX = Math.max(DMAX, d[i]); });
     var HS = HMAX / DMAX;   // height per unit density
 
-    var box = E.el("div", "ec-stagebox"), cv = E.el("canvas", "ec-gl"), ov = E.el("canvas", "ec-ov");
-    box.appendChild(cv); box.appendChild(ov); host.appendChild(box);
-    var R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: false });
-    R.outputColorSpace = THREE.LinearSRGBColorSpace;
-    R.setClearColor(TH[E.theme].BG, 1);
+    var box = null, cv = null, ov = null, R = null;
+    if (host) {   // the chapter hero owns a renderer; the overview window (mini) does not
+      box = E.el("div", "ec-stagebox"); cv = E.el("canvas", "ec-gl"); ov = E.el("canvas", "ec-ov");
+      box.appendChild(cv); box.appendChild(ov); host.appendChild(box);
+      R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: false });
+      R.outputColorSpace = THREE.LinearSRGBColorSpace;
+      R.setClearColor(TH[th].BG, 1);
+    }
     var scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(28, 1, 0.1, 300);
-    var S = { THREE: THREE, box: box, ov: ov, cam: cam, W: W, HS: HS, X: X, lost: false };
-    var col = function (h) { return new THREE.Color(h); }, tc3 = function (t, k) { return col(E.tcol(t, k)); };
+    var S = { THREE: THREE, scene: scene, box: box, ov: ov, cam: cam, W: W, HS: HS, X: X, lost: false, w: 1, h: 1, dpr: 1, bright: 1 };
+    var col = function (h) { return new THREE.Color(h); }, tc3 = function (t, k) { if (mini && k === "fill" && th === "light") k = "cf"; return col(E.tcol(t, k, th)); };   // the small light window takes the fuller fill, so it does not look faint
 
     // ---------------------------------------------------------------- state (tweened)
     var st = { rain: 0, rise: 0, pa: 1, split: 0, fill: 0, line: 0, med: 0, arrow: 0, rest: 0, yaw: 0, pitch: 0.42, dist: 30, tx: 0, ty: 0.5, tz: 0 };
@@ -111,7 +124,7 @@
 
     // ---------------------------------------------------------------- floor and axis
     var floor = new THREE.Group(); scene.add(floor);
-    var DEPTH = 6.4, gm = new THREE.LineBasicMaterial({ color: TH[E.theme].RULE }), am = new THREE.LineBasicMaterial({ color: TH[E.theme].AXIS });
+    var DEPTH = 6.4, gm = new THREE.LineBasicMaterial({ color: TH[th].RULE }), am = new THREE.LineBasicMaterial({ color: TH[th].AXIS });
     function seg(a, b, c, m) { var g = new THREE.BufferGeometry().setFromPoints([a, b]); var l = new THREE.Line(g, m); c.add(l); return l; }
     S.floor = function (z0, z1) {   // tick lines across the rows shown, the price axis just in front of the front row
       floor.children.slice().forEach(function (o) { o.geometry.dispose(); floor.remove(o); });
@@ -147,8 +160,8 @@
       uZ: { value: rowZ }, uA: { value: rowA }, uL: { value: lift }, uRain: { value: 0 }, uRise: { value: 0 }, uPA: { value: 1 },
       uSplit: { value: 0 }, uC: { value: -1 }, uH: { value: 1 }, uPx: { value: 2.2 }, uDpr: { value: 1 }
     };
-    var pm = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms: U, transparent: true, depthWrite: false, blending: TH[E.theme].add ? THREE.AdditiveBlending : THREE.NormalBlending });
-    var pts = new THREE.Points(pg, pm); pts.frustumCulled = false; pts.renderOrder = 5; scene.add(pts);
+    var pm = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms: U, transparent: true, depthWrite: false, blending: TH[th].add ? THREE.AdditiveBlending : THREE.NormalBlending });
+    var pts = new THREE.Points(pg, pm); pts.frustumCulled = false; pts.renderOrder = 5; if (n) scene.add(pts);
 
     // ---------------------------------------------------------------- ridges
     function strip(d, scale, yOff, zo) {   // filled area between the floor and the curve, and its outline
@@ -173,11 +186,11 @@
     });
 
     // country split (rest of world under the country), arrows and dots
-    var arrowM = new THREE.LineBasicMaterial({ color: TH[E.theme].INK, transparent: true, opacity: 0 });
-    var headM = new THREE.MeshBasicMaterial({ color: TH[E.theme].INK, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false });
+    var arrowM = new THREE.LineBasicMaterial({ color: TH[th].INK, transparent: true, opacity: 0 });
+    var headM = new THREE.MeshBasicMaterial({ color: TH[th].INK, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false });
     S.country = function (iso) {
       S.iso = iso;
-      var C = E.ridges.countries[iso], ci = E.cByIso[iso] ? E.cByIso[iso].ix : -1;
+      var C = D.country(iso), ci = D.cix(iso);
       U.uC.value = ci;
       rid.forEach(function (r, ti) {
         if (r.split) { r.g.remove(r.split); r.split.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.material && o.material !== arrowM && o.material !== headM) o.material.dispose(); }); }
@@ -192,7 +205,7 @@
           s.add(new THREE.Line(cs[1], new THREE.LineBasicMaterial({ color: tc3(t, "cl"), transparent: true, opacity: 0 })));
           s.userData.kind.push("cf", "cl");
         }
-        if (row.n >= E.meta.thresholds.dot_n && rest.n) {   // arrow on the floor, slightly in front of the row
+        if (row.n >= D.dotN && rest.n) {   // arrow on the floor, slightly in front of the row
           var x0 = X(Math.log10(rest.p50)), x1 = X(Math.log10(row.p50)), z = 0.16, dir = x1 >= x0 ? 1 : -1, hl = Math.min(0.16, Math.abs(x1 - x0) * 0.6);
           var ag = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x0, 0.01, z), new THREE.Vector3(x1 - dir * hl, 0.01, z)]);
           s.add(new THREE.Line(ag, arrowM));
@@ -213,7 +226,7 @@
     };
 
     // median line on the floor (dashed), joining the rows shown
-    var medG = new THREE.BufferGeometry(), medM = new THREE.LineDashedMaterial({ color: TH[E.theme].INK, dashSize: 0.12, gapSize: 0.1, transparent: true, opacity: 0, depthTest: false });
+    var medG = new THREE.BufferGeometry(), medM = new THREE.LineDashedMaterial({ color: TH[th].INK, dashSize: 0.12, gapSize: 0.1, transparent: true, opacity: 0, depthTest: false });
     var medL = new THREE.Line(medG, medM); medL.renderOrder = 6; scene.add(medL);
     function medUpd() {
       if (st.med < 0.01) { medL.visible = false; return; }
@@ -270,22 +283,30 @@
     };
 
     // ---------------------------------------------------------------- size and loop
-    S.resize = function () {
-      var w = box.clientWidth, h = box.clientHeight; if (!w || !h) return;
-      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    S.resize = function (w0, h0) {
+      var w = box ? box.clientWidth : w0, h = box ? box.clientHeight : h0; if (!w || !h) return;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
       S.w = w; S.h = h; S.dpr = dpr;
-      R.setPixelRatio(dpr); R.setSize(w, h, false);
-      ov.width = Math.round(w * dpr); ov.height = Math.round(h * dpr);
+      if (R) { R.setPixelRatio(dpr); R.setSize(w, h, false); ov.width = Math.round(w * dpr); ov.height = Math.round(h * dpr); }
       cam.aspect = w / h; cam.updateProjectionMatrix();
       U.uDpr.value = dpr; U.uPx.value = w < 600 ? 1.7 : 2.2;
       S.dirty();
     };
     var raf = 0, frames = [];
     S.frames = frames;
-    S.dirty = function () { if (!raf && !S.lost) raf = requestAnimationFrame(frame); };
+    var want = false;
+    S.dirty = function () { if (!R) { want = true; return; } if (!raf && !S.lost) raf = requestAnimationFrame(frame); };
     function frame(now) {
       raf = 0;
-      var t0 = performance.now(), busy = false;
+      var t0 = performance.now(), busy = advance(now);
+      R.render(scene, cam);
+      if (S.onFrame) S.onFrame();
+      frames.push(performance.now() - t0); if (frames.length > 600) frames.shift();
+      if (busy) S.dirty();
+    }
+    S.advance = function () { var b = advance(performance.now()) || want; want = false; return b; };   // mini: state only, the page renders
+    function advance(now) {   // tweens, rows and uniforms; true while something still moves
+      var busy = false, BRT = S.bright;
       for (var k in tw) {
         var q = tw[k], u = (now - q.t0) / q.ms;
         if (u < 0) { busy = true; continue; }
@@ -304,6 +325,7 @@
       U.uRain.value = st.rain; U.uRise.value = st.rise; U.uPA.value = st.pa; U.uSplit.value = st.split;
       rid.forEach(function (r, ti) {
         var a = rowA[ti]; r.g.position.set(0, lift[ti], rowZ[ti]); r.g.visible = a > 0.01;
+        a *= BRT;
         r.fill.material.opacity = st.fill * a * 0.96 * (1 - st.split);
         r.fill.material.depthWrite = r.fill.material.opacity > 0.7;   // a faded ridge must not hide what is behind it
         r.line.material.opacity = st.line * a * (1 - st.split);
@@ -314,13 +336,10 @@
           if (kd === "rf" || kd === "cf") o.material.depthWrite = o.material.opacity > 0.7;
         });
       });
-      arrowM.opacity = headM.opacity = st.arrow;
-      medM.opacity = st.med; medUpd();
+      arrowM.opacity = headM.opacity = st.arrow * BRT;
+      medM.opacity = st.med * BRT; medUpd();
       place();
-      R.render(scene, cam);
-      if (S.onFrame) S.onFrame();
-      frames.push(performance.now() - t0); if (frames.length > 600) frames.shift();
-      if (busy) S.dirty();
+      return busy;
     }
 
     // ---------------------------------------------------------------- hit test on projected rows (front first)
@@ -330,7 +349,7 @@
       for (var oi = 0; oi < order.length; oi++) {
         var ti = order[oi]; if (rowA[ti] < 0.5) continue;
         var r = rid[ti], d = dens[ti];
-        if (st.split > 0.5) { var C = E.ridges.countries[E.st.c]; d = E.dens(C.t[ti].r.d); }
+        if (st.split > 0.5 && S.iso) { var C = D.country(S.iso); d = E.dens(C.t[ti].r.d); }
         var poly = [], z = rowZ[ti];
         for (var i = 0; i < NG; i += 4) { var p = S.project(X(grid[i]), Math.max(0.06, Math.min(HMAX * 1.35, d[i] * HS)) + lift[ti], z); poly.push(p); }
         for (var j = NG - 1; j >= 0; j -= 8) { var q = S.project(X(grid[j]), 0, z + 0.12); poly.push(q); }
@@ -351,8 +370,9 @@
 
     // ---------------------------------------------------------------- theme switch: recolour everything in place
     S.theme = function (k) {
-      E.theme = TH[k] ? k : "dark"; var T = TH[E.theme];
-      R.setClearColor(T.BG, 1); gm.color.set(T.RULE); am.color.set(T.AXIS);
+      th = TH[k] ? k : "dark"; var T = TH[th];
+      if (R) R.setClearColor(T.BG, 1);
+      gm.color.set(T.RULE); am.color.set(T.AXIS);
       arrowM.color.set(T.INK); headM.color.set(T.INK); medM.color.set(T.INK);
       pm.blending = T.add ? THREE.AdditiveBlending : THREE.NormalBlending; pm.needsUpdate = true;
       var nc = terms.map(function (t) { return [tc3(t, "pA"), tc3(t, "pD"), tc3(t, "pL")]; });
@@ -369,12 +389,71 @@
     };
 
     // ---------------------------------------------------------------- context loss
-    cv.addEventListener("webglcontextlost", function (e) { e.preventDefault(); S.lost = true; if (S.onLost) S.onLost(); });
-    cv.addEventListener("webglcontextrestored", function () { S.lost = false; if (S.onLost) S.onLost(); S.dirty(); });
-    S.dispose = function () { cancelAnimationFrame(raf); R.dispose(); box.remove(); };
-    if (window.ResizeObserver) new ResizeObserver(S.resize).observe(box);
-    S.resize();
+    S.bg = function () { return "#" + ("00000" + TH[th].BG.toString(16)).slice(-6); };
+    S.themeNow = function () { return th; };
+    S.dispose = function () {
+      cancelAnimationFrame(raf);
+      scene.traverse(function (ob) { if (ob.geometry) ob.geometry.dispose(); if (ob.material) ob.material.dispose(); });
+      if (R) { R.dispose(); box.remove(); }
+    };
+    if (R) {
+      cv.addEventListener("webglcontextlost", function (e) { e.preventDefault(); S.lost = true; if (S.onLost) S.onLost(); });
+      cv.addEventListener("webglcontextrestored", function () { S.lost = false; if (S.onLost) S.onLost(); S.dirty(); });
+      if (window.ResizeObserver) new ResizeObserver(function () { S.resize(); }).observe(box);
+      S.resize();
+    } else S.resize(o.w || 400, o.h || 300);
     var h0 = S.home(); for (var hk in h0) st[hk] = h0[hk];
     return S;
   }
+
+  // ---------------------------------------------------------------- the overview's window: EC.scenes.etsy (contract in AGENT_COMMON_E.md)
+  E.add({ et_w_c: "Sellers from {c}", et_w_r: "Everyone else", et_w_n: "Listings", et_w_gap: "Gap of {c}'s median" },
+    { et_w_c: "Người bán từ {c}", et_w_r: "Những người bán khác", et_w_n: "Số tin đăng", et_w_gap: "Chênh lệch trung vị của {c}" });
+  E.scenes = E.scenes || {};
+  E.scenes.etsy = function (THREE, data, opts) {
+    opts = opts || {};
+    var th = opts.theme === "light" || opts.theme === "dark" ? opts.theme : opts.dark === false ? "light" : "dark";
+    var g = data.grid, grid = [], i; for (i = 0; i < g.n; i++) grid.push(g.x0 + (g.x1 - g.x0) * i / (g.n - 1));
+    var fb = E.pcol ? E.pcol("etsy") : "#a8740f";
+    var terms = data.terms.map(function (t, k) { return { i: k, id: t.id, label_en: t.label_en, label_vi: t.label_vi, line: t.line || fb, dark: t.dark || fb, p50: t.r.p50, n: t.n }; });
+    var cd = data.terms.map(function (t) { return E.dens(t.c.d); }), rd = data.terms.map(function (t) { return E.dens(t.r.d); });
+    // the window's number is the spread, so its ridges are every listing of the term: the country and the rest pooled by
+    // their listing counts (each series integrates to one, so the pool does too), as the hero's spread view draws them
+    var all = data.terms.map(function (t, k) { var a = t.c.n, b = t.r.n, s = a + b || 1; return rd[k].map(function (v, j) { return (a * cd[k][j] + b * v) / s; }); });
+    var C = { t: data.terms.map(function (t, k) { return { n: t.c.n, p50: t.c.p50, d: t.c.d, r: { n: t.r.n, p50: t.r.p50, d: t.r.d } }; }) };
+    var D = { terms: terms, grid: grid, dens: all, dotN: 1, country: function () { return C; }, cix: function () { return -1; } };
+    var S = make(THREE, D, { mini: true, theme: th, w: 400, h: 300 }), order = terms.map(function (t) { return t.i; }), t0 = null;
+    S.rows(order, 0); S.country(data.country);
+    S.to({ rain: 0, rise: 1, pa: 0, fill: 1, line: 1, med: 0, split: 0, arrow: 0 }, 0);   // the spread state from the first frame: no rain, no split
+    var home = function () { var h = S.home(); S.to(h, 0); };
+    home();
+    function cname() { return E.vi() ? data.country_vi : data.country_en; }
+    return {
+      scene: S.scene, camera: S.cam,
+      resize: function (w, h) { if (w > 0 && h > 0) { S.resize(w, h); S.rows(order, 0); home(); } },
+      tick: function (dt, t) {
+        if (t0 == null) t0 = t;
+        return S.advance();
+      },
+      setStep: function () { /* one state: the spread of every term, ridges of all listings */ },
+      setBright: function (b) { S.bright = Math.max(0, Math.min(1, +b)); S.dirty(); },
+      setTheme: function (k) { if (k === "light" || k === "dark") { S.theme(k); S.dirty(); } },
+      bg: function () { return S.bg(); },
+      labels: function () {   // term names at the left end of each row, left-aligned (x, y = centre, CSS px)
+        var out = [];
+        order.forEach(function (ti) {
+          var p = S.project(-S.W, 0, S.rowZ(ti)), s = E.vi() ? terms[ti].label_vi : terms[ti].label_en, tw = s.length * 6.4 + 6;
+          out.push({ x: p[0] + tw / 2 + 2, y: p[1] - 9, text: s, cls: "" });
+        });
+        return out;
+      },
+      pick: function (x, y) {
+        var ti = S.hit(x, y); if (ti < 0) return null;
+        var r = C.t[ti], cn = cname();
+        return { title: E.vi() ? terms[ti].label_vi : terms[ti].label_en, rows: [[E.t("et_w_c", { c: cn }), E.usd(r.p50)], [E.t("et_w_r"), E.usd(r.r.p50)],
+          [E.t("et_w_gap", { c: cn }), E.spct ? E.spct(r.p50 / r.r.p50 - 1) : E.pct(r.p50 / r.r.p50 - 1)], [E.t("et_w_n"), E.nf(r.n + r.r.n)]] };
+      },
+      dispose: function () { S.dispose(); }
+    };
+  };
 })();

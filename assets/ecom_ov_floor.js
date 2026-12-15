@@ -1,4 +1,4 @@
-/* E-commerce atlas v2.0, overview hero part 1 of 3: the shared floor (EC.ovFloor). Price runs left to right on a log
+/* E-commerce atlas v2.1, overview hero, the shared floor (EC.ovFloor), both themes (api.setTheme). Price runs left to right on a log
    axis (US$), platforms are rows in depth in design order (Shopify at the back, Tiki at the front). Points of one search
    term start on an upright plane where the five windows stood (fold), fall flat onto their row, then rise to fill the
    row's price curve (height = stable random x density, biased to the top). Then p10-p90 bars and median dots.
@@ -10,6 +10,11 @@
   E.ovX = function (lp) { return (Math.max(X0, Math.min(X1, lp)) - (X0 + X1) / 2) * SX; };
   E.ovRowZ = function (i) { return (i - 2) * ROWZ; };                  // 0 Shopify (back) .. 4 Tiki (front)
   E.OV_TICKS = [0, 1, 2, 3];                                           // US$1, 10, 100, 1,000
+  // v2.1: one set of colours per theme (platform colours come from EC.pcol(k, theme))
+  var PAL = {
+    dark: { floor: 0x13222e, tick: 0x3d5162, row: 0x2c3c49, dot: 0xf4f1e8, fill: 0.2, ramp: ["#4a3320", "#7a4a24", "#a8622b", "#cf7a37", "#e99a55", "#f7c488"] },
+    light: { floor: 0xece8dc, tick: 0xcbc5b6, row: 0xd9d3c4, dot: 0x23272b, fill: 0.3, ramp: ["#f6e3c4", "#efc58f", "#e3a25e", "#cf7a37", "#ad5420", "#7f3612"] }
+  };
 
   var VS = [
     "attribute float aRand; attribute float aRand2; attribute vec3 aA; attribute vec3 aB; attribute vec3 aCol;",
@@ -37,20 +42,20 @@
     var camera = new THREE.PerspectiveCamera(30, 1, 0.1, 200);
     var target = new THREE.Vector3(0, 0.55, 0.2);
     var HOME = { yaw: 0, pitch: 0.52, dist: 17.5 }, FRONT = { yaw: 0, pitch: 0.12, dist: 19 };
-    var cam = { yaw: HOME.yaw, pitch: HOME.pitch, dist: HOME.dist };
+    var cam = { yaw: HOME.yaw, pitch: HOME.pitch, dist: HOME.dist }, th = opts.theme === "light" ? "light" : "dark", pal = PAL[th];
     var grid = null, cells = {}, slotN = 0;
     var api = { scene: scene, camera: camera, rows: [], mode: "spread", hl: -1 };
 
     // floor and tick lines
     var fw = (X1 - X0) * SX + 1.2, fd = 5 * ROWZ + 0.6;
-    var floor = new THREE.Mesh(new THREE.PlaneGeometry(fw, fd), new THREE.MeshBasicMaterial({ color: opts.floor || 0x13222e, transparent: true, opacity: 0 }));
+    var floor = new THREE.Mesh(new THREE.PlaneGeometry(fw, fd), new THREE.MeshBasicMaterial({ color: pal.floor, transparent: true, opacity: 0 }));
     floor.rotation.x = -Math.PI / 2; floor.position.y = -0.005; scene.add(floor);
-    var tickMat = new THREE.LineBasicMaterial({ color: 0x3d5162, transparent: true, opacity: 0 });
+    var tickMat = new THREE.LineBasicMaterial({ color: pal.tick, transparent: true, opacity: 0 });
     E.OV_TICKS.forEach(function (t) {
       var g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(E.ovX(t), 0, -fd / 2), new THREE.Vector3(E.ovX(t), 0, fd / 2)]);
       scene.add(new THREE.Line(g, tickMat));
     });
-    var rowMat = new THREE.LineBasicMaterial({ color: 0x2c3c49, transparent: true, opacity: 0 });
+    var rowMat = new THREE.LineBasicMaterial({ color: pal.row, transparent: true, opacity: 0 });
     for (var i = 0; i < 5; i++) {
       var g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(E.ovX(X0), 0, E.ovRowZ(i)), new THREE.Vector3(E.ovX(X1), 0, E.ovRowZ(i))]);
       scene.add(new THREE.Line(g, rowMat));
@@ -71,7 +76,7 @@
       o.line = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x777777, transparent: true, opacity: 0 }));
       o.fill = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: 0x777777, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }));
       o.bar = new THREE.Mesh(new THREE.BoxGeometry(1, 0.03, 0.2), new THREE.MeshBasicMaterial({ color: 0x777777, transparent: true, opacity: 0 }));
-      o.dot = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.05, 24), new THREE.MeshBasicMaterial({ color: 0xf4f1e8, transparent: true, opacity: 0 }));
+      o.dot = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.05, 24), new THREE.MeshBasicMaterial({ color: pal.dot, transparent: true, opacity: 0 }));
       o.fill.renderOrder = 1; o.line.renderOrder = 2;
       [o.fill, o.line, o.bar, o.dot].forEach(function (m) { scene.add(m); });
       rowObjs.push(o);
@@ -90,7 +95,7 @@
 
     // set the term (slot): cells = {platformKey: cell}, pts = {platformKey: [logp...], rand: [...]}
     api.setSlot = function (slot, cellList, P, g) {
-      grid = g; slotN = slot; cells = {};
+      grid = g; slotN = slot; cells = {}; api.lastP = P;
       cellList.forEach(function (c) { cells[c.p] = c; });
       var scale = 0;
       E.PLAT.forEach(function (p) { var c = cells[p.k]; if (c && c.dens) scale = Math.max(scale, c.dens.m); });
@@ -98,7 +103,7 @@
       api.hscale = scale;
       var A = [], B = [], C = [], R1 = [], R2 = [], POS = [];
       E.PLAT.forEach(function (p, pi) {
-        var c = cells[p.k], ro = rowObjs[pi], z = E.ovRowZ(pi), cc = col(p.col);
+        var c = cells[p.k], ro = rowObjs[pi], z = E.ovRowZ(pi), cc = col(E.pcol(p.k, th));
         api.rows[pi] = { k: p.k, cell: c, z: z };
         ro.line.material.color = cc; ro.fill.material.color = cc; ro.bar.material.color = cc;
         // curve
@@ -147,14 +152,24 @@
       return api.nPoints;
     };
 
-    var RAMP = ["#f6e3c4", "#efc58f", "#e3a25e", "#cf7a37", "#ad5420", "#7f3612"];
-    api.discCol = function (share) { return share == null ? "#b9b5ac" : RAMP[Math.max(0, Math.min(5, Math.floor(share * 6 - 1e-9)))]; };
+    api.ramp = function () { return pal.ramp; };
+    api.discCol = function (share) { return share == null ? (th === "dark" ? "#5d6a74" : "#b9b5ac") : pal.ramp[Math.max(0, Math.min(5, Math.floor(share * 6 - 1e-9)))]; };
     api.setMode = function (m) {
       api.mode = m;
       E.PLAT.forEach(function (p, pi) {
         var ro = rowObjs[pi], c = cells[p.k];
-        ro.fill.material.color = col(m === "disc" ? api.discCol(c && p.k !== "etsy" ? c.disc_share : null) : p.col);
+        ro.fill.material.color = col(m === "disc" ? api.discCol(c && p.k !== "etsy" ? c.disc_share : null) : E.pcol(p.k, th));
       });
+    };
+
+    api.setTheme = function (t) {
+      th = t === "light" ? "light" : "dark"; pal = PAL[th];
+      floor.material.color.setHex(pal.floor); tickMat.color.setHex(pal.tick); rowMat.color.setHex(pal.row);
+      rowObjs.forEach(function (ro, pi) {
+        var cc = col(E.pcol(E.PLAT[pi].k, th)); ro.line.material.color = cc; ro.bar.material.color = cc; ro.dot.material.color.setHex(pal.dot);
+      });
+      if (grid) api.setSlot(slotN, E.PLAT.map(function (p) { return cells[p.k]; }).filter(Boolean), api.lastP, grid);
+      else api.setMode(api.mode);
     };
 
     // state of the animation (0..1 each): fold, rise, curve, bars; floor shown; highlight row
@@ -168,7 +183,7 @@
       rowObjs.forEach(function (ro, pi) {
         var dim = api.hl >= 0 && api.hl !== pi ? 0.3 : 1;
         ro.line.material.opacity = ro.has ? 0.95 * S.curve * dim : 0;
-        ro.fill.material.opacity = ro.has ? (api.mode === "disc" ? 0.75 : 0.2) * S.curve * dim : 0;
+        ro.fill.material.opacity = ro.has ? (api.mode === "disc" ? 0.78 : pal.fill) * S.curve * dim : 0;
         ro.bar.material.opacity = ro.hasBar ? 0.9 * S.bars * dim : 0;
         ro.dot.material.opacity = ro.hasDot ? 0.95 * Math.max(S.bars, ro.has ? 0 : S.curve) * dim : 0;
       });
@@ -190,7 +205,7 @@
     api.resize = function (w, h, px) {
       camera.aspect = w / Math.max(1, h);
       var narrow = w / h < 1.15;
-      HOME.dist = narrow ? 29 : w / h < 1.6 ? 21 : 17.5; HOME.pitch = narrow ? 0.95 : 0.52; FRONT.dist = HOME.dist + 1.5;
+      HOME.dist = narrow ? 29 : w / h < 1.6 ? 20 : 16; HOME.pitch = narrow ? 0.95 : 0.6; FRONT.dist = HOME.dist + 1.5;
       camera.updateProjectionMatrix(); pmat.uniforms.uPx.value = (px || 1) * Math.min(1.4, Math.max(0.7, h / 520)); api.place();
     };
     // screen projection of a world point -> {x, y} in CSS px of the stage

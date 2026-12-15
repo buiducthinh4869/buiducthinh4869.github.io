@@ -307,3 +307,30 @@
     redraw4();
   }).catch(E.warn);
 })();
+/* A1, second part: the hero's 2D panel (EC.am.panel) on the page paper, light theme, one group at a time with chips. */
+(function () {
+  "use strict";
+  var E = window.EC, A = E && E.am, fig = document.querySelector('figure[data-am="a1"]');
+  if (!E || !A || !A.panel || !A.hero || !fig) return;
+  E.add({ a1p_h: "One group in full: price, + shipping, landed total", a1p_g: "Group" },
+    { a1p_h: "Một nhóm, đầy đủ: giá, + phí gửi, tổng khi hàng tới nơi", a1p_g: "Nhóm" });
+  var box = A.el("div", "am-a1pn"), h = A.el("h3", "am-a1pn-h"), gl = A.el("div", "am-gl"), host = A.el("div");
+  box.appendChild(h); box.appendChild(gl); box.appendChild(host); fig.parentNode.insertBefore(box, fig.nextSibling);
+  E.whenSeen(box, function () {
+    A.hero().then(function (D) {
+      var order = D.G.slice().sort(function (a, b) { return a.k - b.k; }), k = order[0].k, chips = [];
+      var pn = A.panel(host, { D: D, th: function () { return "light"; }, side: true });
+      order.forEach(function (g) {
+        var c = A.el("button", "ec-cchip am-gc"), d = A.el("i", "am-gdot"); c.type = "button"; d.style.background = A.shade(g.ci, 1, "light");
+        c.appendChild(d); c.appendChild(document.createTextNode("")); c.addEventListener("click", function () { k = g.k; draw(); });
+        gl.appendChild(c); chips.push([c, g]);
+      });
+      function draw() {
+        h.textContent = E.t("a1p_h"); gl.setAttribute("aria-label", E.t("a1p_g"));
+        chips.forEach(function (c) { c[0].lastChild.textContent = A.gname(c[1], true); c[0].setAttribute("aria-pressed", String(c[1].k === k)); });
+        pn.set(k, { p: 1, ps: 1, pi: 0, psi: 1 });
+      }
+      draw(); E.onLang(draw); E.onWidth(draw);
+    }).catch(E.warn);
+  });
+})();

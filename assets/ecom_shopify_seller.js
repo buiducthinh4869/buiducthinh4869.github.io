@@ -1,4 +1,4 @@
-/* E-commerce atlas v2.0, Shopify chapter, part 5 of 6: Seller insights S1-S5 and the figure helpers shared with part 6.
+/* E-commerce atlas v2.0, Shopify chapter, part 5 of 6: Seller insights S1, S2, S4, S5 (S3 is part 6, ecom_shopify_ridges.js) and the figure helpers.
    Data: seller.json. Each figure is drawn into section#sh-<name> .ec-plot, redrawn on language, width and tab changes; the take
    sentences are built from the JSON and dropped when a gate fails. Marks are Shopify green (#0f8a6a) on paper; hover through EC.card. */
 (function () {
@@ -115,81 +115,77 @@
     S.take(s, gate ? E.t("sh_s1_t", { n: E.int(d.n), m: E.int(d.p50), p90: E.int(d.p90), p99: E.int(d.p99), z: E.int(d.zero), o: E.pct(d.share_over_cap, 1), cap: E.int(d.cap) }) : "");
   });
 
-  // ------------------------------------------------------------------ S2 sales by store country
+  // ------------------------------------------------------------------ S2 sales by store country (v2.1: panel titles, axis titles in %, value labels, store counts, EU legend)
+  var EUC = "AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE".split(" "), CEU = "#0f8a6a", COT = "#7a5ab0";   // green and violet validated together on paper
+  E.add({
+    sh_s2_pl: "Share of products on sale", sh_s2_pr: "How deep the sale is, among products on sale",
+    sh_s2_al: "products on sale, % of all products", sh_s2_ar: "depth of the sale, % of the compare-at price",
+    sh_s2_al_s: "% of all products", sh_s2_ar_s: "% of the compare-at price",
+    sh_s2_eu: "Store in an EU member state", sh_s2_ot: "Store in another country", sh_s2_bar: "Bar: share on sale", sh_s2_dot: "Dot: median depth", sh_s2_mid: "Line: middle half of the depths", sh_s2_n: "{n} stores"
+  }, {
+    sh_s2_pl: "Tỷ lệ sản phẩm đang giảm giá", sh_s2_pr: "Mức giảm sâu bao nhiêu, trong các sản phẩm đang giảm giá",
+    sh_s2_al: "sản phẩm đang giảm giá, % trên mọi sản phẩm", sh_s2_ar: "độ sâu của đợt giảm, % của giá so sánh",
+    sh_s2_al_s: "% trên mọi sản phẩm", sh_s2_ar_s: "% của giá so sánh",
+    sh_s2_eu: "Cửa hàng ở nước thành viên EU", sh_s2_ot: "Cửa hàng ở nước khác", sh_s2_bar: "Cột: tỷ lệ đang giảm giá", sh_s2_dot: "Chấm: độ sâu trung vị", sh_s2_mid: "Đoạn thẳng: nửa giữa các độ sâu", sh_s2_n: "{n} cửa hàng"
+  });
   S.reg("s2", sellerData, function (s, D, W) {
-    var d = D.s2, phone = W < 560, lw = phone ? 106 : 168, gap = phone ? 14 : 36, pw = Math.max(80, (W - lw - gap - (phone ? 18 : 14)) / 2), rh = 21, top = 34;
-    var rows = [{ eu: 1, nm: E.t(phone ? "sh_eu_s" : "sh_eu"), d: d.eu.eu, st: d.eu.eu.stores, ink: 1 }, { eu: 1, nm: E.t(phone ? "sh_rest_s" : "sh_rest"), d: d.eu.rest, st: d.eu.rest.stores, ink: 1 }];
-    d.countries.forEach(function (c) { rows.push({ nm: S.cname(c.c), d: c, st: c.stores }); });
-    var H = top + rows.length * rh + 28, svg = S.mk(s.plot, W, H), g = svg.append("g");
+    var d = D.s2, phone = W < 560, lw = phone ? 104 : 190, gap = phone ? 14 : 36, vlw = phone ? 34 : 40, pw = Math.max(64, (W - lw - gap - 2 * vlw - 4) / 2), rh = 32, top = 44;
+    var rows = [{ nm: E.t(phone ? "sh_eu_s" : "sh_eu"), d: d.eu.eu, st: d.eu.eu.stores, col: CEU, grp: 1 }, { nm: E.t(phone ? "sh_rest_s" : "sh_rest"), d: d.eu.rest, st: d.eu.rest.stores, col: COT, grp: 1 }];
+    d.countries.forEach(function (c) { var eu = EUC.indexOf(S.cs[c.c].iso2) >= 0; rows.push({ nm: S.cname(c.c), d: c, st: c.stores, col: eu ? CEU : COT }); });
+    var H = top + rows.length * rh + 52, svg = S.mk(s.plot, W, H), g = svg.append("g"), ox1 = lw, ox2 = lw + pw + vlw + gap;
+    function wrap(x, y, txt, w, cls, lh) {   // phone: text wrapped to w px with tspans (10% slack: the web font may load after the measure); returns the line count
+      var t = g.append("text").attr("class", cls).attr("x", x).attr("y", y), line = [], n = 1, ts = t.append("tspan").attr("x", x);
+      txt.split(/\s+/).forEach(function (wd) {
+        line.push(wd); ts.text(line.join(" "));
+        if (line.length > 1 && ts.node().getComputedTextLength() > w * 0.9) { line.pop(); ts.text(line.join(" ")); line = [wd]; n++; ts = t.append("tspan").attr("x", x).attr("dy", lh).text(wd); }
+      });
+      return n;
+    }
+    if (phone) {   // each panel title on its own lines, wrapped to its panel; the rows start below the longer one
+      var nl = Math.max(wrap(ox1, 14, E.t("sh_s2_pl"), pw + vlw + gap / 2 - 4, "k", 15), wrap(ox2, 14, E.t("sh_s2_pr"), W - ox2 - 2, "k", 15));
+      top = 14 + (nl - 1) * 15 + 30;
+    }
     var xm = d3.max(rows, function (r) { return r.d.on_sale; }), x1 = d3.scaleLinear().domain([0, Math.ceil(xm * 20) / 20]).range([0, pw]);
     var x2 = d3.scaleLinear().domain([0, Math.max(0.6, Math.ceil(d3.max(rows, function (r) { return r.d.p75 || 0; }) * 10) / 10)]).range([0, pw]);
-    var ox1 = lw, ox2 = lw + pw + gap;
-    [[ox1, x1, phone ? "sh_onsale_s" : "sh_onsale"], [ox2, x2, phone ? "sh_depth_s" : "sh_depth"]].forEach(function (p) {
-      var ax = g.append("g").attr("class", "axis").attr("transform", "translate(" + p[0] + "," + (top - 6 + rows.length * rh + 2 + 4) + ")").call(d3.axisBottom(p[1]).ticks(phone ? 3 : 5).tickFormat(function (v) { return E.pct(v); }));
+    var bot = top - 6 + rows.length * rh, axl = 1;
+    [[ox1, x1, "sh_s2_pl", "sh_s2_al", pw + vlw + gap / 2 - 4], [ox2, x2, "sh_s2_pr", "sh_s2_ar", W - ox2 - 2]].forEach(function (p) {
+      var tv = p[1].ticks(phone ? 3 : 5);
+      g.append("g").attr("class", "grid").selectAll("line").data(tv).enter().append("line").attr("x1", function (v) { return p[0] + p[1](v); }).attr("x2", function (v) { return p[0] + p[1](v); }).attr("y1", top - 6).attr("y2", bot);
+      var ax = g.append("g").attr("class", "axis").attr("transform", "translate(" + p[0] + "," + (bot + 4) + ")").call(d3.axisBottom(p[1]).tickValues(tv).tickFormat(function (v) { return E.pct(v); }));
       ax.selectAll("text").attr("class", "s");
-      g.append("text").attr("class", "k s").attr("x", p[0]).attr("y", 12).text(E.t(p[2]));
-      g.append("g").attr("class", "grid").selectAll("line").data(p[1].ticks(phone ? 3 : 5)).enter().append("line").attr("x1", function (v) { return p[0] + p[1](v); }).attr("x2", function (v) { return p[0] + p[1](v); }).attr("y1", top - 6).attr("y2", top - 6 + rows.length * rh);
+      if (phone) { axl = Math.max(axl, wrap(p[0], bot + 38, E.t(p[3] + "_s"), p[4], "s", 13)); return; }   // phone: short axis title under its own panel
+      g.append("text").attr("class", "k").attr("x", p[0]).attr("y", 14).text(E.t(p[2]));   // panel title
+      g.append("text").attr("class", "s").attr("x", p[0] + pw).attr("y", bot + 38).attr("text-anchor", "end").text(E.t(p[3]));   // axis title with its unit
     });
+    H = bot + 38 + (axl - 1) * 13 + 12; svg.attr("viewBox", "0 0 " + W + " " + H).attr("height", H);
     rows.forEach(function (r, i) {
-      var cy = top + i * rh + rh / 2 - 6, col = r.ink ? INK : GREEN;
+      var cy = top + i * rh + rh / 2 - 6;
       if (i === 2) g.append("line").attr("x1", 0).attr("x2", W).attr("y1", cy - rh / 2).attr("y2", cy - rh / 2).attr("stroke", "#e4e1d8");
-      g.append("text").attr("class", r.ink ? "k s" : "s").attr("x", lw - 8).attr("y", cy + 4).attr("text-anchor", "end").text(r.nm);
-      g.append("circle").attr("class", "sh-mk").attr("cx", ox1 + x1(r.d.on_sale)).attr("cy", cy).attr("r", 4).attr("fill", col);
+      g.append("text").attr("class", r.grp ? "k s" : "s").attr("x", lw - 8).attr("y", cy - 1).attr("text-anchor", "end").text(r.nm);
+      g.append("text").attr("class", "s sub").attr("x", lw - 8).attr("y", cy + 11).attr("text-anchor", "end").text(E.t("sh_s2_n", { n: E.int(r.st) }));
+      g.append("rect").attr("x", ox1).attr("y", cy - 6).attr("width", Math.max(1, x1(r.d.on_sale))).attr("height", 12).attr("rx", 2).attr("fill", r.col).attr("opacity", r.grp ? 1 : 0.85);
+      g.append("text").attr("class", "s k").attr("x", ox1 + x1(r.d.on_sale) + 5).attr("y", cy + 4).text(E.pct(r.d.on_sale, 1));
       if (r.d.p50 != null && (r.d.nd == null || r.d.nd >= 30)) {
-        g.append("line").attr("class", "sh-rng").attr("x1", ox2 + x2(r.d.p25)).attr("x2", ox2 + x2(r.d.p75)).attr("y1", cy).attr("y2", cy).style("stroke", r.ink ? "#9aa0a3" : null);
-        g.append("circle").attr("class", "sh-mk").attr("cx", ox2 + x2(r.d.p50)).attr("cy", cy).attr("r", 4).attr("fill", col);
+        g.append("line").attr("class", "sh-rng").attr("x1", ox2 + x2(r.d.p25)).attr("x2", ox2 + x2(r.d.p75)).attr("y1", cy).attr("y2", cy).style("stroke", r.col).style("opacity", 0.45);
+        g.append("circle").attr("class", "sh-mk").attr("cx", ox2 + x2(r.d.p50)).attr("cy", cy).attr("r", 4.5).attr("fill", r.col);
+        g.append("text").attr("class", "s k").attr("x", ox2 + x2(r.d.p75) + 7).attr("y", cy + 4).text(E.pct(r.d.p50));
       }
       S.hit(g, 0, cy - rh / 2, W, rh, function (cx, cy2) {
         var rr = [[E.t("sh_c_st"), E.int(r.st)], [E.t("sh_c_n"), E.int(r.d.n)], [E.t("sh_c_on"), E.pct(r.d.on_sale, 1)]];
         if (r.d.any_sale != null) rr.push([E.t("sh_c_any"), E.pct(r.d.any_sale)]);
         if (r.d.p50 != null) { rr.push([E.t("sh_c_d"), E.pct(r.d.p50)]); rr.push([E.t("sh_c_q"), E.pct(r.d.p25) + " – " + E.pct(r.d.p75)]); }
-        E.card(cx, cy2, r.nm, rr, col);
+        E.card(cx, cy2, r.nm, rr, r.col);
       }, r.nm + ": " + E.pct(r.d.on_sale, 1));
     });
+    var key = S.el("p", "sh-s2key");   // legend: EU against the rest, and the marks
+    [[CEU, "sh_s2_eu"], [COT, "sh_s2_ot"]].forEach(function (k) { var sp = S.el("span", "sh-key"), i = S.el("i"); i.style.background = k[0]; sp.appendChild(i); sp.appendChild(document.createTextNode(E.t(k[1]))); key.appendChild(sp); });
+    ["sh_s2_bar", "sh_s2_dot", "sh_s2_mid"].forEach(function (k) { key.appendChild(S.el("span", "sh-key sh-key-m", E.t(k))); });
+    s.plot.appendChild(key);
     var a = d.eu.eu, b = d.eu.rest, cs = d.countries.map(function (c) { return c.on_sale; });
     S.take(s, a.stores >= 30 && b.stores >= 30 ? E.t("sh_s2_t", { a: E.pct(a.on_sale, 1), b: E.pct(b.on_sale, 1), c: E.pct(a.p50), d: E.pct(b.p50), lo: E.pct(d3.min(cs), 1), hi: E.pct(d3.max(cs), 1) }) : "");
   });
 
-  // ------------------------------------------------------------------ S3 prices by currency
-  var s3All = false;
-  S.reg("s3", sellerData, function (s, D, W) {
-    var d = D.s3, cur = d.currencies, phone = W < 560, nshow = s3All ? cur.length : Math.min(12, cur.length), lw = 44, rw = phone ? 26 : 112, rh = 24, top = 8;
-    var list = cur.slice(0, nshow), grid = E.gridArr(d.grid), H = top + list.length * rh + 44, svg = S.mk(s.plot, W, H), pw = W - lw - rw;
-    var lo = Infinity, hi = -Infinity, tk = function (v) { var p = Math.pow(10, v); return E.usd(p, p < 1 ? 1 : 0); };
-    list.forEach(function (c) { var q = E.dens(c.d), mx = d3.max(q); q.forEach(function (v, i) { if (v > mx * 0.02) { lo = Math.min(lo, grid[i]); hi = Math.max(hi, grid[i]); } }); lo = Math.min(lo, Math.log10(c.p10)); hi = Math.max(hi, Math.log10(c.p90)); });
-    lo = Math.floor(lo); hi = Math.ceil(hi);
-    var x = d3.scaleLinear().domain([lo, hi]).range([lw, lw + pw]), g = svg.append("g");
-    var tv = d3.range(lo, hi + 1);
-    g.append("g").attr("class", "grid").selectAll("line").data(tv).enter().append("line").attr("x1", x).attr("x2", x).attr("y1", top).attr("y2", top + list.length * rh);
-    var ax = g.append("g").attr("class", "axis").attr("transform", "translate(0," + (top + list.length * rh + 4) + ")").call(d3.axisBottom(x).tickValues(tv).tickFormat(function (v) { return tk(v); }));
-    ax.selectAll("text").attr("class", "s");
-    g.append("text").attr("x", lw + pw).attr("y", H - 6).attr("text-anchor", "end").text(E.t("sh_ax_usd"));
-    list.forEach(function (c, i) {
-      var q = E.dens(c.d), mx = d3.max(q), by = top + i * rh + rh - 3, hgt = rh * 1.25, pts = [];
-      q.forEach(function (v, j) { if (grid[j] >= lo && grid[j] <= hi) pts.push([x(grid[j]), by - v / mx * hgt]); });
-      var area = d3.area().x(function (p) { return p[0]; }).y0(by).y1(function (p) { return p[1]; });
-      g.append("path").attr("d", area(pts)).attr("fill", PALE).attr("stroke", GREEN).attr("stroke-width", 1).attr("opacity", 0.95);
-    });
-    list.forEach(function (c, i) {
-      var by = top + i * rh + rh - 3;
-      g.append("line").attr("class", "sh-rng").attr("x1", x(Math.log10(c.p10))).attr("x2", x(Math.log10(c.p90))).attr("y1", by + 1).attr("y2", by + 1).style("stroke-width", 2.5).style("stroke", "#5d8f80");
-      g.append("circle").attr("class", "sh-mk").attr("cx", x(Math.log10(c.p50))).attr("cy", by + 1).attr("r", 3.5).attr("fill", INK);
-      g.append("text").attr("class", "k s").attr("x", lw - 8).attr("y", by - 2).attr("text-anchor", "end").text(c.cur);
-      if (!phone) g.append("text").attr("class", "s").attr("x", lw + pw + 10).attr("y", by - 2).text(E.t("sh_med") + " " + E.usd(c.p50));
-      S.hit(g, 0, top + i * rh, W, rh, function (cx, cy) {
-        E.card(cx, cy, c.cur, [[E.t("sh_c_p"), E.int(c.n)], [E.t("sh_c_st"), E.int(c.stores)], [E.t("sh_c_m"), E.usd(c.p50)], [E.t("sh_c_r"), E.usd(c.p10) + " – " + E.usd(c.p90)]], GREEN);
-      }, c.cur + ": " + E.usd(c.p50));
-    });
-    var btn = s.fig.querySelector(".ec-more");
-    if (cur.length > 12) {
-      if (!btn) { btn = S.el("button", "ec-more"); btn.type = "button"; s.fig.appendChild(btn); btn.addEventListener("click", function () { s3All = !s3All; all(); }); }
-      btn.textContent = s3All ? E.t("sh_less") : E.t("sh_more", { n: E.int(cur.length) });
-    }
-    var usd = cur.filter(function (c) { return c.cur === "USD"; })[0], ms = cur.map(function (c) { return c.p50; });
-    S.take(s, usd && usd.n >= 1000 ? E.t("sh_s3_t", { k: E.int(cur.length), lo: E.usd(d3.min(ms)), hi: E.usd(d3.max(ms)), u: E.usd(usd.p50), n: E.int(usd.n), p10: E.usd(usd.p10), p90: E.usd(usd.p90) }) : "");
-    var rm = d.removed, nt = document.getElementById("sh-s3n");
-    if (nt) nt.textContent = E.t("sh_s3_rm", { r: E.int(rm.removed), p: E.int(rm.products), s: E.pct(rm.share, 2), d: E.int(rm.demo_stores), dp: E.int(rm.demo_products) });
-  });
+  // S3 (prices by currency) is the 3D ridge figure of ecom_shopify_ridges.js since v2.1.
 
   // ------------------------------------------------------------------ S4 variants and options
   S.reg("s4", sellerData, function (s, D, W) {

@@ -84,7 +84,7 @@
     };
     var rowMs = 700;
     S.rows = function (order, ms) {   // order: term indices from the back row to the front; others hidden
-      var n = order.length, sp = Math.min(0.85, 10 / Math.max(1, n - 1));
+      var n = order.length, sp = Math.min(S.w < 600 ? 2.4 : 0.85, (S.w < 600 ? 14 : 10) / Math.max(1, n - 1));
       S.sp = sp;
       for (var i = 0; i < MAXR; i++) rowAt[i] = 0;
       order.forEach(function (ti, k) { rowZt[ti] = -((n - 1) / 2 - k) * sp; rowAt[ti] = 1; });
@@ -218,7 +218,7 @@
     // the default camera: the floor, the shown rows and the axis fill the frame, with room on the left for the row
     // labels; the target is moved so the box sits in the middle of the free area (three passes)
     S.home = function () {
-      var zs = [], lab = S.w < 600 ? 0.22 : 0.2, PT = 0.42, cp = Math.cos(PT), sp = Math.sin(PT);
+      var zs = [], ph = S.w < 600, lab = ph ? 0.02 : 0.2, PT = ph ? 0.8 : 0.42, cp = Math.cos(PT), sp = Math.sin(PT);
       for (var i = 0; i < MAXR; i++) if (rowAt[i] > 0.5) zs.push(rowZt[i]);
       var z0 = zs.length ? Math.min.apply(null, zs) : -DEPTH, pts = [];
       [-W, W].forEach(function (x) { [z0 - 0.2, S.axisZ + 0.3].forEach(function (z) { [0, HMAX].forEach(function (y) { pts.push([x, y, z]); }); }); });

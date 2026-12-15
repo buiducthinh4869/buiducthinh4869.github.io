@@ -106,9 +106,10 @@
     if (!S) return;
     var ms = fast || E.reduced() ? 0 : 1;
     var fit, cam;
+    ctl.hidden = step !== 5; hero.classList.toggle("ec-x", step === 5);
+    S.resize();   // the controls change the stage height: fit the camera to the new size
     if (step >= 4) S.rows(step === 5 ? ranked() : order0(), E.reduced() ? 0 : 700); else S.rows(order0(), 0);
     cam = S.home(); fit = cam.dist;
-    ctl.hidden = step !== 5; hero.classList.toggle("ec-x", step === 5);
     if (step === 1) {
       S.rows(order0(), 0);
       S.to({ split: 0, arrow: 0, fill: 0, line: 0, med: 0, rise: 0, pa: 1 }, 600 * ms);
@@ -239,13 +240,15 @@
         var t = E.terms[r[0]], row = C.t[r[0]];
         var v = E.st.rk === "p" ? E.usd(row.p50) : E.nf(row.n);
         var s = full ? E.t("rank_lab", { k: k + 1, t: E.tlabel(t), v: v }) : E.tlabel(t);
-        lab(ctx, s, Math.max(4, r[1][0] - 8), r[1][1] - 4, r[1][0] - 8 - ctx.measureText(s).width < 4 ? "left" : "right", "#23272b", hov === r[0] ? "500" : "");
+        if (phone) lab(ctx, s, r[1][0] + 2, r[1][1] - 7, "left", "#23272b", hov === r[0] ? "500" : "");   // phones: inside the plot, above the row
+        else lab(ctx, s, Math.max(4, r[1][0] - 8), r[1][1] - 4, r[1][0] - 8 - ctx.measureText(s).width < 4 ? "left" : "right", "#23272b", hov === r[0] ? "500" : "");
       });
     } else if (step !== 3) {
       ys.forEach(function (r, k) {
         if (gap < 11 && k % 2) return;
-        if (phone && gap < 9 && k % 3) return;
-        lab(ctx, E.tlabel(E.terms[r[0]]), r[1][0] - 8, r[1][1] - 3, "right", "#6b6f72");
+        if (phone && gap < 22 && k % Math.ceil(22 / Math.max(1, gap))) return;
+        if (phone) lab(ctx, E.tlabel(E.terms[r[0]]), r[1][0] + 2, r[1][1] - 6, "left", "#6b6f72");
+        else lab(ctx, E.tlabel(E.terms[r[0]]), r[1][0] - 8, r[1][1] - 3, "right", "#6b6f72");
       });
     }
     if (step === 3) {   // leader labels on the tightest and widest terms

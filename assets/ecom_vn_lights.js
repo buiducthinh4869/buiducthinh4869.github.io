@@ -85,8 +85,9 @@
       var e = env.get(), st = env.st, T = V.TH[e.theme], dark = e.theme === "dark", pc = env.palette(e.theme);
       env.cells.forEach(function (o) {
         var j = idx(o.p, o.slot), grey = (e.mode === "kind" || e.mode === "org") && o.p === "lazada";
-        cell[j].set(o.z, o.a * (grey ? 0.3 : 1), o.hs * (o.up == null ? 1 : o.up), o.lift);
-        put(col[j], grey ? T.axis : dark ? V.mix(pc[o.r].line, "#ffffff", 0.12) : V.mix(pc[o.r].line, "#000000", 0.08));
+        var lz = !grey && e.lz && e.lz(o);   // Lazada beside Tiki: fainter lights, as its ridges are lighter
+        cell[j].set(o.z, o.a * (grey ? 0.3 : lz ? 0.5 : 1), o.hs * (o.up == null ? 1 : o.up), o.lift);
+        put(col[j], grey ? T.axis : lz ? V.mix(pc[o.r].line, T.bg, 0.4) : dark ? V.mix(pc[o.r].line, "#ffffff", 0.12) : V.mix(pc[o.r].line, "#000000", 0.08));
       });
       var set = e.mode === "kind" ? T.kind : e.mode === "org" ? T.org : T.ramp;
       for (var j = 0; j < 6; j++) put(pal[j], dark ? V.mix(set[j % set.length], "#ffffff", 0.3) : V.mix(set[j % set.length], "#000000", 0.35));

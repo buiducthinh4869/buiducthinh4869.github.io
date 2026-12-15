@@ -52,7 +52,7 @@
     if (m === "kind") { [1, 2, 0].forEach(function (j) { add(sw("box", T.kind[j]), E.t("kd" + j)); }); }
     if (m === "org") { for (var o = 0; o < 6; o++) add(sw("box", T.org[o]), E.t("o" + o)); }
     if (S && fx) add(sw("light", V.mix(pal.line, T.ink, 0.2)), E.t(k === 1 ? "k_fly" : k === 3 ? "k_lsold" : "k_light"));
-    if (plat === "both") { add(sw("edge", T.ink), E.t("k_solid")); add(sw("edgeD", T.ink), E.t("k_dash")); if (k === 1) add(sw("arrow", T.ink), E.t("k_tl")); }
+    if (plat === "both") { add(sw("ridge", pal.fill, pal.line), E.t("k_solid")); add(sw("ridge", V.mix(pal.fill, T.bg, 0.5), V.mix(pal.line, T.bg, 0.4)), E.t("k_dash")); if (k === 1) add(sw("arrow", T.ink), E.t("k_tl")); }
     else add(sw("edge", T.ink), E.t(plat === "tiki" ? "k_one_t" : "k_one_l"));
     if ((m === "kind" || m === "org") && plat === "both") add(sw("box", T.axis), E.t("k_note_l"));
     items.forEach(function (it) { var s = V.el("span", "ec-ki"); s.appendChild(it[0]); s.appendChild(document.createTextNode(it[1])); keyEl.appendChild(s); });
@@ -121,6 +121,7 @@
     var sz = ph ? 10 : 10.5;
     if (ph) lab(E.t("ax_usd_s"), 12, 14, "left", T.muted, "", sz);   // phone: no dong row, title at the top (clear of the ticks)
     else { lab(E.t("ax_usd"), w - 12, h - 11, "right", T.muted, "", sz); lab(E.t(allRows ? "ax_rows" : "ax_rowsf", { n: E.int(M.slots.length) }), 14, 14, "left", T.muted, "", sz); }
+    if (plat === "both") lab(E.t("ax_both"), ph ? 12 : 14, ph ? 29 : 30, "left", T.ink, "500", sz);   // which ridge is which, in the empty top-left corner
     needOv = false;
   }
 

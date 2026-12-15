@@ -96,7 +96,7 @@
     var tr = T.origin.map(function (o) { return { label: vi ? o.vi : o.en, n: o.n, share: o.share }; });
     tr.push({ label: E.t("v5_other"), n: T.other.n, share: T.other.share, grey: 1 }, { label: E.t("v5_none"), n: T.none.n, share: T.none.share, grey: 1 });
     var lr = L.loc.map(function (o) { return { label: vi ? o.vi : o.en, n: o.n, share: o.share }; });
-    lr.push({ label: E.t("v5_other"), n: L.other.n, share: L.other.share, grey: 1 });
+    if (L.other.n > 0) lr.push({ label: E.t("v5_other"), n: L.other.n, share: L.other.share, grey: 1 });
     var c1 = V.el("div"), c2 = V.el("div"); wrap.appendChild(c1); wrap.appendChild(c2);
     bars(c1, pw, E.t("v5_tk"), tr, E.pcol("tiki")); bars(c2, pw, E.t("v5_lz"), lr, E.pcol("lazada"));
     if (T.n >= 30 && L.n >= 30 && tr.length > 2 && lr.length > 2) {

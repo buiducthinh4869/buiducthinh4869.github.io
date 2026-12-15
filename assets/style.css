@@ -2079,3 +2079,128 @@ html:not(.js) .tl-lab { display: none; }
 .trade-full { margin: 2rem 0; }
 .trade-full .ta-gbar { margin-bottom: 0.6rem; }
 .trade-full > figcaption { margin-top: 0.4rem; }
+
+/* ---------- E-commerce atlas (ecommerce.html; assets/ecom_*.js; Thinh's spec of 2026-12-15) ---------- */
+/* Atlases menu in two labelled groups (every page with the nav) */
+.nav-menu .nav-gl { margin: 0.55rem 1rem 0.1rem; font-family: var(--sans); font-size: 0.72rem; line-height: 1.3; color: var(--muted); white-space: nowrap; }
+.nav-menu .nav-gl:first-child { margin-top: 0.1rem; }
+.nav-menu .nav-gl ~ .nav-gl { padding-top: 0.5rem; border-top: 1px solid var(--rule); }
+/* hero: a sticky stage over invisible step blocks */
+.ec-hero { position: relative; margin: 1.25rem 0 0; }
+.ec-pin { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; flex-direction: column; z-index: 2; background: var(--paper); padding: 0.75rem 0 0.5rem; }
+.ec-steps { position: relative; z-index: 1; margin-top: -100vh; margin-top: -100svh; pointer-events: none; }
+.ec-step { height: 85vh; }
+.ec-step-x { height: 150vh; }
+.ec-hhead { max-width: 50rem; }
+.ec-stepnav { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0 0 0.45rem; }
+.ec-chip { font: 0.75rem/1.4 var(--sans); color: var(--muted); background: none; border: 1px solid var(--rule); border-radius: 999px; padding: 0.15rem 0.65rem; cursor: pointer; }
+.ec-chip:hover { color: var(--ink); }
+.ec-chip[aria-pressed="true"] { color: var(--paper); background: var(--ink); border-color: var(--ink); }
+.ec-big { font-family: var(--serif); font-weight: 400; font-size: clamp(2.4rem, 6.5vw, 3.8rem); line-height: 1; margin: 0.15rem 0 0.3rem; font-variant-numeric: lining-nums; }
+.ec-head { font-family: var(--serif); font-size: clamp(1.1rem, 2.4vw, 1.45rem); line-height: 1.25; margin: 0 0 0.3rem; }
+.ec-sub { font: 0.8125rem/1.45 var(--sans); color: var(--muted); margin: 0; max-width: 46rem; }
+.ec-ctl { margin: 0.55rem 0 0; font: 0.8125rem/1.4 var(--sans); }
+.ec-ctl[hidden] { display: none; }
+.ec-crow { display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; align-items: center; margin-bottom: 0.4rem; }
+.ec-cchips { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; }
+.ec-cchip { font: inherit; color: var(--muted); background: none; border: 1px solid var(--rule); border-radius: 999px; padding: 0.12rem 0.65rem; cursor: pointer; }
+.ec-cchip[aria-pressed="true"] { color: var(--paper); background: var(--ink); border-color: var(--ink); }
+.ec-cfind { font: inherit; width: 10rem; max-width: 100%; border: 1px solid var(--rule); border-radius: 999px; padding: 0.12rem 0.7rem; background: var(--paper); color: var(--ink); }
+.ec-seg { display: inline-flex; align-items: center; gap: 0.4rem; }
+.ec-seg-l { color: var(--muted); }
+.ec-seg .se-seg button { font: inherit; padding: 0.1rem 0.6rem; }
+.ec-vnwhy { margin: 0; color: var(--muted); font-size: 0.75rem; }
+.ec-stage { position: relative; flex: 1 1 auto; min-height: 200px; margin-top: 0.4rem; }
+.ec-stagebox { position: absolute; inset: 0; touch-action: pan-y; }
+.ec-hero.ec-x .ec-stagebox { cursor: grab; }
+.ec-gl, .ec-ov { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ec-ov { pointer-events: none; }
+.ec-zoom { position: absolute; right: 0.3rem; top: 0.3rem; display: flex; flex-direction: column; gap: 4px; }
+.ec-zoom .se-btn { min-width: 0; width: 2.2rem; height: 2.2rem; padding: 0; font-size: 1.1rem; line-height: 1; background: var(--paper); }
+.ec-hero:not(.ec-x) .ec-zoom { display: none; }
+.ec-lost { position: absolute; left: 0.5rem; bottom: 0.5rem; margin: 0; font: 0.8125rem var(--sans); background: var(--paper); padding: 0.3rem 0.5rem; border: 1px solid var(--rule); }
+.ec-lost[hidden] { display: none; }
+.ec-nogl { font: 0.8125rem/1.45 var(--sans); color: var(--muted); max-width: 40rem; }
+.ec-nogl p { margin: 0 0 0.4rem; }
+.ec-flat { margin-top: 0.6rem; overflow: hidden; }
+.ec-flatcv { display: block; }
+.ec-cardhost { display: none; }
+.ec-src { font: 0.75rem/1.45 var(--sans); color: var(--muted); max-width: 46rem; margin: 0.75rem 0 3rem; }
+.at-tip .ec-ctab { border-collapse: collapse; margin: 0.35rem 0 0.2rem; font-size: 0.75rem; }
+.at-tip .ec-ctab th, .at-tip .ec-ctab td { padding: 0.05rem 0.45rem 0.05rem 0; text-align: right; font-weight: 400; }
+.at-tip .ec-ctab th:first-child, .at-tip .ec-ctab td:first-child { text-align: left; }
+.at-tip .ec-ctab th { color: var(--muted); }
+.ec-hero.ec-failed .ec-stage::after { content: ""; }
+@media (max-width: 599px) {
+  .ec-pin { padding-top: 0.5rem; }
+  .ec-step { height: 75vh; }
+  .ec-cardhost { display: block; font: 0.75rem/1.4 var(--sans); max-height: 34vh; overflow: auto; border-top: 1px solid var(--rule); }
+  .ec-cardhost:empty { display: none; }
+  .ec-cardhost .at-tip-h { margin-top: 0.3rem; }
+  .ec-cfind { width: 8.5rem; }
+}
+/* tabs and the term selector */
+.ec-tabs { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--rule); margin: 1rem 0 1.5rem; }
+.ec-tabs [role="tab"] { font: 1rem/1.3 var(--sans); background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; padding: 0.55rem 1rem 0.5rem 0; margin-right: 1.25rem; color: var(--muted); cursor: pointer; }
+.ec-tabs [role="tab"][aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+.ec-tabpanel[hidden] { display: none; }
+.ec-tsel { position: sticky; top: 0; z-index: 5; background: var(--paper); padding: 0.4rem 0 0.5rem; margin: 0 0 1.5rem; border-bottom: 1px solid var(--rule); font: 0.8125rem/1.4 var(--sans); }
+.ec-tsel-l { display: inline-flex; gap: 0.5rem; align-items: center; color: var(--muted); }
+.ec-tsel-s { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 999px; padding: 0.15rem 0.6rem; max-width: 70vw; }
+.ec-tsel-n { margin: 0.25rem 0 0; color: var(--muted); font-size: 0.75rem; }
+/* figures: failure note, take sentences */
+.ec-fail { display: none; font: 0.8125rem var(--sans); color: var(--muted); }
+.ec-failed .ec-fail { display: block; }
+.ec-take { max-width: var(--measure); margin: 0 0 0.75rem; text-align: justify; hyphens: auto; }
+.ec-take:empty { display: none; }
+.ec-attr { font-family: var(--sans); font-size: 0.75rem; color: var(--muted); }
+/* Seller insights tab (ecom_seller.js, ecom_seller2.js). */
+.ec-fig { margin: 0; }
+.ec-sec .ec-plot { width: 100%; min-width: 0; }
+.ec-sec .ec-plot svg { max-width: 100%; }
+.ec-sec .ec-sub { font-family: var(--sans); font-size: 0.8125rem; color: var(--ink); margin: 0.9rem 0 0.35rem; }
+.ec-empty { font-family: var(--sans); font-size: 0.8125rem; color: var(--muted); }
+.ec-gap { height: 1.1rem; }
+/* S2 small multiples */
+.ec-s2 { display: grid; }
+/* S5 table and S6 side table */
+.ec-tabwrap { margin-top: 1rem; }
+.ec-tab { width: 100%; max-width: 44rem; border-collapse: collapse; font-family: var(--sans); font-size: 0.78rem; line-height: 1.35; color: var(--ink); }
+.ec-tab th, .ec-tab td { text-align: left; padding: 0.28rem 0.4rem 0.28rem 0; border-bottom: 1px solid var(--rule); vertical-align: baseline; }
+.ec-tab td.n { white-space: nowrap; }
+.ec-tab th { font-weight: 500; color: var(--muted); font-size: 0.72rem; vertical-align: bottom; }
+.ec-tab .n { text-align: right; padding-right: 0; padding-left: 0.4rem; font-variant-numeric: tabular-nums; }
+.ec-tab tr.ec-grey td { color: var(--muted); }
+.ec-more { font: inherit; font-family: var(--sans); font-size: 0.78rem; color: var(--ink); background: none; border: 1px solid var(--rule); border-radius: 3px; padding: 0.3rem 0.7rem; margin-top: 0.6rem; cursor: pointer; }
+.ec-more:hover, .ec-more:focus-visible { border-color: var(--ink); }
+.ec-grey-note { font-family: var(--sans); font-size: 0.75rem; color: var(--muted); margin: 0.5rem 0 0; }
+/* S6 curve beside the table */
+.ec-s6 { display: flex; flex-wrap: wrap; gap: 1.25rem 2rem; align-items: flex-start; }
+.ec-s6a { flex: 1 1 20rem; min-width: 0; }
+.ec-s6b { flex: 1 1 13rem; min-width: 0; }
+.ec-s6b .ec-sec .ec-sub { margin-top: 0; }
+@media (max-width: 599px) { .ec-tab { font-size: 0.72rem; } .ec-tab th { font-size: 0.68rem; } }
+
+/* E-commerce atlas, Research notes tab (ecom_research.js). */
+.ec-rsvg { display: block; max-width: 100%; height: auto; font-family: var(--sans); font-size: 12px; overflow: visible; }
+@media (max-width: 599px) { .ec-rsvg { font-size: 11px; } }
+.ec-rsvg text { fill: var(--muted); font-family: var(--sans); }
+.ec-rsvg text.k, .ec-rsvg text.ec-lab, .ec-rsvg text.ec-ref { fill: var(--ink); }
+.ec-rsvg text.halo { paint-order: stroke; stroke: var(--paper); stroke-width: 3px; stroke-linejoin: round; }
+.ec-rsvg text.ec-in { font-size: 11px; }
+.ec-rsvg .ec-meas { visibility: hidden; }
+.ec-rsvg .grid line { stroke: var(--rule); stroke-dasharray: 2 3; }
+.ec-dot { stroke: var(--paper); stroke-width: 1; }
+.ec-hitc { fill: transparent; pointer-events: all; cursor: pointer; }
+.ec-rhit { fill: transparent; pointer-events: all; cursor: pointer; }
+.ec-rhit:hover, .ec-rhit:focus { fill: rgba(35, 39, 43, 0.06); }
+.ec-hitc:focus-visible, .ec-rhit:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.ec-refl { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 4 3; }
+.ec-stem { stroke: #b9b6ab; stroke-width: 1.5; }
+
+/* the paragraph after R1 and the three lines of the daily-panel section */
+.ec-para { max-width: 40rem; margin: 1.1rem 0 0; font-size: 1.02rem; line-height: 1.6; text-align: justify; hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 7 3 3; text-wrap: pretty; }
+.ec-line { max-width: 40rem; margin: 0 0 0.6rem; font-size: 1.05rem; line-height: 1.55; }
+/* home page: the two atlas groups */
+.home-gl { font-family: var(--sans); font-weight: 400; color: var(--muted); margin: 1rem 0 0.25rem; }
+.home-gl + .entries { margin-top: 0; }

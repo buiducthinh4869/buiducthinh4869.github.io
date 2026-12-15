@@ -137,14 +137,16 @@ button:focus-visible {
   background: var(--paper);
   border: 1px solid var(--rule);
 }
-.nav-menu::before { /* keeps hover alive across the gap under the trigger */
+.nav-group::after { /* keeps hover alive across the gap under the trigger; on the group, because the menu clips its own overflow */
   content: "";
+  display: none;
   position: absolute;
-  left: 0;
-  right: 0;
-  top: -0.6rem;
-  height: 0.6rem;
+  left: -1rem;
+  top: 100%;
+  width: max(11rem, 100% + 2rem);
+  height: 0.7rem;
 }
+.nav-group:hover::after { display: block; }
 .nav-group.open .nav-menu { display: block; }
 .site-nav .nav-menu a {
   display: block;
@@ -2085,8 +2087,8 @@ html:not(.js) .tl-lab { display: none; }
 .nav-menu .nav-gl { margin: 0.55rem 1rem 0.1rem; font-family: var(--sans); font-size: 0.72rem; line-height: 1.3; color: var(--muted); white-space: nowrap; }
 .nav-menu .nav-gl:first-child { margin-top: 0.1rem; }
 .nav-menu .nav-gl ~ .nav-gl { padding-top: 0.5rem; border-top: 1px solid var(--rule); }
-/* E-commerce group in the Atlases menu (v2.1): overview, then the four chapters indented with their platform dots.
-   The menu scrolls inside itself when it is taller than the window (phones). */
+/* E-commerce group in the Atlases menu: the overview link, then the four chapters with their platform dots,
+   indented below it on touch and small screens, in a panel beside it where a mouse is present. The menu scrolls inside itself when it is taller than the window (phones). */
 .nav-menu { max-height: calc(100vh - 5.5rem); max-height: calc(100svh - 5.5rem); overflow-y: auto; overscroll-behavior: contain; }
 .site-nav .nav-menu .nav-sub a.nav-ch { padding-left: calc(2.1rem - 2px); font-size: 0.92em; display: flex; align-items: center; gap: 0.45rem; }
 .nav-dot { display: inline-block; flex: 0 0 auto; width: 0.5rem; height: 0.5rem; border-radius: 50%; }
@@ -2094,6 +2096,17 @@ html:not(.js) .tl-lab { display: none; }
 .nav-dot-shopify { background: #0f8a6a; } .nav-dot-etsy { background: #b8860b; } .nav-dot-amazon { background: #2a6fc0; }
 .nav-dot-tiki { background: #b83232; } .nav-dot-lazada { background: #e0608f; }
 .site-nav .nav-menu .nav-sub.is-current > a:first-child[aria-current="true"] { border-left-color: var(--rule); }
+@media (hover: hover) and (min-width: 701px) and (min-height: 480px) {
+  .nav-menu { max-height: none; overflow: visible; }
+  .nav-sub { position: relative; }
+  .site-nav .nav-menu .nav-sub > a { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .nav-sub > a::after { content: ""; width: 0.36em; height: 0.36em; border-right: 1.5px solid currentColor; border-top: 1.5px solid currentColor; transform: rotate(45deg); }
+  .nav-sub:hover > a { color: var(--ink); background: #f1efe8; }
+  .nav-fly { position: absolute; left: 100%; top: calc(-0.45rem - 1px); min-width: 10rem; padding: 0.45rem 0; background: var(--paper); border: 1px solid var(--rule);
+    visibility: hidden; transition: visibility 0s 0.25s; } /* the delay forgives a diagonal move across the next row */
+  .nav-sub:hover .nav-fly, .nav-sub:focus-within .nav-fly { visibility: visible; transition-delay: 0s; }
+  .site-nav .nav-menu .nav-sub a.nav-ch { padding-left: calc(1rem - 2px); font-size: 1em; }
+}
 /* hero, version 2 (2026-12-15): a dark stage with three views chosen by tabs; scrolling only scrolls the page */
 .ec-hero { position: relative; margin: 1.5rem 0 0; }
 .ec-pin { display: flex; flex-direction: column; height: clamp(640px, 94vh, 920px); height: clamp(640px, 94svh, 920px); background: #0b1620; color: #f4f1e8; border-radius: 20px; padding: 1.1rem 1.5rem 0.9rem; box-sizing: border-box; overflow: hidden; }

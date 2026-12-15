@@ -218,14 +218,14 @@
     // the default camera: the floor, the shown rows and the axis fill the frame, with room on the left for the row
     // labels; the target is moved so the box sits in the middle of the free area (three passes)
     S.home = function () {
-      var zs = [], ph = S.w < 600, lab = ph ? 0.02 : 0.2, PT = ph ? 0.8 : 0.42, cp = Math.cos(PT), sp = Math.sin(PT);
+      var zs = [], ph = S.w < 600, lab = ph ? 0.02 : 0.2, PT = ph ? 0.85 : 0.6, YW = ph ? 0 : -0.32, cp = Math.cos(PT), sp = Math.sin(PT);   // tilted and turned a little so the ridges separate
       for (var i = 0; i < MAXR; i++) if (rowAt[i] > 0.5) zs.push(rowZt[i]);
       var z0 = zs.length ? Math.min.apply(null, zs) : -DEPTH, pts = [];
       [-W, W].forEach(function (x) { [z0 - 0.2, S.axisZ + 0.3].forEach(function (z) { [0, HMAX].forEach(function (y) { pts.push([x, y, z]); }); }); });
       fc.aspect = cam.aspect; fc.fov = cam.fov; fc.updateProjectionMatrix();
       var L = -1 + 2 * lab, Rr = 0.97, Tp = 0.9, Bt = -0.84, tx = 0, ty = 0.5, d = 30;
       function bounds(dd) {
-        fc.position.set(tx, ty + dd * sp, dd * cp); fc.lookAt(tx, ty, 0); fc.updateMatrixWorld();
+        fc.position.set(tx + dd * Math.sin(YW) * cp, ty + dd * sp, dd * Math.cos(YW) * cp); fc.lookAt(tx, ty, 0); fc.updateMatrixWorld();
         var b = [9, -9, 9, -9];
         pts.forEach(function (q) { fv.set(q[0], q[1], q[2]).project(fc); b[0] = Math.min(b[0], fv.x); b[1] = Math.max(b[1], fv.x); b[2] = Math.min(b[2], fv.y); b[3] = Math.max(b[3], fv.y); });
         return b;
@@ -241,7 +241,7 @@
         tx -= ((L + Rr) / 2 - (bx[0] + bx[1]) / 2) * wpx;
         ty -= ((Tp + Bt) / 2 - (bx[2] + bx[3]) / 2) * (HMAX + 2) / Math.max(0.01, bx[3] - bx[2]) * 0.5;
       }
-      return { yaw: 0, pitch: PT, dist: d * 1.02, tx: tx, ty: ty, tz: 0 };
+      return { yaw: YW, pitch: PT, dist: d * 1.02, tx: tx, ty: ty, tz: 0 };
     };
     S.fit = function () { return S.home().dist; };
     function place() {

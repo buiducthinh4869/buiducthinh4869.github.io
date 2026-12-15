@@ -126,7 +126,7 @@
       if (step === 3) {
         var id = sub === "a" ? M.hero.tight : M.hero.wide, ti = E.termById[id].i;
         for (var i = 0; i < nT; i++) S.rowAlpha(i, i === ti || i === E.termById[sub === "a" ? M.hero.wide : M.hero.tight].i ? 1 : 0.12);
-        S.to({ yaw: 0, pitch: 0.36, dist: fit * 0.62, tx: S.median(ti) * 0.6, ty: 0.7, tz: S.rowZ(ti) }, (E.reduced() ? 0 : 1400) * ms);
+        S.to({ yaw: -0.2, pitch: 0.5, dist: fit * 0.62, tx: S.median(ti) * 0.6, ty: 0.7, tz: S.rowZ(ti) }, (E.reduced() ? 0 : 1400) * ms);
       } else S.to(cam, 900 * ms);
     } else {
       S.country(E.st.c);

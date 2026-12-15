@@ -1,298 +1,511 @@
-/* E-commerce atlas, chapter "Tiki and Lazada": the three.js scene of the hero "Price drops" (EC.scenes.vn).
-   No renderer or canvas here: the page (ecom_vn_hero.js) or the overview creates the renderer and calls the api.
-   Rows in depth = the 33 search terms (the first at the front); Lazada on the left half-floor, Tiki on the right; price runs
-   left to right on a log axis (US$). Each item is a dot at its original price that moves to its selling price (drop); the
-   stalk height is the sold band (0 none, 1: 1-9, 2: 10-99, 3: 100-999, 4: 1,000+). Dots, ghosts, connectors and stalks are drawn by shaders; the CPU only moves uniforms.
-   data = points.json {axis, n, cols:{plat, slot, ls, lo, sd, band, kind, org}, lanes?} or, in mini mode, mini.json
-   {axis, lazada:{slot, ls, lo, sc, band}, tiki:{...}} with opts.platform. api: {scene, camera, resize(w, h, pr), tick(dt, t),
-   setStep(k, now), setBright(b), pick(x, y), dispose()} plus home(), view(o, ms), fit(plat), project(x, y, z), rowAt(x, y),
-   setFilter(plat, slot), setColour(mode), setHL(plat, slot), count(), item(i), wx(logp, plat), wz(slot). */
+/* E-commerce atlas, chapter "Tiki and Lazada": the three.js scene of the hero (EC.scenes.vn), v2.1.
+   3D price ridges in the Etsy style: rows in depth = the 33 search terms sorted by Tiki median price (cheapest in front),
+   price runs left to right on a log US$ axis (VND ticks in a second row), height = density of items. Near-opaque fills drawn
+   back to front, bright edges (ribbons, so they stay visible at every pixel ratio), drag to turn (the page owns the gestures).
+   Platform: "tiki" | "lazada" | "both" (in Both every row has two thin ridges, Lazada behind Tiki, solid Tiki edge, dashed Lazada edge).
+   Steps 0..4: original prices (ghost ridge), the drop (original -> selling density morph, floor arrows), depth (stacked
+   bands), what sells (third ridge: selling density weighted by units sold), explore (colour by term, depth, seller type, origin).
+   Contract (no renderer here): EC.scenes.vn(THREE, data, {mini, theme, platform}) -> {scene, camera, resize(w, h, pr),
+   tick(dt, t), setStep(k, now), setBright(b), pick(x, y), setTheme(k), bg(), labels(), dispose()} plus the hero's controls
+   (setPlat, setColour, setHL, view, home, project, hit, cell). data = ridges.json (+ terms) or mini.json (platform = opts.platform).
+   x and y of pick/labels are CSS pixels inside the viewport. tick returns true while a new frame is wanted. */
 (function () {
   "use strict";
-  var E = window.EC = window.EC || {};
+  var E = window.EC = window.EC || {}, V = window.VN = window.VN || {};
   E.scenes = E.scenes || {};
-  var DZ = 0.62, WH = 10, G = 1.4, NS = 33, HS = 0.2, FOV = 32;
-  function hex(s) { return [parseInt(s.slice(1, 3), 16) / 255, parseInt(s.slice(3, 5), 16) / 255, parseInt(s.slice(5, 7), 16) / 255]; }
-  // palette per colour mode (6 entries each): 0 platform, 1 discount band, 2 store type (Tiki), 3 origin (Tiki)
-  var PAL = [
-    ["#e0608f", "#b83232", "#6f7d88", "#6f7d88", "#6f7d88", "#6f7d88"],
-    ["#f2e4b8", "#e8b45e", "#d9782f", "#b8281f", "#6f7d88", "#6f7d88"],
-    ["#8f9ca6", "#4db6e8", "#f2c94c", "#46525d", "#46525d", "#46525d"],
-    ["#f2c94c", "#e8604f", "#4db6e8", "#b98ae0", "#7ccf8a", "#46525d"]
-  ];
-  E.VN_PAL = PAL;
-  var GLSL_COL = [
-    "uniform vec3 uPal[24]; uniform float uMode, uFPlat, uFSlot, uHLP, uHLS, uBright, uSolid, uGhost;",
-    "attribute float aPlat, aSlot, aDisc, aBand, aKind, aOrg;",
-    "vec4 itemColour(float alpha0) {",
-    "  float cat = uMode < 0.5 ? (aDisc > 0.5 ? aPlat : 2.0) : uMode < 1.5 ? aBand : uMode < 2.5 ? aKind : aOrg;",
-    "  vec3 c = uPal[int(uMode + 0.5) * 6 + int(cat + 0.5)];",
-    "  float pale = uGhost > 0.5 ? 0.55 : 0.6 * (1.0 - uSolid);",
-    "  c = mix(c, vec3(1.0), pale);",
-    "  float sl = (uFSlot < 0.0 || abs(aSlot - uFSlot) < 0.5) ? 1.0 : 0.1;",
-    "  float hl = (uHLS < 0.0 || (abs(aSlot - uHLS) < 0.5 && abs(aPlat - uHLP) < 0.5)) ? 1.0 : 0.3;",
-    "  return vec4(c, alpha0 * sl * hl * uBright);",
-    "}",
-    "bool hiddenItem() { return uFPlat >= 0.0 && abs(aPlat - uFPlat) > 0.5; }"
-  ].join("\n");
-  var VS_PTS = [
-    "uniform float uDrop, uGrow, uK; attribute float aXo, aXs, aZ, aH; varying vec4 vCol;", GLSL_COL,
-    "void main() {",
-    "  float x = uGhost > 0.5 ? aXo : mix(aXo, aXs, uDrop);",
-    "  vec4 mv = modelViewMatrix * vec4(x, 0.035 + aH * uGrow, aZ, 1.0);",
-    "  gl_Position = projectionMatrix * mv; gl_PointSize = uK / -mv.z;",
-    "  vCol = itemColour(uGhost > 0.5 ? 0.42 * smoothstep(0.0, 0.2, uDrop) : 0.95);",
-    "  if (hiddenItem()) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); }",
-    "}"].join("\n");
-  var FS_PTS = "varying vec4 vCol; void main() { float r = length(gl_PointCoord - 0.5); if (r > 0.5) discard; gl_FragColor = vec4(vCol.rgb, vCol.a * smoothstep(0.5, 0.32, r)); }";
-  var VS_CON = [
-    "uniform float uDrop; attribute float aXo, aXs, aZ, aH, aEnd; varying vec4 vCol;", GLSL_COL,
-    "void main() {",
-    "  float x = aEnd > 0.5 ? mix(aXo, aXs, uDrop) : aXo;",
-    "  gl_Position = projectionMatrix * modelViewMatrix * vec4(x, 0.035 + aH * uGrowC, aZ, 1.0);",
-    "  vCol = itemColour(0.34 * smoothstep(0.0, 0.15, uDrop));",
-    "  if (hiddenItem()) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); }",
-    "}"].join("\n").replace("uniform float uDrop;", "uniform float uDrop, uGrowC;");
-  var VS_STK = [
-    "uniform float uDrop, uGrow; attribute float aXo, aXs, aZ, aH, aEnd; varying vec4 vCol;", GLSL_COL,
-    "void main() {",
-    "  float x = mix(aXo, aXs, uDrop);",
-    "  gl_Position = projectionMatrix * modelViewMatrix * vec4(x, 0.035 + aEnd * aH * uGrow, aZ, 1.0);",
-    "  vCol = itemColour(0.45 * smoothstep(0.0, 0.1, uGrow));",
-    "  if (hiddenItem()) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); }",
-    "}"].join("\n");
-  var FS_LINE = "varying vec4 vCol; void main() { gl_FragColor = vCol; }";
+  E.add({
+    sc_items: "Items", sc_orig: "Median original price", sc_sell: "Median selling price", sc_disc: "Share discounted", sc_depth: "Median discount depth",
+    sc_sold: "Median sold", sc_ss: "Items showing sales", sc_ub: "Units sold below the term median", sc_kw: "Vietnamese search word", sc_few: "not enough items",
+    sc_med: "Fewer than 30 items: medians only", sc_round: "Lazada counts are rounded (for example 1.1K); sales are cumulative.",
+    sc_ess: "Sales are uneven: the sold-weighted curve rests on about {n} items.", sc_none: "no gap", sc_vnd: "VND", sc_axis: "price in US$ (log scale) →",
+    sc_link: "Seller insights for {t} ↓", sc_kd0: "Other seller", sc_kd1: "Official store", sc_kd2: "Trusted store"
+  }, {
+    sc_items: "Sản phẩm", sc_orig: "Giá gốc trung vị", sc_sell: "Giá bán trung vị", sc_disc: "Tỷ lệ giảm giá", sc_depth: "Mức giảm trung vị",
+    sc_sold: "Số đã bán trung vị", sc_ss: "Sản phẩm có hiển thị số đã bán", sc_ub: "Số lượng bán ở giá dưới trung vị của từ khóa", sc_kw: "Từ khóa tiếng Việt", sc_few: "chưa đủ sản phẩm",
+    sc_med: "Dưới 30 sản phẩm: chỉ có trung vị", sc_round: "Số của Lazada được làm tròn (ví dụ 1,1K); số đã bán là tích lũy.",
+    sc_ess: "Doanh số không đều: đường cong theo số đã bán dựa trên khoảng {n} sản phẩm.", sc_none: "không chênh", sc_vnd: "đồng", sc_axis: "giá bằng US$ (thang log) →",
+    sc_link: "Góc nhìn người bán cho {t} ↓", sc_kd0: "Người bán khác", sc_kd1: "Gian hàng chính hãng", sc_kd2: "Gian hàng tin cậy"
+  });
+  var W = 6, H0 = 2.3, REF = 2.2, CAP = 4.3, NR = 33, FOV = 28, LW = 0.03;
   function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
-  function settle(t) { var c1 = 0.9, c3 = c1 + 1, u = t - 1; return 1 + c3 * u * u * u + c1 * u * u; }   // soft settle, about 3% overshoot
-  function hash(i) { return ((Math.imul(i + 1, 2654435761) >>> 0) / 4294967296); }
+  function cl(x, a, b) { return Math.max(a, Math.min(b, x)); }
+  var mctx = null;
+  function tw(text, size, wt) {   // text width in CSS px (cached canvas)
+    if (!mctx) mctx = document.createElement("canvas").getContext("2d");
+    mctx.font = (wt || "") + " " + size + "px 'Be Vietnam Pro', system-ui, sans-serif";
+    return mctx.measureText(text).width;
+  }
 
   E.scenes.vn = function (THREE, data, opts) {
     opts = opts || {};
-    var mini = !!opts.mini, pf = opts.platform === "tiki" ? 1 : 0;
-    var ax = data.axis, LO = ax.lo, SP = ax.hi - ax.lo;
-    // ---- items (columns)
-    var P = { n: 0, plat: [], slot: [], ls: [], lo: [], sd: [], h: [], band: [], kind: [], org: [] }, c, i;
-    if (mini) {
-      c = data[opts.platform === "tiki" ? "tiki" : "lazada"];
-      for (i = 0; i < c.n; i++) {
-        P.plat.push(pf); P.slot.push(c.slot[i]); P.ls.push(c.ls[i]); P.lo.push(c.lo[i] == null ? c.ls[i] : c.lo[i]);
-        P.sd.push(c.sc[i]); P.h.push(c.sc[i]); P.band.push(c.band[i]); P.kind.push(3); P.org.push(5);
+    THREE.ColorManagement.enabled = false;
+    var mini = !!opts.mini, theme = opts.dark ? "dark" : (opts.theme || (E.theme ? E.theme() : "light")), TH = V.TH;
+    var G = data.grid, NG = G.n, G0 = G.lo, G1 = G.lo + G.step * (NG - 1), order = data.order, terms = data.terms || [], rate = data.vnd_per_usd || 25800;
+    var XS = new Float32Array(NG), i, j, k;
+    for (i = 0; i < NG; i++) XS[i] = (G0 + G.step * i - G0) / (G1 - G0) * 2 * W - W;
+    function X(lp) { return (lp - G0) / (G1 - G0) * 2 * W - W; }
+    function Y(v) { return CAP * Math.tanh(v / CAP); }
+    var HS = H0 / REF;
+    var rank = {}; order.forEach(function (s, r) { rank[s] = r; });
+    var PLS = mini ? [opts.platform === "lazada" ? "lazada" : "tiki"] : ["lazada", "tiki"];
+
+    // ---------------------------------------------------------------- scene, state
+    var scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(FOV, 1.6, 0.1, 300);
+    var vw = 600, vh = 400, bright = 1, step = 0, mode = "term", plat = mini ? PLS[0] : "both", hl = null, hov = null, lifted = null;
+    var st = { morph: 0, solid: 0, ghost: 0, split: 0, wt: 0, arrow: 0, med: 0, yaw: -0.58, pitch: 0.5, dist: 34, tx: 0, ty: 0.6, tz: 0 };
+    var moved = false, dirty = true, tws = [], t0 = null, lastT = 0, sp = 0.5, still = false;
+    function to(o, ms, delay, fn) {
+      for (var key in o) {
+        tws = tws.filter(function (x) { return x.k !== key; });
+        if (!ms || E.reduced()) { st[key] = o[key]; continue; }
+        tws.push({ k: key, a: st[key], b: o[key], t: -(delay || 0) / 1000, d: ms / 1000, f: fn || ease });
       }
-    } else {
-      c = data.cols;
-      for (i = 0; i < data.n; i++) {
-        P.plat.push(c.plat[i]); P.slot.push(c.slot[i]); P.ls.push(c.ls[i]); P.lo.push(c.lo[i] == null ? c.ls[i] : c.lo[i]);
-        P.sd.push(c.sd[i]); P.h.push(c.sd[i]); P.band.push(c.band[i]);
-        P.kind.push(c.kind[i] == null ? 3 : c.kind[i]); P.org.push(c.org[i] == null ? 5 : c.org[i]);
-      }
+      dirty = true;
     }
-    P.n = P.plat.length;
-    function wx(lp, pl) { return (mini ? 0 : pl ? G / 2 : -(G / 2 + WH)) + (lp - LO) / SP * WH; }
-    function wz(s) { return -s * DZ; }
-    var disc = [];
-    for (i = 0; i < P.n; i++) disc.push(P.lo[i] > P.ls[i] + 1e-9 ? 1 : 0);
 
-    var scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(FOV, 1.6, 0.1, 200);
-    scene.background = new THREE.Color(0x0b1620);
-    var W = 600, H = 400, PR = 1;
-    var U = {
-      uPal: { value: [] }, uMode: { value: 0 }, uFPlat: { value: -1 }, uFSlot: { value: -1 }, uHLP: { value: -1 }, uHLS: { value: -1 },
-      uBright: { value: 1 }, uSolid: { value: 0 }, uGhost: { value: 0 }, uDrop: { value: 0 }, uGrow: { value: 0 }, uK: { value: 8 }, uGrowC: { value: 0 }
-    };
-    PAL.forEach(function (row) { row.forEach(function (h) { var v = hex(h); U.uPal.value.push(new THREE.Vector3(v[0], v[1], v[2])); }); });
-    var st = { drop: 0, solid: 0, grow: 0, line: 0, yaw: -0.16, pitch: 0.7, dist: 30, tx: 0, ty: 0.3, tz: -9, bright: 1 };
-
-    // ---- geometry: per item attributes, shared by dots, ghosts, connectors, stalks
-    function attrs(idx, per, withEnd) {
-      var m = idx.length * per, g = new THREE.BufferGeometry(), a = {}, k, j, q;
-      ["position", "aXo", "aXs", "aZ", "aH", "aPlat", "aSlot", "aDisc", "aBand", "aKind", "aOrg", "aEnd"].forEach(function (nm) { a[nm] = new Float32Array(nm === "position" ? m * 3 : m); });
-      for (k = 0; k < idx.length; k++) {
-        i = idx[k];
-        var jit = (hash(i) - 0.5) * DZ * 0.78, xo = wx(P.lo[i], P.plat[i]), xs = wx(P.ls[i], P.plat[i]);
-        for (j = 0; j < per; j++) {
-          q = k * per + j;
-          a.aXo[q] = xo; a.aXs[q] = xs; a.aZ[q] = wz(P.slot[i]) + jit; a.aH[q] = P.h[i] * HS; a.aPlat[q] = P.plat[i]; a.aSlot[q] = P.slot[i];
-          a.aDisc[q] = disc[i]; a.aBand[q] = P.band[i]; a.aKind[q] = P.kind[i]; a.aOrg[q] = P.org[i]; a.aEnd[q] = per === 2 ? j : 1;
+    // ---------------------------------------------------------------- cells
+    function dec(l, m) {   // {q} or {m, q} -> Float32Array density
+      var s = atob(l.q), d = new Float32Array(s.length), mm = l.m || m;
+      for (var a = 0; a < s.length; a++) d[a] = s.charCodeAt(a) / 255 * mm;
+      return d;
+    }
+    var cells = [], byKey = {};
+    var cols = {};
+    function palette(th) { return cols[th] || (cols[th] = V.termCols(th, NR)); }
+    PLS.forEach(function (p) {
+      data.plat[p].cells.forEach(function (c, slot) {
+        var o = { p: p, slot: slot, c: c, r: rank[slot], z: 0, zT: 0, a: 0, aT: 0, hs: 0.6, hsT: 0.6, lift: 0, liftT: 0, full: c.st === "full", med: c.st !== "few" && c.p50 != null };
+        if (o.full) {
+          o.dO = dec(c.o), o.dS = dec(c.s), o.dW = c.w ? dec(c.w) : null;
+          o.stack = {};
+          ["bd", "kd", "og"].forEach(function (key) { if (c[key]) o.stack[key] = c[key].map(function (l) { return dec(l, c.s.m); }); });
         }
-      }
-      for (var nm in a) g.setAttribute(nm, new THREE.BufferAttribute(a[nm], nm === "position" ? 3 : 1));
-      if (!withEnd) g.deleteAttribute("aEnd");
-      return g;
-    }
-    function mat(vs, fs, extra) {
-      var u = {}, k; for (k in U) u[k] = U[k];
-      return new THREE.ShaderMaterial({ uniforms: u, vertexShader: vs, fragmentShader: fs, transparent: true, depthWrite: false });
-    }
-    var all = [], dIdx = [], sIdx = [];
-    for (i = 0; i < P.n; i++) { all.push(i); if (disc[i]) dIdx.push(i); if (!mini && P.h[i] > 0) sIdx.push(i); }
-    var mDots = mat(VS_PTS, FS_PTS), mGhost = mat(VS_PTS, FS_PTS);
-    mGhost.uniforms = Object.assign({}, U, { uGhost: { value: 1 } });
-    var dots = new THREE.Points(attrs(all, 1, false), mDots), ghosts = new THREE.Points(attrs(dIdx, 1, false), mGhost);
-    dots.frustumCulled = ghosts.frustumCulled = false;
-    var mCon = mat(VS_CON, FS_LINE), cons = new THREE.LineSegments(attrs(dIdx, 2, true), mCon);
-    cons.frustumCulled = false;
-    var stalks = null;
-    if (!mini) { stalks = new THREE.LineSegments(attrs(sIdx, 2, true), mat(VS_STK, FS_LINE)); stalks.frustumCulled = false; }
-    scene.add(ghosts); scene.add(cons); if (stalks) scene.add(stalks); scene.add(dots);
-    dots.renderOrder = 3; ghosts.renderOrder = 2; cons.renderOrder = 2;
-
-    // ---- floors, row lines, decade lines
-    var floorGroup = new THREE.Group(); scene.add(floorGroup);
-    var halves = mini ? [pf] : [0, 1];
-    halves.forEach(function (pl) {
-      var x0 = wx(LO, pl), x1 = wx(LO + SP, pl), z0 = wz(0) + DZ * 0.6, z1 = wz(NS - 1) - DZ * 0.6;
-      var m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z0 - z1), new THREE.MeshBasicMaterial({ color: pl ? 0x1a1a22 : 0x191b27 }));
-      m.rotation.x = -Math.PI / 2; m.position.set((x0 + x1) / 2, -0.002, (z0 + z1) / 2); floorGroup.add(m);
-      var v = [], k, lp;
-      for (k = 0; k < NS; k++) { v.push(x0, 0, wz(k), x1, 0, wz(k)); }
-      var g1 = new THREE.BufferGeometry(); g1.setAttribute("position", new THREE.Float32BufferAttribute(v, 3));
-      floorGroup.add(new THREE.LineSegments(g1, new THREE.LineBasicMaterial({ color: 0x24384a, transparent: true, opacity: 0.55 })));
-      v = [];
-      for (lp = Math.ceil(LO); lp <= LO + SP; lp++) v.push(wx(lp, pl), 0, z0, wx(lp, pl), 0, z1);
-      var g2 = new THREE.BufferGeometry(); g2.setAttribute("position", new THREE.Float32BufferAttribute(v, 3));
-      floorGroup.add(new THREE.LineSegments(g2, new THREE.LineBasicMaterial({ color: 0x3a5368, transparent: true, opacity: 0.7 })));
-      var e = new THREE.BufferGeometry(); e.setAttribute("position", new THREE.Float32BufferAttribute([x0, 0.004, z0, x1, 0.004, z0], 3));
-      floorGroup.add(new THREE.Line(e, new THREE.LineBasicMaterial({ color: pl ? 0xb83232 : 0xe0608f })));
+        o.hKey = ""; o.hold = null;
+        cells.push(o); byKey[p + slot] = o;
+      });
     });
 
-    // ---- floor line: median price of the best-selling tenth per search term (ribbon, drawn slot by slot)
-    var ribbons = [];
-    if (!mini && data.lanes) {
-      [0, 1].forEach(function (pl) {
-        var rows = data.lanes[pl ? "tiki" : "lazada"], pos = [], idx = [], nv = 0, prev = null, w = 0.06;
-        rows.forEach(function (r) {
-          if (r.top_med == null) { prev = null; return; }
-          var x = wx(Math.log10(r.top_med), pl), z = wz(r.slot);
-          if (prev) { pos.push(prev[0] - w, 0.012, prev[1], prev[0] + w, 0.012, prev[1], x - w, 0.012, z, x + w, 0.012, z); idx.push(nv, nv + 1, nv + 2, nv + 1, nv + 3, nv + 2); nv += 4; }
-          prev = [x, z];
-        });
-        var g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
-        var mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xf4f1e8, transparent: true, opacity: 0.95, side: THREE.DoubleSide, depthWrite: false }));
-        mesh.renderOrder = 1; mesh.frustumCulled = false; g.setDrawRange(0, 0); scene.add(mesh); ribbons.push({ g: g, n: idx.length });
-      });
+    var root = new THREE.Group(); scene.add(root);
+    var geos = [], mats = [];
+    function mat(m) { mats.push(m); return m; }
+    var stripIdx = []; for (i = 0; i < NG - 1; i++) stripIdx.push(2 * i, 2 * i + 1, 2 * i + 2, 2 * i + 1, 2 * i + 3, 2 * i + 2);
+    function stripGeo(layers) {
+      var g = new THREE.BufferGeometry(), idx = [];
+      for (var q = 0; q < layers; q++) stripIdx.forEach(function (v) { idx.push(v + q * NG * 2); });
+      g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(layers * NG * 6), 3)); g.setIndex(idx); geos.push(g); return g;
+    }
+    function ribGeo(dash) {
+      var g = new THREE.BufferGeometry(), idx = [];
+      for (var a = 0; a < NG - 1; a++) if (!dash || a % 6 < 4) idx.push(2 * a, 2 * a + 1, 2 * a + 2, 2 * a + 1, 2 * a + 3, 2 * a + 2);
+      g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(NG * 6), 3)); g.setIndex(idx); geos.push(g); return g;
+    }
+    function setStrip(g, layer, lo, hi, z) {   // layer strip between curves lo and hi (arrays or null = floor)
+      var a = g.attributes.position.array, o = layer * NG * 6;
+      for (var q = 0; q < NG; q++) { a[o + 6 * q] = XS[q]; a[o + 6 * q + 1] = lo ? lo[q] : 0; a[o + 6 * q + 2] = z; a[o + 6 * q + 3] = XS[q]; a[o + 6 * q + 4] = hi[q]; a[o + 6 * q + 5] = z; }
+      g.attributes.position.needsUpdate = true;
+    }
+    function setRib(g, ys, z, w) {
+      var a = g.attributes.position.array;
+      for (var q = 0; q < NG; q++) {
+        var q0 = q ? q - 1 : 0, q1 = q < NG - 1 ? q + 1 : q, dx = XS[q1] - XS[q0], dy = ys[q1] - ys[q0], l = Math.hypot(dx, dy) || 1, nx = -dy / l * w / 2, ny = dx / l * w / 2;
+        a[6 * q] = XS[q] + nx; a[6 * q + 1] = ys[q] + ny; a[6 * q + 2] = z; a[6 * q + 3] = XS[q] - nx; a[6 * q + 4] = ys[q] - ny; a[6 * q + 5] = z;
+      }
+      g.attributes.position.needsUpdate = true;
+    }
+    function fillMat() { return mat(new THREE.MeshBasicMaterial({ color: 0x888888, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false })); }
+    function ribMat() { return mat(new THREE.MeshBasicMaterial({ color: 0x888888, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false })); }
+    cells.forEach(function (o) {
+      var g = new THREE.Group(); o.g = g; root.add(g);
+      if (!o.full) {
+        if (o.med) {
+          var cg = new THREE.CircleGeometry(0.09, 20); cg.rotateX(-Math.PI / 2); geos.push(cg);
+          o.dot = new THREE.Mesh(cg, ribMat()); o.dot.renderOrder = 4; o.dot.material.depthTest = false; g.add(o.dot);
+        }
+        return;
+      }
+      o.fill = new THREE.Mesh(stripGeo(1), fillMat()); o.fill.renderOrder = 1;
+      o.line = new THREE.Mesh(ribGeo(o.p === "lazada" && !mini), ribMat()); o.line.renderOrder = 3;
+      o.ghost = new THREE.Mesh(ribGeo(false), ribMat()); o.ghost.renderOrder = 2;
+      o.ghost.visible = false;
+      o.base = new THREE.Mesh(ribGeo(false), ribMat()); o.base.renderOrder = 0; o.base.frustumCulled = false; o.zero = new Float32Array(NG);
+      g.add(o.base); g.add(o.fill); g.add(o.line); g.add(o.ghost);
+      o.fill.frustumCulled = o.line.frustumCulled = o.ghost.frustumCulled = false;
+    });
+    // optional layers, created when first needed: stacked bands (stk), sold-weighted ridge (wf, wl)
+    function layersFor(o, kind) {   // kind: "bd" | "kd" | "og"
+      var n = o.stack[kind] ? o.stack[kind].length : 0;
+      if (!n) return;
+      if (o.stk && o.stkN === n) return;
+      if (o.stk) { o.g.remove(o.stk); o.stk.geometry.dispose(); o.stk.material.dispose(); }
+      var g = stripGeo(n); g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(n * NG * 6), 3));
+      var m = mat(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }));
+      o.stk = new THREE.Mesh(g, m); o.stk.renderOrder = 1; o.stk.frustumCulled = false; o.stkN = n; o.stkKey = ""; o.g.add(o.stk);
+    }
+    function wLayers(o) {
+      if (o.wf || !o.dW) return;
+      o.wf = new THREE.Mesh(stripGeo(1), fillMat()); o.wf.renderOrder = 1; o.wf.frustumCulled = false;
+      o.wl = new THREE.Mesh(ribGeo(o.p === "lazada" && !mini), ribMat()); o.wl.renderOrder = 3; o.wl.frustumCulled = false;
+      o.mt = new THREE.Mesh(ribGeo(false), ribMat()); o.mt.renderOrder = 3; o.mt.frustumCulled = false;
+      o.g.add(o.wf); o.g.add(o.wl); o.g.add(o.mt);
     }
 
-    // ---- camera
+    // ---------------------------------------------------------------- floor, axis, arrows
+    var floor = new THREE.Group(); root.add(floor);
+    var fMat = mat(new THREE.MeshBasicMaterial({ color: 0x000000 })), rMat = mat(new THREE.LineBasicMaterial({ color: 0x000000 })), aMat = mat(new THREE.LineBasicMaterial({ color: 0x000000 }));
+    var fMesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), fMat); fMesh.rotation.x = -Math.PI / 2; fMesh.renderOrder = -2; floor.add(fMesh); geos.push(fMesh.geometry);
+    var gridL = new THREE.LineSegments(new THREE.BufferGeometry(), rMat), axL = new THREE.LineSegments(new THREE.BufferGeometry(), aMat); gridL.renderOrder = -1; axL.renderOrder = -1;
+    floor.add(gridL); floor.add(axL);
+    var ext = { z0: -8, z1: 8 }, extT = { z0: -8, z1: 8 };
+    var DECS = [-1, 0, 1, 2, 3];
+    var VND = [1e4, 1e5, 1e6, 1e7];
+    var floorKey = "";
+    function buildFloor() {
+      var fk = ext.z0.toFixed(3) + "|" + ext.z1.toFixed(3); if (fk === floorKey) return; floorKey = fk;
+      var z0 = ext.z0 - 0.7, z1 = ext.z1 + 0.9, v = [], ax = [];
+      fMesh.scale.set(2 * W + 0.8, z1 - z0, 1); fMesh.position.set(0, -0.012, (z0 + z1) / 2);
+      DECS.forEach(function (d) { if (d >= G0 && d <= G1) { var x = X(d); v.push(x, 0, z0, x, 0, z1); } });
+      VND.forEach(function (d) { var lp = Math.log10(d / rate), x = X(lp); if (lp >= G0 && lp <= G1) ax.push(x, 0, z1 + 0.62, x, 0, z1 + 0.78); });
+      DECS.forEach(function (d) { if (d >= G0 && d <= G1) { var x = X(d); ax.push(x, 0, z1, x, 0, z1 + 0.16); } });
+      ax.push(-W, 0, z1, W, 0, z1, -W, 0, z0, -W, 0, z1, W, 0, z0, W, 0, z1, -W, 0, z0, W, 0, z0);
+      gridL.geometry.dispose(); gridL.geometry = new THREE.BufferGeometry();
+      gridL.geometry.setAttribute("position", new THREE.Float32BufferAttribute(v, 3));
+      axL.geometry.dispose(); axL.geometry = new THREE.BufferGeometry(); axL.geometry.setAttribute("position", new THREE.Float32BufferAttribute(ax, 3));
+      S.axisZ = z1;
+    }
+    var arrowG = new THREE.BufferGeometry(), arrowM = mat(new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, side: THREE.DoubleSide, depthTest: false, depthWrite: false }));
+    var arrowMesh = new THREE.Mesh(arrowG, arrowM); arrowMesh.renderOrder = 6; arrowMesh.frustumCulled = false;
+    root.add(arrowMesh);
+    function buildArrows() {
+      var p = [], hw = 0.045;
+      cells.forEach(function (o) {
+        if (!o.med || o.aT < 0.5 || !(o.c.o50 > 0) || Math.abs(Math.log10(o.c.p50 / o.c.o50)) < 0.004) return;
+        var x0 = X(Math.log10(o.c.o50)), x1 = X(Math.log10(o.c.p50)), z = o.zT + 0.13, d = x1 >= x0 ? 1 : -1, hl_ = Math.min(0.17, Math.abs(x1 - x0) * 0.6), y = 0.02;
+        p.push(x0, y, z - hw / 2, x0, y, z + hw / 2, x1 - d * hl_, y, z - hw / 2, x0, y, z + hw / 2, x1 - d * hl_, y, z + hw / 2, x1 - d * hl_, y, z - hw / 2,
+          x1, y, z, x1 - d * hl_, y, z - 0.1, x1 - d * hl_, y, z + 0.1);
+      });
+      arrowG.setAttribute("position", new THREE.Float32BufferAttribute(p, 3));
+    }
+
+    // ---------------------------------------------------------------- layout: rows, platforms, alpha
+    function target(keep) {
+      var both = plat === "both", n = order.length;
+      sp = mini ? 0.42 : both ? 0.5 : 0.42;
+      var dl = both ? 0.2 : 0, h = both ? 0.7 : 1, z0 = 1e9, z1 = -1e9;
+      cells.forEach(function (o) {
+        var show = plat === "both" || plat === o.p;
+        if (mode === "kind" || mode === "org") show = show && (o.p === "tiki" || plat === "both" || mini);
+        o.zT = ((n - 1) / 2 - o.r) * sp - (both && o.p === "lazada" ? dl : 0);
+        o.hsT = h; o.aT = show ? 1 : 0;
+        if (hl != null && o.slot !== hl) o.aT = show ? 0.3 : 0;
+        o.liftT = (lifted != null && o.slot === lifted && show) ? 0.16 : 0;
+        if (show) { z0 = Math.min(z0, o.zT); z1 = Math.max(z1, o.zT); }
+      });
+      if (z0 > z1) { z0 = -8; z1 = 8; }
+      extT.z0 = z0; extT.z1 = z1;
+      if (!S._init || E.reduced()) { cells.forEach(function (o) { o.z = o.zT; o.a = o.aT; o.hs = o.hsT; o.lift = o.liftT; }); ext.z0 = z0; ext.z1 = z1; S._init = true; }
+      if (!keep) buildArrows();
+      dirty = true;
+    }
+
+    // ---------------------------------------------------------------- colours
+    var tc = {}, cs = {};
+    function C3(hex) { return new THREE.Color(hex); }
+    function stackCols(o) {
+      var T = TH[theme], arr = mode === "kind" ? T.kind : mode === "org" ? T.org : T.ramp;
+      return arr.map(C3);
+    }
+    function lineW() { return plat === "both" ? 0.022 : LW; }
+
+    // ---------------------------------------------------------------- per-frame update
+    function profile(arr, scl) { var a = new Float32Array(NG); for (var q = 0; q < NG; q++) a[q] = Y(arr[q] * HS * scl); return a; }
+    function updateCell(o, now) {
+      var vis = o.a > 0.01;
+      o.g.visible = vis; if (!vis) return;
+      o.g.position.set(0, o.lift, 0);
+      var T = TH[theme], pal = palette(theme)[o.r], z = o.z, br = (0.35 + 0.65 * bright), A = o.a * br, hs = o.hs;
+      if (o.base) o.base.visible = plat !== "both" || o.p === "tiki";
+      var neutral = (mode === "kind" || mode === "org") && o.p === "lazada";
+      if (neutral) A *= 0.4;   // Lazada has no seller type or origin: context only, faded
+      var lc = neutral ? C3(T.axis) : C3(pal.line);
+      if (!o.full) {
+        if (o.dot) { o.dot.position.set(X(Math.log10(step === 0 && st.morph < 0.5 ? (o.c.o50 || o.c.p50) : o.c.p50)), 0.02, z + 0.1); o.dot.material.color.copy(lc); o.dot.material.opacity = A; }
+        return;
+      }
+      var key = hs.toFixed(3) + "|" + st.morph.toFixed(3) + "|" + z.toFixed(3);
+      var morph = st.morph, fillO = st.solid, split = st.split, both = plat === "both";
+      var top;
+      if (o.hKey !== key) {
+        top = new Float32Array(NG);
+        for (var q = 0; q < NG; q++) top[q] = Y((o.dO[q] + (o.dS[q] - o.dO[q]) * morph) * HS * hs);
+        o.top = top; o.hKey = key;
+        setStrip(o.fill.geometry, 0, null, top, z);
+        setRib(o.line.geometry, top, z + 0.012, lineW());
+        o.oTop = o.oTop && o.oHs === hs ? o.oTop : profile(o.dO, hs); o.oHs = hs;
+        setRib(o.ghost.geometry, o.oTop, z + 0.006, lineW() * 0.7);
+        o.sTop = o.sTop && o.sHs === hs ? o.sTop : profile(o.dS, hs); o.sHs = hs;
+        setRib(o.base.geometry, o.zero, z + 0.002, 0.014); o.zset = z;
+      }
+      o.base.material.color.copy(C3(T.rule)); o.base.material.opacity = A * 0.9;
+      var tint = fillO;
+      // fill: pale (original prices) -> full (selling prices); crossfade to the stacked bands when split > 0
+      var fcol = neutral ? C3(T.axis) : C3(V.mix(pal.pale, pal.fill, tint));
+      if (neutral) fcol = C3(V.mix(T.bg, T.axis, 0.2 + 0.2 * tint));
+      o.fill.material.color.copy(fcol);
+      o.fill.material.opacity = 0.96 * A * (1 - split);
+      o.fill.material.depthWrite = o.fill.material.opacity > 0.7;
+      o.fill.visible = o.fill.material.opacity > 0.01;
+      o.line.material.color.copy(lc); o.line.material.opacity = (0.55 + 0.45 * (1 - split * 0.4)) * A;
+      o.ghost.visible = st.ghost > 0.01;
+      o.ghost.material.color.copy(lc); o.ghost.material.opacity = 0.5 * st.ghost * A;
+      // stacked bands (depth, seller type, origin)
+      if (split > 0.01 || o.stk && o.stk.visible) {
+        var kind = mode === "kind" ? "kd" : mode === "org" ? "og" : "bd";
+        if (!o.stack[kind]) kind = "bd";
+        layersFor(o, kind);
+        if (o.stk) {
+          var sk = kind + "|" + hs.toFixed(3) + "|" + z.toFixed(3) + "|" + theme + "|" + mode;
+          if (o.stkKey !== sk) {
+            var L = o.stack[kind], n = L.length, cum = new Float32Array(NG), lo = null, pc = stackCols(o), col = o.stk.geometry.attributes.color.array, ps = o.stk.geometry.attributes.position;
+            for (var l = 0; l < n; l++) {
+              for (q = 0; q < NG; q++) cum[q] += L[l][q];
+              var hi = profile(cum, hs); setStrip(o.stk.geometry, l, lo, hi, z); lo = hi;
+              var cc = pc[Math.min(l, pc.length - 1)], b0 = l * NG * 6;
+              if (neutral) cc = C3(T.axis);
+              for (q = 0; q < NG * 2; q++) { col[b0 + 3 * q] = cc.r; col[b0 + 3 * q + 1] = cc.g; col[b0 + 3 * q + 2] = cc.b; }
+            }
+            o.stk.geometry.attributes.color.needsUpdate = true; o.stkKey = sk;
+          }
+          o.stk.material.opacity = 0.97 * A * split; o.stk.visible = o.stk.material.opacity > 0.01;
+          o.stk.material.depthWrite = o.stk.material.opacity > 0.7;
+        }
+      } else if (o.stk) o.stk.visible = false;
+      // sold-weighted ridge and the median tick
+      if (st.wt > 0.01 || o.wf && o.wf.visible) {
+        wLayers(o);
+        if (o.wf) {
+          var wk = hs.toFixed(3) + "|" + z.toFixed(3);
+          if (o.wKey !== wk) {
+            var wtop = profile(o.dW, hs); setStrip(o.wf.geometry, 0, null, wtop, z + 0.02); setRib(o.wl.geometry, wtop, z + 0.03, lineW());
+            var mx = X(Math.log10(o.c.p50)), gi = cl((Math.log10(o.c.p50) - G0) / G.step, 0, NG - 1), g0 = Math.floor(gi), mh = o.sTop[g0] + (o.sTop[Math.min(NG - 1, g0 + 1)] - o.sTop[g0]) * (gi - g0);
+            var ma = o.mt.geometry.attributes.position.array, mw = 0.016;
+            ma.set([mx - mw, 0.01, z + 0.04, mx + mw, 0.01, z + 0.04, mx - mw, Math.max(0.2, mh * 1.15), z + 0.04, mx + mw, Math.max(0.2, mh * 1.15), z + 0.04, 0, 0, 0, 0, 0, 0]);
+            o.mt.geometry.setIndex([0, 1, 2, 1, 3, 2]); o.mt.geometry.attributes.position.needsUpdate = true; o.wKey = wk;
+          }
+          o.wf.material.color.copy(neutral ? C3(T.axis) : C3(pal.w)); o.wf.material.opacity = 0.93 * A * st.wt; o.wf.material.depthWrite = o.wf.material.opacity > 0.7;
+          o.wl.material.color.copy(neutral ? C3(T.axis) : C3(theme === "dark" ? V.mix(pal.w, "#ffffff", 0.45) : V.mix(pal.w, "#000000", 0.2)));
+          o.wl.material.opacity = A * st.wt; o.mt.material.color.copy(C3(T.ink)); o.mt.material.opacity = 0.7 * A * st.wt;
+          o.wf.visible = o.wl.visible = o.mt.visible = st.wt > 0.01;
+        }
+      }
+    }
+    var S = {};
+    function apply(now) {
+      if (Math.abs(ext.z0 - extT.z0) > 1e-3 || Math.abs(ext.z1 - extT.z1) > 1e-3) { ext.z0 = extT.z0; ext.z1 = extT.z1; }
+      var T = TH[theme];
+      buildFloor();
+      fMat.color.set(T.floor); rMat.color.set(T.rule); aMat.color.set(T.axis);
+      arrowM.color.set(T.ink); arrowM.opacity = st.arrow * bright;
+      scene.background = C3(T.bg);
+      cells.forEach(function (o) { updateCell(o, now); });
+      place();
+    }
+
+    // ---------------------------------------------------------------- camera
     function place() {
       var cp = Math.cos(st.pitch);
       camera.position.set(st.tx + st.dist * Math.sin(st.yaw) * cp, st.ty + st.dist * Math.sin(st.pitch), st.tz + st.dist * Math.cos(st.yaw) * cp);
       camera.lookAt(st.tx, st.ty, st.tz); camera.updateMatrixWorld(true);
     }
+    var fc = new THREE.PerspectiveCamera(FOV, 1.6, 0.1, 300), fv = new THREE.Vector3();
+    function home() {   // the floor, the rows shown and the axis fill the frame, with room for the row labels on the left
+      var ph = vw < 600, YW = ph ? -0.3 : (mini ? -0.38 : -0.58), PT = ph ? 0.62 : (mini ? 0.62 : 0.5), cp = Math.cos(PT), sp_ = Math.sin(PT);
+      var z0 = extT.z0 - 0.8, z1 = extT.z1 + 1.9, hh = plat === "both" ? 2.6 : 3.4, pts = [];
+      [-W - (mini ? 0.3 : 0.5), W + 0.4].forEach(function (x) { [z0, z1].forEach(function (z) { pts.push([x, 0, z]); }); [z0].forEach(function (z) { pts.push([x, hh, z]); }); pts.push([x, hh * 0.8, extT.z1 + 0.2]); });
+      fc.aspect = vw / vh; fc.fov = FOV; fc.updateProjectionMatrix();
+      var L = -1 + 2 * (mini ? 0.03 : ph ? 0.03 : 0.15), Rr = 0.97, Tp = 0.92, Bt = -0.86, tx = 0, ty = 0.5, d = 30;
+      function bounds(dd) {
+        fc.position.set(tx + dd * Math.sin(YW) * cp, ty + dd * sp_, dd * Math.cos(YW) * cp); fc.lookAt(tx, ty, 0); fc.updateMatrixWorld();
+        var b = [9, -9, 9, -9];
+        pts.forEach(function (q) { fv.set(q[0], q[1], q[2]).project(fc); b[0] = Math.min(b[0], fv.x); b[1] = Math.max(b[1], fv.x); b[2] = Math.min(b[2], fv.y); b[3] = Math.max(b[3], fv.y); });
+        return b;
+      }
+      for (var pass = 0; pass < 4; pass++) {
+        var lo = 3, hi = 200;
+        for (var kk = 0; kk < 26; kk++) { var m = (lo + hi) / 2, bb = bounds(m); if ((bb[1] - bb[0]) <= (Rr - L) && (bb[3] - bb[2]) <= (Tp - Bt)) hi = m; else lo = m; }
+        d = hi;
+        var bx = bounds(d), wpx = (2 * W) / Math.max(0.01, bx[1] - bx[0]);
+        tx -= ((L + Rr) / 2 - (bx[0] + bx[1]) / 2) * wpx;
+        ty -= ((Tp + Bt) / 2 - (bx[2] + bx[3]) / 2) * (hh + 4) / Math.max(0.01, bx[3] - bx[2]) * 0.5;
+      }
+      return { yaw: YW, pitch: PT, dist: d * 1.02, tx: tx, ty: ty, tz: 0 };
+    }
     var vv = new THREE.Vector3();
-    function project(x, y, z) { vv.set(x, y, z).project(camera); return [(vv.x * 0.5 + 0.5) * W, (-vv.y * 0.5 + 0.5) * H, vv.z]; }
-    function corners(plat) {
-      var xl = plat === 1 ? G / 2 : -(G / 2 + WH), xr = plat === 0 ? -G / 2 : G / 2 + WH, z0 = wz(0) + 1.1, z1 = wz(NS - 1) - 0.3, pad = mini ? 0 : plat === 1 ? 0.6 : (E.phone && E.phone() ? 1.2 : 3.4);
-      if (mini) { xl = 0; xr = WH; pad = 0.3; }
-      return [[xl - pad, 0, z0], [xr + 0.3, 0, z0], [xl - pad, 0, z1], [xr + 0.3, 0, z1], [xl, 1.0, z1]];
-    }
-    function fit(plat) {   // camera state that frames the floor (plat: undefined = both halves)
-      var cs = corners(plat), cx = (cs[0][0] + cs[1][0]) / 2, saved = JSON.parse(JSON.stringify(st));
-      st.tx = cx; st.ty = 0.2; st.tz = (cs[0][2] + cs[2][2]) / 2 - 0.9;
-      var lo = 4, hi = 120, k, ok;
-      for (k = 0; k < 16; k++) {
-        st.dist = (lo + hi) / 2; place(); ok = true;
-        cs.forEach(function (p) { var q = project(p[0], p[1], p[2]); if (q[0] < 6 || q[0] > W - 6 || q[1] < 14 || q[1] > H - 22) ok = false; });
-        if (ok) hi = st.dist; else lo = st.dist;
-      }
-      var out = { yaw: st.yaw, pitch: st.pitch, dist: hi * 1.01, tx: st.tx, ty: st.ty, tz: st.tz };
-      Object.assign(st, saved); place(); return out;
-    }
-    function home(plat) { return fit(plat); }
+    function project(x, y, z) { vv.set(x, y, z).project(camera); return [(vv.x + 1) / 2 * vw, (1 - vv.y) / 2 * vh, vv.z]; }
 
-    // ---- tweens
-    var tw = [];
-    function to(props, ms, delay, fn) {
-      for (var k in props) {
-        (function (k) {
-          tw = tw.filter(function (t) { return t.k !== k; });
-          if (!ms && !delay) { st[k] = props[k]; return; }
-          tw.push({ k: k, a: st[k], b: props[k], t: -(delay || 0) / 1000, d: Math.max(0.001, ms / 1000), f: fn || ease });
-        })(k);
-      }
+    // ---------------------------------------------------------------- labels (HTML overlay): collision pass
+    function usdTxt(lp) { var v = Math.pow(10, lp); return E.usd(v, v < 1 ? 1 : 0); }
+    function vndTxt(v) {
+      if (E.vi()) return (v >= 1e6 ? E.nf(v / 1e6, 0) + " triệu" : E.nf(v / 1e3, 0) + " nghìn") + " ₫";
+      return v >= 1e6 ? E.nf(v / 1e6, 0) + "m ₫" : E.nf(v / 1e3, 0) + "k ₫";
     }
-    var step = 0, dirty = true, loopT = 0;
-    function sync() {
-      U.uDrop.value = st.drop; U.uSolid.value = st.solid; U.uGrow.value = st.grow; U.uGrowC.value = st.grow; U.uBright.value = st.bright;
-      [mDots, mGhost, mCon, stalks && stalks.material].forEach(function (m) {
-        if (!m) return; var u = m.uniforms;
-        u.uDrop = U.uDrop; u.uSolid = U.uSolid; u.uGrow = U.uGrow; u.uBright = U.uBright;
+    function rowLabel(s) { var t = terms[s]; return t ? (E.vi() ? t[1] : t[0]) : String(s); }
+    function labels() {
+      var out = [], ph = vw < 600, sz = ph ? 10 : 11, z1 = S.axisZ || 8, use = [];
+      DECS.forEach(function (d, idx) {
+        if (d < G0 || d > G1) return; if (ph && idx % 2 && !mini) return; if (mini && (d < 0 || d > 2)) return;
+        var p = project(X(d), 0, z1 + 0.18); out.push({ x: p[0], y: p[1] + 11, text: usdTxt(d), cls: "tick", a: "center", s: sz }); });
+      if (!mini && !ph) VND.forEach(function (d) {
+        var lp = Math.log10(d / rate); if (lp < G0 || lp > G1) return;
+        var p = project(X(lp), 0, z1 + 0.8); out.push({ x: p[0], y: p[1] + 10, text: vndTxt(d), cls: "vnd", a: "center", s: 10 }); });
+      // row labels at the left end of the rows, kept apart by a collision pass (hovered and selected rows first, then the ends)
+      var rows = [], ax = X(G0) - 0.22, lastR = order.length - 1, front = plat === "lazada" ? "lazada" : "tiki";
+      order.forEach(function (s, r) {
+        var o = byKey[front + s] || byKey[PLS[0] + s]; if (!o || o.a < 0.5) return;
+        var p = project(ax, 0.05 + o.lift, o.z), on = s === hl || (hov && s === hov.slot);
+        rows.push({ s: s, r: r, x: p[0], y: p[1], pri: on ? 0 : r === 0 || r === lastR ? 1 : 2 + r });
       });
-      ribbons.forEach(function (r) { var segs = r.n / 6; r.g.setDrawRange(0, Math.round(st.line * segs) * 6); });
-      place();
+      rows.sort(function (a, b) { return a.pri - b.pri; });
+      var boxes = [], gap = ph ? 12 : 13, maxN = mini ? 2 : 99;
+      rows.forEach(function (q) {
+        if (use.length >= maxN) return;
+        var txt = rowLabel(q.s); if (ph && txt.length > 14) txt = txt.slice(0, 13) + "…";
+        var w = tw(txt, sz, q.s === hl ? "600" : ""), bx = { x0: q.x - w - 14, x1: q.x + 2, y0: q.y - gap / 2, y1: q.y + gap / 2 };
+        if (mini ? false : (bx.x0 < 2)) return;
+        for (var u = 0; u < boxes.length; u++) { var c = boxes[u]; if (bx.x0 < c.x1 && bx.x1 > c.x0 && bx.y0 < c.y1 && bx.y1 > c.y0) return; }
+        boxes.push(bx); use.push(q);
+        var pal = palette(theme)[q.r];
+        out.push({ x: q.x, y: q.y, text: txt, cls: "row" + (q.s === hl || (hov && q.s === hov.slot) ? " on" : ""), a: "right", s: sz, c: pal.line, slot: q.s, rank: q.r });
+      });
+      S.rowLabels = use.map(function (q) { return q.s; });
+      // "-N%" at the head of each floor arrow (step 2), biggest drops first, same collision pass
+      if (st.arrow > 0.5) {
+        out.forEach(function (l) { if (l.cls !== "row" && l.cls.indexOf("row") !== 0) { var w0 = tw(l.text, l.s); boxes.push({ x0: l.x - w0 / 2, x1: l.x + w0 / 2, y0: l.y - 7, y1: l.y + 7 }); } });
+        var ar = cells.filter(function (o) { return o.med && o.a > 0.5 && o.c.o50 > 0 && 1 - o.c.p50 / o.c.o50 >= 0.005; });
+        ar.sort(function (a, b) { return a.c.p50 / a.c.o50 - b.c.p50 / b.c.o50; });
+        var nA = 0, mxA = mini ? 2 : ph ? 6 : 14;
+        ar.forEach(function (o) {
+          if (nA >= mxA) return;
+          var x1 = X(Math.log10(o.c.p50)), p = project(x1, 0.02, o.z + 0.13), txt = "−" + E.pct(1 - o.c.p50 / o.c.o50), s2 = ph ? 10 : 10.5, w = tw(txt, s2, "500");
+          var bx = { x0: p[0] - w - 5, x1: p[0] - 3, y0: p[1] - 6, y1: p[1] + 6 };
+          if (bx.x0 < 2 || bx.y0 < 2 || bx.y1 > vh - 2) return;
+          for (var u = 0; u < boxes.length; u++) { var c = boxes[u]; if (bx.x0 < c.x1 && bx.x1 > c.x0 && bx.y0 < c.y1 && bx.y1 > c.y0) return; }
+          boxes.push(bx); nA++;
+          out.push({ x: p[0] - 4, y: p[1], text: txt, cls: "drop", a: "right", s: s2, slot: o.slot, plat: o.p });
+        });
+      }
+      return out;
     }
+
+    // ---------------------------------------------------------------- hit test and hover card
+    function inPoly(x, y, p) {
+      var c = false;
+      for (var a = 0, b = p.length - 1; a < p.length; b = a++) if (((p[a][1] > y) !== (p[b][1] > y)) && (x < (p[b][0] - p[a][0]) * (y - p[a][1]) / (p[b][1] - p[a][1]) + p[a][0])) c = !c;
+      return c;
+    }
+    function hit(px, py) {
+      var list = cells.filter(function (o) { return o.a > 0.5 && (o.full || o.med); }).sort(function (a, b) { return b.z - a.z; });
+      for (var a = 0; a < list.length; a++) {
+        var o = list[a], poly = [], top = o.top;
+        if (!o.full) { var q0 = project(X(Math.log10(o.c.p50)), 0.1, o.z); if (Math.hypot(q0[0] - px, q0[1] - py) < 14) return o; continue; }
+        for (var q = 0; q < NG; q += 4) poly.push(project(XS[q], Math.max(0.05, top[q]) + o.lift, o.z));
+        for (var q2 = NG - 1; q2 >= 0; q2 -= 8) poly.push(project(XS[q2], 0, o.z + 0.1));
+        if (inPoly(px, py, poly)) return o;
+      }
+      return null;
+    }
+    function priceTxt(x) { return E.vi() ? E.usd(x, x < 10 ? 2 : 0) + " (" + vndTxt(x * rate) + ")" : E.usd(x, x < 10 ? 2 : 0); }
+    function card(o) {
+      var c = o.c, t = terms[o.slot] || ["", ""], rows = [];
+      if (!E.vi()) rows.push([E.t("sc_kw"), t[1]]);
+      rows.push([E.t("sc_items"), E.int(c.n)]);
+      if (c.st === "few") { rows.push(E.t("sc_few")); return { title: E.pname(o.p) + " · " + (E.vi() ? t[1] : t[0]), rows: rows, colour: palette(theme)[o.r].line }; }
+      rows.push([E.t("sc_orig"), priceTxt(c.o50)], [E.t("sc_sell"), priceTxt(c.p50)]);
+      if (c.st === "median") rows.push(E.t("sc_med"));
+      else {
+        var d = 1 - c.p50 / c.o50;
+        rows.push([E.t("sc_disc"), E.pct(c.dc)], [E.t("sc_depth"), c.dp != null ? E.pct(c.dp) : "–"], [E.t("sc_sold"), c.sl != null ? E.int(c.sl) : "–"], [E.t("sc_ss"), E.pct(c.ss)]);
+        if (step === 3 && c.ub != null) rows.push([E.t("sc_ub"), E.pct(c.ub)]);
+        if (c.ess != null && c.ess < 5 && step === 3) rows.push(E.t("sc_ess", { n: Math.max(1, Math.round(c.ess)) }));
+        if (o.p === "lazada") rows.push(E.t("sc_round"));
+      }
+      return { title: E.pname(o.p) + " · " + (E.vi() ? t[1] : t[0]), rows: rows, colour: E.pcol(o.p, theme), plat: o.p, slot: o.slot };
+    }
+    function pickAt(px, py) { var o = hit(px, py); if (!o) return null; var r = card(o); r.plat = o.p; r.slot = o.slot; return r; }
+
+    // ---------------------------------------------------------------- loop
     function tick(dt, t) {
       var need = dirty; dirty = false;
-      if (mini) {   // small loop: hold at the original price, drop, hold, back
-        var p = (t || 0) % 7;
-        var v = p < 1 ? 0 : p < 2.4 ? settle((p - 1) / 1.4) : p < 5 ? 1 : p < 6.2 ? 1 - ease((p - 5) / 1.2) : 0;
-        st.drop = v; st.solid = Math.min(1, Math.max(0, v)); sync(); return true;
+      if (t0 == null) t0 = t || 0;
+      if (mini) {   // loop: hold at the original prices, morph to the selling prices, hold, back (reduced motion: the end state)
+        if (E.reduced()) { if (still) return false; still = true; st.morph = 1; st.solid = 1; st.ghost = 1; st.arrow = 1; target(); apply(); return true; }
+        var el = ((t || 0) - t0) % 8, m = el < 1.2 ? 0 : el < 2.6 ? ease((el - 1.2) / 1.4) : el < 5.6 ? 1 : el < 7 ? 1 - ease((el - 5.6) / 1.4) : 0;
+        if (el - lastT < 1 / 30 && el >= lastT && !need) return false;
+        lastT = el; st.morph = m; st.solid = m; st.ghost = m > 0.02 ? 1 : 0; st.arrow = m; apply(); return true;
       }
-      if (tw.length) {
+      if (tws.length) {
         need = true;
-        tw.forEach(function (x) { x.t += dt; if (x.t <= 0) return; var u = Math.min(1, x.t / x.d); st[x.k] = x.a + (x.b - x.a) * x.f(u); if (u >= 1) { st[x.k] = x.b; x.done = true; } });
-        tw = tw.filter(function (x) { return !x.done; });
+        tws.forEach(function (x) { x.t += dt; if (x.t <= 0) return; var u = Math.min(1, x.t / x.d); st[x.k] = x.a + (x.b - x.a) * x.f(u); if (u >= 1) { st[x.k] = x.b; x.done = true; } });
+        tws = tws.filter(function (x) { return !x.done; });
       }
-      if (need) sync();
+      var kk = E.reduced() ? 1 : 1 - Math.exp(-dt * 9);
+      cells.forEach(function (o) {
+        var d1 = o.zT - o.z, d2 = o.aT - o.a, d3 = o.hsT - o.hs, d4 = o.liftT - o.lift;
+        if (Math.abs(d1) > 1e-3 || Math.abs(d2) > 1e-3 || Math.abs(d3) > 1e-3 || Math.abs(d4) > 1e-3) { o.z += d1 * kk; o.a += d2 * kk; o.hs += d3 * kk; o.lift += d4 * kk; need = true; }
+        else { o.z = o.zT; o.a = o.aT; o.hs = o.hsT; o.lift = o.liftT; }
+      });
+      if (Math.abs(ext.z0 - extT.z0) > 1e-3 || Math.abs(ext.z1 - extT.z1) > 1e-3) { ext.z0 += (extT.z0 - ext.z0) * kk; ext.z1 += (extT.z1 - ext.z1) * kk; need = true; }
+      if (need) apply(t);
       return need;
     }
-    function setStep(k, now) {   // k = 0..4: original prices, the drop, depth, what sells, explore
-      step = k; var ms = now ? 0 : 1;
-      var cam = {};
-      U.uMode.value = k >= 2 ? (U.uMode.value > 0.5 ? U.uMode.value : 1) : 0;
-      if (k === 0) { to({ drop: 0, solid: 0, grow: 0, line: 0 }, 500 * ms); }
-      if (k === 1) { to({ grow: 0, line: 0 }, 400 * ms); to({ solid: 1 }, 900 * ms); to({ drop: 1 }, 1300 * ms, 250 * ms, settle); }
-      if (k === 2) { to({ drop: 1, solid: 1, grow: 0, line: 0 }, 500 * ms); }
-      if (k === 3) { to({ drop: 1, solid: 1 }, 300 * ms); to({ grow: 1 }, 1200 * ms, 150 * ms); to({ line: 1 }, 1600 * ms, 900 * ms); }
-      if (k === 4) { to({ drop: 1, solid: 1, grow: 1, line: 1 }, 400 * ms); }
-      dirty = true; sync();
+
+    // ---------------------------------------------------------------- steps and controls (hero)
+    function setStep(k, now) {
+      step = k | 0; var ms = now ? 0 : 1;
+      var morphMs = 1200 * ms, ghostA = step >= 1 ? 1 : 0;
+      if (step === 0) to({ morph: 0, solid: 0, ghost: 0, split: 0, wt: 0, arrow: 0, med: 0 }, 500 * ms);
+      if (step === 1) { to({ split: 0, wt: 0, ghost: 1 }, 400 * ms); to({ morph: 1, solid: 1 }, morphMs, 150 * ms); to({ arrow: 1 }, 600 * ms, 900 * ms); }
+      if (step === 2) { to({ morph: 1, solid: 1, ghost: 1, wt: 0, arrow: 0 }, 400 * ms); to({ split: 1 }, 800 * ms, 150 * ms); }
+      if (step === 3) { to({ morph: 1, solid: 1, ghost: 0, split: 0, arrow: 0 }, 400 * ms); to({ wt: 1 }, 900 * ms, 200 * ms); }
+      if (step === 4) { to({ morph: 1, solid: 1, ghost: 0, wt: 0, arrow: 0 }, 400 * ms); to({ split: mode === "term" ? 0 : 1 }, 500 * ms); }
+      target(); dirty = true; if (now) apply();
     }
-    function view(o, ms) { to(o, ms || 0, 0); dirty = true; if (!ms) sync(); }
-    function setColour(mode) { U.uMode.value = mode; dirty = true; sync(); }
-    function setFilter(pl, slot) { U.uFPlat.value = pl == null ? -1 : pl; U.uFSlot.value = slot == null ? -1 : slot; dirty = true; sync(); }
-    function setHL(pl, slot) { U.uHLP.value = pl == null ? -1 : pl; U.uHLS.value = slot == null ? -1 : slot; dirty = true; sync(); }
-    function visible(k) { return (U.uFPlat.value < 0 || U.uFPlat.value === P.plat[k]) && (U.uFSlot.value < 0 || U.uFSlot.value === P.slot[k]); }
-    function pick(px, py) {
-      var best = -1, bd = 1e9, rad = Math.max(8, U.uK.value / 2 + 4), k, x, q, d, e = st.drop, seen = [];
-      for (k = 0; k < P.n; k++) {
-        if (!visible(k)) continue;
-        x = wx(P.lo[k] + (P.ls[k] - P.lo[k]) * e, P.plat[k]);
-        q = project(x, 0.035 + P.h[k] * HS * st.grow, wz(P.slot[k]));
-        if (q[2] > 1) continue;
-        d = Math.hypot(q[0] - px, q[1] - py);
-        if (d < rad && d < bd) { bd = d; best = k; }
-      }
-      return best < 0 ? null : item(best);
+    function setPlat(p, ms) { plat = p; target(); if (!moved && !mini) S.fitView && S.fitView(ms == null ? 600 : ms); dirty = true; }
+    function setColour(m) {
+      mode = m;
+      if (step === 4) to({ split: m === "term" ? 0 : 1 }, 500);
+      if ((m === "kind" || m === "org") && plat === "lazada") plat = "tiki";
+      cells.forEach(function (o) { o.stkKey = ""; }); target(); dirty = true;
     }
-    function item(k) { return { i: k, plat: P.plat[k], slot: P.slot[k], ls: P.ls[k], lo: P.lo[k], sd: P.sd[k], band: P.band[k], kind: P.kind[k], org: P.org[k], disc: !!disc[k] }; }
-    var ray = new THREE.Raycaster(), v2 = new THREE.Vector2();
-    function rowAt(px, py) {
-      v2.set(px / W * 2 - 1, -(py / H) * 2 + 1); ray.setFromCamera(v2, camera);
-      var o = ray.ray.origin, d = ray.ray.direction; if (d.y >= -1e-6) return null;
-      var t = -o.y / d.y, x = o.x + d.x * t, z = o.z + d.z * t, s = Math.round(-z / DZ);
-      if (s < 0 || s >= NS) return null;
-      var pl = x < 0 ? 0 : 1, a = wx(LO, pl), b = wx(LO + SP, pl);
-      return { slot: s, plat: x >= a - 0.2 && x <= b + 0.2 ? pl : null, x: x };
+    function setHL(s) { hl = s; target(); dirty = true; }
+    function setHover(s, p) { hov = s == null ? null : { slot: s, plat: p }; lifted = s; target(true); dirty = true; }
+    function view(o, ms) {
+      moved = true;
+      if (!ms || E.reduced()) { for (var key in o) st[key] = o[key]; place(); dirty = true; return; }
+      to(o, ms);
     }
-    function resize(w, h, pr) {
-      W = Math.max(60, w); H = Math.max(60, h); PR = pr || 1; camera.aspect = W / H; camera.updateProjectionMatrix();
-      var sz = mini ? 0.2 : (W < 600 ? 0.17 : 0.15);
-      U.uK.value = sz * (H * PR) / (2 * Math.tan(FOV * Math.PI / 360));
-      if (mini) { st.yaw = 0; st.pitch = 0.85; }
-      var f = fit(mini ? undefined : (U.uFPlat.value >= 0 ? U.uFPlat.value : undefined));
-      Object.assign(st, f);
-      dirty = true; sync();
+    function setTheme(k) { theme = TH[k] ? k : "light"; cells.forEach(function (o) { o.stkKey = ""; }); dirty = true; apply(); }
+    function resize(w, h) {
+      vw = Math.max(60, w); vh = Math.max(60, h); camera.aspect = vw / vh; camera.updateProjectionMatrix();
+      target();
+      var hm = home(); S.homeCam = hm;
+      if (!moved) { for (var key in hm) st[key] = hm[key]; }
+      dirty = true; apply();
     }
-    function dispose() {
-      scene.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
-    }
+    S.fitView = function (ms) { var hm = home(); S.homeCam = hm; moved = false; to(hm, ms || 0); };
+    function dispose() { geos.forEach(function (g) { g.dispose(); }); mats.forEach(function (m) { m.dispose(); }); cells.forEach(function (o) { if (o.stk) { o.stk.geometry.dispose(); o.stk.material.dispose(); } }); scene.clear(); }
+    function cellOf(p, s) { return byKey[p + s] || null; }
     var api = {
-      scene: scene, camera: camera, resize: resize, tick: tick, setStep: setStep, setBright: function (b) { st.bright = Math.max(0, Math.min(1, b)); dirty = true; sync(); },
-      pick: pick, dispose: dispose, home: home, fit: fit, view: view, project: project, rowAt: rowAt, setFilter: setFilter, setColour: setColour,
-      setHL: setHL, item: item, wx: wx, wz: wz, state: st, P: P, n: P.n, visible: visible, dirty: function () { dirty = true; },
-      get step() { return step; }, get mode() { return U.uMode.value; }, get filter() { return [U.uFPlat.value, U.uFSlot.value]; },
-      rows: NS, DZ: DZ, WH: WH, G: G, axis: ax
+      scene: scene, camera: camera, resize: resize, tick: tick, setStep: setStep, setBright: function (b) { bright = cl(+b, 0, 1); dirty = true; apply(); },
+      pick: pickAt, setTheme: setTheme, bg: function () { return TH[theme].bg; }, labels: labels, dispose: dispose,
+      setPlat: setPlat, setColour: setColour, setHL: setHL, setHover: setHover, view: view, home: function () { return home(); }, project: project, hit: hit, cell: cellOf,
+      state: st, order: order, cardOf: function (p, s) { var o = byKey[p + s]; return o ? card(o) : null; }, X: X, dirty: function () { dirty = true; },
+      get step() { return step; }, get plat() { return plat; }, get mode() { return mode; }, get theme() { return theme; }, get hl() { return hl; }, get rowsShown() { return S.rowLabels || []; },
+      fit: function (ms) { S.fitView(ms); }, midpoint: function () { return extT; }
     };
-    if (mini) { st.drop = 0; sync(); }
-    return api;
+    Object.defineProperties(S, Object.getOwnPropertyDescriptors(api));   // keep the getters live
+    target(); ext.z0 = extT.z0; ext.z1 = extT.z1; resize(vw, vh);
+    if (mini) { st.morph = 0; st.solid = 0; st.ghost = 0; st.arrow = 0; apply(); }
+    else setStep(0, true);
+    return S;
   };
 })();

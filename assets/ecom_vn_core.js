@@ -41,17 +41,17 @@
   // price (US$) -> "US$12 (310 nghìn ₫)" on the VI page
   V.priceBoth = function (usd, rate) { return E.vi() ? V.usdS(usd) + " (" + V.vndS(usd * rate) + ")" : V.usdS(usd); };
   V.median = function (a) { if (!a.length) return null; var s = a.slice().sort(function (x, y) { return x - y; }), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
-  // lane statistics from the hero's points: {n, bands[5], ls[], sd[]}
+  // lane statistics from the hero's points: {n, bands[5], ls[]}
   var lanes = null;
   V.lane = function (pts, pl, slot) {
     if (!lanes) {
       lanes = [{}, {}]; var c = pts.cols, i;
       for (i = 0; i < pts.n; i++) {
-        var L = lanes[c.plat[i]][c.slot[i]] || (lanes[c.plat[i]][c.slot[i]] = { n: 0, bands: [0, 0, 0, 0, 0], ls: [], sd: [] });
-        L.n++; L.bands[c.band[i]]++; L.ls.push(c.ls[i]); if (c.sd[i] > 0) L.sd.push(c.sd[i]);
+        var L = lanes[c.plat[i]][c.slot[i]] || (lanes[c.plat[i]][c.slot[i]] = { n: 0, bands: [0, 0, 0, 0, 0], ls: [] });
+        L.n++; L.bands[c.band[i]]++; L.ls.push(c.ls[i]);
       }
     }
-    return lanes[pl][slot] || { n: 0, bands: [0, 0, 0, 0, 0], ls: [], sd: [] };
+    return lanes[pl][slot] || { n: 0, bands: [0, 0, 0, 0, 0], ls: [] };
   };
   V.EDGES = [0.1, 0.3, 1, 3, 10, 30, 100, 300, 1000, 3000, 10000];
   V.priceBand = function (usd) { var b = 0; for (var k = 0; k < V.EDGES.length - 1; k++) if (usd >= V.EDGES[k]) b = k; return b; };

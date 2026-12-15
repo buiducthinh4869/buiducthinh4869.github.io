@@ -15,7 +15,7 @@
     cap_amazon: "Common search, standard goods", cap_lazada: "Common search, standard goods, Vietnam", cap_tiki: "Common search, Vietnam, a high-price flag",
     items_label: "items priced on the five platforms in this atlas",
     h_shopify: "of Shopify stores ship only to their own country; {vn} stores ship to Vietnam.",
-    h_etsy: "is the median spread on Etsy over {k} search terms: within a term, the 90th-percentile price over the 10th.",
+    h_etsy: "is the median spread on Etsy over the atlas's {k} shared search terms, on-topic listings only (the Etsy chapter, with its own term list, gives its own figure): within a term, the 90th-percentile price over the 10th.",
     h_amazon: "is the median ratio of the landed cost in Vietnam (price, shipping and Amazon's import-fee estimate) to the US price.",
     h_lazada: "of Lazada items in these searches show a lower price next to a crossed-out reference price.",
     h_tiki: "of Tiki items in these searches show a lower price next to a crossed-out reference price.",
@@ -28,7 +28,7 @@
     spread_lab: "spread", axis: "price per item, US$", show: "Show", m_spread: "Spread", m_disc: "Discounts", play: "Play", stop: "Stop",
     zin: "Zoom in", zout: "Zoom out", reset: "Reset view", noref: "no reference price", few_cell: "not enough items",
     c_items: "Items", c_p10: "10th percentile", c_p50: "Median", c_p90: "90th percentile", c_spread: "Spread (p90 / p10)",
-    c_disc: "Share discounted", c_depth: "Median discount", c_on: "On topic", c_words: "What this platform returns: {w}",
+    c_disc: "Share discounted", c_depth: "Median discount", c_on: "On topic",
     c_median_only: "Median only (10 to 29 items)", c_click: "Click to open the chapter", why_few: "fewer than 3 platforms with 30 items",
     key_pts: "one dot = one item", key_curve: "price curve", key_bar: "10th to 90th percentile", key_dot: "median",
     key_disc: "fill = share discounted (darker = more); Etsy grey: no reference price", stage_label: "Five platforms, one search term"
@@ -38,7 +38,7 @@
     cap_amazon: "Tìm kiếm chung, hàng tiêu chuẩn", cap_lazada: "Tìm kiếm chung, hàng tiêu chuẩn, Việt Nam", cap_tiki: "Tìm kiếm chung, Việt Nam, có cờ giá cao",
     items_label: "sản phẩm có giá trên năm nền tảng trong bản đồ này",
     h_shopify: "cửa hàng Shopify chỉ giao trong nước mình; {vn} cửa hàng giao tới Việt Nam.",
-    h_etsy: "là độ phân tán trung vị trên Etsy qua {k} từ khóa: trong một từ khóa, giá ở phân vị 90 so với phân vị 10.",
+    h_etsy: "là độ phân tán trung vị trên Etsy qua {k} từ khóa chung của atlas, chỉ tính tin đăng đúng chủ đề (chương Etsy dùng danh sách từ khóa riêng nên có con số riêng): trong một từ khóa, giá ở phân vị 90 so với phân vị 10.",
     h_amazon: "là tỷ số trung vị giữa giá về tới Việt Nam (giá, phí vận chuyển và ước tính thuế nhập khẩu của Amazon) và giá ở Mỹ.",
     h_lazada: "sản phẩm Lazada trong các tìm kiếm này có giá thấp hơn bên cạnh một giá tham chiếu bị gạch.",
     h_tiki: "sản phẩm Tiki trong các tìm kiếm này có giá thấp hơn bên cạnh một giá tham chiếu bị gạch.",
@@ -51,7 +51,7 @@
     spread_lab: "độ phân tán", axis: "giá mỗi sản phẩm, US$", show: "Hiển thị", m_spread: "Độ phân tán", m_disc: "Giảm giá", play: "Chạy", stop: "Dừng",
     zin: "Phóng to", zout: "Thu nhỏ", reset: "Đặt lại góc nhìn", noref: "không có giá tham chiếu", few_cell: "chưa đủ sản phẩm",
     c_items: "Sản phẩm", c_p10: "Phân vị 10", c_p50: "Trung vị", c_p90: "Phân vị 90", c_spread: "Độ phân tán (p90 / p10)",
-    c_disc: "Tỷ lệ giảm giá", c_depth: "Mức giảm trung vị", c_on: "Đúng chủ đề", c_words: "Nền tảng này trả về: {w}",
+    c_disc: "Tỷ lệ giảm giá", c_depth: "Mức giảm trung vị", c_on: "Đúng chủ đề",
     c_median_only: "Chỉ có trung vị (10 đến 29 sản phẩm)", c_click: "Bấm để mở chương", why_few: "dưới 3 nền tảng có 30 sản phẩm",
     key_pts: "một chấm = một sản phẩm", key_curve: "đường cong giá", key_bar: "phân vị 10 tới 90", key_dot: "trung vị",
     key_disc: "màu nền = tỷ lệ giảm giá (đậm hơn = nhiều hơn); Etsy màu xám: không có giá tham chiếu", stage_label: "Năm nền tảng, một từ khóa"
@@ -336,7 +336,6 @@
       if (p.k === "etsy") rows.push([E.t("c_disc"), E.t("noref")]);
       else if (c.disc_share != null) { rows.push([E.t("c_disc"), E.pct(c.disc_share)]); if (c.depth_p50 != null) rows.push([E.t("c_depth"), E.pct(c.depth_p50)]); }
       if (c.on_share != null) rows.push([E.t("c_on"), E.pct(c.on_share)]);
-      if (c.words && c.words.length) rows.push(E.t("c_words", { w: c.words.map(function (w) { return w[0]; }).join(", ") }));
       rows.push(E.t("c_click"));
     }
     E.card(x, y, E.pname(p.k), rows, p.col);

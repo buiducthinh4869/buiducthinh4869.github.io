@@ -2,9 +2,9 @@
    No renderer or canvas here: the page (ecom_vn_hero.js) or the overview creates the renderer and calls the api.
    Rows in depth = the 33 search terms (the first at the front); Lazada on the left half-floor, Tiki on the right; price runs
    left to right on a log axis (US$). Each item is a dot at its original price that moves to its selling price (drop); the
-   stalk height is log10(sold + 1). Dots, ghosts, connectors and stalks are drawn by shaders; the CPU only moves uniforms.
+   stalk height is the sold band (0 none, 1: 1-9, 2: 10-99, 3: 100-999, 4: 1,000+). Dots, ghosts, connectors and stalks are drawn by shaders; the CPU only moves uniforms.
    data = points.json {axis, n, cols:{plat, slot, ls, lo, sd, band, kind, org}, lanes?} or, in mini mode, mini.json
-   {axis, lazada:{slot, ls, lo, lh, band}, tiki:{...}} with opts.platform. api: {scene, camera, resize(w, h, pr), tick(dt, t),
+   {axis, lazada:{slot, ls, lo, sc, band}, tiki:{...}} with opts.platform. api: {scene, camera, resize(w, h, pr), tick(dt, t),
    setStep(k, now), setBright(b), pick(x, y), dispose()} plus home(), view(o, ms), fit(plat), project(x, y, z), rowAt(x, y),
    setFilter(plat, slot), setColour(mode), setHL(plat, slot), count(), item(i), wx(logp, plat), wz(slot). */
 (function () {
@@ -76,13 +76,13 @@
       c = data[opts.platform === "tiki" ? "tiki" : "lazada"];
       for (i = 0; i < c.n; i++) {
         P.plat.push(pf); P.slot.push(c.slot[i]); P.ls.push(c.ls[i]); P.lo.push(c.lo[i] == null ? c.ls[i] : c.lo[i]);
-        P.sd.push(Math.round(Math.pow(10, c.lh[i]) - 1)); P.h.push(c.lh[i]); P.band.push(c.band[i]); P.kind.push(3); P.org.push(5);
+        P.sd.push(c.sc[i]); P.h.push(c.sc[i]); P.band.push(c.band[i]); P.kind.push(3); P.org.push(5);
       }
     } else {
       c = data.cols;
       for (i = 0; i < data.n; i++) {
         P.plat.push(c.plat[i]); P.slot.push(c.slot[i]); P.ls.push(c.ls[i]); P.lo.push(c.lo[i] == null ? c.ls[i] : c.lo[i]);
-        P.sd.push(c.sd[i]); P.h.push(Math.log10(c.sd[i] + 1)); P.band.push(c.band[i]);
+        P.sd.push(c.sd[i]); P.h.push(c.sd[i]); P.band.push(c.band[i]);
         P.kind.push(c.kind[i] == null ? 3 : c.kind[i]); P.org.push(c.org[i] == null ? 5 : c.org[i]);
       }
     }

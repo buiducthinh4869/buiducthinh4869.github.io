@@ -108,7 +108,8 @@
       var tf = Math.tan(FOV * RAD / 2), asp = Math.max(0.3, st.w / st.h), sz = Math.max(s.w / asp, s.h) * 0.75 + 6;
       var d = Math.max(26, Math.min(160, sz / tf * 0.95));
       st.fsec = s; st.fdist = d;
-      st.view({ tx: s.cx, tz: s.cz, dist: d, pitch: st.is2d ? 89 : 50 }, ms == null ? 900 : ms);
+      var yw = st.is2d ? 0 : st.cam.yaw, of = st.w >= 560 ? d * 0.17 : 0;   // the district card covers the left of the stage
+      st.view({ tx: s.cx - Math.cos(yw) * of, tz: s.cz + Math.sin(yw) * of, dist: d, pitch: st.is2d ? 89 : 50 }, ms == null ? 900 : ms);
       if (st.cb.sec) st.cb.sec(code);
     };
     st.clearSec = function () { if (!st.fsec) return; st.fsec = null; if (st.cb.sec) st.cb.sec(null); };

@@ -92,7 +92,8 @@
             try {
               plot.textContent = "";
               var r = render({ plot: plot, w: plot.clientWidth, D: D }) || {};
-              if (take) { take.textContent = r.take || ""; take.hidden = !r.take; }
+              if (take) { take.textContent = r.take || ""; take.hidden = !r.take; if (perTerm) hlTerm(take); }
+              if (perTerm) { var hd = sec.querySelector("h2"); if (hd) hd.style.removeProperty("color"); }
               if (note) note.textContent = r.note || "";
               f.classList.remove("ec-failed");
             } catch (e) { EC.warn(e); f.classList.add("ec-failed"); }
@@ -102,6 +103,15 @@
         });
       });
     });
+  }
+  function hlTerm(el) {   // the chosen term's name in the take sentence, in its curve colour (2026-12-15)
+    var t = T(); if (!t) return;
+    var name = EC.tlabel(t), txt = el.textContent, i = txt.indexOf(name);
+    if (i < 0) return;
+    el.textContent = "";
+    el.appendChild(document.createTextNode(txt.slice(0, i)));
+    var sp = EC.el("span", "ec-term", name); sp.style.color = EC.tcol ? EC.tcol(t, "txt", "light") : t.dark; sp.style.textDecorationColor = t.line; el.appendChild(sp);
+    el.appendChild(document.createTextNode(txt.slice(i + name.length)));
   }
   function seller() { return EC.load("seller.json"); }
   function sellerOnly() { return EC.core().then(seller); }

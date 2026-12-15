@@ -2273,3 +2273,4 @@ html:not(.js) .tl-lab { display: none; }
 /* the term selector sticks only over the figures that follow it (S1-S4) */
 .ec-termgroup { position: relative; }
 .ec-termgroup + .ec-sec { margin-top: 2.5rem; }
+.ec-term { font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }

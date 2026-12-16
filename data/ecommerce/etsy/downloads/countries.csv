@@ -1,64 +1,65 @@
 iso2,name_en,name_vi,listings,shops,median_usd,median_search_position
-US,United States,Hoa Kỳ,10792,5149,24.0,0.4074
-GB,United Kingdom,Vương quốc Anh,2625,997,21.7299,0.4151
-CA,Canada,Canada,835,438,20.7698,0.4365
-CN,China,Trung Quốc,780,117,12.88,0.3784
-UA,Ukraine,Ukraina,550,264,69.945,0.2312
-ID,Indonesia,Indonesia,511,86,91.2201,0.5949
-DE,Germany,Đức,485,289,21.4004,0.2178
-TR,Turkey,Thổ Nhĩ Kỳ,480,228,47.495,0.3372
-AU,Australia,Úc,478,189,27.8859,0.5656
-LV,Latvia,Latvia,286,102,23.6587,0.4017
-IN,India,Ấn Độ,274,152,75.8596,0.1712
-GR,Greece,Hy Lạp,221,45,95.7102,0.3913
-TH,Thailand,Thái Lan,215,64,298.0,0.4204
-IT,Italy,Ý,209,63,64.4162,0.57
-BG,Bulgaria,Bulgaria,208,55,108.0,0.6431
-HK,Hong Kong,Hồng Kông,204,64,19.3412,0.5467
-SG,Singapore,Singapore,197,15,20.1324,0.5603
-FR,France,Pháp,192,114,30.595,0.3522
-PL,Poland,Ba Lan,179,82,37.6281,0.3251
-PK,Pakistan,Pakistan,154,121,37.34,0.0932
-ES,Spain,Tây Ban Nha,144,64,26.8849,0.4229
-IL,Israel,Israel,138,44,51.0,0.3404
-PH,Philippines,Philippines,112,69,33.4962,0.1454
-VN,Vietnam,Việt Nam,93,36,55.46,0.3523
-LT,Lithuania,Litva,79,43,48.3928,0.3527
-MY,Malaysia,Malaysia,68,36,22.6836,0.1291
-RO,Romania,Romania,60,29,22.294,0.1815
-ZA,South Africa,Cộng hòa Nam Phi,60,13,15.99,0.3766
-CY,Cyprus,Cộng hòa Síp,57,12,83.8809,0.4642
-NZ,New Zealand,New Zealand,42,20,21.7244,0.2299
-NL,Netherlands,Hà Lan,40,30,25.6267,0.2953
-PT,Portugal,Bồ Đào Nha,38,22,39.7897,0.3313
-MX,Mexico,México,37,14,46.6629,0.2584
-CH,Switzerland,Thụy Sĩ,35,16,98.2262,0.5576
-KR,South Korea,Hàn Quốc,34,16,6.545,0.3566
-MA,Morocco,Maroc,34,15,69.525,0.198
-BE,Belgium,Bỉ,32,12,14.7867,0.5628
-CZ,Czech Republic,Cộng hòa Séc,29,11,63.4484,0.1785
-JP,Japan,Nhật Bản,26,18,38.495,0.0753
-EE,Estonia,Estonia,25,16,37.6389,0.3714
-SK,Slovakia,Slovakia,24,4,91.4087,0.8495
-NO,Norway,Na Uy,23,9,104.849,0.1697
-AR,Argentina,Argentina,20,7,40.6,0.1218
-AE,United Arab Emirates,UAE,18,7,74.2023,0.3179
-SE,Sweden,Thụy Điển,16,15,23.8574,0.1532
-AT,Austria,Áo,15,14,10.6464,0.3356
-HU,Hungary,Hungary,15,7,102.1626,0.195
-FI,Finland,Phần Lan,14,8,42.4781,0.2773
-SI,Slovenia,Slovenia,14,11,34.8428,0.382
-BR,Brazil,Brasil,12,6,22.08,0.1035
-IE,Ireland,Cộng hòa Ireland,11,7,5.377,0.1073
-HR,Croatia,Croatia,10,6,42.9352,0.5594
-DK,Denmark,Đan Mạch,8,6,,
-GE,Georgia,Gruzia,8,5,,
-RS,Serbia,Serbia,8,7,,
-PE,Peru,Peru,7,6,,
+US,United States,Hoa Kỳ,17472,8014,24.99,0.5042
+GB,United Kingdom,Vương quốc Anh,3888,1561,21.7299,0.4806
+CA,Canada,Canada,1373,678,18.932,0.5268
+CN,China,Trung Quốc,1041,141,12.88,0.4231
+PK,Pakistan,Pakistan,957,496,92.0,0.4908
+UA,Ukraine,Ukraina,957,416,61.0,0.3931
+TR,Turkey,Thổ Nhĩ Kỳ,917,464,46.8466,0.473
+ID,Indonesia,Indonesia,912,178,94.5105,0.619
+AU,Australia,Úc,907,327,29.99,0.5953
+DE,Germany,Đức,880,497,21.4542,0.5208
+IN,India,Ấn Độ,871,375,94.3486,0.449
+LV,Latvia,Latvia,623,219,25.7988,0.5094
+FR,France,Pháp,414,238,26.5623,0.5551
+TH,Thailand,Thái Lan,385,158,43.16,0.4917
+HK,Hong Kong,Hồng Kông,357,115,24.8947,0.5451
+JP,Japan,Nhật Bản,324,56,269.9,0.5861
+IT,Italy,Ý,293,109,64.4162,0.5831
+BG,Bulgaria,Bulgaria,289,81,104.3134,0.6554
+PL,Poland,Ba Lan,269,127,34.4127,0.4727
+PH,Philippines,Philippines,250,139,28.9398,0.4331
+GR,Greece,Hy Lạp,249,65,95.7102,0.406
+ES,Spain,Tây Ban Nha,243,106,16.1309,0.5154
+SG,Singapore,Singapore,232,31,20.1324,0.5695
+IL,Israel,Israel,200,79,51.0,0.4265
+VN,Vietnam,Việt Nam,167,76,33.98,0.458
+MA,Morocco,Maroc,161,47,82.09,0.6334
+NL,Netherlands,Hà Lan,130,72,33.3104,0.5882
+MY,Malaysia,Malaysia,128,59,24.5707,0.269
+LT,Lithuania,Litva,123,68,48.3928,0.4082
+RO,Romania,Romania,113,53,23.08,0.3684
+ZA,South Africa,Cộng hòa Nam Phi,89,24,15.99,0.4527
+CY,Cyprus,Cộng hòa Síp,72,16,83.8809,0.4768
+SK,Slovakia,Slovakia,72,10,91.4087,0.8332
+NZ,New Zealand,New Zealand,70,31,21.7244,0.3458
+CZ,Czech Republic,Cộng hòa Séc,68,18,23.1103,0.4741
+EE,Estonia,Estonia,59,24,59.99,0.6042
+AT,Austria,Áo,57,37,25.8095,0.4819
+KR,South Korea,Hàn Quốc,56,33,6.545,0.4755
+PT,Portugal,Bồ Đào Nha,54,35,39.7897,0.4647
+MX,Mexico,México,51,24,39.91,0.2994
+BE,Belgium,Bỉ,50,25,14.7867,0.4653
+BR,Brazil,Brasil,45,14,10.0,0.3365
+CH,Switzerland,Thụy Sĩ,44,22,76.2639,0.5547
+AR,Argentina,Argentina,41,21,19.99,0.4126
+SE,Sweden,Thụy Điển,41,26,10.0,0.443
+HU,Hungary,Hungary,36,18,54.6731,0.432
+IE,Ireland,Cộng hòa Ireland,34,23,21.744,0.4441
+NO,Norway,Na Uy,34,14,37.6819,0.2655
+AE,United Arab Emirates,UAE,32,17,23.49,0.4698
+SI,Slovenia,Slovenia,23,15,43.0158,0.4563
+RS,Serbia,Serbia,22,9,7.99,0.7523
+FI,Finland,Phần Lan,21,11,42.4781,0.3271
+HR,Croatia,Croatia,18,12,20.4325,0.5976
+GE,Georgia,Gruzia,17,12,79.99,0.465
+DK,Denmark,Đan Mạch,13,9,32.0,0.6703
+EG,Egypt,Ai Cập,12,9,14.24,0.7049
+PE,Peru,Peru,12,9,25.99,0.5138
+KZ,Kazakhstan,Kazakhstan,8,4,,
+CL,Chile,Chile,7,5,,
+KE,Kenya,Kenya,6,2,,
 GT,Guatemala,Guatemala,4,1,,
-KE,Kenya,Kenya,4,2,,
-EG,Egypt,Ai Cập,3,3,,
-KZ,Kazakhstan,Kazakhstan,3,2,,
 MD,Moldova,Moldova,2,2,,
 PR,Puerto Rico,Puerto Rico,2,1,,
 AN,Netherlands Antilles,Antille thuộc Hà Lan,1,1,,
@@ -67,5 +68,6 @@ ML,Mali,Mali,1,1,,
 MT,Malta,Malta,1,1,,
 NG,Nigeria,Nigeria,1,1,,
 NI,Nicaragua,Nicaragua,1,1,,
+NP,Nepal,Nepal,1,1,,
 RU,Russia,Nga,1,1,,
 VE,Venezuela,Venezuela,1,1,,

@@ -1,4 +1,4 @@
-/* E-commerce atlas, chapter "Tiki and Lazada": the lights of the hero (VN.lights; Thinh, 2026-12-16: an effect of this chapter's own).
+/* E-commerce atlas, chapter "Tiki and Lazada": the lights of the hero (VN.lights; Thinh, 2026-12-16: a visual feature of this chapter's own).
    One light = one item of points.json (anonymous: platform, term, two prices, sold class, discount band, seller type, origin).
    Steps 1, 3, 4, 5: lights climb slowly inside their ridge, each at the price of its item, like sky lanterns, and go out below the
    curve. Step 2 (st.arrow): the light of every discounted item leaves its original price and flies in an arc, with a tail, to its

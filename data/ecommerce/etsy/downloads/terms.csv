@@ -1,30 +1,30 @@
 id,term,label_vi,n,p10_usd,p25_usd,p50_usd,p75_usd,p90_usd,spread_p90_p10,result_count,share_personalisable,share_video,median_photos,top_tags
-air-fryer,air fryer,nồi chiên không dầu,1053,2.6885,3.4413,5.99,14.39,24.99,8.6188,2346,0.1007,0.3105,6.0,air fryer; air fryer recipes; air fryer cookbook
-instant-noodles,instant noodles,mì ăn liền,1095,3.2,4.5,12.0,22.4333,34.0,10.4052,2231,0.0932,0.2648,6.0,instant noodles; ramen; noodles
+air-fryer,air fryer,nồi chiên không dầu,1053,2.51,3.4413,5.99,14.39,24.99,9.1048,2346,0.1007,0.3105,6.0,air fryer; air fryer recipes; air fryer cookbook
+instant-noodles,instant noodles,mì ăn liền,1095,3.2,4.5,12.0,22.214,34.0,10.4015,2231,0.0932,0.2648,6.0,instant noodles; ramen; noodles
 scented-candle,scented candle,nến thơm,1243,6.4376,9.0,12.88,18.1742,30.8789,4.3544,339733,0.078,0.2784,8.0,scented candle mold; candle mold; silicone mold
-laptop,laptop,máy tính xách tay,1020,3.0281,4.0,14.99,38.6601,85.0,25.0998,1118993,0.3353,0.3569,7.0,laptop sticker; water bottle sticker; laptop sleeve
-lipstick,lipstick,son môi,1131,3.6026,6.985,15.0,28.0,57.99,13.8869,80634,0.153,0.298,7.0,lipstick; lipstick holder; gift for her
+laptop,laptop,máy tính xách tay,1020,3.0281,4.0,14.99,38.6601,85.0,25.0998,1118993,0.3363,0.3569,7.0,laptop sticker; water bottle sticker; laptop sleeve
+lipstick,lipstick,son môi,1131,3.6,6.985,15.0,28.0,57.99,13.8869,80634,0.153,0.2971,7.0,lipstick; lipstick holder; gift for her
 computer-mouse,computer mouse,chuột máy tính,1093,9.6549,12.2166,15.5,23.5714,35.0,3.6241,230231,0.1418,0.1446,4.0,mouse pad; computer mouse pad; computer
 laundry-detergent,laundry detergent,nước giặt (laundry detergent),1096,4.0,7.99,15.99,24.99,38.25,8.789,3298,0.094,0.2418,5.0,laundry detergent; laundry soap; laundry
-facial-cleanser,facial cleanser,sữa rửa mặt,1197,6.99,10.0,16.99,25.7334,40.0,5.4286,3410,0.0585,0.2373,5.0,facial cleanser; face wash; natural skincare
-vitamins,vitamins,vitamin,1164,3.983,6.99,16.99,25.9925,40.4507,9.9375,29912,0.2285,0.3814,7.0,pill organizer; vitamin holder; metal pill box
-diapers,diapers,tã (diapers),1031,4.0,7.4362,17.99,38.3518,69.99,16.8209,152699,0.324,0.3666,7.0,baby shower gift; baby shower; diaper bag
-kids-toys,kids toys,đồ chơi trẻ em,1181,3.5488,6.4237,18.0,38.0,80.6547,20.2704,3899702,0.2887,0.3599,8.0,kids toys; kids toy; kids toy storage
+facial-cleanser,facial cleanser,sữa rửa mặt,1197,6.99,10.0,16.99,25.7334,40.0,5.4286,3410,0.0585,0.2381,5.0,facial cleanser; face wash; natural skincare
+vitamins,vitamins,vitamin,1164,3.983,6.99,16.99,25.9925,40.4507,9.9375,29912,0.2277,0.3849,7.0,pill organizer; vitamin holder; metal pill box
+diapers,diapers,tã (diapers),1031,4.0,7.4362,18.0,38.3518,69.99,16.8209,152699,0.324,0.3666,7.0,baby shower gift; baby shower; diaper bag
+kids-toys,kids toys,đồ chơi trẻ em,1181,3.5488,6.4237,18.0,37.96,80.6547,20.0633,3899702,0.2887,0.3599,8.0,kids toys; kids toy; kids toy storage
 kids-clothes,kids clothes,quần áo trẻ em,1279,5.748,11.91,19.3097,29.9,56.6332,8.6728,454665,0.183,0.2314,7.0,kids clothes; trendy kids clothes; kids clothes pattern
 baby-formula,baby formula,sữa công thức cho bé (baby formula),1197,3.974,8.9468,21.5079,32.1829,50.3,12.5251,4836,0.1696,0.3367,7.0,formula 1; baby shower gift; formula one
-coffee-mug,coffee mug,cốc cà phê,1433,15.99,19.99,21.7299,24.45,33.0739,2.0684,1742512,0.2847,0.2756,6.0,coffee mug; gift for her; personalized mug
+coffee-mug,coffee mug,cốc cà phê,1433,15.99,19.99,21.7299,24.45,33.0739,2.0684,1742512,0.2847,0.2763,6.0,coffee mug; gift for her; personalized mug
 cat-food,cat food,thức ăn cho mèo,1096,3.995,7.5686,21.995,40.0,59.9,14.975,63238,0.3504,0.3805,7.0,cat lover gift; cat food; cat food mat
 books,books,sách (books),1074,5.05,13.0,22.7879,48.8685,94.308,17.5891,5185506,0.3966,0.3343,7.0,wedding; gift; birthday gift
 men-t-shirt,men t-shirt,áo phông nam,1286,5.245,14.99,24.915,29.95,42.49,7.2769,9286592,0.0879,0.2271,6.0,mens t shirt; men's t-shirt; mens t-shirt
 personalized-golf-gift,personalized golf gift,quà tặng golf in tên (personalized golf gift),1283,9.1487,15.0,26.99,49.255,79.0,7.9048,74391,0.9564,0.4996,9.0,personalized golf; golf gift; golf lover gift
-phone-case,phone case,ốp điện thoại,1186,19.0749,24.0,27.0,32.9975,44.99,2.3315,755712,0.2698,0.2943,9.0,iphone 17 case; samsung s26 case; samsung s25 case
-women-dress,women dress,váy nữ,1255,7.556,9.0,28.0,79.8796,154.2868,19.1973,1279461,0.2422,0.3673,7.0,women dress; sewing pattern; dress sewing pattern
-electric-fan,electric fan,quạt điện,1088,5.377,16.1654,32.715,120.0,341.97,56.4441,4727,0.1507,0.3631,8.0,electric fan; fan; vintage fan
+phone-case,phone case,ốp điện thoại,1186,19.0749,24.0,27.0,32.99,44.99,2.3315,755712,0.2698,0.2943,9.0,iphone 17 case; samsung s26 case; samsung s25 case
+women-dress,women dress,váy nữ,1255,7.556,9.0,28.0,79.8796,154.2868,19.1973,1279461,0.2422,0.3665,7.0,women dress; sewing pattern; dress sewing pattern
+electric-fan,electric fan,quạt điện,1089,5.3555,16.2127,32.99,120.0,341.87,56.4274,4727,0.1506,0.3636,8.0,electric fan; fan; vintage fan
 picture-frame,picture frame,khung ảnh,1422,8.5,15.4608,34.0,58.7925,151.62,15.5263,527680,0.2778,0.2321,6.0,picture frame; picture frame mat; photo frame
-earrings,earrings,khuyên tai,1149,12.998,20.0,34.99,70.0,120.0,8.9568,5350465,0.0183,0.1854,6.0,earrings; gift for her; vintage
+earrings,earrings,khuyên tai,1149,12.998,20.0,35.0,70.0,120.0,8.9568,5350465,0.0183,0.1854,6.0,earrings; gift for her; vintage
 coffee,coffee,cà phê,1076,7.7368,16.98,35.668,68.3582,149.0,18.3542,3244569,0.3086,0.2937,8.0,christmas gift; gift for her; coffee
 backpack,backpack,ba lô,1253,34.0005,55.0,70.0,80.0,105.547,2.858,428382,0.6345,0.4102,10.0,baby shower gift; diaper bag; custom diaper bag
-women-handbag,women handbag,túi xách nữ,1284,29.0107,49.98,84.2631,155.9081,227.2449,7.3365,186272,0.236,0.3575,9.0,gift for her; women handbag; shoulder bag
+women-handbag,women handbag,túi xách nữ,1284,29.0107,49.98,84.2631,155.9324,227.2449,7.3365,186272,0.236,0.3583,9.0,gift for her; women handbag; shoulder bag
 yoga-mat,yoga mat,thảm tập yoga,1071,45.0432,60.0,89.95,124.7532,175.0,3.5478,22675,0.1895,0.4323,9.0,yoga mat; meditation mat; yoga
 women-sandals,women sandals,dép sandal nữ,1287,39.9099,64.4162,93.63,139.7907,213.0,5.2513,63691,0.3582,0.3092,7.0,leather sandals; women sandals; sandals
 men-sneakers,men sneakers,giày thể thao nam,1286,50.97,68.0,96.7856,119.0,189.495,3.4397,114863,0.1065,0.1649,10.0,men sneakers; gift for him; mens sneakers

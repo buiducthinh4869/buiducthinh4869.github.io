@@ -30,9 +30,9 @@ Was this really all research was?
 
 ---
 
-The answer came from a friend. He told me: learn these methods and you will see a whole new dimension of research.
+The answer came from a friend. She told me: learn these methods and you will see a whole new dimension of research.
 
-He was taking a course on impact evaluation, also taught by Dr. Kien. The methods he named were completely unfamiliar to me at the time — RCT, instrumental variables, difference-in-differences, regression discontinuity.
+She was taking a course on impact evaluation, also taught by Dr. Kien. The methods she named were completely unfamiliar to me at the time — RCT, instrumental variables, difference-in-differences, regression discontinuity.
 
 I went home, opened YouTube, and found the Marginal Revolution University channel. That was the first time I heard about the Credibility Revolution in econometrics. The first time I encountered Esther Duflo and Joshua Angrist.
 

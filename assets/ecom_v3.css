@@ -1,0 +1,84 @@
+/* E-commerce atlas v3: findings (static text blocks) and the shared figure renderer (ecom_v3.js). */
+.v3 { --v3c: #1f6f9b; }
+.v3-sec { margin: 0 0 4.2rem; }
+.v3-t1, .at-sec h2.v3-t1 { font-size: clamp(1.35rem, 2.6vw, 1.7rem); line-height: 1.24; font-weight: 500; margin: 0 0 0.35rem; max-width: 46rem; text-wrap: pretty; }
+.v3-q { font: 0.9rem/1.5 var(--sans); color: var(--muted); margin: 0 0 0.5rem; max-width: 46rem; }
+.v3-how { font-size: 1rem; line-height: 1.55; color: var(--ink); margin: 0 0 1rem; max-width: 46rem; }
+.v3-plot { font: 0.8125rem/1.4 var(--sans); min-height: 220px; }
+.v3-svg { width: 100%; }
+.v3-svg svg { display: block; max-width: 100%; font: 12px var(--sans); font-variant-numeric: tabular-nums; }
+.v3-svg .v3-val { font-weight: 600; }
+.v3-ctl { display: flex; flex-wrap: wrap; gap: 0.55rem 1.5rem; margin: 0 0 0.9rem; }
+.v3-ctl[hidden], .v3-leg[hidden] { display: none; }
+.v3-c { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.6rem; }
+.v3-cl { color: var(--muted); }
+.v3-seg { display: inline-flex; flex-wrap: wrap; gap: 0.35rem; }
+.v3-seg button { font: 500 0.8125rem/1.3 var(--sans); color: var(--ink); background: none; border: 1px solid #d3cec2; border-radius: 999px; padding: 0.28rem 0.85rem; cursor: pointer; }
+.v3-seg button:hover { border-color: var(--accent); }
+.v3-seg button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.v3-seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.v3-leg { display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; margin: 0 0 0.7rem; color: var(--muted); }
+.v3-li { display: inline-flex; align-items: center; gap: 0.45rem; }
+.v3-k { display: inline-block; flex: 0 0 auto; width: 12px; height: 12px; border-radius: 3px; background: var(--k); }
+.v3-k-dot { border-radius: 50%; }
+.v3-k-band { width: 24px; border-radius: 6px; opacity: 0.35; }
+.v3-k-mid { width: 18px; border-radius: 6px; opacity: 0.7; }
+.v3-k-line { width: 20px; height: 3px; }
+.v3-k-dash { width: 20px; height: 0; background: none; border-top: 2.5px dashed var(--k); border-radius: 0; }
+.v3-k-cols { width: 3px; height: 13px; border-radius: 1px; margin-right: 11px; opacity: 0.7; box-shadow: 5px 3px 0 var(--k), 10px 1px 0 var(--k); clip-path: inset(0 -13px 0 0); }
+.v3-tab { margin: 0.5rem 0 0; color: var(--muted); }
+.v3-tab summary { cursor: pointer; display: inline-block; min-height: 28px; }
+.v3-tw { overflow-x: auto; }
+.v3-t { max-width: 60rem; }
+.v3-t th { padding-right: 0.9rem; }
+.v3-foot { display: grid; gap: 0.9rem 3rem; margin: 1.1rem 0 0; }
+.v3-sell { border-left: 3px solid var(--v3c); padding: 0.1rem 0 0.1rem 0.95rem; max-width: 40rem; }
+.v3-sell b { display: block; font: 500 0.8125rem/1.4 var(--sans); color: var(--ink); margin: 0 0 0.15rem; }
+.v3-sell p { margin: 0; font-size: 1rem; line-height: 1.55; }
+.v3-note { font: 0.78rem/1.55 var(--sans); color: var(--muted); margin: 0; max-width: 40rem; }
+.at-head:has(.v3-oldh) { display: block; }
+.v3-oldh .v3-q { margin-bottom: 0.4rem; }
+.v3-old .v3-foot { margin: 0.9rem 0 0; }
+@media (min-width: 1000px) { .v3-foot { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+/* findings list at the top of a page */
+.v3-find { margin: 0 0 3.4rem; }
+.v3-find h2, .v3-h2 { font: 500 1.45rem/1.25 var(--serif); margin: 0 0 0.6rem; }
+.v3-find ol { list-style: none; margin: 0; padding: 0; max-width: 60rem; border-top: 1px solid var(--rule); }
+.v3-find li { border-bottom: 1px solid var(--rule); padding: 0.55rem 0; font-size: 1.05rem; line-height: 1.45; }
+.v3-find a { color: var(--ink); text-decoration-color: var(--accent-soft); }
+.v3-find a:hover { color: var(--accent); }
+.v3-part { margin: 3.5rem 0 2rem; padding-top: 1.2rem; border-top: 1px solid var(--rule); }
+.v3-part p { margin: 0; color: var(--muted); max-width: 46rem; font-size: 1rem; line-height: 1.55; }
+/* hero: the same renderer on a themed stage */
+.v3-hero { margin: 1.2rem 0 2.6rem; }
+.v3-pin { background: #0b1620; color: #f4f1e8; border-radius: 20px; padding: 1.4rem 1.7rem 1.3rem; }
+.v3-top { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.6rem 1.8rem; margin: 0 0 1.1rem; }
+.v3-bigw { flex: 0 1 auto; max-width: 19rem; }
+.v3-big { font: 400 clamp(2.5rem, 6vw, 4.1rem)/0.98 var(--serif); margin: 0 0 0.35rem; letter-spacing: -0.01em; font-variant-numeric: lining-nums; }
+.v3-cap { font: 0.82rem/1.45 var(--sans); color: #a9b8c4; margin: 0; }
+.v3-ht { flex: 1 1 24rem; min-width: 0; }
+.v3-hero .v3-t1 { font-size: clamp(1.3rem, 2.6vw, 1.8rem); }
+.v3-hero .v3-q, .v3-hero .v3-how, .v3-hero .v3-leg, .v3-hero .v3-cl, .v3-hero .v3-tab, .v3-hero .v3-note { color: #a9b8c4; }
+.v3-hero .v3-how { font: 0.88rem/1.55 var(--sans); margin-bottom: 0; }
+.v3-hero .v3-seg button { color: #c4d0d9; border-color: #2c3c49; }
+.v3-hero .v3-seg button[aria-pressed="true"] { background: #f4f1e8; border-color: #f4f1e8; color: #0b1620; }
+.v3-hero .v3-t th, .v3-hero .v3-t td { color: inherit; border-bottom-color: #22323f; }
+.v3-hero .v3-sell b, .v3-hero .v3-sell p { color: #f4f1e8; }
+.v3-hero.ec-light .v3-pin { background: #faf9f5; color: #23272b; outline: 1px solid #e4e1d8; outline-offset: -1px; }
+.v3-hero.ec-light .v3-q, .v3-hero.ec-light .v3-how, .v3-hero.ec-light .v3-leg, .v3-hero.ec-light .v3-cl, .v3-hero.ec-light .v3-tab, .v3-hero.ec-light .v3-note, .v3-hero.ec-light .v3-cap { color: #5d6266; }
+.v3-hero.ec-light .v3-seg button { color: #23272b; border-color: #d3cec2; }
+.v3-hero.ec-light .v3-seg button[aria-pressed="true"] { background: #23272b; border-color: #23272b; color: #faf9f5; }
+.v3-hero.ec-light .v3-t th, .v3-hero.ec-light .v3-t td { border-bottom-color: #e4e1d8; }
+.v3-hero.ec-light .v3-sell b, .v3-hero.ec-light .v3-sell p { color: #23272b; }
+.v3-hero .v3-theme .ec-theme { margin-left: 0; }
+.v3-hero.ec-light .ec-theme { border-color: #d3cec2; }
+.v3-hero.ec-light .ec-theme button { color: #23272b; }
+.v3-hero.ec-light .ec-theme button[aria-pressed="true"] { background: #23272b; color: #f3f0e8; }
+.v3-pager { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 2.4rem 0 0; font: 500 0.9rem/1.3 var(--sans); }
+.v3-pager a { border: 1px solid #d3cec2; border-radius: 999px; padding: 0.45rem 1.1rem; text-decoration: none; color: var(--ink); }
+.v3-pager a:hover { border-color: var(--accent); color: var(--accent); }
+@media (max-width: 599px) {
+  .v3-pin { border-radius: 14px; padding: 1rem 0.9rem 0.95rem; }
+  .v3-theme { order: -1; width: 100%; display: flex; justify-content: flex-end; }
+  .v3-bigw { max-width: none; }
+}

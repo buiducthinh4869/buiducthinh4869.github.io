@@ -133,6 +133,7 @@
     function nTxt(r) { return r.n != null ? "n = " + E.int(r.n) : ""; }
     function rowLabel(g, r, y, h, m) {
       var p = P(), n = nTxt(r), t = g.append("text").attr("x", 0).attr("fill", p.ink).attr("font-weight", r.bold ? 600 : 400);
+      t.attr("paint-order", "stroke").attr("stroke", p.bg).attr("stroke-width", 3).attr("stroke-linejoin", "round");
       if (m.phone) { t.attr("y", y + 12).append("tspan").text(L(r.label)); if (n) { n = t.append("tspan").attr("dx", 8).attr("fill", p.mut).text(n); if (t.node().getComputedTextLength() + 8 > plot.clientWidth) n.remove(); } return; }
       var k = wrap(t, L(r.label), m.l - 16, 2); t.attr("y", y + h / 2 + 4 - (k - 1) * 7 - (n ? 6 : 0));
       if (n) g.append("text").attr("x", 0).attr("y", y + h / 2 + 12 + (k - 1) * 7).attr("fill", p.mut).attr("font-size", 10.5).text(n);
@@ -193,7 +194,7 @@
         var rh = Math.max(lh + S.length * (bh + 2) + (dots ? 8 : 14), m.phone ? 0 : m.two ? 48 : 34), all = [];
         rows.forEach(function (r) { (r.values || []).forEach(function (q) { if (q.v != null) { all.push(q.v); if (q.lo != null) all.push(q.lo, q.hi); } }); });
         if (v.ref) all.push(v.ref.v);
-        var ext = d3.extent(all), pad = (ext[1] - ext[0]) * 0.08, neg = ext[0] < 0, lo = neg ? ext[0] - pad : dots && v.x.scale === "log" ? ext[0] * 0.9 : 0, PR = 62, top = v.ref ? 20 : 4;
+        var ext = d3.extent(all), pad = (ext[1] - ext[0]) * 0.08, neg = ext[0] < 0, lo = neg ? ext[0] - pad : dots && v.x.scale === "log" ? ext[0] * 0.9 : 0, PR = Math.max(62, 14 + 7.6 * d3.max(rows, function (r) { return d3.max(r.values || [], function (q) { return q.v == null ? 0 : F(q.v, fm).length; }) || 0; })), top = v.ref ? 20 : 4;
         var s = scale(v.x, [lo, Math.max(ext[1] + (dots ? pad : 0), 0)], [m.l + (neg && !dots ? 44 : 0), W - PR]), H = rows.length * rh, g = svg(W, top + H + 58), z = v.x.scale === "log" ? s.range()[0] : s(Math.max(0, s.domain()[0]));
         var body = g.append("g").attr("transform", "translate(0," + top + ")"); xaxis(body, s, v.x, 0, H, W, m.l, PR);
         if (neg) body.append("line").attr("x1", z).attr("x2", z).attr("y1", 0).attr("y2", H).attr("stroke", p.mut);

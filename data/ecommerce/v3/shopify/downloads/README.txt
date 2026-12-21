@@ -1,13 +1,13 @@
-Shopify chapter of the E-commerce atlas, version 3. Etsy data to 20 December 2026, Tiki daily panel to 20 December 2026; other tables are single readings (26 November to 14 December 2026).
+Shopify chapter of the E-commerce atlas, version 3. Etsy data to 21 December 2026, Tiki daily panel to 21 December 2026; other tables are single readings (26 November to 14 December 2026).
 
 figures.csv: one row per number shown in the version 3 figures (scatter plots and tables are left out).
 Columns: figure, view (options chosen, joined by |), row, series, value, low and high (95% interval, where computed), n (units behind the number).
 Shares are between 0 and 1. Times are in days, prices in US dollars unless the row says otherwise.
 
 Figures:
-- sh_gravity: Near countries are listed more: 51% within 500 km, 22% at 8,000-16,000 km; like for like the gap is small
+- sh_gravity: Near countries are listed more: 51% within 500 km, 22% at 8,000-16,000 km; with EU ties held fixed the gap is small
   Dots: of all store and country pairs at that distance, the share where the store lists the country. Dashed line: the slope left after comparing the same store across countries and the same country across stores.
-  Shipping lists read 26 Nov to 14 Dec 2026, 211 foreign destinations, 100 store countries. Home-only stores (47% of these stores) are in with zero foreign countries; the 29% of stores that add "rest of the world" are left out. The nearest dots are mostly European stores; the line also holds shared border, language, colonial tie and EU membership fixed (US stores alone: destination GDP). A list is a setting, not parcels sent.
+  Shipping lists read 26 Nov to 14 Dec 2026, 211 foreign destinations, 100 store countries. Home-only stores (47% of these stores) are in with zero foreign countries; the 29% of stores that add "rest of the world" are left out. The nearest dots are mostly European stores; the line also holds shared border, language, colonial tie and EU membership fixed (US stores alone: destination GDP). Without the EU term the slope is −2.3 points per doubling. A list is a setting, not parcels sent.
 - sh_home_only: 34% of stores ship only at home: 61% in Japan, 17% in the Netherlands
   Bar: share of a country's stores whose shipping list is exactly their own country. The line is the share over all stores.
   22,212 stores with a list and at least one product, 26 Nov to 14 Dec 2026; the 14 largest store countries, each with 100 stores or more. Stores that name "rest of the world" (29%) count as shipping abroad. A crawled sample, not all Shopify.
@@ -17,7 +17,7 @@ Figures:
 - sh_gravity_coef: Sharing EU membership goes with a 20-point higher chance of being listed; a doubling of distance with 1.2 points less
   Each dot is the difference in the chance of being listed, in percentage points, with the other ties held fixed; the bar is the 95% interval. Right of zero = listed more often.
   Linear model with store and destination fixed effects, 15,869 stores (picked lists: 3,049); intervals allow for errors shared within a store and within a destination. The row for the size of the economy comes from a model without destination fixed effects. CEPII GeoDist, World Bank GDP. Associations only: default lists in the shop software also name EU countries together.
-- sh_fresh: 59% of stores show nothing created in the last 90 days: 82% of the smallest, 21% of the largest
+- sh_fresh: 41% of stores created a product in the last 90 days: 18% of the smallest, 79% of the largest
   Bar: share of stores with at least one product created in the 90 days before the visit, by store size. The line is all stores.
   22,533 stores, read 26 Nov to 14 Dec 2026. The newest product is 164 days old in the median store. A store with many products has more chances to hold a new one, so part of the gap comes from counting. Quiet does not mean closed: old products may still sell.
 - sh_vintage: 26% of listed products were created in 2026, but only 12% of stores have their oldest product from that year

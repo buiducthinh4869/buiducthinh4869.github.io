@@ -1,14 +1,14 @@
 id,term,label_vi,n,p10_usd,p25_usd,p50_usd,p75_usd,p90_usd,spread_p90_p10,result_count,share_personalisable,share_video,median_photos,top_tags
-air-fryer,air fryer,nồi chiên không dầu,1053,2.5618,3.4413,5.99,14.39,24.99,8.978,2346,0.1007,0.3143,6.0,air fryer; air fryer recipes; air fryer cookbook
+air-fryer,air fryer,nồi chiên không dầu,1053,2.5618,3.4413,5.99,14.39,24.99,8.978,2346,0.1007,0.3162,6.0,air fryer; air fryer recipes; air fryer cookbook
 instant-noodles,instant noodles,mì ăn liền,1095,3.2,4.5,12.0,22.214,34.0,10.4015,2231,0.0932,0.2648,6.0,instant noodles; ramen; noodles
 scented-candle,scented candle,nến thơm,1243,6.4376,9.0,12.88,18.1742,30.968,4.3544,339733,0.078,0.2784,8.0,scented candle mold; candle mold; silicone mold
-laptop,laptop,máy tính xách tay,1020,3.0281,4.0,14.99,38.6601,85.0,25.0998,1118993,0.3363,0.3569,7.0,laptop sticker; water bottle sticker; laptop sleeve
+laptop,laptop,máy tính xách tay,1020,3.0281,4.0,14.99,38.6601,85.0,25.1072,1118993,0.3363,0.3569,7.0,laptop sticker; water bottle sticker; laptop sleeve
 lipstick,lipstick,son môi,1131,3.59,6.99,15.0,28.0,57.99,13.922,80634,0.153,0.298,7.0,lipstick; lipstick holder; gift for her
-computer-mouse,computer mouse,chuột máy tính,1093,9.6549,12.2166,15.5,23.5714,35.0,3.6241,230231,0.1418,0.1446,4.0,mouse pad; computer mouse pad; computer
+computer-mouse,computer mouse,chuột máy tính,1093,9.6549,12.2166,15.5,23.68,35.0,3.6241,230231,0.1418,0.1446,4.0,mouse pad; computer mouse pad; computer
 laundry-detergent,laundry detergent,nước giặt (laundry detergent),1096,4.0,7.99,15.99,24.99,38.0,8.5569,3298,0.094,0.2418,5.0,laundry detergent; laundry soap; laundry
 facial-cleanser,facial cleanser,sữa rửa mặt,1197,6.99,10.0,16.99,25.7334,40.0,5.4286,3410,0.0585,0.2381,5.0,facial cleanser; face wash; natural skincare
 vitamins,vitamins,vitamin,1164,3.983,6.99,16.99,25.9925,40.4507,9.9375,29912,0.2277,0.3857,7.0,pill organizer; vitamin holder; metal pill box
-diapers,diapers,tã (diapers),1031,4.0,7.4362,18.0,38.3518,69.99,16.8209,152699,0.324,0.3666,7.0,baby shower gift; baby shower; diaper bag
+diapers,diapers,tã (diapers),1031,4.0,7.4362,18.0,38.3518,69.99,16.8209,152699,0.324,0.3676,7.0,baby shower gift; baby shower; diaper bag
 kids-toys,kids toys,đồ chơi trẻ em,1181,3.5488,6.4524,18.0,37.96,80.0,20.0633,3899702,0.2887,0.3599,8.0,kids toys; kids toy; kids toy storage
 kids-clothes,kids clothes,quần áo trẻ em,1279,5.748,11.91,19.4175,29.9,56.6332,8.6728,454665,0.183,0.2314,7.0,kids clothes; trendy kids clothes; kids clothes pattern
 baby-formula,baby formula,sữa công thức cho bé (baby formula),1197,3.95,8.9468,21.5079,32.1829,50.3,12.5313,4836,0.1696,0.3367,7.0,formula 1; baby shower gift; formula one
@@ -28,5 +28,5 @@ women-handbag,women handbag,túi xách nữ,1284,29.0107,49.98,84.625,155.9324,2
 yoga-mat,yoga mat,thảm tập yoga,1071,45.0432,60.0,89.95,124.7532,175.0,3.5948,22675,0.1895,0.4323,9.0,yoga mat; meditation mat; yoga
 women-sandals,women sandals,dép sandal nữ,1287,39.9099,64.4162,93.63,139.7907,213.0,5.2513,63691,0.3582,0.3092,7.0,leather sandals; women sandals; sandals
 men-sneakers,men sneakers,giày thể thao nam,1286,50.97,68.0,96.7856,119.0,189.495,3.4404,114863,0.1065,0.1649,10.0,men sneakers; gift for him; mens sneakers
-men-watch,men watch,đồng hồ nam,1139,31.4459,85.0,166.6864,325.0,595.7204,17.2447,225456,0.2564,0.2283,10.0,vintage watch; mens watch; gift for him
+men-watch,men watch,đồng hồ nam,1139,31.4459,85.0,166.6864,322.2239,595.7204,17.2447,225456,0.2564,0.2291,10.0,vintage watch; mens watch; gift for him
 motorcycle-helmet,motorcycle helmet,mũ bảo hiểm xe máy,1053,8.6032,39.95,310.0,380.0,600.0,69.7417,23120,0.547,0.2896,6.0,helmet; motorcycle helmet; custom

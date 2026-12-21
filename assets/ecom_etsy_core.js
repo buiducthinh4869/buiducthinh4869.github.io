@@ -185,7 +185,7 @@
   function fillFacts() {
     if (!E.meta) return;
     var m = E.meta, d = new Date(m.as_of_utc), f = new Date(m.fx.date + "T12:00:00Z");
-    var date = function (x) { return x.toLocaleDateString(E.vi() ? "vi-VN" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }); };
+    var date = function (x) { return x.toLocaleDateString(E.vi() ? "vi-VN" : "en-GB", { day: E.vi() ? "2-digit" : "numeric", month: E.vi() ? "2-digit" : "long", year: "numeric", timeZone: "UTC" }); };
     var v = {
       as_of: date(d), fx_date: date(f), n: E.nf(m.hero.n), priced: E.nf(m.counts.listings_priced), shops: E.nf(m.counts.shops_kept),
       terms_kept: E.nf(m.counts.terms_kept), terms_all: E.nf(m.counts.terms_all), countries: E.nf(m.counts.countries),

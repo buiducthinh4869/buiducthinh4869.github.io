@@ -61,7 +61,7 @@
 
   // ------------------------------------------------------------------ helpers
   function fdate(s) {
-    return new Date(s + "T12:00:00Z").toLocaleDateString(E.vi() ? "vi-VN" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+    return new Date(s + "T12:00:00Z").toLocaleDateString(E.vi() ? "vi-VN" : "en-GB", { day: E.vi() ? "2-digit" : "numeric", month: E.vi() ? "2-digit" : "long", year: "numeric", timeZone: "UTC" });
   }
   function svgIn(plot, w, h, label) {
     return d3.select(plot).append("svg").attr("class", "ec-rsvg").attr("width", w).attr("height", h)

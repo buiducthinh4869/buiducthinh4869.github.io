@@ -1,0 +1,183 @@
+﻿figure,view,row,series,value,low,high,n
+am_landed,share|cat,All items,Item price,0.354234,,,371
+am_landed,share|cat,All items,Shipping,0.452428,,,371
+am_landed,share|cat,All items,Import fee,0.193338,,,371
+am_landed,share|cat,"Clothing, shoes, jewellery",Item price,0.364066,,,185
+am_landed,share|cat,"Clothing, shoes, jewellery",Shipping,0.419224,,,185
+am_landed,share|cat,"Clothing, shoes, jewellery",Import fee,0.21671,,,185
+am_landed,share|cat,Home and kitchen,Item price,0.292231,,,89
+am_landed,share|cat,Home and kitchen,Shipping,0.513505,,,89
+am_landed,share|cat,Home and kitchen,Import fee,0.194265,,,89
+am_landed,share|cat,Electronics and phone items,Item price,0.430789,,,59
+am_landed,share|cat,Electronics and phone items,Shipping,0.458388,,,59
+am_landed,share|cat,Electronics and phone items,Import fee,0.110823,,,59
+am_landed,share|cat,All other categories,Item price,0.332722,,,38
+am_landed,share|cat,All other categories,Shipping,0.461778,,,38
+am_landed,share|cat,All other categories,Import fee,0.205499,,,38
+am_landed,usd|cat,All items,Item price,24.59,22.9548,26.5163,371
+am_landed,usd|cat,All items,Shipping,31.81,30.97,33.1239,371
+am_landed,usd|cat,All items,Import fee,17.22,15.9944,18.0405,371
+am_landed,usd|cat,"Clothing, shoes, jewellery",Item price,28.49,24.15,31.48,185
+am_landed,usd|cat,"Clothing, shoes, jewellery",Shipping,32.56,31.259,33.76,185
+am_landed,usd|cat,"Clothing, shoes, jewellery",Import fee,18.72,17.2042,20.9529,185
+am_landed,usd|cat,Home and kitchen,Item price,19.99,18.4375,22.9662,89
+am_landed,usd|cat,Home and kitchen,Shipping,34.4,31.07,36.16,89
+am_landed,usd|cat,Home and kitchen,Import fee,17.5,16.14,18.46,89
+am_landed,usd|cat,Electronics and phone items,Item price,29.99,18.99,35.97,59
+am_landed,usd|cat,Electronics and phone items,Shipping,25.95,25.79,26.59,59
+am_landed,usd|cat,Electronics and phone items,Import fee,3.06,0.0,10.69,59
+am_landed,usd|cat,All other categories,Item price,25.44,18.112,34.581,38
+am_landed,usd|cat,All other categories,Shipping,29.75,28.4473,36.1491,38
+am_landed,usd|cat,All other categories,Import fee,15.865,12.8074,18.285,38
+am_landed,share|band,All items,Item price,0.354234,,,371
+am_landed,share|band,All items,Shipping,0.452428,,,371
+am_landed,share|band,All items,Import fee,0.193338,,,371
+am_landed,share|band,Item price under US$10,Item price,0.201958,,,34
+am_landed,share|band,Item price under US$10,Shipping,0.639839,,,34
+am_landed,share|band,Item price under US$10,Import fee,0.158203,,,34
+am_landed,share|band,Item price US$10 to 15,Item price,0.238942,,,44
+am_landed,share|band,Item price US$10 to 15,Shipping,0.547015,,,44
+am_landed,share|band,Item price US$10 to 15,Import fee,0.214043,,,44
+am_landed,share|band,Item price US$15 to 20,Item price,0.2901,,,65
+am_landed,share|band,Item price US$15 to 20,Shipping,0.505291,,,65
+am_landed,share|band,Item price US$15 to 20,Import fee,0.204609,,,65
+am_landed,share|band,Item price US$20 to 30,Item price,0.332167,,,86
+am_landed,share|band,Item price US$20 to 30,Shipping,0.457876,,,86
+am_landed,share|band,Item price US$20 to 30,Import fee,0.209957,,,86
+am_landed,share|band,Item price US$30 to 50,Item price,0.428826,,,74
+am_landed,share|band,Item price US$30 to 50,Shipping,0.39541,,,74
+am_landed,share|band,Item price US$30 to 50,Import fee,0.175764,,,74
+am_landed,share|band,Item price US$50 and more,Item price,0.513011,,,68
+am_landed,share|band,Item price US$50 and more,Shipping,0.302148,,,68
+am_landed,share|band,Item price US$50 and more,Import fee,0.184841,,,68
+am_landed,usd|band,All items,Item price,24.59,22.9548,26.5163,371
+am_landed,usd|band,All items,Shipping,31.81,30.97,33.1239,371
+am_landed,usd|band,All items,Import fee,17.22,15.9944,18.0405,371
+am_landed,usd|band,Item price under US$10,Item price,8.89001,8.04694,9.73,34
+am_landed,usd|band,Item price under US$10,Shipping,26.77,25.78,27.8,34
+am_landed,usd|band,Item price under US$10,Import fee,11.435,0.0,12.175,34
+am_landed,usd|band,Item price US$10 to 15,Item price,12.74,12.24,13.99,44
+am_landed,usd|band,Item price US$10 to 15,Shipping,28.965,28.275,30.0194,44
+am_landed,usd|band,Item price US$10 to 15,Import fee,13.805,12.9569,14.889,44
+am_landed,usd|band,Item price US$15 to 20,Item price,18.33,17.09,18.69,65
+am_landed,usd|band,Item price US$15 to 20,Shipping,29.99,29.01,32.44,65
+am_landed,usd|band,Item price US$15 to 20,Import fee,16.12,15.15,17.22,65
+am_landed,usd|band,Item price US$20 to 30,Item price,24.69,23.99,24.99,86
+am_landed,usd|band,Item price US$20 to 30,Shipping,33.175,31.37,34.54,86
+am_landed,usd|band,Item price US$20 to 30,Import fee,18.655,17.8,20.61,86
+am_landed,usd|band,Item price US$30 to 50,Item price,37.19,35.66,39.95,74
+am_landed,usd|band,Item price US$30 to 50,Shipping,34.16,31.81,36.272,74
+am_landed,usd|band,Item price US$30 to 50,Import fee,21.33,19.215,22.0441,74
+am_landed,usd|band,Item price US$50 and more,Item price,69.99,64.076,76.86,68
+am_landed,usd|band,Item price US$50 and more,Shipping,44.13,41.555,45.9029,68
+am_landed,usd|band,Item price US$50 and more,Import fee,41.45,25.3859,45.8,68
+am_delivery,search,All dated search results,12 days or less,0.861297,,,6431
+am_delivery,search,All dated search results,13 to 21 days,0.0631317,,,6431
+am_delivery,search,All dated search results,22 to 28 days,0.00606438,,,6431
+am_delivery,search,All dated search results,29 days or more,0.0695071,,,6431
+am_delivery,search,"Clothing, shoes, bags, watches",12 days or less,0.84058,,,2346
+am_delivery,search,"Clothing, shoes, bags, watches",13 to 21 days,0.0737425,,,2346
+am_delivery,search,"Clothing, shoes, bags, watches",22 to 28 days,0.00554135,,,2346
+am_delivery,search,"Clothing, shoes, bags, watches",29 days or more,0.0801364,,,2346
+am_delivery,search,Home and kitchen,12 days or less,0.862353,,,1700
+am_delivery,search,Home and kitchen,13 to 21 days,0.0635294,,,1700
+am_delivery,search,Home and kitchen,22 to 28 days,0.01,,,1700
+am_delivery,search,Home and kitchen,29 days or more,0.0641176,,,1700
+am_delivery,search,Electronics and phone items,12 days or less,0.920805,,,745
+am_delivery,search,Electronics and phone items,13 to 21 days,0.0510067,,,745
+am_delivery,search,Electronics and phone items,22 to 28 days,0.00134228,,,745
+am_delivery,search,Electronics and phone items,29 days or more,0.0268456,,,745
+am_delivery,search,Beauty and vitamins,12 days or less,0.923077,,,455
+am_delivery,search,Beauty and vitamins,13 to 21 days,0.0505495,,,455
+am_delivery,search,Beauty and vitamins,22 to 28 days,0.0021978,,,455
+am_delivery,search,Beauty and vitamins,29 days or more,0.0241758,,,455
+am_delivery,search,"Baby, food, sport, toys, pets",12 days or less,0.839662,,,1185
+am_delivery,search,"Baby, food, sport, toys, pets",13 to 21 days,0.0540084,,,1185
+am_delivery,search,"Baby, food, sport, toys, pets",22 to 28 days,0.00590717,,,1185
+am_delivery,search,"Baby, food, sport, toys, pets",29 days or more,0.100422,,,1185
+am_delivery,page,Product pages read on 26 November,12 days or less,0.847682,,,302
+am_delivery,page,Product pages read on 26 November,13 to 21 days,0.0794702,,,302
+am_delivery,page,Product pages read on 26 November,22 to 28 days,0.0,,,302
+am_delivery,page,Product pages read on 26 November,29 days or more,0.0728477,,,302
+am_delivery,page,Product pages read on 14 December,12 days or less,0.0,,,61
+am_delivery,page,Product pages read on 14 December,13 to 21 days,0.0,,,61
+am_delivery,page,Product pages read on 14 December,22 to 28 days,0.934426,,,61
+am_delivery,page,Product pages read on 14 December,29 days or more,0.0655738,,,61
+am_rank,cl,"Rank 1 to 10,000",No sales label,0.319149,,,47
+am_rank,cl,"Rank 1 to 10,000",50 to 400+,0.361702,,,47
+am_rank,cl,"Rank 1 to 10,000",500+ a month,0.319149,,,47
+am_rank,cl,"Rank 10,001 to 30,000",No sales label,0.588235,,,34
+am_rank,cl,"Rank 10,001 to 30,000",50 to 400+,0.294118,,,34
+am_rank,cl,"Rank 10,001 to 30,000",500+ a month,0.117647,,,34
+am_rank,cl,"Below rank 30,000",No sales label,0.711538,,,104
+am_rank,cl,"Below rank 30,000",50 to 400+,0.269231,,,104
+am_rank,cl,"Below rank 30,000",500+ a month,0.0192308,,,104
+am_rank,all,Best-ranked third of its category,No sales label,0.336066,,,122
+am_rank,all,Best-ranked third of its category,50 to 400+,0.295082,,,122
+am_rank,all,Best-ranked third of its category,500+ a month,0.368852,,,122
+am_rank,all,Middle third,No sales label,0.425,,,120
+am_rank,all,Middle third,50 to 400+,0.375,,,120
+am_rank,all,Middle third,500+ a month,0.2,,,120
+am_rank,all,Worst-ranked third,No sales label,0.590164,,,122
+am_rank,all,Worst-ranked third,50 to 400+,0.303279,,,122
+am_rank,all,Worst-ranked third,500+ a month,0.106557,,,122
+am_options,mx,Options differ in colour,p10,0.0,,,117
+am_options,mx,Options differ in colour,p25,0.102564,,,117
+am_options,mx,Options differ in colour,p50,0.362452,0.311972,0.447633,117
+am_options,mx,Options differ in colour,p75,0.650409,,,117
+am_options,mx,Options differ in colour,p90,0.94085,,,117
+am_options,mx,"Colour, 2 to 5 priced options",p10,0.0,,,53
+am_options,mx,"Colour, 2 to 5 priced options",p25,0.0323454,,,53
+am_options,mx,"Colour, 2 to 5 priced options",p50,0.132038,0.0816247,0.23007,53
+am_options,mx,"Colour, 2 to 5 priced options",p75,0.362452,,,53
+am_options,mx,"Colour, 2 to 5 priced options",p90,0.554985,,,53
+am_options,mx,"Colour, 6 options or more",p10,0.148361,,,64
+am_options,mx,"Colour, 6 options or more",p25,0.329051,,,64
+am_options,mx,"Colour, 6 options or more",p50,0.571451,0.440176,0.664533,64
+am_options,mx,"Colour, 6 options or more",p75,0.789944,,,64
+am_options,mx,"Colour, 6 options or more",p90,1.21956,,,64
+am_options,mx,"Colour, home and kitchen",p10,0.0,,,55
+am_options,mx,"Colour, home and kitchen",p25,0.113966,,,55
+am_options,mx,"Colour, home and kitchen",p50,0.362452,0.179024,0.561609,55
+am_options,mx,"Colour, home and kitchen",p75,0.669371,,,55
+am_options,mx,"Colour, home and kitchen",p90,0.994085,,,55
+am_options,mx,"Colour, electronics and phone items",p10,0.0473697,,,40
+am_options,mx,"Colour, electronics and phone items",p25,0.106889,,,40
+am_options,mx,"Colour, electronics and phone items",p50,0.330967,0.25691,0.458524,40
+am_options,mx,"Colour, electronics and phone items",p75,0.658213,,,40
+am_options,mx,"Colour, electronics and phone items",p90,0.88009,,,40
+am_options,mx,"Options differ in size, style, scent or pack",p10,0.0,,,32
+am_options,mx,"Options differ in size, style, scent or pack",p25,0.0611982,,,32
+am_options,mx,"Options differ in size, style, scent or pack",p50,0.544182,0.204747,0.835784,32
+am_options,mx,"Options differ in size, style, scent or pack",p75,1.0,,,32
+am_options,mx,"Options differ in size, style, scent or pack",p90,1.75455,,,32
+am_options,pr,Options differ in colour,p10,0.0,,,117
+am_options,pr,Options differ in colour,p25,0.0622896,,,117
+am_options,pr,Options differ in colour,p50,0.143612,0.112369,0.165777,117
+am_options,pr,Options differ in colour,p75,0.231746,,,117
+am_options,pr,Options differ in colour,p90,0.321304,,,117
+am_options,pr,"Colour, 2 to 5 priced options",p10,0.0,,,53
+am_options,pr,"Colour, 2 to 5 priced options",p25,0.0215636,,,53
+am_options,pr,"Colour, 2 to 5 priced options",p50,0.0896833,0.0555864,0.149549,53
+am_options,pr,"Colour, 2 to 5 priced options",p75,0.210481,,,53
+am_options,pr,"Colour, 2 to 5 priced options",p90,0.414638,,,53
+am_options,pr,"Colour, 6 options or more",p10,0.0597292,,,64
+am_options,pr,"Colour, 6 options or more",p25,0.0964863,,,64
+am_options,pr,"Colour, 6 options or more",p50,0.159124,0.143588,0.188652,64
+am_options,pr,"Colour, 6 options or more",p75,0.232967,,,64
+am_options,pr,"Colour, 6 options or more",p90,0.295458,,,64
+am_options,pr,"Colour, home and kitchen",p10,0.0,,,55
+am_options,pr,"Colour, home and kitchen",p25,0.0611646,,,55
+am_options,pr,"Colour, home and kitchen",p50,0.143612,0.108914,0.162602,55
+am_options,pr,"Colour, home and kitchen",p75,0.217181,,,55
+am_options,pr,"Colour, home and kitchen",p90,0.296164,,,55
+am_options,pr,"Colour, electronics and phone items",p10,0.0225085,,,40
+am_options,pr,"Colour, electronics and phone items",p25,0.0635645,,,40
+am_options,pr,"Colour, electronics and phone items",p50,0.139738,0.0904655,0.179534,40
+am_options,pr,"Colour, electronics and phone items",p75,0.235607,,,40
+am_options,pr,"Colour, electronics and phone items",p90,0.306932,,,40
+am_options,pr,"Options differ in size, style, scent or pack",p10,0.0,,,32
+am_options,pr,"Options differ in size, style, scent or pack",p25,0.0522625,,,32
+am_options,pr,"Options differ in size, style, scent or pack",p50,0.362796,0.172831,0.582806,32
+am_options,pr,"Options differ in size, style, scent or pack",p75,0.644972,,,32
+am_options,pr,"Options differ in size, style, scent or pack",p90,0.988553,,,32

@@ -42,7 +42,7 @@
     s2_top: "đầu", s2_bot: "cuối", s2_first: "Một phần mười đầu", s2_last: "Một phần mười cuối", s2_mid: "Phần mười thứ {n} từ đầu",
     s2_rows: "{a} dòng kết quả tìm kiếm, {b} dòng khớp với ảnh chụp tin đăng", s2_few: "quá ít tin đăng",
     s2_take: "Trong kết quả thu thập cho “{term}”, một phần mười đầu có số ảnh trung vị là {a} và {v} tin có video; một phần mười cuối có {b} ảnh và {w}.",
-    s2_cav: " Đây là một ngày và thứ tự mặc định của Etsy; mô hình ở đây chỉ mang tính mô tả, vì vị trí xếp hạng cũng đi cùng tuổi của tin đăng.",
+    s2_cav: " Đây là một ngày và thứ tự mặc định của Etsy; quy luật ở đây chỉ mang tính mô tả, vì vị trí xếp hạng cũng đi cùng tuổi của tin đăng.",
     s2_note: "Ảnh và video lấy từ ảnh chụp riêng của tin đăng, có ở {share} số dòng kết quả (chỉ hiện khi một phần mười có đủ dòng như vậy); độ dài tiêu đề (tính bằng ký tự) và thẻ dùng mọi dòng kết quả. Mỗi biểu đồ nhỏ có thang dọc riêng. Ngày tìm kiếm: {date}, thứ tự mặc định của Etsy.",
     s3_top: "{n} kết quả đầu", s3_rest: "Phần còn lại", s3_diff: "Chênh lệch", s3_pp: "điểm phần trăm", s3_few: "Chưa đủ dòng kết quả cho từ khóa này.",
     s3_take: "Với “{term}”, thẻ có chênh lệch lớn nhất là “{tag}”: {a} trong {n} kết quả đầu dùng thẻ này, so với {b} ở phần còn lại.",
@@ -57,7 +57,7 @@
   function T() { return EC.termById[EC.st.term]; }
   function ph() { return EC.phone(); }
   function pct0(x) { return EC.pct(x, 0); }
-  function fdate(iso) { return new Date(iso + "T12:00:00Z").toLocaleDateString(EC.vi() ? "vi-VN" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }); }
+  function fdate(iso) { return new Date(iso + "T12:00:00Z").toLocaleDateString(EC.vi() ? "vi-VN" : "en-GB", { day: EC.vi() ? "2-digit" : "numeric", month: EC.vi() ? "2-digit" : "long", year: "numeric", timeZone: "UTC" }); }
   function num1(v) { return EC.nf(v, v % 1 ? 1 : 0); }
   function nl(n) { return EC.t("n_list", { n: EC.nf(n) }); }
   function trunc(s, w) { var m = Math.max(4, Math.floor(w / (ph() ? 5.3 : 5.8))); return s.length > m ? s.slice(0, m - 1) + "…" : s; }

@@ -65,7 +65,7 @@
       "Thời gian và công sức người mua bỏ ra để tìm và so sánh các chào giá. Lý thuyết cho rằng khi tìm kiếm tốn kém, người bán có thể giữ những mức giá khác nhau cho cùng một món hàng."]
   };
   var KEYS = Object.keys(D);
-  var SKIP = "script,style,svg,canvas,button,a,input,select,option,textarea,label,summary,.tt,.tt-pop,.at-tip,.at-gloss,.ec-hero,[data-nocol],[data-noterm],.toc,.atoc";
+  var SKIP = "script,style,svg,canvas,button,a,input,select,option,textarea,label,summary,.tt,.tt-pop,.at-tip,.at-gloss,.ec-hero,.v3-t1,.v3-big,[data-nocol],[data-noterm],.toc,.atoc";
   var BLOCK = "p,li,td,th,dt,dd,h2,h3,h4,figcaption,div";
   var used = new WeakMap();
 

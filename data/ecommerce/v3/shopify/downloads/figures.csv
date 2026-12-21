@@ -1,0 +1,301 @@
+﻿figure,view,row,series,value,low,high,n
+sh_gravity,all|all,384.674,"As observed (15,869 stores, 95% interval)",0.511691,0.493995,0.529716,
+sh_gravity,all|all,758.925,"As observed (15,869 stores, 95% interval)",0.456933,0.441411,0.471532,
+sh_gravity,all|all,1476.8,"As observed (15,869 stores, 95% interval)",0.38172,0.370513,0.394477,
+sh_gravity,all|all,3033.74,"As observed (15,869 stores, 95% interval)",0.239353,0.233008,0.245877,
+sh_gravity,all|all,6028.99,"As observed (15,869 stores, 95% interval)",0.238124,0.231895,0.244623,
+sh_gravity,all|all,11032.0,"As observed (15,869 stores, 95% interval)",0.219992,0.213892,0.226186,
+sh_gravity,all|all,16854.1,"As observed (15,869 stores, 95% interval)",0.214772,0.204628,0.225728,
+sh_gravity,all|all,384.674,Like for like: −1.2 points per doubling (95% interval −1.5 to −1.0),0.288164,,,
+sh_gravity,all|all,722.262,Like for like: −1.2 points per doubling (95% interval −1.5 to −1.0),0.276839,,,
+sh_gravity,all|all,1356.12,Like for like: −1.2 points per doubling (95% interval −1.5 to −1.0),0.265515,,,
+sh_gravity,all|all,2546.24,Like for like: −1.2 points per doubling (95% interval −1.5 to −1.0),0.25419,,,
+sh_gravity,all|all,4780.81,Like for like: −1.2 points per doubling (95% interval −1.5 to −1.0),0.242865,,,
+sh_gravity,all|all,8976.44,Like for like: −1.2 points per doubling (95% interval −1.5 to −1.0),0.23154,,,
+sh_gravity,all|all,16854.1,Like for like: −1.2 points per doubling (95% interval −1.5 to −1.0),0.220216,,,
+sh_gravity,all|pick,368.706,"As observed (3,049 stores, 95% interval)",0.622415,0.598451,0.648448,
+sh_gravity,all|pick,755.943,"As observed (3,049 stores, 95% interval)",0.532705,0.512713,0.552493,
+sh_gravity,all|pick,1467.52,"As observed (3,049 stores, 95% interval)",0.385888,0.370217,0.402521,
+sh_gravity,all|pick,2991.67,"As observed (3,049 stores, 95% interval)",0.127499,0.121187,0.133875,
+sh_gravity,all|pick,6003.52,"As observed (3,049 stores, 95% interval)",0.0738437,0.0691675,0.0781594,
+sh_gravity,all|pick,10966.4,"As observed (3,049 stores, 95% interval)",0.0602814,0.0566989,0.0638182,
+sh_gravity,all|pick,16892.1,"As observed (3,049 stores, 95% interval)",0.0606833,0.0538708,0.068119,
+sh_gravity,all|pick,368.706,Like for like: −3.4 points per doubling (95% interval −4.0 to −2.7),0.240991,,,
+sh_gravity,all|pick,697.452,Like for like: −3.4 points per doubling (95% interval −4.0 to −2.7),0.210154,,,
+sh_gravity,all|pick,1319.31,Like for like: −3.4 points per doubling (95% interval −4.0 to −2.7),0.179316,,,
+sh_gravity,all|pick,2495.64,Like for like: −3.4 points per doubling (95% interval −4.0 to −2.7),0.148478,,,
+sh_gravity,all|pick,4720.81,Like for like: −3.4 points per doubling (95% interval −4.0 to −2.7),0.117641,,,
+sh_gravity,all|pick,8929.98,Like for like: −3.4 points per doubling (95% interval −4.0 to −2.7),0.0868031,,,
+sh_gravity,all|pick,16892.1,Like for like: −3.4 points per doubling (95% interval −4.0 to −2.7),0.0559655,,,
+sh_gravity,small|all,392.481,"As observed (7,680 stores, 95% interval)",0.49702,0.471291,0.521517,
+sh_gravity,small|all,759.272,"As observed (7,680 stores, 95% interval)",0.440386,0.415545,0.460832,
+sh_gravity,small|all,1476.87,"As observed (7,680 stores, 95% interval)",0.365818,0.347798,0.383371,
+sh_gravity,small|all,3036.04,"As observed (7,680 stores, 95% interval)",0.229501,0.219665,0.239106,
+sh_gravity,small|all,6030.21,"As observed (7,680 stores, 95% interval)",0.237999,0.228956,0.247618,
+sh_gravity,small|all,11024.8,"As observed (7,680 stores, 95% interval)",0.216104,0.207507,0.224996,
+sh_gravity,small|all,16846.3,"As observed (7,680 stores, 95% interval)",0.212214,0.198089,0.22547,
+sh_gravity,small|all,392.481,Like for like: −1.1 points per doubling (95% interval −1.5 to −0.8),0.278645,,,
+sh_gravity,small|all,734.401,Like for like: −1.1 points per doubling (95% interval −1.5 to −0.8),0.268413,,,
+sh_gravity,small|all,1374.19,Like for like: −1.1 points per doubling (95% interval −1.5 to −0.8),0.25818,,,
+sh_gravity,small|all,2571.36,Like for like: −1.1 points per doubling (95% interval −1.5 to −0.8),0.247948,,,
+sh_gravity,small|all,4811.46,Like for like: −1.1 points per doubling (95% interval −1.5 to −0.8),0.237715,,,
+sh_gravity,small|all,9003.08,Like for like: −1.1 points per doubling (95% interval −1.5 to −0.8),0.227483,,,
+sh_gravity,small|all,16846.3,Like for like: −1.1 points per doubling (95% interval −1.5 to −0.8),0.217251,,,
+sh_gravity,small|pick,376.26,"As observed (1,246 stores, 95% interval)",0.607263,0.567206,0.646354,
+sh_gravity,small|pick,755.718,"As observed (1,246 stores, 95% interval)",0.533109,0.506773,0.564313,
+sh_gravity,small|pick,1466.69,"As observed (1,246 stores, 95% interval)",0.380728,0.355891,0.407648,
+sh_gravity,small|pick,2994.98,"As observed (1,246 stores, 95% interval)",0.113938,0.10618,0.122955,
+sh_gravity,small|pick,6005.06,"As observed (1,246 stores, 95% interval)",0.0792629,0.0725237,0.0871249,
+sh_gravity,small|pick,10978.0,"As observed (1,246 stores, 95% interval)",0.0634584,0.0586017,0.0687304,
+sh_gravity,small|pick,16860.1,"As observed (1,246 stores, 95% interval)",0.0719589,0.0590458,0.0857436,
+sh_gravity,small|pick,376.26,Like for like: −2.9 points per doubling (95% interval −3.7 to −2.1),0.223906,,,
+sh_gravity,small|pick,709.115,Like for like: −2.9 points per doubling (95% interval −3.7 to −2.1),0.197062,,,
+sh_gravity,small|pick,1336.43,Like for like: −2.9 points per doubling (95% interval −3.7 to −2.1),0.170217,,,
+sh_gravity,small|pick,2518.69,Like for like: −2.9 points per doubling (95% interval −3.7 to −2.1),0.143373,,,
+sh_gravity,small|pick,4746.82,Like for like: −2.9 points per doubling (95% interval −3.7 to −2.1),0.116529,,,
+sh_gravity,small|pick,8946.06,Like for like: −2.9 points per doubling (95% interval −3.7 to −2.1),0.0896841,,,
+sh_gravity,small|pick,16860.1,Like for like: −2.9 points per doubling (95% interval −3.7 to −2.1),0.0628397,,,
+sh_gravity,mid|all,380.572,"As observed (5,974 stores, 95% interval)",0.529265,0.502954,0.556644,
+sh_gravity,mid|all,758.425,"As observed (5,974 stores, 95% interval)",0.470991,0.448936,0.496771,
+sh_gravity,mid|all,1476.11,"As observed (5,974 stores, 95% interval)",0.397786,0.378429,0.418479,
+sh_gravity,mid|all,3030.24,"As observed (5,974 stores, 95% interval)",0.256148,0.245989,0.266392,
+sh_gravity,mid|all,6028.97,"As observed (5,974 stores, 95% interval)",0.246771,0.237066,0.256461,
+sh_gravity,mid|all,11032.3,"As observed (5,974 stores, 95% interval)",0.231524,0.22134,0.242323,
+sh_gravity,mid|all,16860.1,"As observed (5,974 stores, 95% interval)",0.21899,0.203017,0.235923,
+sh_gravity,mid|all,380.572,Like for like: −1.2 points per doubling (95% interval −1.6 to −0.9),0.300026,,,
+sh_gravity,mid|all,715.881,Like for like: −1.2 points per doubling (95% interval −1.6 to −0.9),0.288643,,,
+sh_gravity,mid|all,1346.62,Like for like: −1.2 points per doubling (95% interval −1.6 to −0.9),0.277261,,,
+sh_gravity,mid|all,2533.08,Like for like: −1.2 points per doubling (95% interval −1.6 to −0.9),0.265879,,,
+sh_gravity,mid|all,4764.88,Like for like: −1.2 points per doubling (95% interval −1.6 to −0.9),0.254497,,,
+sh_gravity,mid|all,8963.05,Like for like: −1.2 points per doubling (95% interval −1.6 to −0.9),0.243115,,,
+sh_gravity,mid|all,16860.1,Like for like: −1.2 points per doubling (95% interval −1.6 to −0.9),0.231732,,,
+sh_gravity,mid|pick,366.766,"As observed (1,257 stores, 95% interval)",0.651495,0.612853,0.694068,
+sh_gravity,mid|pick,756.341,"As observed (1,257 stores, 95% interval)",0.543689,0.511353,0.577579,
+sh_gravity,mid|pick,1469.71,"As observed (1,257 stores, 95% interval)",0.395345,0.369582,0.422613,
+sh_gravity,mid|pick,2989.6,"As observed (1,257 stores, 95% interval)",0.137494,0.128249,0.14909,
+sh_gravity,mid|pick,6004.3,"As observed (1,257 stores, 95% interval)",0.0748871,0.067493,0.0821104,
+sh_gravity,mid|pick,10947.9,"As observed (1,257 stores, 95% interval)",0.0618063,0.0561001,0.067359,
+sh_gravity,mid|pick,16914.1,"As observed (1,257 stores, 95% interval)",0.0560356,0.0471633,0.0659481,
+sh_gravity,mid|pick,366.766,Like for like: −3.4 points per doubling (95% interval −4.2 to −2.7),0.247742,,,
+sh_gravity,mid|pick,694.543,Like for like: −3.4 points per doubling (95% interval −4.2 to −2.7),0.216096,,,
+sh_gravity,mid|pick,1315.25,Like for like: −3.4 points per doubling (95% interval −4.2 to −2.7),0.18445,,,
+sh_gravity,mid|pick,2490.68,Like for like: −3.4 points per doubling (95% interval −4.2 to −2.7),0.152804,,,
+sh_gravity,mid|pick,4716.59,Like for like: −3.4 points per doubling (95% interval −4.2 to −2.7),0.121158,,,
+sh_gravity,mid|pick,8931.78,Like for like: −3.4 points per doubling (95% interval −4.2 to −2.7),0.0895119,,,
+sh_gravity,mid|pick,16914.1,Like for like: −3.4 points per doubling (95% interval −4.2 to −2.7),0.0578659,,,
+sh_gravity,large|all,370.324,"As observed (2,215 stores, 95% interval)",0.512465,0.470102,0.552717,
+sh_gravity,large|all,759.205,"As observed (2,215 stores, 95% interval)",0.471382,0.430388,0.505176,
+sh_gravity,large|all,1478.53,"As observed (2,215 stores, 95% interval)",0.388524,0.356362,0.421515,
+sh_gravity,large|all,3035.21,"As observed (2,215 stores, 95% interval)",0.228362,0.212485,0.244436,
+sh_gravity,large|all,6024.93,"As observed (2,215 stores, 95% interval)",0.21516,0.198725,0.231009,
+sh_gravity,large|all,11056.5,"As observed (2,215 stores, 95% interval)",0.202622,0.186704,0.218502,
+sh_gravity,large|all,16862.3,"As observed (2,215 stores, 95% interval)",0.211771,0.1838,0.239356,
+sh_gravity,large|all,370.324,Like for like: −1.6 points per doubling (95% interval −2.0 to −1.2),0.287474,,,
+sh_gravity,large|all,699.796,Like for like: −1.6 points per doubling (95% interval −2.0 to −1.2),0.272879,,,
+sh_gravity,large|all,1322.39,Like for like: −1.6 points per doubling (95% interval −2.0 to −1.2),0.258284,,,
+sh_gravity,large|all,2498.91,Like for like: −1.6 points per doubling (95% interval −2.0 to −1.2),0.24369,,,
+sh_gravity,large|all,4722.15,Like for like: −1.6 points per doubling (95% interval −2.0 to −1.2),0.229095,,,
+sh_gravity,large|all,8923.37,Like for like: −1.6 points per doubling (95% interval −2.0 to −1.2),0.2145,,,
+sh_gravity,large|all,16862.3,Like for like: −1.6 points per doubling (95% interval −2.0 to −1.2),0.199905,,,
+sh_gravity,large|pick,355.606,"As observed (546 stores, 95% interval)",0.589661,0.538901,0.648099,
+sh_gravity,large|pick,755.535,"As observed (546 stores, 95% interval)",0.507645,0.464766,0.553318,
+sh_gravity,large|pick,1464.16,"As observed (546 stores, 95% interval)",0.374795,0.334358,0.416308,
+sh_gravity,large|pick,2989.13,"As observed (546 stores, 95% interval)",0.134428,0.119223,0.150567,
+sh_gravity,large|pick,5998.18,"As observed (546 stores, 95% interval)",0.0589401,0.0502423,0.0687896,
+sh_gravity,large|pick,10981.9,"As observed (546 stores, 95% interval)",0.0494063,0.0419898,0.0577111,
+sh_gravity,large|pick,16910.1,"As observed (546 stores, 95% interval)",0.048,0.0336805,0.0633607,
+sh_gravity,large|pick,355.606,Like for like: −3.9 points per doubling (95% interval −4.9 to −2.9),0.257367,,,
+sh_gravity,large|pick,676.859,Like for like: −3.9 points per doubling (95% interval −4.9 to −2.9),0.220816,,,
+sh_gravity,large|pick,1288.33,Like for like: −3.9 points per doubling (95% interval −4.9 to −2.9),0.184265,,,
+sh_gravity,large|pick,2452.21,Like for like: −3.9 points per doubling (95% interval −4.9 to −2.9),0.147715,,,
+sh_gravity,large|pick,4667.53,Like for like: −3.9 points per doubling (95% interval −4.9 to −2.9),0.111164,,,
+sh_gravity,large|pick,8884.16,Like for like: −3.9 points per doubling (95% interval −4.9 to −2.9),0.0746131,,,
+sh_gravity,large|pick,16910.1,Like for like: −3.9 points per doubling (95% interval −4.9 to −2.9),0.0380624,,,
+sh_gravity,us|all,3089.06,"As observed (8,464 stores, 95% interval)",0.229571,0.221453,0.239564,
+sh_gravity,us|all,6054.3,"As observed (8,464 stores, 95% interval)",0.278193,0.270212,0.287794,
+sh_gravity,us|all,11003.3,"As observed (8,464 stores, 95% interval)",0.231572,0.223629,0.241119,
+sh_gravity,us|all,16567.0,"As observed (8,464 stores, 95% interval)",0.21048,0.202726,0.220169,
+sh_gravity,us|all,3089.06,Like for like: −1.0 points per doubling (95% interval −1.9 to 0.0),0.257825,,,
+sh_gravity,us|all,4086.92,Like for like: −1.0 points per doubling (95% interval −1.9 to 0.0),0.253971,,,
+sh_gravity,us|all,5407.12,Like for like: −1.0 points per doubling (95% interval −1.9 to 0.0),0.250117,,,
+sh_gravity,us|all,7153.78,Like for like: −1.0 points per doubling (95% interval −1.9 to 0.0),0.246263,,,
+sh_gravity,us|all,9464.66,Like for like: −1.0 points per doubling (95% interval −1.9 to 0.0),0.242408,,,
+sh_gravity,us|all,12522.0,Like for like: −1.0 points per doubling (95% interval −1.9 to 0.0),0.238554,,,
+sh_gravity,us|all,16567.0,Like for like: −1.0 points per doubling (95% interval −1.9 to 0.0),0.2347,,,
+sh_gravity,us|pick,3089.06,"As observed (1,006 stores, 95% interval)",0.0845382,0.075854,0.0946299,
+sh_gravity,us|pick,6054.3,"As observed (1,006 stores, 95% interval)",0.157243,0.144863,0.168977,
+sh_gravity,us|pick,11003.3,"As observed (1,006 stores, 95% interval)",0.0623352,0.0563511,0.0674044,
+sh_gravity,us|pick,16567.0,"As observed (1,006 stores, 95% interval)",0.0218688,0.0167681,0.0267209,
+sh_gravity,us|pick,3089.06,Like for like: −3.0 points per doubling (95% interval −4.8 to −1.2),0.133396,,,
+sh_gravity,us|pick,4086.92,Like for like: −3.0 points per doubling (95% interval −4.8 to −1.2),0.121453,,,
+sh_gravity,us|pick,5407.12,Like for like: −3.0 points per doubling (95% interval −4.8 to −1.2),0.109511,,,
+sh_gravity,us|pick,7153.78,Like for like: −3.0 points per doubling (95% interval −4.8 to −1.2),0.0975678,,,
+sh_gravity,us|pick,9464.66,Like for like: −3.0 points per doubling (95% interval −4.8 to −1.2),0.0856251,,,
+sh_gravity,us|pick,12522.0,Like for like: −3.0 points per doubling (95% interval −4.8 to −1.2),0.0736823,,,
+sh_gravity,us|pick,16567.0,Like for like: −3.0 points per doubling (95% interval −4.8 to −1.2),0.0617395,,,
+sh_gravity,eur|all,395.096,"As observed (3,625 stores, 95% interval)",0.523663,0.50647,0.54025,
+sh_gravity,eur|all,754.745,"As observed (3,625 stores, 95% interval)",0.468509,0.45299,0.483112,
+sh_gravity,eur|all,1467.83,"As observed (3,625 stores, 95% interval)",0.395503,0.382886,0.406696,
+sh_gravity,eur|all,2871.15,"As observed (3,625 stores, 95% interval)",0.265252,0.252821,0.276822,
+sh_gravity,eur|all,5956.0,"As observed (3,625 stores, 95% interval)",0.194943,0.181672,0.20599,
+sh_gravity,eur|all,10237.8,"As observed (3,625 stores, 95% interval)",0.206659,0.193167,0.217163,
+sh_gravity,eur|all,16826.6,"As observed (3,625 stores, 95% interval)",0.220337,0.207809,0.232549,
+sh_gravity,eur|all,395.096,Like for like: −0.3 points per doubling (95% interval −1.1 to 0.6),0.256297,,,
+sh_gravity,eur|all,738.333,Like for like: −0.3 points per doubling (95% interval −1.1 to 0.6),0.253717,,,
+sh_gravity,eur|all,1379.75,Like for like: −0.3 points per doubling (95% interval −1.1 to 0.6),0.251137,,,
+sh_gravity,eur|all,2578.4,Like for like: −0.3 points per doubling (95% interval −1.1 to 0.6),0.248557,,,
+sh_gravity,eur|all,4818.35,Like for like: −0.3 points per doubling (95% interval −1.1 to 0.6),0.245977,,,
+sh_gravity,eur|all,9004.25,Like for like: −0.3 points per doubling (95% interval −1.1 to 0.6),0.243397,,,
+sh_gravity,eur|all,16826.6,Like for like: −0.3 points per doubling (95% interval −1.1 to 0.6),0.240817,,,
+sh_gravity,eur|pick,379.492,"As observed (1,212 stores, 95% interval)",0.634068,0.606919,0.660717,
+sh_gravity,eur|pick,754.25,"As observed (1,212 stores, 95% interval)",0.537334,0.515689,0.559474,
+sh_gravity,eur|pick,1460.11,"As observed (1,212 stores, 95% interval)",0.400947,0.382834,0.41835,
+sh_gravity,eur|pick,2869.97,"As observed (1,212 stores, 95% interval)",0.159427,0.149464,0.169383,
+sh_gravity,eur|pick,5941.66,"As observed (1,212 stores, 95% interval)",0.0214721,0.0191268,0.0238275,
+sh_gravity,eur|pick,10224.5,"As observed (1,212 stores, 95% interval)",0.0362187,0.0321889,0.0406406,
+sh_gravity,eur|pick,16841.4,"As observed (1,212 stores, 95% interval)",0.0591566,0.0531792,0.0655941,
+sh_gravity,eur|pick,379.492,Like for like: 0.8 points per doubling (95% interval −0.6 to 2.2),0.0872175,,,
+sh_gravity,eur|pick,714.055,Like for like: 0.8 points per doubling (95% interval −0.6 to 2.2),0.0944369,,,
+sh_gravity,eur|pick,1343.57,Like for like: 0.8 points per doubling (95% interval −0.6 to 2.2),0.101656,,,
+sh_gravity,eur|pick,2528.07,Like for like: 0.8 points per doubling (95% interval −0.6 to 2.2),0.108876,,,
+sh_gravity,eur|pick,4756.85,Like for like: 0.8 points per doubling (95% interval −0.6 to 2.2),0.116095,,,
+sh_gravity,eur|pick,8950.52,Like for like: 0.8 points per doubling (95% interval −0.6 to 2.2),0.123314,,,
+sh_gravity,eur|pick,16841.4,Like for like: 0.8 points per doubling (95% interval −0.6 to 2.2),0.130534,,,
+sh_gravity,ap|all,71.2689,"As observed (2,173 stores, 95% interval)",0.458015,0.375913,0.539683,
+sh_gravity,ap|all,859.256,"As observed (2,173 stores, 95% interval)",0.312691,0.281423,0.34196,
+sh_gravity,ap|all,1574.03,"As observed (2,173 stores, 95% interval)",0.291976,0.260152,0.323769,
+sh_gravity,ap|all,2970.68,"As observed (2,173 stores, 95% interval)",0.250925,0.230733,0.272525,
+sh_gravity,ap|all,6118.93,"As observed (2,173 stores, 95% interval)",0.211896,0.193893,0.230881,
+sh_gravity,ap|all,11724.9,"As observed (2,173 stores, 95% interval)",0.19018,0.174074,0.204927,
+sh_gravity,ap|all,17042.2,"As observed (2,173 stores, 95% interval)",0.219946,0.19689,0.242153,
+sh_gravity,ap|all,71.2689,Like for like: −1.4 points per doubling (95% interval −1.9 to −0.8),0.301226,,,
+sh_gravity,ap|all,177.557,Like for like: −1.4 points per doubling (95% interval −1.9 to −0.8),0.282876,,,
+sh_gravity,ap|all,442.359,Like for like: −1.4 points per doubling (95% interval −1.9 to −0.8),0.264525,,,
+sh_gravity,ap|all,1102.08,Like for like: −1.4 points per doubling (95% interval −1.9 to −0.8),0.246175,,,
+sh_gravity,ap|all,2745.68,Like for like: −1.4 points per doubling (95% interval −1.9 to −0.8),0.227825,,,
+sh_gravity,ap|all,6840.5,Like for like: −1.4 points per doubling (95% interval −1.9 to −0.8),0.209475,,,
+sh_gravity,ap|all,17042.2,Like for like: −1.4 points per doubling (95% interval −1.9 to −0.8),0.191125,,,
+sh_gravity,ap|pick,805.374,"As observed (454 stores, 95% interval)",0.527881,0.456123,0.609535,
+sh_gravity,ap|pick,1552.71,"As observed (454 stores, 95% interval)",0.240937,0.205058,0.283573,
+sh_gravity,ap|pick,2970.54,"As observed (454 stores, 95% interval)",0.192097,0.175935,0.211893,
+sh_gravity,ap|pick,6155.83,"As observed (454 stores, 95% interval)",0.128997,0.114878,0.143452,
+sh_gravity,ap|pick,11728.5,"As observed (454 stores, 95% interval)",0.0950091,0.08555,0.104693,
+sh_gravity,ap|pick,17047.2,"As observed (454 stores, 95% interval)",0.0719514,0.0579321,0.0877503,
+sh_gravity,ap|pick,805.374,Like for like: −5.8 points per doubling (95% interval −7.2 to −4.3),0.313999,,,
+sh_gravity,ap|pick,1339.49,Like for like: −5.8 points per doubling (95% interval −7.2 to −4.3),0.271734,,,
+sh_gravity,ap|pick,2227.83,Like for like: −5.8 points per doubling (95% interval −7.2 to −4.3),0.22947,,,
+sh_gravity,ap|pick,3705.32,Like for like: −5.8 points per doubling (95% interval −7.2 to −4.3),0.187205,,,
+sh_gravity,ap|pick,6162.66,Like for like: −5.8 points per doubling (95% interval −7.2 to −4.3),0.14494,,,
+sh_gravity,ap|pick,10249.7,Like for like: −5.8 points per doubling (95% interval −7.2 to −4.3),0.102675,,,
+sh_gravity,ap|pick,17047.2,Like for like: −5.8 points per doubling (95% interval −7.2 to −4.3),0.0604101,,,
+sh_home_only,,Japan,Home only,0.613793,0.583464,0.643264,1015
+sh_home_only,,New Zealand,Home only,0.424051,0.349692,0.502015,158
+sh_home_only,,Australia,Home only,0.401575,0.367345,0.436792,762
+sh_home_only,,Canada,Home only,0.334691,0.31105,0.359192,1473
+sh_home_only,,United States,Home only,0.332383,0.324327,0.340537,12973
+sh_home_only,,Sweden,Home only,0.308989,0.245741,0.380307,178
+sh_home_only,,Germany,Home only,0.297222,0.264986,0.331611,720
+sh_home_only,,Italy,Home only,0.295522,0.249202,0.346479,335
+sh_home_only,,United Kingdom,Home only,0.291667,0.268769,0.315673,1440
+sh_home_only,,Spain,Home only,0.248447,0.188084,0.320535,161
+sh_home_only,,India,Home only,0.238095,0.187737,0.297022,231
+sh_home_only,,Belgium,Home only,0.218391,0.163447,0.285501,174
+sh_home_only,,France,Home only,0.204134,0.166976,0.247109,387
+sh_home_only,,Netherlands,Home only,0.173516,0.129105,0.229183,219
+sh_list_length,,0-1,Only the countries named,0.340717,,,
+sh_list_length,,2-5,Only the countries named,0.0541149,,,
+sh_list_length,,6-25,Only the countries named,0.0221502,,,
+sh_list_length,,26-50,Only the countries named,0.131415,,,
+sh_list_length,,51-100,Only the countries named,0.0198541,,,
+sh_list_length,,101-200,Only the countries named,0.0135062,,,
+sh_list_length,,201+,Only the countries named,0.133171,,,
+sh_list_length,,0-1,"Plus ""rest of the world""",0.0970196,,,
+sh_list_length,,2-5,"Plus ""rest of the world""",0.0253467,,,
+sh_list_length,,6-25,"Plus ""rest of the world""",0.00445705,,,
+sh_list_length,,26-50,"Plus ""rest of the world""",0.0622636,,,
+sh_list_length,,51-100,"Plus ""rest of the world""",0.0639294,,,
+sh_list_length,,101-200,"Plus ""rest of the world""",0.0121556,,,
+sh_list_length,,201+,"Plus ""rest of the world""",0.0198992,,,
+sh_gravity_coef,,Both in the EU,All lists,20.3342,17.9951,22.6733,15869
+sh_gravity_coef,,Both in the EU,Picked by hand (2-100 countries),20.8879,17.3753,24.4004,3049
+sh_gravity_coef,,Shared border,All lists,1.2494,-0.480933,2.97972,15869
+sh_gravity_coef,,Shared border,Picked by hand (2-100 countries),7.66467,0.797354,14.532,3049
+sh_gravity_coef,,Common official language,All lists,0.774312,0.438602,1.11002,15869
+sh_gravity_coef,,Common official language,Picked by hand (2-100 countries),2.24404,1.39791,3.09017,3049
+sh_gravity_coef,,Destination economy doubles,All lists,1.18345,0.873545,1.49335,15869
+sh_gravity_coef,,Destination economy doubles,Picked by hand (2-100 countries),2.29591,1.738,2.85382,3049
+sh_gravity_coef,,Colonial tie,All lists,-0.820649,-1.66268,0.0213803,15869
+sh_gravity_coef,,Colonial tie,Picked by hand (2-100 countries),-1.58366,-3.25658,0.0892499,3049
+sh_gravity_coef,,Distance doubles,All lists,-1.246,-1.52874,-0.963253,15869
+sh_gravity_coef,,Distance doubles,Picked by hand (2-100 countries),-3.35329,-4.00509,-2.70149,3049
+sh_fresh,,1-9 products,Added something in 90 days,0.178687,0.167139,0.189019,4936
+sh_fresh,,10-29 products,Added something in 90 days,0.310596,0.29865,0.322542,5776
+sh_fresh,,30-99 products,Added something in 90 days,0.44605,0.433026,0.459252,5607
+sh_fresh,,100-299 products,Added something in 90 days,0.588568,0.571294,0.607106,3184
+sh_fresh,,300-999 products,Added something in 90 days,0.689385,0.667584,0.711173,1790
+sh_fresh,,"1,000+ products",Added something in 90 days,0.791129,0.766129,0.812117,1240
+sh_vintage,,2015 or before,"Stores, by their oldest product",0.0516368,,,
+sh_vintage,,2016,"Stores, by their oldest product",0.0382703,,,
+sh_vintage,,2017,"Stores, by their oldest product",0.0294062,,,
+sh_vintage,,2018,"Stores, by their oldest product",0.0366757,,,
+sh_vintage,,2019,"Stores, by their oldest product",0.0493387,,,
+sh_vintage,,2020,"Stores, by their oldest product",0.105431,,,
+sh_vintage,,2021,"Stores, by their oldest product",0.0963324,,,
+sh_vintage,,2022,"Stores, by their oldest product",0.0938936,,,
+sh_vintage,,2023,"Stores, by their oldest product",0.10923,,,
+sh_vintage,,2024,"Stores, by their oldest product",0.115561,,,
+sh_vintage,,2025,"Stores, by their oldest product",0.149517,,,
+sh_vintage,,2026,"Stores, by their oldest product",0.124707,,,
+sh_vintage,,2015 or before,Products,0.0184739,,,
+sh_vintage,,2016,Products,0.0180807,,,
+sh_vintage,,2017,Products,0.017952,,,
+sh_vintage,,2018,Products,0.0212781,,,
+sh_vintage,,2019,Products,0.0303882,,,
+sh_vintage,,2020,Products,0.0669898,,,
+sh_vintage,,2021,Products,0.0715671,,,
+sh_vintage,,2022,Products,0.0813324,,,
+sh_vintage,,2023,Products,0.106717,,,
+sh_vintage,,2024,Products,0.132363,,,
+sh_vintage,,2025,Products,0.179448,,,
+sh_vintage,,2026,Products,0.25541,,,
+sh_open,,Oldest fifth (before about 2019),Open,0.941068,0.934232,0.947169,5413
+sh_open,,Second fifth (from about 2019),Open,0.935341,0.928686,0.941253,5413
+sh_open,,Middle fifth (from about 2021),Open,0.841123,0.830958,0.85055,5413
+sh_open,,Fourth fifth (from about 2022),Open,0.801035,0.790315,0.811569,5413
+sh_open,,Newest fifth (from about 2023),Open,0.789172,0.777531,0.800443,5412
+sh_sales,any,Stores in the EU,Stores with at least one product on sale,0.358956,0.341678,0.376243,2836
+sh_sales,any,Stores elsewhere,Stores with at least one product on sale,0.325566,0.318834,0.332353,19311
+sh_sales,any,India,Stores with at least one product on sale,0.647577,0.581498,0.709251,227
+sh_sales,any,Netherlands,Stores with at least one product on sale,0.423423,0.36036,0.486486,222
+sh_sales,any,Italy,Stores with at least one product on sale,0.41369,0.363095,0.46436,336
+sh_sales,any,Australia,Stores with at least one product on sale,0.370323,0.338065,0.403903,775
+sh_sales,any,Canada,Stores with at least one product on sale,0.365217,0.340452,0.389298,1495
+sh_sales,any,France,Stores with at least one product on sale,0.35641,0.310192,0.405128,390
+sh_sales,any,Germany,Stores with at least one product on sale,0.331476,0.295265,0.366295,718
+sh_sales,any,United States,Stores with at least one product on sale,0.311587,0.303325,0.319543,13075
+sh_sales,any,United Kingdom,Stores with at least one product on sale,0.281163,0.258293,0.303324,1444
+sh_sales,any,Japan,Stores with at least one product on sale,0.219151,0.193485,0.246792,1013
+sh_sales,share,Stores in the EU,Products on sale,0.154258,0.133033,0.176909,414921
+sh_sales,share,Stores elsewhere,Products on sale,0.109846,0.102543,0.117077,2611968
+sh_sales,share,India,Products on sale,0.249905,0.168101,0.347711,36806
+sh_sales,share,Netherlands,Products on sale,0.155878,0.097552,0.228046,41494
+sh_sales,share,Italy,Products on sale,0.219081,0.14999,0.290013,57084
+sh_sales,share,Australia,Products on sale,0.124518,0.0963341,0.158845,136502
+sh_sales,share,Canada,Products on sale,0.106232,0.0837318,0.130192,245594
+sh_sales,share,France,Products on sale,0.132571,0.0755239,0.201145,46760
+sh_sales,share,Germany,Products on sale,0.122253,0.0824562,0.164627,88693
+sh_sales,share,United States,Products on sale,0.0956757,0.087474,0.103946,1690554
+sh_sales,share,United Kingdom,Products on sale,0.119225,0.0911101,0.147877,192065
+sh_sales,share,Japan,Products on sale,0.0998874,0.063548,0.138066,113698
+sh_sales,depth,Stores in the EU,"Median cut, products on sale",0.2925,0.2525,0.3025,64005
+sh_sales,depth,Stores elsewhere,"Median cut, products on sale",0.2875,0.2575,0.3025,286915
+sh_sales,depth,India,"Median cut, products on sale",0.3975,0.3025,0.4825,9198
+sh_sales,depth,Netherlands,"Median cut, products on sale",0.3575,0.2975,0.5025,6468
+sh_sales,depth,Italy,"Median cut, products on sale",0.2525,0.2025,0.3025,12506
+sh_sales,depth,Australia,"Median cut, products on sale",0.2875,0.2025,0.3025,16997
+sh_sales,depth,Canada,"Median cut, products on sale",0.2625,0.2225,0.3025,26090
+sh_sales,depth,France,"Median cut, products on sale",0.3025,0.2025,0.4375,6199
+sh_sales,depth,Germany,"Median cut, products on sale",0.2825,0.2025,0.4075,10843
+sh_sales,depth,United States,"Median cut, products on sale",0.2875,0.2575,0.3025,161745
+sh_sales,depth,United Kingdom,"Median cut, products on sale",0.2525,0.2025,0.3025,22899
+sh_sales,depth,Japan,"Median cut, products on sale",0.1275,0.1025,0.2525,11357

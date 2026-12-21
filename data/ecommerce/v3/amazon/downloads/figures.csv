@@ -2,6 +2,9 @@
 am_landed,share|cat,All items,Item price,0.354234,,,371
 am_landed,share|cat,All items,Shipping,0.452428,,,371
 am_landed,share|cat,All items,Import fee,0.193338,,,371
+am_landed,share|cat,"All items, money added up",Item price,0.407893,,,371
+am_landed,share|cat,"All items, money added up",Shipping,0.384415,,,371
+am_landed,share|cat,"All items, money added up",Import fee,0.207691,,,371
 am_landed,share|cat,"Clothing, shoes, jewellery",Item price,0.364066,,,185
 am_landed,share|cat,"Clothing, shoes, jewellery",Shipping,0.419224,,,185
 am_landed,share|cat,"Clothing, shoes, jewellery",Import fee,0.21671,,,185
@@ -32,6 +35,9 @@ am_landed,usd|cat,All other categories,Import fee,15.865,12.8074,18.285,38
 am_landed,share|band,All items,Item price,0.354234,,,371
 am_landed,share|band,All items,Shipping,0.452428,,,371
 am_landed,share|band,All items,Import fee,0.193338,,,371
+am_landed,share|band,"All items, money added up",Item price,0.407893,,,371
+am_landed,share|band,"All items, money added up",Shipping,0.384415,,,371
+am_landed,share|band,"All items, money added up",Import fee,0.207691,,,371
 am_landed,share|band,Item price under US$10,Item price,0.201958,,,34
 am_landed,share|band,Item price under US$10,Shipping,0.639839,,,34
 am_landed,share|band,Item price under US$10,Import fee,0.158203,,,34

@@ -5,9 +5,9 @@ Columns: figure, view (options chosen, joined by |), row, series, value, low and
 Shares are between 0 and 1. Times are in days, prices in US dollars unless the row says otherwise.
 
 Figures:
-- am_landed: Shipping takes 45% of the total at the door in Vietnam, more than the item itself (35%)
-  Each bar is the total at the door, split into item price, shipping and import fee: the average of the shares of single items. Switch to US$ for the median amounts, or group the items by price.
-  371 Amazon product pages that quoted delivery to Vietnam, read on 26 November and 14 December 2026. The import fee is Amazon's own deposit estimate; it is zero on 23% of the pages. The item price is the one inside Amazon's total, which on 21 pages is not the price printed on top. Medians in US$ do not add up to the median total. The items come from a sample of search results, not from all of Amazon.
+- am_landed: For the typical item, shipping takes 45% of the total at the door in Vietnam; over all items added up, 38%
+  Each bar is the total at the door, split into item price, shipping and import fee: the average of the shares of single items. The second bar adds up the money of all items first. Switch to US$ for the median amounts, or group the items by price.
+  371 Amazon product pages that quoted delivery to Vietnam, read on 26 November and 14 December 2026. Two measures of shipping: averaged over items it is 45% of the total (median 45%) against 35% for the item (median 33%), and it exceeds the item price on 70% of the pages; with all money added up it is 38% against 41%, because dear items weigh more there. The import fee is Amazon's own deposit estimate; it is zero on 23% of the pages. The item price is the one inside Amazon's total, which on 21 pages is not the price printed on top. Medians in US$ do not add up to the median total. The items come from a sample of search results, not from all of Amazon.
 - am_shipfee: Shipping to Vietnam starts near US$27 and rises by about US$13 per kilo; the median item costs US$25
   Each dot is one product page: weight across, shipping fee up. The line is fee = fixed part + rate × weight; it looks curved because the weight axis is a log scale.
   225 pages with a weight, read on 26 November and 14 December 2026. The weight is what the page states, usually for the bare item; the parcel weight Amazon bills is not shown. Robust line, 95% intervals: fixed part US$25.8 to US$29.0, per kilo US$9.7 to US$16.0. 72% of the fees lie within US$5 of the line.

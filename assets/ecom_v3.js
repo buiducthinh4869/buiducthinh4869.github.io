@@ -190,18 +190,21 @@
           band && ok.some(function (r) { return r.p25 != null; }) ? [{ t: E.t("f3_mid"), col: c0, shape: "mid" }] : [], hasD ? [{ t: E.t("f3_dist"), col: c0, shape: "cols" }] : []));
       },
       bars: function (v, W, dots) {
-        var p = P(), rows = v.rows, S = v.series, m = measure(rows, W), fm = v.x.fmt, bh = dots ? 16 : S.length > 2 ? 12 : 16, lh = m.phone ? 18 : 0;
+        var p = P(), rows = v.rows, S = v.series, m = measure(rows, W), fm = v.x.fmt, bh = dots || S.length < 3 ? 16 : rows.some(function (r) { return (r.values || []).some(function (q) { return q.lo != null; }); }) ? 15 : 12, lh = m.phone ? 18 : 0, far;
         var rh = Math.max(lh + S.length * (bh + 2) + (dots ? 8 : 14), m.phone ? 0 : m.two ? 48 : 34), all = [];
         rows.forEach(function (r) { (r.values || []).forEach(function (q) { if (q.v != null) { all.push(q.v); if (q.lo != null) all.push(q.lo, q.hi); } }); });
         if (v.ref) all.push(v.ref.v);
         var ext = d3.extent(all), pad = (ext[1] - ext[0]) * 0.08, neg = ext[0] < 0, lo = neg ? ext[0] - pad : dots && v.x.scale === "log" ? ext[0] * 0.9 : 0, PR = Math.max(62, 14 + 7.6 * d3.max(rows, function (r) { return d3.max(r.values || [], function (q) { return q.v == null ? 0 : F(q.v, fm).length; }) || 0; })), top = v.ref ? 20 : 4;
         var s = scale(v.x, [lo, Math.max(ext[1] + (dots ? pad : 0), 0)], [m.l + (neg && !dots ? 44 : 0), W - PR]), H = rows.length * rh, g = svg(W, top + H + 58), z = v.x.scale === "log" ? s.range()[0] : s(Math.max(0, s.domain()[0]));
         var body = g.append("g").attr("transform", "translate(0," + top + ")"); xaxis(body, s, v.x, 0, H, W, m.l, PR);
+        // an interval that runs well past its bar: the value stays at the bar end and the interval line passes under the text
+        far = !dots && rows.some(function (r) { return (r.values || []).some(function (q) { return q.v != null && q.lo != null && (q.v < 0 ? s(q.v) - s(q.lo) : s(q.hi) - s(q.v)) > 14; }); });
         if (neg) body.append("line").attr("x1", z).attr("x2", z).attr("y1", 0).attr("y2", H).attr("stroke", p.mut);
         if (v.ref) {
           var rx = s(v.ref.v); g.append("line").attr("x1", rx).attr("x2", rx).attr("y1", 14).attr("y2", top + H).attr("stroke", p.mut).attr("stroke-width", 1.5).attr("stroke-dasharray", "6 4");
           g.append("text").attr("x", rx).attr("y", 10).attr("text-anchor", rx > W * 0.65 ? "end" : rx < W * 0.35 ? "start" : "middle").attr("fill", p.mut).text(L(v.ref.label));
         }
+        var vl = g.append("g").attr("transform", "translate(0," + top + ")").attr("pointer-events", "none");   // values stand above the reference line
         rows.forEach(function (r, i) {
           var y = i * rh, G = body.append("g"), info = []; rowLabel(G, r, y, rh - 4, m);
           if (r.few) { fewTxt(G, m.l, y + lh + 17); return; }
@@ -209,16 +212,20 @@
           S.forEach(function (se, j) {
             var q = r.values.filter(function (o) { return o.s === se.k; })[0], yy = y + lh + (m.phone ? 5 : off) + j * (bh + 2); if (!q) return;
             if (q.v == null) { fewTxt(G, m.l + 2, yy + bh - 3); return; }
-            var c = C(q.color || (S.length === 1 && r.color) || se.color || "c" + (j + 1)), X = s(q.v), end = X, cy = yy + bh / 2;
+            var c = C(q.color || (S.length === 1 && r.color) || se.color || "c" + (j + 1)), X = s(q.v), end = X, cy = yy + bh / 2, ly = far ? yy + bh - 2 : cy;
             if (dots) {
               if (q.lo != null) { G.append("line").attr("x1", s(q.lo)).attr("x2", s(q.hi)).attr("y1", cy).attr("y2", cy).attr("stroke", c).attr("stroke-width", 2.5).attr("opacity", 0.55); end = Math.max(X, s(q.hi)); }
               G.append("circle").attr("cx", X).attr("cy", cy).attr("r", 5.5).attr("fill", c).attr("stroke", p.bg).attr("stroke-width", 2);
             } else {
               grow(G.append("rect").attr("x", Math.min(z, X)).attr("y", yy).attr("height", bh).attr("rx", 3).attr("fill", c), "width", 0, Math.max(1, Math.abs(X - z)));
-              if (q.lo != null) { G.append("line").attr("x1", s(q.lo)).attr("x2", s(q.hi)).attr("y1", cy).attr("y2", cy).attr("stroke", p.ink).attr("stroke-width", 1.2).attr("opacity", 0.75); end = Math.max(X, s(q.hi)); }
+              if (q.lo != null) { G.append("line").attr("x1", s(q.lo)).attr("x2", s(q.hi)).attr("y1", ly).attr("y2", ly).attr("stroke", p.ink).attr("stroke-width", 1.2).attr("opacity", 0.75); if (!far) end = Math.max(X, s(q.hi)); }
             }
-            var left = q.v < 0 && !dots, lx = left ? Math.min(X, q.lo != null ? s(q.lo) : X) - 6 : Math.max(end, dots ? -1e9 : z) + 8;
-            halo(G.append("text").attr("x", lx).attr("y", cy + 4).attr("text-anchor", left ? "end" : "start")).text(F(q.v, fm));
+            var left = q.v < 0 && !dots, lx = left ? Math.min(X, q.lo != null && !far ? s(q.lo) : X) - 6 : Math.max(end, dots ? -1e9 : z) + 8;
+            var vt = halo(vl.append("text").attr("x", lx).attr("y", far ? ly - 3 : cy + 4).attr("text-anchor", left ? "end" : "start")).text(F(q.v, fm));
+            if (v.ref && !dots) {   // the reference line stops behind a value it would cross
+              var tw = vt.node().getComputedTextLength(), x0 = left ? lx - tw : lx, rq = s(v.ref.v);
+              if (rq > x0 - 3 && rq < x0 + tw + 3) vl.insert("rect", function () { return vt.node(); }).attr("x", rq - 2).attr("width", 4).attr("y", yy).attr("height", bh - 3).attr("fill", p.bg);
+            }
             info.push([L(se.label), F(q.v, fm) + (q.lo != null ? " (" + ci(q, fm) + ")" : "")]); if (q.n != null) info.push(["n", E.int(q.n)]);
           });
           if (r.n != null) info.push(["n", E.int(r.n)]);

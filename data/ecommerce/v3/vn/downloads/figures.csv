@@ -1,8 +1,10 @@
 ﻿figure,view,row,series,value,low,high,n
-vn_pricechange,freq,On discount at the previous reading,Changed price,0.070922,0.0403965,0.118502,8178
-vn_pricechange,freq,At the original price at the previous reading,Changed price,0.00430878,0.00224555,0.00654423,27618
-vn_pricechange,freq,Official stores,Changed price,0.041063,0.00944728,0.0645337,10009
-vn_pricechange,freq,Other sellers,Changed price,0.0111684,0.00737781,0.0147763,25787
+vn_pricechange,freq,"On discount, one day and three sellers left out",Changed price,0.0122537,0.00665572,0.0203458,4162
+vn_pricechange,freq,"At the original price, same left out",Changed price,0.00420808,0.00218617,0.0064996,22338
+vn_pricechange,freq,"On discount, all readings",Changed price,0.070922,0.0403965,0.118502,8178
+vn_pricechange,freq,"At the original price, all readings",Changed price,0.00430878,0.00224555,0.00654423,27618
+vn_pricechange,freq,"Official stores, all readings",Changed price,0.041063,0.00944728,0.0645337,10009
+vn_pricechange,freq,"Other sellers, all readings",Changed price,0.0111684,0.00737781,0.0147763,25787
 vn_pricechange,day,To 15 Dec,Price went up,0.0083682,0.000985332,0.020175,956
 vn_pricechange,day,To 15 Dec,Price went down,0.0313808,0.00684383,0.0742836,956
 vn_pricechange,day,To 16 Dec,Price went up,0.01,0.00167323,0.0217469,2600

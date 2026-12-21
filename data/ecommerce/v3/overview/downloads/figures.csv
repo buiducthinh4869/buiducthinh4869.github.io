@@ -14,11 +14,11 @@ ov_wait,median,"Amazon: order to door, US to Vietnam",p25,12.0,,,6431
 ov_wait,median,"Amazon: order to door, US to Vietnam",p50,12.0,12.0,12.0,6431
 ov_wait,median,"Amazon: order to door, US to Vietnam",p75,12.0,,,6431
 ov_wait,median,"Amazon: order to door, US to Vietnam",p90,19.0,,,6431
-ov_wait,median,Etsy subgroup: shipping plus transit to the US,p10,6.0,,,6972
-ov_wait,median,Etsy subgroup: shipping plus transit to the US,p25,8.0,,,6972
-ov_wait,median,Etsy subgroup: shipping plus transit to the US,p50,14.0,12.0,16.0,6972
-ov_wait,median,Etsy subgroup: shipping plus transit to the US,p75,22.0,,,6972
-ov_wait,median,Etsy subgroup: shipping plus transit to the US,p90,30.0,,,6972
+ov_wait,median,Etsy subgroup: dispatch plus transit to the US,p10,6.0,,,6972
+ov_wait,median,Etsy subgroup: dispatch plus transit to the US,p25,8.0,,,6972
+ov_wait,median,Etsy subgroup: dispatch plus transit to the US,p50,14.0,12.0,16.0,6972
+ov_wait,median,Etsy subgroup: dispatch plus transit to the US,p75,22.0,,,6972
+ov_wait,median,Etsy subgroup: dispatch plus transit to the US,p90,30.0,,,6972
 ov_wait,range,"Tiki: order to door, within Vietnam",p10,1.0,,,6092
 ov_wait,range,"Tiki: order to door, within Vietnam",p25,2.0,,,6092
 ov_wait,range,"Tiki: order to door, within Vietnam",p50,3.0,2.0,3.0,6092
@@ -34,11 +34,11 @@ ov_wait,range,"Amazon: order to door, US to Vietnam",p25,12.0,,,6431
 ov_wait,range,"Amazon: order to door, US to Vietnam",p50,12.0,12.0,12.0,6431
 ov_wait,range,"Amazon: order to door, US to Vietnam",p75,12.0,,,6431
 ov_wait,range,"Amazon: order to door, US to Vietnam",p90,19.0,,,6431
-ov_wait,range,Etsy subgroup: shipping plus transit to the US,p10,6.0,,,6972
-ov_wait,range,Etsy subgroup: shipping plus transit to the US,p25,8.0,,,6972
-ov_wait,range,Etsy subgroup: shipping plus transit to the US,p50,14.0,12.0,16.0,6972
-ov_wait,range,Etsy subgroup: shipping plus transit to the US,p75,22.0,,,6972
-ov_wait,range,Etsy subgroup: shipping plus transit to the US,p90,30.0,,,6972
+ov_wait,range,Etsy subgroup: dispatch plus transit to the US,p10,6.0,,,6972
+ov_wait,range,Etsy subgroup: dispatch plus transit to the US,p25,8.0,,,6972
+ov_wait,range,Etsy subgroup: dispatch plus transit to the US,p50,14.0,12.0,16.0,6972
+ov_wait,range,Etsy subgroup: dispatch plus transit to the US,p75,22.0,,,6972
+ov_wait,range,Etsy subgroup: dispatch plus transit to the US,p90,30.0,,,6972
 ov_steer,,First 4 results,Amazon's Choice,0.21875,0.183398,0.242188,128
 ov_steer,,First 4 results,Best Seller,0.164062,0.0859375,0.234375,128
 ov_steer,,First 4 results,Sponsored,0.015625,0.0,0.046875,128

@@ -13,8 +13,8 @@
     dark: { bg: "#0b1620", ink: "#f4f1e8", mut: "#a9b8c4", grid: "#22323f", main: "#3f8fc4", cmp: "#8fa0ad", muted: "#6b7f8d", pos: "#2fa36c", neg: "#e07a68",
       c1: "#3f8fc4", c2: "#d4762c", c3: "#2fa36c", c4: "#9a7ae0", c5: "#b08a1f", c6: "#cf5a94", s1: "#23465c", s2: "#2f6a8c", s3: "#4590bb", s4: "#78b7d9", s5: "#b8def0" }
   };
-  E.add({ v3_few: "few observations", v3_tab: "Show the numbers", v3_med: "Median", v3_mid: "Middle half", v3_80: "10th to 90th percentile", v3_ci: "95% interval", v3_dist: "Columns: share at each value" },
-    { v3_few: "quá ít quan sát", v3_tab: "Xem số liệu", v3_med: "Trung vị", v3_mid: "Nửa ở giữa", v3_80: "Phân vị 10 đến 90", v3_ci: "Khoảng tin cậy 95%", v3_dist: "Cột nhỏ: tỷ lệ ở từng giá trị" });
+  E.add({ f3_few: "few observations", f3_tab: "Show the numbers", f3_med: "Median", f3_mid: "Middle half", f3_80: "10th to 90th percentile", f3_ci: "95% interval", f3_dist: "Columns: share at each value" },
+    { f3_few: "quá ít quan sát", f3_tab: "Xem số liệu", f3_med: "Trung vị", f3_mid: "Nửa ở giữa", f3_80: "Phân vị 10 đến 90", f3_ci: "Khoảng tin cậy 95%", f3_dist: "Cột nhỏ: tỷ lệ ở từng giá trị" });
   function L(o) { return o == null ? "" : typeof o === "string" ? o : o[E.lang()] || o.en; }
   function F(v, f) {
     if (v == null || isNaN(v)) return "–";
@@ -50,7 +50,7 @@
       sel = (s.controls || []).map(function (c) { return c.options[0].k; });
       tab.addEventListener("toggle", function () { if (tab.open) table(); });
       controls(); draw();
-      E.onLang(function () { controls(); draw(); }); E.onWidth(draw); if (hero) E.onTheme(draw);
+      E.onLang(function () { controls(); draw(); }); E.onWidth(draw); if (doc.fonts && doc.fonts.status !== "loaded") doc.fonts.ready.then(draw); if (hero) E.onTheme(draw);
       window.addEventListener("ec-tab", function () { if (!plot.firstChild) draw(); });
     }).catch(function (e) { E.warn(e); host.textContent = ""; host.appendChild(el("p", "v3-fail", E.t("fail"))); });
 
@@ -128,12 +128,12 @@
       if (W < 560) return { phone: true, l: 4 };
       var s = d3.select(plot).append("svg").attr("width", 10).attr("height", 10), m = 0;
       rows.forEach(function (r) { m = Math.max(m, s.append("text").text(L(r.label)).node().getComputedTextLength()); });
-      s.remove(); return { phone: false, l: Math.min(m, W * 0.27) + 18 };
+      s.remove(); return { phone: false, l: Math.min(m, W * 0.27) + 18, two: m > W * 0.27 + 2 };
     }
     function nTxt(r) { return r.n != null ? "n = " + E.int(r.n) : ""; }
     function rowLabel(g, r, y, h, m) {
       var p = P(), n = nTxt(r), t = g.append("text").attr("x", 0).attr("fill", p.ink).attr("font-weight", r.bold ? 600 : 400);
-      if (m.phone) { t.attr("y", y + 12).append("tspan").text(L(r.label)); if (n) t.append("tspan").attr("dx", 8).attr("fill", p.mut).text(n); return; }
+      if (m.phone) { t.attr("y", y + 12).append("tspan").text(L(r.label)); if (n) { n = t.append("tspan").attr("dx", 8).attr("fill", p.mut).text(n); if (t.node().getComputedTextLength() + 8 > plot.clientWidth) n.remove(); } return; }
       var k = wrap(t, L(r.label), m.l - 16, 2); t.attr("y", y + h / 2 + 4 - (k - 1) * 7 - (n ? 6 : 0));
       if (n) g.append("text").attr("x", 0).attr("y", y + h / 2 + 12 + (k - 1) * 7).attr("fill", p.mut).attr("font-size", 10.5).text(n);
     }
@@ -142,7 +142,7 @@
       s.attr(attr, from).transition().duration(650).ease(d3.easeCubicOut).attr(attr, to); return s;
     }
     function halo(t) { return t.attr("class", "v3-val").attr("fill", P().ink).attr("paint-order", "stroke").attr("stroke", P().bg).attr("stroke-width", 3).attr("stroke-linejoin", "round"); }
-    function fewTxt(G, x, y) { G.append("text").attr("x", x).attr("y", y).attr("fill", P().mut).text(E.t("v3_few")); }
+    function fewTxt(G, x, y) { G.append("text").attr("x", x).attr("y", y).attr("fill", P().mut).text(E.t("f3_few")); }
     function hitRow(G, y, h, W) { return G.append("rect").attr("x", 0).attr("y", y).attr("width", W).attr("height", h).attr("fill", "transparent"); }
     function ci(q, f) { return F(q.lo, f) + " – " + F(q.hi, f); }
     function yaxis(g, y, yx, l, W, r) {
@@ -181,16 +181,16 @@
           var mid = s(r.p50), lab = F(r.p50, fm), right = mid + 14 + lab.length * 7.4 < W - 2;
           G.append("circle").attr("cx", mid).attr("cy", by + bh / 2).attr("r", hero ? 8 : 6).attr("fill", c).attr("stroke", p.bg).attr("stroke-width", 2);
           halo(G.append("text").attr("x", right ? mid + 13 : mid - 13).attr("text-anchor", right ? "start" : "end").attr("y", by + bh / 2 + 4.5)).text(lab);
-          tip(hitRow(G, y, rh, W), L(r.label), [[E.t("v3_med"), lab], r.lo != null ? [E.t("v3_ci"), ci(r, fm)] : null,
-            r.p25 != null ? [E.t("v3_mid"), F(r.p25, fm) + " – " + F(r.p75, fm)] : null, [E.t("v3_80"), F(r.p10, fm) + " – " + F(r.p90, fm)], ["n", E.int(r.n)]], c);
+          tip(hitRow(G, y, rh, W), L(r.label), [[E.t("f3_med"), lab], r.lo != null ? [E.t("f3_ci"), ci(r, fm)] : null,
+            r.p25 != null ? [E.t("f3_mid"), F(r.p25, fm) + " – " + F(r.p75, fm)] : null, [E.t("f3_80"), F(r.p10, fm) + " – " + F(r.p90, fm)], ["n", E.int(r.n)]], c);
         });
         var k0 = ok[0] ? ok[0].color || "main" : "main", c0 = C(ok.every(function (r) { return (r.color || "main") === k0; }) ? k0 : "cmp");
-        legend([{ t: E.t("v3_med"), col: c0, shape: "dot" }].concat(band ? [{ t: E.t("v3_80"), col: c0, shape: "band" }] : [],
-          band && ok.some(function (r) { return r.p25 != null; }) ? [{ t: E.t("v3_mid"), col: c0, shape: "mid" }] : [], hasD ? [{ t: E.t("v3_dist"), col: c0, shape: "cols" }] : []));
+        legend([{ t: E.t("f3_med"), col: c0, shape: "dot" }].concat(band ? [{ t: E.t("f3_80"), col: c0, shape: "band" }] : [],
+          band && ok.some(function (r) { return r.p25 != null; }) ? [{ t: E.t("f3_mid"), col: c0, shape: "mid" }] : [], hasD ? [{ t: E.t("f3_dist"), col: c0, shape: "cols" }] : []));
       },
       bars: function (v, W, dots) {
         var p = P(), rows = v.rows, S = v.series, m = measure(rows, W), fm = v.x.fmt, bh = dots ? 16 : S.length > 2 ? 12 : 16, lh = m.phone ? 18 : 0;
-        var rh = Math.max(lh + S.length * (bh + 2) + (dots ? 8 : 14), m.phone ? 0 : 34), all = [];
+        var rh = Math.max(lh + S.length * (bh + 2) + (dots ? 8 : 14), m.phone ? 0 : m.two ? 48 : 34), all = [];
         rows.forEach(function (r) { (r.values || []).forEach(function (q) { if (q.v != null) { all.push(q.v); if (q.lo != null) all.push(q.lo, q.hi); } }); });
         if (v.ref) all.push(v.ref.v);
         var ext = d3.extent(all), pad = (ext[1] - ext[0]) * 0.08, neg = ext[0] < 0, lo = neg ? ext[0] - pad : dots && v.x.scale === "log" ? ext[0] * 0.9 : 0, PR = 62, top = v.ref ? 20 : 4;
@@ -310,14 +310,14 @@
       var v = view(), c = v.chart || spec.chart, fx = v.x && v.x.fmt, fy = v.y && v.y.fmt, old = tab.querySelector(".v3-tw"), head, body = []; if (old) old.remove();
       function pick(r, s) { return (r.values || []).filter(function (o) { return o.s === s.k; })[0]; }
       var sl = (v.series || []).map(function (s) { return L(s.label); });
-      if (c === "range") { head = ["", "p10", "p25", E.t("v3_med"), "p75", "p90", "n"]; body = v.rows.map(function (r) { return r.few ? [L(r.label), E.t("v3_few")] : [L(r.label), F(r.p10, fx), F(r.p25, fx), F(r.p50, fx), F(r.p75, fx), F(r.p90, fx), E.int(r.n)]; }); }
+      if (c === "range") { head = ["", "p10", "p25", E.t("f3_med"), "p75", "p90", "n"]; body = v.rows.map(function (r) { return r.few ? [L(r.label), E.t("f3_few")] : [L(r.label), F(r.p10, fx), F(r.p25, fx), F(r.p50, fx), F(r.p75, fx), F(r.p90, fx), E.int(r.n)]; }); }
       else if (c === "bars" || c === "dots") {
         head = [""].concat(sl, ["n"]);
         body = v.rows.map(function (r) {
-          return r.few ? [L(r.label), E.t("v3_few")] : [L(r.label)].concat(v.series.map(function (s) { var q = pick(r, s); return !q || q.v == null ? "–" : F(q.v, fx) + (q.lo != null ? " (" + ci(q, fx) + ")" : ""); }),
+          return r.few ? [L(r.label), E.t("f3_few")] : [L(r.label)].concat(v.series.map(function (s) { var q = pick(r, s); return !q || q.v == null ? "–" : F(q.v, fx) + (q.lo != null ? " (" + ci(q, fx) + ")" : ""); }),
             [r.n != null ? E.int(r.n) : v.series.map(function (s) { var q = pick(r, s); return q && q.n != null ? E.int(q.n) : "–"; }).join(" / ")]);
         });
-      } else if (c === "stack") { head = [""].concat(sl, ["n"]); body = v.rows.map(function (r) { return r.few ? [L(r.label), E.t("v3_few")] : [L(r.label)].concat(r.parts.map(function (q) { return F(q, fx); }), [E.int(r.n)]); }); }
+      } else if (c === "stack") { head = [""].concat(sl, ["n"]); body = v.rows.map(function (r) { return r.few ? [L(r.label), E.t("f3_few")] : [L(r.label)].concat(r.parts.map(function (q) { return F(q, fx); }), [E.int(r.n)]); }); }
       else if (c === "cols") { head = [v.x ? L(v.x.label) : ""].concat(sl); body = v.cats.map(function (k, i) { return [L(k)].concat(v.series.map(function (s) { return F(s.v[i], fy || "pct"); })); }); }
       else if (c === "lines") {
         var dt = v.x.type === "date", xs = Array.from(new Set(d3.merge(v.series.map(function (s) { return s.pts.map(function (o) { return o[0]; }); })))).sort(d3.ascending);
@@ -329,7 +329,7 @@
     function draw() {
       if (!spec) return; var v = view(), c = v.chart || spec.chart, W = Math.floor(plot.clientWidth); if (W < 40) return;
       E.hideCard(); plot.textContent = ""; CH[c](v, Math.min(W, hero ? 1200 : 960)); first = false;
-      tab.hidden = c === "table" || c === "scatter"; tab.firstChild.textContent = E.t("v3_tab"); if (tab.open) table();
+      tab.hidden = c === "table" || c === "scatter"; tab.firstChild.textContent = E.t("f3_tab"); if (tab.open) table();
     }
   }
   function init() {

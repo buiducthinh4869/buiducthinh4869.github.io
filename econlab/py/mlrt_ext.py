@@ -896,7 +896,7 @@ def _b_sprand(m, n=None, d=None, nargout=1):
     return _mksp(M)
 @bi('sprandn')
 def _b_sprandn(m, n, d, nargout=1):
-    M = _sps().random(_i(m), _i(n), density=_f(d), format='csc', random_state=_R.rs, data_rvs=_R.rs.standard_normal)
+    M = _sps().random(_i(m), _i(n), density=_f(d), format='csc', random_state=_R.rs, data_rvs=_R.nrm)
     return _mksp(M)
 @bi('spdiags')
 def _b_spdiags(B, d=None, m=None, n=None, nargout=1):

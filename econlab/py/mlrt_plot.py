@@ -1153,12 +1153,13 @@ def _fig_json(fig):
     for key in fig['axorder']:
         ax = fig['axes'].get(key)
         if ax is None: continue
-        d = {k: v for k, v in ax.items() if k not in ('traces',)}
+        d = {k: v for k, v in ax.items() if k != 'traces' and not k.startswith('p_')}
         d['title'] = _tex_html(ax['title']); d['xlabel'] = _tex_html(ax['xlabel']); d['ylabel'] = _tex_html(ax['ylabel'])
         d['zlabel'] = _tex_html(ax['zlabel']); d['subtitle'] = _tex_html(ax['subtitle'])
+        if ax.get('cblabel'): d['cblabel'] = _tex_html(ax['cblabel'])
         trs = []
         for tr in ax['traces']:
-            t = {k: v for k, v in tr.items()}
+            t = {k: v for k, v in tr.items() if not k.startswith('p_')}
             if t.get('name'): t['name'] = _tex_html(t['name'])
             trs.append(t)
         d['traces'] = trs

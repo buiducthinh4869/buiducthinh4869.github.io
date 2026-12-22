@@ -107,7 +107,9 @@
         ax._xdateDone = true;
       }
 
+      const firstTrace = data.length;
       for (const tr of ax.traces) {
+        if (tr.hidden) continue;
         const base = is3d ? { scene: sc } : { xaxis: xr, yaxis: (ax.yy && tr.y2) ? 'y' + (k + 50) : yr };
         const showLeg = anyLegend && tr.legendable && tr.showlegend !== false && !!tr.name;
         const common = Object.assign({ name: tr.name || '', showlegend: showLeg, legend: lg, hoverlabel: { namelength: -1 } }, base);
@@ -215,6 +217,7 @@
           }
           case 'area': data.push(Object.assign({}, common, { type: 'scatter', x: tr.x, y: tr.y, mode: 'lines', fill: 'tozeroy', fillcolor: tr.color, line: { color: '#000000', width: 0.5 }, opacity: tr.alpha })); break;
           case 'fill': data.push(Object.assign({}, common, { type: 'scatter', x: tr.x, y: tr.y, mode: 'lines', fill: 'toself', fillcolor: hexA(tr.color, tr.alpha), line: { color: tr.edge === 'none' ? 'rgba(0,0,0,0)' : (tr.edge || '#000000'), width: 0.5 } })); break;
+          case 'mesh3': data.push(Object.assign({}, common, { type: 'mesh3d', x: tr.x, y: tr.y, z: tr.z, i: tr.x.map((_, q) => q).filter(q => q % 3 === 0), j: tr.x.map((_, q) => q).filter(q => q % 3 === 1), k: tr.x.map((_, q) => q).filter(q => q % 3 === 2), color: tr.color, opacity: tr.alpha == null ? 1 : tr.alpha, flatshading: true })); break;
           case 'stem': {
             const xs = [], ys = [];
             tr.x.forEach((x, q) => { xs.push(x, x, null); ys.push(0, tr.y[q], null); });
@@ -241,15 +244,19 @@
         }
       }
 
+      if (ax.cblabel) for (const d of data.slice(firstTrace)) {
+        const o = d.marker && d.marker.showscale ? d.marker : d;
+        if (o.showscale) o.colorbar = Object.assign({}, o.colorbar, { title: { text: ax.cblabel, side: 'right', font: { size: fs } } });
+      }
       if (isPie) {
         if (ax.title) layout.annotations.push({ text: '<b>' + ax.title + '</b>', x: (dom.x[0] + dom.x[1]) / 2, y: dom.y[1] + 0.01, xref: 'paper', yref: 'paper', showarrow: false, yanchor: 'bottom', font: { size: fs + 1 } });
         return;
       }
 
       // axes styling
-      const axisStyle = (title, range, type, log, ticks, ticklabels, showGrid) => {
+      const axisStyle = (title, range, type, log, ticks, ticklabels, showGrid, lab) => {
         const a = {
-          title: { text: title || '', font: { size: fs, color: AXCOLOR }, standoff: 6 }, showline: !ax.axisoff, linecolor: AXCOLOR, linewidth: 1,
+          title: { text: title || '', font: { size: (lab && ax[lab + 'fs']) || fs, color: (lab && ax[lab + 'color']) || AXCOLOR }, standoff: 6 }, showline: !ax.axisoff, linecolor: AXCOLOR, linewidth: 1,
           mirror: ax.box ? 'ticks' : false, ticks: ax.axisoff ? '' : 'inside', ticklen: 4, tickcolor: AXCOLOR, zeroline: false,
           showgrid: !!showGrid, gridcolor: '#E3E3E3', gridwidth: 1, tickfont: { size: fs - 1, color: AXCOLOR }, automargin: true,
           showticklabels: !ax.axisoff, visible: !ax.axisoff || true,
@@ -266,15 +273,15 @@
       if (is3d) {
         layout[sc] = {
           domain: { x: dom.x, y: dom.y }, camera: camera(ax.view), aspectmode: ax.equal ? 'data' : 'manual', aspectratio: { x: 1, y: 1, z: 0.8 },
-          xaxis: Object.assign(axisStyle(ax.xlabel, ax.xlim, null, ax.xscale === 'log', ax.xticks, ax.xticklabels, ax.grid !== false), { showbackground: true, backgroundcolor: '#FFFFFF', gridcolor: '#DCDCDC', showspikes: false }),
-          yaxis: Object.assign(axisStyle(ax.ylabel, ax.ylim, null, ax.yscale === 'log', ax.yticks, ax.yticklabels, ax.grid !== false), { showbackground: true, backgroundcolor: '#FFFFFF', gridcolor: '#DCDCDC', showspikes: false }),
-          zaxis: Object.assign(axisStyle(ax.zlabel, ax.zlim, null, false, null, null, ax.grid !== false), { showbackground: true, backgroundcolor: '#FFFFFF', gridcolor: '#DCDCDC', showspikes: false }),
+          xaxis: Object.assign(axisStyle(ax.xlabel, ax.xlim, null, ax.xscale === 'log', ax.xticks, ax.xticklabels, ax.grid !== false, 'xlabel'), { showbackground: true, backgroundcolor: '#FFFFFF', gridcolor: '#DCDCDC', showspikes: false }),
+          yaxis: Object.assign(axisStyle(ax.ylabel, ax.ylim, null, ax.yscale === 'log', ax.yticks, ax.yticklabels, ax.grid !== false, 'ylabel'), { showbackground: true, backgroundcolor: '#FFFFFF', gridcolor: '#DCDCDC', showspikes: false }),
+          zaxis: Object.assign(axisStyle(ax.zlabel, ax.zlim, null, false, null, null, ax.grid !== false, 'zlabel'), { showbackground: true, backgroundcolor: '#FFFFFF', gridcolor: '#DCDCDC', showspikes: false }),
         };
         for (const key of ['xaxis', 'yaxis', 'zaxis']) { delete layout[sc][key].mirror; delete layout[sc][key].automargin; delete layout[sc][key].minor; layout[sc][key].ticks = 'outside'; }
       } else {
-        layout[xa] = Object.assign(axisStyle(ax.xlabel, ax.xlim, null, ax.xscale === 'log', ax.xticks, ax.xticklabels, ax.grid), { domain: dom.x, anchor: yr });
+        layout[xa] = Object.assign(axisStyle(ax.xlabel, ax.xlim, null, ax.xscale === 'log', ax.xticks, ax.xticklabels, ax.grid, 'xlabel'), { domain: dom.x, anchor: yr });
         if (ax.xdate) layout[xa].type = 'date';
-        layout[ya] = Object.assign(axisStyle(ax.ylabel, ax.ylim, null, ax.yscale === 'log', ax.yticks, ax.yticklabels, ax.grid), { domain: dom.y, anchor: xr });
+        layout[ya] = Object.assign(axisStyle(ax.ylabel, ax.ylim, null, ax.yscale === 'log', ax.yticks, ax.yticklabels, ax.grid, 'ylabel'), { domain: dom.y, anchor: xr });
         if (ax.ydir === 'reverse') layout[ya].autorange = 'reversed';
         if (ax.yy) {
           // yyaxis: left axis blue, right axis orange, as in MATLAB
@@ -307,14 +314,14 @@
       }
       if (ax.title || ax.subtitle) {
         const txt = (ax.title ? '<b>' + ax.title + '</b>' : '') + (ax.subtitle ? '<br><span style="font-size:' + (fs - 1) + 'px">' + ax.subtitle + '</span>' : '');
-        layout.annotations.push({ text: txt, x: (dom.x[0] + dom.x[1]) / 2, y: dom.y[1] + (is3d ? -0.01 : 0.012), xref: 'paper', yref: 'paper', showarrow: false, yanchor: 'bottom', font: { size: fs + 1, color: AXCOLOR } });
+        layout.annotations.push({ text: txt, x: (dom.x[0] + dom.x[1]) / 2, y: dom.y[1] + (is3d ? -0.01 : 0.012), xref: 'paper', yref: 'paper', showarrow: false, yanchor: 'bottom', font: { size: ax.titlefs || fs + 1, color: ax.titlecolor || AXCOLOR } });
       }
       if (anyLegend) {
         const lp = legendPos[ax.legendloc] || legendPos.northeast;
         const W = dom.x[1] - dom.x[0], H = dom.y[1] - dom.y[0];
         layout[lg] = {
           x: dom.x[0] + lp.x * W, y: dom.y[0] + lp.y * H, xanchor: lp.xa, yanchor: lp.ya, bgcolor: 'rgba(255,255,255,0.95)',
-          bordercolor: AXCOLOR, borderwidth: 0.6, font: { size: fs - 1 }, orientation: ax.legendorient === 'horizontal' ? 'h' : 'v',
+          bordercolor: AXCOLOR, borderwidth: ax.legendbox === false ? 0 : 0.6, font: { size: ax.legendfs || fs - 1 }, orientation: ax.legendorient === 'horizontal' ? 'h' : 'v',
         };
         layout.showlegend = true;
       }

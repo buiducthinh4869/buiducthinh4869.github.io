@@ -66,7 +66,7 @@ def _b_rand(*a, nargout=1):
 @bi('randn')
 def _b_randn(*a, nargout=1):
     shp, opts = _sizeargs(a)
-    v = _R.rs.standard_normal(int(np.prod(shp))).reshape(shp, order='F')
+    v = _R.nrm(int(np.prod(shp))).reshape(shp, order='F')
     return _r(v)
 @bi('randi')
 def _b_randi(lim, *a, nargout=1):
@@ -84,7 +84,7 @@ def _b_randi(lim, *a, nargout=1):
     shp, opts = _sizeargs(a)
     if opts and opts[-1] in ints:
         cls = opts[-1]
-    v = _R.rs.randint(lo, hi + 1, size=int(np.prod(shp))).reshape(shp, order='F').astype(float)
+    v = _R.ints(lo, hi, np.prod(shp)).reshape(shp, order='F')
     if cls is not None and '_to_int' in globals():
         if cls != 'single' and (lo < _INTR[cls][0] or hi > _INTR[cls][1]):
             raise MError('IMAX must be within the range of the output class.')
@@ -92,7 +92,7 @@ def _b_randi(lim, *a, nargout=1):
     return _r(v)
 @bi('randperm')
 def _b_randperm(n, k=None, nargout=1):
-    p = _R.rs.permutation(_i(n)) + 1.0
+    p = _R.perm(_i(n)) + 1.0
     if k is not None: p = p[:_i(k)]
     return _r(p.reshape(1, -1))
 @bi('rng')
@@ -110,7 +110,7 @@ def _b_rng(*a, nargout=1):
 @bi('normrnd')
 def _b_normrnd(mu, sig, *a, nargout=1):
     shp, _ = _sizeargs(a) if a else (np.broadcast(_na(mu), _na(sig)).shape, [])
-    z = _R.rs.standard_normal(int(np.prod(shp))).reshape(shp, order='F')
+    z = _R.nrm(int(np.prod(shp))).reshape(shp, order='F')
     return _r(_na(mu) + _na(sig) * z)
 @bi('unifrnd')
 def _b_unifrnd(lo, hi, *a, nargout=1):
@@ -122,7 +122,7 @@ def _b_mvnrnd(mu, S, n=None, nargout=1):
     mu = _flat(mu); S = _na(S)
     m = 1 if n is None else _i(n)
     L = np.linalg.cholesky(S)
-    z = _R.rs.standard_normal(m * mu.size).reshape((m, mu.size), order='F')
+    z = _R.nrm(m * mu.size).reshape((m, mu.size), order='F')
     return _r(mu.reshape(1, -1) + z @ L.T)
 
 @bi('linspace')
@@ -137,10 +137,11 @@ def _b_colon(a, b, c=None, nargout=1):
     return _rng(a, b) if c is None else _rng3(a, b, c)
 @bi('meshgrid')
 def _b_meshgrid(x, y=None, z=None, nargout=1):
-    x = _flat(x); y = x if y is None else _flat(y)
+    x = _flat(x); z = x if z is None and nargout > 2 and y is None else z; y = x if y is None else _flat(y)
     if z is not None:
         X, Y, Z = np.meshgrid(x, y, _flat(z))
         return (_r(X), _r(Y), _r(Z))[:max(nargout, 1)] if nargout > 1 else _r(X)
+    if nargout > 2: X, Y, Z = np.meshgrid(x, y, _flat(z) if z is not None else x); return _r(X), _r(Y), _r(Z)
     X, Y = np.meshgrid(x, y)
     return (_r(X), _r(Y)) if nargout >= 2 else _r(X)
 @bi('ndgrid')
@@ -2874,6 +2875,8 @@ def _to_mat(v):
         return {k: _to_mat(x) for k, x in v.f.items()}
     if t is MFunc:
         return v.src
+    if t.__name__ == 'MCat': return _to_mat(_BI['cellstr'](v))
+    if t.__name__ in ('MNew', 'MDict', 'MOExpr', 'MOCon'): raise MError("Unable to save a variable of class '%s' to a .mat file in this simulator." % _class(v))
     return v
 def _from_mat(v):
     if isinstance(v, np.ndarray):

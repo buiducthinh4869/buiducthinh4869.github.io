@@ -596,8 +596,10 @@ def _b_splitlines(x, nargout=1):
         out[i, 0] = v
     return MStr(out) if type(x) is MStr else MCell(out)
 
+_join_tb0 = _BI.get('join')
 @bi('join')
 def _b_join(x, delim=' ', *a, nargout=1):
+    if type(x).__name__ == 'MTable': return _join_tb0(x, delim, *a, nargout=nargout)
     if type(x) in (str,):
         return x
     s = x if type(x) is MStr else _to_mstr(x)

@@ -10,7 +10,7 @@ Môi trường tính toán số **chạy hoàn toàn trong trình duyệt**, dà
 
 - **Giao diện quen thuộc:** toolstrip HOME / PLOTS / EDITOR, Current Folder, Editor nhiều thẻ (tô màu cú pháp, section `%%`, thụt lề tự động), Command Window (lịch sử lệnh, Tab gợi ý), Workspace (bảng biến, trình xem biến), Figures (dock thành thẻ hoặc tách cửa sổ nổi, xoay 3D, lưu PNG).
 - **Ngôn ngữ:** ma trận, ma trận thưa (`sparse`, `spdiags`, `speye`, `eigs`, `pcg`, `S\b`), mảng struct (`s(i).f`, `[s.f]`, `struct('a',{1,2})`), chỉ số 1-based, `end`, mở rộng ngầm (implicit expansion), tự mở rộng khi gán, xóa bằng `[]`, ngữ nghĩa sao chép giá trị, cell, struct, function handle, hàm ẩn danh, hàm cục bộ trong script, tệp hàm riêng, `nargin`/`nargout`/`varargin`, nhiều output, `try/catch`, `switch`, `global`, `persistent`, `eval`, cú pháp lệnh (`hold on`, `format long`).
-- **Hơn 550 hàm dựng sẵn**, trong đó có:
+- **Hơn 1.000 hàm dựng sẵn**, trong đó có:
   - Tối ưu & phương trình: `fsolve`, `fzero`, `fminsearch`, `fminunc`, `fmincon`, `fminbnd`, `lsqnonlin`, `linprog`, `quadprog`
   - ODE & tích phân: `ode45`, `ode23`, `ode15s` (có `odeset`, `Events`, `deval`), `integral`, `integral2`, `trapz`
   - Đại số tuyến tính: `eig`, `qz`, `ordqz`, `schur`, `chol`, `lu`, `qr`, `svd`, `expm`, `dlyap`, `kron`
@@ -20,6 +20,18 @@ Môi trường tính toán số **chạy hoàn toàn trong trình duyệt**, dà
   - Tệp: `readmatrix`, `writematrix`, `save`/`load` (.mat chuẩn), `fopen`/`fprintf`
 - **7 mô hình mẫu có chú thích tiếng Việt:** làm quen; Solow–Ramsey (sơ đồ pha, đường yên ngựa); VFI tăng trưởng ngẫu nhiên (Tauchen); RBC giải bằng QZ theo Klein (2000); tối ưu hóa & cân bằng tổng quát tĩnh; Aiyagari (1994); Huggett thời gian liên tục theo Achdou–Han–Lasry–Lions–Moll (ma trận thưa).
 - Riêng tư: mã và dữ liệu không rời khỏi máy người dùng. Tệp được lưu trong trình duyệt (localStorage); trên Chrome/Edge có thể mở trực tiếp một thư mục trên máy.
+
+## Bản 2.7.0: số ngẫu nhiên, đồ thị, kinh tế lượng, Dynare bậc 3
+
+- **Số ngẫu nhiên**: `randn`, `randi`, `randperm` cho đúng chuỗi số chuẩn sau `rng(seed)` (vd. `rng(0); randn` = 0.5377). Các phân phối khác (gamma, t, Poisson…) vẫn chỉ khớp về mặt thống kê.
+- **Đối tượng đồ thị**: đọc và gán bằng dấu chấm (`h.LineWidth = 2`, `ax = gca; ax.Title.String = '…'`, `lgd.Location`, `cb.Label.String`), `get`/`set`/`findobj` đầy đủ hơn. Đồ thị mới: `stackedplot`, `plotmatrix`, `corrplot`, `contour3`, `isosurface`, `ribbon`, `voronoi`, `triplot`, `dendrogram`, `recessionplot`.
+- **Kiểu dữ liệu**: `categorical`, `dictionary`, `timetable` (`retime`, `synchronize`, `lag`, `timerange`), `stack`/`unstack`, `rowfun`; `onCleanup`, `evalc`, `memoize`; `parpool`/`parfeval`/`spmd` chạy tuần tự.
+- **Kinh tế lượng**: `ssm` (NaN hoặc hàm ánh xạ tham số), `hac`, `fgls`, `regARIMA`, `msVAR` (EM), `bayeslm` (diffuse, conjugate, semiconjugate), `fitlme` (ML/REML), `mle`, `lratiotest`/`lmtest`/`waldtest`, `chowtest`, `cusumtest`, `gctest`, `vratiotest`, `collintest`, `robustfit`, `stepwiselm`.
+- **Tối ưu và số học**: problem-based (`optimvar`, `optimproblem`, `eqnproblem`, `solve`), `coneprog`, `fgoalattain`, `fseminf`, `surrogateopt`, `bayesopt`, `pdepe`, `ode15i`, `graph`/`digraph`, `decomposition`, `lsqminnorm`, `pagemtimes`, `tensorprod`.
+- **Tài chính và học máy**: Black–Scholes và hệ số nhạy, `Portfolio`/`portopt`, `price2ret`…; `fitctree`, `fitrtree`, `TreeBagger`, `fitcensemble`, `fitrensemble`, `fitcknn`, `fitcsvm`, `fitcnb`, `fitcdiscr`, `fitgmdist`, `linkage`, `cvpartition`, `perfcurve`; `mhsample`, `slicesample`, copula.
+- **Dynare**: `stoch_simul(order=3)` (có `pruning` theo Andreasen và cộng sự), `identification`, ước lượng occbin bằng bộ lọc nghịch đảo (`occbin_setup(likelihood_inversion_filter)`).
+- **Đã đối chiếu**: bộ so với GNU Octave vẫn khớp 100%; `ssm`, `regARIMA`, `hac`, `msVAR`, `fitlme` so với statsmodels; SVM, cây, k-NN so với scikit-learn; nghiệm bậc 3 so với nghiệm giải tích (Burnside, Brock–Mirman). **Chưa** đối chiếu với MATLAB thật; sai số chuẩn, giá trị mặc định và cách in của các hàm toolbox có thể khác.
+- **Chưa có**: Simulink, App Designer, deep learning, GPU thật, `fitrgp`, `fitrsvm`, `factoran`, `tsVAR`, bộ lọc Kalman từng khúc (PKF), ước lượng Dynare bậc 2–3.
 
 ## Bản 2.6.0: đổi tên EconLab, chạy trên máy
 
@@ -56,7 +68,6 @@ Môi trường tính toán số **chạy hoàn toàn trong trình duyệt**, dà
 - **Ngôn ngữ**: khối `arguments` (kích thước, lớp, `mustBe*`, mặc định, tên-giá trị), **hàm lồng nhau** dùng chung biến với hàm cha (kể cả handle trả ra ngoài), kiểu **`single`**, lớp **`enumeration`**, `cd` thật (thư mục hiện tại được tìm trước).
 - **Giao diện**: **Live View** (chạy script, hiện chú thích, kết quả, đồ thị và công thức LaTeX `$...$` xen kẽ code), **Command History**, sửa trực tiếp ô số trong Variables, **giao diện tối**.
 - **Nhập và chia sẻ**: **Chia sẻ link** (code nén trong đường link, không qua máy chủ), **Mở từ GitHub** (kho công khai), **Mở tệp .zip** (gói nhân rộng kết quả).
-- Chưa có: Dynare bậc 3 và `identification`, occbin trong ước lượng, mảng đối tượng, Simulink, App Designer.
 
 ## Chạy tương tác, trình gỡ lỗi, kiểu string và số nguyên, Control System (từ 2.1.0)
 
@@ -162,7 +173,7 @@ Phần cú pháp và ngữ nghĩa do dự án tự viết. Mọi thuật toán s
 
 ## Khác biệt đã biết so với phần mềm thương mại
 
-- `rand` cho chuỗi số chuẩn sau `rng(seed)`; `randn` thì khác (vd. `rng(0); randn` cho -0.7733, chuỗi chuẩn cho 0.5377), nên kết quả mô phỏng Monte Carlo chỉ khớp về mặt thống kê.
+- `rand`, `randn`, `randi`, `randperm` cho chuỗi số chuẩn sau `rng(seed)`; `gamrnd`, `trnd`, `poissrnd`… chỉ khớp về mặt thống kê.
 - Ma trận thưa: các hàm chưa hỗ trợ trực tiếp dạng thưa sẽ tự chuyển sang ma trận đầy đủ (chỉ khi ma trận không quá lớn); `sum`/`max` của ma trận thưa trả về kết quả hợp lệ nhưng có thể khác MATLAB về việc giữ dạng thưa.
 - Chưa hỗ trợ: mảng đối tượng, ma trận ký tự nhiều hàng, `events`/`enumeration`, Simulink, App Designer, Live Editor. Hàm thống kê trên số nguyên trả về double trừ nhóm sum/min/max/sort/abs/mod/round. Symbolic Math và Dynare chỉ có phần con (xem các mục ở trên).
 - `fminsearch` với `'Display','iter'` chưa in bảng từng vòng lặp.
@@ -192,6 +203,8 @@ python3 tests/occbin_test.py                 # ZLB: nghiệm từng khúc thỏa
 python3 tests/measerr_test.py                # sai số đo lường: MEASERR LL OK
 python3 tests/profile_test.py                # profiler: PROFILE OK (enum_test.py, cwd_test.py tương tự)
 python3 tests/runm.py tests/ha.m             # bộ công cụ HA: HA OK (single.m, argsblk.m, nested.m tương tự)
+python3 tests/runm.py tests/upgrade27.m      # bản 2.7: UPGRADE27 OK
+python3 tests/dyn3_test.py                   # Dynare bậc 3, identification, occbin: DYN3 OK
 python3 tests/runm.py examples/rbc_klein.m  # chạy một ví dụ
 python3 tests/runm.py file.m --py           # xem mã Python được sinh ra
 ```

@@ -1139,7 +1139,7 @@ def _var_simulate(M, n, *a, nargout=1):
     out = []
     for t in range(T + burn):
         x = np.concatenate([y[-l] for l in range(1, p + 1)])
-        e = L @ _R.rs.standard_normal(k)
+        e = L @ _R.nrm(k)
         yt = B[0] + A @ x + e
         y.append(yt)
         out.append(yt)
@@ -1387,7 +1387,7 @@ def _arima_simulate(M, n, *a, nargout=1):
         raise MError('simulate requires an estimated or fully specified model.')
     T = int(_f(n)); d, phi, th, c, s2 = hp['d'], hp['phi'], hp['theta'], hp['c'], hp['s2']
     burn = 200
-    e = _R.rs.standard_normal(T + burn) * math.sqrt(s2)
+    e = _R.nrm(T + burn) * math.sqrt(s2)
     w = np.zeros(T + burn)
     for t in range(T + burn):
         v = c + e[t]

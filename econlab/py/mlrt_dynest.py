@@ -506,11 +506,11 @@ def _dyn_estimation(M, opts, varlist, line):
         acc_rates = []
         lps_all = []
         for b in range(mh_nblocks):
-            th = mode + (L @ _R.rs.standard_normal(k) * 2 if mh_nblocks > 1 else 0)
+            th = mode + (L @ _R.nrm(k) * 2 if mh_nblocks > 1 else 0)
             lp_cur, _ = logpost(th)
             tries = 0
             while not np.isfinite(lp_cur) and tries < 100:
-                th = mode + L @ _R.rs.standard_normal(k)
+                th = mode + L @ _R.nrm(k)
                 lp_cur, _ = logpost(th); tries += 1
             if not np.isfinite(lp_cur):
                 th, lp_cur = mode.copy(), lpm
@@ -519,7 +519,7 @@ def _dyn_estimation(M, opts, varlist, line):
             acc = 0
             tb = _time.time()
             for it_ in range(mh_replic):
-                prop = th + L @ _R.rs.standard_normal(k)
+                prop = th + L @ _R.nrm(k)
                 lp_new, _ = logpost(prop)
                 if np.isfinite(lp_new) and math.log(_R.rs.random_sample()) < lp_new - lp_cur:
                     th, lp_cur = prop, lp_new

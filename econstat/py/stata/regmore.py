@@ -89,7 +89,7 @@ def cmd_qreg(ip, cmd, rest, by):
     ww = np.ones(n) if w is None else w
     rho = lambda u: np.where(u >= 0, q, q - 1) * u
     smin = float(np.sum(ww * rho(e)))
-    raw = qreg_fit(np.ones((n, 1)), y, q, w)[0]
+    raw = np.sort(y)[max(int(n * q + 1e-9), 1) - 1] if w is None else qreg_fit(np.ones((n, 1)), y, q, w)[0]     # Stata reports this order statistic
     sraw = float(np.sum(ww * rho(y - raw)))
     h = hall_sheather(n, q)
     lo, hi = max(q - h, 1e-3), min(q + h, 1 - 1e-3)
@@ -1011,7 +1011,8 @@ def cmd_rreg(ip, cmd, rest, by):
     mad = lambda r: _stata_pctile(np.abs(r[use] - _stata_pctile(r[use], 50)), 50) / 0.6745
     b, _ = wls(W)
     ip.txt('\n')
-    for kind, c, tol in (('Huber', 1.345 * tune / 7 * 1.0, 0.05), ('Biweight', 4.685 * tune / 7, 0.01)):
+    nit = 0
+    for kind, c, tol in (('Huber', 2 * 0.6745, 0.05), ('Biweight', 4.685 * tune / 7, 0.01)):
         for it in range(200):
             e = y - X @ b
             s = mad(e)
@@ -1020,9 +1021,10 @@ def cmd_rreg(ip, cmd, rest, by):
             md = np.max(np.abs(Wn - W))
             W = Wn
             b, A = wls(W)
+            nit += 1
+            ip.txt(f'{kind:>8} iteration {nit}:  maximum difference in weights = {g_fmt(md, 9).strip()}\n')
             if md < tol:
                 break
-        ip.txt(f'{kind:>9} iteration {it + 1}:  Maximum difference in weights = {md:.8f}\n')
     e = y - X @ b
     s = mad(e)
     u = e / (4.685 * tune / 7 * s)
@@ -1079,12 +1081,17 @@ def cmd_boxcox(ip, cmd, rest, by):
     b = np.linalg.lstsq(X, z, rcond=None)[0]
     s2 = np.mean((z - X @ b) ** 2)
     est = posted(['/theta'], np.array([t]), np.array([[se * se]]), mask, N=n, cmd='boxcox', depvar=yv)
-    est['scalars'].update(ll=ll(t), est=t, sigma2=s2)
+    X_ = X
+    X = np.ones((n, 1))
+    lr = -ll(minimize_scalar(lambda q: -ll(q), bracket=(-1, 1)).x)
+    X = X_
+    lr = 2 * (lr + ll(t))
+    est['scalars'].update(ll=ll(t), est=t, sigma2=s2, chi2=lr)
 
     def replay(ip_):
         ip_.txt('\n')
         r0 = ll(t)
-        right_lines(ip_, ['', '', f'Log likelihood = {g_fmt(r0, 10)}'], [('Number of obs', comma_int(n))])
+        right_lines(ip_, ['', '', f'Log likelihood = {g_fmt(r0, 10)}'], [('Number of obs', comma_int(n))] + ([(f'LR chi2({X.shape[1] - 1})', f'{lr:.2f}'), ('Prob > chi2', f'{sps.chi2.sf(lr, X.shape[1] - 1):.3f}')] if X.shape[1] > 1 else []))
         ip_.txt('\n')
         coef_table(ip_, est, 'z')
         ip_.txt('\nEstimates of scale-variant parameters\n' + '-' * 28 + '\n             | Coefficient\n-------------+--------------\n')

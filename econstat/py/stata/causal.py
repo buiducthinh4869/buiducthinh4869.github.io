@@ -517,14 +517,13 @@ def cmd_psmatch2(ip, cmd, rest, by):
         var1 = float(np.var(y[mt], ddof=1)) if N1 > 1 else np.nan
         if len(cw) > 1:
             wv = weight[cw]
-            mu0 = np.sum(wv * y[cw]) / wv.sum()
-            var0 = float(np.sum(wv * (y[cw] - mu0) ** 2) / wv.sum() * len(cw) / (len(cw) - 1))
+            var0 = float(np.var(y[cw], ddof=1))          # unweighted variance of the matched controls
             sumw2 = float(np.sum(wv ** 2))
             seatt = math.sqrt(var1 / N1 + var0 * sumw2 / N1 ** 2)
         else:
             seatt = np.nan
         ip.txt(f'{abbrev(o, 16):>16}{"Unmatched":>11} |')
-        ip.res(f'{g_fmt(yt.mean(), 10):>11}{g_fmt(yc.mean(), 10):>13}{g_fmt(diff_u, 10):>13}{g_fmt(se_u, 10):>13}{diff_u / se_u:>9.2f}\n')
+        ip.res(f'{g_fmt(yt.mean(), 9):>11}{g_fmt(yc.mean(), 9):>13}{g_fmt(diff_u, 9):>13}{g_fmt(se_u, 9):>13}{diff_u / se_u:>9.2f}\n')
         ip.txt(f'{"":>16}{"ATT":>11} |')
         ip.res(f'{g_fmt(m1, 10):>11}{g_fmt(m0, 10):>13}{g_fmt(att, 10):>13}{g_fmt(seatt, 10) if seatt == seatt else ".":>13}'
                f'{(att / seatt) if seatt == seatt and seatt > 0 else float("nan"):>9.2f}\n')
@@ -807,7 +806,7 @@ def cmd_teffects(ip, cmd, rest, by):
         for i, js in zip(idx0, m_to1):
             Kw[js] += 1.0 / len(js)
             Kw2[js] += 1.0 / len(js) ** 2
-        V = np.sum((y1 - y0 - tau) ** 2) + np.sum((Kw ** 2 + (2 * M - 1) / M * Kw) * sig2)
+        V = np.sum((y1 - y0 - tau) ** 2) + np.sum((Kw ** 2 + 2 * Kw - Kw2) * sig2)
         V /= n ** 2
         c = ((C1 / s[:, None] + C0 / (1 - s)[:, None]) * fden[:, None]).mean(0)
         V = V - c @ Vt @ c
@@ -831,20 +830,19 @@ def cmd_teffects(ip, cmd, rest, by):
     ip.res(f'{min(mm_):>10}\n')
     ip.txt(('Treatment model: ' + model).ljust(62) + 'max = ')
     ip.res(f'{max(mm_):>10}\n')
-    ip.txt('-' * 78 + '\n')
-    ip.txt('             |              AI robust\n')
-    ip.txt(f'{abbrev(yv):>12} | Coefficient  std. err.      z    P>|z|     [95% conf. interval]\n')
-    ip.txt('-' * 13 + '+' + '-' * 64 + '\n')
-    ip.txt(f'{stat:<12} |\n')
-    ip.txt(f'{abbrev(tv):>12} |\n')
-    if tl and cl:
-        ip.txt(f'{"(" + tl:>11}  |\n{"vs":>11}  |\n{cl + ")":>11}  |')
-    else:
-        ip.txt(f'{"(1 vs 0)":>11}  |')
+    lb = f'({tl} vs {cl})' if tl and cl else '(1 vs 0)'
+    wd = max(12, len(lb) + 1)
+    ip.txt('-' * (wd + 66) + '\n')
+    ip.txt(f'{"":>{wd}} |              AI robust\n')
+    ip.txt(f'{abbrev(yv):>{wd}} | Coefficient  std. err.      z    P>|z|     [95% conf. interval]\n')
+    ip.txt('-' * (wd + 1) + '+' + '-' * 64 + '\n')
+    ip.txt(f'{stat:<{wd}} |\n')
+    ip.txt(f'{abbrev(tv):>{wd}} |\n')
+    ip.txt(f'{lb + " ":>{wd}} |')
     z = tau / se if se > 0 else np.nan
     pz = 2 * sps.norm.sf(abs(z))
     ip.res(f'{g_fmt(tau, 9):>11}{g_fmt(se, 9):>11}{z:9.2f}{pz:8.3f}{g_fmt(tau - 1.959964 * se, 9):>13}{g_fmt(tau + 1.959964 * se, 9):>12}\n')
-    ip.txt('-' * 78 + '\n')
+    ip.txt('-' * (wd + 66) + '\n')
 
 
 # ================================================================ teffects nnmatch

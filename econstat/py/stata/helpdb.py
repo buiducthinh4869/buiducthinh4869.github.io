@@ -1,7 +1,7 @@
 """Help database: one line per command. Also feeds the compatibility page (tools_build.py writes compat.json).
 
 Fields: names | syntax | Vietnamese | English | example | status | what is missing or different (vi / en)
-Status: S = output checked against published numbers (Stata manuals or papers); C = follows the documented formulas, not yet compared
+Status: S = output checked against published numbers (Stata manuals or papers) or a Stata 17 log (LOG17, tests/stata17.log); C = follows the documented formulas, not yet compared
 with real Stata; A = approximate (another algorithm, small differences expected); P = only part of the command is available."""
 
 DB = """
@@ -69,7 +69,7 @@ glm|glm y x, family() link() [vce()]|Mô hình tuyến tính tổng quát|Genera
 nl gmm mlexp ml|nl (y = {b0}+{b1}*exp({b2}*x))|Phi tuyến, GMM, ML tự viết|Nonlinear LS, GMM, your own likelihood|gmm (y-{b0}-{xb:x1 x2}), instruments(z1 z2 x1)|C|gmm: chưa có chương trình moment evaluator / gmm: no moment-evaluator programs
 sureg reg3 mvreg|sureg (y1 x1) (y2 x2) [, corr]|Hệ phương trình|Systems of equations|sureg (price foreign mpg displ) (weight foreign length), corr|S|
 anova|anova y a##b c.x|Phân tích phương sai|Analysis of variance|anova price rep78##foreign|C|Chưa có thiết kế lồng và repeated() / no nested designs or repeated()
-cnsreg eivreg rreg boxcox|cnsreg y x, constraints(1)|Ràng buộc, sai số đo, bền vững, Box-Cox|Constrained, errors-in-variables, robust, Box-Cox|rreg mpg foreign weight|A|rreg lệch cỡ 0,01% so với sách hướng dẫn; boxcox chỉ có model(lhsonly) / rreg differs from the manual by about 0.01%; boxcox has model(lhsonly) only
+cnsreg eivreg rreg boxcox|cnsreg y x, constraints(1)|Ràng buộc, sai số đo, bền vững, Box-Cox|Constrained, errors-in-variables, robust, Box-Cox|rreg mpg foreign weight|A|rreg: hệ số khớp Stata 17, sai số chuẩn nhỏ hơn khoảng 0,3%; boxcox chỉ có model(lhsonly) / rreg differs from the manual by about 0.01%; boxcox has model(lhsonly) only
 truncreg intreg tobit churdle|tobit y x, ll(0)|Cắt cụt, kiểm duyệt|Truncated and censored|tobit hours age kids, ll(0)|C|
 newey prais|newey y x, lag(4)|Sai số HAC, AR(1)|HAC errors, AR(1)|newey y x, lag(4)|C|
 frontier|frontier y x [, distribution(hnormal)]|Biên ngẫu nhiên|Stochastic frontier|frontier lny lnk lnl|C|
@@ -110,9 +110,9 @@ xtmg xtpmg xthreg xtqreg qregpd|xtpmg d.y d.x, lr(l.y x) ec(ec) pmg|Dị biệt,
 
 # Chuỗi thời gian / Time series
 tsset tsappend tsline tsfilter corrgram ac pac|tsset t|Khai báo, đồ thị, lọc|Declare, plot, filter|tsline gdp|C|
-dfuller pperron kpss zandrews wntestq|dfuller y, lags(4) trend|Nghiệm đơn vị|Unit roots|dfuller y, lags(4) trend|C|
+dfuller dfgls pperron kpss zandrews wntestq|dfuller y, lags(4) trend|Nghiệm đơn vị|Unit roots|dfuller y, lags(4) trend|C|
 arima arch|arima y, arima(1,1,1)|ARIMA, GARCH|ARIMA, GARCH|arch r, arch(1) garch(1)|C|
-var svar vec vecrank varsoc vargranger irf|var y1 y2, lags(1/2)|VAR, SVAR, VECM|VAR, SVAR, VECM|var dln_inv dln_inc, lags(1/2)|C|
+var svar vec vecrank varsoc vargranger varstable varlmar irf|var y1 y2, lags(1/2)|VAR, SVAR, VECM|VAR, SVAR, VECM|var dln_inv dln_inc, lags(1/2)|C|
 ardl|ardl y x, lags(1 2) ec|ARDL và bounds test|ARDL and bounds test|ardl y x, aic ec|C|
 dsge dsgenl bayes|dsge (eq) (eq)|DSGE tuyến tính, phi tuyến, Bayes|DSGE models|dsge (p = {beta}*F.p + {k}*y) ...|S|
 
@@ -155,6 +155,16 @@ tempvar tempfile postfile file log|tempfile f|Tệp tạm, ghi tệp, log|Tempor
 python|python: ... end|Chạy Python trong do-file|Python inside do-files|python: print(1+1)|C|
 """
 
+# commands whose whole output matches the log of Stata/MP 17 in tests/stata17.log (at the options used there), and those that match up to
+# the stopping rule of the optimiser or random draws (tests/stata17_known.txt)
+LOG17 = set("""sysuse generate replace egen collapse reshape expand xtile table tabulate summarize tabstat pwcorr spearman ktau ttest sdtest oneway
+ranksum kwallis swilk sktest power pca factor alpha centile regress areg reghdfe ivregress ivreg2 qreg sureg reg3 newey prais intreg fracreg
+margins testparm lincom nlcom estat hausman lroc estimates logit probit cloglog poisson heckman xtset xtsum xtreg xtabond xtabond2 xtlogit xtivreg
+xtgls xtpcse xttest0 xtunitroot tsset corrgram dfuller dfgls pperron var vec vecrank varsoc vargranger varstable varlmar teffects tebalance psmatch2
+csdid rdrobust oaxaca stset sts stcox stsum matrix mata""".split())
+CLOSE17 = set("""glm nl rreg truncreg boxcox ologit oprobit mlogit nbreg xtpoisson ppmlhdfe mixed bacondecomp did_imputation arima arch streg sem anova
+tobit""".split())
+
 MISSING = """
 gsem irt fmm lca|Mô hình tiềm ẩn tổng quát, IRT, hỗn hợp hữu hạn|Generalised latent models, IRT, finite mixtures
 spregress spivregress spxtregress|Hồi quy không gian|Spatial regression
@@ -187,7 +197,15 @@ def entries():
         head, body = f[0], f[1:k]
         # body = syntax..., vi, en, example...; the Vietnamese field is the first one with a Vietnamese description
         j = _desc(body)
-        out.append({'group': grp, 'names': head.split(), 'syntax': '|'.join(body[:j]), 'vi': body[j], 'en': body[j + 1], 'ex': '|'.join(body[j + 2:]), 'status': f[k], 'note': (nv.strip(), ne.strip())})
+        nm = head.split()
+        ok, cl = [n for n in nm if n in LOG17], [n for n in nm if n in CLOSE17]
+        if (ok or cl) and f[k] == 'C' and len(ok) == len(nm):
+            f[k] = 'S'
+        if ok or cl:
+            j_ = ', '.join
+            nv = '; '.join(x for x in (nv.strip(), 'khớp log Stata 17: ' + j_(ok) if ok else '', 'khớp đến chữ số thứ 4-7: ' + j_(cl) if cl else '') if x)
+            ne = '; '.join(x for x in (ne.strip(), 'matches a Stata 17 log: ' + j_(ok) if ok else '', 'matches to the 4th-7th digit: ' + j_(cl) if cl else '') if x)
+        out.append({'group': grp, 'names': nm, 'syntax': '|'.join(body[:j]), 'vi': body[j], 'en': body[j + 1], 'ex': '|'.join(body[j + 2:]), 'status': f[k], 'note': (nv.strip(), ne.strip())})
     return out
 
 

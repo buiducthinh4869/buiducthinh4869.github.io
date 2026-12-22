@@ -253,7 +253,14 @@ def tebalance_summarize(ip):
     if not T:
         raise StataError('tebalance is available after teffects ipw, aipw, ipwra', 321)
     D, Z, w = T['D'], T['Z'], T['w']
-    ip.txt('\nCovariate balance summary\n\n' + '-' * 66 + f'\n{"":>16}|Standardized differences{"Variance ratio":>21}\n{"":>16}|{"Raw":>11}{"Weighted":>12}{"Raw":>13}{"Weighted":>12}\n' + '-' * 16 + '+' + '-' * 49 + '\n')
+    n1, n0 = int((D == 1).sum()), int((D == 0).sum())
+    w = w * len(D) / w.sum()
+    s1, s0 = w[D == 1].sum(), w[D == 0].sum()
+    ip.txt('\nCovariate balance summary\n\n                         Raw     Weighted\n' + '-' * 41 + '\n')
+    for a, b, c in (('Number of obs', n1 + n0, s1 + s0), ('Treated obs', n1, s1), ('Control obs', n0, s0)):
+        ip.txt(f'{a:<13} =')
+        ip.res(f'{comma_int(b):>13}{c:>13,.1f}\n')
+    ip.txt('-' * 41 + '\n\n' + '-' * 65 + f'\n{"":>16}|Standardized differences{"Variance ratio":>24}\n{"":>16}|{"Raw":>11}{"Weighted":>12}{"Raw":>14}{"Weighted":>11}\n' + '-' * 16 + '+' + '-' * 48 + '\n')
     for j, nm in enumerate(T['zn']):
         if nm == '_cons':
             continue
@@ -261,13 +268,13 @@ def tebalance_summarize(ip):
 
         def st(ww):
             a, b = [np.average(x[D == k], weights=ww[D == k]) for k in (1, 0)]
-            va, vb = [np.average((x[D == k] - m) ** 2, weights=ww[D == k]) * (D == k).sum() / ((D == k).sum() - 1) for k, m in ((1, a), (0, b))]
+            va, vb = [np.sum(ww[D == k] * (x[D == k] - m) ** 2) / (ww[D == k].sum() - 1) for k, m in ((1, a), (0, b))]
             return a - b, va, vb
         d0, v1, v0 = st(np.ones(len(x)))
         d1, u1, u0 = st(w)
         ip.txt(f'{abbrev(nm, 15):>15} |')
-        ip.res(f'{d0 / math.sqrt((v1 + v0) / 2):>11.6f}{d1 / math.sqrt((u1 + u0) / 2):>12.6f}{v1 / v0:>13.6f}{u1 / u0:>12.6f}\n')
-    ip.txt('-' * 66 + '\n')
+        ip.res(f'{g_fmt(d0 / math.sqrt((v1 + v0) / 2), 9):>11}{g_fmt(d1 / math.sqrt((u1 + u0) / 2), 9):>12}{g_fmt(v1 / v0, 9):>14}{g_fmt(u1 / u0, 9):>11}\n')
+    ip.txt('-' * 65 + '\n')
 
 
 @command('tebalance')
@@ -419,6 +426,17 @@ def _event(d, ei, mask):
     return np.where(np.isnan(e) | (e == 0), np.inf, e)
 
 
+def _bacon_dd(Y, W, Dt, dd):
+    """standard errors of the two-way fixed-effects estimate: (homoskedastic, clustered by unit)"""
+    N, T = Y.shape
+    E_ = Y - Y.mean(1, keepdims=True) - Y.mean(0) + Y.mean() - dd * Dt
+    S = np.sum(Dt ** 2)
+    g = (Dt * E_).sum(1)
+    k = T                                # T-1 periods, the treatment and the constant; the units are absorbed
+    q = N / (N - 1) * (N * T - 1) / (N * T - k - 1)
+    return math.sqrt(np.sum(E_ ** 2) / (N * T - N - k) / S), math.sqrt(q * np.sum(g ** 2)) / S
+
+
 @command('bacondecomp')
 def cmd_bacon(ip, cmd, rest, by):
     p = parse_command(rest)
@@ -476,14 +494,38 @@ def cmd_bacon(ip, cmd, rest, by):
     w = np.array([r[3] for r in rows])
     e = np.array([r[4] for r in rows])
     dd = float(np.sum(Dt * Y) / np.sum(Dt ** 2))
-    ip.txt(f'\nBacon decomposition of the two-way fixed-effects DD estimate\n\nOverall DD estimate = {g_fmt(dd, 9).strip()}   (sum of weights = {w.sum():.4f}, weighted sum = {g_fmt(float(w @ e), 9).strip()})\n\n'
-           + '-' * 56 + f'\n{"DD comparison":>24} |{"Weight":>12}{"Avg DD est.":>15}\n' + '-' * 25 + '+' + '-' * 30 + '\n')
+    se_ = _bacon_dd(Y, W, Dt, dd)[p.opts.has('robust') or p.opts.has('vce') or p.opts.has('cluster', 2)]
+    tb = dd / se_
+    cv = sps.norm.ppf(0.5 + ip.level / 200)
+    ip.txt(f'\nComputing decomposition across {len(gs)} timing groups\n' + ('including a never-treated group\n' if T in gs else '') + '-' * 78 + f'\n{abbrev(v[0], 12):>12} | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]\n' + '-' * 13 + '+' + '-' * 64 + '\n')
+    ip.txt(f'{abbrev(v[1], 12):>12} |')
+    ip.res(f'{g_fmt(dd, 9):>11}{g_fmt(se_, 9):>11}{tb:9.2f}{2 * sps.norm.sf(abs(tb)):8.3f}{g_fmt(dd - cv * se_, 9):>13}{g_fmt(dd + cv * se_, 9):>12}\n')
+    ip.txt('-' * 78 + '\n\nBacon Decomposition\n\n')
+    if not p.opts.has('ddetail'):
+        ip.txt('-' * 56 + f'\n{"DD comparison":>24} |{"Weight":>12}{"Avg DD est.":>15}\n' + '-' * 25 + '+' + '-' * 30 + '\n')
     kinds = list(dict.fromkeys(r[0] for r in rows))
+    if p.opts.has('ddetail'):
+        det = {}
+        for k0, a, b, w_, e_ in rows:
+            q = {'E': 'Early_v_Late', 'L': 'Late_v_Early', 'N': 'Never_v_timing', 'A': 'Always_v_timing'}[k0[0]]
+            det.setdefault(q, []).append((w_, e_))
+        ip.txt('+' + '-' * 51 + '+\n|                      |         Beta   TotalWeight |\n|' + '-' * 22 + '+' + '-' * 28 + '|\n')
+        for q in ('Early_v_Late', 'Late_v_Early', 'Always_v_timing', 'Never_v_timing'):
+            if q in det:
+                a = np.array(det[q])
+                ip.txt(f'| {q:>20} |')
+                ip.res(f'{g_fmt(float(a[:, 0] @ a[:, 1] / a[:, 0].sum()), 12):>13}{g_fmt(float(a[:, 0].sum()), 12):>14}')
+                ip.txt(' |\n')
+        ip.txt('+' + '-' * 51 + '+\n')
+        kinds_, kinds = kinds, []
     for k in kinds:
         s = np.array([r[0] == k for r in rows])
         ip.txt(f'{k:>24} |')
         ip.res(f'{w[s].sum():>12.4f}{g_fmt(float(w[s] @ e[s] / w[s].sum()), 9):>15}\n')
-    ip.txt('-' * 56 + '\n')
+    if kinds:
+        ip.txt('-' * 56 + '\n')
+    else:
+        kinds = kinds_
     ip.set_r(scalars={'dd': dd}, matrices={'sumdd': E.Matrix(np.array([[w[[r[0] == k for r in rows]].sum(), 0] for k in kinds]))})
     if p.opts.has('nograph'):
         return
@@ -998,6 +1040,7 @@ def cmd_boottest(ip, cmd, rest, by):
         raise StataError(f'{l.strip()} not found', 111)
     b0 = float(ip.eval_scalar(r))
     mask = est['sample']
+    p.opts.has('nograph')                    # EconStat never draws the confidence curve
     clv = p.opts.get('cluster', 2) or est['macros'].get('clustvar', '')
     if len(clv.split()) > 1:
         raise StataError('boottest: choose one cluster variable with cluster()', 198)
@@ -1184,7 +1227,8 @@ def cmd_oaxaca(ip, cmd, rest, by):
     X = np.column_stack([c.values[m] for c in cols] + [np.ones(int(m.sum()))])
     y, G = y0[m], d.cols[g][m]
     B, V, M, VM, ns = [], [], [], [], []
-    rb = p.opts.has('robust', 1) or parse_vce(p.opts)[0] != 'ols'
+    pooled = p.opts.has('pooled') or p.opts.has('omega')
+    rb = p.opts.has('robust', 1) or parse_vce(p.opts)[0] != 'ols' or pooled      # oaxaca combines the models with suest: always robust
     for l in lv:
         s = G == l
         A, b_ = X[s], y[s]
@@ -1203,15 +1247,20 @@ def cmd_oaxaca(ip, cmd, rest, by):
     for i, Q in enumerate(V + VM):
         S[i * k:(i + 1) * k, i * k:(i + 1) * k] = Q
     wtx = p.opts.get('weight')
-    pooled = p.opts.has('pooled') or p.opts.has('omega')
     if pooled:
         A = np.column_stack([X, (G == lv[0]).astype(float)]) if p.opts.has('pooled') else X
         XXi = np.linalg.inv(A.T @ A)
         bs = XXi @ A.T @ y
         e = y - A @ bs
-        Vs = XXi * (e @ e) / (len(y) - A.shape[1]) if not rb else sandwich(None, A * e[:, None], XXi) * len(y) / (len(y) - A.shape[1])
         th = np.r_[th, bs[:k]]
-        S = np.block([[S, np.zeros((4 * k, k))], [np.zeros((k, 4 * k)), Vs[:k, :k]]])
+        S = np.block([[S, np.zeros((4 * k, k))], [np.zeros((k, 5 * k))]])
+        IF = np.zeros((len(y), 3 * k))                    # joint sandwich of the two groups and the pooled model
+        for i, l in enumerate(lv):
+            s = G == l
+            IF[s, i * k:(i + 1) * k] = (X[s] * (y[s] - X[s] @ B[i])[:, None]) @ np.linalg.inv(X[s].T @ X[s])
+        IF[:, 2 * k:] = ((A * e[:, None]) @ XXi)[:, :k]
+        ix = np.r_[0:2 * k, 4 * k:5 * k]
+        S[np.ix_(ix, ix)] = IF.T @ IF * len(y) / (len(y) - 1)
 
     def f(q):
         b1, b2, m1, m2 = q[:k], q[k:2 * k], q[2 * k:3 * k], q[3 * k:4 * k]

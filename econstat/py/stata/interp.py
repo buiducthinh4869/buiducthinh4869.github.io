@@ -594,7 +594,7 @@ class Interp:
             elif f == 'rigaussian':
                 r = g.wald(a[0], a[1], size)
             else:
-                r = g.hypergeometric(int(a[1]), int(a[0] - a[1]), int(a[2]), size).astype(float)
+                r = g.hypergeometric(int(a[1]), int(a[0] - a[1]), int(a[2]), size) * 1.0
         elif f == 'rnormal':
             m = a[0] if len(a) > 0 else 0.0
             s = a[1] if len(a) > 1 else 1.0
@@ -603,11 +603,11 @@ class Interp:
             nn = np.asarray(a[0])
             p = np.asarray(a[1], dtype=float)
             p = np.clip(np.nan_to_num(p, nan=0.0), 0, 1)
-            r = g.binomial(nn.astype(int), p, size).astype(float)
+            r = np.asarray(g.binomial(nn.astype(int), p, size), dtype=float)
         elif f == 'rchi2':
             r = g.chisquare(a[0], size)
         elif f == 'rpoisson':
-            r = g.poisson(a[0], size).astype(float)
+            r = np.asarray(g.poisson(a[0], size), dtype=float)
         elif f == 'rexponential':
             r = g.exponential(a[0], size)
         elif f == 'rt':
@@ -622,7 +622,7 @@ class Interp:
             r = g.beta(a[0], a[1], size)
         elif f == 'rnbinomial':
             # Stata: number of failures before the n-th success, success probability p
-            r = g.negative_binomial(a[0], np.clip(np.asarray(a[1], dtype=float), 1e-12, 1), size).astype(float)
+            r = g.negative_binomial(a[0], np.clip(np.asarray(a[1], dtype=float), 1e-12, 1), size) * 1.0
         else:
             raise StataError(f'unknown function {f}()', 133)
         if size is None:
@@ -636,6 +636,17 @@ class Interp:
             raise StataError('time variable not set, use tsset varname ...', 111)
         var = d.resolve(var)
         x = d.cols[var].astype(float)
+        sq = getattr(self, 'seq', None)
+        if sq and sq[0] is d and sq[1] == var:
+            idx = np.arange(d.n, dtype=float)
+
+            def g(j):
+                if j == 0:
+                    return x
+                return np.where(self._lag(d, idx, j) < idx, self._lag(d, sq[2].astype(float), j), self._lag(d, x, j))
+            if op in ('D', 'S'):
+                return sum((-1) ** j * math.comb(k, j) * g(j) for j in range(k + 1))
+            return g(k if op == 'L' else -k)
         if op == 'S':
             op = 'D'
         if op == 'D':
@@ -917,11 +928,11 @@ class Interp:
                 finally:
                     self.quiet -= 1
             elif kind.startswith('noi'):
-                self.noisy += 1
+                q0, self.quiet = self.quiet, 0
                 try:
                     self.exec_block(lines, i + 1, j)
                 finally:
-                    self.noisy -= 1
+                    self.quiet = q0
             else:
                 self.quiet += 1
                 try:
@@ -1096,11 +1107,11 @@ class Interp:
                 finally:
                     self.quiet -= 1
             elif kind.startswith('noi'):
-                self.noisy += 1
+                q0, self.quiet = self.quiet, 0
                 try:
                     self.dispatch(rest, by)
                 finally:
-                    self.noisy -= 1
+                    self.quiet = q0
             else:
                 self.quiet += 1
                 try:

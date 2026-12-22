@@ -10,7 +10,6 @@ from .estim import ESTAT_EXT
 from .fmt import fmt_num, comma_int
 from .interp import command
 from .syntax import parse_command, split_top
-from .stab import Tab
 
 
 def _parse_lagstruct(raw, endog):
@@ -105,8 +104,6 @@ def _run(ip, cmd, rest, which):
         line += ' noleveleq'
     elif nocons:
         line += ' noconstant'
-    if which == 'xtabond' and not nocons:
-        line += ' diffsmp'
     if twostep:
         line += ' twostep'
     if robust:
@@ -142,17 +139,17 @@ def _run(ip, cmd, rest, which):
         for i in range(1, 50):
             if f'ar{i}' in sc:
                 sc[f'ar{i}'] = sc[f'ar{i}'] / np.sqrt(f)
-        sl = [i for i, nm in enumerate(e['names']) if nm != '_cons']
-        if sl:
-            bb = e['b'][sl]
-            sc['chi2'] = float(bb @ np.linalg.solve(e['V'][np.ix_(sl, sl)], bb))
+    sl = [i for i, nm in enumerate(e['names']) if nm != '_cons']
+    if sl:
+        bb = e['b'][sl]
+        sc['chi2'] = float(bb @ np.linalg.pinv(e['V'][np.ix_(sl, sl)]) @ bb)
     sc['arm1'] = sc.get('ar1', np.nan)
     sc['arm2'] = sc.get('ar2', np.nan)
     if twostep:
         sc['sargan'] = sc.get('hansen', sc['sargan'])
-    title = {'xtabond': 'Arellano-Bond dynamic panel-data estimation',
+    title = {'xtabond': 'Arellano–Bond dynamic panel-data estimation',
              'xtdpdsys': 'System dynamic panel-data estimation'}[which]
-    vlab = ('WC-Robust' if twostep else 'Robust') if robust else None
+    vlab = ('WC-robust' if twostep else 'Robust') if robust else None
 
     def replay(ip_):
         ip_.txt(f'\n{title:<48}{"Number of obs":<18}= ')
@@ -254,23 +251,15 @@ def estat_abond(ip, p):
     at = p.opts.get('artests', 2)
     if at not in (None, '') and int(at) > n:
         ip.txt('note: only the AR tests computed during estimation are displayed\n')
-    ip.txt('\nArellano-Bond test for zero autocorrelation in first-differenced errors\n')
-    t = Tab(ip, '|6|8 8|')
-    t.set_strcolor('green', None, None)
-    t.set_numcolor('green', 'yellow', 'yellow')
-    t.set_numfmt('%4.0f', '%7.6g', '%6.4f')
-    t.set_pad(0, 0, 1)
-    t.sep('top')
-    t.titles('Order', 'z    ', 'Prob > z')
-    t.sep('mid')
+    ip.txt('\nArellano–Bond test for zero autocorrelation in first-differenced errors\nH0: No autocorrelation \n\nOrder         z   Prob > z\n--------------------------\n')
     rows = []
     for i in range(1, n + 1):
         z = sc.get(f'ar{i}', np.nan)
         pv = 2 * sps.norm.cdf(-abs(z))
-        t.row(float(i), z, pv)
+        ip.txt(f'{i:>5}')
+        ip.res(f'   {fmt_num(z, "%7.6g").strip():<8}{pv:>10.4f}\n')
         rows.append([i, z, pv])
-    t.sep('bot')
-    ip.txt('   H0: no autocorrelation \n')
+    ip.txt('-' * 26 + '\n')
     from .expr import Matrix
     ip.set_r(matrices={'arm': Matrix(rows, None, ['order', 'arstat', 'p-values'])})
 

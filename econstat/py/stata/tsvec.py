@@ -390,12 +390,11 @@ def cmd_vec(ip, cmd, rest, by):
         y = V.Z0[:, i]
         e_ = E[:, i]
         ssr = float(e_ @ e_)
-        nc = [j for j in range(m) if xn[j] != '_cons']
+        nc = list(range(m))                    # vec tests every coefficient, the constant included, and reports the uncentered R2
         b = B[nc, i]
         Vi = Sig[i, i] * XtXi[np.ix_(nc, nc)]
         chi2 = float(b @ np.linalg.solve(Vi, b))
-        cons = '_cons' in xn
-        tss = float(np.sum((y - y.mean()) ** 2)) if cons else float(y @ y)
+        tss = float(y @ y)
         eqstats.append({'k': m, 'rmse': math.sqrt(ssr / (T - m)), 'r2': 1 - ssr / tss, 'chi2': chi2,
                         'df_m': len(nc), 'p': float(sps.chi2.sf(chi2, len(nc)))})
     # variance of beta (Johansen normalisation)

@@ -71,7 +71,7 @@ Sau đó bấm **Chạy trên máy** và dán mã truy cập. Chương trình ch
 ## Phát triển
 - Engine: `py/stata/` (thông dịch do-file, quản lý dữ liệu, ước lượng, đồ thị). `py/rdpkg/`: phần tính toán của gói rdrobust/rddensity (GPL-3.0, Calonico, Cattaneo, Farrell, Titiunik; Cattaneo, Jansson, Ma).
 - Chạy thử một do-file trên máy: `python3 tests/run_do.py examples/do/5_RDD_Senate.do /tmp/work`
-- Kiểm tra với số liệu công bố: `python3 tests/reference.py`. So với log của Stata thật: `python3 tests/compare_log.py file.do file.log [thư mục dữ liệu]`.
+- Kiểm tra với số liệu công bố: `python3 tests/reference.py`. So với log của Stata thật: `python3 tests/compare_log.py` (không tham số: hơn 200 lệnh trong `tests/stata17.do` so với log Stata/MP 17; các khác biệt đã biết ghi ở `tests/stata17_known.txt`) hoặc `python3 tests/compare_log.py file.do file.log [thư mục dữ liệu]`.
 - Thêm lệnh mới: khai báo trong `py/stata/helpdb.py` (dùng cho `help` và trang Độ tương thích).
 - Sau khi sửa engine hoặc do-file mẫu: `python3 tools_build.py` để tạo lại `py.zip` và `examples/manifest.json`.
 - Song ngữ: chữ giao diện nằm trong `i18n.js` (mỗi khóa có bản [vi, en]); thông báo của engine dùng `stata.i18n.tr(vi, en)`.

@@ -7,7 +7,7 @@ import numpy as np
 
 from . import expr as E
 from .errors import StataError, ExitDo
-from .fmt import fmt_num, num_to_macro, display_num, g_fmt
+from .fmt import fmt_num, num_to_macro, display_num, g_fmt, abbrev, comma_int
 from .interp import command, alias, Results
 from .syntax import split_top, unquote, find_top, parse_command, find_cq_end, parse_numlist
 
@@ -293,10 +293,11 @@ def cmd_scalar(ip, cmd, rest, by):
 @command('matrix')
 def cmd_matrix(ip, cmd, rest, by):
     rest = rest.strip()
-    m = re.match(r'^(?:list|lis|li|l)\s+(\S+)(.*)$', rest)
+    m = re.match(r'^(?:list|lis|li|l)\s+([^\s,]+)(.*)$', rest)
     if m:
         M = ip.get_matrix(m.group(1))
-        _list_matrix(ip, m.group(1), M)
+        from .syntax import Options
+        _list_matrix(ip, m.group(1), M, Options(m.group(2).strip().lstrip(',')))
         return
     m = re.match(r'^drop\s+(.*)$', rest)
     if m:
@@ -414,15 +415,43 @@ def _matrix_expr(ip, s):
     return E.Matrix(np.array([[float(v)]]))
 
 
-def _list_matrix(ip, name, M):
-    r, c = M.a.shape
-    ip.txt(f'\n{name}[{r},{c}]\n')
-    for j0 in range(0, c, 6):
-        cols = range(j0, min(c, j0 + 6))
-        ip.txt(' ' * 13 + ''.join(f'{M.colnames[j][:10]:>11}' for j in cols) + '\n')
-        for i in range(r):
-            ip.txt(f'{M.rownames[i][:12]:>12} ')
-            ip.res(''.join(f'{fmt_num(M.a[i, j], "%10.0g"):>11}' for j in cols) + '\n')
+def _list_matrix(ip, name, M, opts=None):
+    """matrix list: narrow columns sized to the entries, lower triangle for symmetric matrices, equations on a line of their own."""
+    a = M.a
+    o = opts
+    fm = (o.get('format') if o and o.has('format') else None) or '%10.0g'
+    sq = a.shape[0] == a.shape[1] and a.shape[0] > 1 and np.allclose(np.nan_to_num(a), np.nan_to_num(a.T), rtol=1e-12, atol=0)
+    half = sq and not (o and o.has('nohalf'))
+    if not (o and o.has('noheader')):
+        ti = o.get('title') if o and o.has('title') else None
+        ip.txt(f'\n{"symmetric " if sq else ""}{name}[{a.shape[0]},{a.shape[1]}]' + (f':  {unquote(ti)}' if ti else '') + '\n')
+    sp = lambda n: n.rsplit(':', 1) if ':' in n else ['', n]
+    rq, rn = zip(*[sp(str(n)) for n in M.rownames])
+    cq, cn = zip(*[sp(str(n)) for n in M.colnames])
+    rn, cn = [abbrev(n, 16) for n in rn], [abbrev(n, 16) for n in cn]
+    rq, cq = [abbrev(n, 16) for n in rq], [abbrev(n, 16) for n in cq]
+    C = [[fmt_num(v, fm).strip() if v == v else '.' for v in r] for r in a]
+    nm = not (o and o.has('nonames'))
+    w = max([len(c) for r in C for c in r] + ([len(c) for c in cn] + [len(c) for c in cq] if nm else [])) + 2
+    hasq = any(rq)
+    lq = max(len(q) for q in rq) + 1 if hasq else 0
+    lw = lq + max(len(n) for n in rn) if nm else 0
+    per = max(1, (max(ip.linesize, 80) - 1 - lw) // w)
+    for st in range(0, a.shape[1], per):
+        en = min(st + per, a.shape[1])
+        if st:
+            ip.txt('\n')
+        if nm:
+            if any(cq):
+                ip.txt(' ' * lw + ''.join(f'{cq[k] + ":":>{w}}' for k in range(st, en)) + '\n')
+            ip.txt(' ' * lw + ''.join(f'{cn[k]:>{w}}' for k in range(st, en)) + '\n')
+        for r in range(a.shape[0]):
+            last = min(en, r + 1) if half else en
+            if last <= st:
+                continue
+            if nm:
+                ip.txt((f'{rq[r] + ":":>{lq}}' if hasq else '') + f'{rn[r]:>{lw - lq}}')
+            ip.res(''.join(f'{C[r][k]:>{w}}' for k in range(st, last)) + '\n')
 
 
 @command('macro')
@@ -473,7 +502,10 @@ def cmd_set(ip, cmd, rest, by):
     v = parts[1] if len(parts) > 1 else ''
     if k == 'obs':
         n = int(ip.eval_scalar(' '.join(parts[1:])))
+        n0 = ip.data.n
         ip.data.set_obs(n)
+        if n != n0:
+            ip.txt(f'Number of observations (_N) was {comma_int(n0)}, now {comma_int(n)}.\n')
     elif k == 'seed':
         try:
             ip.seed = int(float(v))
@@ -991,7 +1023,7 @@ def cmd_type(ip, cmd, rest, by):
 
 from .i18n import tr  # noqa: E402
 
-STATUS = {'S': ('đã đối chiếu với số liệu công bố', 'checked against published numbers'), 'C': ('theo công thức trong tài liệu, chưa đối chiếu với Stata thật', 'follows the documented formulas, not yet compared with real Stata'),
+STATUS = {'S': ('đã đối chiếu với số liệu công bố hoặc log Stata 17', 'checked against published numbers or a Stata 17 log'), 'C': ('theo công thức trong tài liệu, chưa đối chiếu hết với Stata thật', 'follows the documented formulas, not all of it compared with real Stata'),
           'A': ('gần đúng', 'approximate'), 'P': ('hỗ trợ một phần', 'partly supported')}
 
 

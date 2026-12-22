@@ -82,6 +82,172 @@ def cmd_generate(ip, cmd, rest, by):
         ip.txt(f'({comma_int(nmiss)} missing value{"s" if nmiss != 1 else ""} generated)\n')
 
 
+def _self_ref(d, name, p):
+    """does the command read other observations of the variable it replaces (x[...] or a time-series operator)?"""
+    rest_txt = f'{p.body.split("=", 1)[1]} ; {p.if_exp or ""}'
+    for q in re.findall(r'([A-Za-z_]\w*)\s*\[', rest_txt) + re.findall(r'\b[LFDSlfds]\d*\.([A-Za-z_]\w*)', rest_txt):
+        if q in ('_b', '_se', '_coef'):
+            continue
+        try:
+            if d.resolve(q) == name:
+                return True
+        except StataError:
+            pass
+    return False
+
+
+def _pick(fn):
+    def g(*a):
+        a = [v for v in a if v == v]
+        return fn(a) if a else math.nan
+    return g
+
+
+_SCAN_FN = {'max': _pick(max), 'min': _pick(min), 'abs': abs, 'exp': math.exp, 'ln': math.log, 'log': math.log, 'sqrt': math.sqrt}
+
+
+def _replace_scan(ip, p, d, byc, name, exp):
+    """One pass over the observations for expressions made of + - * / whose only references to other observations of the
+    variable are lags (x[_n-1], L.x). Returns (mask, values) or None when the expression is of another kind."""
+    if re.search(rf'\b{re.escape(name)}\s*\[|\b[LlFfDdSs]\d*\.', p.if_exp or ''):
+        return None
+    ctx = E.Ctx(ip, d, byc)
+    ix_name = '__row_index'
+    lags, atoms, out, i = [], [], [], 0
+    pat = re.compile(r'([Ll])(\d*)\.([A-Za-z_]\w*)|([A-Za-z_]\w*)\s*(\[|\()?|(\d+\.?\d*(?:[eE][-+]?\d+)?|\.\d+(?:[eE][-+]?\d+)?)|("[^"]*")|([-+*/(),\s])')
+
+    def own(v):
+        try:
+            return d.resolve(v) == name
+        except StataError:
+            return False
+
+    def close(j):
+        dep = 0
+        for q in range(j, len(exp)):
+            dep += (exp[q] in '([') - (exp[q] in ')]')
+            if dep == 0:
+                return q + 1
+        return None
+    while i < len(exp):
+        m = pat.match(exp, i)
+        if not m:
+            return None
+        i = m.end()
+        if m.group(3):                                     # L.x
+            if own(m.group(3)):
+                out.append(f'P{len(lags)}')
+                lags.append(f'L{m.group(2) or 1}.{ix_name}')
+            else:
+                out.append(f'A{len(atoms)}')
+                atoms.append(m.group(0))
+        elif m.group(4):
+            v, br = m.group(4), m.group(5)
+            if i < len(exp) and exp[i] == '.' and not br:   # other time-series operators, 1.x ...
+                return None
+            if br:
+                e = close(i - 1)
+                if e is None:
+                    return None
+                inner = exp[i:e - 1]
+                i = e
+                if br == '[' and own(v):
+                    k = re.fullmatch(r'\s*_n\s*-\s*(\d+)\s*', inner)
+                    if not k or int(k.group(1)) < 1:
+                        return None
+                    out.append(f'P{len(lags)}')
+                    lags.append(f'{ix_name}[_n-{k.group(1)}]')
+                    continue
+                if any(own(q) for q in re.findall(r'([A-Za-z_]\w*)\s*\[', inner) + re.findall(r'\.([A-Za-z_]\w*)', inner)):
+                    if br == '(' and v in _SCAN_FN:        # look inside max(x[_n-1], z)
+                        out.append(f'F_{v}(')
+                        i = m.end()
+                        continue
+                    return None
+                out.append(f'A{len(atoms)}')
+                atoms.append(v + br + inner + (')' if br == '(' else ']'))
+            else:
+                out.append(f'A{len(atoms)}')
+                atoms.append(v)
+        else:
+            out.append(m.group(0) if not m.group(6) else repr(float(m.group(6))))
+    mask = ip.mark(p, d, byc)
+    n = d.n
+    arr = []
+    for a in atoms:
+        v = E.eval_expr(a, ctx)
+        arr.append(v.tolist() if isinstance(v, np.ndarray) else [v] * n)
+    d.cols[ix_name], d.types[ix_name] = np.arange(n, dtype=float), 'double'
+    try:
+        li = [np.nan_to_num(np.broadcast_to(np.asarray(E.eval_expr(q, ctx), dtype=float), (n,)), nan=-1).astype(int).tolist() for q in lags]
+    finally:
+        d.cols.pop(ix_name, None)
+        d.types.pop(ix_name, None)
+    s = d.isstr(name)
+    args = [f'P{j}' for j in range(len(lags))] + [f'A{j}' for j in range(len(atoms))]
+    f = eval('lambda ' + ','.join(args) + ': ' + ' '.join(''.join(out).split()), {f'F_{k}': v for k, v in _SCAN_FN.items()})
+    old = d.cols[name]
+    rows = np.flatnonzero(mask).tolist()
+    typ = d.types[name]
+    mv = '' if s else math.nan
+    while True:
+        cur = old.tolist()
+        cast = (lambda z: float(np.float32(z))) if typ == 'float' else (lambda z: z)
+        for i in rows:
+            a = [cur[l[i]] if l[i] >= 0 else mv for l in li] + [v[i] for v in arr]
+            try:
+                z = f(*a)
+            except (ZeroDivisionError, OverflowError, ValueError):
+                z = mv
+            except TypeError:
+                return None
+            cur[i] = z if s else cast(z)
+        new = np.array(cur, dtype=object if s else float)
+        if s:
+            return mask, new
+        t2 = promote_type(typ, new[mask]) if mask.any() else typ
+        if t2 == typ:
+            return mask, new
+        typ = t2
+
+
+def _replace_seq(ip, p, d, byc, name, exp):
+    """replace works through the data in order, so x[_n-1] is the value already replaced and x[_n+1] still the old one.
+    The passes repeat until nothing changes; a chain of k dependent observations takes k passes."""
+    import copy
+    r = _replace_scan(ip, p, d, byc, name, exp)
+    if r is not None:
+        return r
+    old = d.cols[name]
+    s = d.isstr(name)
+    cur, typ = old, d.types[name]
+    mt, rng = copy.deepcopy(ip.mt), copy.deepcopy(ip.rng.bit_generator.state)
+    try:
+        for it in range(d.n + 2):
+            if it:
+                ip.mt, ip.rng.bit_generator.state = copy.deepcopy(mt), rng
+            ip.seq = (d, name, cur)
+            mask = ip.mark(p, d, byc)
+            val = E.eval_expr(exp, E.Ctx(ip, d, byc))
+            if s or isinstance(val, str) or (isinstance(val, np.ndarray) and val.dtype == object):
+                if not s:
+                    break
+                new = np.where(mask, np.broadcast_to(np.asarray(val, dtype=object), (d.n,)), old)
+                same = bool(np.all(new == cur))
+            else:
+                new = np.where(mask, np.broadcast_to(np.asarray(val, dtype=float), (d.n,)), old)
+                if mask.any():
+                    typ = promote_type(typ, new[mask])
+                new = store_cast(new, typ)
+                same = np.array_equal(miss_key(new), miss_key(cur))
+            cur = new
+            if same:
+                break
+    finally:
+        ip.seq = None
+    return mask, val
+
+
 @command('replace')
 def cmd_replace(ip, cmd, rest, by):
     p = parse_command(rest)
@@ -91,8 +257,11 @@ def cmd_replace(ip, cmd, rest, by):
     d = ip.data
     name = d.resolve(m.group(1), allow_abbrev=False)
     byc = _by_ctx(ip, by)
-    mask = ip.mark(p, d, byc)
-    val = E.eval_expr(m.group(2).strip(), E.Ctx(ip, d, byc))
+    if _self_ref(d, name, p):
+        mask, val = _replace_seq(ip, p, d, byc, name, m.group(2).strip())
+    else:
+        mask = ip.mark(p, d, byc)
+        val = E.eval_expr(m.group(2).strip(), E.Ctx(ip, d, byc))
     old = d.cols[name]
     if d.isstr(name):
         if not (isinstance(val, str) or (isinstance(val, np.ndarray) and val.dtype == object)):
@@ -888,6 +1057,9 @@ MIRROR = 'https://raw.githubusercontent.com/scunning1975/mixtape/master/'
 MIRRORED = {'auto.dta'}
 
 
+AUTO17 = {'make': 'Make and model', 'rep78': 'Repair record 1978', 'turn': 'Turn circle (ft.)', 'gear_ratio': 'Gear ratio', 'foreign': 'Car origin'}
+
+
 @command('webuse', 'sysuse')
 def cmd_webuse(ip, cmd, rest, by):
     p = parse_command(rest)
@@ -928,6 +1100,9 @@ def cmd_webuse(ip, cmd, rest, by):
         with open(path, 'wb') as f:
             f.write(raw)
     d = read_dta(path)
+    if cmd == 'sysuse' and nm == 'auto.dta' and set(AUTO17) <= set(d.cols):      # the mirror holds an older file; use the labels Stata ships today
+        d.label = '1978 automobile data'
+        d.varlab.update(AUTO17)
     d.filename = nm
     ip.data = d
     if d.label:

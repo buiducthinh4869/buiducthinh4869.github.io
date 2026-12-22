@@ -281,6 +281,13 @@ def cmd_sem(ip, cmd, rest, by):
     def estat(ip_, sub, pp):
         if sub.startswith('gof'):
             rm = math.sqrt(max(chi - df, 0) / (n * df)) if df else 0.0
+            def ncp(pr):                     # noncentrality at which the observed chi2 is the pr quantile
+                if not df or sps.chi2.cdf(chi, df) < pr:
+                    return 0.0
+                from scipy.optimize import brentq
+                return brentq(lambda l: sps.ncx2.cdf(chi, df, l) - pr, 1e-10, 10 * chi + 100)
+            lo_, hi_ = [math.sqrt(ncp(q_) / (n * df)) if df else 0.0 for q_ in (0.95, 0.05)]
+            pc_ = sps.ncx2.sf(chi, df, 0.0025 * n * df) if df else 1.0
             cfi = 1 - max(chi - df, 0) / max(chib - dfb, chi - df, 1e-300)
             tli = ((chib / dfb) - (chi / df)) / ((chib / dfb) - 1) if df else 1.0
             Sg, mu = implied(th)
@@ -288,8 +295,8 @@ def cmd_sem(ip, cmd, rest, by):
             srmr = math.sqrt((np.sum(np.tril(R) ** 2) + (np.sum(((xb - mu) / sd) ** 2) if means else 0)) / nsat)
             k_ = K + ke * (ke + 1) // 2 + (ke if means else 0)
             aic, bic = -2 * L1 + 2 * k_, -2 * L1 + k_ * math.log(n)
-            ip_.txt('\n' + '-' * 60 + f'\n{"Fit statistic":<21}|{"Value":>11}   Description\n' + '-' * 21 + '+' + '-' * 38 + f'\nLikelihood ratio     |\n{f"chi2_ms({df})":>20} |{chi:>11.3f}   model vs. saturated\n{"p > chi2":>20} |{sps.chi2.sf(chi, df) if df else 1:>11.3f}\n{f"chi2_bs({dfb})":>20} |{chib:>11.3f}   baseline vs. saturated\n'
-                    + f'Population error     |\n{"RMSEA":>20} |{rm:>11.3f}   Root mean squared error of approximation\nInformation criteria |\n{"AIC":>20} |{aic:>11.3f}\n{"BIC":>20} |{bic:>11.3f}\nBaseline comparison  |\n{"CFI":>20} |{cfi:>11.3f}   Comparative fit index\n{"TLI":>20} |{tli:>11.3f}   Tucker–Lewis index\nSize of residuals    |\n{"SRMR":>20} |{srmr:>11.3f}   Standardized root mean squared residual\n{"CD":>20} |{_cd(mats(th), q, [ix[v] for v in endo]):>11.3f}   Coefficient of determination\n' + '-' * 60 + '\n')
+            ip_.txt('\n' + '-' * 60 + f'\n{"Fit statistic":<21}|{"Value":>11}   Description\n' + '-' * 21 + '+' + '-' * 38 + f'\nLikelihood ratio     |\n{f"chi2_ms({df})":>20} |{chi:>11.3f}   model vs. saturated\n{"p > chi2":>20} |{sps.chi2.sf(chi, df) if df else 1:>11.3f}\n{f"chi2_bs({dfb})":>20} |{chib:>11.3f}   baseline vs. saturated\n{"p > chi2":>20} |{sps.chi2.sf(chib, dfb):>11.3f}\n'
+                    + f'Population error     |\n{"RMSEA":>20} |{rm:>11.3f}   Root mean squared error of approximation\n{"90% CI, lower bound":>20} |{lo_:>11.3f}\n{"upper bound":>20} |{hi_:>11.3f}\n{"pclose":>20} |{pc_:>11.3f}   Probability RMSEA <= 0.05\nInformation criteria |\n{"AIC":>20} |{aic:>11.3f}   Akaike\'s information criterion\n{"BIC":>20} |{bic:>11.3f}   Bayesian information criterion\nBaseline comparison  |\n{"CFI":>20} |{cfi:>11.3f}   Comparative fit index\n{"TLI":>20} |{tli:>11.3f}   Tucker–Lewis index\nSize of residuals    |\n{"SRMR":>20} |{srmr:>11.3f}   Standardized root mean squared residual\n{"CD":>20} |{_cd(mats(th), q, [ix[v] for v in endo]):>11.3f}   Coefficient of determination\n' + '-' * 60 + '\n')
             ip_.set_r(scalars={'rmsea': rm, 'cfi': cfi, 'tli': tli, 'srmr': srmr, 'aic': aic, 'bic': bic, 'chi2_ms': chi, 'chi2_bs': chib})
             return
         if sub.startswith('teff'):

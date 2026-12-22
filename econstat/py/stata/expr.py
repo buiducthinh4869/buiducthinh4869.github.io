@@ -546,6 +546,10 @@ def _eval_index(node, ctx):
         valid = (~np.isnan(k)) & (k >= 1) & (k <= size)
         kk = np.where(valid, k, 1).astype(int)
         absidx = start + kk - 1
+        sq = getattr(ip, 'seq', None)
+        if sq and sq[0] is d and sq[1] == var:      # inside replace: earlier observations already hold their new value
+            col = np.where(absidx < np.arange(d.n), sq[2][absidx], col[absidx])
+            absidx = np.arange(d.n)
         if d.isstr(var):
             out = np.array([col[j] if v else '' for j, v in zip(absidx, valid)], dtype=object)
         else:

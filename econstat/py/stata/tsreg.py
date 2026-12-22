@@ -349,7 +349,7 @@ def _ols_lm(y, X, cons):
     from .design import mark_collinear
     keep = list(range(X.shape[1]))
     if X.shape[1]:
-        om = mark_collinear(X, None)
+        om = mark_collinear(X - X.mean(0) if cons else X, None)       # with a constant, collinearity includes the constant
         keep = [j for j, o in enumerate(om) if not o]
     Xk = X[:, keep]
     if cons:

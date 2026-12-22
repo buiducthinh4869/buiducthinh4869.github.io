@@ -1094,6 +1094,19 @@ def cmd_ppmlhdfe(ip, cmd, rest, by):
         # constant is the last active column; already estimated within X
         pass
     b, V = full_bV(len(names), active, bb, Vact)
+    if fe_ids:                                   # constant = weighted mean of the working variable less xbar'b
+        wm = mu / mu.sum()
+        xm = wm @ X
+        z = eta - off + (yy - mu) / mu
+        A1 = np.vstack([bread, -(xm @ bread)[None, :]]) if len(active) else np.zeros((1, 0))
+        SB = S @ A1.T
+        SB[:, -1] += (yy - mu) / mu.sum()
+        Vf = sandwich(None, SB, np.eye(len(active) + 1), gid if vce == 'cluster' else None) * (G / (G - 1) if G else n / (n - 1))
+        info = list(info) + [Col(name='_cons', values=None, term=-1, group='', level='', kind='cons', vars=[])]
+        b = np.r_[b, float(wm @ z - xm @ bb)]
+        V = np.pad(V, ((0, 1), (0, 1)))
+        ix = list(active) + [len(b) - 1]
+        V[-1, ix] = V[ix, -1] = Vf[-1]
     names = [c.name for c in info]
     slopes = [j for j in active if info[j].kind != 'cons']
     kk = len(slopes)

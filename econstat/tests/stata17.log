@@ -1,0 +1,3432 @@
+
+. if _rc {
+.     cd ~
+.     log using "doi_chieu_econstat.log", replace text
+. }
+
+. set linesize 120
+
+. display "Stata version: " c(stata_version)
+Stata version: 17
+
+. display "Package khong cai duoc: $thieu"
+Package khong cai duoc: 
+
+. 
+. *---------------------------------------------------------------- 3. Du lieu auto
+. capture noisily sysuse auto, clear
+(1978 automobile data)
+
+. capture noisily summarize price mpg weight, detail
+
+                            Price
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%         3291           3291
+ 5%         3748           3299
+10%         3895           3667       Obs                  74
+25%         4195           3748       Sum of wgt.          74
+
+50%       5006.5                      Mean           6165.257
+                        Largest       Std. dev.      2949.496
+75%         6342          13466
+90%        11385          13594       Variance        8699526
+95%        13466          14500       Skewness       1.653434
+99%        15906          15906       Kurtosis       4.819188
+
+                        Mileage (mpg)
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%           12             12
+ 5%           14             12
+10%           14             14       Obs                  74
+25%           18             14       Sum of wgt.          74
+
+50%           20                      Mean            21.2973
+                        Largest       Std. dev.      5.785503
+75%           25             34
+90%           29             35       Variance       33.47205
+95%           34             35       Skewness       .9487176
+99%           41             41       Kurtosis       3.975005
+
+                        Weight (lbs.)
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%         1760           1760
+ 5%         1830           1800
+10%         2020           1800       Obs                  74
+25%         2240           1830       Sum of wgt.          74
+
+50%         3190                      Mean           3019.459
+                        Largest       Std. dev.      777.1936
+75%         3600           4290
+90%         4060           4330       Variance       604029.8
+95%         4290           4720       Skewness       .1481164
+99%         4840           4840       Kurtosis       2.118403
+
+. capture noisily tabstat price mpg, by(foreign) statistics(n mean sd p50 iqr)
+
+Summary statistics: N, Mean, SD, p50, IQR
+Group variable: foreign (Car origin)
+
+ foreign |     price       mpg
+---------+--------------------
+Domestic |        52        52
+         |  6072.423  19.82692
+         |  3097.104  4.743297
+         |    4782.5        19
+         |      2050       5.5
+---------+--------------------
+ Foreign |        22        22
+         |  6384.682  24.77273
+         |  2621.915  6.611187
+         |      5759      24.5
+         |      2641         7
+---------+--------------------
+   Total |        74        74
+         |  6165.257   21.2973
+         |  2949.496  5.785503
+         |    5006.5        20
+         |      2147         7
+------------------------------
+
+. capture noisily tabulate rep78 foreign, chi2 exact V gamma
+
+Enumerating sample-space combinations:
+stage 5:  enumerations = 1
+stage 4:  enumerations = 3
+stage 3:  enumerations = 24
+stage 2:  enumerations = 203
+stage 1:  enumerations = 0
+
+    Repair |
+    record |      Car origin
+      1978 |  Domestic    Foreign |     Total
+-----------+----------------------+----------
+         1 |         2          0 |         2 
+         2 |         8          0 |         8 
+         3 |        27          3 |        30 
+         4 |         9          9 |        18 
+         5 |         2          9 |        11 
+-----------+----------------------+----------
+     Total |        48         21 |        69 
+
+          Pearson chi2(4) =  27.2640   Pr = 0.000
+               Cramér's V =   0.6286
+                    gamma =   0.8768  ASE = 0.064
+           Fisher's exact =                 0.000
+
+. capture noisily tabulate foreign, summarize(price)
+
+            |          Summary of Price
+ Car origin |        Mean   Std. dev.       Freq.
+------------+------------------------------------
+   Domestic |   6,072.423   3,097.104          52
+    Foreign |   6,384.682   2,621.915          22
+------------+------------------------------------
+      Total |   6,165.257   2,949.496          74
+
+. capture noisily table (rep78) (foreign), statistic(mean price)
+
+----------------------------------------------------
+                   |            Car origin          
+                   |  Domestic    Foreign      Total
+-------------------+--------------------------------
+Repair record 1978 |                                
+  1                |    4564.5                4564.5
+  2                |  5967.625              5967.625
+  3                |  6607.074   4828.667   6429.233
+  4                |  5881.556   6261.444     6071.5
+  5                |    4204.5   6292.667       5913
+  Total            |   6179.25   6070.143   6146.043
+----------------------------------------------------
+
+. capture noisily pwcorr price mpg weight, sig
+
+             |    price      mpg   weight
+-------------+---------------------------
+       price |   1.0000 
+             |
+             |
+         mpg |  -0.4686   1.0000 
+             |   0.0000
+             |
+      weight |   0.5386  -0.8072   1.0000 
+             |   0.0000   0.0000
+             |
+
+. capture noisily spearman price mpg
+
+ Number of obs =      74
+Spearman's rho =      -0.5419
+
+Test of H0: price and mpg are independent
+    Prob > |t| =       0.0000
+
+. capture noisily ktau price mpg
+
+  Number of obs =      74
+Kendall's tau-a =      -0.3895
+Kendall's tau-b =      -0.4002
+Kendall's score =   -1052
+    SE of score =     213.627   (corrected for ties)
+
+Test of H0: price and mpg are independent
+     Prob > |z| =       0.0000  (continuity corrected)
+
+. capture noisily ttest price, by(foreign) unequal
+
+Two-sample t test with unequal variances
+------------------------------------------------------------------------------
+   Group |     Obs        Mean    Std. err.   Std. dev.   [95% conf. interval]
+---------+--------------------------------------------------------------------
+Domestic |      52    6072.423    429.4911    3097.104    5210.184    6934.662
+ Foreign |      22    6384.682    558.9942    2621.915     5222.19    7547.174
+---------+--------------------------------------------------------------------
+Combined |      74    6165.257    342.8719    2949.496    5481.914      6848.6
+---------+--------------------------------------------------------------------
+    diff |           -312.2587    704.9376               -1730.856    1106.339
+------------------------------------------------------------------------------
+    diff = mean(Domestic) - mean(Foreign)                         t =  -0.4430
+H0: diff = 0                     Satterthwaite's degrees of freedom =  46.4471
+
+    Ha: diff < 0                 Ha: diff != 0                 Ha: diff > 0
+ Pr(T < t) = 0.3299         Pr(|T| > |t|) = 0.6599          Pr(T > t) = 0.6701
+
+. capture noisily sdtest price, by(foreign)
+
+Variance ratio test
+------------------------------------------------------------------------------
+   Group |     Obs        Mean    Std. err.   Std. dev.   [95% conf. interval]
+---------+--------------------------------------------------------------------
+Domestic |      52    6072.423    429.4911    3097.104    5210.184    6934.662
+ Foreign |      22    6384.682    558.9942    2621.915     5222.19    7547.174
+---------+--------------------------------------------------------------------
+Combined |      74    6165.257    342.8719    2949.496    5481.914      6848.6
+------------------------------------------------------------------------------
+    ratio = sd(Domestic) / sd(Foreign)                            f =   1.3953
+H0: ratio = 1                                    Degrees of freedom =   51, 21
+
+    Ha: ratio < 1               Ha: ratio != 1                 Ha: ratio > 1
+  Pr(F < f) = 0.7963         2*Pr(F > f) = 0.4073           Pr(F > f) = 0.2037
+
+. capture noisily ranksum price, by(foreign)
+
+Two-sample Wilcoxon rank-sum (Mann–Whitney) test
+
+     foreign |      Obs    Rank sum    Expected
+-------------+---------------------------------
+    Domestic |       52        1862        1950
+     Foreign |       22         913         825
+-------------+---------------------------------
+    Combined |       74        2775        2775
+
+Unadjusted variance     7150.00
+Adjustment for ties        0.00
+                     ----------
+Adjusted variance       7150.00
+
+H0: price(foreign==Domestic) = price(foreign==Foreign)
+         z = -1.041
+Prob > |z| = 0.2980
+Exact prob = 0.3032
+
+. capture noisily kwallis price, by(rep78)
+
+Kruskal–Wallis equality-of-populations rank test
+
+  +------------------------+
+  | rep78 | Obs | Rank sum |
+  |-------+-----+----------|
+  |     1 |   2 |    52.00 |
+  |     2 |   8 |   245.00 |
+  |     3 |  30 |  1027.00 |
+  |     4 |  18 |   724.00 |
+  |     5 |  11 |   367.00 |
+  +------------------------+
+
+  chi2(4) =  2.120
+     Prob = 0.7138
+
+  chi2(4) with ties =  2.120
+               Prob = 0.7138
+
+. capture noisily swilk price mpg
+
+                   Shapiro–Wilk W test for normal data
+
+    Variable |        Obs       W           V         z       Prob>z
+-------------+------------------------------------------------------
+       price |         74    0.76696     15.008     5.909    0.00000
+         mpg |         74    0.94821      3.335     2.627    0.00430
+
+. capture noisily sktest price mpg
+
+Skewness and kurtosis tests for normality
+                                                         ----- Joint test -----
+    Variable |       Obs   Pr(skewness)   Pr(kurtosis)   Adj chi2(2)  Prob>chi2
+-------------+-----------------------------------------------------------------
+       price |        74         0.0000         0.0127         21.77     0.0000
+         mpg |        74         0.0015         0.0804         10.95     0.0042
+
+. capture noisily oneway price rep78, tabulate bonferroni
+
+     Repair |          Summary of Price
+record 1978 |        Mean   Std. dev.       Freq.
+------------+------------------------------------
+          1 |     4,564.5   522.55191           2
+          2 |   5,967.625   3,579.357           8
+          3 |   6,429.233    3,525.14          30
+          4 |     6,071.5   1,709.608          18
+          5 |       5,913   2,615.763          11
+------------+------------------------------------
+      Total |   6,146.043    2,912.44          69
+
+                        Analysis of variance
+    Source              SS         df      MS            F     Prob > F
+------------------------------------------------------------------------
+Between groups      8360542.63      4   2090135.66      0.24     0.9174
+ Within groups       568436416     64      8881819
+------------------------------------------------------------------------
+    Total            576796959     68   8482308.22
+
+Bartlett's equal-variances test: chi2(4) =  11.4252    Prob>chi2 = 0.022
+
+                  Comparison of Price by Repair record 1978
+                                (Bonferroni)
+Row Mean-|
+Col Mean |          1          2          3          4
+---------+--------------------------------------------
+       2 |    1,403.1
+         |      1.000
+         |
+       3 |    1,864.7    461.608
+         |      1.000      1.000
+         |
+       4 |      1,507    103.875   -357.733
+         |      1.000      1.000      1.000
+         |
+       5 |    1,348.5    -54.625   -516.233     -158.5
+         |      1.000      1.000      1.000      1.000
+
+. capture noisily pca price mpg weight length
+
+Principal components/correlation                 Number of obs    =         74
+                                                 Number of comp.  =          4
+                                                 Trace            =          4
+    Rotation: (unrotated = principal)            Rho              =     1.0000
+
+    --------------------------------------------------------------------------
+       Component |   Eigenvalue   Difference         Proportion   Cumulative
+    -------------+------------------------------------------------------------
+           Comp1 |      3.04003      2.37073             0.7600       0.7600
+           Comp2 |      .669304       .42455             0.1673       0.9273
+           Comp3 |      .244754      .198846             0.0612       0.9885
+           Comp4 |     .0459085            .             0.0115       1.0000
+    --------------------------------------------------------------------------
+
+Principal components (eigenvectors) 
+
+    --------------------------------------------------------------------
+        Variable |    Comp1     Comp2     Comp3     Comp4 | Unexplained 
+    -------------+----------------------------------------+-------------
+           price |   0.3775    0.9196    0.0240    0.1057 |           0 
+             mpg |  -0.5145    0.1901    0.8361   -0.0063 |           0 
+          weight |   0.5521   -0.1521    0.3688   -0.7321 |           0 
+          length |   0.5366   -0.3082    0.4053    0.6729 |           0 
+    --------------------------------------------------------------------
+
+. capture noisily factor price mpg weight length, pcf
+(obs=74)
+
+Factor analysis/correlation                      Number of obs    =         74
+    Method: principal-component factors          Retained factors =          1
+    Rotation: (unrotated)                        Number of params =          4
+
+    --------------------------------------------------------------------------
+         Factor  |   Eigenvalue   Difference        Proportion   Cumulative
+    -------------+------------------------------------------------------------
+        Factor1  |      3.04003      2.37073            0.7600       0.7600
+        Factor2  |      0.66930      0.42455            0.1673       0.9273
+        Factor3  |      0.24475      0.19885            0.0612       0.9885
+        Factor4  |      0.04591            .            0.0115       1.0000
+    --------------------------------------------------------------------------
+    LR test: independent vs. saturated:  chi2(6)  =  271.40 Prob>chi2 = 0.0000
+
+Factor loadings (pattern matrix) and unique variances
+
+    ---------------------------------------
+        Variable |  Factor1 |   Uniqueness 
+    -------------+----------+--------------
+           price |   0.6583 |      0.5667  
+             mpg |  -0.8970 |      0.1953  
+          weight |   0.9626 |      0.0734  
+          length |   0.9356 |      0.1246  
+    ---------------------------------------
+
+. capture noisily alpha price mpg weight length, std
+
+Test scale = mean(standardized items)
+Reversed item:  mpg
+
+Average interitem correlation:      0.6647
+Number of items in the scale:            4
+Scale reliability coefficient:      0.8880
+
+. capture noisily centile price, centile(10 50 90)
+
+                                                          Binom. interp.   
+    Variable |       Obs  Percentile    Centile        [95% conf. interval]
+-------------+-------------------------------------------------------------
+       price |        74         10        3862        3683.619    4067.944
+             |                   50      5006.5        4593.566    5717.898
+             |                   90       11441        8566.638    13567.74
+
+. capture noisily power twomeans 0 0.3, sd(1)
+
+Performing iteration ...
+
+Estimated sample sizes for a two-sample means test
+t test assuming sd1 = sd2 = sd
+H0: m2 = m1  versus  Ha: m2 != m1
+
+Study parameters:
+
+        alpha =    0.0500
+        power =    0.8000
+        delta =    0.3000
+           m1 =    0.0000
+           m2 =    0.3000
+           sd =    1.0000
+
+Estimated sample sizes:
+
+            N =       352
+  N per group =       176
+
+. 
+. *---------------------------------------------------------------- 4. Hoi quy
+. capture noisily regress price mpg weight i.foreign
+
+      Source |       SS           df       MS      Number of obs   =        74
+-------------+----------------------------------   F(3, 70)        =     23.29
+       Model |   317252881         3   105750960   Prob > F        =    0.0000
+    Residual |   317812515        70  4540178.78   R-squared       =    0.4996
+-------------+----------------------------------   Adj R-squared   =    0.4781
+       Total |   635065396        73  8699525.97   Root MSE        =    2130.8
+
+------------------------------------------------------------------------------
+       price | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         mpg |    21.8536   74.22114     0.29   0.769    -126.1758     169.883
+      weight |   3.464706    .630749     5.49   0.000     2.206717    4.722695
+             |
+     foreign |
+    Foreign  |    3673.06   683.9783     5.37   0.000     2308.909    5037.212
+       _cons |  -5853.696   3376.987    -1.73   0.087    -12588.88    881.4934
+------------------------------------------------------------------------------
+
+. capture noisily estat hettest
+
+Breusch–Pagan/Cook–Weisberg test for heteroskedasticity 
+Assumption: Normal error terms
+Variable: Fitted values of price
+
+H0: Constant variance
+
+    chi2(1) =   6.34
+Prob > chi2 = 0.0118
+
+. capture noisily estat ovtest
+
+Ramsey RESET test for omitted variables
+Omitted: Powers of fitted values of price
+
+H0: Model has no omitted variables
+
+F(3, 67) =  15.31
+Prob > F = 0.0000
+
+. capture noisily estat vif
+
+    Variable |       VIF       1/VIF  
+-------------+----------------------
+         mpg |      2.96    0.337297
+      weight |      3.86    0.258809
+   1.foreign |      1.59    0.627761
+-------------+----------------------
+    Mean VIF |      2.81
+
+. capture noisily estat ic
+
+Akaike's information criterion and Bayesian information criterion
+
+-----------------------------------------------------------------------------
+       Model |          N   ll(null)  ll(model)      df        AIC        BIC
+-------------+---------------------------------------------------------------
+           . |         74  -695.7129   -670.099       4   1348.198   1357.414
+-----------------------------------------------------------------------------
+Note: BIC uses N = number of observations. See [R] BIC note.
+
+. capture noisily estat imtest
+
+Cameron & Trivedi's decomposition of IM-test
+
+--------------------------------------------------
+              Source |       chi2     df         p
+---------------------+----------------------------
+  Heteroskedasticity |      10.83      8    0.2117
+            Skewness |      13.22      3    0.0042
+            Kurtosis |       2.17      1    0.1406
+---------------------+----------------------------
+               Total |      26.22     12    0.0100
+--------------------------------------------------
+
+. capture noisily regress price mpg weight, vce(hc3)
+
+Linear regression                               Number of obs     =         74
+                                                F(2, 71)          =      13.35
+                                                Prob > F          =     0.0000
+                                                R-squared         =     0.2934
+                                                Root MSE          =       2514
+
+------------------------------------------------------------------------------
+             |             Robust HC3
+       price | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         mpg |  -49.51222   105.3743    -0.47   0.640    -259.6226    160.5982
+      weight |   1.746559   .8484844     2.06   0.043     .0547293    3.438389
+       _cons |   1946.069   4610.956     0.42   0.674    -7247.916    11140.05
+------------------------------------------------------------------------------
+
+. capture noisily regress price mpg weight, vce(cluster rep78)
+
+Linear regression                               Number of obs     =         69
+                                                F(2, 4)           =      10.09
+                                                Prob > F          =     0.0274
+                                                R-squared         =     0.3007
+                                                Root MSE          =     2472.1
+
+                                  (Std. err. adjusted for 5 clusters in rep78)
+------------------------------------------------------------------------------
+             |               Robust
+       price | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         mpg |   -20.7178   74.28988    -0.28   0.794    -226.9796     185.544
+      weight |   1.888939   1.181678     1.60   0.185    -1.391925    5.169802
+       _cons |   859.8055   5265.918     0.16   0.878    -13760.73    15480.34
+------------------------------------------------------------------------------
+
+. capture noisily regress price c.mpg##i.foreign weight, vce(robust)
+
+Linear regression                               Number of obs     =         74
+                                                F(4, 69)          =      24.59
+                                                Prob > F          =     0.0000
+                                                R-squared         =     0.5516
+                                                Root MSE          =     2031.4
+
+-------------------------------------------------------------------------------
+              |               Robust
+        price | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+--------------+----------------------------------------------------------------
+          mpg |   263.1875   163.5432     1.61   0.112    -63.07226    589.4472
+              |
+      foreign |
+     Foreign  |   11240.33   3351.065     3.35   0.001     4555.138    17925.52
+              |
+foreign#c.mpg |
+     Foreign  |  -307.2166   131.3249    -2.34   0.022    -569.2025   -45.23065
+              |
+       weight |   4.613589   .9973318     4.63   0.000     2.623966    6.603211
+        _cons |  -14449.58   6351.996    -2.27   0.026    -27121.47   -1777.695
+-------------------------------------------------------------------------------
+
+. capture noisily margins foreign, at(mpg=(15 25))
+
+Predictive margins                                          Number of obs = 74
+Model VCE: Robust
+
+Expression: Linear prediction, predict()
+1._at: mpg = 15
+2._at: mpg = 25
+
+------------------------------------------------------------------------------
+             |            Delta-method
+             |     Margin   std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+ _at#foreign |
+ 1#Domestic  |   3428.775   1102.036     3.11   0.003     1230.274    5627.276
+  1#Foreign  |   10060.86   578.0896    17.40   0.000     8907.601    11214.12
+ 2#Domestic  |    6060.65   636.4165     9.52   0.000     4791.034    7330.266
+  2#Foreign  |   9620.567   763.7082    12.60   0.000     8097.011    11144.12
+------------------------------------------------------------------------------
+
+. capture noisily margins, dydx(*)
+
+Average marginal effects                                    Number of obs = 74
+Model VCE: Robust
+
+Expression: Linear prediction, predict()
+dy/dx wrt:  mpg 1.foreign weight
+
+------------------------------------------------------------------------------
+             |            Delta-method
+             |      dy/dx   std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         mpg |   171.8528   127.3815     1.35   0.182    -82.26625    425.9719
+             |
+     foreign |
+    Foreign  |   4697.449   723.1028     6.50   0.000     3254.898    6139.999
+      weight |   4.613589   .9973318     4.63   0.000     2.623966    6.603211
+------------------------------------------------------------------------------
+Note: dy/dx for factor levels is the discrete change from the base level.
+
+. capture noisily lincom mpg + weight
+
+ ( 1)  mpg + weight = 0
+
+------------------------------------------------------------------------------
+       price | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         (1) |   267.8011   164.4306     1.63   0.108    -60.22894    595.8311
+------------------------------------------------------------------------------
+
+. capture noisily nlcom _b[mpg]/_b[weight]
+
+       _nl_1: _b[mpg]/_b[weight]
+
+------------------------------------------------------------------------------
+       price | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+       _nl_1 |   57.04615   25.12586     2.27   0.023     7.800381    106.2919
+------------------------------------------------------------------------------
+
+. capture noisily testparm i.foreign#c.mpg
+
+ ( 1)  1.foreign#c.mpg = 0
+
+       F(  1,    69) =    5.47
+            Prob > F =    0.0222
+
+. capture noisily qreg price mpg weight
+Iteration  1:  WLS sum of weighted deviations =  70138.152
+
+Iteration  1: sum of abs. weighted deviations =  70902.418
+Iteration  2: sum of abs. weighted deviations =  65029.141
+Iteration  3: sum of abs. weighted deviations =  64107.449
+Iteration  4: sum of abs. weighted deviations =  64104.978
+
+Median regression                                   Number of obs =         74
+  Raw sum of deviations  71102.5 (about 4934)
+  Min sum of deviations 64104.98                    Pseudo R2     =     0.0984
+
+------------------------------------------------------------------------------
+       price | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         mpg |  -64.08696   121.1579    -0.53   0.598    -305.6689    177.4949
+      weight |   .5782609   .9019106     0.64   0.523    -1.220098     2.37662
+       _cons |       4812    5058.39     0.95   0.345    -5274.142    14898.14
+------------------------------------------------------------------------------
+
+. capture noisily qreg price mpg weight, quantile(.25) vce(robust)
+Iteration  1:  WLS sum of weighted deviations =  58647.183
+
+Iteration  1: sum of abs. weighted deviations =  55062.851
+Iteration  2: sum of abs. weighted deviations =  41796.749
+Iteration  3: sum of abs. weighted deviations =  39235.675
+Iteration  4: sum of abs. weighted deviations =  39051.442
+Iteration  5: sum of abs. weighted deviations =  39005.791
+Iteration  6: sum of abs. weighted deviations =  38983.896
+
+.25 Quantile regression                             Number of obs =         74
+  Raw sum of deviations 41912.75 (about 4187)
+  Min sum of deviations  38983.9                    Pseudo R2     =     0.0699
+
+------------------------------------------------------------------------------
+             |               Robust
+       price | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         mpg |  -10.46154   12.03441    -0.87   0.388    -34.45746    13.53438
+      weight |   .7430769   .2415323     3.08   0.003     .2614751    1.224679
+       _cons |   2437.538   869.9764     2.80   0.007     702.8547    4172.222
+------------------------------------------------------------------------------
+
+. capture noisily glm price mpg weight, family(gamma) link(log)
+
+Iteration 0:   log likelihood = -717.61907  
+Iteration 1:   log likelihood = -717.55507  
+Iteration 2:   log likelihood = -717.55503  
+
+Generalized linear models                         Number of obs   =         74
+Optimization     : ML                             Residual df     =         71
+                                                  Scale parameter =   .1318803
+Deviance         =  8.296443948                   (1/df) Deviance =   .1168513
+Pearson          =    9.3635045                   (1/df) Pearson  =   .1318803
+
+Variance function: V(u) = u^2                     [Gamma]
+Link function    : g(u) = ln(u)                   [Log]
+
+                                                  AIC             =   19.47446
+Log likelihood   = -717.5550275                   BIC             =  -297.2922
+
+------------------------------------------------------------------------------
+             |                 OIM
+       price | Coefficient  std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         mpg |  -.0120331   .0112764    -1.07   0.286    -.0341344    .0100683
+      weight |   .0002245   .0000842     2.67   0.008     .0000595    .0003894
+       _cons |    8.27524   .4694083    17.63   0.000     7.355217    9.195264
+------------------------------------------------------------------------------
+
+. capture noisily nl (price = {b0} + {b1}*exp({b2=-.1}*mpg))
+
+Iteration 0:  residual SS =  4.24e+08
+Iteration 1:  residual SS =  4.23e+08
+Iteration 2:  residual SS =  4.11e+08
+Iteration 3:  residual SS =  4.04e+08
+Iteration 4:  residual SS =  4.01e+08
+Iteration 5:  residual SS =  3.83e+08
+Iteration 6:  residual SS =  3.79e+08
+Iteration 7:  residual SS =  3.79e+08
+Iteration 8:  residual SS =  3.79e+08
+Iteration 9:  residual SS =  3.79e+08
+Iteration 10:  residual SS =  3.79e+08
+Iteration 11:  residual SS =  3.79e+08
+
+
+      Source |      SS            df       MS
+-------------+----------------------------------    Number of obs =         74
+       Model |  2.561e+08          2   128028268    R-squared     =     0.4032
+    Residual |  3.790e+08         71  5338152.96    Adj R-squared =     0.3864
+-------------+----------------------------------    Root MSE      =   2310.444
+       Total |  6.351e+08         73  8699525.97    Res. dev.     =   1353.229
+
+------------------------------------------------------------------------------
+       price | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         /b0 |   4665.593    522.327     8.93   0.000     3624.103    5707.084
+         /b1 |   279819.3   285315.1     0.98   0.330    -289082.9    848721.4
+         /b2 |  -.2878003   .0791191    -3.64   0.001    -.4455592   -.1300413
+------------------------------------------------------------------------------
+Note: Parameter b0 is used as a constant term during estimation.
+
+. capture noisily rreg price mpg weight
+
+   Huber iteration 1:  maximum difference in weights = .62974003
+   Huber iteration 2:  maximum difference in weights = .28399105
+   Huber iteration 3:  maximum difference in weights = .19590941
+   Huber iteration 4:  maximum difference in weights = .08447053
+   Huber iteration 5:  maximum difference in weights = .02715265
+Biweight iteration 6:  maximum difference in weights = .29969208
+Biweight iteration 7:  maximum difference in weights = .35152735
+Biweight iteration 8:  maximum difference in weights = .27692677
+Biweight iteration 9:  maximum difference in weights = .09481666
+Biweight iteration 10:  maximum difference in weights = .05897022
+Biweight iteration 11:  maximum difference in weights = .01151178
+Biweight iteration 12:  maximum difference in weights = .00457458
+
+Robust regression                               Number of obs     =         74
+                                                F(  2,        71) =       3.22
+                                                Prob > F          =     0.0460
+
+------------------------------------------------------------------------------
+       price | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         mpg |   -50.5272   41.58937    -1.21   0.228     -133.454    32.39965
+      weight |   .1032098   .3095952     0.33   0.740    -.5141055    .7205252
+       _cons |   5747.529   1736.373     3.31   0.001       2285.3    9209.759
+------------------------------------------------------------------------------
+
+. capture noisily sureg (price mpg weight) (length mpg weight), corr
+
+Seemingly unrelated regression
+------------------------------------------------------------------------------
+Equation             Obs   Params         RMSE  "R-squared"      chi2   P>chi2
+------------------------------------------------------------------------------
+price                 74        2     2462.541      0.2934      30.73   0.0000
+length                74        2     7.066374      0.8979     650.82   0.0000
+------------------------------------------------------------------------------
+
+------------------------------------------------------------------------------
+             | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+price        |
+         mpg |  -49.51222   84.39156    -0.59   0.557    -214.9166    115.8922
+      weight |   1.746559   .6282189     2.78   0.005     .5152728    2.977846
+       _cons |   1946.069   3523.382     0.55   0.581    -4959.633    8851.771
+-------------+----------------------------------------------------------------
+length       |
+         mpg |  -.3554659   .2421654    -1.47   0.142    -.8301015    .1191696
+      weight |    .024967   .0018027    13.85   0.000     .0214337    .0285002
+       _cons |   120.1162    10.1105    11.88   0.000        100.3    139.9324
+------------------------------------------------------------------------------
+
+Correlation matrix of residuals:
+
+          price   length
+ price   1.0000
+length  -0.3009   1.0000
+
+Breusch–Pagan test of independence: chi2(1) =     6.701, Pr = 0.0096
+
+. capture noisily reg3 (price mpg weight) (length mpg turn)
+
+Three-stage least-squares regression
+------------------------------------------------------------------------------
+Equation             Obs   Params         RMSE  "R-squared"      chi2   P>chi2
+------------------------------------------------------------------------------
+price                 74        2     2462.953      0.2932      29.88   0.0000
+length                74        2     9.644936      0.8098     316.41   0.0000
+------------------------------------------------------------------------------
+
+------------------------------------------------------------------------------
+             | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+price        |
+         mpg |   -60.2253   84.37328    -0.71   0.475    -225.5939    105.1433
+      weight |   1.647759     .62801     2.62   0.009     .4168818    2.878636
+       _cons |   2472.552   3522.324     0.70   0.483    -4431.077    9376.181
+-------------+----------------------------------------------------------------
+length       |
+         mpg |   -1.37349   .2807596    -4.89   0.000    -1.923768   -.8232111
+        turn |   3.088782   .3691621     8.37   0.000     2.365237    3.812326
+       _cons |   94.71803   19.41935     4.88   0.000     56.65681    132.7793
+------------------------------------------------------------------------------
+Endogenous variables: price length 
+ Exogenous variables: mpg weight turn 
+
+. capture noisily anova price rep78 foreign
+
+                         Number of obs =         69    R-squared     =  0.0145
+                         Root MSE      =    3003.77    Adj R-squared = -0.0637
+
+                  Source | Partial SS         df         MS        F    Prob>F
+              -----------+----------------------------------------------------
+                   Model |  8372481.4          5   1674496.3      0.19  0.9670
+                         |
+                   rep78 |  8198574.1          4   2049643.5      0.23  0.9222
+                 foreign |  11938.739          1   11938.739      0.00  0.9711
+                         |
+                Residual |  5.684e+08         63   9022610.8  
+              -----------+----------------------------------------------------
+                   Total |  5.768e+08         68   8482308.2  
+
+. capture noisily truncreg price mpg weight, ll(4000)
+(11 obs truncated)
+
+Fitting full model:
+
+Iteration 0:   log likelihood = -569.27709  
+Iteration 1:   log likelihood = -555.45142  
+Iteration 2:   log likelihood = -547.90982  
+Iteration 3:   log likelihood = -546.71116  
+Iteration 4:   log likelihood = -546.32137  
+Iteration 5:   log likelihood = -546.24575  
+Iteration 6:   log likelihood = -546.24451  
+Iteration 7:   log likelihood = -546.24451  
+
+Truncated regression
+Limit: Lower = 4000                             Number of obs     =         63
+       Upper = +inf                             Wald chi2(2)      =       2.30
+Log likelihood = -546.24451                     Prob > chi2       =     0.3169
+
+------------------------------------------------------------------------------
+       price | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         mpg |  -1297.344   1341.292    -0.97   0.333    -3926.228     1331.54
+      weight |   9.098434    7.52854     1.21   0.227    -5.657233     23.8541
+       _cons |  -15002.07   37936.87    -0.40   0.693    -89356.96    59352.82
+-------------+----------------------------------------------------------------
+      /sigma |   6367.872   2611.968     2.44   0.015     1248.508    11487.24
+------------------------------------------------------------------------------
+
+. capture noisily tobit price mpg weight, ll(4000)
+
+Refining starting values:
+
+Grid node 0:   log likelihood = -596.80128
+
+Fitting full model:
+
+Iteration 0:   log likelihood = -596.80128  
+Iteration 1:   log likelihood = -595.32856  
+Iteration 2:   log likelihood = -595.29277  
+Iteration 3:   log likelihood = -595.29267  
+Iteration 4:   log likelihood = -595.29267  
+
+Tobit regression                                    Number of obs     =     74
+                                                           Uncensored =     63
+Limits: Lower = 4,000                                   Left-censored =     11
+        Upper =  +inf                                  Right-censored =      0
+
+                                                    LR chi2(2)        =  27.89
+                                                    Prob > chi2       = 0.0000
+Log likelihood = -595.29267                         Pseudo R2         = 0.0229
+
+------------------------------------------------------------------------------
+       price | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         mpg |  -90.03125   95.70729    -0.94   0.350    -280.8203    100.7577
+      weight |    1.82757   .6989088     2.61   0.011     .4343205    3.220819
+       _cons |   2291.037   3943.253     0.58   0.563    -5569.693    10151.77
+-------------+----------------------------------------------------------------
+ var(e.price)|    7285109    1313767                       5085225    1.04e+07
+------------------------------------------------------------------------------
+
+. capture noisily intreg price price mpg weight
+
+Fitting constant-only model:
+
+Iteration 0:   log likelihood = -695.71628  
+Iteration 1:   log likelihood = -695.71287  
+Iteration 2:   log likelihood = -695.71287  
+
+Fitting full model:
+
+Iteration 0:   log likelihood = -682.89494  
+Iteration 1:   log likelihood = -682.86369  
+Iteration 2:   log likelihood = -682.86369  
+
+Interval regression                                 Number of obs     =     74
+                                                           Uncensored =     74
+                                                        Left-censored =      0
+                                                       Right-censored =      0
+                                                       Interval-cens. =      0
+
+                                                    LR chi2(2)        =  25.70
+Log likelihood = -682.86369                         Prob > chi2       = 0.0000
+
+------------------------------------------------------------------------------
+             | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         mpg |  -49.51222   84.39157    -0.59   0.557    -214.9167    115.8922
+      weight |   1.746559   .6282189     2.78   0.005     .5152728    2.977846
+       _cons |   1946.069   3523.382     0.55   0.581    -4959.633    8851.771
+-------------+----------------------------------------------------------------
+    /lnsigma |   7.808949   .0821995    95.00   0.000     7.647841    7.970057
+-------------+----------------------------------------------------------------
+       sigma |   2462.541   202.4197                      2096.115    2893.023
+------------------------------------------------------------------------------
+
+. capture noisily boxcox price mpg weight, model(lhsonly)
+Fitting comparison model
+
+Iteration 0:   log likelihood = -695.71287  
+Iteration 1:   log likelihood = -664.01277  
+Iteration 2:   log likelihood = -664.01173  
+Iteration 3:   log likelihood = -664.01173  
+
+Fitting full model
+
+Iteration 0:   log likelihood = -682.86369  
+Iteration 1:   log likelihood = -651.76664  
+Iteration 2:   log likelihood = -651.75995  
+Iteration 3:   log likelihood = -651.75995  
+
+                                                  Number of obs   =         74
+                                                  LR chi2(2)      =      24.50
+Log likelihood = -651.75995                       Prob > chi2     =      0.000
+ 
+------------------------------------------------------------------------------
+       price | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+      /theta |  -1.308616   .3126762    -4.19   0.000    -1.921451   -.6957823
+------------------------------------------------------------------------------
+ 
+Estimates of scale-variant parameters
+----------------------------
+             | Coefficient
+-------------+--------------
+Notrans      |
+         mpg |  -1.53e-07
+      weight |   1.86e-09
+       _cons |    .764153
+-------------+--------------
+      /sigma |   3.51e-06
+----------------------------
+
+---------------------------------------------------------
+   Test         Restricted     LR statistic
+    H0:       log likelihood       chi2       Prob > chi2
+---------------------------------------------------------
+theta = -1      -652.25997         1.00           0.317
+theta =  0      -661.39047        19.26           0.000
+theta =  1      -682.86369        62.21           0.000
+---------------------------------------------------------
+
+. capture noisily ivregress 2sls price weight (mpg = length turn), first
+
+First-stage regressions
+-----------------------
+
+                                                        Number of obs =     74
+                                                        F(3, 70)      =  45.68
+                                                        Prob > F      = 0.0000
+                                                        R-squared     = 0.6619
+                                                        Adj R-squared = 0.6474
+                                                        Root MSE      = 3.4355
+
+------------------------------------------------------------------------------
+         mpg | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+      weight |  -.0037232    .001646    -2.26   0.027    -.0070061   -.0004404
+      length |  -.0736261   .0587705    -1.25   0.214    -.1908402    .0435879
+        turn |  -.0597463   .1873706    -0.32   0.751    -.4334452    .3139527
+       _cons |   48.74502   6.694301     7.28   0.000     35.39366    62.09638
+------------------------------------------------------------------------------
+
+
+Instrumental variables 2SLS regression            Number of obs   =         74
+                                                  Wald chi2(2)    =       7.58
+                                                  Prob > chi2     =     0.0226
+                                                  R-squared       =          .
+                                                  Root MSE        =     5575.3
+
+------------------------------------------------------------------------------
+       price | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         mpg |   1425.076   1108.632     1.29   0.199    -747.8028    3597.954
+      weight |    10.6069   6.714125     1.58   0.114    -2.552547    23.76634
+       _cons |  -56212.09   43802.98    -1.28   0.199    -142064.4    29640.17
+------------------------------------------------------------------------------
+Instrumented: mpg
+ Instruments: weight length turn
+
+. capture noisily estat firststage
+
+  First-stage regression summary statistics
+  --------------------------------------------------------------------------
+               |            Adjusted      Partial
+      Variable |   R-sq.       R-sq.        R-sq.       F(2,70)   Prob > F
+  -------------+------------------------------------------------------------
+           mpg |  0.6619      0.6474       0.0297        1.0714    0.3481
+  --------------------------------------------------------------------------
+
+
+  Minimum eigenvalue statistic = 1.0714      
+
+  Critical Values                      # of endogenous regressors:    1
+  H0: Instruments are weak             # of excluded instruments:     2
+  ---------------------------------------------------------------------
+                                     |    5%     10%     20%     30%
+  2SLS relative bias                 |         (not available)
+  -----------------------------------+---------------------------------
+                                     |   10%     15%     20%     25%
+  2SLS size of nominal 5% Wald test  |  19.93   11.59    8.75    7.25
+  LIML size of nominal 5% Wald test  |   8.68    5.33    4.42    3.92
+  ---------------------------------------------------------------------
+
+
+. capture noisily estat overid
+
+  Tests of overidentifying restrictions:
+
+  Sargan (score) chi2(1) =  .616735  (p = 0.4323)
+  Basmann chi2(1)        =  .588301  (p = 0.4431)
+
+. capture noisily estat endogenous
+
+  Tests of endogeneity
+  H0: Variables are exogenous
+
+  Durbin (score) chi2(1)          =    9.346  (p = 0.0022)
+  Wu-Hausman F(1,70)              =  10.1188  (p = 0.0022)
+
+. capture noisily ivregress liml price weight (mpg = length turn)
+
+Instrumental variables LIML regression            Number of obs   =         74
+                                                  Wald chi2(2)    =       5.26
+                                                  Prob > chi2     =     0.0720
+                                                  R-squared       =          .
+                                                  Root MSE        =     6923.2
+
+------------------------------------------------------------------------------
+       price | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         mpg |   1858.006   1560.493     1.19   0.234    -1200.504    4916.517
+      weight |   13.20824   9.434303     1.40   0.162    -5.282653    31.69913
+       _cons |     -73287   61632.01    -1.19   0.234    -194083.5    47509.53
+------------------------------------------------------------------------------
+Instrumented: mpg
+ Instruments: weight length turn
+
+. capture noisily ivregress gmm price weight (mpg = length turn)
+
+Instrumental variables GMM regression             Number of obs   =         74
+                                                  Wald chi2(2)    =       5.69
+                                                  Prob > chi2     =     0.0583
+                                                  R-squared       =          .
+GMM weight matrix: Robust                         Root MSE        =     5699.8
+
+------------------------------------------------------------------------------
+             |               Robust
+       price | Coefficient  std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         mpg |   1464.927   1405.766     1.04   0.297    -1290.323    4220.178
+      weight |    10.7415   8.621658     1.25   0.213    -6.156638    27.63964
+       _cons |  -57630.98   55671.21    -1.04   0.301    -166744.5    51482.58
+------------------------------------------------------------------------------
+Instrumented: mpg
+ Instruments: weight length turn
+
+. capture noisily ivreg2 price weight (mpg = length turn), robust
+
+IV (2SLS) estimation
+--------------------
+
+Estimates efficient for homoskedasticity only
+Statistics robust to heteroskedasticity
+
+                                                      Number of obs =       74
+                                                      F(  2,    71) =     3.08
+                                                      Prob > F      =   0.0524
+Total (centered) SS     =  635065396.1                Centered R2   =  -2.6220
+Total (uncentered) SS   =   3447834321                Uncentered R2 =   0.3329
+Residual SS             =   2300186841                Root MSE      =     5575
+
+------------------------------------------------------------------------------
+             |               Robust
+       price | Coefficient  std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         mpg |   1425.076    1383.79     1.03   0.303    -1287.102    4137.254
+      weight |    10.6069   8.477156     1.25   0.211    -6.008024    27.22182
+       _cons |  -56212.09   54781.15    -1.03   0.305    -163581.2       51157
+------------------------------------------------------------------------------
+Underidentification test (Kleibergen-Paap rk LM statistic):              1.299
+                                                   Chi-sq(2) P-val =    0.5224
+------------------------------------------------------------------------------
+Weak identification test (Cragg-Donald Wald F statistic):                1.071
+                         (Kleibergen-Paap rk Wald F statistic):          0.792
+Stock-Yogo weak ID test critical values: 10% maximal IV size             19.93
+                                         15% maximal IV size             11.59
+                                         20% maximal IV size              8.75
+                                         25% maximal IV size              7.25
+Source: Stock-Yogo (2005).  Reproduced by permission.
+NB: Critical values are for Cragg-Donald F statistic and i.i.d. errors.
+------------------------------------------------------------------------------
+Hansen J statistic (overidentification test of all instruments):         0.705
+                                                   Chi-sq(1) P-val =    0.4012
+------------------------------------------------------------------------------
+Instrumented:         mpg
+Included instruments: weight
+Excluded instruments: length turn
+------------------------------------------------------------------------------
+
+. 
+. *---------------------------------------------------------------- 5. Roi rac, dem
+. capture noisily logit foreign mpg weight
+
+Iteration 0:   log likelihood =  -45.03321  
+Iteration 1:   log likelihood = -29.238536  
+Iteration 2:   log likelihood = -27.244139  
+Iteration 3:   log likelihood = -27.175277  
+Iteration 4:   log likelihood = -27.175156  
+Iteration 5:   log likelihood = -27.175156  
+
+Logistic regression                                     Number of obs =     74
+                                                        LR chi2(2)    =  35.72
+                                                        Prob > chi2   = 0.0000
+Log likelihood = -27.175156                             Pseudo R2     = 0.3966
+
+------------------------------------------------------------------------------
+     foreign | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         mpg |  -.1685869   .0919175    -1.83   0.067    -.3487418     .011568
+      weight |  -.0039067   .0010116    -3.86   0.000    -.0058894    -.001924
+       _cons |   13.70837   4.518709     3.03   0.002     4.851859    22.56487
+------------------------------------------------------------------------------
+
+. capture noisily estat gof, group(10)
+note: obs collapsed on 10 quantiles of estimated probabilities.
+
+Goodness-of-fit test after logistic model
+Variable: foreign
+
+ Number of observations =     74
+       Number of groups =     10
+Hosmer–Lemeshow chi2(8) =   2.30
+            Prob > chi2 = 0.9703
+
+. capture noisily estat classification
+
+Logistic model for foreign
+
+              -------- True --------
+Classified |         D            ~D  |      Total
+-----------+--------------------------+-----------
+     +     |        13             6  |         19
+     -     |         9            46  |         55
+-----------+--------------------------+-----------
+   Total   |        22            52  |         74
+
+Classified + if predicted Pr(D) >= .5
+True D defined as foreign != 0
+--------------------------------------------------
+Sensitivity                     Pr( +| D)   59.09%
+Specificity                     Pr( -|~D)   88.46%
+Positive predictive value       Pr( D| +)   68.42%
+Negative predictive value       Pr(~D| -)   83.64%
+--------------------------------------------------
+False + rate for true ~D        Pr( +|~D)   11.54%
+False - rate for true D         Pr( -| D)   40.91%
+False + rate for classified +   Pr(~D| +)   31.58%
+False - rate for classified -   Pr( D| -)   16.36%
+--------------------------------------------------
+Correctly classified                        79.73%
+--------------------------------------------------
+
+. capture noisily lroc, nograph
+
+Logistic model for foreign
+
+Number of observations =       74
+Area under ROC curve   =   0.8934
+
+. capture noisily margins, dydx(mpg) atmeans
+
+Conditional marginal effects                                Number of obs = 74
+Model VCE: OIM
+
+Expression: Pr(foreign), predict()
+dy/dx wrt:  mpg
+At: mpg    =  21.2973 (mean)
+    weight = 3019.459 (mean)
+
+------------------------------------------------------------------------------
+             |            Delta-method
+             |      dy/dx   std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         mpg |  -.0223512   .0127037    -1.76   0.079      -.04725    .0025476
+------------------------------------------------------------------------------
+
+. capture noisily logit foreign mpg weight, or vce(robust)
+
+Iteration 0:   log pseudolikelihood =  -45.03321  
+Iteration 1:   log pseudolikelihood = -29.238536  
+Iteration 2:   log pseudolikelihood = -27.244139  
+Iteration 3:   log pseudolikelihood = -27.175277  
+Iteration 4:   log pseudolikelihood = -27.175156  
+Iteration 5:   log pseudolikelihood = -27.175156  
+
+Logistic regression                                     Number of obs =     74
+                                                        Wald chi2(2)  =  25.77
+                                                        Prob > chi2   = 0.0000
+Log pseudolikelihood = -27.175156                       Pseudo R2     = 0.3966
+
+------------------------------------------------------------------------------
+             |               Robust
+     foreign | Odds ratio   std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         mpg |   .8448578   .0943395    -1.51   0.131     .6787905    1.051554
+      weight |   .9961009    .000876    -4.44   0.000     .9943855    .9978193
+       _cons |   898396.7    4121571     2.99   0.003     111.7929    7.22e+09
+------------------------------------------------------------------------------
+Note: _cons estimates baseline odds.
+
+. capture noisily probit foreign mpg weight
+
+Iteration 0:   log likelihood =  -45.03321  
+Iteration 1:   log likelihood = -27.914626  
+Iteration 2:   log likelihood = -26.858074  
+Iteration 3:   log likelihood = -26.844197  
+Iteration 4:   log likelihood = -26.844189  
+Iteration 5:   log likelihood = -26.844189  
+
+Probit regression                                       Number of obs =     74
+                                                        LR chi2(2)    =  36.38
+                                                        Prob > chi2   = 0.0000
+Log likelihood = -26.844189                             Pseudo R2     = 0.4039
+
+------------------------------------------------------------------------------
+     foreign | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         mpg |  -.1039503   .0515689    -2.02   0.044    -.2050235   -.0028772
+      weight |  -.0023355   .0005661    -4.13   0.000     -.003445   -.0012261
+       _cons |   8.275464   2.554142     3.24   0.001     3.269437    13.28149
+------------------------------------------------------------------------------
+
+. capture noisily margins, dydx(*)
+
+Average marginal effects                                    Number of obs = 74
+Model VCE: OIM
+
+Expression: Pr(foreign), predict()
+dy/dx wrt:  mpg weight
+
+------------------------------------------------------------------------------
+             |            Delta-method
+             |      dy/dx   std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         mpg |  -.0206923      .0092    -2.25   0.025    -.0387239   -.0026607
+      weight |  -.0004649   .0000565    -8.23   0.000    -.0005756   -.0003542
+------------------------------------------------------------------------------
+
+. capture noisily cloglog foreign mpg weight
+
+Iteration 0:   log likelihood = -34.054593  
+Iteration 1:   log likelihood = -27.869915  
+Iteration 2:   log likelihood = -27.742997  
+Iteration 3:   log likelihood = -27.742769  
+Iteration 4:   log likelihood = -27.742769  
+
+Complementary log-log regression                Number of obs     =         74
+                                                Zero outcomes     =         52
+                                                Nonzero outcomes  =         22
+
+                                                LR chi2(2)        =      34.58
+Log likelihood = -27.742769                     Prob > chi2       =     0.0000
+
+------------------------------------------------------------------------------
+     foreign | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         mpg |  -.1422911    .076387    -1.86   0.062    -.2920069    .0074247
+      weight |  -.0029153   .0006974    -4.18   0.000    -.0042823   -.0015483
+       _cons |   10.09694   3.351841     3.01   0.003     3.527448    16.66642
+------------------------------------------------------------------------------
+
+. capture noisily ologit rep78 mpg weight
+
+Iteration 0:   log likelihood = -93.692061  
+Iteration 1:   log likelihood = -86.794936  
+Iteration 2:   log likelihood = -86.513907  
+Iteration 3:   log likelihood = -86.513267  
+Iteration 4:   log likelihood = -86.513267  
+
+Ordered logistic regression                             Number of obs =     69
+                                                        LR chi2(2)    =  14.36
+                                                        Prob > chi2   = 0.0008
+Log likelihood = -86.513267                             Pseudo R2     = 0.0766
+
+------------------------------------------------------------------------------
+       rep78 | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         mpg |   .1170693   .0712216     1.64   0.100    -.0225224    .2566611
+      weight |  -.0003287   .0004849    -0.68   0.498     -.001279    .0006217
+-------------+----------------------------------------------------------------
+       /cut1 |  -2.300255   2.918117                     -8.019659    3.419148
+       /cut2 |  -.5423416    2.85169                     -6.131551    5.046868
+       /cut3 |   1.794106   2.830686                     -3.753937    7.342149
+       /cut4 |   3.410261   2.872927                     -2.220573    9.041095
+------------------------------------------------------------------------------
+
+. capture noisily oprobit rep78 mpg weight
+
+Iteration 0:   log likelihood = -93.692061  
+Iteration 1:   log likelihood = -86.857297  
+Iteration 2:   log likelihood = -86.833349  
+Iteration 3:   log likelihood = -86.833346  
+
+Ordered probit regression                               Number of obs =     69
+                                                        LR chi2(2)    =  13.72
+                                                        Prob > chi2   = 0.0011
+Log likelihood = -86.833346                             Pseudo R2     = 0.0732
+
+------------------------------------------------------------------------------
+       rep78 | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         mpg |    .054026   .0403153     1.34   0.180    -.0249905    .1330425
+      weight |  -.0002818   .0002851    -0.99   0.323    -.0008406    .0002771
+-------------+----------------------------------------------------------------
+       /cut1 |  -1.730888   1.663073                      -4.99045    1.528675
+       /cut2 |  -.8882156   1.645089                     -4.112531      2.3361
+       /cut3 |   .4852957   1.630943                     -2.711293    3.681884
+       /cut4 |   1.424351   1.634654                     -1.779512    4.628215
+------------------------------------------------------------------------------
+
+. capture noisily mlogit rep78 mpg if rep78>=3, baseoutcome(3)
+
+Iteration 0:   log likelihood = -60.135248  
+Iteration 1:   log likelihood = -53.823342  
+Iteration 2:   log likelihood = -53.279627  
+Iteration 3:   log likelihood =  -53.27225  
+Iteration 4:   log likelihood = -53.272247  
+
+Multinomial logistic regression                         Number of obs =     59
+                                                        LR chi2(2)    =  13.73
+                                                        Prob > chi2   = 0.0010
+Log likelihood = -53.272247                             Pseudo R2     = 0.1141
+
+------------------------------------------------------------------------------
+       rep78 | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+3            |  (base outcome)
+-------------+----------------------------------------------------------------
+4            |
+         mpg |   .0899573   .0615222     1.46   0.144    -.0306239    .2105386
+       _cons |  -2.353364   1.304839    -1.80   0.071    -4.910802    .2040733
+-------------+----------------------------------------------------------------
+5            |
+         mpg |    .235817   .0746162     3.16   0.002      .089572     .382062
+       _cons |  -6.389033   1.803895    -3.54   0.000    -9.924602   -2.853464
+------------------------------------------------------------------------------
+
+. capture noisily poisson rep78 mpg weight, irr
+
+Iteration 0:   log likelihood = -114.45061  
+Iteration 1:   log likelihood = -114.45061  
+
+Poisson regression                                      Number of obs =     69
+                                                        LR chi2(2)    =   3.45
+                                                        Prob > chi2   = 0.1778
+Log likelihood = -114.45061                             Pseudo R2     = 0.0149
+
+------------------------------------------------------------------------------
+       rep78 |        IRR   Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         mpg |   1.009921   .0180465     0.55   0.581     .9751628    1.045918
+      weight |   .9999124   .0001383    -0.63   0.527     .9996414    1.000184
+       _cons |   3.573625   2.718352     1.67   0.094     .8046829    15.87059
+------------------------------------------------------------------------------
+Note: _cons estimates baseline incidence rate.
+
+. capture noisily nbreg trunk mpg weight
+
+Fitting Poisson model:
+
+Iteration 0:   log likelihood = -191.60764  
+Iteration 1:   log likelihood = -191.60764  
+
+Fitting constant-only model:
+
+Iteration 0:   log likelihood = -270.61992  
+Iteration 1:   log likelihood = -212.23928  
+Iteration 2:   log likelihood =  -212.1991  
+Iteration 3:   log likelihood = -212.19393  
+Iteration 4:   log likelihood = -212.19392  
+
+Fitting full model:
+
+Iteration 0:   log likelihood = -195.82398  
+Iteration 1:   log likelihood =  -192.6011  
+Iteration 2:   log likelihood = -191.79929  
+Iteration 3:   log likelihood = -191.64919  
+Iteration 4:   log likelihood =  -191.6166  
+Iteration 5:   log likelihood = -191.60966  
+Iteration 6:   log likelihood = -191.60811  
+Iteration 7:   log likelihood = -191.60774  
+Iteration 8:   log likelihood = -191.60766  
+Iteration 9:   log likelihood = -191.60764  
+
+Negative binomial regression                            Number of obs =     74
+                                                        LR chi2(2)    =  41.17
+Dispersion: mean                                        Prob > chi2   = 0.0000
+Log likelihood = -191.60764                             Pseudo R2     = 0.0970
+
+------------------------------------------------------------------------------
+       trunk | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         mpg |   -.008734   .0099785    -0.88   0.381    -.0282915    .0108236
+      weight |   .0002164   .0000699     3.09   0.002     .0000793    .0003534
+       _cons |   2.132355   .4057205     5.26   0.000     1.337158    2.927553
+-------------+----------------------------------------------------------------
+    /lnalpha |  -17.21497    457.278                     -913.4634    879.0335
+-------------+----------------------------------------------------------------
+       alpha |   3.34e-08   .0000153                             0           .
+------------------------------------------------------------------------------
+LR test of alpha=0: chibar2(01) = 0.0e+00              Prob >= chibar2 = 0.500
+
+. generate double share = gear_ratio/5
+
+. capture noisily fracreg logit share mpg weight
+
+Iteration 0:   log pseudolikelihood = -49.701177  
+Iteration 1:   log pseudolikelihood = -48.977875  
+Iteration 2:   log pseudolikelihood = -48.976907  
+Iteration 3:   log pseudolikelihood = -48.976907  
+
+Fractional logistic regression                          Number of obs =     74
+                                                        Wald chi2(2)  = 102.42
+                                                        Prob > chi2   = 0.0000
+Log pseudolikelihood = -48.976907                       Pseudo R2     = 0.0148
+
+------------------------------------------------------------------------------
+             |               Robust
+       share | Coefficient  std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         mpg |   .0012869   .0091716     0.14   0.888    -.0166891    .0192629
+      weight |  -.0003687    .000057    -6.46   0.000    -.0004804   -.0002569
+       _cons |   1.511993   .3497174     4.32   0.000     .8265592    2.197426
+------------------------------------------------------------------------------
+
+. capture noisily heckman price mpg, select(foreign = weight length) twostep
+note: two-step estimate of rho = 1.2691799 is being truncated to 1
+
+Heckman selection model -- two-step estimates   Number of obs     =         74
+(regression model with sample selection)              Selected    =         22
+                                                      Nonselected =         52
+
+                                                Wald chi2(1)      =       0.01
+                                                Prob > chi2       =     0.9215
+
+------------------------------------------------------------------------------
+             | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+price        |
+         mpg |  -16.35235   165.9918    -0.10   0.922    -341.6903    308.9856
+       _cons |   2869.819   5668.683     0.51   0.613    -8240.596    13980.23
+-------------+----------------------------------------------------------------
+foreign      |
+      weight |  -.0015511   .0009157    -1.69   0.090    -.0033458    .0002436
+      length |   .0016412   .0303364     0.05   0.957    -.0578171    .0610996
+       _cons |   3.485876   3.254677     1.07   0.284    -2.893174    9.864927
+-------------+----------------------------------------------------------------
+/mills       |
+      lambda |    5328.91   2498.463     2.13   0.033     432.0134    10225.81
+-------------+----------------------------------------------------------------
+         rho |    1.00000
+       sigma |  5328.9104
+------------------------------------------------------------------------------
+
+. 
+. *---------------------------------------------------------------- 6. Nhan qua
+. capture noisily teffects ra (price mpg weight) (foreign)
+
+Iteration 0:   EE criterion =  5.684e-22  
+Iteration 1:   EE criterion =  6.769e-25  
+
+Treatment-effects estimation                    Number of obs     =         74
+Estimator      : regression adjustment
+Outcome model  : linear
+Treatment model: none
+----------------------------------------------------------------------------------------
+                       |               Robust
+                 price | Coefficient  std. err.      z    P>|z|     [95% conf. interval]
+-----------------------+----------------------------------------------------------------
+ATE                    |
+               foreign |
+(Foreign vs Domestic)  |   4973.055   637.2639     7.80   0.000     3724.041     6222.07
+-----------------------+----------------------------------------------------------------
+POmean                 |
+               foreign |
+             Domestic  |   5107.756   345.4855    14.78   0.000     4430.617    5784.895
+----------------------------------------------------------------------------------------
+
+. capture noisily teffects ipw (price) (foreign mpg)
+
+Iteration 0:   EE criterion =  2.765e-22  
+Iteration 1:   EE criterion =  2.219e-25  
+
+Treatment-effects estimation                    Number of obs     =         74
+Estimator      : inverse-probability weights
+Outcome model  : weighted mean
+Treatment model: logit
+----------------------------------------------------------------------------------------
+                       |               Robust
+                 price | Coefficient  std. err.      z    P>|z|     [95% conf. interval]
+-----------------------+----------------------------------------------------------------
+ATE                    |
+               foreign |
+(Foreign vs Domestic)  |    1823.87   799.4954     2.28   0.023     256.8874    3390.852
+-----------------------+----------------------------------------------------------------
+POmean                 |
+               foreign |
+             Domestic  |   5771.979   364.3457    15.84   0.000     5057.874    6486.083
+----------------------------------------------------------------------------------------
+
+. capture noisily teffects ipwra (price mpg) (foreign mpg)
+
+Iteration 0:   EE criterion =  3.296e-22  
+Iteration 1:   EE criterion =  1.380e-24  
+
+Treatment-effects estimation                    Number of obs     =         74
+Estimator      : IPW regression adjustment
+Outcome model  : linear
+Treatment model: logit
+----------------------------------------------------------------------------------------
+                       |               Robust
+                 price | Coefficient  std. err.      z    P>|z|     [95% conf. interval]
+-----------------------+----------------------------------------------------------------
+ATE                    |
+               foreign |
+(Foreign vs Domestic)  |     1900.9   684.4453     2.78   0.005     559.4122    3242.388
+-----------------------+----------------------------------------------------------------
+POmean                 |
+               foreign |
+             Domestic  |   5736.717   372.5145    15.40   0.000     5006.602    6466.832
+----------------------------------------------------------------------------------------
+
+. capture noisily teffects aipw (price mpg) (foreign mpg)
+
+Iteration 0:   EE criterion =  2.920e-22  
+Iteration 1:   EE criterion =  4.562e-25  
+
+Treatment-effects estimation                    Number of obs     =         74
+Estimator      : augmented IPW
+Outcome model  : linear by ML
+Treatment model: logit
+----------------------------------------------------------------------------------------
+                       |               Robust
+                 price | Coefficient  std. err.      z    P>|z|     [95% conf. interval]
+-----------------------+----------------------------------------------------------------
+ATE                    |
+               foreign |
+(Foreign vs Domestic)  |   1893.908   751.7365     2.52   0.012      420.531    3367.284
+-----------------------+----------------------------------------------------------------
+POmean                 |
+               foreign |
+             Domestic  |   5726.264   379.8866    15.07   0.000       4981.7    6470.828
+----------------------------------------------------------------------------------------
+
+. capture noisily tebalance summarize
+
+Covariate balance summary
+
+                         Raw     Weighted
+-----------------------------------------
+Number of obs =           74         74.0
+Treated obs   =           22         36.9
+Control obs   =           52         37.1
+-----------------------------------------
+
+-----------------------------------------------------------------
+                |Standardized differences          Variance ratio
+                |        Raw    Weighted           Raw   Weighted
+----------------+------------------------------------------------
+            mpg |   .8596092    .0436935      1.942666   1.090241
+-----------------------------------------------------------------
+
+. capture noisily teffects nnmatch (price mpg weight) (foreign)
+
+Treatment-effects estimation                   Number of obs      =         74
+Estimator      : nearest-neighbor matching     Matches: requested =          1
+Outcome model  : matching                                     min =          1
+Distance metric: Mahalanobis                                  max =          1
+----------------------------------------------------------------------------------------
+                       |              AI robust
+                 price | Coefficient  std. err.      z    P>|z|     [95% conf. interval]
+-----------------------+----------------------------------------------------------------
+ATE                    |
+               foreign |
+(Foreign vs Domestic)  |   3031.986   958.2728     3.16   0.002     1153.806    4910.167
+----------------------------------------------------------------------------------------
+
+. capture noisily teffects psmatch (price) (foreign mpg)
+
+Treatment-effects estimation                   Number of obs      =         74
+Estimator      : propensity-score matching     Matches: requested =          1
+Outcome model  : matching                                     min =          1
+Treatment model: logit                                        max =          7
+----------------------------------------------------------------------------------------
+                       |              AI robust
+                 price | Coefficient  std. err.      z    P>|z|     [95% conf. interval]
+-----------------------+----------------------------------------------------------------
+ATE                    |
+               foreign |
+(Foreign vs Domestic)  |   1308.924   550.8611     2.38   0.017     229.2556    2388.591
+----------------------------------------------------------------------------------------
+
+. capture noisily psmatch2 foreign mpg weight, outcome(price) neighbor(1)
+
+Probit regression                                       Number of obs =     74
+                                                        LR chi2(2)    =  36.38
+                                                        Prob > chi2   = 0.0000
+Log likelihood = -26.844189                             Pseudo R2     = 0.4039
+
+------------------------------------------------------------------------------
+     foreign | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         mpg |  -.1039503   .0515689    -2.02   0.044    -.2050235   -.0028772
+      weight |  -.0023355   .0005661    -4.13   0.000     -.003445   -.0012261
+       _cons |   8.275464   2.554142     3.24   0.001     3.269437    13.28149
+------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------
+        Variable     Sample |    Treated     Controls   Difference         S.E.   T-stat
+----------------------------+-----------------------------------------------------------
+           price  Unmatched | 6384.68182   6072.42308   312.258741   754.448837     0.41
+                        ATT | 6384.68182   4403.81818   1980.86364   626.921852     3.16
+----------------------------+-----------------------------------------------------------
+Note: S.E. does not take into account that the propensity score is estimated.
+
+           | psmatch2:
+ psmatch2: |   Common
+ Treatment |  support
+assignment | On suppor |     Total
+-----------+-----------+----------
+ Untreated |        52 |        52 
+   Treated |        22 |        22 
+-----------+-----------+----------
+     Total |        74 |        74 
+
+. capture noisily oaxaca price mpg weight, by(foreign) pooled
+
+Blinder-Oaxaca decomposition                                Number of obs = 74
+                                                Model             =     linear
+Group 1: foreign = 0                            N of obs 1        =         52
+Group 2: foreign = 1                            N of obs 2        =         22
+
+    explained: (X1 - X2) * b
+  unexplained: X1 * (b1 - b) + X2 * (b - b2)
+               with b from pooled model (including group dummy)
+
+------------------------------------------------------------------------------
+             |               Robust
+       price | Coefficient  std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+overall      |
+     group_1 |   6072.423   428.8471    14.16   0.000     5231.898    6912.948
+     group_2 |   6384.682   557.0495    11.46   0.000     5292.885    7476.479
+  difference |  -312.2587   703.0036    -0.44   0.657     -1690.12    1065.603
+   explained |   3360.802    684.764     4.91   0.000     2018.689    4702.914
+ unexplained |   -3673.06   613.6967    -5.99   0.000    -4875.884   -2470.237
+-------------+----------------------------------------------------------------
+explained    |
+         mpg |  -108.0836     392.54    -0.28   0.783     -877.448    661.2807
+      weight |   3468.885   891.7197     3.89   0.000     1721.147    5216.624
+-------------+----------------------------------------------------------------
+unexplained  |
+         mpg |   5310.703   4391.635     1.21   0.227    -3296.744    13918.15
+      weight |  -764.1605   4139.145    -0.18   0.854    -8876.736    7348.415
+       _cons |  -8219.603   8530.656    -0.96   0.335    -24939.38    8500.176
+------------------------------------------------------------------------------
+
+. 
+. *---------------------------------------------------------------- 7. Bang mo phong
+. * 60 don vi, 12 ky; xu ly bat dau ky 5 hoac ky 8; chi dung runiform()
+. clear
+
+. set seed 12345
+
+. set obs 60
+Number of observations (_N) was 0, now 60.
+
+. generate id = _n
+
+. generate double a = invnormal(runiform())
+
+. generate g = cond(id<=20, 0, cond(id<=40, 5, 8))
+
+. expand 12
+(660 observations created)
+
+. bysort id: generate t = _n
+
+. sort id t
+
+. generate double x = invnormal(runiform()) + .5*a
+
+. generate double z = invnormal(runiform()) + .3*x
+
+. generate byte d = g>0 & t>=g
+
+. generate double y = 1 + a + .1*t + .5*x + 1.5*d + invnormal(runiform())
+
+. generate double w = 1 + z + .5*x + invnormal(runiform())
+
+. generate int k = floor(exp(.2 + .3*x + .2*a)*2*runiform())
+
+. xtset id t
+
+Panel variable: id (strongly balanced)
+ Time variable: t, 1 to 12
+         Delta: 1 unit
+
+. capture noisily summarize y x z d k
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+           y |        720    1.955004    2.103894   -4.11422   8.093654
+           x |        720   -.0920791    1.139947  -3.570442   2.724204
+           z |        720    -.021495     1.02991  -3.471783   3.147756
+           d |        720    .3611111    .4806566          0          1
+           k |        720    .8763889    1.094936          0          7
+
+. capture noisily xtsum y x
+
+Variable         |      Mean   Std. dev.       Min        Max |    Observations
+-----------------+--------------------------------------------+----------------
+y        overall |  1.955004   2.103894   -4.11422   8.093654 |     N =     720
+         between |             1.619499  -1.623727   5.957438 |     n =      60
+         within  |             1.357836  -1.492884   6.178155 |     T =      12
+                 |                                            |
+x        overall | -.0920791   1.139947  -3.570442   2.724204 |     N =     720
+         between |              .640578  -1.775497   1.200331 |     n =      60
+         within  |              .946265  -2.749391   2.688746 |     T =      12
+
+. capture noisily xtreg y x d, fe
+
+Fixed-effects (within) regression               Number of obs     =        720
+Group variable: id                              Number of groups  =         60
+
+R-squared:                                      Obs per group:
+     Within  = 0.4804                                         min =         12
+     Between = 0.7000                                         avg =       12.0
+     Overall = 0.5502                                         max =         12
+
+                                                F(2,658)          =     304.14
+corr(u_i, Xb) = 0.3523                          Prob > F          =     0.0000
+
+------------------------------------------------------------------------------
+           y | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+           x |   .5315956   .0403251    13.18   0.000     .4524143    .6107769
+           d |    2.02465   .0968257    20.91   0.000     1.834525    2.214774
+       _cons |    1.27283   .0518557    24.55   0.000     1.171007    1.374652
+-------------+----------------------------------------------------------------
+     sigma_u |  1.0943634
+     sigma_e |  1.0231677
+         rho |  .53358408   (fraction of variance due to u_i)
+------------------------------------------------------------------------------
+F test that all u_i=0: F(59, 658) = 10.46                    Prob > F = 0.0000
+
+. capture noisily estimates store fe
+
+. capture noisily xtreg y x d, re
+
+Random-effects GLS regression                   Number of obs     =        720
+Group variable: id                              Number of groups  =         60
+
+R-squared:                                      Obs per group:
+     Within  = 0.4756                                         min =         12
+     Between = 0.7537                                         avg =       12.0
+     Overall = 0.5697                                         max =         12
+
+                                                Wald chi2(2)      =     740.31
+corr(u_i, X) = 0 (assumed)                      Prob > chi2       =     0.0000
+
+------------------------------------------------------------------------------
+           y | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+           x |   .6884355   .0416358    16.53   0.000     .6068309    .7700402
+           d |   2.120178   .0995428    21.30   0.000     1.925078    2.315278
+       _cons |   1.252775   .0883622    14.18   0.000     1.079588    1.425962
+-------------+----------------------------------------------------------------
+     sigma_u |  .48899205
+     sigma_e |  1.0231677
+         rho |  .18593775   (fraction of variance due to u_i)
+------------------------------------------------------------------------------
+
+. capture noisily estimates store re
+
+. capture noisily hausman fe re
+
+                 ---- Coefficients ----
+             |      (b)          (B)            (b-B)     sqrt(diag(V_b-V_B))
+             |       fe           re         Difference       Std. err.
+-------------+----------------------------------------------------------------
+           x |    .5315956     .6884355       -.1568399               .
+           d |     2.02465     2.120178       -.0955281               .
+------------------------------------------------------------------------------
+                          b = Consistent under H0 and Ha; obtained from xtreg.
+           B = Inconsistent under Ha, efficient under H0; obtained from xtreg.
+
+Test of H0: Difference in coefficients not systematic
+
+chi2(2) = (b-B)'[(V_b-V_B)^(-1)](b-B)
+        = -353.16
+
+Warning: chi2 < 0 ==> model fitted on these data
+         fails to meet the asymptotic assumptions
+         of the Hausman test; see suest for a
+         generalized test.
+
+. capture noisily xttest0
+
+Breusch and Pagan Lagrangian multiplier test for random effects
+
+        y[id,t] = Xb + u[id] + e[id,t]
+
+        Estimated results:
+                         |       Var     SD = sqrt(Var)
+                ---------+-----------------------------
+                       y |    4.42637       2.103894
+                       e |   1.046872       1.023168
+                       u |   .2391132        .488992
+
+        Test: Var(u) = 0
+                             chibar2(01) =   421.94
+                          Prob > chibar2 =   0.0000
+
+. capture noisily xtreg y x d, fe vce(cluster id)
+
+Fixed-effects (within) regression               Number of obs     =        720
+Group variable: id                              Number of groups  =         60
+
+R-squared:                                      Obs per group:
+     Within  = 0.4804                                         min =         12
+     Between = 0.7000                                         avg =       12.0
+     Overall = 0.5502                                         max =         12
+
+                                                F(2,59)           =     340.89
+corr(u_i, Xb) = 0.3523                          Prob > F          =     0.0000
+
+                                    (Std. err. adjusted for 60 clusters in id)
+------------------------------------------------------------------------------
+             |               Robust
+           y | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+           x |   .5315956   .0383014    13.88   0.000     .4549546    .6082366
+           d |    2.02465   .0921945    21.96   0.000     1.840169     2.20913
+       _cons |    1.27283   .0335178    37.97   0.000     1.205761    1.339899
+-------------+----------------------------------------------------------------
+     sigma_u |  1.0943634
+     sigma_e |  1.0231677
+         rho |  .53358408   (fraction of variance due to u_i)
+------------------------------------------------------------------------------
+
+. capture noisily xtreg y x d, be
+
+Between regression (regression on group means)  Number of obs     =        720
+Group variable: id                              Number of groups  =         60
+
+R-squared:                                      Obs per group:
+     Within  = 0.3394                                         min =         12
+     Between = 0.8798                                         avg =       12.0
+     Overall = 0.5275                                         max =         12
+
+                                                F(2,57)           =     208.58
+sd(u_i + avg(e_i.)) = .5712728                  Prob > F          =     0.0000
+
+------------------------------------------------------------------------------
+           y | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+           x |   1.977533   .1186393    16.67   0.000     1.739962    2.215104
+           d |   2.226296   .2740567     8.12   0.000     1.677507    2.775085
+       _cons |   1.333153   .1256871    10.61   0.000     1.081469    1.584838
+------------------------------------------------------------------------------
+
+. capture noisily xtivreg y x (w = z), fe
+
+Fixed-effects (within) IV regression            Number of obs     =        720
+Group variable: id                              Number of groups  =         60
+
+R-squared:                                      Obs per group:
+     Within  = 0.1354                                         min =         12
+     Between = 0.7409                                         avg =       12.0
+     Overall = 0.3176                                         max =         12
+
+                                                Wald chi2(2)      =    1682.64
+corr(u_i, Xb) = 0.4393                          Prob > chi2       =     0.0000
+
+------------------------------------------------------------------------------
+           y | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+           w |   .0134425   .0536005     0.25   0.802    -.0916126    .1184976
+           x |    .517292   .0657461     7.87   0.000     .3884319     .646152
+       _cons |   1.989956   .0733945    27.11   0.000     1.846105    2.133807
+-------------+----------------------------------------------------------------
+     sigma_u |  1.3399051
+     sigma_e |   1.319823
+         rho |     .50755   (fraction of variance due to u_i)
+------------------------------------------------------------------------------
+ F test that all u_i=0: F(59,658) =     9.98              Prob > F    = 0.0000
+------------------------------------------------------------------------------
+Instrumented: w
+ Instruments: x z
+
+. capture noisily xtlogit d x, fe
+note: multiple positive outcomes within groups encountered.
+note: 20 groups (240 obs) omitted because of all positive or
+      all negative outcomes.
+
+Iteration 0:   log likelihood = -257.75073  
+Iteration 1:   log likelihood =  -257.5739  
+Iteration 2:   log likelihood =  -257.5739  
+
+Conditional fixed-effects logistic regression        Number of obs    =    480
+Group variable: id                                   Number of groups =     40
+
+                                                     Obs per group:
+                                                                  min =     12
+                                                                  avg =   12.0
+                                                                  max =     12
+
+                                                     LR chi2(1)       =   0.02
+Log likelihood = -257.5739                           Prob > chi2      = 0.8964
+
+------------------------------------------------------------------------------
+           d | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+           x |  -.0126464   .0970826    -0.13   0.896    -.2029248    .1776321
+------------------------------------------------------------------------------
+
+. capture noisily xtpoisson k x, re
+
+Fitting Poisson model:
+
+Iteration 0:   log likelihood = -797.83266  
+Iteration 1:   log likelihood = -797.83266  
+
+Fitting full model:
+
+Iteration 0:   log likelihood = -833.58506  
+Iteration 1:   log likelihood = -802.16254  
+Iteration 2:   log likelihood = -801.51294  (not concave)
+Iteration 3:   log likelihood =  -796.7055  (not concave)
+Iteration 4:   log likelihood = -796.27666  
+Iteration 5:   log likelihood = -796.22154  
+Iteration 6:   log likelihood = -796.21332  
+Iteration 7:   log likelihood =  -796.2133  
+
+Random-effects Poisson regression                    Number of obs    =    720
+Group variable: id                                   Number of groups =     60
+
+Random effects u_i ~ Gamma                           Obs per group:
+                                                                  min =     12
+                                                                  avg =   12.0
+                                                                  max =     12
+
+                                                     Wald chi2(1)     = 199.50
+Log likelihood = -796.2133                           Prob > chi2      = 0.0000
+
+------------------------------------------------------------------------------
+           k | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+           x |   .5629677    .039858    14.12   0.000     .4848475     .641088
+       _cons |  -.3017868   .0522408    -5.78   0.000    -.4041769   -.1993966
+-------------+----------------------------------------------------------------
+    /lnalpha |  -3.361551    .725047                     -4.782617   -1.940485
+-------------+----------------------------------------------------------------
+       alpha |   .0346814   .0251457                      .0083741    .1436343
+------------------------------------------------------------------------------
+LR test of alpha=0: chibar2(01) = 3.24                 Prob >= chibar2 = 0.036
+
+. capture noisily xtgls y x d, panels(heteroskedastic) corr(ar1)
+
+Cross-sectional time-series FGLS regression
+
+Coefficients:  generalized least squares
+Panels:        heteroskedastic
+Correlation:   common AR(1) coefficient for all panels  (0.2254)
+
+Estimated covariances      =        60          Number of obs     =        720
+Estimated autocorrelations =         1          Number of groups  =         60
+Estimated coefficients     =         3          Time periods      =         12
+                                                Wald chi2(2)      =     835.15
+                                                Prob > chi2       =     0.0000
+
+------------------------------------------------------------------------------
+           y | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+           x |   .7349571   .0393518    18.68   0.000     .6578289    .8120853
+           d |   2.201106   .1049392    20.98   0.000     1.995429    2.406784
+       _cons |   1.305931   .0652279    20.02   0.000     1.178086    1.433775
+------------------------------------------------------------------------------
+
+. capture noisily xtpcse y x d
+
+Linear regression, correlated panels corrected standard errors (PCSEs)
+
+Group variable:   id                            Number of obs     =        720
+Time variable:    t                             Number of groups  =         60
+Panels:           correlated (balanced)         Obs per group:
+Autocorrelation:  no autocorrelation                          min =         12
+                                                              avg =         12
+                                                              max =         12
+Estimated covariances      =      1830          R-squared         =     0.5806
+Estimated autocorrelations =         0          Wald chi2(2)      =     448.20
+Estimated coefficients     =         3          Prob > chi2       =     0.0000
+
+------------------------------------------------------------------------------
+             |           Panel-corrected
+           y | Coefficient  std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+           x |    .980877   .1022759     9.59   0.000       .78042    1.181334
+           d |   2.249549   .1106857    20.32   0.000     2.032609    2.466489
+       _cons |   1.232986   .0749261    16.46   0.000     1.086133    1.379838
+------------------------------------------------------------------------------
+
+. capture noisily xtunitroot ips y
+
+Im–Pesaran–Shin unit-root test for y
+------------------------------------
+H0: All panels contain unit roots           Number of panels  =     60
+Ha: Some panels are stationary              Number of periods =     12
+
+AR parameter: Panel-specific                Asymptotics: T,N -> Infinity
+Panel means:  Included                                        sequentially
+Time trend:   Not included
+
+ADF regressions: No lags included
+------------------------------------------------------------------------------
+                                              Fixed-N exact critical values
+                    Statistic      p-value         1%      5%      10%
+------------------------------------------------------------------------------
+ t-bar               -2.4600                     -1.740  -1.670  -1.640
+ t-tilde-bar         -1.8913
+ Z-t-tilde-bar       -6.1986        0.0000
+------------------------------------------------------------------------------
+
+. capture noisily xtunitroot llc y
+
+Levin–Lin–Chu unit-root test for y
+----------------------------------
+H0: Panels contain unit roots               Number of panels  =     60
+Ha: Panels are stationary                   Number of periods =     12
+
+AR parameter: Common                        Asymptotics: N/T -> 0
+Panel means:  Included
+Time trend:   Not included
+
+ADF regressions: 1 lag
+LR variance:     Bartlett kernel, 7.00 lags average (chosen by LLC)
+------------------------------------------------------------------------------
+                    Statistic      p-value
+------------------------------------------------------------------------------
+ Unadjusted t       -14.1629
+ Adjusted t*         -6.6664        0.0000
+------------------------------------------------------------------------------
+
+. capture noisily areg y x d, absorb(id) vce(cluster id)
+
+Linear regression, absorbing indicators             Number of obs     =    720
+Absorbed variable: id                               No. of categories =     60
+                                                    F(2, 59)          = 312.84
+                                                    Prob > F          = 0.0000
+                                                    R-squared         = 0.7836
+                                                    Adj R-squared     = 0.7635
+                                                    Root MSE          = 1.0232
+
+                                    (Std. err. adjusted for 60 clusters in id)
+------------------------------------------------------------------------------
+             |               Robust
+           y | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+           x |   .5315956   .0399817    13.30   0.000     .4515924    .6115989
+           d |    2.02465   .0962391    21.04   0.000     1.832076    2.217224
+       _cons |    1.27283   .0349882    36.38   0.000     1.202818    1.342841
+------------------------------------------------------------------------------
+
+. capture noisily reghdfe y x d, absorb(id t) vce(cluster id)
+(MWFE estimator converged in 2 iterations)
+
+HDFE Linear regression                            Number of obs   =        720
+Absorbing 2 HDFE groups                           F(   2,     59) =     130.56
+Statistics robust to heteroskedasticity           Prob > F        =     0.0000
+                                                  R-squared       =     0.8006
+                                                  Adj R-squared   =     0.7784
+                                                  Within R-sq.    =     0.3090
+Number of clusters (id)      =         60         Root MSE        =     0.9904
+
+                                    (Std. err. adjusted for 60 clusters in id)
+------------------------------------------------------------------------------
+             |               Robust
+           y | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+           x |   .5297514   .0379486    13.96   0.000     .4538164    .6056863
+           d |    1.41428   .1455392     9.72   0.000     1.123057    1.705503
+       _cons |   1.493071   .0522619    28.57   0.000     1.388495    1.597647
+------------------------------------------------------------------------------
+
+Absorbed degrees of freedom:
+-----------------------------------------------------+
+ Absorbed FE | Categories  - Redundant  = Num. Coefs |
+-------------+---------------------------------------|
+          id |        60          60           0    *|
+           t |        12           1          11     |
+-----------------------------------------------------+
+* = FE nested within cluster; treated as redundant for DoF computation
+
+. capture noisily reghdfe y x d, absorb(id t) vce(cluster id t)
+(MWFE estimator converged in 2 iterations)
+Warning: VCV matrix was non-positive semi-definite; adjustment from Cameron, Gelbach & Miller applied.
+
+HDFE Linear regression                            Number of obs   =        720
+Absorbing 2 HDFE groups                           F(   2,     11) =     201.31
+Statistics robust to heteroskedasticity           Prob > F        =     0.0000
+                                                  R-squared       =     0.8006
+                                                  Adj R-squared   =     0.7781
+Number of clusters (id)      =         60         Within R-sq.    =     0.3090
+Number of clusters (t)       =         12         Root MSE        =     0.9911
+
+                                  (Std. err. adjusted for 12 clusters in id t)
+------------------------------------------------------------------------------
+             |               Robust
+           y | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+           x |   .5297514   .0267175    19.83   0.000     .4709465    .5885562
+           d |    1.41428   .1420343     9.96   0.000     1.101665    1.726895
+       _cons |   1.493071   .0450436    33.15   0.000     1.393931    1.592211
+------------------------------------------------------------------------------
+
+Absorbed degrees of freedom:
+-----------------------------------------------------+
+ Absorbed FE | Categories  - Redundant  = Num. Coefs |
+-------------+---------------------------------------|
+          id |        60          60           0    *|
+           t |        12          12           0    *|
+-----------------------------------------------------+
+* = FE nested within cluster; treated as redundant for DoF computation
+
+. capture noisily ppmlhdfe k x, absorb(id t) vce(cluster id)
+Iteration 1:   deviance = 6.2580e+02  eps = .         iters = 3    tol = 1.0e-04  min(eta) =  -2.78  P   
+Iteration 2:   deviance = 5.9748e+02  eps = 4.74e-02  iters = 3    tol = 1.0e-04  min(eta) =  -3.44      
+Iteration 3:   deviance = 5.9653e+02  eps = 1.59e-03  iters = 3    tol = 1.0e-04  min(eta) =  -3.75      
+Iteration 4:   deviance = 5.9652e+02  eps = 2.30e-05  iters = 2    tol = 1.0e-04  min(eta) =  -3.81      
+Iteration 5:   deviance = 5.9652e+02  eps = 1.72e-08  iters = 2    tol = 1.0e-05  min(eta) =  -3.81      
+Iteration 6:   deviance = 5.9652e+02  eps = 1.27e-14  iters = 2    tol = 1.0e-06  min(eta) =  -3.81   S  
+Iteration 7:   deviance = 5.9652e+02  eps = 0.00e+00  iters = 2    tol = 1.0e-09  min(eta) =  -3.81   S O
+------------------------------------------------------------------------------------------------------------
+(legend: p: exact partial-out   s: exact solver   h: step-halving   o: epsilon below tolerance)
+Converged in 7 iterations and 17 HDFE sub-iterations (tol = 1.0e-08)
+
+HDFE PPML regression                              No. of obs      =        720
+Absorbing 2 HDFE groups                           Residual df     =         59
+Statistics robust to heteroskedasticity           Wald chi2(1)    =     126.45
+Deviance             =  596.5160843               Prob > chi2     =     0.0000
+Log pseudolikelihood = -747.8991001               Pseudo R2       =     0.2000
+
+Number of clusters (id)     =         60
+                                    (Std. err. adjusted for 60 clusters in id)
+------------------------------------------------------------------------------
+             |               Robust
+           k | Coefficient  std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+           x |   .4703933   .0418318    11.24   0.000     .3884045    .5523821
+       _cons |  -.1443692   .0274509    -5.26   0.000    -.1981721   -.0905664
+------------------------------------------------------------------------------
+
+Absorbed degrees of freedom:
+-----------------------------------------------------+
+ Absorbed FE | Categories  - Redundant  = Num. Coefs |
+-------------+---------------------------------------|
+          id |        60          60           0    *|
+           t |        12           1          11     |
+-----------------------------------------------------+
+* = FE nested within cluster; treated as redundant for DoF computation
+
+. capture noisily xtabond y x, lags(1)
+
+Arellano–Bond dynamic panel-data estimation     Number of obs     =        600
+Group variable: id                              Number of groups  =         60
+Time variable: t
+                                                Obs per group:
+                                                              min =         10
+                                                              avg =         10
+                                                              max =         10
+
+Number of instruments =     57                  Wald chi2(2)      =      93.55
+                                                Prob > chi2       =     0.0000
+One-step results
+------------------------------------------------------------------------------
+           y | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+           y |
+         L1. |   .0472829   .0550411     0.86   0.390    -.0605957    .1551616
+             |
+           x |   .4915332   .0508211     9.67   0.000     .3919257    .5911407
+       _cons |   2.007076    .110112    18.23   0.000     1.791261    2.222892
+------------------------------------------------------------------------------
+Instruments for differenced equation
+        GMM-type: L(2/.).y
+        Standard: D.x
+Instruments for level equation
+        Standard: _cons
+
+. capture noisily xtabond y x, lags(1) twostep vce(robust)
+
+Arellano–Bond dynamic panel-data estimation     Number of obs     =        600
+Group variable: id                              Number of groups  =         60
+Time variable: t
+                                                Obs per group:
+                                                              min =         10
+                                                              avg =         10
+                                                              max =         10
+
+Number of instruments =     57                  Wald chi2(2)      =     104.03
+                                                Prob > chi2       =     0.0000
+Two-step results
+                                     (Std. err. adjusted for clustering on id)
+------------------------------------------------------------------------------
+             |              WC-robust
+           y | Coefficient  std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+           y |
+         L1. |    .048056   .0904333     0.53   0.595    -.1291901     .225302
+             |
+           x |    .489414   .0489842     9.99   0.000     .3934068    .5854212
+       _cons |    1.92609   .1947339     9.89   0.000     1.544419    2.307762
+------------------------------------------------------------------------------
+Instruments for differenced equation
+        GMM-type: L(2/.).y
+        Standard: D.x
+Instruments for level equation
+        Standard: _cons
+
+. capture noisily estat abond
+
+Arellano–Bond test for zero autocorrelation in first-differenced errors
+H0: No autocorrelation 
+
+Order         z   Prob > z
+--------------------------
+    1   -4.0181     0.0001
+    2   1.3781      0.1682
+--------------------------
+
+. capture noisily xtabond2 y L.y x, gmm(L.y, lag(1 3)) iv(x) twostep robust
+Favoring space over speed. To switch, type or click on mata: mata set matafavor speed, perm.
+Warning: Two-step estimated covariance matrix of moments is singular.
+  Using a generalized inverse to calculate optimal weighting matrix for two-step estimation.
+  Difference-in-Sargan/Hansen statistics may be negative.
+
+Dynamic panel-data estimation, two-step system GMM
+------------------------------------------------------------------------------
+Group variable: id                              Number of obs      =       660
+Time variable : t                               Number of groups   =        60
+Number of instruments = 39                      Obs per group: min =        11
+Wald chi2(2)  =    441.39                                      avg =     11.00
+Prob > chi2   =     0.000                                      max =        11
+------------------------------------------------------------------------------
+             |              Corrected
+           y | Coefficient  std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+           y |
+         L1. |   .3212412   .0690117     4.65   0.000     .1859808    .4565015
+             |
+           x |   .6612474   .0643246    10.28   0.000     .5351735    .7873214
+       _cons |   1.448462   .1594789     9.08   0.000      1.13589    1.761035
+------------------------------------------------------------------------------
+Instruments for first differences equation
+  Standard
+    D.x
+  GMM-type (missing=0, separate instruments for each period unless collapsed)
+    L(1/3).L.y
+Instruments for levels equation
+  Standard
+    x
+    _cons
+  GMM-type (missing=0, separate instruments for each period unless collapsed)
+    D.L.y
+------------------------------------------------------------------------------
+Arellano-Bond test for AR(1) in first differences: z =  -5.40  Pr > z =  0.000
+Arellano-Bond test for AR(2) in first differences: z =   2.39  Pr > z =  0.017
+------------------------------------------------------------------------------
+Sargan test of overid. restrictions: chi2(36)   = 125.51  Prob > chi2 =  0.000
+  (Not robust, but not weakened by many instruments.)
+Hansen test of overid. restrictions: chi2(36)   =  53.26  Prob > chi2 =  0.032
+  (Robust, but weakened by many instruments.)
+
+Difference-in-Hansen tests of exogeneity of instrument subsets:
+  GMM instruments for levels
+    Hansen test excluding group:     chi2(26)   =  43.04  Prob > chi2 =  0.019
+    Difference (null H = exogenous): chi2(10)   =  10.22  Prob > chi2 =  0.421
+  iv(x)
+    Hansen test excluding group:     chi2(35)   =  53.26  Prob > chi2 =  0.025
+    Difference (null H = exogenous): chi2(1)    =   0.00  Prob > chi2 =  0.968
+
+
+. capture noisily mixed y x d || id:
+
+Performing EM optimization ...
+
+Performing gradient-based optimization: 
+Iteration 0:   log likelihood = -1114.3996  
+Iteration 1:   log likelihood = -1114.3996  
+
+Computing standard errors ...
+
+Mixed-effects ML regression                     Number of obs     =        720
+Group variable: id                              Number of groups  =         60
+                                                Obs per group:
+                                                              min =         12
+                                                              avg =       12.0
+                                                              max =         12
+                                                Wald chi2(2)      =     685.68
+Log likelihood = -1114.3996                     Prob > chi2       =     0.0000
+
+------------------------------------------------------------------------------
+           y | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+           x |   .5814306   .0396209    14.67   0.000      .503775    .6590862
+           d |   2.056972   .0950048    21.65   0.000     1.870766    2.243178
+       _cons |   1.265747   .1406596     9.00   0.000      .990059    1.541434
+------------------------------------------------------------------------------
+
+------------------------------------------------------------------------------
+  Random-effects parameters  |   Estimate   Std. err.     [95% conf. interval]
+-----------------------------+------------------------------------------------
+id: Identity                 |
+                  var(_cons) |   1.028461    .209413      .6900303    1.532878
+-----------------------------+------------------------------------------------
+               var(Residual) |   1.046292    .057742       .939026    1.165812
+------------------------------------------------------------------------------
+LR test vs. linear model: chibar2(01) = 258.92        Prob >= chibar2 = 0.0000
+
+. capture noisily mixed y x d || id: x, covariance(unstructured) reml
+
+Performing EM optimization ...
+
+Performing gradient-based optimization: 
+Iteration 0:   log restricted-likelihood = -1119.9819  
+Iteration 1:   log restricted-likelihood = -1119.1617  
+Iteration 2:   log restricted-likelihood = -1119.1477  
+Iteration 3:   log restricted-likelihood = -1119.1477  
+Iteration 4:   log restricted-likelihood = -1119.1477  
+
+Computing standard errors ...
+
+Mixed-effects REML regression                   Number of obs     =        720
+Group variable: id                              Number of groups  =         60
+                                                Obs per group:
+                                                              min =         12
+                                                              avg =       12.0
+                                                              max =         12
+                                                Wald chi2(2)      =     681.67
+Log restricted-likelihood = -1119.1477          Prob > chi2       =     0.0000
+
+------------------------------------------------------------------------------
+           y | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+           x |    .580544   .0397317    14.61   0.000     .5026714    .6584166
+           d |   2.056031   .0951715    21.60   0.000     1.869499    2.242564
+       _cons |   1.273654   .1416605     8.99   0.000     .9960041    1.551303
+------------------------------------------------------------------------------
+
+------------------------------------------------------------------------------
+  Random-effects parameters  |   Estimate   Std. err.     [95% conf. interval]
+-----------------------------+------------------------------------------------
+id: Unstructured             |
+                      var(x) |   .0002223   .0018364      2.07e-11     2386.92
+                  var(_cons) |   1.044817   .2163595       .696265    1.567856
+                cov(x,_cons) |  -.0152393   .0628549     -.1384327    .1079541
+-----------------------------+------------------------------------------------
+               var(Residual) |   1.049218   .0579822      .9415136    1.169244
+------------------------------------------------------------------------------
+LR test vs. linear model: chi2(3) = 260.58                Prob > chi2 = 0.0000
+
+Note: LR test is conservative and provided only for reference.
+
+. capture noisily regress y x d i.t, vce(cluster id)
+
+Linear regression                               Number of obs     =        720
+                                                F(13, 59)         =      60.66
+                                                Prob > F          =     0.0000
+                                                R-squared         =     0.5890
+                                                Root MSE          =     1.3611
+
+                                    (Std. err. adjusted for 60 clusters in id)
+------------------------------------------------------------------------------
+             |               Robust
+           y | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+           x |   .9878045   .0755764    13.07   0.000     .8365766    1.139032
+           d |   2.066409    .230928     8.95   0.000     1.604323    2.528495
+             |
+           t |
+          2  |  -.0345518   .2004896    -0.17   0.864    -.4357307     .366627
+          3  |   .1857469   .2045085     0.91   0.367    -.2234736    .5949674
+          4  |   .2868981   .2030357     1.41   0.163    -.1193754    .6931717
+          5  |   .1790869   .1901723     0.94   0.350    -.2014471    .5596208
+          6  |   .4988714   .2009568     2.48   0.016     .0967577    .9009852
+          7  |   .4680905   .2327924     2.01   0.049     .0022739     .933907
+          8  |   .2049862    .259561     0.79   0.433    -.3143942    .7243666
+          9  |   .4225033   .2886866     1.46   0.149    -.1551571    1.000164
+         10  |   .4129519   .2602004     1.59   0.118    -.1077079    .9336118
+         11  |   .6934115   .2462447     2.82   0.007     .2006771    1.186146
+         12  |   .5381701   .2636977     2.04   0.046     .0105121    1.065828
+             |
+       _cons |   .9784101     .17818     5.49   0.000     .6218727    1.334947
+------------------------------------------------------------------------------
+
+. capture noisily boottest d, reps(999) seed(1) nograph
+(boottest_stata() in lboottest, compiled by Stata 19.5, is too new to be run by this version of Stata and so was
+ignored)
+                 <istmt>:  3499  boottest_stata() not found
+
+. capture noisily bacondecomp y d, ddetail
+Computing decomposition across 3 timing groups
+including a never-treated group
+------------------------------------------------------------------------------
+           y | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+           d |   1.419752   .1550057     9.16   0.000     1.115946    1.723557
+------------------------------------------------------------------------------
+
+Bacon Decomposition
+
++---------------------------------------------------+
+|                      |         Beta   TotalWeight |
+|----------------------+----------------------------|
+|         Early_v_Late |  1.326179266   .1276595745 |
+|         Late_v_Early |  1.223053455   .1595744617 |
+|       Never_v_timing |  1.480548019   .7127659639 |
++---------------------------------------------------+
+
+. generate double ei = g if g>0
+(240 missing values generated)
+
+. capture noisily did_imputation y id t ei, autosample
+
+                                                           Number of obs = 720
+------------------------------------------------------------------------------
+           y | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         tau |    1.49168   .1844047     8.09   0.000     1.130254    1.853107
+------------------------------------------------------------------------------
+
+. capture noisily csdid y, ivar(id) time(t) gvar(g) method(reg)
+......................
+Difference-in-difference with Multiple Time Periods
+
+                                                           Number of obs = 720
+Outcome model  : regression adjustment
+Treatment model: none
+------------------------------------------------------------------------------
+             | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+g5           |
+       t_1_2 |  -.0087207    .503376    -0.02   0.986    -.9953195     .977878
+       t_2_3 |  -.2951385   .4699504    -0.63   0.530    -1.216224    .6259472
+       t_3_4 |   .0857821   .4595816     0.19   0.852    -.8149813    .9865454
+       t_4_5 |   1.311058   .4735425     2.77   0.006     .3829317    2.239184
+       t_4_6 |   1.457082   .4163522     3.50   0.000     .6410471    2.273118
+       t_4_7 |   1.131956    .454556     2.49   0.013     .2410422    2.022869
+       t_4_8 |   1.986248   .4931165     4.03   0.000     1.019757    2.952738
+       t_4_9 |   1.735244   .5489216     3.16   0.002     .6593777    2.811111
+      t_4_10 |   2.132735   .5304894     4.02   0.000     1.092995    3.172476
+      t_4_11 |   1.122793   .4919369     2.28   0.022     .1586139    2.086971
+      t_4_12 |   1.318889   .4869443     2.71   0.007     .3644957    2.273282
+-------------+----------------------------------------------------------------
+g8           |
+       t_1_2 |   .0668182    .512681     0.13   0.896     -.938018    1.071654
+       t_2_3 |  -.8374308   .4539888    -1.84   0.065    -1.727232    .0523708
+       t_3_4 |   .8133119   .5120183     1.59   0.112    -.1902254    1.816849
+       t_4_5 |    -.60151   .5153392    -1.17   0.243    -1.611556    .4085362
+       t_5_6 |   .4472281   .4088156     1.09   0.274    -.3540357    1.248492
+       t_6_7 |   -.048526   .3868416    -0.13   0.900    -.8067217    .7096696
+       t_7_8 |   1.532435   .5022903     3.05   0.002     .5479641    2.516906
+       t_7_9 |   1.850212   .4888634     3.78   0.000      .892057    2.808366
+      t_7_10 |   1.890486   .5166129     3.66   0.000     .8779429    2.903028
+      t_7_11 |   .9638826   .4831432     2.00   0.046     .0169393    1.910826
+      t_7_12 |   1.090375   .4425603     2.46   0.014     .2229731    1.957777
+------------------------------------------------------------------------------
+Control: Never Treated
+
+See Callaway and Sant'Anna (2021) for details
+
+. capture noisily estat simple
+Average Treatment Effect on Treated
+------------------------------------------------------------------------------
+             | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         ATT |     1.5018   .2812827     5.34   0.000     .9504956    2.053104
+------------------------------------------------------------------------------
+
+. capture noisily estat event
+ATT by Periods Before and After treatment
+Event Study:Dynamic effects
+------------------------------------------------------------------------------
+             | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+     Pre_avg |  -.0279572    .103665    -0.27   0.787    -.2311368    .1752224
+    Post_avg |   1.506113   .2963894     5.08   0.000     .9252006    2.087026
+         Tm6 |   .0668182    .512681     0.13   0.896     -.938018    1.071654
+         Tm5 |  -.8374308   .4539888    -1.84   0.065    -1.727232    .0523708
+         Tm4 |   .8133119   .5120183     1.59   0.112    -.1902254    1.816849
+         Tm3 |  -.3051154   .3484546    -0.88   0.381    -.9880738    .3778431
+         Tm2 |   .0760448   .3206847     0.24   0.813    -.5524856    .7045752
+         Tm1 |    .018628   .2845405     0.07   0.948    -.5390611    .5763171
+         Tp0 |   1.421746   .3412766     4.17   0.000     .7528565    2.090636
+         Tp1 |   1.653647     .32355     5.11   0.000     1.019501    2.287793
+         Tp2 |   1.511221   .3156407     4.79   0.000     .8925761    2.129865
+         Tp3 |   1.475065    .369277     3.99   0.000     .7512957    2.198835
+         Tp4 |    1.41281   .3757891     3.76   0.000     .6762768    2.149343
+         Tp5 |   2.132735   .5304894     4.02   0.000     1.092995    3.172476
+         Tp6 |   1.122793   .4919369     2.28   0.022     .1586139    2.086971
+         Tp7 |   1.318889   .4869443     2.71   0.007     .3644957    2.273282
+------------------------------------------------------------------------------
+
+. capture noisily bootstrap b=_b[x], reps(50) seed(1) nodots: regress y x
+
+Linear regression                                          Number of obs = 720
+                                                           Replications  =  50
+
+      Command: regress y x
+            b: _b[x]
+
+------------------------------------------------------------------------------
+             |   Observed   Bootstrap                         Normal-based
+             | coefficient  std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+           b |   1.039917    .050696    20.51   0.000     .9405551     1.13928
+------------------------------------------------------------------------------
+
+. 
+. *---------------------------------------------------------------- 8. RDD
+. capture noisily rdrobust y x, c(0)
+
+Sharp RD estimates using local polynomial regression.
+
+      Cutoff c = 0 | Left of c  Right of c            Number of obs =        720
+-------------------+----------------------            BW type       =      mserd
+     Number of obs |       382         338            Kernel        = Triangular
+Eff. Number of obs |       190         195            VCE method    =         NN
+    Order est. (p) |         1           1
+    Order bias (q) |         2           2
+       BW est. (h) |     0.852       0.852
+       BW bias (b) |     1.417       1.417
+         rho (h/b) |     0.601       0.601
+
+Outcome: y. Running variable: x.
+--------------------------------------------------------------------------------
+            Method |   Coef.    Std. Err.    z     P>|z|    [95% Conf. Interval]
+-------------------+------------------------------------------------------------
+      Conventional |    .769     .33824   2.2735   0.023    .106061      1.43195
+            Robust |     -          -     2.1081   0.035    .058698      1.61182
+--------------------------------------------------------------------------------
+
+. capture noisily rdrobust y x, c(0) all bwselect(msetwo)
+
+Sharp RD estimates using local polynomial regression.
+
+      Cutoff c = 0 | Left of c  Right of c            Number of obs =        720
+-------------------+----------------------            BW type       =     msetwo
+     Number of obs |       382         338            Kernel        = Triangular
+Eff. Number of obs |       189         176            VCE method    =         NN
+    Order est. (p) |         1           1
+    Order bias (q) |         2           2
+       BW est. (h) |     0.831       0.753
+       BW bias (b) |     1.439       1.209
+         rho (h/b) |     0.577       0.623
+
+Outcome: y. Running variable: x.
+--------------------------------------------------------------------------------
+            Method |   Coef.    Std. Err.    z     P>|z|    [95% Conf. Interval]
+-------------------+------------------------------------------------------------
+      Conventional |  .77052     .34972   2.2032   0.028    .085074      1.45597
+    Bias-corrected |  .86455     .34972   2.4721   0.013    .179102         1.55
+            Robust |  .86455     .40905   2.1136   0.035    .062835      1.66626
+--------------------------------------------------------------------------------
+
+. 
+. *---------------------------------------------------------------- 9. Chuoi thoi gian
+. clear
+
+. set seed 2024
+
+. set obs 200
+Number of observations (_N) was 0, now 200.
+
+. generate t = tq(1970q1) + _n - 1
+
+. format t %tq
+
+. tsset t
+
+Time variable: t, 1970q1 to 2019q4
+        Delta: 1 quarter
+
+. generate double e1 = invnormal(runiform())
+
+. generate double e2 = invnormal(runiform())
+
+. generate double y1 = e1 in 1
+(199 missing values generated)
+
+. generate double y2 = e2 in 1
+(199 missing values generated)
+
+. replace y1 = .5*y1[_n-1] + e1 in 2/l
+(199 real changes made)
+
+. replace y2 = .2*y1[_n-1] + .6*y2[_n-1] + .4*e1 + e2 in 2/l
+(199 real changes made)
+
+. generate double s1 = sum(e1)
+
+. generate double s2 = s1 + y2
+
+. capture noisily dfuller s1, lags(2) regress
+
+Augmented Dickey–Fuller test for unit root
+
+Variable: s1                              Number of obs  = 197
+                                          Number of lags =   2
+
+H0: Random walk without drift, d = 0
+
+                                       Dickey–Fuller
+                   Test      -------- critical value ---------
+              statistic           1%           5%          10%
+--------------------------------------------------------------
+ Z(t)            -1.404       -3.478       -2.884       -2.574
+--------------------------------------------------------------
+MacKinnon approximate p-value for Z(t) = 0.5805.
+
+Regression table
+------------------------------------------------------------------------------
+        D.s1 | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+          s1 |
+         L1. |  -.0201573   .0143604    -1.40   0.162    -.0484807    .0081662
+         LD. |   .0950462   .0721367     1.32   0.189    -.0472312    .2373236
+        L2D. |   .0572378    .072207     0.79   0.429    -.0851784    .1996541
+             |
+       _cons |  -.0212513   .0755457    -0.28   0.779    -.1702525    .1277498
+------------------------------------------------------------------------------
+
+. capture noisily pperron y1
+
+Phillips–Perron test for unit root       Number of obs   = 199
+Variable: y1                             Newey–West lags =   4
+
+H0: Random walk without drift, d = 0
+
+                                       Dickey–Fuller
+                   Test      -------- critical value ---------
+              statistic           1%           5%          10%
+--------------------------------------------------------------
+ Z(rho)         -83.647      -20.130      -13.898      -11.132
+ Z(t)            -7.204       -3.477       -2.883       -2.573
+--------------------------------------------------------------
+MacKinnon approximate p-value for Z(t) = 0.0000.
+
+. capture noisily dfgls s1, maxlag(4)
+
+DF-GLS test for unit root                  Number of obs = 195
+Variable: s1
+Lag selection: User specified              Maximum lag   =   4
+
+                             -------- Critical value ---------
+ [lags]      DF-GLS tau           1%           5%          10%
+--------------------------------------------------------------
+      4          -1.520       -3.460       -2.909       -2.622
+      3          -1.511       -3.460       -2.917       -2.630
+      2          -1.499       -3.460       -2.925       -2.637
+      1          -1.428       -3.460       -2.932       -2.643
+--------------------------------------------------------------
+Opt lag (Ng–Perron seq t) = 0, use option maxlag(0)
+Min SIC  =  .1299794 at lag  1 with RMSE = 1.038678
+Min MAIC =  .1075185 at lag  1 with RMSE = 1.038678
+
+. capture noisily corrgram y1, lags(8)
+
+                                          -1       0       1 -1       0       1
+ LAG       AC       PAC      Q     Prob>Q  [Autocorrelation]  [Partial autocor]
+-------------------------------------------------------------------------------
+1        0.5724   0.5775   66.514  0.0000          |----              |----    
+2        0.3214  -0.0108   87.592  0.0000          |--                |        
+3        0.1654  -0.0257   93.203  0.0000          |-                 |        
+4        0.0936   0.0080   95.007  0.0000          |                  |        
+5        0.0621   0.0117   95.805  0.0000          |                  |        
+6        0.0486   0.0087   96.297  0.0000          |                  |        
+7        0.0672   0.0471   97.244  0.0000          |                  |        
+8        0.0121  -0.0807   97.274  0.0000          |                  |        
+
+. capture noisily regress y1 y2
+
+      Source |       SS           df       MS      Number of obs   =       200
+-------------+----------------------------------   F(1, 198)       =     95.01
+       Model |  106.385553         1  106.385553   Prob > F        =    0.0000
+    Residual |  221.715931       198  1.11977743   R-squared       =    0.3242
+-------------+----------------------------------   Adj R-squared   =    0.3208
+       Total |  328.101485       199  1.64875118   Root MSE        =    1.0582
+
+------------------------------------------------------------------------------
+          y1 | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+          y2 |   .4631045    .047512     9.75   0.000       .36941     .556799
+       _cons |  -.0368479   .0748329    -0.49   0.623    -.1844197     .110724
+------------------------------------------------------------------------------
+
+. capture noisily estat bgodfrey, lags(2)
+
+Breusch–Godfrey LM test for autocorrelation
+---------------------------------------------------------------------------
+    lags(p)  |          chi2               df                 Prob > chi2
+-------------+-------------------------------------------------------------
+       2     |         49.441               2                   0.0000
+---------------------------------------------------------------------------
+                        H0: no serial correlation
+
+. capture noisily estat archlm, lags(2)
+LM test for autoregressive conditional heteroskedasticity (ARCH)
+---------------------------------------------------------------------------
+    lags(p)  |          chi2               df                 Prob > chi2
+-------------+-------------------------------------------------------------
+       2     |         19.471               2                   0.0001
+---------------------------------------------------------------------------
+         H0: no ARCH effects      vs.  H1: ARCH(p) disturbance
+
+. capture noisily estat dwatson
+
+Durbin–Watson d-statistic(  2,   200) =  1.026868
+
+. capture noisily newey y1 y2, lag(4)
+
+Regression with Newey–West standard errors      Number of obs     =        200
+Maximum lag = 4                                 F(  1,       198) =      86.95
+                                                Prob > F          =     0.0000
+
+------------------------------------------------------------------------------
+             |             Newey–West
+          y1 | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+          y2 |   .4631045   .0496649     9.32   0.000     .3651645    .5610445
+       _cons |  -.0368479   .1052493    -0.35   0.727    -.2444013    .1707056
+------------------------------------------------------------------------------
+
+. capture noisily prais y1 y2
+
+Iteration 0:   rho = 0.0000
+Iteration 1:   rho = 0.4862
+Iteration 2:   rho = 0.4867
+Iteration 3:   rho = 0.4867
+
+Prais–Winsten AR(1) regression with iterated estimates
+
+      Source |       SS           df       MS      Number of obs   =       200
+-------------+----------------------------------   F(1, 198)       =     61.61
+       Model |  52.7549095         1  52.7549095   Prob > F        =    0.0000
+    Residual |   169.54461       198  .856285907   R-squared       =    0.2373
+-------------+----------------------------------   Adj R-squared   =    0.2335
+       Total |  222.299519       199  1.11708301   Root MSE        =    .92536
+
+------------------------------------------------------------------------------
+          y1 | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+          y2 |   .4507751   .0574237     7.85   0.000     .3375345    .5640158
+       _cons |  -.0407632   .1268733    -0.32   0.748    -.2909595    .2094331
+-------------+----------------------------------------------------------------
+         rho |   .4866542
+------------------------------------------------------------------------------
+Durbin–Watson statistic (original)    = 1.026868
+Durbin–Watson statistic (transformed) = 1.897355
+
+. capture noisily arima y1, ar(1) ma(1)
+
+(setting optimization to BHHH)
+Iteration 0:   log likelihood = -293.67399  
+Iteration 1:   log likelihood = -293.35368  
+Iteration 2:   log likelihood = -293.33779  
+Iteration 3:   log likelihood = -293.33682  
+Iteration 4:   log likelihood = -293.33675  
+(switching optimization to BFGS)
+Iteration 5:   log likelihood = -293.33675  
+
+ARIMA regression
+
+Sample: 1970q1 thru 2019q4                      Number of obs     =        200
+                                                Wald chi2(2)      =      81.29
+Log likelihood = -293.3367                      Prob > chi2       =     0.0000
+
+------------------------------------------------------------------------------
+             |                 OPG
+          y1 | Coefficient  std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+y1           |
+       _cons |  -.0558634     .17558    -0.32   0.750    -.3999939    .2882671
+-------------+----------------------------------------------------------------
+ARMA         |
+          ar |
+         L1. |   .5631502   .1186844     4.74   0.000      .330533    .7957673
+             |
+          ma |
+         L1. |    .017318   .1447716     0.12   0.905    -.2664292    .3010652
+-------------+----------------------------------------------------------------
+      /sigma |   1.047836   .0487109    21.51   0.000     .9523645    1.143308
+------------------------------------------------------------------------------
+Note: The test of the variance against zero is one sided, and the two-sided
+      confidence interval is truncated at zero.
+
+. capture noisily arch y1, arch(1) garch(1)
+
+(setting optimization to BHHH)
+Iteration 0:   log likelihood = -331.73748  
+Iteration 1:   log likelihood =  -330.3458  
+Iteration 2:   log likelihood = -330.25822  
+Iteration 3:   log likelihood = -330.25493  
+Iteration 4:   log likelihood = -330.25423  
+(switching optimization to BFGS)
+Iteration 5:   log likelihood = -330.25409  
+Iteration 6:   log likelihood = -330.25405  
+Iteration 7:   log likelihood = -330.25405  
+
+ARCH family regression
+
+Sample: 1970q1 thru 2019q4                      Number of obs     =        200
+                                                Wald chi2(.)      =          .
+Log likelihood = -330.254                       Prob > chi2       =          .
+
+------------------------------------------------------------------------------
+             |                 OPG
+          y1 | Coefficient  std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+y1           |
+       _cons |  -.0415101   .0923518    -0.45   0.653    -.2225163    .1394961
+-------------+----------------------------------------------------------------
+ARCH         |
+        arch |
+         L1. |   .1799743   .1443351     1.25   0.212    -.1029174     .462866
+             |
+       garch |
+         L1. |  -.3465425   .4585307    -0.76   0.450    -1.245246    .5521612
+             |
+       _cons |   1.894298   .8108725     2.34   0.019      .305017    3.483579
+------------------------------------------------------------------------------
+
+. capture noisily varsoc y1 y2
+
+Lag-order selection criteria
+
+   Sample: 1971q1 thru 2019q4                              Number of obs = 196
+  +---------------------------------------------------------------------------+
+  | Lag |    LL      LR      df    p     FPE       AIC      HQIC      SBIC    |
+  |-----+---------------------------------------------------------------------|
+  |   0 | -655.886                     2.82179   6.71313   6.72667   6.74658  |
+  |   1 | -544.611  222.55*   4  0.000 .944337*  5.61848*   5.6591*  5.71883* |
+  |   2 | -542.611   3.999    4  0.406 .963829   5.63889    5.7066   5.80614  |
+  |   3 | -542.245  .73157    4  0.947 1.00028   5.67597   5.77077   5.91013  |
+  |   4 | -540.815  2.8611    4  0.581 1.02692   5.70219   5.82407   6.00324  |
+  +---------------------------------------------------------------------------+
+   * optimal lag
+   Endogenous: y1 y2
+    Exogenous: _cons
+
+. capture noisily var y1 y2, lags(1/2)
+
+Vector autoregression
+
+Sample: 1970q3 thru 2019q4                      Number of obs     =        198
+Log likelihood =  -547.8914                     AIC               =   5.635267
+FPE            =   .9603422                     HQIC              =   5.702488
+Det(Sigma_ml)  =   .8680576                     SBIC              =   5.801341
+
+Equation           Parms      RMSE     R-sq      chi2     P>chi2
+----------------------------------------------------------------
+y1                    5     1.05628   0.3414    102.632   0.0000
+y2                    5     1.04758   0.5711    263.692   0.0000
+----------------------------------------------------------------
+
+------------------------------------------------------------------------------
+             | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+y1           |
+          y1 |
+         L1. |   .6478797   .0815431     7.95   0.000     .4880582    .8077012
+         L2. |   -.055142   .0821284    -0.67   0.502    -.2161106    .1058267
+             |
+          y2 |
+         L1. |  -.1260872   .0818549    -1.54   0.123      -.28652    .0343455
+         L2. |    .132424   .0772465     1.71   0.086    -.0189763    .2838243
+             |
+       _cons |  -.0300452   .0741629    -0.41   0.685    -.1754018    .1153114
+-------------+----------------------------------------------------------------
+y2           |
+          y1 |
+         L1. |   .2586137   .0808714     3.20   0.001     .1001086    .4171188
+         L2. |   .0212171   .0814519     0.26   0.794    -.1384257    .1808599
+             |
+          y2 |
+         L1. |   .5432553   .0811807     6.69   0.000      .384144    .7023666
+         L2. |   .0849244   .0766102     1.11   0.268    -.0652288    .2350777
+             |
+       _cons |   .0065622    .073552     0.09   0.929    -.1375972    .1507216
+------------------------------------------------------------------------------
+
+. capture noisily vargranger
+
+   Granger causality Wald tests
+  +------------------------------------------------------------------+
+  |          Equation           Excluded |   chi2     df Prob > chi2 |
+  |--------------------------------------+---------------------------|
+  |                y1                 y2 |  3.2092     2    0.201    |
+  |                y1                ALL |  3.2092     2    0.201    |
+  |--------------------------------------+---------------------------|
+  |                y2                 y1 |  14.266     2    0.001    |
+  |                y2                ALL |  14.266     2    0.001    |
+  +------------------------------------------------------------------+
+
+. capture noisily varlmar
+
+   Lagrange-multiplier test
+  +--------------------------------------+
+  | lag  |      chi2    df   Prob > chi2 |
+  |------+-------------------------------|
+  |   1  |    1.7295     4     0.78536   |
+  |   2  |    0.4371     4     0.97933   |
+  +--------------------------------------+
+   H0: no autocorrelation at lag order
+
+. capture noisily varstable
+
+   Eigenvalue stability condition
+  +----------------------------------------+
+  |        Eigenvalue        |   Modulus   |
+  |--------------------------+-------------|
+  |   .7444644               |   .744464   |
+  |   .2810669 + .09036799i  |   .295237   |
+  |   .2810669 - .09036799i  |   .295237   |
+  |  -.1154633               |   .115463   |
+  +----------------------------------------+
+   All the eigenvalues lie inside the unit circle.
+   VAR satisfies stability condition.
+
+. capture noisily vecrank s1 s2, lags(2)
+
+Johansen tests for cointegration
+Trend: Constant                           Number of obs  = 198
+Sample: 1970q3 thru 2019q4                Number of lags =   2
+--------------------------------------------------------------
+                                                      Critical
+Maximum                                        Trace     value
+   rank  Params           LL  Eigenvalue   statistic        5%
+      0      6    -570.72458           .     45.4190     15.41
+      1      9    -549.26171     0.19491      2.4933*     3.76
+      2      10   -548.01506     0.01251
+--------------------------------------------------------------
+* selected rank
+
+. capture noisily vec s1 s2, lags(2) rank(1)
+
+Vector error-correction model
+
+Sample: 1970q3 thru 2019q4                      Number of obs     =        198
+                                                AIC               =   5.639007
+Log likelihood = -549.2617                      HQIC              =   5.699506
+Det(Sigma_ml)  =  .8801561                      SBIC              =   5.788474
+
+Equation           Parms      RMSE     R-sq      chi2     P>chi2
+----------------------------------------------------------------
+D_s1                  4      1.0527   0.0272   5.414754   0.2473
+D_s2                  4     1.83508   0.0794   16.73925   0.0022
+----------------------------------------------------------------
+
+------------------------------------------------------------------------------
+             | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+D_s1         |
+        _ce1 |
+         L1. |  -.0409402   .0591034    -0.69   0.489    -.1567807    .0749003
+             |
+          s1 |
+         LD. |   .2872563   .1310896     2.19   0.028     .0303254    .5441871
+             |
+          s2 |
+         LD. |  -.1461536   .0759008    -1.93   0.054    -.2949165    .0026093
+             |
+       _cons |  -.0338244   .0749667    -0.45   0.652    -.1807565    .1131077
+-------------+----------------------------------------------------------------
+D_s2         |
+        _ce1 |
+         L1. |      .2862   .1030298     2.78   0.005     .0842654    .4881347
+             |
+          s1 |
+         LD. |   .6479548   .2285172     2.84   0.005     .2000694     1.09584
+             |
+          s2 |
+         LD. |  -.2613117   .1323113    -1.97   0.048    -.5206372   -.0019863
+             |
+       _cons |  -.0048385    .130683    -0.04   0.970    -.2609726    .2512956
+------------------------------------------------------------------------------
+
+Cointegrating equations
+
+Equation           Parms    chi2     P>chi2
+-------------------------------------------
+_ce1                  1   911.2759   0.0000
+-------------------------------------------
+
+Identification:  beta is exactly identified
+
+                 Johansen normalization restriction imposed
+------------------------------------------------------------------------------
+        beta | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+_ce1         |
+          s1 |          1          .        .       .            .           .
+          s2 |    -.93964   .0311269   -30.19   0.000    -1.000648   -.8786323
+       _cons |  -.1010227          .        .       .            .           .
+------------------------------------------------------------------------------
+
+. 
+. *---------------------------------------------------------------- 10. Song sot, sem
+. clear
+
+. set seed 99
+
+. set obs 300
+Number of observations (_N) was 0, now 300.
+
+. generate double x = invnormal(runiform())
+
+. generate byte tr = runiform()>.5
+
+. generate double u = -ln(runiform())/(.1*exp(.5*x - .4*tr))
+
+. generate byte fail = u<15
+
+. replace u = min(u, 15)
+(88 real changes made)
+
+. generate double f = invnormal(runiform())
+
+. forvalues i = 1/4 {
+  2.     generate double m`i' = f + .8*invnormal(runiform())
+  3. }
+
+. stset u, failure(fail)
+
+Survival-time data settings
+
+         Failure event: fail!=0 & fail<.
+Observed time interval: (0, u]
+     Exit on or before: failure
+
+--------------------------------------------------------------------------
+        300  total observations
+          0  exclusions
+--------------------------------------------------------------------------
+        300  observations remaining, representing
+        212  failures in single-record/single-failure data
+  2,569.915  total analysis time at risk and under observation
+                                                At risk from t =         0
+                                     Earliest observed entry t =         0
+                                          Last observed exit t =        15
+
+. capture noisily stsum, by(tr)
+
+        Failure _d: fail
+  Analysis time _t: u
+
+         |               Incidence     Number of   |------ Survival time -----|
+      tr | Time at risk       rate      subjects        25%       50%       75%
+---------+---------------------------------------------------------------------
+       0 |  1,112.61587   .1051576           146    3.16917  6.918856  13.23984
+       1 |  1,457.29962   .0651891           154    4.39071  9.465221         .
+---------+---------------------------------------------------------------------
+   Total |  2,569.91548    .082493           300   3.488025  8.484351         .
+
+. capture noisily sts test tr
+
+        Failure _d: fail
+  Analysis time _t: u
+
+Equality of survivor functions
+Log-rank test
+
+      |  Observed       Expected
+tr    |    events         events
+------+-------------------------
+    0 |       117          92.00
+    1 |        95         120.00
+------+-------------------------
+Total |       212         212.00
+
+                chi2(1) =  12.09
+                Pr>chi2 = 0.0005
+
+. capture noisily stcox x tr
+
+        Failure _d: fail
+  Analysis time _t: u
+
+Iteration 0:   log likelihood = -1105.7417
+Iteration 1:   log likelihood = -1080.1364
+Iteration 2:   log likelihood =  -1080.099
+Refining estimates:
+Iteration 0:   log likelihood =  -1080.099
+
+Cox regression with no ties
+
+No. of subjects =        300                            Number of obs =    300
+No. of failures =        212
+Time at risk    = 2,569.9155
+                                                        LR chi2(2)    =  51.29
+Log likelihood = -1080.099                              Prob > chi2   = 0.0000
+
+------------------------------------------------------------------------------
+          _t | Haz. ratio   Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+           x |   1.508831   .0982029     6.32   0.000     1.328128    1.714121
+          tr |   .6318501   .0876843    -3.31   0.001     .4813817    .8293514
+------------------------------------------------------------------------------
+
+. capture noisily stcox x tr, nohr efron
+
+        Failure _d: fail
+  Analysis time _t: u
+
+Iteration 0:   log likelihood = -1105.7417
+Iteration 1:   log likelihood = -1080.1364
+Iteration 2:   log likelihood =  -1080.099
+Refining estimates:
+Iteration 0:   log likelihood =  -1080.099
+
+Cox regression with no ties
+
+No. of subjects =        300                            Number of obs =    300
+No. of failures =        212
+Time at risk    = 2,569.9155
+                                                        LR chi2(2)    =  51.29
+Log likelihood = -1080.099                              Prob > chi2   = 0.0000
+
+------------------------------------------------------------------------------
+          _t | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+           x |   .4113355   .0650854     6.32   0.000     .2837704    .5389005
+          tr |  -.4591031   .1387739    -3.31   0.001    -.7310948   -.1871113
+------------------------------------------------------------------------------
+
+. capture noisily streg x tr, distribution(weibull)
+
+        Failure _d: fail
+  Analysis time _t: u
+
+Fitting constant-only model:
+Iteration 0:   log likelihood = -450.66939
+Iteration 1:   log likelihood = -450.66265
+Iteration 2:   log likelihood = -450.66265
+
+Fitting full model:
+Iteration 0:   log likelihood = -450.66265  
+Iteration 1:   log likelihood = -426.83653  
+Iteration 2:   log likelihood =  -425.0159  
+Iteration 3:   log likelihood = -425.01076  
+Iteration 4:   log likelihood = -425.01076  
+
+Weibull PH regression
+
+No. of subjects =        300                            Number of obs =    300
+No. of failures =        212
+Time at risk    = 2,569.9155
+                                                        LR chi2(2)    =  51.30
+Log likelihood = -425.01076                             Prob > chi2   = 0.0000
+
+------------------------------------------------------------------------------
+          _t | Haz. ratio   Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+           x |   1.504929   .0973884     6.32   0.000     1.325661    1.708441
+          tr |   .6329498   .0877672    -3.30   0.001     .4823236    .8306155
+       _cons |   .0861871   .0149906   -14.09   0.000     .0612904    .1211971
+-------------+----------------------------------------------------------------
+       /ln_p |   .0577133   .0597604     0.97   0.334    -.0594149    .1748415
+-------------+----------------------------------------------------------------
+           p |   1.059411   .0633108                      .9423157    1.191057
+         1/p |   .9439205   .0564091                      .8395901    1.061215
+------------------------------------------------------------------------------
+Note: _cons estimates baseline hazard.
+
+. capture noisily sem (F -> m1 m2 m3 m4)
+
+Endogenous variables
+  Measurement: m1 m2 m3 m4
+
+Exogenous variables
+  Latent: F
+
+Fitting target model:
+Iteration 0:   log likelihood = -1697.5511  
+Iteration 1:   log likelihood =  -1697.551  
+
+Structural equation model                                  Number of obs = 300
+Estimation method: ml
+
+Log likelihood = -1697.551
+
+ ( 1)  [m1]F = 1
+------------------------------------------------------------------------------
+             |                 OIM
+             | Coefficient  std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+Measurement  |
+  m1         |
+           F |          1  (constrained)
+       _cons |   .0239222    .074883     0.32   0.749    -.1228458    .1706902
+  -----------+----------------------------------------------------------------
+  m2         |
+           F |   1.041834   .0700554    14.87   0.000     .9045279     1.17914
+       _cons |  -.0038816   .0755401    -0.05   0.959    -.1519375    .1441742
+  -----------+----------------------------------------------------------------
+  m3         |
+           F |    .996664   .0681906    14.62   0.000     .8630129    1.130315
+       _cons |   .0432029   .0732648     0.59   0.555    -.1003935    .1867994
+  -----------+----------------------------------------------------------------
+  m4         |
+           F |   .9225572   .0668683    13.80   0.000     .7914977    1.053617
+       _cons |   .0516333   .0717697     0.72   0.472    -.0890327    .1922993
+-------------+----------------------------------------------------------------
+    var(e.m1)|   .6127087   .0670309                      .4944608     .759235
+    var(e.m2)|   .5510038   .0648615                       .437477    .6939911
+    var(e.m3)|   .5479139   .0622995                       .438458     .684694
+    var(e.m4)|   .6349748   .0653585                      .5189693    .7769112
+       var(F)|   1.069531   .1354764                      .8343968    1.370927
+------------------------------------------------------------------------------
+LR test of model vs. saturated: chi2(2) = 0.16            Prob > chi2 = 0.9238
+
+. capture noisily estat gof, stats(all)
+
+----------------------------------------------------------------------------
+Fit statistic        |      Value   Description
+---------------------+------------------------------------------------------
+Likelihood ratio     |
+          chi2_ms(2) |      0.159   model vs. saturated
+            p > chi2 |      0.924
+          chi2_bs(6) |    601.316   baseline vs. saturated
+            p > chi2 |      0.000
+---------------------+------------------------------------------------------
+Population error     |
+               RMSEA |      0.000   Root mean squared error of approximation
+ 90% CI, lower bound |      0.000
+         upper bound |      0.038
+              pclose |      0.963   Probability RMSEA <= 0.05
+---------------------+------------------------------------------------------
+Information criteria |
+                 AIC |   3419.102   Akaike's information criterion
+                 BIC |   3463.547   Bayesian information criterion
+---------------------+------------------------------------------------------
+Baseline comparison  |
+                 CFI |      1.000   Comparative fit index
+                 TLI |      1.009   Tucker–Lewis index
+---------------------+------------------------------------------------------
+Size of residuals    |
+                SRMR |      0.003   Standardized root mean squared residual
+                  CD |      0.878   Coefficient of determination
+----------------------------------------------------------------------------
+
+. 
+. *---------------------------------------------------------------- 11. Du lieu, ham
+. clear
+
+. set seed 7
+
+. set obs 12
+Number of observations (_N) was 0, now 12.
+
+. generate g = ceil(_n/4)
+
+. bysort g: generate j = _n
+
+. generate double v = round(runiform(), .001)
+
+. egen double mg = mean(v), by(g)
+
+. egen double sg = sd(v), by(g)
+
+. egen r = rank(v)
+
+. xtile q = v, nquantiles(3)
+
+. capture noisily list, sepby(g)
+
+     +--------------------------------------------+
+     | g   j      v       mg          sg    r   q |
+     |--------------------------------------------|
+  1. | 1   1   .754     .678   .38285506    7   2 |
+  2. | 1   2   .949     .678   .38285506   12   3 |
+  3. | 1   3   .117     .678   .38285506    2   1 |
+  4. | 1   4   .892     .678   .38285506   10   3 |
+     |--------------------------------------------|
+  5. | 2   1   .141    .4825   .44623275    3   1 |
+  6. | 2   2   .055    .4825   .44623275    1   1 |
+  7. | 2   3   .833    .4825   .44623275    9   3 |
+  8. | 2   4   .901    .4825   .44623275   11   3 |
+     |--------------------------------------------|
+  9. | 3   1   .257   .58175   .22700422    4   1 |
+ 10. | 3   2   .718   .58175   .22700422    6   2 |
+ 11. | 3   3   .756   .58175   .22700422    8   2 |
+ 12. | 3   4   .596   .58175   .22700422    5   2 |
+     +--------------------------------------------+
+
+. preserve
+
+. collapse (mean) mv=v (sd) sv=v (count) n=v (p50) med=v, by(g)
+
+. capture noisily list
+
+     +-----------------------------------+
+     | g       mv          sv   n    med |
+     |-----------------------------------|
+  1. | 1     .678   .38285506   4   .823 |
+  2. | 2    .4825   .44623275   4   .487 |
+  3. | 3   .58175   .22700422   4   .657 |
+     +-----------------------------------+
+
+. restore
+
+. keep g j v
+
+. reshape wide v, i(g) j(j)
+(j = 1 2 3 4)
+
+Data                               Long   ->   Wide
+-----------------------------------------------------------------------------
+Number of observations               12   ->   3           
+Number of variables                   3   ->   5           
+j variable (4 values)                 j   ->   (dropped)
+xij variables:
+                                      v   ->   v1 v2 ... v4
+-----------------------------------------------------------------------------
+
+. capture noisily list
+
+     +-------------------------------+
+     | g     v1     v2     v3     v4 |
+     |-------------------------------|
+  1. | 1   .754   .949   .117   .892 |
+  2. | 2   .141   .055   .833   .901 |
+  3. | 3   .257   .718   .756   .596 |
+     +-------------------------------+
+
+. display %12.8f runiform() %12.8f rnormal() %12.8f rgamma(2,1) %6.0f rpoisson(4)
+  0.39744545  0.78552701  2.75887685     5
+
+. display %td date("22/12/2026","DMY") "  " mdy(12,22,2026) "  " dow(mdy(12,22,2026))
+22dec2026  24462  2
+
+. display invttail(20,.025) "  " chi2tail(3,7.8) "  " Ftail(2,30,4) "  " normal(1.96)
+2.0859634  .0503311  .02884462  .9750021
+
+. matrix A = (4,1\1,3)
+
+. matrix B = invsym(A)
+
+. matrix list B
+
+symmetric B[2,2]
+            r1          r2
+c1   .27272727
+c2  -.09090909   .36363636
+
+. matrix symeigen X L = A
+
+. matrix list L
+
+L[1,2]
+          e1        e2
+r1  4.618034  2.381966
+
+. mata: invsym((4,1\1,3))*(1\2)
+                 1
+    +---------------+
+  1 |  .0909090909  |
+  2 |  .6363636364  |
+    +---------------+
+
+. 
+. clear
+
+. set obs 5
+Number of observations (_N) was 0, now 5.
+
+. generate double c = 1
+
+. replace c = .5*c[_n-1] + 1 in 2/l
+(4 real changes made)
+
+. capture noisily list
+
+     +--------+
+     |      c |
+     |--------|
+  1. |      1 |
+  2. |    1.5 |
+  3. |   1.75 |
+  4. |  1.875 |
+  5. | 1.9375 |
+     +--------+
+
+. 
+. *---------------------------------------------------------------- 12. Ket thuc
+. display "HET. Package khong cai duoc: $thieu"
+HET. Package khong cai duoc: 
+
+. display "Log nam o: " c(pwd)
+Log nam o: <folder>/
+
+. log close
+      name:  <unnamed>
+       log:  <folder>/doi_chieu_econstat.log
+  log type:  text
+ closed on:  22 Dec 2026, 18:03:44
+------------------------------------------------------------------------------------------------------------------------

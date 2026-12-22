@@ -1,0 +1,25 @@
+# commands whose output is known to differ from Stata 17 | why
+glm price mpg weight, family(gamma) link(log)|Stata takes the standard errors one iteration before full convergence (0.1%)
+nl (price = {b0} + {b1}*exp({b2=-.1}*mpg))|stopping rule, 6th digit
+rreg price mpg weight|same weights and coefficients; standard errors 0.3% smaller here
+truncreg price mpg weight, ll(4000)|stopping rule, 5th digit
+ologit rep78 mpg weight|stopping rule, 5th digit
+oprobit rep78 mpg weight|stopping rule, 7th digit
+mlogit rep78 mpg if rep78>=3, baseoutcome(3)|stopping rule, 7th digit
+nbreg trunk mpg weight|alpha is at its boundary (0): lnalpha is arbitrary in both programs
+xtpoisson k x, re|stopping rule, 6th digit
+ppmlhdfe k x, absorb(id t) vce(cluster id)|only the count of sub-iterations
+mixed y x d || id: x, covariance(unstructured) reml|the variance of x is at its boundary (0): its standard error is not defined well
+boottest d, reps(999) seed(1) nograph|the boottest installed on that computer needs a newer Stata and did not run
+bacondecomp y d, ddetail|the package keeps its numbers in float: 8th digit
+did_imputation y id t ei, autosample|header only
+bootstrap b=_b[x], reps(50) seed(1) nodots: regress y x|bootstrap draws differ
+arima y1, ar(1) ma(1)|stopping rule, 4th digit
+arch y1, arch(1) garch(1)|stopping rule, 5th digit
+streg x tr, distribution(weibull)|header only
+display %12.8f runiform() %12.8f rnormal() %12.8f rgamma(2,1) %6.0f rpoisson(4)|only runiform() repeats Stata's draws
+anova price rep78 foreign|display width of the sums of squares only
+tobit price mpg weight, ll(4000)|display width of one number only
+boxcox price mpg weight, model(lhsonly)|standard error of theta, 0.02%
+mixed y x d || id:|stopping rule, 6th digit
+sem (F -> m1 m2 m3 m4)|stopping rule, 6th digit

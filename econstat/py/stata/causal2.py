@@ -420,6 +420,11 @@ def cmd_csdid(ip, cmd, rest, by):
     tv = d.resolve(p.opts.get('time'))
     gv = d.resolve(p.opts.get('gvar'))
     notyet = p.opts.has('notyet')
+    meth = (p.opts.get('method') or 'dripw').lower()
+    if meth not in ('drimp', 'dripw', 'reg', 'stdipw', 'ipw'):
+        raise StataError(f'method({meth}) not allowed', 198)
+    if len(split_top(p.body)) > 1:
+        raise StataError('csdid with covariates is not supported in EconStat', 198)
     base = ip.mark(p)
     for v in (yv, iv, tv, gv):
         base &= ~np.isnan(d.cols[v])
@@ -482,7 +487,9 @@ def cmd_csdid(ip, cmd, rest, by):
     ip.txt('\nDifference-in-difference with Multiple Time Periods\n\n')
     ip.txt(f'{"Number of obs":>70} = ')
     ip.res(f'{comma_int(int(base.sum()))}\n')
-    ip.txt('Outcome model  : regression adjustment\nTreatment model: inverse probability\n')
+    om, tm = {'reg': ('regression adjustment', 'none'), 'dripw': ('least squares', 'inverse probability'), 'drimp': ('weighted least squares', 'inverse probability tilting'),
+              'stdipw': ('none', 'inverse probability'), 'ipw': ('none', 'inverse probability')}[meth]       # identical numbers without covariates
+    ip.txt(f'Outcome model  : {om}\nTreatment model: {tm}\n')
     _cs_table(ip, names, b, V, groups=True)
     ip.txt(f'Control: {"Not yet Treated" if notyet else "Never Treated"}\n\n'
            "See Callaway and Sant'Anna (2021) for details\n")
@@ -506,7 +513,7 @@ def _cs_table(ip, names, b, V, groups=False, title=None):
         z = bb / s if s > 0 else np.nan
         pv = 2 * sps.norm.sf(abs(z))
         ip.txt(f'{abbrev(label, 12):>12} |')
-        ip.res(f'{g_fmt(bb, 9):>11}{g_fmt(s, 9):>11}{z:9.2f}{pv:8.3f}{g_fmt(bb - 1.96 * s, 9):>13}{g_fmt(bb + 1.96 * s, 9):>12}\n')
+        ip.res(f'{g_fmt(bb, 9):>11}{g_fmt(s, 9):>11}{z:9.2f}{pv:8.3f}{g_fmt(bb - 1.959963984540054 * s, 9):>13}{g_fmt(bb + 1.959963984540054 * s, 9):>12}\n')
     ip.txt('-' * 78 + '\n')
 
 

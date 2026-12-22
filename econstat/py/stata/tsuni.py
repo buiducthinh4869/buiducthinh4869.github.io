@@ -374,6 +374,69 @@ def _g3(x):
     return s
 
 
+@command('dfgls')
+def cmd_dfgls(ip, cmd, rest, by):
+    """DF-GLS test (Elliott, Rothenberg and Stock 1996): critical values of ERS (1%) and Cheung and Lai (5%, 10%)."""
+    p = parse_command(rest)
+    d = ip.data
+    toks = split_top(p.body)
+    if len(toks) != 1:
+        raise StataError('too many variables specified' if len(toks) > 1 else 'varlist required', 103 if toks else 100)
+    notrend = p.opts.has('notrend', 5)
+    mask, _ = ts_sample(ip, p, toks[0])
+    y, yname = series(ip, toks[0])
+    mask &= ~np.isnan(y)
+    if n_gaps(ip, mask):
+        raise StataError('sample may not contain gaps', 498)
+    i = np.flatnonzero(mask)
+    i = i[np.argsort(d.cols[d.ts['time']][i], kind='stable')]
+    x = y[i]
+    T = len(x)
+    ml = p.opts.get('maxlag', 1)
+    ml = int(float(ml)) if ml not in (None, '') else int(12 * ((T + 1) / 100) ** 0.25)
+    n = T - ml - 1
+    if ml < 0 or n - ml - 1 < 2:
+        raise StataError('maxlag() too large for the sample', 198)
+    a = 1 - (7 if notrend else 13.5) / T
+    Z = np.ones((T, 1)) if notrend else np.column_stack([np.ones(T), np.arange(1, T + 1)])
+    q = lambda v: np.concatenate([v[:1], v[1:] - a * v[:-1]])
+    u = x - Z @ np.linalg.lstsq(q(Z), q(x), rcond=None)[0]
+    du = np.diff(u)
+    Y, D = du[ml:], [u[ml:-1]] + [du[ml - j:-j] for j in range(1, ml + 1)]
+    rows = []
+    for k in range(ml, -1, -1):
+        r = ols(Y, np.column_stack(D[:k + 1]))
+        s2 = float(np.sum(r['resid'] ** 2)) / n
+        tau = r['b'][0] ** 2 * float(D[0] @ D[0]) / s2
+        rows.append((k, r['b'][0] / r['se'][0], s2, math.log(s2) + (k + 1) * math.log(n) / n, math.log(s2) + 2 * (tau + k) / n, r['b'][-1] / r['se'][-1]))
+    grid = [50, 100, 200]
+    c1 = [-2.62, -2.60, -2.58, -2.58] if notrend else [-3.77, -3.58, -3.46, -3.48]
+    v1 = float(np.interp(T, grid, c1[:3])) if T <= 200 else c1[2] + (1 - 200 / T) * (c1[3] - c1[2])
+    P = ((-1.948, -17.839, 104.086, 0.802, 5.558), (-1.624, -19.888, 155.231, 0.709, 4.480)) if notrend else ((-2.838, -20.328, 124.191, 1.267, 10.530), (-2.550, -20.166, 155.215, 1.133, 9.808))
+    cv = lambda c, k: c[0] + c[1] / n + c[2] / n ** 2 + c[3] * k / n + c[4] * (k / n) ** 2
+    ip.txt(f'\n{"DF-GLS test for unit root":<43}Number of obs = ')
+    ip.res(f'{comma_int(n):>3}\n')
+    ip.txt(f'Variable: {yname}\n{"Lag selection: " + ("User specified" if p.opts.has("maxlag", 1) else "Schwert criterion"):<43}Maximum lag   = ')
+    ip.res(f'{ml:>3}\n')
+    ip.txt(f'\n{"":<29}-------- Critical value ---------\n [lags]      DF-GLS {"mu " if notrend else "tau"}           1%           5%          10%\n' + '-' * 62 + '\n')
+    for k, t, *_r in (r for r in rows if r[0] or not ml):
+        ip.res(f'{k:>7}{t:>16.3f}{v1:>13.3f}{cv(P[0], k):>13.3f}{cv(P[1], k):>13.3f}\n')
+    ip.txt('-' * 62 + '\n')
+    opt = next((r for r in rows if r[0] > 0 and abs(r[5]) > sps.norm.ppf(0.95)), None)
+    if ml == 0:
+        return
+    if opt is None:
+        ip.txt('Opt lag (Ng–Perron seq t) = 0, use option maxlag(0)\n')
+    else:
+        ip.txt(f'Opt lag (Ng–Perron seq t) = {opt[0]} with RMSE = {g_fmt(math.sqrt(opt[2]), 9).strip()}\n')
+    for lab, j in (('SIC ', 3), ('MAIC', 4)):
+        b = min((r for r in rows if r[0] > 0), key=lambda r: r[j])
+        ip.txt(f'Min {lab} = {g_fmt(b[j], 9):>9} at lag {b[0]:>2} with RMSE = {g_fmt(math.sqrt(b[2]), 9).strip()}\n')
+    from .expr import Matrix
+    ip.set_r(scalars={'N': n, 'maxlag': ml, 'optlag': opt[0] if opt else 0, 'sclag': min((r for r in rows if r[0] > 0), key=lambda r: r[3])[0], 'maiclag': min((r for r in rows if r[0] > 0), key=lambda r: r[4])[0]},
+             matrices={'results': Matrix(np.array([[r[0], r[4], r[3], math.sqrt(r[2]), r[1]] for r in rows]), None, ['k', 'MAIC', 'SIC', 'RMSE', 'DFGLS'])})
+
+
 @command('kpss')
 def cmd_kpss(ip, cmd, rest, by):
     p = parse_command(rest)

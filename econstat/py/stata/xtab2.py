@@ -488,8 +488,8 @@ def cmd_xtabond2(ip, cmd, rest, by):
     if small:
         DFr = (NObs - DFm if onestepnonrobust else NGroups) - (1 if consopt else 0)
     if DFm:
-        Vi, _ = invsym(V[np.ix_(sl, sl)])
-        q = float(b[sl] @ Vi @ b[sl])
+        Vi, _ = invsym(V)                  # as in xtabond2: the statistic covers every coefficient, the constant included,
+        q = float(b @ Vi @ b)              # while the degrees of freedom leave the constant out
         if small:
             F = q / DFm
             Fp = float(sps.f.sf(F, DFm, DFr))

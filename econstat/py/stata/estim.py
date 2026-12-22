@@ -336,7 +336,7 @@ def make_ols_est(ip, f, cmdname, p, title='Linear regression'):
     est = {'names': f.names, 'b': f.b, 'V': f.V, 'colinfo': f.info, 'df_r': df_rt, 'depvar': f.depvar,
            'sample': f.mask, 'cmd': cmdname, 'stat': 't', 'vce': f.vce, 'fit': f,
            'scalars': {'N': N, 'df_m': df_m, 'df_r': df_rt, 'F': F, 'r2': r2, 'r2_a': r2a, 'rmse': rmse,
-                       'rss': f.rss, 'mss': f.mss, 'rank': k, 'll': _ols_ll(f)},
+                       'rss': f.rss, 'mss': f.mss, 'rank': k, 'll': _ols_ll(f), 'll_0': _ols_ll(f, f.rss + f.mss)},
            'macros': {'cmd': cmdname, 'depvar': f.depvar, 'vce': f.vce if f.vce != 'ols' else 'ols',
                       'title': title, 'clustvar': getattr(f, 'clustvar', '') or '',
                       'vcetype': VCETYPE.get(f.vce, '')}}
@@ -369,11 +369,12 @@ def make_ols_est(ip, f, cmdname, p, title='Linear regression'):
     return est
 
 
-def _ols_ll(f):
+def _ols_ll(f, rss=None):
     n = f.N
-    if f.rss <= 0:
+    rss = f.rss if rss is None else rss
+    if not rss > 0:
         return np.nan
-    return -0.5 * n * (math.log(2 * math.pi) + math.log(f.rss / n) + 1)
+    return -0.5 * n * (math.log(2 * math.pi) + math.log(rss / n) + 1)
 
 
 def _anova_header(ip, f, F, pF, r2, r2a, rmse):
@@ -789,7 +790,7 @@ def _xtreg_re(ip, d, y, yv, cols, mask, vce, clv, ivar):
     K = len(active)
     Gc = None
     if vce == 'ols':
-        V_act = sig_e2 * XtXi
+        V_act = float(es @ es) / (n - K) * XtXi      # Stata uses the residual variance of the transformed regression
     else:
         cgid, cname = cluster_ids(d, clv, mask)
         Gc = int(cgid.max()) + 1
@@ -1107,12 +1108,45 @@ def cmd_ivregress(ip, cmd, rest, by):
     if not small:
         est['scalars']['df_r'] = np.nan
 
+    def first_stage(ip_):
+        ip_.txt('\nFirst-stage regressions\n-----------------------\n')
+        N1 = [iv.i1[j] for j in iv.a1]
+        zi = [Col(name=nm, values=None, term=-1, group='', level='', kind='cont', vars=[]) for nm in iv.names_z]
+        o = [len(zi) + j for j, c in enumerate(N1) if c.kind != 'cons'] + list(range(len(zi))) + [len(zi) + j for j, c in enumerate(N1) if c.kind == 'cons']
+        inf = zi + N1
+        P = np.linalg.pinv(Zf.T @ Zf)
+        kz = Zf.shape[1]
+        cons = any(c.kind == 'cons' for c in N1)
+        for q, j in enumerate(iv.a2):
+            y2 = iv.Y2[:, q]
+            g = P @ (Zf.T @ y2)
+            u = y2 - Zf @ g
+            if iv.vce == 'ols':
+                Vg, d2 = P * (u @ u) / (n - kz), n - kz
+            else:
+                Vg = sandwich(Zf, Zf * u[:, None], P, iv.cluster) * (n / (n - kz) if iv.cluster is None else G / (G - 1) * (n - 1) / (n - kz))
+                d2 = n - kz if iv.cluster is None else G - 1
+            Fs, d1, pf = wald_test(g, Vg, [i for i, c in enumerate(inf) if c.kind != 'cons'], d2)
+            t2 = float(np.sum((y2 - (y2.mean() if cons else 0)) ** 2))
+            rr = 1 - float(u @ u) / t2
+            ip_.txt('\n')
+            for a_, v_ in (('Number of obs', comma_int(n)), (f'F({d1}, {d2})', f'{Fs:.2f}'), ('Prob > F', f'{pf:.4f}'), ('R-squared', f'{rr:.4f}'),
+                           ('Adj R-squared', f'{1 - (1 - rr) * (n - cons) / (n - kz):.4f}'), ('Root MSE', f'{math.sqrt(u @ u / (n - kz)):.4f}')):
+                ip_.txt(f'{"":<56}{a_:<13} = ')
+                ip_.res(f'{v_:>6}\n')
+            ip_.txt('\n')
+            fe_ = {'names': [inf[i].name for i in o], 'b': g[o], 'V': Vg[np.ix_(o, o)], 'colinfo': [inf[i] for i in o], 'df_r': d2, 'depvar': iv.names_y2[j]}
+            coef_table(ip_, fe_, 't', robust='Robust' if iv.vce != 'ols' else None)
+        ip_.txt('\n')
+
     def replay(ip_):
+        if p.opts.has('first'):
+            first_stage(ip_)
         ip_.txt('\n')
         right = [('Number of obs', comma_int(n)),
                  (f'Wald chi2({dfm})' if not small else f'F({dfm}, {dft})', f'{stat:.2f}'),
                  ('Prob > chi2' if not small else 'Prob > F', f'{pv:.4f}'),
-                 ('R-squared', f'{r2:.4f}' if r2 > 0 else '.'), ('Root MSE', g_fmt(rmse, 9))]
+                 ('R-squared', f'{r2:.4f}' if r2 > 0 else '.'), ('Root MSE', g_fmt(rmse, 6))]
         right_lines(ip_, [f'Instrumental variables {method.upper()} regression'], right)
         ip_.txt('\n')
         if G:
@@ -1804,7 +1838,7 @@ def cmd_hausman(ip, cmd, rest, by):
     diff = b1 - b2
     chi2 = float(diff @ np.linalg.pinv(Vd) @ diff)
     df = np.linalg.matrix_rank(Vd)
-    pv = sps.chi2.sf(chi2, df)
+    pv = sps.chi2.sf(chi2, df) if chi2 >= 0 else np.nan
     ip.txt(f'\n{"---- Coefficients ----":>35}\n')
     ip.txt(f'{"":>12} |{"(b)":>11}{"(B)":>13}{"(b-B)":>16}{"sqrt(diag(V_b-V_B))":>22}\n')
     ip.txt(f'{"":>12} |{names[0][:10]:>11}{names[1][:10]:>13}{"Difference":>16}{"Std. err.":>17}\n')
@@ -1820,10 +1854,13 @@ def cmd_hausman(ip, cmd, rest, by):
     ip.txt(f"    chi2({df}) = (b-B)'[(V_b-V_B)^(-1)](b-B)\n")
     ip.txt('            = ')
     ip.res(f'{chi2:8.2f}\n')
-    ip.txt('Prob > chi2 = ')
-    ip.res(f'{pv:8.4f}\n')
-    if np.any(np.linalg.eigvalsh((Vd + Vd.T) / 2) < -1e-12):
-        ip.txt('(V_b-V_B is not positive definite)\n')
+    if chi2 < 0:
+        ip.txt('\nWarning: chi2 < 0 ==> model fitted on these data\n         fails to meet the asymptotic assumptions\n         of the Hausman test; see suest for a\n         generalized test.\n')
+    else:
+        ip.txt('Prob > chi2 = ')
+        ip.res(f'{pv:8.4f}\n')
+        if np.any(np.linalg.eigvalsh((Vd + Vd.T) / 2) < -1e-12):
+            ip.txt('(V_b-V_B is not positive definite)\n')
     ip.set_r(scalars={'chi2': chi2, 'df': df, 'p': pv})
 
 
@@ -1861,7 +1898,7 @@ def cmd_estat(ip, cmd, rest, by):
         ip.txt('       Model |          N   ll(null)  ll(model)      df        AIC        BIC\n')
         ip.txt('-------------+---------------------------------------------------------------\n')
         ip.txt(f'{".":>12} |')
-        ip.res(f'{comma_int(n):>11}{"."[:]:>11}{g_fmt(ll, 9):>11}{k:>8}{g_fmt(-2 * ll + 2 * k, 9):>11}{g_fmt(-2 * ll + k * math.log(n), 9):>11}\n')
+        ip.res(f'{comma_int(n):>11}{g_fmt(est['scalars'].get('ll_0', np.nan), 9):>11}{g_fmt(ll, 9):>11}{k:>8}{g_fmt(-2 * ll + 2 * k, 9):>11}{g_fmt(-2 * ll + k * math.log(n), 9):>11}\n')
         ip.txt('-----------------------------------------------------------------------------\n')
         return
     if sub.startswith('sum'):

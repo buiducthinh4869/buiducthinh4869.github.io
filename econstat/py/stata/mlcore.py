@@ -331,7 +331,7 @@ def ml_estimate(ip, p, cmd, title, depvars, eqs, auxs, make_ll, resp, default, s
                 if f is None:
                     raw.append((lb, v, s, sz, None, None))
                 else:
-                    lo, hi = sorted((f(v - zc * s), f(v + zc * s)))
+                    lo, hi = sorted((f(v - zc * s), f(v + zc * s))) if sz != 'sym' else (f(v) - zc * abs(fp(v)) * s, f(v) + zc * abs(fp(v)) * s)
                     tr.append((lb, f(v), abs(fp(v)) * s, sz, lo, hi))
         for g in (raw, tr):
             if g:
@@ -349,7 +349,7 @@ def ml_estimate(ip, p, cmd, title, depvars, eqs, auxs, make_ll, resp, default, s
         if not p.opts.has('noheader'):
             right = [('Number of obs', comma_int(N))] + (header(ctx) if header else []) + [
                 (lab, f'{chi2:.2f}' if chi2 == chi2 else '.'), ('Prob > chi2', f'{pv:.4f}' if pv == pv else '.')]
-            if null.startswith('LR'):
+            if null.startswith('LR') and cmd not in ('cloglog', 'intreg'):
                 right.append(('Pseudo R2', f'{r2p:.4f}' if r2p == r2p else '.'))
             left = [title] + ([sub] if sub else [])
             left += [''] * (len(right) - len(left) - 1) + [f'{word} = {g_fmt(ll, 10)}']

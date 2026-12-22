@@ -132,6 +132,7 @@ class Absorber:
         """Absorbed degrees of freedom (constant included) and the rows of the dof table."""
         self.rows = []
         first = None
+        self.full = 0                      # parameters absorbed when nested effects are counted too
         dfa = 0
         clus = getattr(cluster, 'ids', [cluster]) if cluster is not None else []
         for k, ((lab, f, c, icpt, _), g) in enumerate(zip(self.terms, self.ids)):
@@ -140,17 +141,21 @@ class Absorber:
             if icpt:
                 if nested:
                     red = L
+                    first = k if first is None else first
                 elif first is None:
                     red, first = 0, k
                 else:
                     red = max(_components(self.ids[j], g) for j in range(k) if self.terms[j][3])
+                self.full += L if nested else L - red
                 self.rows.append((lab.split('#c.')[0].rstrip('#') if c else lab, L, red, L - red, nested))
                 dfa += L - red
             for v in c:
                 red = L if nested else 0
                 self.rows.append(('#'.join(f) + '#c.' + v, L, red, L - red, nested))
+                self.full += L
                 dfa += L - red
-        self.c0 = 0 if first is not None else 1
+        self.c0 = 1 if first is None or any(r[4] for r in self.rows) else 0
+        self.full += first is None
         return dfa + self.c0
 
 
@@ -237,6 +242,8 @@ def cmd_reghdfe(ip, cmd, rest, by):
     if df_r <= 0:
         raise StataError('insufficient observations', 2001)
     s2 = rss / df_r
+    df_all = n - K - (dfa if cmd == 'areg' else hd.full)      # reghdfe: Root MSE and adjusted R2 count the nested effects
+    rmse = math.sqrt(rss / df_all) if df_all > 0 else np.nan
     xm = np.average(Xall[:, active], axis=0, weights=wn) if K else np.zeros(0)
     # influence of each observation on (slopes, constant): the constant is ybar - xbar'b
     A1 = np.vstack([XtXi, -(xm @ XtXi)[None, :]]) if K else np.zeros((1, 0))
@@ -249,6 +256,11 @@ def cmd_reghdfe(ip, cmd, rest, by):
         B1 = np.column_stack([A1, np.r_[np.zeros(K), 1 / wn.sum()]])
         SB = S @ B1.T
         Vs = sandwich(None, SB, np.eye(K + 1), cgid)
+        if hasattr(cgid, 'ids'):               # multiway: reghdfe repairs the matrix in units of the standard deviations, slopes and constant apart
+            sc = np.r_[[math.sqrt(np.average((Xall[:, j] - np.average(Xall[:, j], weights=wn)) ** 2, weights=wn) * n / (n - 1)) for j in active], 1.0]
+            Vs = sandwich(None, SB * sc, np.eye(K + 1), cgid) / np.outer(sc, sc)
+            if K:
+                Vs[:K, :K] = sandwich(None, SB[:, :K] * sc[:K], np.eye(K), cgid) / np.outer(sc[:K], sc[:K])
         if vce == 'cluster':
             Vs = Vs * Gc / (Gc - 1) * (n - 1) / df_r
             df_test = Gc - 1
@@ -266,14 +278,14 @@ def cmd_reghdfe(ip, cmd, rest, by):
     ybar = np.average(yy, weights=wn)
     tss = float(np.sum(wn * (yy - ybar) ** 2))
     r2 = 1 - rss / tss
-    r2a = 1 - (1 - r2) * (n - 1) / df_r
+    r2a = 1 - (1 - r2) * (n - 1) / df_all if df_all > 0 else np.nan
     tssw = float(np.sum(wn * yt * yt))
     r2w = 1 - rss / tssw if tssw > 0 else np.nan
     absv = ' '.join(t[0] for t in hd.terms) if not noab else ''
     est = {'names': names, 'b': b, 'V': V, 'colinfo': info, 'df_r': df_test, 'depvar': yv, 'sample': mask,
            'cmd': cmd, 'stat': 't', 'vce': vce,
            'scalars': {'N': n, 'df_m': dfm, 'df_r': df_test, 'F': F, 'r2': r2, 'r2_a': r2a, 'r2_within': r2w,
-                       'rmse': math.sqrt(s2), 'rss': rss, 'tss': tss, 'mss': tss - rss, 'df_a': dfa - hd.c0,
+                       'rmse': rmse, 'rss': rss, 'tss': tss, 'mss': tss - rss, 'df_a': dfa - hd.c0,
                        'num_singletons': hd.nsing, 'll': -0.5 * n * (math.log(2 * math.pi * rss / n) + 1) if rss > 0 else np.nan},
            'macros': {'cmd': cmd, 'depvar': yv, 'absvars': absv, 'absvar': absv, 'vce': vce,
                       'clustvar': cname, 'vcetype': 'Robust' if vce != 'ols' else ''}}
@@ -286,7 +298,7 @@ def cmd_reghdfe(ip, cmd, rest, by):
 
     def clnote(ip_):
         if Gc:
-            nc = ' '.join(comma_int(int(g.max()) + 1) for g in getattr(cgid, 'ids', [cgid]))
+            nc = comma_int(min(int(g.max()) + 1 for g in getattr(cgid, 'ids', [cgid])))
             msg = f'(Std. err. adjusted for {nc} clusters in {cname})'
             ip_.txt(f'{msg:>78}\n')
 
@@ -314,10 +326,10 @@ def cmd_reghdfe(ip, cmd, rest, by):
                 'Statistics robust to heteroskedasticity' if vce != 'ols' else '', '', '', '']
         right = [('Number of obs', comma_int(n)), (f'F({dfm:>4},{df_test:>6})', f'{F:.2f}'),
                  ('Prob > F', f'{pF:.4f}'), ('R-squared', f'{r2:.4f}'), ('Adj R-squared', f'{r2a:.4f}'),
-                 ('Within R-sq.', f'{r2w:.4f}'), ('Root MSE', g_fmt(math.sqrt(s2), 9))]
+                 ('Within R-sq.', f'{r2w:.4f}'), ('Root MSE', f'{rmse:.4f}')]
         if Gc:
             for v, g in zip(cname.split(), getattr(cgid, 'ids', [cgid])):
-                left.append(f'Number of clusters ({v}) = {comma_int(int(g.max()) + 1):>10}')
+                left.append(f'{f"Number of clusters ({v})":<29}= {comma_int(int(g.max()) + 1):>10}')
         right_lines(ip_, left, right)
         ip_.txt('\n')
         clnote(ip_)
@@ -330,7 +342,7 @@ def cmd_reghdfe(ip, cmd, rest, by):
         ip_.txt('-------------+---------------------------------------|\n')
         for v, L, red, cf, nested in hd.rows:
             ip_.txt(f'{abbrev(v):>12} |')
-            ip_.res(f'{L:>11}{red:>12}{cf:>13}')
+            ip_.res(f'{L:>10}{red:>12}{cf:>12}')
             ip_.txt(f'    {"*" if nested else " "}|\n')
         ip_.txt('-----------------------------------------------------+\n')
         if any(r[4] for r in hd.rows):

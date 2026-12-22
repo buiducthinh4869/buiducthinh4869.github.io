@@ -722,7 +722,7 @@ def cmd_pca(ip, cmd, rest, by):
             ip_.res(f'{ev[i]:>13.5f}{df:>13}{ev[i] / tot:>19.4f}{cum:>13.4f}\n')
         ip_.txt('    ' + '-' * 74 + '\n')
         if cmd == 'factor':
-            c2 = -(n - 1 - (2 * k + 5) / 6) * np.linalg.slogdet(C)[1]
+            c2 = -(n - (2 * k + 5) / 6) * np.linalg.slogdet(C)[1]
             ip_.txt(f'    LR test: independent vs. saturated: chi2({k * (k - 1) // 2}) = {c2:>7.2f} Prob>chi2 = {sps.chi2.sf(c2, k * (k - 1) // 2):.4f}\n')
         _loadings(ip_, est['pca'])
 

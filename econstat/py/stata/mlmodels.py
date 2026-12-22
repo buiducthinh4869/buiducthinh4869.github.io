@@ -98,7 +98,8 @@ def _bin(ip, cmd, rest, title, F, lnF, lnS, eform=None, note=None):
         return b
     resp = {'pr': (lambda e, c, a: F(e[0]), f'Pr({dv})'), 'xb': (lambda e, c, a: e[0], 'Linear prediction')}
     return simple_ml(ip, 'logit' if cmd == 'logistic' else cmd, rest, title, ll1, resp, 'pr', init=init, eform=eform, eform_note=note,
-                     check=_binary_check(ip, toks[1:], p, cmd), nullfun=nullf)
+                     check=_binary_check(ip, toks[1:], p, cmd), nullfun=nullf,
+                     header=(lambda c: [('Zero outcomes', comma_int(int(np.sum(c.ys[0] == 0)))), ('Nonzero outcomes', comma_int(int(np.sum(c.ys[0] != 0))))]) if cmd == 'cloglog' else None)
 
 
 @command('logit', 'logistic')
@@ -544,8 +545,7 @@ def cmd_truncreg(ip, cmd, rest, by):
 
     def check(ys, m):
         k = m & (ys[0] > a) & (ys[0] < b)
-        if (m & ~k).any():
-            ip.txt(f'(note: {int((m & ~k).sum())} obs. truncated)\n')
+        ip.txt(f'({int((m & ~k).sum())} obs truncated)\n')
         return k
 
     def ll(y, e, c):
@@ -554,7 +554,7 @@ def cmd_truncreg(ip, cmd, rest, by):
         dn = np.where(np.isinf(B), lndtr(-A), np.log(ndtr(B) - ndtr(A)))
         return lnphi((y - e[0]) / s) - e[1] - dn
     simple_ml(ip, cmd, rest, 'Truncated regression', ll, {'xb': (lambda e, c, x: e[0], 'Linear prediction'), **censored_resp()}, 'xb',
-              aux=[Aux('lnsigma', 0, [('/sigma', math.exp, math.exp, True)])], check=check, null='wald', init=_ols_start(lambda r: math.log(r.std())), scale=lambda ys: np.std(ys[0]))
+              aux=[Aux('lnsigma', 0, [('/sigma', math.exp, math.exp, 'sym')])], check=check, null='wald', init=_ols_start(lambda r: math.log(r.std())), scale=lambda ys: np.std(ys[0]))
 
 
 @command('intreg')

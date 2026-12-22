@@ -195,6 +195,11 @@ def _lab(d, v, val, nolabel=False):
     return t if t is not None else g_fmt(val)
 
 
+def _wrap_label(d, v, w):
+    import textwrap
+    return [abbrev(t, w) for t in textwrap.wrap(d.varlab.get(v) or v, w)] or [v]
+
+
 def _tab1(ip, d, v, base, p):
     x = d.cols[v][base]
     miss = p.opts.has('missing', 1)
@@ -204,9 +209,9 @@ def _tab1(ip, d, v, base, p):
         x = x[x != '']
     lv = _levels(d, v, x, miss)
     tot = len(x)
-    name = d.varlab.get(v, v) if False else v
-    labw = max(10, min(30, max([len(_lab(d, v, l, p.opts.has('nolabel'))) for l in lv] + [len(abbrev(v, 30))]) + 1))
-    ip.txt('\n' + f'{abbrev(v, labw):>{labw}} |      Freq.     Percent        Cum.\n')
+    labw = max(11, min(38, max([len(_lab(d, v, l, p.opts.has('nolabel'))) for l in lv] + [0])))
+    hw = _wrap_label(d, v, labw)
+    ip.txt('\n' + ''.join(f'{h:>{labw}} |\n' for h in hw[:-1]) + f'{hw[-1]:>{labw}} |      Freq.     Percent        Cum.\n')
     ip.txt('-' * (labw + 1) + '+-----------------------------------\n')
     cum = 0
     counts = []
@@ -256,12 +261,12 @@ def _tab2(ip, d, v1, v2, base, p):
     col = p.opts.has('column', 3)
     cell = p.opts.has('cell', 2)
     nol = p.opts.has('nolabel')
-    labw = max(10, min(20, max([len(_lab(d, v1, l, nol)) for l in l1] + [len(v1)]) + 1))
-    cw = max(10, min(14, max([len(_lab(d, v2, l, nol)) for l in l2] + [8]) + 2))
+    labw = max(10, min(20, max([len(_lab(d, v1, l, nol)) for l in l1])))
+    cw = 11
     tot = T.sum()
     rs = T.sum(axis=1)
     cs = T.sum(axis=0)
-    hdr_title = abbrev(v2, cw * len(l2))
+    row_ = lambda f, last: ''.join(f'{f(j):>{10 if j == 0 else 11}}' for j in range(len(l2))) + f' |{last:>10} \n'
     ip.txt('\n')
     if (row or col or cell or expd) and not p.opts.has('nokey'):
         ip.txt('+-------------------+\n| Key               |\n|-------------------|\n')
@@ -279,36 +284,39 @@ def _tab2(ip, d, v1, v2, base, p):
     if nofr and not (row or col or cell or expd):
         return _tab_tests(ip, p, T, l1, l2, rs, cs, tot)
     width = cw * len(l2)
-    ip.txt(f'{"":>{labw}} |{hdr_title:^{width}}|\n')
-    ip.txt(f'{abbrev(v1, labw):>{labw}} |' + ''.join(f'{_lab(d, v2, l, nol)[:cw - 1]:>{cw}}' for l in l2) + f' |{"Total":>10}\n')
-    ip.txt('-' * (labw + 1) + '+' + '-' * width + '-+' + '-' * 10 + '\n')
-    for i, u in enumerate(l1):
-        ip.txt(f'{_lab(d, v1, u, nol)[:labw]:>{labw}} |')
+    line = '-' * (labw + 1) + '+' + '-' * width + '+' + '-' * 10 + '\n'
+    hw = _wrap_label(d, v1, labw)
+    hw = [''] * (2 - len(hw)) + hw
+    for h in hw[:-2]:
+        ip.txt(f'{h:>{labw}} |\n')
+    ct = abbrev(d.varlab.get(v2) or v2, width)
+    ip.txt(f'{hw[-2]:>{labw}} |{" " * ((width - len(ct)) // 2) + ct}'.rstrip() + '\n')
+    ip.txt(f'{hw[-1]:>{labw}} |' + ''.join(f'{_lab(d, v2, l, nol)[:9]:>{10 if j == 0 else 11}}' for j, l in enumerate(l2)) + f' |{"Total":>10}\n' + line)
+    several = (not nofr) + expd + row + col + cell > 1
+
+    def block(lab, i):
+        n_ = rs[i] if i is not None else tot
+        t_ = T[i] if i is not None else cs
+        pc = lambda x, q: f'{100 * x / q if q else 0:.2f}'
+        L = []
         if not nofr:
-            ip.res(''.join(f'{comma_int(T[i, j]):>{cw}}' for j in range(len(l2))) + f' |{comma_int(rs[i]):>10}\n')
+            L.append((lambda j: comma_int(t_[j]), comma_int(n_)))
         if expd:
-            ip.txt(f'{"":>{labw}} |' if not nofr else '')
-            ip.res(''.join(f'{rs[i] * cs[j] / tot:>{cw}.1f}' for j in range(len(l2))) + f' |{rs[i]:>10.1f}\n')
+            L.append((lambda j: f'{n_ * cs[j] / tot:.1f}', f'{n_:.1f}'))
         if row:
-            ip.txt(f'{"":>{labw}} |')
-            ip.res(''.join(f'{100 * T[i, j] / rs[i] if rs[i] else 0:>{cw}.2f}' for j in range(len(l2))) + f' |{100.0:>10.2f}\n')
+            L.append((lambda j: pc(t_[j], n_), '100.00'))
         if col:
-            ip.txt(f'{"":>{labw}} |')
-            ip.res(''.join(f'{100 * T[i, j] / cs[j] if cs[j] else 0:>{cw}.2f}' for j in range(len(l2))) + f' |{100 * rs[i] / tot:>10.2f}\n')
+            L.append((lambda j: pc(t_[j], cs[j]), pc(n_, tot)))
         if cell:
-            ip.txt(f'{"":>{labw}} |')
-            ip.res(''.join(f'{100 * T[i, j] / tot:>{cw}.2f}' for j in range(len(l2))) + f' |{100 * rs[i] / tot:>10.2f}\n')
-        if (row or col or cell) and i < len(l1) - 1:
-            ip.txt(f'{"":>{labw}} |{"":>{width}} |\n' if False else '')
-    ip.txt('-' * (labw + 1) + '+' + '-' * width + '-+' + '-' * 10 + '\n')
-    ip.txt(f'{"Total":>{labw}} |')
-    ip.res(''.join(f'{comma_int(cs[j]):>{cw}}' for j in range(len(l2))) + f' |{comma_int(tot):>10}\n')
-    if row:
-        ip.txt(f'{"":>{labw}} |')
-        ip.res(''.join(f'{100 * cs[j] / tot:>{cw}.2f}' for j in range(len(l2))) + f' |{100.0:>10.2f}\n')
-    if col:
-        ip.txt(f'{"":>{labw}} |')
-        ip.res(''.join(f'{100.0:>{cw}.2f}' for j in range(len(l2))) + f' |{100.0:>10.2f}\n')
+            L.append((lambda j: pc(t_[j], tot), pc(n_, tot)))
+        for q, (f, last) in enumerate(L):
+            ip.txt(f'{lab if q == 0 else "":>{labw}} |')
+            ip.res(row_(f, last))
+    for i, u in enumerate(l1):
+        block(_lab(d, v1, u, nol)[:labw], i)
+        if several or i == len(l1) - 1:
+            ip.txt(line)
+    block('Total', None)
     _tab_tests(ip, p, T, l1, l2, rs, cs, tot)
 
 
@@ -322,7 +330,7 @@ def _tab_tests(ip, p, T, l1, l2, rs, cs, tot):
         res['chi2'] = chi2
         res['p'] = sps.chi2.sf(chi2, df) if df > 0 else np.nan
         if p.opts.has('chi2', 2) or p.opts.has('all'):
-            ip.txt(f'\n{"Pearson chi2(" + str(df) + ") = ":>32}')
+            ip.txt(f'\n{"Pearson chi2(" + str(df) + ") = ":>28}')
             ip.res(f'{chi2:8.4f}')
             ip.txt('   Pr = ')
             ip.res(f'{res["p"]:5.3f}\n')
@@ -331,7 +339,7 @@ def _tab_tests(ip, p, T, l1, l2, rs, cs, tot):
     if o.has('lrchi2', 2) or al:
         with np.errstate(all='ignore'):
             g2 = 2 * np.nansum(np.where(T > 0, T * np.log(T / E_), 0))
-        ip.txt(f'{"Likelihood-ratio chi2(" + str(df) + ") = ":>32}')
+        ip.txt(f'{"Likelihood-ratio chi2(" + str(df) + ") = ":>28}')
         ip.res(f'{g2:8.4f}')
         ip.txt('   Pr = ')
         ip.res(f'{sps.chi2.sf(g2, df):5.3f}\n')
@@ -340,7 +348,7 @@ def _tab_tests(ip, p, T, l1, l2, rs, cs, tot):
         v = math.sqrt(chi2 / tot / min(len(l1) - 1, len(l2) - 1))
         if T.shape == (2, 2):
             v *= np.sign(T[0, 0] * T[1, 1] - T[0, 1] * T[1, 0])
-        ip.txt(f'{"Cramér" + chr(39) + "s V = ":>32}')
+        ip.txt(f'{"Cramér" + chr(39) + "s V = ":>28}')
         ip.res(f'{v:8.4f}\n')
         res['CramersV'] = v
     if o.has('gamma', 1) or o.has('taub', 1) or al:
@@ -351,7 +359,7 @@ def _tab_tests(ip, p, T, l1, l2, rs, cs, tot):
         if o.has('gamma', 1) or al:
             g = (P_ - Q_) / (P_ + Q_)
             ase = 4 / (P_ + Q_) ** 2 * math.sqrt((T * (Q_ * A - P_ * D) ** 2).sum())
-            ip.txt(f'{"gamma = ":>32}')
+            ip.txt(f'{"gamma = ":>28}')
             ip.res(f'{g:8.4f}  ASE = {ase:.3f}\n')
             res.update(gamma=g, ase_gam=ase)
         if o.has('taub', 1) or al:
@@ -360,17 +368,17 @@ def _tab_tests(ip, p, T, l1, l2, rs, cs, tot):
             t = (P_ - Q_) / w
             v_ = rs[:, None] * wc + cs[None, :] * wr
             ase = math.sqrt(max((T * (2 * w * (A - D) + t * v_) ** 2).sum() - tot ** 3 * t ** 2 * (wr + wc) ** 2, 0)) / w ** 2
-            ip.txt(f'{"Kendall" + chr(39) + "s tau-b = ":>32}')
+            ip.txt(f'{"Kendall" + chr(39) + "s tau-b = ":>28}')
             ip.res(f'{t:8.4f}  ASE = {ase:.3f}\n')
             res.update(taub=t, ase_taub=ase)
     if o.has('exact', 1):
         pe = fisher_exact(T.astype(int))
-        ip.txt(f'{"Fisher" + chr(39) + "s exact = ":>32}')
+        ip.txt(f'{"Fisher" + chr(39) + "s exact = ":>28}')
         ip.res(f'{pe:>22.3f}\n')
         res['p_exact'] = pe
         if T.shape == (2, 2):
             p1 = min(sps.fisher_exact(T, 'less')[1], sps.fisher_exact(T, 'greater')[1])
-            ip.txt(f'{"1-sided Fisher" + chr(39) + "s exact = ":>32}')
+            ip.txt(f'{"1-sided Fisher" + chr(39) + "s exact = ":>28}')
             ip.res(f'{p1:>22.3f}\n')
             res['p1_exact'] = p1
     ip.set_r(scalars=res)
@@ -432,9 +440,12 @@ def _tab_summ(ip, d, vars_, sv, base, p):
         x = d.cols[v]
         sel = base & ~np.isnan(x) if not d.isstr(v) else base
         lv = _levels(d, v, x[sel], False)
-        labw = max(12, max([len(_lab(d, v, l)) for l in lv] + [len(v)]) + 1)
-        ip.txt(f'\n{"":>{labw}} |{"Summary of " + (d.varlab.get(sv) or sv):^37}\n')
-        ip.txt(f'{abbrev(v, labw):>{labw}} |' + ''.join(f'{h:>12}' for h, q in zip(('Mean', 'Std. dev.', 'Freq.'), show) if q) + '\n')
+        labw = max(11, min(38, max([len(_lab(d, v, l)) for l in lv] + [0])))
+        hw = _wrap_label(d, v, labw)
+        hw = [''] * (2 - len(hw)) + hw
+        ip.txt('\n' + ''.join(f'{h:>{labw}} |\n' for h in hw[:-2]) + f'{hw[-2]:>{labw}} |{"":<10}Summary of {d.varlab.get(sv) or sv}\n')
+        gc = lambda z: fmt_num(z, '%10.0gc').strip() if z == z else '.'
+        ip.txt(f'{hw[-1]:>{labw}} |' + ''.join(f'{h:>12}' for h, q in zip(('Mean', 'Std. dev.', 'Freq.'), show) if q) + '\n')
         ip.txt('-' * (labw + 1) + '+------------------------------------\n')
         for l in lv + ['__total__']:
             s = sel & (x == l) if l != '__total__' else sel
@@ -445,7 +456,7 @@ def _tab_summ(ip, d, vars_, sv, base, p):
                 ip.txt(f'{"Total":>{labw}} |')
             else:
                 ip.txt(f'{_lab(d, v, l)[:labw]:>{labw}} |')
-            ip.res(''.join(f'{h:>12}' for h, q in zip((g_fmt(yy.mean() if yy.size else np.nan, 9), g_fmt(yy.std(ddof=1) if yy.size > 1 else np.nan, 9), comma_int(yy.size)), show) if q) + '\n')
+            ip.res(''.join(f'{h:>12}' for h, q in zip((gc(yy.mean() if yy.size else np.nan), gc(yy.std(ddof=1) if yy.size > 1 else 0.0), comma_int(yy.size)), show) if q) + '\n')
         return
     v1, v2 = vars_[0], vars_[1]
     x1, x2 = d.cols[v1], d.cols[v2]
@@ -453,8 +464,10 @@ def _tab_summ(ip, d, vars_, sv, base, p):
     l1 = _levels(d, v1, x1[sel], False)
     l2 = _levels(d, v2, x2[sel], False)
     ip.txt(f'\n{ttl + " of " + (d.varlab.get(sv) or sv):^60}\n\n')
-    ip.txt(f'{"":>10} |{abbrev(v2, 22):^{11 * len(l2)}}|\n')
-    ip.txt(f'{abbrev(v1, 10):>10} |' + ''.join(f'{_lab(d, v2, l)[:10]:>11}' for l in l2) + f' |{"Total":>11}\n')
+    hw = _wrap_label(d, v1, 10)
+    hw = [''] * (2 - len(hw)) + hw
+    ip.txt(''.join(f'{h:>10} |\n' for h in hw[:-2]) + f'{hw[-2]:>10} |{abbrev(d.varlab.get(v2) or v2, 11 * len(l2)):^{11 * len(l2)}} |\n')
+    ip.txt(f'{hw[-1]:>10} |' + ''.join(f'{_lab(d, v2, l)[:10]:>11}' for l in l2) + f' |{"Total":>11}\n')
     ip.txt('-' * 11 + '+' + '-' * (11 * len(l2)) + '-+' + '-' * 11 + '\n')
     for u in l1 + ['__t']:
         cells = []

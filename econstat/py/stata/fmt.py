@@ -138,6 +138,10 @@ def fmt_num(x, fmt):
                     try:
                         if float(s) == int(float(s)) and 'e' not in s:
                             s = f'{int(float(s)):,}'
+                        elif abs(x) >= 1000 and 'e' not in s:      # the commas use up room in the width
+                            s = g_fmt(x, (w if w else 9) - (len(str(int(abs(x)))) - 1) // 3).strip()
+                            q, _, f = s.partition('.')
+                            s = f'{int(q):,}' + (f'.{f}' if f else '') if 'e' not in s else s
                     except ValueError:
                         pass
             else:

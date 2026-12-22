@@ -7,7 +7,7 @@ from scipy import stats as st
 
 from . import expr as E
 from .errors import StataError
-from .fmt import g_fmt, comma_int, abbrev, num_to_macro
+from .fmt import fmt_num, g_fmt, comma_int, abbrev, num_to_macro
 from .interp import command
 from .syntax import parse_command, parse_numlist
 
@@ -235,14 +235,18 @@ def cmd_oneway(ip, cmd, rest, by):
     yy = d.cols[y].astype(float)
     groups = [yy[m & (d.cols[g] == l)] for l in lv]
     if p.opts.has('tabulate'):
-        ip.txt('\n%12s |          Summary of %s\n' % (abbrev(g, 12), d.varlab.get(y, y)))
-        ip.txt('%12s |        Mean   Std. dev.       Freq.\n' % '')
-        ip.txt('-' * 13 + '+' + '-' * 36 + '\n')
+        import textwrap
+        hw = (textwrap.wrap(d.varlab.get(g) or g, 11) or [g])[:3]
+        hw = [''] * (2 - len(hw)) + hw
+        for i, h in enumerate(hw):
+            ip.txt('%11s |%s\n' % (h, '        Mean   Std. dev.       Freq.' if i == len(hw) - 1 else '          Summary of %s' % (d.varlab.get(y) or y) if i == len(hw) - 2 else ''))
+        ip.txt('-' * 12 + '+' + '-' * 36 + '\n')
+        gc = lambda z: fmt_num(z, '%10.0gc').strip()
         for l, x in zip(lv, groups):
-            ip.txt('%12s |' % abbrev(str(lab(l)), 12)); ip.res('%12s%12s%12s\n' % (g_fmt(x.mean(), 9), g_fmt(x.std(ddof=1), 9), comma_int(len(x))))
-        ip.txt('-' * 13 + '+' + '-' * 36 + '\n')
+            ip.txt('%11s |' % abbrev(str(lab(l)), 11)); ip.res('%12s%12s%12s\n' % (gc(x.mean()), gc(x.std(ddof=1)) if len(x) > 1 else '0', comma_int(len(x))))
+        ip.txt('-' * 12 + '+' + '-' * 36 + '\n')
         a = np.concatenate(groups)
-        ip.txt('%12s |' % 'Total'); ip.res('%12s%12s%12s\n' % (g_fmt(a.mean(), 9), g_fmt(a.std(ddof=1), 9), comma_int(len(a))))
+        ip.txt('%11s |' % 'Total'); ip.res('%12s%12s%12s\n' % (gc(a.mean()), gc(a.std(ddof=1)), comma_int(len(a))))
     a = np.concatenate(groups)
     N, k = len(a), len(groups)
     gm = a.mean()
@@ -254,13 +258,31 @@ def cmd_oneway(ip, cmd, rest, by):
     ip.txt('\n                        Analysis of variance\n')
     ip.txt('    Source              SS         df      MS            F     Prob > F\n')
     ip.txt('-' * 72 + '\n')
-    ip.txt('Between groups   '); ip.res('%12s%8d%12s%12.2f%11.4f\n' % (g_fmt(ssb, 9), dfb, g_fmt(ssb / dfb, 9), F, pF))
-    ip.txt(' Within groups   '); ip.res('%12s%8d%12s\n' % (g_fmt(ssw, 9), dfw, g_fmt(ssw / dfw, 9)))
+    ip.txt('Between groups   '); ip.res('%12s%7d%13s%10.2f%11.4f\n' % (g_fmt(ssb, 11), dfb, g_fmt(ssb / dfb, 11), F, pF))
+    ip.txt(' Within groups   '); ip.res('%12s%7d%13s\n' % (g_fmt(ssw, 11), dfw, g_fmt(ssw / dfw, 11)))
     ip.txt('-' * 72 + '\n')
-    ip.txt('    Total        '); ip.res('%12s%8d%12s\n' % (g_fmt(ssb + ssw, 9), N - 1, g_fmt((ssb + ssw) / (N - 1), 9)))
+    ip.txt('    Total        '); ip.res('%12s%7d%13s\n' % (g_fmt(ssb + ssw, 11), N - 1, g_fmt((ssb + ssw) / (N - 1), 11)))
     if all(len(x) > 1 for x in groups):
         b, pb = st.bartlett(*groups)
-        ip.txt("\nBartlett's equal-variances test: chi2(%d) = " % dfb); ip.res('%8.4f' % b); ip.txt('   Prob>chi2 = '); ip.res('%.3f\n' % pb)
+        ip.txt("\nBartlett's equal-variances test: chi2(%d) = " % dfb); ip.res('%8.4f' % b); ip.txt('    Prob>chi2 = '); ip.res('%.3f\n' % pb)
+    for key, ttl in (('bonferroni', 'Bonferroni'), ('scheffe', 'Scheffe'), ('sidak', 'Sidak')):
+        if not p.opts.has(key, 3):
+            continue
+        J = k * (k - 1) / 2
+        ti = f'Comparison of {d.varlab.get(y) or y} by {d.varlab.get(g) or g}'
+        ip.txt(f'\n{ti:^{23 + 11 * (k - 1)}}'.rstrip() + f'\n{"(" + ttl + ")":^{23 + 11 * (k - 1)}}'.rstrip() + '\nRow Mean-|\nCol Mean |' + ''.join('%11s' % abbrev(str(lab(l)), 9) for l in lv[:-1]) + '\n' + '-' * 9 + '+' + '-' * (11 * (k - 1)) + '\n')
+        for i in range(1, k):
+            r1, r2 = '', ''
+            for j in range(i):
+                df_ = groups[i].mean() - groups[j].mean()
+                t = abs(df_) / np.sqrt(ssw / dfw * (1 / len(groups[i]) + 1 / len(groups[j])))
+                q = 2 * st.t.sf(t, dfw)
+                q = min(1, q * J) if key[0] == 'b' else 1 - (1 - q) ** J if key == 'sidak' else st.f.sf(t ** 2 / dfb, dfb, dfw)
+                r1 += '%11s' % fmt_num(df_, '%8.0gc').strip()
+                r2 += '%11.3f' % q
+            ip.txt('%8s |' % abbrev(str(lab(lv[i])), 8)); ip.res(r1 + '\n'); ip.txt('         |'); ip.res(r2 + '\n')
+            if i < k - 1:
+                ip.txt('         |\n')
     ip.set_r(scalars={'N': N, 'F': F, 'df_m': dfb, 'df_r': dfw, 'mss': ssb, 'rss': ssw, 'chi2bart': b if all(len(x) > 1 for x in groups) else None})
 
 
@@ -317,6 +339,27 @@ def cmd_prtest(ip, cmd, rest, by):
     ip.set_r(scalars={'N_1': n1, 'N_2': n2, 'P_1': p1, 'P_2': p2, 'z': z, 'p': _ztail(z)})
 
 
+def _ranksum_exact(r, n1, R1):
+    """Two-sided exact p-value: share of the samples of n1 ranks at least as far from the mean as the one observed."""
+    a = np.round(2 * r).astype(int)
+    N, tot = len(a), int(a.sum())
+    k = min(n1, N - n1)
+    F = np.zeros((k + 1, tot + 1))
+    F[0, 0] = 1.0
+    top = 0
+    for i, v in enumerate(np.sort(a), 1):       # F[j, s] = probability that j ranks drawn so far add up to s
+        q = min(i, k)
+        old = F[:q + 1, :top + 1].copy()
+        top += v
+        w = np.arange(q + 1)[:, None]
+        F[:q + 1, :top + 1] = 0
+        F[:q + 1, :top - v + 1] = old * (k - w >= 0) * (1 - (k - w) / (N - i + 1)).clip(0, 1)
+        F[1:q + 1, v:top + 1] += old[:q] * ((k - w[:q]) / (N - i + 1)).clip(0, 1)
+    obs = abs(2 * R1 - n1 * (N + 1))
+    s = np.arange(tot + 1)
+    return float(min(1.0, F[k][np.abs(s - k * (N + 1)) >= obs - 1e-9].sum()))
+
+
 @command('ranksum')
 def cmd_ranksum(ip, cmd, rest, by):
     p = parse_command(rest)
@@ -347,7 +390,11 @@ def cmd_ranksum(ip, cmd, rest, by):
     ip.txt('\nH0: %s(%s==%s) = %s(%s==%s)\n' % (y, g, lab(lv[0]), y, g, lab(lv[1])))
     ip.txt('         z = '); ip.res('%7.3f\n' % z)
     ip.txt('Prob > |z| = '); ip.res('%7.4f\n' % _ztail(z))
-    ip.set_r(scalars={'N_1': n1, 'N_2': n2, 'z': z, 'p': _ztail(z), 'sum_obs': R1, 'sum_exp': e1, 'Var_a': v_un + adj})
+    ex = {}
+    if (N <= 200 or p.opts.has('exact')) and N <= 1000:
+        ex['p_exact'] = _ranksum_exact(r, n1, R1)
+        ip.txt('Exact prob = '); ip.res('%7.4f\n' % ex['p_exact'])
+    ip.set_r(scalars={**ex, 'N_1': n1, 'N_2': n2, 'z': z, 'p': _ztail(z), 'sum_obs': R1, 'sum_exp': e1, 'Var_a': v_un + adj})
 
 
 @command('signrank')
@@ -418,6 +465,18 @@ def cmd_kwallis(ip, cmd, rest, by):
     ip.set_r(scalars={'df': df, 'chi2': H, 'chi2_adj': Ht})
 
 
+def _sw_ties(x):
+    n, u = len(x), 1 / np.sqrt(len(x))
+    m = st.norm.ppf((st.rankdata(x) - .375) / (n + .25))
+    mm = m @ m
+    c = m / np.sqrt(mm)
+    a1 = np.polyval([-2.706056, 4.434685, -2.071190, -.147981, .221157, c[-1]], u)
+    a2 = np.polyval([-3.582633, 5.682633, -1.752461, -.293762, .042981, c[-2]], u)
+    a = m / np.sqrt((mm - 2 * m[-1] ** 2 - 2 * m[-2] ** 2) / (1 - 2 * a1 ** 2 - 2 * a2 ** 2))
+    a[-1], a[0], a[-2], a[1] = a1, -a1, a2, -a2
+    return np.corrcoef(a, x)[0, 1] ** 2
+
+
 @command('swilk')
 def cmd_swilk(ip, cmd, rest, by):
     p = parse_command(rest)
@@ -431,8 +490,12 @@ def cmd_swilk(ip, cmd, rest, by):
         W, pv = st.shapiro(x)
         u = np.log(n)
         mu = 0.0038915 * u ** 3 - 0.083751 * u ** 2 - 0.31082 * u - 1.5861
-        V = (1 - W) / np.exp(mu) if n >= 12 else np.nan
         z = st.norm.isf(pv)
+        if n >= 12 and len(np.unique(x)) < n and not p.opts.has('noties'):      # average ranks for ties
+            W = _sw_ties(np.sort(x))
+            z = (np.log(1 - W) - mu) / np.exp(0.0030302 * u ** 2 - 0.082676 * u - 0.4803)
+            pv = st.norm.sf(z)
+        V = (1 - W) / np.exp(mu) if n >= 12 else np.nan
         ip.txt('%12s |' % abbrev(v, 12)); ip.res('%11s%10.5f%11.3f%10.3f%11.5f\n' % (comma_int(n), W, V, z, pv))
         ip.set_r(scalars={'N': n, 'W': W, 'V': V, 'z': z, 'p': pv})
 
@@ -442,17 +505,25 @@ def cmd_sktest(ip, cmd, rest, by):
     p = parse_command(rest)
     d = ip.data
     vl = d.expand_varlist(p.body.split())
-    ip.txt('\n%sSkewness and kurtosis tests for normality\n%s----- Joint test -----\n' % (' ' * 18, ' ' * 52))
-    ip.txt('    Variable |       Obs   Pr(skewness)   Pr(kurtosis)   chi2(2)    Prob>chi2\n' + '-' * 13 + '+' + '-' * 65 + '\n')
+    adj = not p.opts.has('noadjust')
+    ip.txt('\nSkewness and kurtosis tests for normality\n%s----- Joint test -----\n' % (' ' * 57))
+    ip.txt('    Variable |       Obs   Pr(skewness)   Pr(kurtosis)   %s  Prob>chi2\n' % ('Adj chi2(2)' if adj else '    chi2(2)') + '-' * 13 + '+' + '-' * 65 + '\n')
     for v in vl:
         x = _vals(ip, p, v)
         zs, ps = st.skewtest(x)
         zk, pk = st.kurtosistest(x)
         chi = zs ** 2 + zk ** 2
-        ip.txt('%12s |' % abbrev(v, 12)); ip.res('%10s%15.4f%15.4f%10.2f%13.4f\n' % (comma_int(len(x)), ps, pk, chi, st.chi2.sf(chi, 2)))
-        ip.set_r(scalars={'N': len(x), 'P_skew': ps, 'P_kurt': pk, 'chi2': chi, 'P_chi2': st.chi2.sf(chi, 2)})
-    from .i18n import tr
-    ip.txt(tr('(chi2 kết hợp chưa áp dụng hiệu chỉnh Royston)', '(joint chi2 does not apply the Royston adjustment)') + '\n')
+        pj = st.chi2.sf(chi, 2)
+        if adj:                                    # Royston (1991) adjustment
+            L = np.log(len(x))
+            zc, zt = -st.norm.ppf(np.exp(-chi / 2)), 0.55 * len(x) ** 0.2 - 0.21
+            a1, b1 = (-5 + 3.46 * L) * np.exp(-1.37 * L), 1 + (0.854 - 0.148 * L) * np.exp(-0.55 * L)
+            b2 = 2.13 / (1 - 2.37 * L)
+            z = zc if zc < -1 else (a1 + b1 * zc if zc < zt else a1 - b2 * zt + (b1 + b2) * zc)
+            pj = st.norm.sf(z)
+            chi = -2 * np.log(pj)
+        ip.txt('%12s |' % abbrev(v, 12)); ip.res('%10s%15.4f%15.4f%14.2f%11.4f\n' % (comma_int(len(x)), ps, pk, chi, pj))
+        ip.set_r(scalars={'N': len(x), 'P_skew': ps, 'P_kurt': pk, 'chi2': chi, 'P_chi2': pj})
 
 
 @command('mvencode', 'mvdecode')

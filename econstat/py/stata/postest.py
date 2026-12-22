@@ -561,7 +561,18 @@ def _print_margins(ip, d, est, mg, tags, val, VM, df, eff, ats, over, terms, N, 
     if over:
         ip.txt(f'Over:       {" ".join(over)}\n')
     if means and not ats:
-        ip.txt('At: means of all covariates\n')
+        L = []
+        for q in mg.M.eqs[:1]:
+            from .syntax import parse_terms
+            for c in dict.fromkeys((c.kind, d.resolve(c.var)) for t in parse_terms(q[0]) for c in t if not c.tsop):
+                if c[0] == 'i':
+                    x = d.cols[c[1]][mg.rows]
+                    L += [(f'{num_to_macro(l)}.{c[1]}', float(np.average(x == l, weights=mg.wr))) for l in np.unique(x)]
+                else:
+                    L.append((c[1], float(mg._mean(c[1], None, {}))))
+        wd = max([len(a) for a, _ in L] + [1])
+        for i, (a, v) in enumerate(L):
+            ip.txt(('At: ' if i == 0 else '    ') + f'{a:<{wd}} = {g_fmt(v, 9):>9} (mean)\n')
     if ats:
         for i, a in enumerate(ats, 1):
             ip.txt(f'{i}._at: ' + '\n        '.join(f'{v:<12} = {g_fmt(x, 9).strip() if not isinstance(x, np.ndarray) else "(expression)":>9}' for v, x in a.items()) + '\n')

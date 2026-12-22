@@ -212,10 +212,10 @@ def _cv_simulate(M, n, *a, nargout=1):
     for t in range(T + burn):
         if kind == 'gjr':
             s = k + sum(g[i] * s2[-1 - i] for i in range(P)) + sum((al[j] + (lv[j] if e[-1 - j] < 0 else 0)) * e[-1 - j] ** 2 for j in range(Q))
-            et = math.sqrt(s) * _R.rs.standard_normal(); s2.append(s); e.append(et)
+            et = math.sqrt(s) * _R.nrm(); s2.append(s); e.append(et)
         else:
             l_ = k + sum(g[i] * ls[-1 - i] for i in range(P)) + sum(al[j] * (abs(z[-1 - j]) - _SQ2PI) + lv[j] * z[-1 - j] for j in range(Q))
-            s = math.exp(l_); zt = _R.rs.standard_normal(); et = math.sqrt(s) * zt; ls.append(l_); z.append(zt)
+            s = math.exp(l_); zt = _R.nrm(); et = math.sqrt(s) * zt; ls.append(l_); z.append(zt)
         V.append(s); Y.append(et + mu)
     V, Y = np.array(V[burn:]), np.array(Y[burn:])
     return (_r(V.reshape(-1, 1)), _r(Y.reshape(-1, 1))) if nargout >= 2 else _r(V.reshape(-1, 1))
@@ -648,7 +648,7 @@ def _vecm_simulate(M, nobs, *a, nargout=1):
     L = np.linalg.cholesky(M.h['Sig'] + 1e-14 * np.eye(n))
     hist = list(Y0); out = []
     for t in range(T_):
-        y = c + L @ _R.rs.standard_normal(n)
+        y = c + L @ _R.nrm(n)
         for i, Ai in enumerate(As):
             y = y + Ai @ hist[-1 - i]
         hist.append(y); out.append(y)

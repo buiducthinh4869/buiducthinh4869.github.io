@@ -2086,7 +2086,73 @@ class _RNG(object):
         s = int(s)
         self.rs = np.random.RandomState(5489 if s == 0 else s)
         self.s = s
+    def nrm(self, shape=None):
+        if shape is None: return float(_ml_randn(1)[0])
+        if type(shape) is not tuple: return _ml_randn(shape)
+        return _ml_randn(int(np.prod(shape))).reshape(shape, order='F')
+    def ints(self, lo, hi, n):
+        """n integers lo..hi (inclusive), as MATLAB's randi: lo + floor((hi-lo+1)*rand)"""
+        return np.minimum(lo + np.floor((hi - lo + 1) * self.rs.random_sample(int(n))), hi)
+    def perm(self, n):
+        return np.argsort(self.rs.random_sample(int(n)), kind='stable')
 _R = _RNG()
+
+_ZIG = {}
+def _zig_tables():
+    if not _ZIG:
+        r = 3.6541528853610088
+        f = lambda z: math.exp(-0.5 * z * z)
+        v = r * f(r) + math.sqrt(math.pi / 2) * math.erfc(r / math.sqrt(2))
+        x = [v / f(r), r]
+        for _ in range(254):
+            x.append(math.sqrt(-2 * math.log(v / x[-1] + f(x[-1]))))
+        X = np.array(x[:256][::-1])
+        _ZIG.update(r=r, X=X, L=np.concatenate([[0.0], X[:-1]]))
+    return _ZIG
+
+def _ml_randn(n):
+    """n standard normals from the Mersenne Twister by the 256-layer ziggurat, as MATLAB's default randn"""
+    n = int(n)
+    Z = _zig_tables(); X = Z['X']; L = Z['L']; r = Z['r']
+    rs = _R.rs
+    out = np.empty(n)
+    done = 0
+    while done < n:
+        need = n - done
+        m = int(need * 1.04) + 64
+        st = rs.get_state()
+        u = rs.random_sample(m)
+        j = ((u * 9007199254740992.0).astype(np.uint64) >> np.uint64(18)).astype(np.int64) & 255
+        v = (2 * u - 1) * X[j]
+        rej = np.flatnonzero(np.abs(v) >= L[j])
+        p = 0; k = 0
+        while need and p < m:
+            while k < rej.size and rej[k] < p: k += 1
+            q = int(rej[k]) if k < rej.size else m
+            t = min(q - p, need)
+            out[done:done + t] = v[p:p + t]
+            done += t; need -= t; p += t
+            if not need or q >= m: break
+            jj = int(j[q]); z = float(v[q]); p2 = q + 1
+            if jj == 255:
+                ok = False
+                while p2 + 1 < m:
+                    a = -math.log(u[p2] or 5e-324) / r; b = -math.log(u[p2 + 1] or 5e-324); p2 += 2
+                    if 2 * b > a * a:
+                        ok = True; break
+                if not ok: break
+                z = math.copysign(r + a, z); acc = True
+            else:
+                if p2 >= m: break
+                fo, fi = math.exp(-0.5 * X[jj] ** 2), math.exp(-0.5 * L[jj] ** 2)
+                acc = fo + u[p2] * (fi - fo) < math.exp(-0.5 * z * z); p2 += 1
+            if acc:
+                out[done] = z; done += 1; need -= 1
+            p = p2
+        rs.set_state(st)
+        if p: rs.random_sample(p)
+    return out
+
 
 # ---------------------------------------------------------------- griddedInterpolant
 class MGridInterp(object):

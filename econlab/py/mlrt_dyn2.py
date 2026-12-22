@@ -218,7 +218,7 @@ def _dyn_stoch_simul2(M, opts, varlist):
                 continue
             acc = np.zeros((n, irf))
             for r in range(replic):
-                E = _R.rs.standard_normal((irf, len(M.exo))) @ L.T
+                E = _R.nrm((irf, len(M.exo))) @ L.T
                 E1 = E.copy(); E1[0] += L[:, j]
                 acc += _dyn_o2_simulate(M, E1, pruning=pruning) - _dyn_o2_simulate(M, E, pruning=pruning)
             acc /= replic
@@ -246,7 +246,7 @@ def _dyn_stoch_simul2(M, opts, varlist):
     # simulation with the second-order decision rule
     if periods > 0:
         T = periods + drop
-        E = _R.rs.standard_normal((T, len(M.exo))) @ L.T if M.exo else np.zeros((T, 0))
+        E = _R.nrm((T, len(M.exo))) @ L.T if M.exo else np.zeros((T, 0))
         sim = _dyn_o2_simulate(M, E, pruning=pruning)[:, drop:] + M.ys.reshape(-1, 1)
         if not np.all(np.isfinite(sim)) or np.max(np.abs(sim)) > 1e10:
             _warn('The second-order simulation explodes; try the pruning option: stoch_simul(order=2, pruning, ...).')

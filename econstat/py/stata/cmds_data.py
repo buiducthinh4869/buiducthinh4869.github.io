@@ -1,6 +1,7 @@
 """Data management commands."""
 import io
 import os
+import math
 import re
 
 import numpy as np
@@ -8,7 +9,7 @@ import numpy as np
 from . import expr as E
 from .data import Data, read_dta, write_dta, store_cast, promote_type, is_str_type, default_format, check_name
 from .errors import StataError
-from .fmt import fmt_num, comma_int, abbrev, g_fmt, num_to_macro
+from .fmt import miss_key, miss_val, miss_txt, fmt_num, comma_int, abbrev, g_fmt, num_to_macro
 from .interp import command, alias
 from .syntax import parse_command, split_top, unquote, Options, quoted_strings, parse_numlist
 
@@ -53,8 +54,8 @@ def cmd_generate(ip, cmd, rest, by):
     if name in d.cols:
         raise StataError(f'variable {name} already defined', 110)
     byc = _by_ctx(ip, by)
-    val = E.eval_expr(exp, E.Ctx(ip, d, byc))
     mask = ip.mark(p, d, byc)
+    val = E.eval_expr(exp, E.Ctx(ip, d, byc))
     is_s = isinstance(val, str) or (isinstance(val, np.ndarray) and val.dtype == object)
     if typ and typ.startswith('str') and not is_s:
         raise StataError('type mismatch', 109)
@@ -90,8 +91,8 @@ def cmd_replace(ip, cmd, rest, by):
     d = ip.data
     name = d.resolve(m.group(1), allow_abbrev=False)
     byc = _by_ctx(ip, by)
-    val = E.eval_expr(m.group(2).strip(), E.Ctx(ip, d, byc))
     mask = ip.mark(p, d, byc)
+    val = E.eval_expr(m.group(2).strip(), E.Ctx(ip, d, byc))
     old = d.cols[name]
     if d.isstr(name):
         if not (isinstance(val, str) or (isinstance(val, np.ndarray) and val.dtype == object)):
@@ -119,8 +120,7 @@ def cmd_replace(ip, cmd, rest, by):
         ip.txt(f'variable {name} was {t} now {nt}\n')
         d.types[name] = nt
     res = store_cast(res, d.types[name])
-    a = np.where(np.isnan(old), np.inf, old)
-    b = np.where(np.isnan(res), np.inf, res)
+    a, b = miss_key(old), miss_key(res)
     changed = a != b
     changes = int(changed.sum())
     tomiss = int(np.sum(changed & np.isnan(res)))
@@ -145,22 +145,8 @@ def cmd_egen(ip, cmd, rest, by):
         byv += d.expand_varlist(p.opts.get('by').split())
     mask = ip.mark(p, d)
     n = d.n
-    if byv:
-        order = np.lexsort([np.where(np.isnan(d.cols[v]), np.inf, d.cols[v]) if not d.isstr(v)
-                            else np.array([str(x) for x in d.cols[v]]) for v in reversed(byv)]) \
-            if not any(d.isstr(v) for v in byv) else np.array(sorted(range(n), key=lambda i: tuple(str(d.cols[v][i]) for v in byv)))
-        keys = [d.cols[v][order] for v in byv]
-        newg = np.zeros(n, dtype=bool)
-        if n:
-            newg[0] = True
-        for k in keys:
-            kk = np.where(np.isnan(k.astype(float)), np.inf, k.astype(float)) if k.dtype != object else k
-            newg[1:] |= kk[1:] != kk[:-1]
-        gsorted = np.cumsum(newg) - 1
-        gid = np.empty(n, dtype=int)
-        gid[order] = gsorted
-    else:
-        gid = np.zeros(n, dtype=int)
+    from . import grp
+    gid = grp.codes([d.cols[v] for v in byv]) if byv and n else np.zeros(n, dtype=int)
     ngroups = int(gid.max()) + 1 if n else 0
     res = np.full(n, np.nan)
     fn_l = fn.lower()
@@ -171,68 +157,54 @@ def cmd_egen(ip, cmd, rest, by):
     if fn_l in ('mean', 'sd', 'total', 'sum', 'count', 'max', 'min', 'median', 'p50', 'std', 'iqr', 'mad', 'pctile', 'skew', 'kurt', 'mode', 'first', 'last'):
         x = xvals(arg)
         valid = mask & ~np.isnan(x)
-        pct = None
-        if fn_l == 'pctile':
-            pct = float(p.opts.get('p', 50) or 50)
-        for g in range(ngroups):
-            sel = (gid == g)
-            vv = x[sel & valid]
-            if fn_l == 'mean':
-                v = vv.mean() if vv.size else np.nan
-            elif fn_l == 'sd':
-                v = vv.std(ddof=1) if vv.size > 1 else np.nan
-            elif fn_l in ('total', 'sum'):
-                v = vv.sum()
-            elif fn_l == 'count':
-                v = float(vv.size)
-            elif fn_l == 'max':
-                v = vv.max() if vv.size else np.nan
-            elif fn_l == 'min':
-                v = vv.min() if vv.size else np.nan
-            elif fn_l in ('median', 'p50'):
-                v = _stata_pctile(vv, 50) if vv.size else np.nan
-            elif fn_l == 'pctile':
-                v = _stata_pctile(vv, pct) if vv.size else np.nan
-            elif fn_l == 'iqr':
-                v = _stata_pctile(vv, 75) - _stata_pctile(vv, 25) if vv.size else np.nan
-            elif fn_l == 'std':
-                mu = vv.mean() if vv.size else np.nan
-                sd = vv.std(ddof=1) if vv.size > 1 else np.nan
-                res[sel] = (x[sel] - mu) / sd
-                continue
-            else:
-                v = np.nan
-            res[sel] = v
+        xv = np.where(valid, x, np.nan)
+        if fn_l == 'std':
+            mu, sd = grp.stat('mean', xv, gid, ngroups), grp.stat('sd', xv, gid, ngroups)
+            want_mu = float(p.opts.get('mean') or 0)
+            want_sd = float(p.opts.get('sd') or p.opts.get('std') or 1)
+            with np.errstate(all='ignore'):
+                res = (x - mu[gid]) / sd[gid] * want_sd + want_mu
+        else:
+            key = {'total': 'total', 'sum': 'total', 'p50': 'median'}.get(fn_l, fn_l)
+            if fn_l == 'mode' and (p.opts.has('minmode') or p.opts.has('maxmode')):
+                key = 'mode'
+            gv = grp.stat(key, xv, gid, ngroups, p=float(p.opts.get('p') or 50))
+            res = gv[gid]
         if fn_l not in ('std',):
             res[~mask] = np.nan
         else:
             res[~valid] = np.nan
     elif fn_l in ('group',):
         vars_ = d.expand_varlist(arg.split())
-        keys = []
-        for v in vars_:
-            keys.append([str(x) if d.isstr(v) else (np.inf if np.isnan(x) else x) for x in d.cols[v]])
-        tuples = list(zip(*keys))
         ok = mask.copy()
-        for v in vars_:
-            if not d.isstr(v):
-                ok &= ~np.isnan(d.cols[v])
-        uniq = sorted(set(t for t, o in zip(tuples, ok) if o))
-        idx = {t: i + 1 for i, t in enumerate(uniq)}
-        res = np.array([idx[t] if o else np.nan for t, o in zip(tuples, ok)], dtype=float)
+        if not p.opts.has('missing', 4):
+            for v in vars_:
+                ok &= (d.cols[v] != '') if d.isstr(v) else ~np.isnan(d.cols[v])
+        res = np.full(n, np.nan)
+        idx = np.flatnonzero(ok)
+        if idx.size:
+            cc = grp.codes([d.cols[v][idx] for v in vars_])
+            res[idx] = cc + 1.0
+            if p.opts.has('label', 1) or p.opts.has('lname'):
+                ln = p.opts.get('lname') or (p.opts.get('label', 1) or '').split(',')[0].strip() or name
+                _, first = np.unique(cc, return_index=True)
+                d.labels[ln] = {float(k + 1): ' '.join(
+                    str(d.cols[v][idx[i]]) if d.isstr(v) else (d.value_text(v, d.cols[v][idx[i]]) or g_fmt(d.cols[v][idx[i]]).strip())
+                    for v in vars_) for k, i in enumerate(first)}
+                d.vallab[name] = ln
         if not typ:
             typ = 'float'
     elif fn_l == 'tag':
         vars_ = d.expand_varlist(arg.split())
-        seen = set()
+        ok = mask.copy()
+        if not p.opts.has('missing', 4):
+            for v in vars_:
+                ok &= (d.cols[v] != '') if d.isstr(v) else ~np.isnan(d.cols[v])
+        idx = np.flatnonzero(ok)
         res = np.zeros(n)
-        for i in range(n):
-            if not mask[i]:
-                continue
-            t = tuple(d.cols[v][i] if d.isstr(v) else float(d.cols[v][i]) for v in vars_)
-            if t not in seen:
-                seen.add(t)
-                res[i] = 1
+        if idx.size:
+            _, first = np.unique(grp.codes([d.cols[v][idx] for v in vars_]), return_index=True)
+            res[idx[first]] = 1
         typ = typ or 'byte'
     elif fn_l in ('rowmean', 'rowtotal', 'rowmax', 'rowmin', 'rowsd', 'rownonmiss', 'rowmiss'):
         vars_ = d.expand_varlist(arg.split())
@@ -256,18 +228,37 @@ def cmd_egen(ip, cmd, rest, by):
         res[~mask] = np.nan
     elif fn_l == 'rank':
         x = xvals(arg)
-        from scipy.stats import rankdata
-        for g in range(ngroups):
-            sel = (gid == g) & mask & ~np.isnan(x)
-            if sel.any():
-                res[sel] = rankdata(x[sel])
+        ix = np.flatnonzero(mask & ~np.isnan(x))
+        if ix.size:
+            xx = -x[ix] if p.opts.has('field', 1) else x[ix]
+            o = np.lexsort((xx, gid[ix]))
+            gs, xs = gid[ix][o], xx[o]
+            newg = np.r_[True, gs[1:] != gs[:-1]]
+            newv = newg | np.r_[True, xs[1:] != xs[:-1]]
+            st = np.maximum.accumulate(np.where(newg, np.arange(len(o)), 0))
+            pos = np.arange(len(o)) - st + 1.0
+            rid = np.cumsum(newv) - 1
+            if p.opts.has('unique', 1):
+                rk = pos
+            else:
+                lo = pos[newv]
+                rk = lo[rid] if (p.opts.has('track', 1) or p.opts.has('field', 1)) else (np.bincount(rid, weights=pos) / np.bincount(rid))[rid]
+            res[ix[o]] = rk
     elif fn_l == 'cut':
         x = xvals(arg)
-        at = parse_numlist(p.opts.get('at'))
         res = np.full(n, np.nan)
+        x = np.where(mask, x, np.nan)
+        if p.opts.has('at'):
+            at = parse_numlist(p.opts.get('at'))
+        elif p.opts.has('group'):
+            ng = int(float(p.opts.get('group')))
+            xs = np.sort(x[~np.isnan(x)])
+            at = sorted(set([xs[0]] + [xs[min(int(math.ceil(len(xs) * k / ng)), len(xs) - 1)] for k in range(1, ng)])) + [np.inf] if len(xs) else []
+        else:
+            raise StataError('must specify either at() or group() option', 198)
+        codes_ = p.opts.has('icodes') or p.opts.has('group')
         for k in range(len(at) - 1):
-            sel = (x >= at[k]) & (x < at[k + 1])
-            res[sel] = at[k]
+            res[(x >= at[k]) & (x < at[k + 1])] = k if codes_ else at[k]
     elif fn_l in ('rowfirst', 'rowlast', 'rowmedian'):
         vars_ = d.expand_varlist(arg.split())
         M = np.column_stack([d.cols[v].astype(float) for v in vars_])
@@ -309,6 +300,55 @@ def cmd_egen(ip, cmd, rest, by):
         w = max([len(s) for s in out] + [1])
         d.add_var(name, np.array(out, dtype=object), f'str{w}')
         return
+    elif fn_l == 'pc':
+        x = np.where(mask, xvals(arg), np.nan)
+        tot = grp.stat('total', x, gid, ngroups)
+        with np.errstate(all='ignore'):
+            res = x / tot[gid] * (1 if p.opts.has('prop') else 100)
+    elif fn_l == 'ends':
+        txt = E.eval_expr(arg, E.Ctx(ip, d))
+        pun = unquote(p.opts.get('punct') or '') or ' '
+        out = []
+        for t, mk in zip(txt, mask):
+            t = str(t) if mk else ''
+            if p.opts.has('last'):
+                t = t.rsplit(pun, 1)[-1]
+            elif p.opts.has('tail'):
+                t = t.split(pun, 1)[1] if pun in t else ''
+            else:
+                t = t.split(pun, 1)[0]
+            out.append(t)
+        d.add_var(name, np.array(out, dtype=object), f'str{max([len(t) for t in out] + [1])}')
+        return
+    elif fn_l == 'ma':
+        x = np.where(mask, xvals(arg), np.nan)
+        t = int(float(p.opts.get('t') or 3))
+        h = t // 2
+        W = np.column_stack([ip._lag(d, x, k) if d.ts and d.ts.get('time') else
+                             np.array([x[i - k] if 0 <= i - k < n else np.nan for i in range(n)]) for k in range(-h, h + 1)])
+        with np.errstate(all='ignore'):
+            cnt = (~np.isnan(W)).sum(axis=1)
+            res = np.nansum(W, axis=1) / cnt if p.opts.has('nomiss') else W.mean(axis=1)
+    elif fn_l in ('anyvalue',):
+        x = xvals(arg)
+        res = np.where(np.isin(x, parse_numlist(p.opts.get('values', 1) or '')), x, np.nan)
+    elif fn_l in ('seq', 'fill'):
+        frm, to, blk = (int(float(p.opts.get(k, 1) or v)) for k, v in (('from', 1), ('to', 0), ('block', 1)))
+        pos = np.zeros(n)
+        idx = np.flatnonzero(mask)
+        for g in range(ngroups):
+            ii = idx[gid[idx] == g] if ngroups > 1 else idx
+            pos[ii] = np.arange(len(ii))
+        k = np.floor(pos / blk)
+        res = frm + (k % (to - frm + 1) if to >= frm and to else k)
+    elif fn_l == 'diff':
+        vars_ = d.expand_varlist(arg.split())
+        M = np.column_stack([d.cols[v] for v in vars_])
+        res = np.array([float(any(x != r[0] for x in r[1:])) for r in M])
+    elif fn_l == 'rowpctile':
+        M = np.column_stack([d.cols[v].astype(float) for v in d.expand_varlist(arg.split())])
+        q_ = float(p.opts.get('p') or 50)
+        res = np.array([_stata_pctile(r[~np.isnan(r)], q_) for r in M])
     else:
         raise StataError(f'unknown egen function {fn}()', 133)
     d.add_var(name, res, typ or 'float')
@@ -475,8 +515,32 @@ def cmd_duplicates(ip, cmd, rest, by):
     elif sub.startswith('tag'):
         nm = p.opts.get('generate', 3)
         d.add_var(nm, np.array([cnt[t] - 1 for t in tuples], dtype=float), 'byte')
-    elif sub.startswith('l'):
-        pass
+    elif sub.startswith('l') or sub.startswith('e'):
+        idx = [i for i, t in enumerate(tuples) if cnt[t] > 1]
+        if sub.startswith('e'):
+            seen = {}
+            for i in idx:
+                seen.setdefault(tuples[i], i)
+            idx = sorted(seen.values())
+        idx.sort(key=lambda i: tuple(str(z) if isinstance(z, str) else z for z in tuples[i]))
+        if not idx:
+            ip.txt(f'\nDuplicates in terms of {" ".join(vars_) if len(parts) > 1 else "all variables"}\n\n(0 observations are duplicates)\n')
+        else:
+            tmp = ip.data
+            sub_ = tmp.copy()
+            sub_.reorder(np.array(idx))
+            sub_.n = len(idx)
+            sub_.vars = []
+            sub_.vars = [v for v in tmp.vars if v in vars_]
+            sub_.add_var('obs', np.array(idx) + 1.0, 'long')
+            sub_.vars = ['obs'] + [v for v in vars_]
+            ip.data = sub_
+            try:
+                cmd_list(ip, 'list', ', noobs', None)
+            finally:
+                ip.data = tmp
+    else:
+        raise StataError(f'duplicates {sub}: unknown subcommand', 199)
 
 
 # ------------------------------------------------------------------ label
@@ -505,8 +569,11 @@ def do_label(ip, rest):
         if name in d.labels and not lab and 'replace' not in opts and 'modify' not in opts and 'add' not in opts:
             raise StataError(f'label {name} already defined', 110)
         lab = dict(lab or {})
+        if len(toks) % 2:
+            raise StataError('invalid syntax', 198)
         for i in range(0, len(toks) - 1, 2):
-            lab[float(toks[i])] = unquote(toks[i + 1])
+            t_ = toks[i]
+            lab[miss_val(t_[1:]) if re.match(r'^\.[a-z]?$', t_) else float(t_)] = unquote(toks[i + 1])
         d.labels[name] = lab
         return
     m = re.match(r'^(?:val|valu|value|values)\s+(.*)$', r)
@@ -635,35 +702,113 @@ def cmd_encode(ip, cmd, rest, by):
     d = ip.data
     v = d.resolve(p.body.strip())
     nm = p.opts.get('generate', 3)
-    vals = sorted(set(x for x in d.cols[v] if x != ''))
-    mp = {s: i + 1 for i, s in enumerate(vals)}
-    d.add_var(nm, np.array([mp.get(x, np.nan) for x in d.cols[v]], dtype=float), 'long')
-    d.labels[nm] = {float(i): s for s, i in mp.items()}
-    d.vallab[nm] = nm
+    if not d.isstr(v):
+        raise StataError('not possible with numeric variable', 107)
+    m = ip.mark(p)
+    vals = sorted(set(x for x in d.cols[v][m] if x != ''))
+    ln = p.opts.get('label', 1) or nm
+    old = {t: k for k, t in d.labels.get(ln, {}).items()} if p.opts.get('label', 1) else {}
+    if old and p.opts.has('noextend') and any(x not in old for x in vals):
+        raise StataError(f'unexpected value for {v}: not in value label {ln}', 180)
+    k0 = int(max(old.values(), default=0))
+    mp = dict(old)
+    for s in vals:
+        if s not in mp:
+            k0 += 1
+            mp[s] = k0
+    d.add_var(nm, np.array([mp.get(x, np.nan) if q else np.nan for x, q in zip(d.cols[v], m)], dtype=float), 'long', label=d.varlab.get(v))
+    d.labels[ln] = {float(i): s for s, i in mp.items()}
+    d.vallab[nm] = ln
 
 
 @command('destring')
 def cmd_destring(ip, cmd, rest, by):
     p = parse_command(rest)
     d = ip.data
-    for v in d.expand_varlist(p.body.split()):
-        if d.isstr(v):
-            vals = np.array([E._real(str(x)) if str(x) != '' else np.nan for x in d.cols[v]])
-            if p.opts.has('replace'):
-                d.types[v] = 'double'
-                d.cols[v] = vals
-                d.formats[v] = '%10.0g'
+    rep, gen = p.opts.has('replace'), (p.opts.get('generate', 3) or '').split()
+    if not rep and not gen:
+        raise StataError('must specify either generate or replace option', 198)
+    vs = d.expand_varlist(p.body.split()) if p.body.strip() else list(d.vars)
+    ig = p.opts.get('ignore', 1) or ''
+    qs = quoted_strings(ig)
+    ig = ''.join(qs) if qs else ig.split(',')[0].strip()
+    force, pct, dp = p.opts.has('force'), p.opts.has('percent', 1), p.opts.has('dpcomma')
+    for i, v in enumerate(vs):
+        if not d.isstr(v):
+            ip.txt(f'{v} already numeric; no {"replace" if rep else "generate"}\n')
+            continue
+        out, bad, rem = np.full(d.n, np.nan), set(), set()
+        for j, x in enumerate(d.cols[v]):
+            s = str(x).strip()
+            rem |= set(s) & set(ig + ('%' if pct else ''))
+            s = ''.join(c for c in s if c not in ig)
+            pc = pct and s.endswith('%')
+            s = s.rstrip('%').strip() if pct else s
+            s = s.replace('.', '').replace(',', '.') if dp else s
+            if s in ('', '.') or re.fullmatch(r'\.[a-z]', s):
+                if len(s) == 2:
+                    out[j] = miss_val(s[1])
+                continue
+            z = E._real(s)
+            if z != z:
+                bad |= {c for c in s if not (c.isdigit() or c in '.-+eE')} or {s}
+            else:
+                out[j] = z / 100 if pc else z
+        if bad and not force:
+            ip.txt(f'{v}: contains nonnumeric characters; no {"replace" if rep else "generate"}\n')
+            continue
+        ok = out[~np.isnan(out)]
+        ty = 'double'
+        if ok.size == 0 or np.all(ok == np.floor(ok)):
+            mx = np.abs(ok).max() if ok.size else 0
+            ty = 'byte' if mx <= 100 else ('int' if mx <= 32740 else ('long' if mx <= 2147483620 else 'double'))
+        note = (f'characters {" ".join(sorted(rem))} removed; ' if rem else '') + ('contains nonnumeric characters; ' if bad else '')
+        if rep:
+            d.types[v] = ty
+            d.cols[v] = out
+            d.formats[v] = '%10.0g'
+            ip.txt(f'{v}: {note or "all characters numeric; "}replaced as {ty}\n')
+        else:
+            d.add_var(gen[i], out, ty, label=d.varlab.get(v))
+            ip.txt(f'{v}: {note or "all characters numeric; "}{gen[i]} generated as {ty}\n')
+        k = int(np.isnan(out).sum())
+        if k:
+            ip.txt(f'({comma_int(k)} missing value{"s" if k > 1 else ""} generated)\n')
 
 
 @command('tostring')
 def cmd_tostring(ip, cmd, rest, by):
     p = parse_command(rest)
     d = ip.data
-    for v in d.expand_varlist(p.body.split()):
-        if not d.isstr(v):
-            vals = np.array([g_fmt(x) if not np.isnan(x) else '' for x in d.cols[v]], dtype=object)
-            d.types[v] = 'str%d' % max(1, max((len(s) for s in vals), default=1))
-            d.cols[v] = vals
+    rep, gen = p.opts.has('replace'), (p.opts.get('generate', 3) or '').split()
+    if not rep and not gen:
+        raise StataError('must specify either generate or replace option', 198)
+    f = p.opts.get('format', 1)
+    for i, v in enumerate(d.expand_varlist(p.body.split()) if p.body.strip() else list(d.vars)):
+        if d.isstr(v):
+            ip.txt(f'{v} already string; no {"replace" if rep else "generate"}\n')
+            continue
+        ff = d.formats.get(v) if p.opts.has('usedisplayformat', 1) else f
+        x = d.cols[v]
+        if ff:
+            vals = [fmt_num(z, ff).strip() if z == z else miss_txt(z) for z in x]
+        else:
+            vals = [miss_txt(z) if z != z else num_to_macro(z) for z in x]
+            ok = x[~np.isnan(x)]
+            if not p.opts.has('force') and ok.size and d.types.get(v) in ('float', 'double') and np.any(np.array([E._real(s) for s, z in zip(vals, x) if z == z]) != ok):
+                ip.txt(f'{v} cannot be converted reversibly; no {"replace" if rep else "generate"}\n')
+                continue
+        vals = np.array(vals, dtype=object)
+        ty = 'str%d' % max(1, max((len(s) for s in vals), default=1))
+        if rep:
+            o = d.types.get(v)
+            d.types[v], d.cols[v] = ty, vals
+            d.vallab.pop(v, None)
+            d.formats.pop(v, None)
+            ip.txt(f'{v} was {o} now {ty}\n')
+        else:
+            d.add_var(gen[i], vals, ty, label=d.varlab.get(v))
+            ip.txt(f'{gen[i]} generated as {ty}\n')
 
 
 # ------------------------------------------------------------------ use / save / import
@@ -739,35 +884,54 @@ def _load_dataset(ip, fn):
     return d
 
 
+MIRROR = 'https://raw.githubusercontent.com/scunning1975/mixtape/master/'
+MIRRORED = {'auto.dta'}
+
+
 @command('webuse', 'sysuse')
 def cmd_webuse(ip, cmd, rest, by):
     p = parse_command(rest)
     nm = unquote(p.body.strip())
+    w = nm.split()
+    if cmd == 'sysuse' and nm == 'dir':
+        ip.txt('  auto.dta (tải từ GitHub / fetched from GitHub)   cattaneo2.dta   usmacro2.dta\n')
+        return
+    if cmd == 'webuse' and w and w[0] in ('set', 'query'):
+        if w[0] == 'set':
+            ip._webuse = (w[1].rstrip('/') + '/') if len(w) > 1 else None
+            if ip._webuse and not ip._webuse.startswith('http'):
+                ip._webuse = 'https://' + ip._webuse
+        ip.txt(f'(prefix now "{getattr(ip, "_webuse", None) or "https://www.stata-press.com/data/r17"}")\n')
+        return
     if not nm.endswith('.dta'):
         nm += '.dta'
-    for cand in (os.path.join(ip.workdir, 'data', nm), os.path.join(ip.workdir, nm), os.path.join('/examples/data', nm)):
-        if os.path.exists(cand):
-            d = read_dta(cand)
-            d.filename = nm
-            ip.data = d
-            return
-    try:
+    path = next((c for c in (os.path.join(ip.workdir, 'data', nm), os.path.join(ip.workdir, nm), os.path.join('/examples/data', nm)) if os.path.exists(c)), None)
+    if path is None:
         from .web import fetch_bytes
-        raw = fetch_bytes('https://www.stata-press.com/data/r18/' + nm)
+        pre = getattr(ip, '_webuse', None)
+        srcs = [pre + nm] if pre else ([MIRROR + nm] if nm in MIRRORED else []) + ['https://www.stata-press.com/data/r17/' + nm]
+        raw = None
+        for u in srcs:
+            try:
+                raw = fetch_bytes(u)
+                break
+            except Exception:  # noqa: BLE001
+                continue
+        if raw is None:
+            from .i18n import tr
+            u = srcs[-1]
+            raise StataError(f'file {nm} not found\n' + tr(
+                f'(Trình duyệt không tải trực tiếp được {u}. Hãy tải tệp này về máy, đặt vào thư mục làm việc hoặc kéo thả vào web rồi chạy lại.)',
+                f'(The browser could not download {u}. Save that file, put it in the working folder or drag it onto the page, then run again.)'), 601)
         path = os.path.join(ip.workdir, 'data', nm)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, 'wb') as f:
             f.write(raw)
-        d = read_dta(path)
-        d.filename = nm
-        ip.data = d
-    except Exception as e:  # noqa: BLE001
-        from .i18n import tr
-        raise StataError(f'file {nm} not found\n' + tr(
-            f'(Trình duyệt chặn tải trực tiếp từ stata-press.com. Hãy tải https://www.stata-press.com/data/r18/{nm} '
-            f'về máy rồi đặt vào thư mục làm việc hoặc kéo thả vào web, sau đó chạy lại.)',
-            f'(The browser blocks direct downloads from stata-press.com. Download https://www.stata-press.com/data/r18/{nm}, '
-            f'put it in the working folder or drag it onto the page, then run again.)'), 601)
+    d = read_dta(path)
+    d.filename = nm
+    ip.data = d
+    if d.label:
+        ip.txt(f'({d.label})\n')
 
 
 @command('save')
@@ -1354,66 +1518,41 @@ def cmd_collapse(ip, cmd, rest, by):
         else:
             for v in d.expand_varlist([tok]):
                 specs.append((stat, v, v))
-    if byv:
-        keys = list(zip(*[d.cols[v] if d.isstr(v) else d.cols[v].astype(float) for v in byv]))
-    else:
-        keys = [()] * d.n
-    groups = {}
-    for i, k in enumerate(keys):
-        if mask[i]:
-            kk = tuple((np.inf if (not isinstance(x, str) and np.isnan(x)) else x) for x in k)
-            groups.setdefault(kk, []).append(i)
-    gkeys = sorted(groups.keys(), key=lambda t: tuple((0, x) if isinstance(x, str) else (1, x) for x in t))
+    from . import grp
+    if p.opts.has('cw'):
+        for _, _, src in specs:
+            mask &= ~np.isnan(d.cols[src].astype(float))
+    midx = np.flatnonzero(mask)
+    if not midx.size:
+        raise StataError('no observations', 2000)
+    gid = grp.codes([d.cols[v][midx] for v in byv]) if byv else np.zeros(len(midx), dtype=int)
+    G = int(gid.max()) + 1
+    _, gfirst = np.unique(gid, return_index=True)
+    ww = w[midx] if w is not None else None
+    wt = p.weight[0] if p.weight else None
     nd = Data()
-    nd.n = len(gkeys)
-    for j, v in enumerate(byv):
-        vals = [k[j] for k in gkeys]
-        if d.isstr(v):
-            nd.add_var(v, np.array(vals, dtype=object), d.types[v])
-        else:
-            nd.add_var(v, np.array([np.nan if x == np.inf else x for x in vals], dtype=float), d.types[v])
+    nd.n = G
+    for v in byv:
+        nd.add_var(v, d.cols[v][midx][gfirst], d.types[v])
         if v in d.varlab:
             nd.varlab[v] = d.varlab[v]
         if v in d.vallab:
             nd.vallab[v] = d.vallab[v]
+        nd.formats[v] = d.formats[v]
     for stat, nn, src in specs:
         x = d.cols[src].astype(float)
-        out = np.full(nd.n, np.nan)
-        for gi, k in enumerate(gkeys):
-            idx = np.array(groups[k])
-            xv = x[idx]
-            ok = ~np.isnan(xv)
-            ww = w[idx] if w is not None else np.ones(len(idx))
-            ok &= ~np.isnan(ww)
-            xs, wsel = xv[ok], ww[ok]
-            if stat == 'mean':
-                out[gi] = np.sum(xs * wsel) / np.sum(wsel) if xs.size and np.sum(wsel) > 0 else np.nan
-            elif stat in ('sum', 'rawsum'):
-                out[gi] = np.sum(xs * (wsel if stat == 'sum' and p.weight and p.weight[0] != 'aweight' else 1))
-            elif stat == 'count':
-                out[gi] = xs.size
-            elif stat == 'sd':
-                if xs.size > 1:
-                    mu = np.sum(xs * wsel) / np.sum(wsel)
-                    V = np.sum(wsel * (xs - mu) ** 2) / np.sum(wsel) * xs.size / (xs.size - 1)
-                    out[gi] = np.sqrt(V)
-            elif stat == 'semean':
-                if xs.size > 1:
-                    out[gi] = xs.std(ddof=1) / np.sqrt(xs.size)
-            elif stat == 'min':
-                out[gi] = xs.min() if xs.size else np.nan
-            elif stat == 'max':
-                out[gi] = xs.max() if xs.size else np.nan
-            elif stat in ('median', 'p50'):
-                out[gi] = _stata_pctile(xs, 50) if xs.size else np.nan
-            elif re.match(r'^p\d+$', stat):
-                out[gi] = _stata_pctile(xs, float(stat[1:])) if xs.size else np.nan
-            elif stat == 'iqr':
-                out[gi] = _stata_pctile(xs, 75) - _stata_pctile(xs, 25) if xs.size else np.nan
-            elif stat in ('first', 'firstnm'):
-                out[gi] = x[idx][0] if stat == 'first' else (xs[0] if xs.size else np.nan)
-            elif stat in ('last', 'lastnm'):
-                out[gi] = x[idx][-1] if stat == 'last' else (xs[-1] if xs.size else np.nan)
+        xv = x[midx]
+        pm = re.match(r'^p(\d+)$', stat)
+        if stat in ('first', 'last'):
+            pick = gfirst if stat == 'first' else (len(gid) - 1 - np.unique(gid[::-1], return_index=True)[1])
+            out = xv[pick]
+        elif pm:
+            out = grp.stat('pctile', xv, gid, G, ww, wt, p=float(pm.group(1)))
+        else:
+            try:
+                out = grp.stat({'firstnm': 'first', 'lastnm': 'last', 'sem': 'semean'}.get(stat, stat), xv, gid, G, ww, wt)
+            except KeyError:
+                raise StataError(f'({stat}) invalid statistic', 198)
         t = 'double' if stat not in ('count',) else 'long'
         if stat in ('min', 'max', 'first', 'last', 'firstnm', 'lastnm', 'median', 'p50') and d.types.get(src) in ('byte', 'int', 'long', 'float'):
             t = d.types[src]
@@ -1513,6 +1652,14 @@ def cmd_list(ip, cmd, rest, by):
         cols.append((abbrev(v, max(8, min(w, 12))), vals, w, d.isstr(v)))
     if not idx.size:
         return
+    noobs = p.opts.has('noobs')
+    if p.opts.has('clean', 3):
+        wd = 0 if noobs else len(str(idx[-1] + 1)) + 1
+        ip.txt('\n' + ' ' * (wd + 3) + '   '.join(c[0][:c[2]].ljust(c[2]) if c[3] else c[0][:c[2]].rjust(c[2]) for c in cols).rstrip() + '\n')
+        for r, i in enumerate(idx):
+            ip.txt('' if noobs else f'{str(i + 1) + ".":>{wd}}')
+            ip.res('   ' + '   '.join(c[1][r][:c[2]].ljust(c[2]) if c[3] else c[1][r][:c[2]].rjust(c[2]) for c in cols).rstrip() + '\n')
+        return
     total = sum(c[2] + 3 for c in cols) - 1
     width = len(str(idx[-1] + 1)) + 2
     pad = ' ' * (width + 1)
@@ -1529,7 +1676,7 @@ def cmd_list(ip, cmd, rest, by):
         elif r and r % 5 == 0 and not p.opts.has('separator') and not p.opts.has('sep'):
             ip.txt(pad + '|' + '-' * total + '|\n')
         line = ''.join((' ' + (c[1][r][:c[2]].ljust(c[2]) if c[3] else c[1][r][:c[2]].rjust(c[2])) + ' ' + ('' if k == len(cols) - 1 else ' ')) for k, c in enumerate(cols))
-        ip.txt(f'{str(i + 1) + ".":>{width}} |')
+        ip.txt(f'{"" if noobs else str(i + 1) + ".":>{width}} |')
         ip.res(line.rstrip().ljust(total))
         ip.txt('|\n')
     ip.txt(pad + '+' + '-' * total + '+\n')
@@ -1693,12 +1840,15 @@ def cmd_xtset(ip, cmd, rest, by):
         bal = 'strongly balanced'
         if time:
             tv = d.cols[time]
-            cnt = {g: np.sum(pv == g) for g in groups}
-            ts = set(tv[~np.isnan(tv)])
-            if len(set(cnt.values())) > 1:
+            cnt = np.unique(pv[~np.isnan(pv)], return_counts=True)[1]
+            nts = len(np.unique(tv[~np.isnan(tv)]))
+            if cnt.size and cnt.min() != cnt.max():
                 bal = 'unbalanced'
-            elif len(ts) * len(groups) != d.n:
+            elif nts * len(groups) != d.n:
                 bal = 'weakly balanced'
+        else:
+            cnt = np.unique(pv[~np.isnan(pv)], return_counts=True)[1]
+            bal = 'balanced' if cnt.size and cnt.min() == cnt.max() else 'unbalanced'
         ip.txt(f'\nPanel variable: ')
         ip.res(f'{panel} ({bal})\n')
     if time:
@@ -1707,9 +1857,9 @@ def cmd_xtset(ip, cmd, rest, by):
         delta = d.ts['delta']
         pv = d.cols[panel].astype(float) if panel else np.zeros(d.n)
         ngap = 0
-        for g in np.unique(pv[ok & ~np.isnan(pv)]):
-            tt = np.sort(tv[ok & (pv == g)])
-            ngap += int(np.sum(np.round(np.diff(tt) / delta) > 1))
+        oo = np.flatnonzero(ok & ~np.isnan(pv))
+        oo = oo[np.lexsort((tv[oo], pv[oo]))]
+        ngap = int(np.sum((np.diff(pv[oo]) == 0) & (np.round(np.diff(tv[oo]) / delta) > 1)))
         ip.txt(f' Time variable: ' if panel else 'Time variable: ')
         ip.res(f'{time}, {show(tv[ok].min())} to {show(tv[ok].max())}')
         ip.res('\n' if not ngap else (', but with a gap\n' if ngap == 1 else ', but with gaps\n'))
@@ -1973,8 +2123,11 @@ def do_input(ip, spec, rows):
         specs.append((t, typ))
         typ = 'float'
     d = ip.data
-    if d.vars and d.n:
-        raise StataError('input: adding to existing data is not supported; use clear first', 110)
+    adding = bool(d.vars and d.n)
+    if adding:
+        for nm, _ in specs:
+            if nm in d.cols:
+                raise StataError(f'variable {nm} already defined', 110)
     vals = [[] for _ in specs]
     for r in rows:
         if not r.strip():
@@ -1989,11 +2142,16 @@ def do_input(ip, spec, rows):
                 vals[k].append(x)
             else:
                 try:
-                    vals[k].append(np.nan if x in ('', '.') or re.match(r'^\.[a-z]$', x) else float(x))
+                    vals[k].append(np.nan if x in ('', '.') else (miss_val(x[1]) if re.match(r'^\.[a-z]$', x) else float(x)))
                 except ValueError:
                     raise StataError("'%s' cannot be read as a number" % x, 198)
-    nd = Data()
-    nd.n = len(vals[0]) if vals else 0
+    if adding:
+        n = d.n
+        vals = [(v + ([''] if t.startswith('str') else [np.nan]) * n)[:n] for (_, t), v in zip(specs, vals)]
+        nd = d
+    else:
+        nd = Data()
+        nd.n = len(vals[0]) if vals else 0
     for (nm, t), v in zip(specs, vals):
         check_name(nm) if callable(check_name) else None
         if t.startswith('str'):

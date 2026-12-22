@@ -7,7 +7,7 @@ from scipy import stats as sps
 from scipy import special as spf
 
 from .errors import StataError
-from .fmt import fmt_num, num_to_macro
+from .fmt import fmt_num, num_to_macro, miss_val, miss_key
 
 MISS = float('nan')
 
@@ -109,7 +109,7 @@ class TsOp(Node):
 _PREC = {'|': 1, '&': 2, '==': 3, '!=': 3, '~=': 3, '>': 3, '<': 3, '>=': 3, '<=': 3,
          '+': 4, '-': 4, '*': 5, '/': 5, '^': 7}
 
-_RAWARG = {'e', 'r', 'c', 's', 'tq', 'tm', 'td', 'th', 'tw', 'ty', 'tin', 'twithin'}
+_RAWARG = {'e', 'r', 'c', 's', 'tc', 'tC', 'tq', 'tm', 'td', 'th', 'tw', 'ty', 'tin', 'twithin'}
 
 
 class Parser:
@@ -197,7 +197,7 @@ class Parser:
         if t.kind == 'num':
             return Num(float(t.val))
         if t.kind == 'miss':
-            return Num(MISS)
+            return Num(miss_val(t.val[1:]))
         if t.kind == 'str':
             return Str(t.val)
         if t.kind == 'op' and t.val == '(':
@@ -254,7 +254,7 @@ class Parser:
 _TS_RE = re.compile(r'(?<![\w.])((?:[LDFS]\d*)+)\.([A-Za-z_][A-Za-z0-9_]*)')
 
 
-_COEF_RE = re.compile(r'_(b|se|coef)\[([^\]]*)\]')
+_COEF_RE = re.compile(r'(?:\[([^\]\[]*)\])?_(b|se|coef)\[([^\]]*)\]')
 _COEF_STORE = {}
 
 
@@ -274,7 +274,7 @@ def _b36(n):
 def _coef_sub(s):
     """Replace _b[...] by same-length identifiers so string offsets are preserved."""
     def rep(m):
-        val = ('_se' if m.group(1) == 'se' else '_b', m.group(2).strip())
+        val = ('_se' if m.group(2) == 'se' else '_b', (m.group(1).strip().lstrip('#') + ':' if m.group(1) else '') + m.group(3).strip())
         if val not in _COEF_IDS:
             _COEF_IDS[val] = _b36(len(_COEF_IDS))
         key = '__cf' + _COEF_IDS[val]
@@ -345,9 +345,9 @@ def to_num(x):
 
 def _cmp_prep(a):
     if is_arr(a) and a.dtype != object:
-        return np.where(np.isnan(a), np.inf, a)
+        return miss_key(a)
     if isinstance(a, float) and math.isnan(a):
-        return math.inf
+        return float(miss_key(np.array([a]))[0])
     return a
 
 
@@ -644,6 +644,10 @@ def _minmax(args, fn):
     return r
 
 
+_MATFN = {'rowsof': lambda a: a.shape[0], 'colsof': lambda a: a.shape[1], 'el': None, 'rownumb': None, 'colnumb': None, 'mreldif': None, 'trace': np.trace, 'det': np.linalg.det,
+          'issymmetric': lambda a: a.shape[0] == a.shape[1] and np.array_equal(a, a.T), 'diag0cnt': lambda a: np.sum(np.diag(a) == 0), 'matmissing': lambda a: np.isnan(a).any()}
+
+
 def _eval_call(node, ctx):
     f = node.f
     ip = ctx.ip
@@ -651,22 +655,28 @@ def _eval_call(node, ctx):
         if f in ('tin', 'twithin'):
             from .dates import tin_mask
             return tin_mask(ip, ctx.data if ctx.data is not None else ip.data, node.raw, f == 'twithin')
-        if f in ('tq', 'tm', 'td', 'th', 'tw', 'ty'):
+        if f in ('tc', 'tC', 'tq', 'tm', 'td', 'th', 'tw', 'ty'):
             from .dates import literal
             v = literal(f, node.raw)
             if v is None:
                 raise StataError(f'{node.raw} invalid date literal', 198)
             return float(v)
         return ip.get_return(f, node.raw)
-    if f in ('rowsof', 'colsof', 'el') and node.args and isinstance(node.args[0], Name):
-        M = ip.get_matrix(node.args[0].n)
-        if f == 'rowsof':
-            return float(M.a.shape[0])
-        if f == 'colsof':
-            return float(M.a.shape[1])
-        i = int(evaluate(node.args[1], ctx))
-        j = int(evaluate(node.args[2], ctx))
-        return float(M.a[i - 1, j - 1])
+    if f in _MATFN and node.args and isinstance(node.args[0], (Name, Call)) and (f != 'trace' or len(node.args) == 1):
+        q = node.args[0]
+        M = ip.get_matrix(q.n) if isinstance(q, Name) else evaluate(q, ctx)
+        if isinstance(M, Matrix):
+            if f == 'el':
+                i, j = (int(evaluate(x, ctx)) for x in node.args[1:3])
+                return float(M.a[i - 1, j - 1]) if 1 <= i <= M.a.shape[0] and 1 <= j <= M.a.shape[1] else MISS
+            if f in ('rownumb', 'colnumb'):
+                nm = evaluate(node.args[1], ctx)
+                L = M.rownames if f == 'rownumb' else M.colnames
+                return float(L.index(nm) + 1) if nm in L else MISS
+            if f == 'mreldif':
+                B = ip.get_matrix(node.args[1].n)
+                return float(np.max(np.abs(M.a - B.a) / (np.abs(B.a) + 1)))
+            return float(_MATFN[f](M.a))
     args = [evaluate(a, ctx) for a in node.args]
     n = _rng_n(ctx)
     F = FUNCS.get(f)
@@ -705,13 +715,15 @@ def _cond(ctx, a):
 
 
 def _inlist(ctx, a):
-    x = a[0]
-    if is_arr(x):
-        out = np.zeros(len(x), dtype=bool)
-        for v in a[1:]:
-            out |= (x == v)
+    x, vs = _cmp_prep(a[0]), [_cmp_prep(v) for v in a[1:]]
+    if any(_isstr(x) != _isstr(v) for v in vs):
+        raise StataError('type mismatch', 109)
+    if is_arr(x) or any(is_arr(v) for v in vs):
+        out = False
+        for v in vs:
+            out = out | np.asarray(x == v, dtype=bool)
         return out.astype(float)
-    return 1.0 if any(x == v for v in a[1:]) else 0.0
+    return 1.0 if any(x == v for v in vs) else 0.0
 
 
 def _irecode(ctx, a):
@@ -821,8 +833,97 @@ def _strpos(s, t):
     return s.find(t) + 1
 
 
-def _regexm(s, p):
-    return 1.0 if re.search(p, s) else 0.0
+_LAST_RE = {'groups': None}
+
+
+def _re_fix(p):
+    # POSIX classes used by the Unicode (ICU) functions
+    for a, b in (('[:alpha:]', 'A-Za-z'), ('[:digit:]', '0-9'), ('[:alnum:]', 'A-Za-z0-9'), ('[:space:]', r'\s'),
+                 ('[:upper:]', 'A-Z'), ('[:lower:]', 'a-z'), ('[:punct:]', r'!-/:-@\[-`{-~')):
+        p = p.replace(a, b)
+    return p
+
+
+def _regexm(ctx, a):
+    x, p = a[0], a[1]
+    fl = re.I if len(a) > 2 and a[2] == 1 else 0
+    if is_arr(p):
+        ms = [re.search(_re_fix(str(q)), str(v), fl) for v, q in zip(x if is_arr(x) else [x] * len(p), p)]
+    else:
+        rx = re.compile(_re_fix(str(p)), fl)
+        ms = [rx.search(str(v)) for v in x] if is_arr(x) else [rx.search(str(x))]
+    _LAST_RE['groups'] = ms
+    out = np.array([1.0 if m else 0.0 for m in ms])
+    return out if is_arr(x) or is_arr(p) else float(out[0])
+
+
+def _regexs(ctx, a):
+    ms, k = _LAST_RE['groups'], int(a[0])
+    if ms is None:
+        return ''
+
+    def one(m):
+        return (m.group(k) or '') if m and k <= (m.re.groups) else ''
+    if ctx.data is not None and len(ms) == ctx.N:
+        return np.array([one(m) for m in ms], dtype=object)
+    return one(ms[0])
+
+
+def _resub(count):
+    def f(s, p, r, *rest):
+        return re.sub(_re_fix(str(p)), lambda m: re.sub(r'[$\\\\](\d)', lambda g: m.group(int(g.group(1))) or '', str(r)), s, count=count)
+    return f
+
+
+def _strfun(fn):
+    """Vectorise over every string/number argument."""
+    def g(ctx, a):
+        n = next((len(x) for x in a if is_arr(x)), None)
+        if n is None:
+            return fn(*a)
+        cols = [x if is_arr(x) else [x] * n for x in a]
+        out = [fn(*t) for t in zip(*cols)]
+        return np.array(out, dtype=object if out and isinstance(out[0], str) else float)
+    return g
+
+
+def _abbrev(s, n):
+    n = int(n)
+    s = str(s)
+    return s if len(s) <= n else s[:n - 2] + '~' + s[-1]
+
+
+def _plural(n, s, *alt):
+    if abs(n) == 1:
+        return s
+    if alt:
+        t = alt[0]
+        return s + t[1:] if t.startswith('+') else (s[:-(len(t) - 1)] if t.startswith('-') else t)
+    return s + 's'
+
+
+def _nf(f, lo=None):
+    """Numeric function of any number of arguments, with broadcasting and missing on failure."""
+    def g(ctx, a):
+        with np.errstate(all='ignore'):
+            r = np.asarray(f(*[np.asarray(v, float) for v in a]), dtype=float)
+        if r.ndim == 0:
+            return float(r) if np.isfinite(r) else MISS
+        r = r.copy()
+        r[~np.isfinite(r)] = np.nan
+        return r
+    return g
+
+
+def _bvn(h, k, r):
+    from scipy.stats import multivariate_normal as mv
+    f = np.vectorize(lambda a, b, c: mv.cdf([a, b], cov=[[1, c], [c, 1]]) if abs(c) < 1 else np.nan)
+    return f(h, k, r)
+
+
+def _autocode(x, n, a, b):
+    w = (b - a) / n
+    return np.minimum(a + w * np.maximum(np.ceil((x - a) / w), 1), b)
 
 
 def _fn2(f):
@@ -924,13 +1025,91 @@ FUNCS = {
     'wordcount': _numstr(lambda s: len(s.split())),
     'subinstr': _strmap(_subinstr),
     'strpos': _numstr(_strpos),
-    'regexm': _numstr(_regexm),
+    'regexm': _regexm, 'ustrregexm': _regexm, 'regexs': _regexs, 'ustrregexs': _regexs,
+    'regexr': _strfun(_resub(1)), 'regexra': _strfun(_resub(0)),
+    'ustrregexrf': _strfun(_resub(1)), 'ustrregexra': _strfun(_resub(0)),
+    'strrpos': _strfun(lambda s, t: float(s.rfind(t) + 1)), 'ustrpos': _strfun(lambda s, t, *k: float(s.find(t, int(k[0]) - 1 if k else 0) + 1)),
+    'ustrrpos': _strfun(lambda s, t: float(s.rfind(t) + 1)), 'indexnot': _strfun(lambda s, t: float(next((i + 1 for i, c in enumerate(s) if c not in t), 0))),
+    'abbrev': _strfun(_abbrev), 'plural': _strfun(_plural),
+    'itrim': _strmap(lambda s: re.sub(r'(?<=\S)\s{2,}(?=\S)', ' ', s)), 'stritrim': _strmap(lambda s: re.sub(r'(?<=\S)\s{2,}(?=\S)', ' ', s)),
+    'strltrim': _strmap(lambda s: s.lstrip()), 'strrtrim': _strmap(lambda s: s.rstrip()),
+    'strproper': _strmap(lambda s: s.title()), 'ustrtitle': _strmap(lambda s: s.title()), 'strreverse': _strmap(lambda s: s[::-1]), 'ustrreverse': _strmap(lambda s: s[::-1]),
+    'ustrupper': _strmap(lambda s, *k: s.upper()), 'ustrlower': _strmap(lambda s, *k: s.lower()), 'ustrtrim': _strmap(lambda s: s.strip()),
+    'subinword': _strfun(lambda s, a, b, n: re.sub(r'(?<!\S)' + re.escape(a) + r'(?!\S)', lambda m: b, s, count=0 if math.isnan(n) else int(n))),
+    'usubinstr': _strfun(_subinstr), 'uchar': _strfun(lambda c: chr(int(c))), 'udstrlen': _strfun(lambda s: float(len(s))),
+    'strtoname': _strfun(lambda s, *k: re.sub(r'^(?=\d)', '_', re.sub(r'\W', '_', s))[:32]),
+    'soundex': _strfun(lambda s: _soundex(s)), 'fileexists': lambda c, a: 1.0 if c.ip.exists(c.ip.path(str(a[0]))) else 0.0,
+    'binomial': _nf(lambda n, k, p: sps.binom.cdf(np.floor(k), n, p)), 'binomialp': _nf(lambda n, k, p: sps.binom.pmf(k, n, p)),
+    'binomialtail': _nf(lambda n, k, p: sps.binom.sf(np.ceil(k) - 1, n, p)),
+    'invbinomial': _nf(lambda n, k, p: sps.beta.isf(p, k + 1, n - k)), 'invbinomialtail': _nf(lambda n, k, p: sps.beta.ppf(p, k, n - k + 1)),
+    'poisson': _nf(lambda m, k: sps.poisson.cdf(np.floor(k), m)), 'poissonp': _nf(lambda m, k: sps.poisson.pmf(k, m)),
+    'poissontail': _nf(lambda m, k: sps.poisson.sf(np.ceil(k) - 1, m)), 'nbinomial': _nf(lambda n, k, p: sps.nbinom.cdf(k, n, p)),
+    'nbinomialp': _nf(lambda n, k, p: sps.nbinom.pmf(k, n, p)), 'hypergeometricp': _nf(lambda N, K, n, k: sps.hypergeom.pmf(k, N, K, n)),
+    'hypergeometric': _nf(lambda N, K, n, k: sps.hypergeom.cdf(k, N, K, n)),
+    'gammap': _nf(spf.gammainc), 'gammaptail': _nf(spf.gammaincc), 'invgammap': _nf(spf.gammaincinv), 'invgammaptail': _nf(spf.gammainccinv),
+    'gammaden': _nf(lambda a, b, g, x: sps.gamma.pdf(x, a, loc=g, scale=b)), 'betaden': _nf(lambda a, b, x: sps.beta.pdf(x, a, b)),
+    'ibeta': _nf(lambda a, b, x: sps.beta.cdf(x, a, b)), 'ibetatail': _nf(lambda a, b, x: sps.beta.sf(x, a, b)),
+    'invibeta': _nf(lambda a, b, p: sps.beta.ppf(p, a, b)), 'invibetatail': _nf(lambda a, b, p: sps.beta.isf(p, a, b)),
+    'tden': _nf(lambda n, t: sps.t.pdf(t, n)), 'chi2den': _nf(lambda n, x: sps.chi2.pdf(x, n)), 'Fden': _nf(lambda a, b, f: sps.f.pdf(f, a, b)),
+    'nchi2': _nf(lambda n, l, x: sps.ncx2.cdf(x, n, l)), 'nchi2tail': _nf(lambda n, l, x: sps.ncx2.sf(x, n, l)),
+    'nFtail': _nf(lambda a, b, l, f: sps.ncf.sf(f, a, b, l)), 'nttail': _nf(lambda n, d, t: sps.nct.sf(t, n, d)), 'nt': _nf(lambda n, d, t: sps.nct.cdf(t, n, d)),
+    'binormal': _nf(_bvn), 'lnnormal': _nf(spf.log_ndtr), 'lnnormalden': _nf(lambda z, *k: _lnnd(z, *k)),
+    'logistic': _nf(lambda x, *k: 1 / (1 + np.exp(-(_std(x, k))))), 'logisticden': _nf(lambda x, *k: sps.logistic.pdf(x, *(k if len(k) == 2 else (0, *k)))),
+    'exponential': _nf(lambda b, x: 1 - np.exp(-x / b)), 'exponentialden': _nf(lambda b, x: np.exp(-x / b) / b), 'exponentialtail': _nf(lambda b, x: np.exp(-x / b)),
+    'weibull': _nf(lambda a, b, x: 1 - np.exp(-(x / b) ** a)), 'weibulltail': _nf(lambda a, b, x: np.exp(-(x / b) ** a)),
+    'weibullden': _nf(lambda a, b, x: sps.weibull_min.pdf(x, a, scale=b)),
+    'cauchy': _nf(lambda a, b, x: sps.cauchy.cdf(x, a, b)), 'cauchyden': _nf(lambda a, b, x: sps.cauchy.pdf(x, a, b)),
+    'laplace': _nf(lambda m, b, x: sps.laplace.cdf(x, m, b)), 'laplaceden': _nf(lambda m, b, x: sps.laplace.pdf(x, m, b)),
+    'tukeyprob': _nf(lambda k, df, x: sps.studentized_range.cdf(x, k, df)), 'invtukeyprob': _nf(lambda k, df, p: sps.studentized_range.ppf(p, k, df)),
+    'lnfactorial': _nf(lambda n: spf.gammaln(np.round(n) + 1)), 'digamma': _nf(spf.digamma), 'trigamma': _nf(lambda x: spf.polygamma(1, x)),
+    'sinh': _nf(np.sinh), 'cosh': _nf(np.cosh), 'tanh': _nf(np.tanh), 'asin': _nf(np.arcsin), 'acos': _nf(np.arccos),
+    'asinh': _nf(np.arcsinh), 'acosh': _nf(np.arccosh), 'atanh': _nf(np.arctanh), 'atan2': _nf(np.arctan2),
+    'expm1': _nf(np.expm1), 'ln1p': _nf(np.log1p), 'log1p': _nf(np.log1p), 'ln1m': _nf(lambda x: np.log1p(-x)), 'log1m': _nf(lambda x: np.log1p(-x)),
+    'cloglog': _nf(lambda p: np.log(-np.log1p(-p))), 'invcloglog': _nf(lambda x: -np.expm1(-np.exp(x))),
+    'autocode': _nf(_autocode), 'recode': lambda c, a: _recode_fn(a), 'clip': _nf(lambda x, a, b: np.clip(x, a, b)),
+    'reldif': _nf(lambda x, y: np.abs(x - y) / (np.abs(y) + 1)), 'epsdouble': lambda c, a: 2.0 ** -52, 'epsfloat': lambda c, a: 2.0 ** -23,
+    'maxdouble': lambda c, a: 8.988465674311579e307, 'mindouble': lambda c, a: -1.797693134862315e308, 'c_pi': lambda c, a: math.pi,
+    'matmissing': lambda c, a: 0.0,
     'strmatch': _numstr(lambda s, p: 1.0 if re.fullmatch(p.replace('*', '.*').replace('?', '.'), s) else 0.0),
     'char': lambda c, a: chr(int(a[0])),
     'proper': _strmap(lambda s: s.title()),
     'reverse': _strmap(lambda s: s[::-1]),
     'sign': lambda c, a: _apply1(np.sign, a[0]),
 }
+
+
+def _soundex(s):
+    s = re.sub('[^A-Z]', '', s.upper())
+    if not s:
+        return ''
+    code = {c: d for cs, d in (('BFPV', '1'), ('CGJKQSXZ', '2'), ('DT', '3'), ('L', '4'), ('MN', '5'), ('R', '6')) for c in cs}
+    out, prev = s[0], code.get(s[0], '')
+    for c in s[1:]:
+        k = code.get(c, '')
+        if k and k != prev:
+            out += k
+        if c not in 'HW':
+            prev = k
+    return (out + '000')[:4]
+
+
+def _std(x, k):
+    return x if not k else (x / k[0] if len(k) == 1 else (x - k[0]) / k[1])
+
+
+def _lnnd(z, *k):
+    m, sd = (0.0, 1.0) if not k else ((0.0, k[0]) if len(k) == 1 else k)
+    return -0.5 * ((z - m) / sd) ** 2 - np.log(sd) - 0.5 * math.log(2 * math.pi)
+
+
+def _recode_fn(a):
+    x = np.asarray(a[0], float)
+    cuts = [float(v) for v in a[1:]]
+    out = np.full(x.shape, cuts[-1])
+    for c in reversed(cuts):
+        out = np.where(x <= c, c, out)
+    out = np.where(np.isnan(x), np.nan, out)
+    return float(out) if out.ndim == 0 else out
 
 
 def eval_expr(s, ctx):

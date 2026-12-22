@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '2.6.1';
+  const APP_VERSION = '2.7.0';
   const DISCLAIMER_VERSION = '1';
   const VQ = '?v=' + APP_VERSION;
   const $ = (s, r) => (r || document).querySelector(s);
@@ -1583,8 +1583,8 @@ On your computer, code runs with your Python (faster, no 4 GB limit), and every 
     $('#help-list').addEventListener('click', (e) => { const f = e.target.closest('[data-fn]'); if (f) showFn(f.dataset.fn); });
     renderList(query);
     if (query && (MHelp[query] || state.builtins.includes(query))) showFn(query);
-    else $('#help-main').innerHTML = L(`<p>Trình mô phỏng hỗ trợ <b>${state.builtins.length || 'hơn 500'}</b> hàm phổ biến cho mô hình lý thuyết: đại số tuyến tính, tối ưu hóa (<code>fsolve</code>, <code>fmincon</code>, <code>fminsearch</code>), phương trình vi phân (<code>ode45</code>), nội suy, thống kê, cell/struct, đồ thị 2D/3D.</p><p>Chọn một hàm ở cột trái để xem cú pháp.</p><div class="warnbox">Kết quả số được tính bằng NumPy/SciPy, nên có thể khác phần mềm thương mại ở chữ số thập phân cuối, ở số ngẫu nhiên <code>randn</code>, và ở các thuật toán lặp (fmincon, fsolve) khi bài toán có nhiều nghiệm.</div>`,
-      `<p>The simulator supports <b>${state.builtins.length || 'more than 500'}</b> common functions for theory models: linear algebra, optimization (<code>fsolve</code>, <code>fmincon</code>, <code>fminsearch</code>), differential equations (<code>ode45</code>), interpolation, statistics, cells and structs, 2-D and 3-D graphics.</p><p>Pick a function on the left to see its syntax.</p><div class="warnbox">Numbers are computed with NumPy/SciPy, so they can differ from commercial software in the last digits, in <code>randn</code> random numbers, and in iterative algorithms (fmincon, fsolve) when a problem has several solutions.</div>`);
+    else $('#help-main').innerHTML = L(`<p>Trình mô phỏng hỗ trợ <b>${state.builtins.length || 'hơn 500'}</b> hàm phổ biến cho mô hình lý thuyết: đại số tuyến tính, tối ưu hóa (<code>fsolve</code>, <code>fmincon</code>, <code>fminsearch</code>), phương trình vi phân (<code>ode45</code>), nội suy, thống kê, cell/struct, đồ thị 2D/3D.</p><p>Chọn một hàm ở cột trái để xem cú pháp.</p><div class="warnbox">Kết quả số được tính bằng NumPy/SciPy, nên có thể khác phần mềm thương mại ở chữ số thập phân cuối, và ở các thuật toán lặp (fmincon, fsolve) khi bài toán có nhiều nghiệm.</div>`,
+      `<p>The simulator supports <b>${state.builtins.length || 'more than 500'}</b> common functions for theory models: linear algebra, optimization (<code>fsolve</code>, <code>fmincon</code>, <code>fminsearch</code>), differential equations (<code>ode45</code>), interpolation, statistics, cells and structs, 2-D and 3-D graphics.</p><p>Pick a function on the left to see its syntax.</p><div class="warnbox">Numbers are computed with NumPy/SciPy, so they can differ from commercial software in the last digits, and in iterative algorithms (fmincon, fsolve) when a problem has several solutions.</div>`);
   }
 
   // ======================================================== modals
@@ -1606,8 +1606,8 @@ On your computer, code runs with your Python (faster, no 4 GB limit), and every 
       <p>Mã <code>.m</code> được dịch sang Python rồi chạy bằng <b>NumPy/SciPy/SymPy</b> trong trình duyệt qua Pyodide (WebAssembly). Các thuật toán số là các thư viện đã được kiểm chứng lâu năm: MINPACK (fsolve), LAPACK (đại số tuyến tính, QZ), Dormand–Prince (ode45), Brent (fzero), Nelder–Mead (fminsearch), SLSQP (fmincon). Mã và dữ liệu không rời khỏi máy của bạn.</p>
       <h4>Khác biệt chính so với phần mềm thương mại</h4>
       <ul>
-        <li><code>rand</code> cho cùng chuỗi số chuẩn sau <code>rng(seed)</code>; <code>randn</code> thì khác (phương pháp Ziggurat).</li>
-        <li>Dynare-mini chỉ là một phần của Dynare: nghiệm bậc 1 và 2, ước lượng Bayes, occbin, GMM; chưa có bậc 3 và identification.</li>
+        <li><code>rand</code>, <code>randn</code>, <code>randi</code>, <code>randperm</code> cho cùng chuỗi số chuẩn sau <code>rng(seed)</code>; các phân phối khác (gamma, t, Poisson…) chỉ khớp về mặt thống kê.</li>
+        <li>Dynare-mini chỉ là một phần của Dynare: nghiệm bậc 1, 2, 3, identification, ước lượng Bayes (bậc 1 hoặc occbin với bộ lọc nghịch đảo), GMM.</li>
         <li>Chưa có: Simulink, App Designer, mảng nhiều hơn 2 chiều cho mọi hàm, tệp .mlx.</li>
         <li>Vòng lặp vô hướng chậm hơn phần mềm có JIT: nên vector hóa (xem ví dụ VFI).</li>
       </ul>
@@ -1619,8 +1619,8 @@ On your computer, code runs with your Python (faster, no 4 GB limit), and every 
       <p><code>.m</code> code is translated to Python and run with <b>NumPy/SciPy/SymPy</b> in the browser through Pyodide (WebAssembly). The numerical routines are long-tested libraries: MINPACK (fsolve), LAPACK (linear algebra, QZ), Dormand–Prince (ode45), Brent (fzero), Nelder–Mead (fminsearch), SLSQP (fmincon). Your code and data never leave your computer.</p>
       <h4>Main differences from commercial software</h4>
       <ul>
-        <li><code>rand</code> gives the standard sequence after <code>rng(seed)</code>; <code>randn</code> does not (Ziggurat method).</li>
-        <li>Dynare-mini covers part of Dynare: first- and second-order solutions, Bayesian estimation, occbin, GMM; no third order or identification.</li>
+        <li><code>rand</code>, <code>randn</code>, <code>randi</code> and <code>randperm</code> give the standard sequences after <code>rng(seed)</code>; other distributions (gamma, t, Poisson…) match only statistically.</li>
+        <li>Dynare-mini covers part of Dynare: solutions of order 1, 2 and 3, identification, Bayesian estimation (order 1, or occbin with the inversion filter), GMM.</li>
         <li>Not available: Simulink, App Designer, .mlx files, and N-dimensional arrays in every function.</li>
         <li>Scalar loops are slower than in software with a JIT compiler: vectorize where you can (see the VFI example).</li>
       </ul>

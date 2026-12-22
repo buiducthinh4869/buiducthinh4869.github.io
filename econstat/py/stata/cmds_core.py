@@ -152,7 +152,7 @@ def _display_items(ip, s):
             cont = True
             i += 9 if rest.startswith('_continue') else 2
             continue
-        m = re.match(r'%-?\d*(?:\.\d+)?[fgecs]c?', rest)
+        m = re.match(r'%-?t[cCdwmqhy][A-Za-z!_:./,-]*|%[-0~]?\d*(?:[.,]\d+)?[fgecs]c?', rest)
         if m:
             fmt = m.group(0)
             i += m.end()
@@ -316,6 +316,9 @@ def cmd_matrix(ip, cmd, rest, by):
     if m:
         ip.matrices[m.group(1)] = _matrix_expr(ip, m.group(2).strip())
         return
+    from .lang import matrix_more
+    if matrix_more(ip, rest):
+        return
     m = re.match(r'^(rownames|colnames)\s+(\w+)\s*=\s*(.*)$', rest)
     if m:
         M = ip.get_matrix(m.group(2))
@@ -438,25 +441,6 @@ def cmd_macro(ip, cmd, rest, by):
             ip.txt(f'{"_" + k + ":":<13}{v}\n')
 
 
-@command('return')
-def cmd_return(ip, cmd, rest, by):
-    rest = rest.strip()
-    if rest.startswith('li'):
-        _list_results(ip, ip.r, 'r')
-    elif rest.startswith('clear'):
-        ip.r = Results()
-
-
-@command('ereturn')
-def cmd_ereturn(ip, cmd, rest, by):
-    rest = rest.strip()
-    if rest.startswith('li'):
-        _list_results(ip, ip.e, 'e')
-    elif rest.startswith('clear'):
-        ip.e = Results()
-        ip.est = None
-
-
 def _list_results(ip, R, k):
     if R.scalars:
         ip.txt('\nscalars:\n')
@@ -496,6 +480,9 @@ def cmd_set(ip, cmd, rest, by):
         except ValueError:
             ip.seed = abs(hash(v)) % (2 ** 31)
         ip.rng = np.random.default_rng(ip.seed)
+        ip.mt.seed(ip.seed)
+    elif k == 'level':
+        ip.level = float(v)
     elif k == 'linesize':
         ip.linesize = int(v)
     elif k == 'scheme':
@@ -514,6 +501,7 @@ def cmd_program(ip, cmd, rest, by):
     t = rest.split()
     if t and t[0] in ('drop', 'drop:'):
         for nm in t[1:]:
+            ip.progclass.pop(nm, None)
             if nm in ('_all', '_allado'):
                 ip.programs.clear()
             elif nm in ip.programs:
@@ -521,13 +509,13 @@ def cmd_program(ip, cmd, rest, by):
             else:
                 raise StataError(f'program {nm} not found', 111)
         return
-    if t and t[0] in ('dir', 'list', 'l', 'li'):
+    if t and t[0] in ('dir', 'list', 'l', 'li') and len(t) == 1:
         for nm in ip.programs:
             ip.txt(f'  {nm}\n')
         return
 
 
-@command('version', 'clear', 'pause', 'sleep', 'discard', 'timer', 'end',
+@command('version', 'clear', 'pause', 'sleep', 'discard', 'end',
          'search', 'update', 'query', 'cls', 'window', 'adopath', 'sysdir', 'creturn', 'translate',
          'graph_set_dummy', 'exit_dummy', 'compress', 'notes_dummy')
 def cmd_noop(ip, cmd, rest, by):
@@ -537,6 +525,9 @@ def cmd_noop(ip, cmd, rest, by):
         if r in ('', 'all', '*', '_all', 'results', 'matrix', 'mata', 'programs', 'ado', 'frames'):
             if r in ('', 'all', '*', '_all', 'frames'):
                 ip.data = Data()
+                ip.dframes = {'default': ip.data} if r in ('all', '*', '_all', 'frames') else {**ip.dframes, ip.cur_frame: ip.data}
+                if r in ('all', '*', '_all', 'frames'):
+                    ip.cur_frame = 'default'
             if r in ('all', '*', '_all', 'results'):
                 ip.est = None
                 ip.e = Results()
@@ -844,7 +835,7 @@ def _file_write_text(ip, s):
             out.append(' ' * int(m.group(1)))
             i += m.end()
             continue
-        m = re.match(r'%-?\d*(?:\.\d+)?[fgecs]c?', rest)
+        m = re.match(r'%-?t[cCdwmqhy][A-Za-z!_:./,-]*|%[-0~]?\d*(?:[.,]\d+)?[fgecs]c?', rest)
         if m:
             fmt = m.group(0)
             i += m.end()
@@ -1000,53 +991,64 @@ def cmd_type(ip, cmd, rest, by):
 
 from .i18n import tr  # noqa: E402
 
-HELP = {  # group: ((Vietnamese, English), commands)
-    ('Dữ liệu', 'Data'): 'use, save, import excel/delimited, export excel/delimited, webuse, merge, append, collapse, reshape*, describe, codebook, list, browse, count, misstable, xtset, tsset',
-    ('Biến', 'Variables'): 'generate, replace, egen, drop, keep, rename, order, sort, gsort, label, recode, encode, decode, destring, tostring, split, format, duplicates, expand, fillin, contract, tsfill, winsor2, egen concat/rowfirst/rowlast/rowmedian/anymatch/anycount',
-    ('Mô tả', 'Descriptive'): 'summarize [, detail], tabulate [, row col chi2], tabstat, ttest, mean, correlate, pwcorr, xtsum, xtdescribe',
-    ('Đồ thị', 'Graphs'): 'histogram, kdensity, scatter, twoway (scatter/line/connected/lfit/qfit/lfitci/rcap/rarea/bar/function), graph box/bar/matrix/combine/export, coefplot, marginsplot, rvfplot, pnorm, qnorm',
-    ('Hồi quy', 'Regression'): 'regress, predict, xtreg fe/re/be, reghdfe, areg, logit, probit, test, testparm, lincom, margins, hausman, estat hettest/ovtest/vif/ic',
-    ('Biến rời rạc', 'Discrete outcomes'): 'poisson [, irr exposure() offset()], nbreg, ppmlhdfe (gravity, absorb()), tobit [, ll() ul()], ologit, oprobit, mlogit [, baseoutcome() rrr]',
-    ('Chuỗi thời gian', 'Time series'): 'dfuller, pperron, kpss, zandrews, corrgram, ac, pac, wntestq, tsfilter, arima, arch/garch/egarch/tarch, var, varsoc, vargranger, varstable, varlmar, varnorm, svar, irf create/table/graph, vecrank, vec, vecstable, ardl (+ estat ectest/btest), tsappend',
-    ('Dữ liệu bảng nâng cao', 'Advanced panel'): 'xtabond2 (diff/system GMM, Hansen, Sargan, AR(1)/AR(2)), xtabond, xtdpdsys, estat abond/sargan, xtunitroot llc/ips/ht/breitung/fisher/hadri, xtcointtest kao, xtgls, xtpcse, xtscc, xttest0, xttest3, xtserial, xtcsd',
-    ('Bảng phi tuyến & IV', 'Panel nonlinear & IV'): 'xtlogit fe/re, xtprobit re, xtpoisson fe/re, xtnbreg fe/re, xtivreg fe/fd/be/re, xthtaylor (amacurdy)',
-    ('Bảng dị biệt & ngưỡng', 'Panel heterogeneity'): 'xtmg (MG, cce, augment), xtpmg (pmg, mg, dfe), xthreg (Hansen threshold), xtqreg (MM-QR), qregpd',
-    ('IV', 'IV'): 'ivregress 2sls, ivreg2, estat firststage/endogenous/overid, weakivtest',
-    ('RDD', 'RDD'): 'rdrobust, rdbwselect, rdplot, rddensity',
-    ('PSM', 'PSM'): 'psmatch2, pstest, psgraph, teffects psmatch, kmatch',
-    ('DID', 'DID'): 'didregress, xtdidregress, estat ptrend/trendplots/granger, csdid (+ estat event), sdid',
-    ('SCM', 'SCM'): 'synth, synth2',
-    ('DSGE', 'DSGE'): 'dsge (linear), dsgenl (nonlinear, first-order) [, vce(robust)], constraint, estat policy/transition/stable/steady/covariance, irf create/table/graph/ograph, predict [, states dynamic() rmse()], bayes: dsge/dsgenl [, prior() block() mcmcsize() burnin() rseed() hpd], bayesstats summary/ess, bayesgraph diagnostics/trace/kdensity/histogram/ac, bayesirf create/graph/table',
-    ('RCT', 'RCT'): 'ritest, ttest, regress',
-    ('Bảng kết quả', 'Output tables'): 'eststo, esttab, estout, estpost, estimates store/restore/table, outreg2',
-    ('Lập trình', 'Programming'): 'local, global, scalar, matrix, display, foreach, forvalues, while, if/else, quietly, capture, by/bysort, preserve/restore, tempfile, postfile, file, do, log',
-}
+STATUS = {'S': ('đã đối chiếu với số liệu công bố', 'checked against published numbers'), 'C': ('theo công thức trong tài liệu, chưa đối chiếu với Stata thật', 'follows the documented formulas, not yet compared with real Stata'),
+          'A': ('gần đúng', 'approximate'), 'P': ('hỗ trợ một phần', 'partly supported')}
 
 
 @command('help')
 def cmd_help(ip, cmd, rest, by):
-    out = ip
+    from .helpdb import entries, find, missing
     r = rest.strip().split()
     if r:
-        name = r[0]
+        name = r[0].rstrip(',')
         full = ALIASES_get(name)
-        if full in COMMANDS_get():
-            out.txt(tr(f"{full}: lệnh có trong EconStat. Xem cú pháp và ví dụ trong Guide.\n",
-                       f"{full}: supported by EconStat. See the Guide for syntax and examples.\n"))
+        from .interp import PREFIXES
+        ok = full in COMMANDS_get() or full in PREFIXES
+        e = find(full) or find(name)
+        if not ok and not e:
+            q = next((m for m in missing() if name in m['names'].split()), None)
+            raise StataError(tr(f'EconStat chưa có lệnh {name}', f'{name} is not available in EconStat') + (f' ({tr(q["vi"], q["en"])})' if q else ''), 111)
+        if not e:
+            ip.txt(tr(f'{full}: lệnh có trong EconStat (chưa có trang trợ giúp riêng).\n', f'{full}: available in EconStat (no separate help page).\n'))
         else:
-            out.err(f"help for {name} not found\n")
+            ip.txt('\n')
+            ip.res(' '.join(e['names']))
+            ip.txt(f' — {tr(e["vi"], e["en"])}\n' + '-' * 78 + '\n')
+            ip.txt(tr('Cú pháp', 'Syntax').ljust(10) + e['syntax'] + '\n' + tr('Ví dụ', 'Example').ljust(10) + e['ex'] + '\n' + tr('Mức khớp', 'Status').ljust(10) + tr(*STATUS[e['status']]) + '\n')
+            if e['note'][0]:
+                ip.txt(tr('Lưu ý', 'Note').ljust(10) + tr(*e['note']) + '\n')
+        from . import optcheck
+        optcheck._load()
+        o = sorted(set(optcheck.SHOW.get(full) or ()) | set(optcheck.EXTRA.get(full, '').split()))
+        if o:
+            line, first = '', True
+            for w in o + [None]:
+                if w is None or len(line) + len(w) > 66:
+                    ip.txt((tr('Tùy chọn', 'Options') if first else '').ljust(10) + line.rstrip() + '\n')
+                    line, first = '', False
+                line += (w or '') + ' '
+        ip.txt('\n')
         return
-    out.txt(tr('EconStat — các lệnh được hỗ trợ (theo nhóm)', 'EconStat — supported commands (by group)') + '\n' + '-' * 78 + '\n')
-    for (kvi, ken), v in HELP.items():
-        k = tr(kvi, ken)
-        out.res(f'{k:>14}') ; out.txt(' │ ')
-        line, first = '', True
-        for w in v.split(', '):
-            if len(line) + len(w) > 58:
-                out.txt(('' if first else ' ' * 17) + line.rstrip(', ') + '\n'); line, first = '', False
-            line += w + ', '
-        out.txt(('' if first else ' ' * 17) + line.rstrip(', ') + '\n')
-    out.txt('-' * 78 + '\n' + tr('(* = hỗ trợ một phần.) Gõ  help <lệnh>  để kiểm tra một lệnh.', '(* = partly supported.) Type  help <command>  to check a command.') + '\n')
+    ip.txt(tr('EconStat — các lệnh được hỗ trợ', 'EconStat — supported commands') + '\n' + '-' * 78 + '\n')
+    last, line = None, ''
+
+    def flush():
+        nonlocal line
+        if line:
+            ip.txt('  ' + line.rstrip() + '\n')
+        line = ''
+    for e in entries():
+        if e['group'] != last:
+            flush()
+            last = e['group']
+            ip.res(tr(*last) + '\n')
+        for n in e['names']:
+            n += '*' if e['status'] == 'P' else ('~' if e['status'] == 'A' else '')
+            if len(line) + len(n) > 74:
+                flush()
+            line += n + '  '
+    flush()
+    ip.txt('-' * 78 + '\n' + tr('(* hỗ trợ một phần, ~ gần đúng.) Gõ  help <lệnh>  để xem cú pháp, tùy chọn, ví dụ; xem trang Độ tương thích.', '(* partly supported, ~ approximate.) Type  help <command>  for syntax, options and an example; see the Compatibility page.') + '\n')
 
 
 def ALIASES_get(n):

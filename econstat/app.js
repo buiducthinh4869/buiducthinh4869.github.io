@@ -1,4 +1,4 @@
-/* UI for EconStat. All computation happens in worker.js (Pyodide). */
+/* UI for EconStat. Computation happens in worker.js (Pyodide) or, with "Run on this computer", in local/econstat_local.py. */
 const $ = (s) => document.querySelector(s);
 let worker, busy = false, ready = false;
 let history = [], hpos = 0;
@@ -12,7 +12,9 @@ const T = (...a) => I18N.t(...a), L = (vi, en) => I18N.L(vi, en);
 const esc = (s) => String(s ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 
 function startWorker() {
-  worker = new Worker('worker.js?v=' + (window.APP_V || Date.now()));
+  const loc = window.EconStatLocal && EconStatLocal.on();
+  worker = loc ? EconStatLocal.make() : new Worker('worker.js?v=' + (window.APP_V || Date.now()));
+  $('#btnLocal').classList.toggle('on', !!loc);
   worker.onmessage = onMsg;
   worker.postMessage({ type: 'init', lang: I18N.lang });
 }
@@ -447,6 +449,14 @@ $('#btnStop').onclick = () => {
   worker.terminate(); busy = false; ready = false;
   append('err', T('brk'));
   startWorker();
+};
+function restart() { worker.terminate(); busy = false; ready = false; startWorker(); }
+$('#btnLocal').onclick = async () => {
+  if (busy) { setStatus('busy'); return; }
+  const was = EconStatLocal.on();
+  if (await EconStatLocal.toggle((t) => { showTab('results'); append('txt', t); })) {
+    showTab('results'); append('txt', T(was ? 'locOff' : 'locOn')); restart();
+  }
 };
 $('#btnHelp').onclick = (e) => { e.preventDefault(); $('#helpDlg').showModal(); };
 

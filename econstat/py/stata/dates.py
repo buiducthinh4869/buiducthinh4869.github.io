@@ -240,9 +240,118 @@ def _parse_period(s, mask, per, topyear=None):
     return {'M': ym, 'Q': yq, 'H': yh, 'W': yw}[per](y, p)
 
 
+MS = 86400000.0
+
+
+def _parse_clock(s, mask, topyear=None):
+    """clock("15jan2010 10:20:30", "DMYhms") in milliseconds since 01jan1960."""
+    if not isinstance(s, str) or not s.strip():
+        return None
+    cm = re.search(r'(\d\d)Y', mask)
+    order = re.sub(r'[^DMYhms#]', '', re.sub(r'\d\dY', 'Y', mask))
+    st = s.strip().lower()
+    pm = None
+    a = re.search(r'\b([ap])\.?m\.?(?![a-z])|(?<=\d)([ap])m\b', st)
+    if a:
+        pm = (a.group(1) or a.group(2)) == 'p'
+        st = st[:a.start()] + ' ' + st[a.end():]
+    if 'h' in order:
+        st = re.sub(r'(?<=\d)t(?=\d)', ' ', st)
+        st = re.sub(r'z$', '', st)
+    toks = re.findall(r'[a-z]+|\d+(?:\.\d+)?' if order.endswith('s') else r'[a-z]+|\d+', st)
+    if order.endswith('s') and toks:
+        toks = re.findall(r'[a-z]+|\d+', st)
+        fr = re.search(r'(\d+\.\d+)$', st)
+        if fr:
+            toks = toks[:-2] + [fr.group(1)]
+    order = order.replace('#', '')
+    want = len(order)
+    while len(toks) < want and order and order[-1] in 'sm' and 'h' in order:
+        order, want = order[:-1], want - 1
+    if len(toks) != want:
+        return None
+    v = {'D': 1, 'M': 1, 'Y': 1960, 'h': 0, 'm': 0, 's': 0.0}
+    for ch, t in zip(order, toks):
+        if ch == 'M' and t[0].isalpha():
+            mi = next((i for i, mn in enumerate(_MON) if t.startswith(mn)), None)
+            if mi is None:
+                return None
+            v['M'] = mi + 1
+        elif t[0].isalpha():
+            return None
+        else:
+            v[ch] = float(t) if ch == 's' else int(float(t))
+    y = v['Y']
+    if 'Y' in order:
+        y = int(cm.group(1)) * 100 + y if y < 100 and cm else _year_fix(y, topyear)
+        if y is None:
+            return None
+    if pm is not None:
+        v['h'] = v['h'] % 12 + (12 if pm else 0)
+    if not (0 <= v['h'] < 24 and 0 <= v['m'] < 60 and 0 <= v['s'] < 60):
+        return None
+    d = mdy(v['M'], v['D'], y) if any(c in order for c in 'DMY') else 0
+    return None if d is None or d != d else d * MS + v['h'] * 3600000.0 + v['m'] * 60000.0 + round(v['s'] * 1000)
+
+
+def _add_years(d, k):
+    """Anniversary of date d after k years (29 February rolls to 1 March, Stata's default)."""
+    try:
+        return d.replace(year=d.year + k)
+    except ValueError:
+        return _dt.date(d.year + k, 3, 1)
+
+
+def _age(a, b):
+    a, b = _date(a), _date(b)
+    if b < a:
+        return None
+    k = b.year - a.year
+    return float(k if _add_years(a, k) <= b else k - 1)
+
+
+def _age_frac(a, b):
+    k = _age(a, b)
+    if k is None:
+        return None
+    x, y = _date(a), _date(b)
+    p, q = _add_years(x, int(k)), _add_years(x, int(k) + 1)
+    return k + (y - p).days / (q - p).days
+
+
+def _datediff(a, b, u):
+    u = str(u).lower()
+    if u in ('day', 'd', 'days'):
+        return float(np.floor(b) - np.floor(a))
+    if u in ('year', 'y', 'years'):
+        return -_age(b, a) if b < a else _age(a, b)
+    if u in ('month', 'mon', 'months'):
+        if b < a:
+            return -_datediff(b, a, u)
+        x, y = _date(a), _date(b)
+        return float((y.year - x.year) * 12 + y.month - x.month - (y.day < x.day))
+    return None
+
+
+def _clockdiff(a, b, u):
+    k = {'d': MS, 'h': 3600000.0, 'm': 60000.0, 's': 1000.0}.get(str(u)[:1].lower(), 1.0)
+    return float(np.trunc((b - a) / (1.0 if str(u).startswith('mil') or u == 'ms' else k)))
+
+
+def _eom(d, lag=0):
+    x = _date(d)
+    k = x.year * 12 + x.month + int(lag)
+    return float(mdy(k % 12 + 1, 1, k // 12) - 1)
+
+
 def literal(kind, raw):
     """tq(2010q1), tm(2010m3), td(15jan2010), th(2010h1), tw(2010w5), ty(2010)."""
     s = raw.strip().lower()
+    if kind in ('tc', 'tC'):
+        m = re.match(r'^(\S+)\s+(.*)$', s)
+        if not m:
+            return _parse_clock(s, 'hms') if ':' in s else None
+        return _parse_clock(s, 'DMYhms')
     if kind == 'td':
         return _parse_daily(s, 'DMY')
     m = re.fullmatch(r'(-?\d+)\s*([qmhw])\s*(\d+)', s)
@@ -273,7 +382,9 @@ def make_funcs():
             s, mask = a[0], a[1]
             top = _num(a[2]) if len(a) > 2 else None
             top = top if top is None or not _isarr(top) else top[0]
-            if kind == 'D':
+            if kind in ('clock', 'Clock'):
+                fn = lambda x: _parse_clock(x, mask, top)  # noqa: E731
+            elif kind == 'D':
                 fn = lambda x: _parse_daily(x, mask, top)  # noqa: E731
             else:
                 fn = lambda x: _parse_period(x, mask, kind, top)  # noqa: E731
@@ -291,12 +402,26 @@ def make_funcs():
         'dofy': f1(dofy), 'yofd': f1(yofd),
         'date': strconv('D'), 'daily': strconv('D'),
         'monthly': strconv('M'), 'quarterly': strconv('Q'), 'halfyearly': strconv('H'), 'weekly': strconv('W'),
+        **{k: strconv(k) for k in ('clock', 'Clock')},
+        'mdyhms': lambda c, a: _vec(lambda m, d, y, h, mi, x: mdy(m, d, y) * MS + h * 3600000.0 + mi * 60000.0 + round(x * 1000), *[_num(q) for q in a]),
+        'dhms': lambda c, a: _vec(lambda d, h, mi, x: d * MS + h * 3600000.0 + mi * 60000.0 + round(x * 1000), *[_num(q) for q in a]),
+        'hms': lambda c, a: _vec(lambda h, mi, x: h * 3600000.0 + mi * 60000.0 + round(x * 1000), *[_num(q) for q in a]),
+        'dofc': f1(lambda x: np.floor(x / MS)), 'dofC': f1(lambda x: np.floor(x / MS)), 'cofd': f1(lambda x: x * MS), 'Cofd': f1(lambda x: x * MS), 'cofC': f1(lambda x: x), 'Cofc': f1(lambda x: x),
+        **{k: f1(lambda x: np.floor((x % MS) / 3600000.0)) for k in ('hh', 'hhC')}, **{k: f1(lambda x: np.floor((x % 3600000.0) / 60000.0)) for k in ('mm', 'mmC')},
+        **{k: f1(lambda x: (x % 60000.0) / 1000.0) for k in ('ss', 'ssC')},
+        'hours': f1(lambda x: x / 3600000.0), 'minutes': f1(lambda x: x / 60000.0), 'seconds': f1(lambda x: x / 1000.0),
+        'msofhours': f1(lambda x: x * 3600000.0), 'msofminutes': f1(lambda x: x * 60000.0), 'msofseconds': f1(lambda x: x * 1000.0),
+        'age': f2(_age), 'age_frac': f2(_age_frac), 'datediff': lambda c, a: _vec(_datediff, _num(a[0]), _num(a[1]), a[2]),
+        'clockdiff': lambda c, a: _vec(_clockdiff, _num(a[0]), _num(a[1]), a[2]), 'datediff_frac': lambda c, a: _vec(lambda x, y, u: _age_frac(x, y) if str(u)[0] == 'y' else _datediff(x, y, u), _num(a[0]), _num(a[1]), a[2]),
+        'lastdayofmonth': f1(_eom), 'firstdayofmonth': f1(lambda x: _eom(x, -1) + 1), 'daysinmonth': f1(lambda x: _eom(x) - _eom(x, -1)),
+        'isleapyear': f1(lambda y: float(y % 4 == 0 and (y % 100 != 0 or y % 400 == 0))), 'birthday': f2(lambda d, y: float(_add_years(_date(d), int(y) - _date(d).year).toordinal() - _EPOCH)),
+        'now': lambda c, a: float((_dt.datetime.now() - _dt.datetime(1960, 1, 1)).total_seconds() // 1 * 1000),
         'today': lambda c, a: float(_dt.date.today().toordinal() - _EPOCH),
     }
 
 
 # ------------------------------------------------------------------ display formats
-_TFMT = re.compile(r'^%(-)?t([dwmqhy])(.*)$')
+_TFMT = re.compile(r'^%(-)?t([cCdwmqhy])(.*)$')
 
 
 def is_tfmt(fmt):
@@ -305,6 +430,9 @@ def is_tfmt(fmt):
 
 def _custom(td_or_none, codes, kind, val):
     """Render a custom %t format (subset of Stata codes)."""
+    ms = 0.0
+    if kind in ('c', 'C'):
+        ms, val, kind = val % MS, val // MS, 'd'
     if kind == 'd':
         d = _date(val)
         y, mo, dd = d.year, d.month, d.day
@@ -320,7 +448,13 @@ def _custom(td_or_none, codes, kind, val):
         y, mo, dd = int(val), 1, 1
     out = []
     i = 0
-    tok = [('CCYY', None), ('Month', None), ('month', None), ('Mon', None), ('mon', None), ('CC', None),
+    hh, mi, sec = int(ms // 3600000), int(ms % 3600000 // 60000), ms % 60000 / 1000
+    pm = any(q in codes for q in ('am', 'AM', 'a.m.', 'A.M.'))
+    if pm:
+        half, hh = hh >= 12, hh % 12 or 12
+    clk = {'HH': f'{hh:02d}', 'Hh': f'{hh:02d}', 'hh': str(hh), 'hH': str(hh), 'MM': f'{mi:02d}', 'mm': str(mi), 'SS': f'{int(sec):02d}', 'ss': str(int(sec)),
+           '.sss': f'{sec % 1:.3f}'[1:], '.ss': f'{sec % 1:.2f}'[1:], '.s': f'{sec % 1:.1f}'[1:]}
+    tok = [(q, None) for q in clk] + [(q, None) for q in ('a.m.', 'A.M.', 'am', 'AM') if pm] + [('CCYY', None), ('Month', None), ('month', None), ('Mon', None), ('mon', None), ('CC', None),
            ('cc', None), ('YY', None), ('yy', None), ('NN', None), ('nn', None), ('DD', None), ('dd', None),
            ('Dayname', None), ('Dan', None), ('q', None), ('h', None), ('ww', None)]
     while i < len(codes):
@@ -343,7 +477,11 @@ def _custom(td_or_none, codes, kind, val):
             i += 1
             continue
         i += len(hit)
-        if hit == 'CCYY':
+        if hit in clk:
+            out.append(clk[hit])
+        elif hit in ('am', 'AM', 'a.m.', 'A.M.'):
+            out.append(hit.replace('a', 'p').replace('A', 'P') if half else hit)
+        elif hit == 'CCYY':
             out.append(f'{y:04d}')
         elif hit in ('CC', 'cc'):
             out.append(f'{y // 100:02d}' if hit == 'CC' else str(y // 100))
@@ -388,6 +526,8 @@ def fmt_t(x, fmt):
             v = float(x)
             if rest:
                 s = _custom(None, rest, kind, v)
+            elif kind in ('c', 'C'):
+                s = _custom(None, 'DDmonCCYY_HH:MM:SS', kind, v)
             elif kind == 'd':
                 d = _date(v)
                 s = f'{d.day:02d}{_MON[d.month - 1]}{d.year}'

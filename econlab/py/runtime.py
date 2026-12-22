@@ -2086,7 +2086,73 @@ class _RNG(object):
         s = int(s)
         self.rs = np.random.RandomState(5489 if s == 0 else s)
         self.s = s
+    def nrm(self, shape=None):
+        if shape is None: return float(_ml_randn(1)[0])
+        if type(shape) is not tuple: return _ml_randn(shape)
+        return _ml_randn(int(np.prod(shape))).reshape(shape, order='F')
+    def ints(self, lo, hi, n):
+        """n integers lo..hi (inclusive), as MATLAB's randi: lo + floor((hi-lo+1)*rand)"""
+        return np.minimum(lo + np.floor((hi - lo + 1) * self.rs.random_sample(int(n))), hi)
+    def perm(self, n):
+        return np.argsort(self.rs.random_sample(int(n)), kind='stable')
 _R = _RNG()
+
+_ZIG = {}
+def _zig_tables():
+    if not _ZIG:
+        r = 3.6541528853610088
+        f = lambda z: math.exp(-0.5 * z * z)
+        v = r * f(r) + math.sqrt(math.pi / 2) * math.erfc(r / math.sqrt(2))
+        x = [v / f(r), r]
+        for _ in range(254):
+            x.append(math.sqrt(-2 * math.log(v / x[-1] + f(x[-1]))))
+        X = np.array(x[:256][::-1])
+        _ZIG.update(r=r, X=X, L=np.concatenate([[0.0], X[:-1]]))
+    return _ZIG
+
+def _ml_randn(n):
+    """n standard normals from the Mersenne Twister by the 256-layer ziggurat, as MATLAB's default randn"""
+    n = int(n)
+    Z = _zig_tables(); X = Z['X']; L = Z['L']; r = Z['r']
+    rs = _R.rs
+    out = np.empty(n)
+    done = 0
+    while done < n:
+        need = n - done
+        m = int(need * 1.04) + 64
+        st = rs.get_state()
+        u = rs.random_sample(m)
+        j = ((u * 9007199254740992.0).astype(np.uint64) >> np.uint64(18)).astype(np.int64) & 255
+        v = (2 * u - 1) * X[j]
+        rej = np.flatnonzero(np.abs(v) >= L[j])
+        p = 0; k = 0
+        while need and p < m:
+            while k < rej.size and rej[k] < p: k += 1
+            q = int(rej[k]) if k < rej.size else m
+            t = min(q - p, need)
+            out[done:done + t] = v[p:p + t]
+            done += t; need -= t; p += t
+            if not need or q >= m: break
+            jj = int(j[q]); z = float(v[q]); p2 = q + 1
+            if jj == 255:
+                ok = False
+                while p2 + 1 < m:
+                    a = -math.log(u[p2] or 5e-324) / r; b = -math.log(u[p2 + 1] or 5e-324); p2 += 2
+                    if 2 * b > a * a:
+                        ok = True; break
+                if not ok: break
+                z = math.copysign(r + a, z); acc = True
+            else:
+                if p2 >= m: break
+                fo, fi = math.exp(-0.5 * X[jj] ** 2), math.exp(-0.5 * L[jj] ** 2)
+                acc = fo + u[p2] * (fi - fo) < math.exp(-0.5 * z * z); p2 += 1
+            if acc:
+                out[done] = z; done += 1; need -= 1
+            p = p2
+        rs.set_state(st)
+        if p: rs.random_sample(p)
+    return out
+
 
 # ---------------------------------------------------------------- griddedInterpolant
 class MGridInterp(object):
@@ -2326,7 +2392,7 @@ def _b_rand(*a, nargout=1):
 @bi('randn')
 def _b_randn(*a, nargout=1):
     shp, opts = _sizeargs(a)
-    v = _R.rs.standard_normal(int(np.prod(shp))).reshape(shp, order='F')
+    v = _R.nrm(int(np.prod(shp))).reshape(shp, order='F')
     return _r(v)
 @bi('randi')
 def _b_randi(lim, *a, nargout=1):
@@ -2344,7 +2410,7 @@ def _b_randi(lim, *a, nargout=1):
     shp, opts = _sizeargs(a)
     if opts and opts[-1] in ints:
         cls = opts[-1]
-    v = _R.rs.randint(lo, hi + 1, size=int(np.prod(shp))).reshape(shp, order='F').astype(float)
+    v = _R.ints(lo, hi, np.prod(shp)).reshape(shp, order='F')
     if cls is not None and '_to_int' in globals():
         if cls != 'single' and (lo < _INTR[cls][0] or hi > _INTR[cls][1]):
             raise MError('IMAX must be within the range of the output class.')
@@ -2352,7 +2418,7 @@ def _b_randi(lim, *a, nargout=1):
     return _r(v)
 @bi('randperm')
 def _b_randperm(n, k=None, nargout=1):
-    p = _R.rs.permutation(_i(n)) + 1.0
+    p = _R.perm(_i(n)) + 1.0
     if k is not None: p = p[:_i(k)]
     return _r(p.reshape(1, -1))
 @bi('rng')
@@ -2370,7 +2436,7 @@ def _b_rng(*a, nargout=1):
 @bi('normrnd')
 def _b_normrnd(mu, sig, *a, nargout=1):
     shp, _ = _sizeargs(a) if a else (np.broadcast(_na(mu), _na(sig)).shape, [])
-    z = _R.rs.standard_normal(int(np.prod(shp))).reshape(shp, order='F')
+    z = _R.nrm(int(np.prod(shp))).reshape(shp, order='F')
     return _r(_na(mu) + _na(sig) * z)
 @bi('unifrnd')
 def _b_unifrnd(lo, hi, *a, nargout=1):
@@ -2382,7 +2448,7 @@ def _b_mvnrnd(mu, S, n=None, nargout=1):
     mu = _flat(mu); S = _na(S)
     m = 1 if n is None else _i(n)
     L = np.linalg.cholesky(S)
-    z = _R.rs.standard_normal(m * mu.size).reshape((m, mu.size), order='F')
+    z = _R.nrm(m * mu.size).reshape((m, mu.size), order='F')
     return _r(mu.reshape(1, -1) + z @ L.T)
 
 @bi('linspace')
@@ -2397,10 +2463,11 @@ def _b_colon(a, b, c=None, nargout=1):
     return _rng(a, b) if c is None else _rng3(a, b, c)
 @bi('meshgrid')
 def _b_meshgrid(x, y=None, z=None, nargout=1):
-    x = _flat(x); y = x if y is None else _flat(y)
+    x = _flat(x); z = x if z is None and nargout > 2 and y is None else z; y = x if y is None else _flat(y)
     if z is not None:
         X, Y, Z = np.meshgrid(x, y, _flat(z))
         return (_r(X), _r(Y), _r(Z))[:max(nargout, 1)] if nargout > 1 else _r(X)
+    if nargout > 2: X, Y, Z = np.meshgrid(x, y, _flat(z) if z is not None else x); return _r(X), _r(Y), _r(Z)
     X, Y = np.meshgrid(x, y)
     return (_r(X), _r(Y)) if nargout >= 2 else _r(X)
 @bi('ndgrid')
@@ -5134,6 +5201,8 @@ def _to_mat(v):
         return {k: _to_mat(x) for k, x in v.f.items()}
     if t is MFunc:
         return v.src
+    if t.__name__ == 'MCat': return _to_mat(_BI['cellstr'](v))
+    if t.__name__ in ('MNew', 'MDict', 'MOExpr', 'MOCon'): raise MError("Unable to save a variable of class '%s' to a .mat file in this simulator." % _class(v))
     return v
 def _from_mat(v):
     if isinstance(v, np.ndarray):
@@ -6493,12 +6562,13 @@ def _fig_json(fig):
     for key in fig['axorder']:
         ax = fig['axes'].get(key)
         if ax is None: continue
-        d = {k: v for k, v in ax.items() if k not in ('traces',)}
+        d = {k: v for k, v in ax.items() if k != 'traces' and not k.startswith('p_')}
         d['title'] = _tex_html(ax['title']); d['xlabel'] = _tex_html(ax['xlabel']); d['ylabel'] = _tex_html(ax['ylabel'])
         d['zlabel'] = _tex_html(ax['zlabel']); d['subtitle'] = _tex_html(ax['subtitle'])
+        if ax.get('cblabel'): d['cblabel'] = _tex_html(ax['cblabel'])
         trs = []
         for tr in ax['traces']:
-            t = {k: v for k, v in tr.items()}
+            t = {k: v for k, v in tr.items() if not k.startswith('p_')}
             if t.get('name'): t['name'] = _tex_html(t['name'])
             trs.append(t)
         d['traces'] = trs
@@ -7534,7 +7604,7 @@ def _b_sprand(m, n=None, d=None, nargout=1):
     return _mksp(M)
 @bi('sprandn')
 def _b_sprandn(m, n, d, nargout=1):
-    M = _sps().random(_i(m), _i(n), density=_f(d), format='csc', random_state=_R.rs, data_rvs=_R.rs.standard_normal)
+    M = _sps().random(_i(m), _i(n), density=_f(d), format='csc', random_state=_R.rs, data_rvs=_R.nrm)
     return _mksp(M)
 @bi('spdiags')
 def _b_spdiags(B, d=None, m=None, n=None, nargout=1):
@@ -9315,7 +9385,7 @@ def _b_mvnrnd(mu, sigma, n=None, nargout=1):
         if np.min(w) < -1e-10 * max(1.0, np.max(np.abs(w))):
             raise MError('SIGMA must be a positive semi-definite matrix.')
         L = V @ np.diag(np.sqrt(np.clip(w, 0, None)))
-    Z = _R.rs.standard_normal((rows, d))
+    Z = _R.nrm((rows, d))
     return _r(M + Z @ L.T)
 
 # ---- probability distribution objects
@@ -9869,7 +9939,7 @@ def _b_fitlm(X, y=None, *a, nargout=1):
         'Residuals': MStruct({'Raw': _r(resid.reshape(-1, 1))}), 'CoefficientCovariance': _r(XtXi * mse), 'Formula': formula,
         'LogLikelihood': -0.5 * n * (math.log(2 * math.pi * sse / n) + 1),
     }, {'model': 'lm', 'title': 'Linear regression model:', 'formula': formula, 'names': names, 'est': b, 'se': se, 't': tst, 'p': np.asarray(pv),
-        'n': n, 'dfe': dfe, 'rmse': math.sqrt(mse) if mse == mse else np.nan, 'r2': r2, 'r2a': r2a, 'F': F, 'Fp': Fp, 'const': const, 'b': b, 'cov': XtXi * mse})
+        'n': n, 'dfe': dfe, 'rmse': math.sqrt(mse) if mse == mse else np.nan, 'r2': r2, 'r2a': r2a, 'F': F, 'Fp': Fp, 'const': const, 'b': b, 'cov': XtXi * mse, 'D': D, 'Y': Yo})
     return S
 
 def _islm(x):
@@ -10756,7 +10826,7 @@ def _dyn_stoch_simul(M, opts, varlist):
     sim = None
     if periods > 0:
         T = periods + drop
-        E = _R.rs.standard_normal((T, len(M.exo))) @ L.T if M.exo else np.zeros((T, 0))
+        E = _R.nrm((T, len(M.exo))) @ L.T if M.exo else np.zeros((T, 0))
         y = np.zeros(len(M.dyn_endo))
         sim = np.zeros((len(M.dyn_endo), T))
         for t in range(T):
@@ -11013,7 +11083,7 @@ def _b_dynare(name=None, *a, nargout=0):
         _BASE.clear()
     import time as _time
     t0 = _time.time()
-    _out('Starting Dynare-mini (EconLab simulator: perturbation of order 1 or 2, perfect foresight, Bayesian estimation).\nStarting preprocessing of the model file ...\n')
+    _out('Starting Dynare-mini (EconLab simulator: perturbation of order 1, 2 or 3, perfect foresight, Bayesian estimation).\nStarting preprocessing of the model file ...\n')
     M = _dyn_parse(src, nm)
     _dyn_policy_prepare(M)
     _dyn_build(M)
@@ -11108,7 +11178,7 @@ def _b_dynare(name=None, *a, nargout=0):
         elif kind == 'irf_shocks':
             continue
         elif kind == 'identification':
-            _dyn_err("'identification' is not available in this simulator.", line)
+            _dyn_identification(M, _dyn_opts(opts), line)
         elif kind == 'model_diagnostics':
             _dyn_model_diagnostics(M)
         elif kind in ('write_latex_dynamic_model', 'write_latex_static_model', 'model_info', 'options_'):
@@ -11127,12 +11197,13 @@ _init_ns()
 # =====================================================================================
 class MTable(object):
     """columns: list of values with n rows (2-D float/bool ndarray n x k, or MCell n x 1 of char)"""
-    __slots__ = ('cols', 'names', 'rownames', 'desc')
+    __slots__ = ('cols', 'names', 'rownames', 'desc', 'rt')
     def __init__(self, cols, names, rownames=None, desc=''):
-        self.cols = cols
+        self.cols = [np.array([[c]]) if type(c) in (float, bool) else c for c in cols]
         self.names = names
         self.rownames = rownames
         self.desc = desc
+        self.rt = None          # name of the row-times column: the table is a timetable
     def height(self):
         if self.cols:
             return _tb_nrows(self.cols[0])
@@ -11313,7 +11384,7 @@ def _body(x):
     return _body_tb0(x)
 
 def _tb_size(T):
-    return (T.height(), len(T.names))
+    return (T.height(), len(T.names) - (1 if T.rt else 0))
 
 _shape_tb0 = _shape
 def _shape(x):
@@ -11756,7 +11827,7 @@ def _b_height(T, nargout=1):
 
 @bi('width')
 def _b_width(T, nargout=1):
-    return float(len(T.names)) if type(T) is MTable else float(_shape(T)[1])
+    return float(_tb_size(T)[1]) if type(T) is MTable else float(_shape(T)[1])
 
 def _tb_only(name, fn):
     base = _BI.get(name)
@@ -12214,8 +12285,8 @@ def _b_writetable(T, fname=None, *a, nargout=1):
 
 # ---- generic functions on tables
 _tb_only('size', lambda T, d=None, nargout=1: (float(_tb_size(T)[int(_f(d)) - 1]) if d is not None and int(_f(d)) <= 2 else 1.0) if d is not None else
-         ((float(T.height()), float(len(T.names))) if nargout >= 2 else _r(np.array([[float(T.height()), float(len(T.names))]]))))
-_tb_only('numel', lambda T, nargout=1: float(T.height() * len(T.names)))
+         (tuple(float(v) for v in _tb_size(T)) if nargout >= 2 else _r(np.array([[float(v) for v in _tb_size(T)]]))))
+_tb_only('numel', lambda T, nargout=1: float(T.height() * _tb_size(T)[1]))
 _tb_only('isempty', lambda T, nargout=1: T.height() == 0 or len(T.names) == 0)
 _tb_only('length', lambda T, nargout=1: float(max(T.height(), len(T.names)) if T.height() and T.names else 0))
 _tb_only('fieldnames', lambda T, nargout=1: MCell(np.array(T.names + ['Properties', 'Row', 'Variables'], dtype=object).reshape(-1, 1)))
@@ -13608,7 +13679,7 @@ def _var_simulate(M, n, *a, nargout=1):
     out = []
     for t in range(T + burn):
         x = np.concatenate([y[-l] for l in range(1, p + 1)])
-        e = L @ _R.rs.standard_normal(k)
+        e = L @ _R.nrm(k)
         yt = B[0] + A @ x + e
         y.append(yt)
         out.append(yt)
@@ -13856,7 +13927,7 @@ def _arima_simulate(M, n, *a, nargout=1):
         raise MError('simulate requires an estimated or fully specified model.')
     T = int(_f(n)); d, phi, th, c, s2 = hp['d'], hp['phi'], hp['theta'], hp['c'], hp['s2']
     burn = 200
-    e = _R.rs.standard_normal(T + burn) * math.sqrt(s2)
+    e = _R.nrm(T + burn) * math.sqrt(s2)
     w = np.zeros(T + burn)
     for t in range(T + burn):
         v = c + e[t]
@@ -14478,11 +14549,11 @@ def _dyn_estimation(M, opts, varlist, line):
         acc_rates = []
         lps_all = []
         for b in range(mh_nblocks):
-            th = mode + (L @ _R.rs.standard_normal(k) * 2 if mh_nblocks > 1 else 0)
+            th = mode + (L @ _R.nrm(k) * 2 if mh_nblocks > 1 else 0)
             lp_cur, _ = logpost(th)
             tries = 0
             while not np.isfinite(lp_cur) and tries < 100:
-                th = mode + L @ _R.rs.standard_normal(k)
+                th = mode + L @ _R.nrm(k)
                 lp_cur, _ = logpost(th); tries += 1
             if not np.isfinite(lp_cur):
                 th, lp_cur = mode.copy(), lpm
@@ -14491,7 +14562,7 @@ def _dyn_estimation(M, opts, varlist, line):
             acc = 0
             tb = _time.time()
             for it_ in range(mh_replic):
-                prop = th + L @ _R.rs.standard_normal(k)
+                prop = th + L @ _R.nrm(k)
                 lp_new, _ = logpost(prop)
                 if np.isfinite(lp_new) and math.log(_R.rs.random_sample()) < lp_new - lp_cur:
                     th, lp_cur = prop, lp_new
@@ -14824,7 +14895,7 @@ def _dyn_stoch_simul2(M, opts, varlist):
                 continue
             acc = np.zeros((n, irf))
             for r in range(replic):
-                E = _R.rs.standard_normal((irf, len(M.exo))) @ L.T
+                E = _R.nrm((irf, len(M.exo))) @ L.T
                 E1 = E.copy(); E1[0] += L[:, j]
                 acc += _dyn_o2_simulate(M, E1, pruning=pruning) - _dyn_o2_simulate(M, E, pruning=pruning)
             acc /= replic
@@ -14852,7 +14923,7 @@ def _dyn_stoch_simul2(M, opts, varlist):
     # simulation with the second-order decision rule
     if periods > 0:
         T = periods + drop
-        E = _R.rs.standard_normal((T, len(M.exo))) @ L.T if M.exo else np.zeros((T, 0))
+        E = _R.nrm((T, len(M.exo))) @ L.T if M.exo else np.zeros((T, 0))
         sim = _dyn_o2_simulate(M, E, pruning=pruning)[:, drop:] + M.ys.reshape(-1, 1)
         if not np.all(np.isfinite(sim)) or np.max(np.abs(sim)) > 1e10:
             _warn('The second-order simulation explodes; try the pruning option: stoch_simul(order=2, pruning, ...).')
@@ -16474,7 +16545,7 @@ def _b_bootstrp(nboot, bootfun, *data, nargout=1):
     out = []
     idxs = []
     for b in range(B):
-        idx = _R.rs.randint(0, n, n)
+        idx = _R.ints(0, n - 1, n).astype(int)
         idxs.append(idx)
         v = _callf(bootfun, *[_take_rows(d, idx) for d in data])
         out.append(np.asarray(_n(v), dtype=float).ravel(order='F'))
@@ -16997,7 +17068,7 @@ def _garch_simulate(M, n, *a, nargout=1):
     V, Y = [], []
     for t in range(T + burn):
         s = h['k'] + sum(h['g'][i] * s2[-1 - i] for i in range(P)) + sum(h['al'][j] * e[-1 - j] ** 2 for j in range(Q))
-        et = math.sqrt(s) * _R.rs.standard_normal()
+        et = math.sqrt(s) * _R.nrm()
         s2.append(s); e.append(et)
         V.append(s); Y.append(et + h['mu'])
     V, Y = np.array(V[burn:]), np.array(Y[burn:])
@@ -18481,10 +18552,10 @@ def _cv_simulate(M, n, *a, nargout=1):
     for t in range(T + burn):
         if kind == 'gjr':
             s = k + sum(g[i] * s2[-1 - i] for i in range(P)) + sum((al[j] + (lv[j] if e[-1 - j] < 0 else 0)) * e[-1 - j] ** 2 for j in range(Q))
-            et = math.sqrt(s) * _R.rs.standard_normal(); s2.append(s); e.append(et)
+            et = math.sqrt(s) * _R.nrm(); s2.append(s); e.append(et)
         else:
             l_ = k + sum(g[i] * ls[-1 - i] for i in range(P)) + sum(al[j] * (abs(z[-1 - j]) - _SQ2PI) + lv[j] * z[-1 - j] for j in range(Q))
-            s = math.exp(l_); zt = _R.rs.standard_normal(); et = math.sqrt(s) * zt; ls.append(l_); z.append(zt)
+            s = math.exp(l_); zt = _R.nrm(); et = math.sqrt(s) * zt; ls.append(l_); z.append(zt)
         V.append(s); Y.append(et + mu)
     V, Y = np.array(V[burn:]), np.array(Y[burn:])
     return (_r(V.reshape(-1, 1)), _r(Y.reshape(-1, 1))) if nargout >= 2 else _r(V.reshape(-1, 1))
@@ -18917,7 +18988,7 @@ def _vecm_simulate(M, nobs, *a, nargout=1):
     L = np.linalg.cholesky(M.h['Sig'] + 1e-14 * np.eye(n))
     hist = list(Y0); out = []
     for t in range(T_):
-        y = c + L @ _R.rs.standard_normal(n)
+        y = c + L @ _R.nrm(n)
         for i, Ai in enumerate(As):
             y = y + Ai @ hist[-1 - i]
         hist.append(y); out.append(y)
@@ -19653,7 +19724,7 @@ def _b_lasso(X, y, *a, nargout=1):
     fi['MSE'] = _r(mse_fit.reshape(1, -1)[:, ::-1])
     if 'cv' in o:
         K = int(_f(o['cv']))
-        perm = _R.rs.permutation(n)
+        perm = _R.perm(n)
         folds = np.array_split(perm, K)
         errs = np.zeros((K, len(lams)))
         for f_, te in enumerate(folds):
@@ -19835,11 +19906,11 @@ def _b_randsample(pop, k, *a, nargout=1):
         repl = True if not a or (a and type(a[0]) is not str and _t(a[0])) else repl
         idx = _R.rs.choice(P.size, kk, replace=repl, p=w / w.sum())
     elif repl:
-        idx = _R.rs.randint(0, P.size, kk)
+        idx = _R.ints(0, P.size - 1, kk).astype(int)
     else:
         if kk > P.size:
             raise MError('K must be less than or equal to N for sampling without replacement.')
-        idx = _R.rs.permutation(P.size)[:kk]
+        idx = _R.perm(P.size)[:kk]
     return _r(P[idx].reshape(-1, 1))
 
 @bi('datasample')
@@ -19854,9 +19925,9 @@ def _b_datasample(data, k, *a, nargout=1):
     if w is not None:
         idx = _R.rs.choice(n, kk, replace=repl, p=w / w.sum())
     elif repl:
-        idx = _R.rs.randint(0, n, kk)
+        idx = _R.ints(0, n - 1, kk).astype(int)
     else:
-        idx = _R.rs.permutation(n)[:kk]
+        idx = _R.perm(n)[:kk]
     if vec:
         flat = A.ravel(order='F')[idx]
         out = flat.reshape(1, -1) if (A.ndim == 2 and A.shape[0] == 1) else flat.reshape(-1, 1)
@@ -21396,8 +21467,10 @@ def _b_splitlines(x, nargout=1):
         out[i, 0] = v
     return MStr(out) if type(x) is MStr else MCell(out)
 
+_join_tb0 = _BI.get('join')
 @bi('join')
 def _b_join(x, delim=' ', *a, nargout=1):
+    if type(x).__name__ == 'MTable': return _join_tb0(x, delim, *a, nargout=nargout)
     if type(x) in (str,):
         return x
     s = x if type(x) is MStr else _to_mstr(x)
@@ -26511,4 +26584,3129 @@ def _b_dynare_mac(name=None, *a, nargout=0):
 
 _INT_KEEP.update(['union', 'intersect', 'setdiff', 'setxor', 'maxk', 'mink', 'factor'])
 
+_init_ns()
+
+
+# =====================================================================================
+# mlrt_new (2.6): graphics objects with dot access, categorical, dictionary, timetable,
+# stack/unstack/rowfun, onCleanup, evalc, memoize, serial parallel-computing functions
+# =====================================================================================
+
+# ---------------------------------------------------------------- graphics handles: h.Prop, h.Prop = v
+_GP_TR = {'linewidth': 'width', 'color': 'color', 'markersize': 'msize', 'marker': 'marker', 'displayname': 'name', 'facealpha': 'alpha', 'alpha': 'alpha'}
+_GP_AX = {'fontsize': 'fontsize', 'xlim': 'xlim', 'ylim': 'ylim', 'zlim': 'zlim', 'xscale': 'xscale', 'yscale': 'yscale', 'xtick': 'xticks', 'ytick': 'yticks',
+          'xticklabel': 'xticklabels', 'yticklabel': 'yticklabels', 'ydir': 'ydir', 'clim': 'clim', 'position': 'pos', 'view': 'view'}
+
+def _gobjs(x):
+    """graphics objects behind a number or an array of numbers; None if any is not a handle"""
+    if type(x) is float:
+        v = [x]
+    elif type(x) is np.ndarray and x.dtype.kind == 'f' and x.size:
+        v = [float(t) for t in x.ravel(order='F')]
+    else:
+        return None
+    out = []
+    for t in v:
+        ob = _HANDLES.get(t)
+        if ob is None:
+            if t != int(t) if math.isfinite(t) else True: return None
+            if int(t) in _FIGS: ob = ('fig', int(t))
+            else: return None
+        if ob[0] in ('ax', 'lab', 'leg', 'cb') and (ob[1] not in _FIGS or ob[2] not in _FIGS[ob[1]]['axes']):
+            return None
+        out.append(ob)
+    return out
+
+def _g_ax(ob):
+    return _FIGS[ob[1]]['axes'][ob[2]]
+
+def _onoff(b): return 'on' if b else 'off'
+
+def _g_rgb(c):
+    if type(c) is str and c.startswith('#') and len(c) == 7:
+        return _r(np.array([[int(c[k:k + 2], 16) / 255 for k in (1, 3, 5)]]))
+    return c if c is not None else 'none'
+
+def _g_auto(ax, k):
+    """limits in use: set by the user, or the data range"""
+    if ax.get(k): return [float('nan') if v is None else v for v in ax[k]]
+    d = k[0]; lo, hi = math.inf, -math.inf
+    for tr in ax['traces']:
+        v = tr.get(d)
+        if v is None: continue
+        a = np.array([[np.nan if q is None else q for q in r] for r in v] if v and type(v[0]) is list else [np.nan if q is None else q for q in v], dtype=float)
+        if a.size and np.isfinite(a).any(): lo, hi = min(lo, np.nanmin(a)), max(hi, np.nanmax(a))
+    if not lo < hi: return [0.0, 1.0] if lo > hi else [lo - 1, lo + 1]
+    if k == 'xlim': return [lo, hi]
+    p = 10 ** math.floor(math.log10(hi - lo)); p = next((q * p for q in (0.1, 0.2, 0.5, 1) if (hi - lo) / (q * p) <= 10), p)
+    return [math.floor(lo / p) * p, math.ceil(hi / p) * p]
+
+def _g_get(ob, name):
+    p = name.lower(); k = ob[0]
+    if k == 'fig':
+        f = _FIGS[ob[1]]
+        d = {'name': f['name'], 'number': float(f['id']), 'currentaxes': (f['axes'][f['cur']]['h'] if f['cur'] in f['axes'] else _E()), 'position': f.get('position', _r(np.array([[100.0, 100.0, 560.0, 420.0]]))),
+             'children': _r(np.array([f['axes'][q]['h'] for q in f['axorder'] if q in f['axes']][::-1], dtype=float).reshape(-1, 1)), 'color': _r(np.ones((1, 3))), 'type': 'figure', 'visible': 'on', 'units': 'pixels'}
+        return d[p] if p in d else f.get('p_' + p)
+    if k == 'tr':
+        tr = ob[1]
+        if p in ('xdata', 'ydata', 'zdata') and tr.get(p[0]) is not None:
+            a = np.array([[np.nan if q is None else q for q in r] for r in tr[p[0]]] if tr[p[0]] and type(tr[p[0]][0]) is list else [[np.nan if q is None else q for q in tr[p[0]]]], dtype=float)
+            return _r(a)
+        if p == 'linestyle':
+            return next((q for q, v in _DASH.items() if v == tr.get('dash')), 'none')
+        if p in ('color', 'markerfacecolor', 'markeredgecolor', 'facecolor', 'edgecolor'):
+            return _g_rgb(tr.get({'color': 'color', 'markerfacecolor': 'mfill', 'markeredgecolor': 'medge', 'facecolor': 'fill', 'edgecolor': 'edge'}[p], tr.get('color')))
+        if p == 'type': return tr['t'].replace('3', '')
+        if p == 'visible': return _onoff(not tr.get('hidden'))
+        if p == 'marker': return tr.get('marker') or 'none'
+        if p in _GP_TR:
+            v = tr.get(_GP_TR[p]); return float(v) if type(v) is int else (v if v is not None else _E())
+        return tr.get('p_' + p)
+    ax = _g_ax(ob)
+    if k == 'ax':
+        if p in ('xlim', 'ylim', 'zlim'): return _r(np.array([_g_auto(ax, p)], dtype=float))
+        if p in ('title', 'xlabel', 'ylabel', 'zlabel', 'subtitle'): return _newhandle(('lab', ob[1], ob[2], p))
+        if p == 'legend': return _newhandle(('leg', ob[1], ob[2]))
+        if p in ('xgrid', 'ygrid', 'zgrid'): return _onoff(ax['grid'])
+        if p in ('xminorgrid', 'yminorgrid'): return _onoff(ax['minorgrid'])
+        if p == 'box': return _onoff(ax['box'])
+        if p == 'visible': return _onoff(not ax['axisoff'])
+        if p == 'children': return _r(np.array([t['h'] for t in ax['traces'] if 'h' in t][::-1], dtype=float).reshape(-1, 1))
+        if p == 'parent': return float(ob[1])
+        if p == 'type': return 'axes'
+        if p == 'fontsize': return float(ax['fontsize'] or 10)
+        if p == 'colororder': return _r(np.array([[int(c[q:q + 2], 16) / 255 for q in (1, 3, 5)] for c in ax.get('colororder') or _COLORORDER]))
+        if p in _GP_AX:
+            v = ax.get(_GP_AX[p])
+            if v is None: return _E()
+            if type(v) is str: return v
+            if p.endswith('ticklabel'): return _ccol(v)
+            return _r(np.array([v], dtype=float))
+        return ax.get('p_' + p)
+    if k == 'lab':
+        if p == 'string': return ax[ob[3]]
+        if p == 'fontsize': return float(ax.get(ob[3] + 'fs') or (ax['fontsize'] or 10))
+        return ax.get('p_' + ob[3] + p)
+    if k == 'leg':
+        if p == 'location': return ax['legendloc']
+        if p == 'string': return MCell(np.array([[t.get('name') or '' for t in ax['traces'] if t.get('legendable')]], dtype=object))
+        if p == 'visible': return _onoff(ax['legend'])
+        if p == 'fontsize': return float(ax.get('legendfs') or 9)
+        if p == 'orientation': return ax.get('legendorient', 'vertical')
+        return ax.get('p_leg' + p)
+    if k == 'cb':
+        if p in ('label', 'title'): return _newhandle(('lab', ob[1], ob[2], 'cblabel'))
+        return ax.get('p_cb' + p)
+
+def _g_set(ob, name, v):
+    p = name.lower(); k = ob[0]
+    if k == 'fig':
+        f = _FIGS[ob[1]]
+        if p == 'name': f['name'] = _s(v)
+        elif p == 'position': f['position'] = v
+        elif p == 'numbertitle': f['numbertitle'] = _s(v).lower() != 'off'
+        elif p == 'currentaxes':
+            q = _gobjs(v)
+            if q and q[0][0] == 'ax': f['cur'] = q[0][2]
+        else: f['p_' + p] = v
+        _DIRTY.add(ob[1]); return
+    if k == 'tr':
+        tr = ob[1]
+        if p in ('xdata', 'ydata'): tr[p[0]] = _jl(_flat(v))
+        elif p == 'zdata': tr['z'] = _jl(_na(v)) if tr['t'] not in ('line3', 'scatter3') else _jl(_flat(v))
+        elif p == 'visible': tr['hidden'] = _s(v).lower() == 'off' if type(v) is str else not _t(v)
+        elif p in ('sizedata',): tr['msize'] = math.sqrt(_f(v))
+        elif p == 'cdata': tr['cvals'] = _jl(_flat(v))
+        elif p in _KNOWN_TR: _apply_props(tr, {p: v})
+        else: tr['p_' + p] = v
+        _DIRTY.update(_FIGS.keys()); return
+    ax = _g_ax(ob); _DIRTY.add(ob[1])
+    if k == 'ax':
+        if p in ('title', 'xlabel', 'ylabel', 'zlabel', 'subtitle'): ax[p] = _label_arg([v])
+        elif p in ('xminorgrid', 'yminorgrid'): ax['minorgrid'] = _isontext(v)
+        elif p in ('xgrid', 'ygrid', 'zgrid'): ax['grid'] = _isontext(v)
+        elif p == 'box': ax['box'] = _isontext(v)
+        elif p == 'visible': ax['axisoff'] = not _isontext(v)
+        elif p == 'clim': ax['clim'] = _jl(_flat(v))
+        elif p == 'position': ax['pos'] = _jl(_flat(v))
+        elif p == 'colororder': ax['colororder'] = ['#%02X%02X%02X' % tuple(int(round(255 * c)) for c in r) for r in np.atleast_2d(_na(v))]
+        elif p in ('xticklabel', 'yticklabel'): ax[p + 's'] = _cellstrs(v) if type(v) in (MCell, MStr) else ([] if _numel(v) == 0 else [_num2s(q) for q in _flat(v)])
+        elif p in ('xtick', 'ytick'): ax[p + 's'] = _jl(_flat(v))
+        elif p in ('xscale', 'yscale', 'ydir'): ax[p] = _s(v).lower()
+        elif p == 'fontsize': ax['fontsize'] = _f(v)
+        elif p in ('xlim', 'ylim', 'zlim'): _BI[p](float(ax['h']), v)
+        elif p == 'colormap': _BI['colormap'](float(ax['h']), v)
+        else: ax['p_' + p] = v
+    elif k == 'lab':
+        if p == 'string': ax[ob[3]] = _label_arg([v])
+        elif p == 'fontsize': ax[ob[3] + 'fs'] = _f(v)
+        elif p == 'color': ax[ob[3] + 'color'] = _color(v)
+        else: ax['p_' + ob[3] + p] = v
+    elif k == 'leg':
+        if p == 'location': ax['legendloc'] = _s(v).lower(); ax['legend'] = True
+        elif p == 'orientation': ax['legendorient'] = _s(v).lower()
+        elif p == 'fontsize': ax['legendfs'] = _f(v)
+        elif p == 'visible': ax['legend'] = _isontext(v)
+        elif p == 'box': ax['legendbox'] = _isontext(v)
+        elif p == 'string':
+            for t, l in zip([t for t in ax['traces'] if t.get('legendable')], _cellstrs(v)): t['name'] = l; t['showlegend'] = True
+        else: ax['p_leg' + p] = v
+    elif k == 'cb':
+        if p in ('label', 'title') and type(v) in (str, MStr): ax['cblabel'] = _s(v)
+        else: ax['p_cb' + p] = v
+
+_KNOWN_TR = ('linewidth', 'color', 'displayname', 'markersize', 'markerfacecolor', 'markeredgecolor', 'linestyle', 'marker', 'facecolor', 'edgecolor', 'facealpha', 'alpha')
+
+def _isontext(v):
+    return _s(v).lower() == 'on' if type(v) in (str, MStr) else bool(_t(v))
+
+def _g_fld(x, name):
+    ob = _gobjs(x)
+    if ob is None: return None
+    out = [_g_get(o, name) for o in ob]
+    if any(v is None for v in out):
+        raise MError("Unrecognized method, property, or field '%s' for class '%s'." % (name, _G_CLASS.get(ob[0][0], 'matlab.graphics.Graphics')))
+    if len(out) == 1: return out[0]
+    c = np.empty((len(out), 1), dtype=object)
+    for i, v in enumerate(out): c[i, 0] = v
+    return MCell(c)
+
+_G_CLASS = {'fig': 'matlab.ui.Figure', 'ax': 'matlab.graphics.axis.Axes', 'tr': 'matlab.graphics.chart.primitive.Line', 'lab': 'matlab.graphics.primitive.Text',
+            'leg': 'matlab.graphics.illustration.Legend', 'cb': 'matlab.graphics.illustration.ColorBar'}
+
+_fld_new0 = _fld
+def _fld(S, name):
+    if type(S) is float or type(S) is np.ndarray:
+        r = _g_fld(S, name if type(name) is str else _s(name))
+        if r is not None: return r
+    elif type(S) is MNew:
+        return S.fld(name if type(name) is str else _s(name))
+    return _fld_new0(S, name)
+
+_setv_new0 = _setv
+def _setv(cur, own, path, rhs):
+    t = type(cur)
+    if (t is float or t is np.ndarray) and path[0][0] == '.':
+        ob = _gobjs(cur)
+        if ob is not None:
+            nm = path[0][1] if type(path[0][1]) is str else _s(path[0][1])
+            if len(path) == 1:
+                for o in ob: _g_set(o, nm, rhs)
+            else:
+                for o in ob:
+                    v = _g_get(o, nm)
+                    w = _setv(v if v is not None else _E(), False, path[1:], rhs)
+                    if not (type(v) is float and _HANDLES.get(v) is not None): _g_set(o, nm, w)
+            return cur
+    if t is np.ndarray and path[0][0] == '()' and len(path) > 1 and path[1][0] == '.':
+        try: sub = _idx(cur, path[0][1]) if cur.size and _gobjs(cur) is not None else None
+        except MError: sub = None
+        if sub is not None and _gobjs(sub) is not None:
+            _setv(sub, False, path[1:], rhs)
+            return cur
+    if t is MNew:
+        return cur.setv(path, rhs)
+    return _setv_new0(cur, own, path, rhs)
+
+@bi('set')
+def _b_set(h, *a, nargout=0):
+    ob = _gobjs(h)
+    if ob is None: raise MError('Invalid or deleted object.')
+    a = list(a)
+    if len(a) == 1 and type(a[0]) is MStruct: a = [x for kv in a[0].f.items() for x in kv]
+    for i in range(0, len(a) - 1, 2):
+        nm, v = a[i], a[i + 1]
+        if type(nm) is MCell:
+            for q, w in zip(_cellstrs(nm), v.a.ravel(order='F')):
+                for o in ob: _g_set(o, q, w)
+        else:
+            for o in ob: _g_set(o, _s(nm), v)
+    return None
+
+@bi('get')
+def _b_get(h, prop=None, nargout=1):
+    if prop is None:
+        ob = _gobjs(h)
+        if ob is None: raise MError('Invalid or deleted object.')
+        ks = {'ax': ['XLim', 'YLim', 'XScale', 'YScale', 'XGrid', 'YGrid', 'Box', 'FontSize', 'Title', 'XLabel', 'YLabel', 'Children', 'Type'], 'fig': ['Name', 'Number', 'Position', 'Children', 'Type'],
+              'tr': ['Color', 'LineStyle', 'LineWidth', 'Marker', 'MarkerSize', 'XData', 'YData', 'DisplayName', 'Type']}.get(ob[0][0], ['String', 'FontSize'])
+        return MStruct({k: v for k, v in ((k, _g_get(ob[0], k)) for k in ks) if v is not None})
+    r = _g_fld(h, _s(prop))
+    if r is None: raise MError('Invalid or deleted object.')
+    return r
+
+@bi('ishandle', 'isgraphics', 'ishghandle')
+def _b_ishandle(h, typ=None, nargout=1):
+    a = _na(h)
+    f = lambda v: (lambda o: o is not None and (typ is None or _g_get(o[0], 'type') == _s(typ).lower()))(_gobjs(float(v)))
+    return _r(np.array([f(v) for v in a.ravel()], dtype=bool).reshape(a.shape))
+
+@bi('findobj', 'findall')
+def _b_findobj(*a, nargout=1):
+    a = list(a); root = None
+    if a and type(a[0]) not in (str, MStr): root = _gobjs(a.pop(0))
+    want = _nv([x if type(x) is not MStr else _s(x) for x in a if not (type(x) is str and x.startswith('-'))])
+    out = []
+    for fid in _FIGORDER:
+        if root and root[0][0] == 'fig' and root[0][1] != fid: continue
+        for ax in _FIGS[fid]['axes'].values():
+            if root and root[0][0] == 'ax' and _g_ax(root[0]) is not ax: continue
+            for h, ob in [(ax['h'], ('ax', fid, ax['key']))] + [(t['h'], ('tr', t)) for t in ax['traces'][::-1] if 'h' in t]:
+                if all(_isequal_txt(_g_get(ob, k), v) for k, v in want.items()): out.append(h)
+    return _r(np.array(out, dtype=float).reshape(-1, 1)) if out else _E()
+
+def _isequal_txt(a, b):
+    if type(a) is str or type(b) is str: return type(a) is str and type(b) is str and a.lower() == b.lower()
+    return a is not None and bool(_BI['isequal'](a, b))
+
+def _g_ret(name, kind, key=None):
+    f0 = _BI[name]
+    def f(*a, nargout=0):
+        a = list(a)
+        r = f0(*a, nargout=0)
+        if nargout:
+            ax, _ = _target_ax(a) if a else (_gca(), a)
+            fid = next(i for i, g in _FIGS.items() if g['axes'].get(ax['key']) is ax)
+            return _newhandle((kind, fid, ax['key']) + ((key,) if key else ()))
+        if kind == 'lab':
+            pr = _nv(a[1:]) if a and type(a[0]) in (str, MCell, MStr) else _nv(a[2:])
+            ax, _ = _target_ax(a)
+            if 'fontsize' in pr: ax[key + 'fs'] = _f(pr['fontsize'])
+            if 'color' in pr: ax[key + 'color'] = _color(pr['color'])
+        return r
+    return f
+for _k in ('title', 'xlabel', 'ylabel', 'zlabel', 'subtitle'):
+    _BI[_k] = _g_ret(_k, 'lab', _k)
+_BI['legend'] = _g_ret('legend', 'leg')
+_BI['colorbar'] = _g_ret('colorbar', 'cb')
+
+_b_axes0 = _BI.get('axes')
+@bi('axes')
+def _b_axes(*a, nargout=0):
+    if a and type(a[0]) is float and _gobjs(a[0]) and _gobjs(a[0])[0][0] == 'ax':
+        ob = _gobjs(a[0])[0]
+        _CURFIG[0] = ob[1]; _FIGS[ob[1]]['cur'] = ob[2]
+        return a[0] if nargout else None
+    pr = _nv(list(a))
+    f = _gcf()
+    ax = _newax(f, 'ax%d' % (len(f['axorder']) + 1), _jl(_flat(pr['position'])) if 'position' in pr else None)
+    _touch()
+    return ax['h'] if nargout else None
+
+@bi('hggroup', 'uistack', 'movegui', 'set_param')
+def _b_noop_g(*a, nargout=0):
+    return None
+
+# ---------------------------------------------------------------- generic object
+class MNew(object):
+    """Object with fields, methods and a display: f = properties, m = methods {name: fn(self, *args, nargout)}"""
+    __slots__ = ('cls', 'f', 'm', 'show', 'handle', 'x')
+    def __init__(self, cls, f=None, m=None, show=None, handle=False, x=None):
+        self.cls, self.f, self.m, self.show, self.handle, self.x = cls, dict(f or {}), dict(m or {}), show, handle, x
+    def fld(self, n):
+        if n in self.f:
+            v = self.f[n]
+            return v(self) if callable(v) and type(v) is not MFunc else v
+        if n in self.m:
+            g = self.m[n]
+            return MFunc(lambda *a, nargout=1: g(self, *a, nargout=nargout), n)
+        raise MError("Unrecognized method, property, or field '%s' for class '%s'." % (n, self.cls))
+    def copy(self):
+        return MNew(self.cls, self.f, self.m, self.show, self.handle, self.x)
+    def setv(self, path, rhs):
+        o = self if self.handle else self.copy()
+        k, a = path[0]
+        if k != '.': raise MError("Unable to index into an object of class '%s'." % self.cls)
+        n = a if type(a) is str else _s(a)
+        if n not in o.f: raise MError("Unrecognized property '%s' for class '%s'." % (n, self.cls))
+        o.f[n] = rhs if len(path) == 1 else _setv(o.fld(n), False, path[1:], rhs)
+        return o
+
+def _mnew_body(x):
+    if x.show: return x.show(x)
+    w = max([len(k) for k in x.f] + [4])
+    out = '  %s with properties:\n\n' % x.cls
+    for k in x.f:
+        v = x.fld(k)
+        t = _summ(v)
+        out += '    ' + k.rjust(w) + ': ' + ('[%s]' % t if re.match(r'^\d+×\d', t) else t) + '\n'
+    return out + '\n'
+
+_mcall_new0 = _mcall
+def _mcall(S, name, args, nargout=1):
+    if type(S) is MNew:
+        if callable(args) and type(args) is not list: args = args(S.fld(name))
+        if name in S.m: return S.m[name](S, *args, nargout=nargout)
+        return _idx(S.fld(name), args, nargout)
+    return _mcall_new0(S, name, args, nargout)
+
+_call_new0 = _call
+def _call(name, args, nargout=1):
+    for a in args:
+        if type(a) is MNew and name in a.m:
+            return a.m[name](a, *[x for x in args if x is not a], nargout=nargout) if a is args[0] or len(args) == 1 else a.m[name](*args, nargout=nargout)
+    return _call_new0(name, args, nargout)
+
+# ---------------------------------------------------------------- categorical
+class MCat(object):
+    """c: int codes (0-based, -1 = <undefined>), cats: category names, ordinal flag"""
+    __slots__ = ('c', 'cats', 'ord')
+    def __init__(self, c, cats, ord=False):
+        self.c, self.cats, self.ord = c, list(cats), ord
+
+def _cat_text(x):
+    """2-D object array of texts (None = undefined)"""
+    if type(x) is MCat:
+        out = np.empty(x.c.shape, dtype=object)
+        for i in np.ndindex(*x.c.shape): out[i] = x.cats[x.c[i]] if x.c[i] >= 0 else None
+        return out
+    if type(x) is MStr: return np.array([None if v in (None, '') else v for v in x.a.ravel()], dtype=object).reshape(x.a.shape)
+    if type(x) is MCell: return np.array([None if _s(v) == '' else _s(v) for v in x.a.ravel()], dtype=object).reshape(x.a.shape)
+    if type(x) is str: return np.array([[x]], dtype=object)
+    a = _arr(x)
+    if a.dtype == bool: return np.array(['true' if v else 'false' for v in a.ravel()], dtype=object).reshape(a.shape)
+    return np.array([None if v != v else _num2s(v) for v in a.ravel()], dtype=object).reshape(a.shape)
+
+@bi('categorical')
+def _b_categorical(x=None, *a, nargout=1):
+    if x is None: return MCat(np.zeros((0, 0), dtype=int), [])
+    a = list(a); ordn = False
+    for i in range(len(a) - 1):
+        if type(a[i]) in (str, MStr) and _s(a[i]).lower() in ('ordinal', 'protected'):
+            if _s(a[i]).lower() == 'ordinal': ordn = bool(_t(a[i + 1]))
+            a = a[:i] + a[i + 2:]
+            break
+    T = _cat_text(x)
+    if a:
+        vals = [v for v in _cat_text(a[0]).ravel(order='F')]
+    elif type(x) is MCat:
+        vals = x.cats
+    elif type(x) in (MStr, MCell, str):
+        vals = sorted({v for v in T.ravel() if v is not None})
+    else:
+        vals = [_num2s(v) if _arr(x).dtype != bool else ('true' if v else 'false') for v in np.unique(_arr(x)[~np.isnan(_arr(x).astype(float))])]
+    names = [_s(v) for v in _cat_text(a[1]).ravel(order='F')] if len(a) > 1 else vals
+    pos = {v: i for i, v in enumerate(vals)}
+    un = list(dict.fromkeys(names)); re_ = [un.index(n) for n in names]
+    c = np.array([re_[pos[v]] if v in pos else -1 for v in T.ravel()], dtype=int).reshape(T.shape)
+    return MCat(c, un, ordn or (type(x) is MCat and x.ord))
+
+def _cat_bi(name, fallback=None):
+    def deco(f):
+        f0 = _BI.get(name)
+        def g(*a, nargout=1):
+            if any(type(v) is MCat for v in a): return f(*a, nargout=nargout)
+            if f0 is None: raise MError("Undefined function '%s' for input arguments of type '%s'." % (name, _class(a[0]) if a else 'double'))
+            return f0(*a, nargout=nargout)
+        _BI[name] = g
+        return g
+    return deco
+
+def _ccol(v, row=False):
+    c = np.empty((1, len(v)) if row else (len(v), 1), dtype=object)
+    for i, x in enumerate(v): c.flat[i] = x
+    return MCell(c)
+
+@bi('iscategorical')
+def _b_iscategorical(x, nargout=1): return type(x) is MCat
+@_cat_bi('categories')
+def _c_categories(x, nargout=1): return _ccol(x.cats)
+@_cat_bi('countcats')
+def _c_countcats(x, nargout=1):
+    r = np.array([float((x.c == k).sum()) for k in range(len(x.cats))])
+    return _r(r.reshape(1, -1) if x.c.shape[0] == 1 else r.reshape(-1, 1))
+@_cat_bi('double')
+def _c_double(x, nargout=1): return _r(np.where(x.c >= 0, x.c + 1.0, np.nan))
+@_cat_bi('cellstr')
+def _c_cellstr(x, nargout=1):
+    T = _cat_text(x); return MCell(np.array(['<undefined>' if v is None else v for v in T.ravel()], dtype=object).reshape(T.shape))
+@_cat_bi('string')
+def _c_string(x, nargout=1): return MStr(_cat_text(x))
+@_cat_bi('char')
+def _c_char(x, nargout=1): return _s(_c_cellstr(x).a.flat[0]) if x.c.size == 1 else _BI['char'](_c_cellstr(x))
+@_cat_bi('isundefined')
+def _c_isundef(x, nargout=1): return _r(x.c < 0)
+@_cat_bi('ismissing')
+def _c_ismissing(x, *a, nargout=1): return _r(x.c < 0)
+@_cat_bi('unique')
+def _c_unique(x, *a, nargout=1):
+    u, i, j = np.unique(x.c.ravel(order='F'), return_index=True, return_inverse=True)
+    sh = (1, -1) if x.c.shape[0] == 1 else (-1, 1)
+    o = (MCat(u.reshape(sh), x.cats, x.ord), _r((i + 1.0).reshape(-1, 1)), _r((j + 1.0).reshape(-1, 1)))
+    return o[:nargout] if nargout > 1 else o[0]
+@_cat_bi('sort')
+def _c_sort(x, *a, nargout=1):
+    f = x.c.ravel(order='F'); o = np.argsort(np.where(f < 0, 10 ** 9, f), kind='stable')
+    r = MCat(f[o].reshape(x.c.shape, order='F'), x.cats, x.ord)
+    return (r, _r((o + 1.0).reshape(x.c.shape, order='F'))) if nargout > 1 else r
+@_cat_bi('ismember')
+def _c_ismember(x, s, nargout=1):
+    S = set(_cat_text(s).ravel()); T = _cat_text(x)
+    return _r(np.array([v in S and v is not None for v in T.ravel()], dtype=bool).reshape(T.shape))
+@_cat_bi('addcats')
+def _c_addcats(x, new, *a, nargout=1): return MCat(x.c, x.cats + [n for n in _cellstrs_any(new) if n not in x.cats], x.ord)
+@_cat_bi('removecats')
+def _c_removecats(x, rem=None, nargout=1):
+    r = set(_cellstrs_any(rem)) if rem is not None else {n for k, n in enumerate(x.cats) if not (x.c == k).any()}
+    keep = [n for n in x.cats if n not in r]; mp = [keep.index(n) if n in keep else -1 for n in x.cats] + [-1]
+    return MCat(np.array([mp[v] for v in x.c.ravel()], dtype=int).reshape(x.c.shape), keep, x.ord)
+@_cat_bi('renamecats')
+def _c_renamecats(x, a, b=None, nargout=1):
+    if b is None: return MCat(x.c, _cellstrs_any(a), x.ord)
+    mp = dict(zip(_cellstrs_any(a), _cellstrs_any(b))); return MCat(x.c, [mp.get(n, n) for n in x.cats], x.ord)
+@_cat_bi('reordercats')
+def _c_reordercats(x, o=None, nargout=1):
+    new = sorted(x.cats) if o is None else (_cellstrs_any(o) if type(o) in (MCell, MStr) else [x.cats[int(k) - 1] for k in _flat(o)])
+    mp = [new.index(n) for n in x.cats] + [-1]
+    return MCat(np.array([mp[v] for v in x.c.ravel()], dtype=int).reshape(x.c.shape), new, x.ord)
+@_cat_bi('mergecats')
+def _c_mergecats(x, old, new=None, nargout=1):
+    old = _cellstrs_any(old); new = _s(new) if new is not None else old[0]
+    cats = []
+    for n in x.cats:
+        m = new if n in old else n
+        if m not in cats: cats.append(m)
+    mp = [cats.index(new if n in old else n) for n in x.cats] + [-1]
+    return MCat(np.array([mp[v] for v in x.c.ravel()], dtype=int).reshape(x.c.shape), cats, x.ord)
+@_cat_bi('summary')
+def _c_summary(x, nargout=0):
+    n = _c_countcats(x); _EMIT[0]('out', '\n' + ''.join('     %s      %d \n' % (c, v) for c, v in zip(x.cats, _flat(n))) + '\n')
+@_cat_bi('histogram')
+def _c_histogram(x, *a, nargout=0): return _c_bar(x, None, nargout=nargout)
+@_cat_bi('bar')
+def _c_bar(x, y=None, *a, nargout=0):
+    v = _c_countcats(x) if y is None else y
+    pos = np.arange(1.0, len(x.cats) + 1) if y is None else _flat(_c_double(x))
+    r = _BI['bar'](_r(pos.reshape(1, -1)), _r(_flat(v).reshape(1, -1)), *a, nargout=nargout)
+    ax = _gca(); ax['xticks'] = list(range(1, len(x.cats) + 1)); ax['xticklabels'] = list(x.cats); _touch()
+    return r
+
+def _cellstrs_any(v):
+    if type(v) is MCat: return [t for t in _cat_text(v).ravel(order='F')]
+    if type(v) is MStr: return [t for t in v.a.ravel(order='F')]
+    return _cellstrs(v)
+
+def _cat_cmp(op, f):
+    f0 = globals()[op]
+    def g(a, b):
+        if type(a) is MCat or type(b) is MCat:
+            A, B = _cat_text(a), _cat_text(b)
+            if f in ('eq', 'ne'):
+                r = np.vectorize(lambda p, q: p is not None and p == q, otypes=[bool])(A, B)
+                return _r(r if f == 'eq' else ~r)
+            c = a if type(a) is MCat else b
+            if not c.ord: raise MError('Relational comparisons are not allowed for categorical arrays that are not ordinal.')
+            ix = {n: k for k, n in enumerate(c.cats)}
+            h = {'lt': lambda p, q: p < q, 'le': lambda p, q: p <= q, 'gt': lambda p, q: p > q, 'ge': lambda p, q: p >= q}[f]
+            return _r(np.vectorize(lambda p, q: p in ix and q in ix and h(ix[p], ix[q]), otypes=[bool])(A, B))
+        return f0(a, b)
+    globals()[op] = g
+for _o, _k in (('_eq', 'eq'), ('_ne', 'ne'), ('_lt', 'lt'), ('_le', 'le'), ('_gt', 'gt'), ('_ge', 'ge')):
+    if _o in globals(): _cat_cmp(_o, _k)
+
+def _cat_join(items, axis):
+    ref = next(x for x in items if type(x) is MCat); cats = list(ref.cats); L = []
+    for x in items:
+        if _numel(x) == 0: continue
+        T = _cat_text(x)
+        for v in T.ravel():
+            if v is not None and v not in cats: cats.append(v)
+        L.append(np.array([cats.index(v) if v is not None else -1 for v in T.ravel()], dtype=int).reshape(T.shape))
+    return MCat(np.concatenate(L, axis=axis), cats, ref.ord)
+
+_hcat_new0 = _hcat
+def _hcat(items):
+    items = list(items)
+    return _cat_join(items, 1) if any(type(x) is MCat for x in items) else _hcat_new0(items)
+_vcat_new0 = _vcat
+def _vcat(items):
+    items = list(items)
+    if any(type(x) is MCat for x in items): return _cat_join(items, 0)
+    r = _vcat_new0(items)
+    if type(r) is MTable:
+        rt = next((x.rt for x in items if type(x) is MTable and x.rt), None)
+        if rt and rt in r.names: r.rt = rt
+    return r
+
+# table columns of categorical type
+_tb_ascol_n0 = _tb_ascol
+def _tb_ascol(v, n=None):
+    if type(v) is MCat:
+        return MCat(v.c.reshape(-1, 1), v.cats, v.ord) if 1 in v.c.shape and (v.c.shape[0] == 1 and (n is None or v.c.shape[1] == n) and v.c.shape[1] > 1) else v
+    return _tb_ascol_n0(v, n)
+_tb_nrows_n0 = _tb_nrows
+def _tb_nrows(c): return c.c.shape[0] if type(c) is MCat else _tb_nrows_n0(c)
+_tb_take_n0 = _tb_take
+def _tb_take(c, idx): return MCat(c.c[idx, :], c.cats, c.ord) if type(c) is MCat else _tb_take_n0(c, idx)
+_tb_cell_n0 = _tb_cell
+def _tb_cell(c, i):
+    if type(c) is MCat: return '    '.join('<undefined>' if v is None else v for v in _cat_text(c)[i])
+    return _tb_cell_n0(c, i)
+_tb_groups_n0 = _tb_groups
+def _tb_groups(T, gvars):
+    if any(type(c) is MCat for c in T.cols):
+        T = MTable([MCell(_c_cellstr(c).a) if type(c) is MCat else c for c in T.cols], T.names, T.rownames)
+    return _tb_groups_n0(T, gvars)
+_gsum0 = _BI['groupsummary']
+@bi('groupsummary')
+def _b_gsum(T, *a, nargout=1):
+    R = _gsum0(MTable([_c_cellstr(c) if type(c) is MCat else c for c in T.cols], T.names, T.rownames) if any(type(c) is MCat for c in T.cols) else T, *a, nargout=1)
+    for nm, c in zip(T.names, T.cols):
+        if type(c) is MCat and nm in R.names:
+            k = R.names.index(nm); R.cols[k] = _b_categorical(R.cols[k], _ccol(c.cats))
+    return R
+
+# ---------------------------------------------------------------- dictionary
+class MDict(object):
+    __slots__ = ('d', 'kc', 'vc')
+    def __init__(self, d=None, kc=None, vc=None): self.d, self.kc, self.vc = d if d is not None else {}, kc, vc
+
+def _dk(x):
+    """list of hashable keys of x"""
+    if type(x) in (str, MStr, MCell): return [('s', t) for t in _cellstrs_any(x)]
+    if type(x) is MCat: return [('s', t) for t in _cat_text(x).ravel(order='F')]
+    return [('n', float(v)) for v in _flat(x)]
+def _dkv(ks, shape=None):
+    if not ks: return _E()
+    if ks[0][0] == 's': return _str_arr([k[1] for k in ks], shape or (len(ks), 1))
+    return _r(np.array([k[1] for k in ks]).reshape(shape or (-1, 1)))
+def _dvals(x):
+    if type(x) is MCell: return [v for v in x.a.ravel(order='F')], 'cell'
+    if type(x) is MStr: return [_S(v) for v in x.a.ravel(order='F')], 'string'
+    if type(x) is str: return [_S(x)], 'string'
+    a = _arr(x) if type(x) in (float, bool, np.ndarray, complex) else None
+    if a is None: return [x], _class(x)
+    return [_r(np.array([[v]])) for v in a.ravel(order='F')], _class(x)
+def _djoin(vals, vc, shape):
+    if vc == 'cell' or any(type(v) not in (float, bool, MStr, complex) for v in vals):
+        if len(vals) == 1 and vc != 'cell': return vals[0]
+        c = np.empty(shape, dtype=object)
+        for i, v in zip(np.ndindex(*shape[::-1]), vals): c[i[::-1]] = v
+        return MCell(c)
+    if vals and type(vals[0]) is MStr: return MStr(np.array([v.a.flat[0] for v in vals], dtype=object).reshape(shape, order='F'))
+    return _r(np.array(vals).reshape(shape, order='F'))
+
+@bi('dictionary')
+def _b_dictionary(*a, nargout=1):
+    D = MDict()
+    if len(a) == 2 and _numel(a[1]) != len(_dk(a[0])) and len(_dk(a[0])) == 1:
+        D.d[_dk(a[0])[0]] = a[1]; D.vc = _class(a[1])
+        return D
+    for i in range(0, len(a) - 1, 2):
+        v, D.vc = _dvals(a[i + 1]); D.d.update(zip(_dk(a[i]), v))
+    return D
+def _dict_bi(name, f):
+    f0 = _BI.get(name)
+    def g(*a, nargout=1):
+        if a and type(a[0]) is MDict: return f(*a)
+        if f0 is None: raise _unrec(name)
+        return f0(*a, nargout=nargout)
+    _BI[name] = g
+_dict_bi('keys', lambda D, *a: _dkv(list(D.d)))
+_dict_bi('values', lambda D, *a: _djoin(list(D.d.values()) if not a else [_dget(D, k) for k in _dk(a[0])], D.vc, (len(D.d) if not a else len(_dk(a[0])), 1)))
+_dict_bi('isKey', lambda D, k: _r(np.array([q in D.d for q in _dk(k)], dtype=bool).reshape(_shape(k) if type(k) is not str else (1, 1), order='F')))
+_dict_bi('numEntries', lambda D: float(len(D.d)))
+_dict_bi('numel', lambda D: 1.0)
+_dict_bi('remove', lambda D, k: MDict({q: v for q, v in D.d.items() if q not in set(_dk(k))}, D.kc, D.vc))
+_dict_bi('insert', lambda D, k, v: MDict({**D.d, **dict(zip(_dk(k), _dvals(v)[0]))}, D.kc, _dvals(v)[1]))
+_dict_bi('lookup', lambda D, k, *a: _djoin([D.d.get(q, a[1] if len(a) > 1 else None) if q in D.d or len(a) > 1 else _dget(D, q) for q in _dk(k)], D.vc, _shape(k) if type(k) is not str else (1, 1)))
+_dict_bi('isConfigured', lambda D: bool(D.d))
+def _dget(D, k):
+    if k not in D.d: raise MError('Key not found.', 'MATLAB:dictionary:ScalarKeyNotFound')
+    return D.d[k]
+
+# ---------------------------------------------------------------- timetable: an MTable whose rt names the row-times column
+def _tt(T, rt):
+    T.rt = rt
+    return T
+@bi('timetable')
+def _b_timetable(*a, nargout=1):
+    a = list(a); inn = None
+    if a and type(a[-1]) is _InNames: inn = a.pop().names
+    opts = {}; pos = []
+    i = 0
+    while i < len(a):
+        if type(a[i]) in (str, MStr) and _s(a[i]).lower() in ('rowtimes', 'variablenames', 'timestep', 'starttime', 'samplerate') and i + 1 < len(a):
+            opts[_s(a[i]).lower()] = a[i + 1]; i += 2
+        else:
+            pos.append(a[i]); i += 1
+    if 'rowtimes' in opts:
+        rt = opts['rowtimes']; nms = (inn or [])[:len(pos)]; tn = 'Time'
+    elif 'timestep' in opts or 'samplerate' in opts:
+        n = _tb_nrows(_tb_ascol(pos[0])); st = opts.get('timestep'); dd = st.d.flat[0] if st is not None else 1 / _f(opts['samplerate']) / 86400
+        t0 = opts.get('starttime'); base = t0.d.flat[0] if t0 is not None else 0.0
+        d = (base + dd * np.arange(n)).reshape(-1, 1)
+        rt = MDatetime(d) if type(t0) is MDatetime else MDuration(d, getattr(st, 'fmt', 's')); nms = (inn or [])[:len(pos)]; tn = 'Time'
+    else:
+        if not pos or type(pos[0]) not in (MDatetime, MDuration): raise MError('Input must contain a datetime or duration vector as the row times.')
+        rt = pos.pop(0); tn = inn[0] if inn and inn[0] else 'Time'; nms = (inn or [])[1:]
+    if 'variablenames' in opts: nms = _cellstrs_any(opts['variablenames'])
+    n = rt.d.size; cols, used = [_tb_ascol(rt, n)], {tn}
+    names = [tn]
+    for k, v in enumerate(pos):
+        c = _tb_ascol(v, n)
+        if _tb_nrows(c) != n: raise MError('All timetable variables must have the same number of rows as the row times.')
+        cols.append(c); names.append(_tb_valid_name(nms[k] if k < len(nms) and nms[k] else 'Var%d' % (k + 1), used))
+    return _tt(MTable(cols, names), tn)
+@bi('istimetable')
+def _b_istimetable(x, nargout=1): return type(x) is MTable and x.rt is not None
+@bi('table2timetable')
+def _b_t2tt(T, *a, nargout=1):
+    o = _nv([_s(x) if type(x) is MStr else x for x in a]); T = MTable(list(T.cols), list(T.names))
+    if 'rowtimes' in o:
+        r = o['rowtimes']
+        if type(r) in (MDatetime, MDuration): T.cols.insert(0, _tb_ascol(r, T.height())); T.names.insert(0, 'Time'); return _tt(T, 'Time')
+        nm = _s(r)
+    else: nm = next((n for n, c in zip(T.names, T.cols) if type(c) in (MDatetime, MDuration)), None)
+    if nm not in T.names: raise MError('Input table must contain a datetime or duration variable for the row times.')
+    k = T.names.index(nm); T.cols.insert(0, T.cols.pop(k)); T.names.insert(0, T.names.pop(k))
+    return _tt(T, nm)
+@bi('timetable2table')
+def _b_tt2t(T, *a, nargout=1):
+    o = _nv(list(a)); k = 0 if _t(o.get('convertrowtimes', True)) else 1
+    return MTable(list(T.cols[k:]), list(T.names[k:]))
+
+_tb_var_index_n0 = _tb_var_index
+def _tb_var_index(T, k):
+    if T.rt is None: return _tb_var_index_n0(T, k)
+    if k is COLON or (type(k) is str and k == ':'): return list(range(len(T.names)))
+    if type(k) is MStr: k = _ccol(_cellstrs_any(k))
+    if type(k) in (str, MCell): r = _tb_var_index_n0(T, k)
+    else: r = [j + 1 for j in _tb_var_index_n0(MTable(T.cols[1:], T.names[1:]), k)]
+    return r
+_idx_new0 = _idx
+def _idx(A, args, nargout=1):
+    t = type(A)
+    if t is MTable and A.rt is not None:
+        if type(args) is not list: args = args(A)
+        if len(args) == 2 and type(args[0]) is MCalDur: raise MError('Invalid row subscript.')
+        if len(args) == 2 and type(args[0]) is MDatetime:
+            d = A.cols[0].d.ravel(); args = [_r(np.array([i + 1.0 for q in args[0].d.ravel(order='F') for i in np.flatnonzero(d == q)]).reshape(-1, 1)), args[1]]
+        if len(args) == 2 and type(args[0]) is MNew and args[0].cls == 'timerange':
+            args = [_r(args[0].x(A.cols[0].d.ravel()).reshape(-1, 1)), args[1]]
+        ri = _tb_row_index(A, args[0]); vi = _tb_var_index(A, args[1])
+        vi = [0] + [j for j in vi if j != 0]
+        return _tt(MTable([_tb_take(A.cols[j], ri) for j in vi], [A.names[j] for j in vi]), A.rt)
+    if t is MCat:
+        if type(args) is not list: args = args(A)
+        r = _idx_new0(A.c + 0.0, args)
+        return MCat(np.asarray(_arr(r)).astype(int), A.cats, A.ord)
+    if t is MDict:
+        if type(args) is not list: args = args(A)
+        k = _dk(args[0]); return _djoin([_dget(A, q) for q in k], A.vc, _shape(args[0]) if type(args[0]) is not str else (1, 1))
+    if t is MNew:
+        if 'subsref' in A.m:
+            if type(args) is not list: args = args(A)
+            return A.m['subsref'](A, *args, nargout=nargout)
+        raise MError("Unable to index into an object of class '%s'." % A.cls)
+    return _idx_new0(A, args, nargout)
+_bix_new0 = _bix
+def _bix(A, args):
+    if type(A) is MTable and A.rt is not None:
+        if type(args) is not list: args = args(A)
+        if args[1] is COLON or (type(args[1]) is str and args[1] == ':'): return _bix(MTable(A.cols[1:], A.names[1:]), args)
+    if type(A) is MDict:
+        if type(args) is not list: args = args(A)
+        return _dget(A, _dk(args[0])[0])
+    if type(A) is MTable and len(args if type(args) is list else []) == 2:
+        vi = _tb_var_index(A, args[1])
+        if any(type(A.cols[j]) is MCat for j in vi):
+            return _cat_join([_tb_take(A.cols[j], _tb_row_index(A, args[0])) for j in vi], 1)
+    return _bix_new0(A, args)
+_assign_val_new0 = _assign_val
+def _assign_val(A, args, rhs, own):
+    if type(A) is MDict:
+        v, vc = _dvals(rhs); ks = _dk(args[0])
+        D = MDict(dict(A.d), A.kc, A.vc or vc)
+        if type(rhs) is np.ndarray and rhs.size == 0:
+            for k in ks: D.d.pop(k, None)
+            return D
+        if len(ks) == 1 and len(v) != 1: D.d[ks[0]] = rhs
+        else: D.d.update(zip(ks, v * len(ks) if len(v) == 1 else v))
+        return D
+    if type(A) is MCat:
+        T = _cat_text(rhs) if _numel(rhs) else np.array([[None]], dtype=object); cats = list(A.cats)
+        for q in T.ravel():
+            if q is not None and q not in cats:
+                if A.ord: raise MError("Unable to add the new category to an ordinal array.")
+                cats.append(q)
+        R = _r(np.array([cats.index(q) + 0.0 if q is not None else -1.0 for q in T.ravel()]).reshape(T.shape))
+        c = _assign_val_new0(A.c + 0.0, args, R, False)
+        return MCat(np.asarray(_arr(c)).astype(int), cats, A.ord)
+    return _assign_val_new0(A, args, rhs, own)
+
+@bi('timerange')
+def _b_timerange(a, b, typ='openright', nargout=1):
+    a = _b_datetime_any(a); b = _b_datetime_any(b); t = _s(typ).lower()
+    lo, hi = a.d.flat[0], b.d.flat[0]
+    f = lambda d: ((d >= lo) if t in ('closed', 'openright', 'closedleft') else (d > lo)) & ((d <= hi) if t in ('closed', 'closedright', 'openleft') else (d < hi))
+    return MNew('timerange', x=f)
+def _b_datetime_any(x): return x if type(x) in (MDatetime, MDuration) else _BI['datetime'](x if type(x) is str else _s(x))
+
+_TT_AGG = {'mean': np.nanmean, 'sum': np.nansum, 'min': np.nanmin, 'max': np.nanmax, 'median': np.nanmedian, 'count': lambda v: float(np.sum(~np.isnan(v))), 'first': lambda v: v[0], 'firstvalue': lambda v: v[0], 'last': lambda v: v[-1],
+           'lastvalue': lambda v: v[-1], 'std': lambda v: np.nanstd(v, ddof=1) if v.size > 1 else 0.0, 'mode': lambda v: float(_pyst_mode(v)), 'prod': np.nanprod}
+def _pyst_mode(v):
+    u, c = np.unique(v[~np.isnan(v)], return_counts=True); return u[np.argmax(c)] if u.size else np.nan
+def _tt_grid(d, step, isdt):
+    """regular bin edges covering the times d (days since 1970)"""
+    lo, hi = float(np.nanmin(d)), float(np.nanmax(d))
+    if type(step) is MCalDur:
+        m0, dd = int(step.mo.flat[0]), float(step.dd.flat[0])
+        e = [_EPOCH + _pydt.timedelta(days=math.floor(lo))]
+        if m0:
+            e = [e[0].replace(day=1, month=(e[0].month - 1) // m0 * m0 + 1 if 12 % m0 == 0 else e[0].month)]
+            while (e[-1] - _EPOCH).total_seconds() / 86400 <= hi:
+                y, q = divmod(e[-1].month - 1 + m0, 12); e.append(e[-1].replace(year=e[-1].year + y, month=q + 1))
+        else:
+            while (e[-1] - _EPOCH).total_seconds() / 86400 <= hi: e.append(e[-1] + _pydt.timedelta(days=dd))
+        return np.array([(q - _EPOCH).total_seconds() / 86400 for q in e])
+    st = step.d.flat[0]; a = math.floor(lo / st + 1e-9) * st
+    return a + st * np.arange(int(math.floor((hi - a) / st + 1e-9)) + 2)
+_TT_STEP = {'yearly': (12, 0), 'quarterly': (3, 0), 'monthly': (1, 0), 'weekly': (0, 7), 'daily': (0, 1), 'hourly': 1 / 24, 'minutely': 1 / 1440, 'secondly': 1 / 86400}
+def _tt_resample(T, new, method, edges):
+    d = T.cols[0].d.ravel(); cols = [type(T.cols[0])(new.reshape(-1, 1), T.cols[0].fmt)]
+    m = method.lower() if type(method) is str else method
+    for c in T.cols[1:]:
+        if type(c) is not np.ndarray: raise MError('retime: only numeric variables are supported in this simulator.')
+        out = np.full((new.size, c.shape[1]), np.nan)
+        for j in range(c.shape[1]):
+            v = c[:, j].astype(float)
+            if type(m) is not str or m in _TT_AGG:
+                k = np.searchsorted(edges, d, side='right') - 1
+                for i in range(new.size):
+                    q = v[k == i]
+                    if q.size: out[i, j] = _f(m(_r(q.reshape(-1, 1)))) if type(m) is not str else _TT_AGG[m](q)
+                    elif m in ('sum', 'count'): out[i, j] = 0
+            elif m in ('previous', 'next', 'nearest', 'linear', 'spline', 'pchip'):
+                o = np.argsort(d, kind='stable'); D, W = d[o], v[o]
+                if m == 'linear': out[:, j] = np.where((new >= D[0]) & (new <= D[-1]), np.interp(new, D, W), np.nan) if D.size < 2 else _scipy_interp(D, W, new)
+                elif m in ('spline', 'pchip'):
+                    from scipy.interpolate import CubicSpline, PchipInterpolator
+                    out[:, j] = (CubicSpline(D, W, bc_type='not-a-knot') if m == 'spline' else PchipInterpolator(D, W))(new)
+                else:
+                    a = np.searchsorted(D, new, side='right') - 1; b = np.searchsorted(D, new, side='left')
+                    if m == 'previous': ix = a
+                    elif m == 'next': ix = np.where(b < D.size, b, -1)
+                    else: ix = np.array([int(np.argmin(np.abs(D - t))) for t in new])
+                    out[:, j] = np.where(ix >= 0, W[np.maximum(ix, 0)], np.nan)
+            else:
+                mp = {t: q for t, q in zip(d, v)}
+                out[:, j] = [mp.get(t, 0.0 if m == 'fillwithconstant' else np.nan) for t in new]
+        cols.append(out)
+    return _tt(MTable(cols, list(T.names)), T.rt)
+def _scipy_interp(D, W, new):
+    k = np.clip(np.searchsorted(D, new, side='right') - 1, 0, D.size - 2)
+    return W[k] + (new - D[k]) * (W[k + 1] - W[k]) / (D[k + 1] - D[k])
+def _tt_step(step):
+    if type(step) is str:
+        s = _TT_STEP.get(step.lower())
+        if s is None: raise MError("retime: unknown time step '%s'." % step)
+        return MCalDur(np.array([[float(s[0])]]), np.array([[float(s[1])]])) if type(s) is tuple else MDuration(np.array([[s]]))
+    return step
+@bi('retime')
+def _b_retime(T, step, *a, nargout=1):
+    a = list(a)
+    if type(T) is not MTable or T.rt is None: raise MError('Input must be a timetable.')
+    step = _s(step) if type(step) is MStr else step; m = (a.pop(0) if a else 'fillwithmissing'); m = _s(m) if type(m) is MStr else m
+    if type(step) is str and step.lower() == 'regular':
+        o = _nv(a); step = o.get('timestep')
+    if type(step) is MDatetime or (type(step) is MDuration and step.d.size > 1):
+        new = step.d.ravel(order='F').astype(float); return _tt_resample(T, new, m, np.append(new, np.inf))
+    e = _tt_grid(T.cols[0].d.ravel(), _tt_step(step), type(T.cols[0]) is MDatetime)
+    agg = type(m) is not str or m.lower() in _TT_AGG
+    new = e[:-1] if agg or e[-1] > T.cols[0].d.max() else e
+    return _tt_resample(T, new, m, e)
+@bi('synchronize')
+def _b_synchronize(A, B, *a, nargout=1):
+    a = [_s(x) if type(x) is MStr else x for x in a]
+    da, db = A.cols[0].d.ravel(), B.cols[0].d.ravel(); basis = a[0] if a else 'union'; m = a[1] if len(a) > 1 else 'fillwithmissing'
+    if basis in ('union', 'commonrange'): new = np.union1d(da, db)
+    elif basis == 'intersection': new = np.intersect1d(da, db)
+    elif basis in ('first', 'last'): new = da if basis == 'first' else db
+    else:
+        e = _tt_grid(np.r_[da, db], _tt_step(basis), True); new = e[:-1]
+    e = np.append(new, np.inf); P, Q = _tt_resample(A, new, m, e), _tt_resample(B, new, m, e)
+    names = list(P.names)
+    for n in Q.names[1:]: names.append(n if n not in names else n + '_2')
+    return _tt(MTable(P.cols + Q.cols[1:], names), A.rt)
+_lag0 = _BI.get('lag')
+@bi('lag')
+def _b_lag_tt(x, k=1.0, *a, nargout=1):
+    if type(x) is MTable:
+        k = int(_f(k)) if type(k) is float else 1; n = x.height(); cols = [x.cols[0]]
+        for c in x.cols[1:]:
+            z = np.full(c.shape, np.nan)
+            if abs(k) < n: z[max(k, 0):n + min(k, 0)] = c[max(-k, 0):n - max(k, 0)]
+            cols.append(z)
+        return _tt(MTable(cols, list(x.names)), x.rt)
+    if _lag0 is None: raise _unrec('lag')
+    return _lag0(x, k, *a, nargout=nargout)
+
+for _nm in ('sortrows', 'rmmissing', 'head', 'tail', 'addvars', 'removevars', 'renamevars', 'fillmissing', 'movevars'):
+    def _mk_tt(f0):
+        def f(T, *a, nargout=1):
+            r = f0(T, *a, nargout=nargout); q = r[0] if type(r) is tuple else r
+            if type(T) is MTable and T.rt and type(q) is MTable and T.rt in q.names: q.rt = T.rt
+            return r
+        return f
+    if _nm in _BI: _BI[_nm] = _mk_tt(_BI[_nm])
+
+_tb_setcol_n0 = _tb_setcol
+def _tb_setcol(T, name, rhs):
+    r = _tb_setcol_n0(T, name, rhs)
+    return r
+_cp_n0 = _cp
+def _cp(x):
+    r = _cp_n0(x)
+    if type(x) is MTable and type(r) is MTable: r.rt = x.rt
+    return r
+_setv_n1 = _setv
+def _setv(cur, own, path, rhs):
+    r = _setv_n1(cur, own, path, rhs)
+    if type(cur) is MTable and cur.rt and type(r) is MTable: r.rt = cur.rt
+    return r
+
+# ---------------------------------------------------------------- stack, unstack, rowfun
+@bi('stack')
+def _b_stack(T, vars_, *a, nargout=1):
+    o = _nv([_s(x) if type(x) is MStr else x for x in a])
+    vi = _tb_var_index(T, _ccol(_cellstrs_any(vars_)) if type(vars_) in (MStr, str, MCell) else vars_); n = T.height(); k = len(vi)
+    keep = [j for j in range(len(T.names)) if j not in vi]
+    if 'constantvariables' in o: keep = _tb_var_index(T, o['constantvariables'])
+    rep = np.repeat(np.arange(n), k); ind = MCat(np.tile(np.arange(k), n).reshape(-1, 1), [T.names[j] for j in vi])
+    cs = [T.cols[j] for j in vi]
+    if all(type(c) is np.ndarray for c in cs): v = np.hstack(cs).reshape(-1, 1)
+    elif all(type(c) is MCell for c in cs): v = MCell(np.hstack([c.a for c in cs]).reshape(-1, 1))
+    else: raise MError('Variables to stack must have the same type.')
+    nm = _s(o.get('newdatavariablename', '_'.join(T.names[j] for j in vi))); im = _s(o.get('indexvariablename', nm + '_Indicator'))
+    R = MTable([_tb_take(T.cols[j], rep) for j in keep] + [ind, v], [T.names[j] for j in keep] + [im, nm])
+    return _tt(R, T.rt) if T.rt and T.rt in R.names else R
+@bi('unstack')
+def _b_unstack(T, dv, iv, *a, nargout=1):
+    o = _nv([_s(x) if type(x) is MStr else x for x in a])
+    di, ii = _tb_var_index(T, _s(dv) if type(dv) is MStr else dv)[0], _tb_var_index(T, _s(iv) if type(iv) is MStr else iv)[0]
+    gi = _tb_var_index(T, o['groupingvariables']) if 'groupingvariables' in o else [j for j in range(len(T.names)) if j not in (di, ii)]
+    c = T.cols[ii]; lab = [t for t in _cat_text(c if type(c) in (MCat, MCell) else _r(c[:, :1])).ravel()] if type(c) is not MCell else [str(v) for v in c.a[:, 0]]
+    lv = c.cats if type(c) is MCat else (sorted(set(lab)) if type(c) is MCell else [_num2s(v) for v in np.unique(c)])
+    ks = _tb_keyrows(MTable([_c_cellstr(T.cols[j]) if type(T.cols[j]) is MCat else (T.cols[j] if type(T.cols[j]) in (MCell, np.ndarray) else T.cols[j].d) for j in gi], [T.names[j] for j in gi]), [T.names[j] for j in gi]) if gi else [()] * T.height()
+    uk = sorted(set(ks), key=lambda q: tuple((0, v) if type(v) is float else (1, v) for v in q)) if gi else [()]
+    first = [ks.index(q) for q in uk]; f = o.get('aggregationfunction')
+    x = T.cols[di]; out = np.full((len(uk), len(lv)), np.nan); pos = {q: i for i, q in enumerate(uk)}; cell = {}
+    for r in range(T.height()): cell.setdefault((pos[ks[r]], lv.index(lab[r])), []).append(float(x[r, 0]))
+    for (i, j), v in cell.items(): out[i, j] = _f(f(_r(np.array(v).reshape(-1, 1)))) if f is not None else float(np.sum(v))
+    used = {T.names[j] for j in gi}
+    nn = _cellstrs_any(o['newdatavariablenames']) if 'newdatavariablenames' in o else [_tb_valid_name(q, used) for q in lv]
+    R = MTable([_tb_take(T.cols[j], np.array(first, dtype=int)) for j in gi] + [out[:, [j]] for j in range(len(lv))], [T.names[j] for j in gi] + nn)
+    return _tt(R, T.rt) if T.rt and T.rt in R.names else R
+@bi('rowfun')
+def _b_rowfun(f, T, *a, nargout=1):
+    o = _nv([_s(x) if type(x) is MStr else x for x in a]); vi = _tb_var_index(T, o['inputvariables']) if 'inputvariables' in o else list(range(1 if T.rt else 0, len(T.names)))
+    no = int(_f(o.get('numoutputs', 1.0))); on = _cellstrs_any(o['outputvariablenames']) if 'outputvariablenames' in o else None
+    if on: no = max(no, len(on))
+    sep = _t(o.get('separateinputs', True)); gv = o.get('groupingvariables')
+    gi, G = _tb_groups(T, gv) if gv is not None else ([], [((), np.array([i])) for i in range(T.height())])
+    if gv is not None: vi = [j for j in vi if j not in gi]
+    res = [[] for _ in range(no)]
+    for _, ix in G:
+        xs = [_tb_getcol(_tb_take(T.cols[j], ix)) for j in vi]
+        xs = [x.a[0, 0] if type(x) is MCell and x.a.size == 1 else x for x in xs]
+        r = f(*(xs if sep else [_hcat(xs)]), nargout=no); r = r if type(r) is tuple else (r,)
+        for q, v in zip(res, r): q.append(v)
+    fmt = _s(o.get('outputformat', 'table')).lower()
+    if fmt == 'cell':
+        c = np.empty((len(G), no), dtype=object)
+        for j, q in enumerate(res):
+            for i, v in enumerate(q): c[i, j] = v
+        return MCell(c)
+    cols = [_tb_ascol(_vcat(q)) if q else np.zeros((0, 1)) for q in res]
+    if fmt == 'uniform': return _r(cols[0])
+    g0 = [_tb_take(T.cols[j], np.array([ix[0] for _, ix in G], dtype=int)) for j in gi]
+    if gv is not None: g0 += [np.array([[float(len(ix))] for _, ix in G])]
+    return MTable(g0 + cols, [T.names[j] for j in gi] + (['GroupCount'] if gv is not None else []) + (on or ['Var%d' % (k + 1) for k in range(no)]))
+
+# ---------------------------------------------------------------- display and class of the new types
+def _cat_body(x):
+    T = _cat_text(x); w = max([11 if v is None else len(v) for v in T.ravel()] + [1])
+    return ''.join('     ' + '      '.join(('<undefined>' if v is None else v).ljust(w) for v in r) + ' \n' for r in T)
+_dispstr_new0 = _dispstr
+def _dispstr(name, x):
+    t = type(x)
+    if t is MCat:
+        if x.c.size == 1: return '%s = \n\n  categorical\n\n%s\n' % (name, _cat_body(x))
+        return '%s = \n\n  %s categorical array\n\n%s\n' % (name, _szstr(x.c.shape), _cat_body(x))
+    if t is MDict:
+        k = 'string' if x.d and next(iter(x.d))[0] == 's' else 'double'
+        if not x.d: return '%s =\n\n  dictionary with unset key and value types.\n\n' % name
+        q = lambda v: ('"%s"' % v.a.flat[0]) if type(v) is MStr else ('"%s"' % v if type(v) is str else _summ(v))
+        ks = [q(a[1]) if a[0] == 's' else _num2s(a[1]) for a in x.d]; w = max(map(len, ks))
+        return '%s =\n\n  dictionary (%s ⟼ %s) with %d entr%s:\n\n%s\n' % (name, k, x.vc, len(x.d), 'y' if len(x.d) == 1 else 'ies', ''.join('    %s ⟼ %s\n' % (a.ljust(w), q(v)) for a, v in zip(ks, x.d.values())))
+    if t is MNew: return '%s = \n\n%s' % (name, _mnew_body(x))
+    if t is MTable and x.rt: return '%s =\n\n  %d×%d timetable\n\n%s\n' % (name, x.height(), len(x.names) - 1, _tb_disp_body(x))
+    return _dispstr_new0(name, x)
+_body_new0 = _body
+def _body(x):
+    if type(x) is MCat: return _cat_body(x)
+    if type(x) is MNew: return _mnew_body(x)
+    if type(x) is MDict: return _dispstr('', x).split('\n\n', 1)[1]
+    return _body_new0(x)
+_shape_new0 = _shape
+def _shape(x):
+    t = type(x)
+    if t is MCat: return x.c.shape
+    if t is MDict or t is MNew: return (1, 1)
+    if t is MTable and x.rt: return (x.height(), len(x.names) - 1)
+    return _shape_new0(x)
+_class_new0 = _class
+def _class(x):
+    t = type(x)
+    if t is MCat: return 'categorical'
+    if t is MDict: return 'dictionary'
+    if t is MNew: return x.cls
+    if t is MTable and x.rt: return 'timetable'
+    return _class_new0(x)
+_summ_new0 = _summ
+def _summ(v, inner=False):
+    t = type(v)
+    if t in (MCat, MDict, MNew): return ('%s %s' if inner else '[%s %s]') % (_szstr(_shape(v)), _class(v))
+    if t is MTable and v.rt: return ('%s timetable' if inner else '[%s timetable]') % _szstr(_shape(v))
+    return _summ_new0(v, inner)
+_numel_new0 = _numel
+def _numel(x):
+    if type(x) is MCat: return x.c.size
+    if type(x) in (MDict, MNew): return 1
+    return _numel_new0(x)
+
+# ---------------------------------------------------------------- language helpers
+class _Cleanup(object):
+    """onCleanup: runs the function when the last reference disappears"""
+    __slots__ = ('fn', '__weakref__')
+    def __init__(self, fn): self.fn = fn
+    def __del__(self):
+        f, self.fn = self.fn, None
+        if f is not None:
+            try: f(nargout=0)
+            except Exception as e:
+                try: _EMIT[0]('warn', 'Warning: The following error was caught while executing \'onCleanup\' class destructor:\n%s\n' % e)
+                except Exception: pass
+@bi('onCleanup')
+def _b_oncleanup(f, nargout=1): return MNew('onCleanup', {'task': f}, handle=True, x=_Cleanup(f))
+@bi('evalc')
+def _b_evalc(code, *a, nargout=1):
+    buf = []; e0 = _EMIT[0]
+    _EMIT[0] = lambda st, tx: buf.append(tx) if st in ('out', 'warn') else e0(st, tx)
+    try: _call('eval', [code] + list(a), 0)
+    finally: _EMIT[0] = e0
+    return ''.join(buf)
+def _hkey(v):
+    t = type(v)
+    if t in (float, str, bool): return (t.__name__, v)
+    if t is np.ndarray and v.dtype != object: return ('a', v.shape, v.dtype.str, v.tobytes())
+    if t is MCell: return ('c', v.a.shape, tuple(_hkey(q) for q in v.a.ravel()))
+    if t is MStr: return ('s', v.a.shape, tuple(v.a.ravel()))
+    return ('id', id(v))
+@bi('memoize')
+def _b_memoize(f, nargout=1):
+    st = {'c': {}, 'h': 0, 'm': 0}
+    def call(self, *a, nargout=1):
+        k = (nargout, tuple(_hkey(v) for v in a))
+        if self.f['Enabled'] is not False and k in st['c']: st['h'] += 1; return st['c'][k]
+        st['m'] += 1; r = f(*a, nargout=nargout); st['c'][k] = r
+        while len(st['c']) > _f(self.f['CacheSize']): st['c'].pop(next(iter(st['c'])))
+        return r
+    def clear(self, *a, nargout=0): st['c'].clear(); st['h'] = st['m'] = 0
+    return MNew('matlab.lang.MemoizedFunction', {'Function': f, 'Enabled': True, 'CacheSize': 10.0},
+                {'subsref': call, 'clearCache': clear, 'stats': lambda self, nargout=1: MStruct({'Cache': MStruct({'TotalHits': float(st['h']), 'TotalMisses': float(st['m'])}), 'MostHitCachedInput': _E()})}, handle=True)
+
+@bi('pagemtimes')
+def _b_pagemtimes(*a, nargout=1):
+    a = list(a); tx = ty = 'none'
+    if len(a) == 4: X, tx, Y, ty = a
+    else: X, Y = a[:2]
+    def pg(x, t):
+        x = _na(x); x = x.reshape(x.shape + (1,) * (3 - x.ndim)); x = np.moveaxis(x, (0, 1), (-2, -1)); t = _s(t)
+        return np.swapaxes(x, -1, -2) if t == 'transpose' else (np.conj(np.swapaxes(x, -1, -2)) if t == 'ctranspose' else x)
+    R = np.moveaxis(np.matmul(pg(X, tx), pg(Y, ty)), (-2, -1), (0, 1))
+    while R.ndim > 2 and R.shape[-1] == 1: R = R[..., 0]
+    return _r(np.asfortranarray(R))
+def _pgop(f):
+    def g(X, *a, nargout=1):
+        x = _na(X); x = np.moveaxis(x.reshape(x.shape + (1,) * (3 - x.ndim)), (0, 1), (-2, -1)); R = np.moveaxis(f(x), (-2, -1), (0, 1))
+        while R.ndim > 2 and R.shape[-1] == 1: R = R[..., 0]
+        return _r(R)
+    return g
+_BI['pageinv'] = _pgop(np.linalg.inv)
+_BI['pagetranspose'] = _pgop(lambda x: np.swapaxes(x, -1, -2))
+_BI['pagectranspose'] = _pgop(lambda x: np.conj(np.swapaxes(x, -1, -2)))
+@bi('tensorprod')
+def _b_tensorprod(A, B, *a, nargout=1):
+    a = list(a); A, B = _na(A), _na(B)
+    if a and type(a[0]) is str and a[0].lower() == 'all': return _r(np.sum(A * B))
+    if not a:
+        A2 = A.reshape(-1) if 1 in A.shape and A.ndim == 2 else A; B2 = B.reshape(-1) if 1 in B.shape and B.ndim == 2 else B
+        R = np.tensordot(A, B, axes=0)
+        _ = (A2, B2)
+    else:
+        da = [int(v) - 1 for v in _flat(a[0])]; db = [int(v) - 1 for v in _flat(a[1])] if len(a) > 1 and type(a[1]) is not str else da
+        R = np.tensordot(A, B, axes=(da, db))
+    while R.ndim > 2 and R.shape[-1] == 1: R = R[..., 0]
+    if R.ndim < 2: R = R.reshape(-1, 1)
+    return _r(R)
+
+# ---------------------------------------------------------------- parallel computing: same results, run one after another
+def _pool():
+    return MNew('parallel.ThreadPool', {'NumWorkers': 1.0, 'Busy': False, 'Connected': True}, {'delete': lambda s, nargout=0: None}, handle=True)
+@bi('parpool', 'gcp')
+def _b_parpool(*a, nargout=0):
+    if not nargout: _EMIT[0]('out', 'Parallel functions run serially in EconLab (1 worker).\n')
+    return _pool() if nargout else None
+@bi('parfeval', 'parfevalOnAll', 'batch')
+def _b_parfeval(*a, nargout=1):
+    a = list(a)
+    if type(a[0]) is MNew: a.pop(0)
+    f, n, x = a[0], int(_f(a[1])), a[2:]; F = {'State': 'finished', 'Error': _E(), 'ID': 1.0}
+    try: r = (f if type(f) is MFunc else _fh(_s(f)))(*x, nargout=n)
+    except MError as e: r = None; F.update(State='failed', Error=e.args[0] if e.args else 'error'); err = e
+    r = r if type(r) is tuple else ((r,) if n else ())
+    def fetch(s, *k, nargout=1):
+        if s.f['State'] == 'failed': raise err
+        return tuple(r[:nargout]) if nargout > 1 else (r[0] if r else None)
+    return MNew('parallel.FevalFuture', F, {'fetchOutputs': fetch, 'wait': lambda s, *k, nargout=1: True, 'cancel': lambda s, nargout=0: None}, handle=True)
+@bi('fetchNext')
+def _b_fetchnext(F, *a, nargout=1):
+    r = F.m['fetchOutputs'](F, nargout=max(1, nargout - 1)); r = r if type(r) is tuple else (r,)
+    return (1.0,) + r if nargout > 1 else 1.0
+@bi('gpuArray', 'gather', 'distributed', 'codistributed')
+def _b_ident(x, *a, nargout=1): return x
+@bi('gpuDeviceCount', 'canUseGPU')
+def _b_nogpu(*a, nargout=1): return 0.0
+@bi('spmdIndex', 'labindex', 'spmdSize', 'numlabs')
+def _b_lab(nargout=1): return 1.0
+_init_ns()
+_for_new0 = _for
+def _for(v):
+    if type(v) is MCat: return [MCat(v.c[:, j:j + 1], v.cats, v.ord) for j in range(v.c.shape[1])]
+    if type(v) in (MNew, MDict): return [v]
+    return _for_new0(v)
+def _cat_args(f0):
+    def f(*a, nargout=1): return f0(*[_BI['cellstr'](v) if type(v) is MCat else v for v in a], nargout=nargout)
+    return f
+for _nm in ('grpstats', 'findgroups', 'boxplot', 'boxchart', 'gscatter', 'anova1', 'anovan', 'kruskalwallis', 'crosstab', 'tabulate', 'strcmp', 'strcmpi', 'dummyvar', 'grp2idx', 'splitapply', 'groupcounts', 'silhouette'):
+    if _nm in _BI: _BI[_nm] = _cat_args(_BI[_nm])
+_tb_model_n0 = _tb_model_from_table
+def _tb_model_from_table(T, a, kind):
+    if any(type(c) in (MCat, MStr) for c in T.cols): T = MTable([_BI['cellstr'](c) if type(c) in (MCat, MStr) else c for c in T.cols], T.names, T.rownames)
+    return _tb_model_n0(T, a, kind)
+_init_ns()
+
+
+# =====================================================================================
+# mlrt_num2 (2.6): linear algebra extras, computational geometry, graph/digraph, pdepe, ode15i,
+# problem-based optimization, coneprog, fgoalattain, fseminf, surrogateopt, bayesopt, more plots
+# =====================================================================================
+def _colv(v): return _r(np.asarray(v, dtype=float).reshape(-1, 1))
+def _o2(a):
+    """name-value options (lower-case names), string arrays converted to char"""
+    return _nv([_s(x) if type(x) is MStr and x.a.size == 1 else x for x in a])
+def _mm(x): return np.atleast_2d(np.asarray(_na(x), dtype=float))
+
+# ---------------------------------------------------------------- linear algebra
+@bi('lsqminnorm')
+def _b_lsqminnorm(A, b, tol=None, *a, nargout=1):
+    A, b = _mm(A), _mm(b)
+    return _r(np.linalg.lstsq(A, b, rcond=_f(tol) if type(tol) is float else max(A.shape) * np.finfo(float).eps)[0])
+@bi('logm')
+def _b_logm(a, nargout=1):
+    from scipy import linalg as sl
+    A = _na(a); A = A.astype(complex if np.iscomplexobj(A) else float)
+    w = np.linalg.eigvals(A)
+    if np.allclose(A, A.conj().T):
+        d, U = np.linalg.eigh(A); R = (U * np.log(d.astype(complex))) @ U.conj().T
+    else:
+        # inverse scaling and squaring with square roots
+        B, k = A.astype(complex), 0
+        while np.linalg.norm(B - np.eye(len(B)), 1) > 0.25 and k < 60: B = sl.sqrtm(B); k += 1
+        X = B - np.eye(len(B)); x, wt = np.polynomial.legendre.leggauss(12); x = (x + 1) / 2; wt = wt / 2
+        R = sum(q * np.linalg.solve(np.eye(len(X)) + t * X, X) for t, q in zip(x, wt)) * 2 ** k
+    if not np.iscomplexobj(A) and not np.any((np.abs(w.imag) < 1e-14) & (w.real < 0)): R = R.real
+    return _r(R)
+@bi('funm')
+def _b_funm(a, f, *k, nargout=1):
+    A = _na(a); w, V = np.linalg.eig(A); nm = f.src.lstrip('@') if type(f) is MFunc else _s(f)
+    if nm == 'exp':
+        from scipy import linalg as sl; return _r(sl.expm(A))
+    if nm == 'log': return _b_logm(a)
+    if np.linalg.cond(V) < 1e10:
+        R = (V * np.array([np.asarray(_n(_callf(f, complex(q) if q.imag else float(q.real)))).reshape(-1)[0] for q in w.astype(complex)])) @ np.linalg.inv(V)
+    elif nm in ('sin', 'cos', 'sinh', 'cosh'):
+        from scipy import linalg as sl; R = {'sin': sl.sinm, 'cos': sl.cosm, 'sinh': sl.sinhm, 'cosh': sl.coshm}[nm](A)
+    else: raise MError('funm: the matrix is defective; only exp, log, sin, cos, sinh and cosh are supported for it in this simulator.')
+    return _r(R.real if not np.iscomplexobj(A) and np.abs(R.imag).max() < 1e-10 * max(1, np.abs(R).max()) else R)
+def _decomp_solve(D, b, side='l'):
+    A = D.x['A']; b = _na(b)
+    if D.f['IsConjugateTransposed']: A = A.conj().T
+    if side == 'r': return _r(_solve_any(A.T, b.T).T)
+    return _r(_solve_any(A, b))
+def _solve_any(A, b):
+    if A.shape[0] == A.shape[1]:
+        try: return np.linalg.solve(A, b)
+        except np.linalg.LinAlgError: pass
+    return np.linalg.lstsq(A, b, rcond=None)[0]
+@bi('decomposition')
+def _b_decomposition(A, typ='auto', *a, nargout=1):
+    M = _na(A); sq = M.shape[0] == M.shape[1]; t = _s(typ)
+    if t == 'auto': t = ('chol' if np.allclose(M, M.conj().T) and np.linalg.eigvalsh(M).min() > 0 else 'lu') if sq else 'qr'
+    return MNew('decomposition', {'MatrixSize': _r(np.array([[float(M.shape[0]), float(M.shape[1])]])), 'Type': t, 'CheckCondition': True, 'Datatype': 'double', 'IsConjugateTransposed': False, 'IsReal': not np.iscomplexobj(M), 'IsSparse': False}, x={'A': M})
+for _o in ('_mldiv', '_mrdiv', '_ldiv', '_solve', '_mldivide', '_mrdivide'):
+    if _o in globals():
+        def _mk_div(f0, right):
+            def g(a, b):
+                if not right and type(a) is MNew and a.cls == 'decomposition': return _decomp_solve(a, b)
+                if right and type(b) is MNew and b.cls == 'decomposition': return _decomp_solve(b, a, 'r')
+                return f0(a, b)
+            return g
+        globals()[_o] = _mk_div(globals()[_o], 'r' in _o[2:3])
+
+# ---------------------------------------------------------------- peaks, geometry
+@bi('peaks')
+def _b_peaks(*a, nargout=1):
+    if len(a) >= 2: X, Y = _mm(a[0]), _mm(a[1])
+    else:
+        v = _flat(a[0]) if a else np.array([49.0]); v = np.linspace(-3, 3, int(v[0])) if v.size == 1 else v; X, Y = np.meshgrid(v, v)
+    Z = 3 * (1 - X) ** 2 * np.exp(-X ** 2 - (Y + 1) ** 2) - 10 * (X / 5 - X ** 3 - Y ** 5) * np.exp(-X ** 2 - Y ** 2) - np.exp(-(X + 1) ** 2 - Y ** 2) / 3
+    if nargout >= 3: return _r(X), _r(Y), _r(Z)
+    return _r(Z)
+def _pts(a):
+    a = [x for x in a if type(x) not in (str, MCell, bool)]
+    return np.column_stack([_flat(x) for x in a]) if len(a) > 1 else _mm(a[0])
+@bi('delaunay', 'delaunayn')
+def _b_delaunay(*a, nargout=1):
+    from scipy.spatial import Delaunay
+    P = _pts(a); T = Delaunay(P).simplices
+    if P.shape[1] == 2:
+        d = P[T]; s = (d[:, 1, 0] - d[:, 0, 0]) * (d[:, 2, 1] - d[:, 0, 1]) - (d[:, 1, 1] - d[:, 0, 1]) * (d[:, 2, 0] - d[:, 0, 0]); T = np.where(s[:, None] < 0, T[:, ::-1], T)
+    return _r(T + 1.0)
+@bi('convhull', 'convhulln')
+def _b_convhull(*a, nargout=1):
+    from scipy.spatial import ConvexHull
+    P = _pts(a); H = ConvexHull(P)
+    if P.shape[1] == 2:
+        v = H.vertices; k = int(np.lexsort((P[v, 1], P[v, 0]))[0]); v = np.r_[v[k:], v[:k + 1]]
+        R = _colv(v + 1.0)
+    else: R = _r(H.simplices + 1.0)
+    return (R, float(H.volume)) if nargout > 1 else R
+@bi('voronoi')
+def _b_voronoi(x, y, *a, nargout=0):
+    from scipy.spatial import Voronoi
+    P = np.column_stack([_flat(x), _flat(y)]); V = Voronoi(P); c = P.mean(0); xs, ys = [], []
+    ext = 2 * np.ptp(P, axis=0).max()
+    for (p, q), (i, j) in zip(V.ridge_points, V.ridge_vertices):
+        if i >= 0 and j >= 0: A, B = V.vertices[i], V.vertices[j]
+        else:
+            t = P[q] - P[p]; t /= np.linalg.norm(t); n = np.array([-t[1], t[0]]); m = (P[p] + P[q]) / 2; A = V.vertices[max(i, j)]; B = A + np.sign((m - c) @ n) * n * ext
+        xs.append((A[0], B[0])); ys.append((A[1], B[1]))
+    X, Y = np.array(xs).T, np.array(ys).T
+    if nargout: return _r(X), _r(Y)
+    ax = _prep_ax(); xx = np.vstack([X, np.full((1, X.shape[1]), np.nan)]).ravel(order='F'); yy = np.vstack([Y, np.full((1, Y.shape[1]), np.nan)]).ravel(order='F')
+    _add_line(ax, P[:, 0], P[:, 1], {'marker': '.', 'dash': None, 'color': _COLORORDER[0]}, {}); _add_line(ax, xx, yy, {'color': _COLORORDER[0]}, {})
+    lo, hi = P.min(0), P.max(0); d = 0.05 * (hi - lo); ax['xlim'] = [lo[0] - d[0], hi[0] + d[0]]; ax['ylim'] = [lo[1] - d[1], hi[1] + d[1]]; _touch()
+@bi('triplot')
+def _b_triplot(T, x, y, *a, nargout=0):
+    T, x, y = _mm(T).astype(int) - 1, _flat(x), _flat(y); I = np.column_stack([T, T[:, :1]])
+    X = np.column_stack([x[I], np.full(len(I), np.nan)]).ravel(); Y = np.column_stack([y[I], np.full(len(I), np.nan)]).ravel()
+    ax = _prep_ax(); h = _add_line(ax, X, Y, _parse_linespec(a[0]) if a and type(a[0]) is str and _is_linespec(a[0]) else {'color': _COLORORDER[0]}, {}); _touch()
+    return h if nargout else None
+
+# ---------------------------------------------------------------- graph and digraph
+def _gr_make(cls, n, S, T, W=None, names=None):
+    S, T = np.asarray(S, dtype=int), np.asarray(T, dtype=int)
+    if cls == 'graph': S, T = np.minimum(S, T), np.maximum(S, T)
+    o = np.lexsort((T, S)); S, T = S[o], T[o]; W = np.asarray(W, dtype=float)[o] if W is not None else None
+    x = {'n': n, 's': S, 't': T, 'w': W, 'names': names}
+    def edges(g):
+        en = MCell(np.array([[names[i], names[j]] for i, j in zip(S, T)], dtype=object).reshape(-1, 2)) if names else np.column_stack([S + 1.0, T + 1.0]).reshape(-1, 2)
+        return MTable([en] + ([W.reshape(-1, 1)] if W is not None else []), ['EndNodes'] + (['Weight'] if W is not None else []))
+    nodes = lambda g: MTable([_ccol(names)] if names else [], ['Name'] if names else [], None) if names else MTable([np.zeros((n, 0))], ['Var'])
+    return MNew(cls, {'Edges': edges, 'Nodes': nodes}, _GR_M, x=x)
+def _gr_adj(g, weighted=True, inf=False):
+    x = g.x; A = np.full((x['n'],) * 2, np.inf) if inf else np.zeros((x['n'],) * 2); w = x['w'] if weighted and x['w'] is not None else np.ones(x['s'].size)
+    for i, j, v in zip(x['s'], x['t'], w):
+        for p, q in ((i, j),) + (((j, i),) if g.cls == 'graph' else ()):
+            A[p, q] = min(A[p, q], v) if inf else A[p, q] + (v if p != q or (p, q) == (i, j) else 0)
+    return A
+def _gr_id(g, v):
+    x = g.x
+    if type(v) in (str, MStr, MCell):
+        r = []
+        for q in _cellstrs_any(v):
+            if not x['names'] or q not in x['names']: raise MError("Node name '%s' not found." % q)
+            r.append(x['names'].index(q))
+        return r
+    r = [int(q) - 1 for q in _flat(v)]
+    if any(q < 0 or q >= x['n'] for q in r): raise MError('Node ID must be a positive integer no greater than the number of nodes.')
+    return r
+def _gr_out(g, ids): return _ccol([g.x['names'][i] for i in ids], True) if g.x['names'] else _r(np.array([[i + 1.0 for i in ids]]).reshape(1, -1))
+@bi('graph', 'digraph')
+def _b_graph_dummy(*a, nargout=1): return _gr_build('graph', a)
+def _gr_build(cls, a):
+    a = [x for x in a if not (type(x) is str and x.lower() in ('omitselfloops', 'upper', 'lower'))]
+    if not a: return _gr_make(cls, 0, [], [])
+    if type(a[0]) is MTable:
+        E = a[0].cols[0]; W = a[0].cols[1].ravel() if len(a[0].cols) > 1 else None; a = [E[:, 0:1] if type(E) is np.ndarray else MCell(E.a[:, :1]), E[:, 1:2] if type(E) is np.ndarray else MCell(E.a[:, 1:2])] + ([W] if W is not None else [])
+    if len(a) == 1 or (len(a) == 2 and type(a[1]) in (MCell, MStr) and type(a[0]) is np.ndarray and a[0].shape[0] == a[0].shape[1] == _numel(a[1])):
+        A = _mm(a[0]); nm = _cellstrs_any(a[1]) if len(a) > 1 else None
+        i, j = np.nonzero(np.triu(A) if cls == 'graph' else A); w = A[i, j]
+        if cls == 'graph' and not np.allclose(A, A.T): raise MError('Adjacency matrix must be symmetric.')
+        return _gr_make(cls, len(A), i, j, None if np.all(w == 1) and w.size else w, nm)
+    s, t = a[0], a[1]; W = _flat(a[2]).astype(float) if len(a) > 2 and _numel(a[2]) else None; nm = None
+    if type(s) in (str, MStr, MCell):
+        S, T = _cellstrs_any(s), _cellstrs_any(t); nm = _cellstrs_any(a[3]) if len(a) > 3 else list(dict.fromkeys(S + T))
+        if len(S) == 1: S = S * len(T)
+        if len(T) == 1: T = T * len(S)
+        S, T, n = [nm.index(q) for q in S], [nm.index(q) for q in T], len(nm)
+    else:
+        S, T = _flat(s).astype(int) - 1, _flat(t).astype(int) - 1; S, T = np.broadcast_arrays(S, T); n = int(max(S.max(initial=-1), T.max(initial=-1))) + 1
+        if len(a) > 3: nm = _cellstrs_any(a[3]) if type(a[3]) in (MCell, MStr) else None; n = max(n, len(nm) if nm else int(_f(a[3])))
+    if W is not None and W.size == 1: W = np.repeat(W, len(S))
+    return _gr_make(cls, n, S, T, W, nm)
+_BI['digraph'] = lambda *a, nargout=1: _gr_build('digraph', a)
+def _gr_paths(g, src, method=None):
+    from scipy.sparse.csgraph import bellman_ford, dijkstra
+    x = g.x; W = x['w'] if x['w'] is not None and method != 'unweighted' else np.ones(x['s'].size); n = x['n']
+    adj = [[] for _ in range(n)]
+    for i, j, w in zip(x['s'], x['t'], W):
+        adj[i].append((j, w))
+        if g.cls == 'graph': adj[j].append((i, w))
+    d = np.full(n, np.inf); prev = np.full(n, -1); d[src] = 0
+    if (W < 0).any():
+        for _ in range(n - 1):
+            for i in range(n):
+                for j, w in adj[i]:
+                    if d[i] + w < d[j]: d[j] = d[i] + w; prev[j] = i
+        if any(d[i] + w < d[j] - 1e-12 for i in range(n) for j, w in adj[i]): raise MError('Graph contains a negative cycle.')
+        return d, prev
+    import heapq
+    q = [(0.0, src)]
+    while q:
+        c, i = heapq.heappop(q)
+        if c > d[i]: continue
+        for j, w in adj[i]:
+            if c + w < d[j]: d[j] = c + w; prev[j] = i; heapq.heappush(q, (d[j], j))
+    return d, prev
+def _gm_shortest(g, s, t, *a, nargout=1):
+    s, t = _gr_id(g, s)[0], _gr_id(g, t)[0]; d, p = _gr_paths(g, s, _o2(a).get('method')); P = []
+    if np.isfinite(d[t]):
+        P = [t]
+        while P[-1] != s: P.append(int(p[P[-1]]))
+    R = _gr_out(g, P[::-1]); return (R, float(d[t])) if nargout > 1 else R
+def _gm_distances(g, s=None, t=None, *a, nargout=1):
+    S = _gr_id(g, s) if s is not None else range(g.x['n']); D = np.array([_gr_paths(g, i)[0] for i in S]); return _r(D[:, _gr_id(g, t)] if t is not None else D)
+def _gm_conn(g, *a, nargout=1):
+    from scipy.sparse.csgraph import connected_components
+    o = _o2(a); k, l = connected_components(_gr_adj(g, False), directed=g.cls == 'digraph', connection=o.get('type', 'strong')); f = {}
+    lab = np.array([f.setdefault(v, len(f) + 1.0) for v in l]); r = _r(lab.reshape(1, -1))
+    return (r, _r(np.bincount(lab.astype(int))[1:].astype(float).reshape(1, -1))) if nargout > 1 else r
+def _gm_deg(k):
+    def f(g, *ids, nargout=1):
+        x = g.x; r = np.zeros(x['n'])
+        if k in ('o', 'b'): np.add.at(r, x['s'], 1)
+        if k in ('i', 'b'): np.add.at(r, x['t'], 1)
+        return _colv(r[_gr_id(g, ids[0])] if ids else r)
+    return f
+def _gm_centr(g, typ, *a, nargout=1):
+    t = _s(typ).lower(); A = _gr_adj(g, False); n = g.x['n']; o = _o2(a)
+    if t in ('degree', 'outdegree'): r = A.sum(1)
+    elif t == 'indegree': r = A.sum(0)
+    elif t == 'pagerank':
+        f = float(o.get('followprobability', 0.85)); d = A.sum(1); P = np.where(d[:, None] > 0, A / np.where(d > 0, d, 1)[:, None], 1.0 / n); r = np.linalg.solve(np.eye(n) - f * P.T, np.full(n, (1 - f) / n)); r /= r.sum()
+    elif t == 'eigenvector':
+        w, V = np.linalg.eigh(A); r = np.abs(V[:, -1]); r /= r.sum()
+    elif t in ('closeness', 'incloseness', 'outcloseness'):
+        D = np.array([_gr_paths(g, i, 'unweighted')[0] for i in range(n)]); D = D.T if t == 'incloseness' else D; fin = np.isfinite(D); s = np.where(fin, D, 0).sum(1); k = fin.sum(1) - 1; r = np.where(s > 0, (k / (n - 1)) * k / np.where(s > 0, s, 1), 0) if n > 1 else np.zeros(n)
+    elif t == 'betweenness':
+        r = np.zeros(n)
+        for s in range(n):
+            S, P, sg, d, Q = [], [[] for _ in range(n)], np.zeros(n), np.full(n, -1), [s]; sg[s] = 1; d[s] = 0
+            while Q:
+                v = Q.pop(0); S.append(v)
+                for w in np.flatnonzero(A[v]):
+                    if d[w] < 0: d[w] = d[v] + 1; Q.append(w)
+                    if d[w] == d[v] + 1: sg[w] += sg[v]; P[w].append(v)
+            de = np.zeros(n)
+            for w in S[::-1]:
+                for v in P[w]: de[v] += sg[v] / sg[w] * (1 + de[w])
+                if w != s: r[w] += de[w]
+        if g.cls == 'graph': r /= 2
+    else: raise MError("centrality: type '%s' is not supported." % t)
+    return _colv(r)
+def _gm_mst(g, *a, nargout=1):
+    x = g.x; W = x['w'] if x['w'] is not None else np.ones(x['s'].size); p = list(range(x['n']))
+    def find(i):
+        while p[i] != i: p[i] = p[p[i]]; i = p[i]
+        return i
+    K = []
+    for e in np.argsort(W, kind='stable'):
+        i, j = find(x['s'][e]), find(x['t'][e])
+        if i != j: p[i] = j; K.append(e)
+    K = np.array(sorted(K), dtype=int); return _gr_make('graph', x['n'], x['s'][K], x['t'][K], x['w'][K] if x['w'] is not None else None, x['names'])
+def _gm_neighbors(g, v, nargout=1, dirn='b'):
+    i = _gr_id(g, v)[0]; x = g.x; r = set()
+    for s, t in zip(x['s'], x['t']):
+        if s == i and dirn in 'bo': r.add(int(t))
+        if t == i and dirn in 'bi': r.add(int(s))
+    r = sorted(r); return _ccol([x['names'][q] for q in r]) if x['names'] else _colv([q + 1.0 for q in r])
+def _gm_search(kind):
+    def f(g, s, *a, nargout=1):
+        A = _gr_adj(g, False); s = _gr_id(g, s)[0]; seen, out, Q = set(), [], [s]
+        while Q:
+            v = Q.pop(0) if kind == 'b' else Q.pop()
+            if v in seen: continue
+            seen.add(v); out.append(v); nb = [int(w) for w in np.flatnonzero(A[v]) if w not in seen]; Q += nb if kind == 'b' else nb[::-1]
+        return _ccol([g.x['names'][i] for i in out]) if g.x['names'] else _colv([i + 1.0 for i in out])
+    return f
+def _gm_topo(g, *a, nargout=1):
+    A = _gr_adj(g, False); d = A.sum(0); out = []; Q = [i for i in range(len(A)) if d[i] == 0]
+    while Q:
+        v = Q.pop(0); out.append(v)
+        for w in np.flatnonzero(A[v]):
+            d[w] -= A[v, w]
+            if d[w] == 0: Q.append(int(w))
+    if len(out) < len(A): raise MError('Graph must be acyclic.')
+    return _gr_out(g, out)
+def _gm_maxflow(g, s, t, *a, nargout=1):
+    s, t = _gr_id(g, s)[0], _gr_id(g, t)[0]; C = _gr_adj(g); F = np.zeros_like(C); tot = 0.0
+    while True:
+        p = {s: s}; Q = [s]
+        while Q and t not in p:
+            v = Q.pop(0)
+            for w in np.flatnonzero(C[v] - F[v] > 1e-12):
+                if int(w) not in p: p[int(w)] = v; Q.append(int(w))
+        if t not in p: return tot
+        f, v = np.inf, t
+        while v != s: f = min(f, C[p[v], v] - F[p[v], v]); v = p[v]
+        v = t
+        while v != s: F[p[v], v] += f; F[v, p[v]] -= f; v = p[v]
+        tot += f
+def _gm_plot(g, *a, nargout=0):
+    x = g.x; n = x['n']; o = _o2(a); A = _gr_adj(g, False); A = ((A + A.T) > 0) * 1.0
+    D = np.array([_gr_paths(_gr_make('graph', n, x['s'], x['t']), i)[0] for i in range(n)]) if n else np.zeros((0, 0)); D = np.where(np.isfinite(D), D, (D[np.isfinite(D)].max() if np.isfinite(D).any() else 1) + 1)
+    th = 2 * np.pi * np.arange(n) / max(n, 1); P = np.column_stack([np.cos(th), np.sin(th)])
+    if 'xdata' in o: P = np.column_stack([_flat(o['xdata']), _flat(o['ydata'])])
+    elif o.get('layout', 'force') != 'circle' and n > 2:
+        W = np.where(D > 0, 1 / np.maximum(D, 1e-9) ** 2, 0); V = np.diag(W.sum(1)) - W; Vi = np.linalg.pinv(V)
+        for _ in range(300):                      # stress majorisation (SMACOF)
+            q = np.sqrt(((P[:, None] - P) ** 2).sum(2)); B = -np.where(q > 1e-12, W * D / np.where(q > 1e-12, q, 1), 0); B -= np.diag(B.sum(1)); N = Vi @ B @ P
+            if np.abs(N - P).max() < 1e-6: P = N; break
+            P = N
+    ax = _prep_ax(); c = _COLORORDER[0]
+    for i, j in zip(x['s'], x['t']):
+        if i != j and g.cls == 'digraph':
+            u = P[j] - P[i]; L = np.linalg.norm(u) or 1; u /= L; m = P[i] + 0.55 * L * u; h = 0.06 * np.ptp(P) if n > 1 else .05; q = np.array([-u[1], u[0]])
+            ax['traces'].append({'t': 'fill', 'x': _jl(np.array([m[0] + h * u[0], m[0] - h * .5 * q[0], m[0] + h * .5 * q[0]])), 'y': _jl(np.array([m[1] + h * u[1], m[1] - h * .5 * q[1], m[1] + h * .5 * q[1]])), 'color': c, 'edge': 'none', 'alpha': 1, 'legendable': False})
+    X = np.column_stack([P[x['s'], 0], P[x['t'], 0], np.full(x['s'].size, np.nan)]).ravel(); Y = np.column_stack([P[x['s'], 1], P[x['t'], 1], np.full(x['s'].size, np.nan)]).ravel()
+    h1 = _add_line(ax, X, Y, {'color': c}, {'linewidth': 0.9}); _add_line(ax, P[:, 0], P[:, 1], {'marker': 'o', 'dash': None, 'color': c}, {'markersize': 7.0, 'markerfacecolor': c})
+    lb = _cellstrs_any(o['nodelabel']) if 'nodelabel' in o and type(o['nodelabel']) in (MCell, MStr) else (x['names'] or [str(i + 1) for i in range(n)])
+    for p, l in zip(P, lb): ax['texts'].append({'x': float(p[0]) + 0.03, 'y': float(p[1]) + 0.03, 'text': l, 'color': '#262626', 'halign': 'left', 'size': None})
+    if 'edgelabel' in o:
+        e = o['edgelabel']; L = _cellstrs_any(e) if type(e) in (MCell, MStr) else [_num2s(v) for v in _flat(e)]
+        for i, j, l in zip(x['s'], x['t'], L): m = (P[i] + P[j]) / 2; ax['texts'].append({'x': float(m[0]), 'y': float(m[1]), 'text': l, 'color': '#404040', 'halign': 'center', 'size': None})
+    ax['xticks'] = []; ax['yticks'] = []; _touch()
+    return h1 if nargout else None
+def _gm_edit(kind):
+    def f(g, *a, nargout=1):
+        x = g.x; S, T, W, n, nm = list(x['s']), list(x['t']), (list(x['w']) if x['w'] is not None else None), x['n'], (list(x['names']) if x['names'] else None)
+        if kind == 'addnode':
+            if type(a[0]) in (str, MStr, MCell): q = _cellstrs_any(a[0]); nm = (nm or [str(i + 1) for i in range(n)]) + q; n += len(q)
+            else: n += int(_f(a[0]))
+        elif kind == 'addedge':
+            if nm is not None and type(a[0]) in (str, MStr, MCell):
+                for q in _cellstrs_any(a[0]) + _cellstrs_any(a[1]):
+                    if q not in nm: nm.append(q); n += 1
+                s, t = [nm.index(q) for q in _cellstrs_any(a[0])], [nm.index(q) for q in _cellstrs_any(a[1])]
+            else: s, t = [int(v) - 1 for v in _flat(a[0])], [int(v) - 1 for v in _flat(a[1])]; n = max([n] + [q + 1 for q in s + t])
+            w = list(_flat(a[2])) if len(a) > 2 else [1.0] * len(s)
+            if W is None and len(a) > 2: W = [1.0] * len(S)
+            S += s; T += t; W = W + w if W is not None else None
+        elif kind == 'rmedge':
+            P = {tuple(sorted(p)) if g.cls == 'graph' else p for p in zip(_gr_id(g, a[0]), _gr_id(g, a[1]))}; k = [i for i, p in enumerate(zip(S, T)) if (int(p[0]), int(p[1])) not in P]
+            S, T, W = [S[i] for i in k], [T[i] for i in k], ([W[i] for i in k] if W is not None else None)
+        else:
+            R = set(_gr_id(g, a[0])) if kind == 'rmnode' else set(range(n)) - set(_gr_id(g, a[0])); keep = [i for i in range(n) if i not in R]; mp = {v: i for i, v in enumerate(keep)}; k = [i for i in range(len(S)) if S[i] in mp and T[i] in mp]
+            S, T, W, n, nm = [mp[S[i]] for i in k], [mp[T[i]] for i in k], ([W[i] for i in k] if W is not None else None), len(keep), ([nm[i] for i in keep] if nm else None)
+        return _gr_make(g.cls, n, S, T, W, nm)
+    return f
+_GR_M = {'numnodes': lambda g, nargout=1: float(g.x['n']), 'numedges': lambda g, nargout=1: float(g.x['s'].size), 'shortestpath': _gm_shortest, 'distances': _gm_distances, 'conncomp': _gm_conn,
+         'degree': _gm_deg('b'), 'indegree': _gm_deg('i'), 'outdegree': _gm_deg('o'), 'centrality': _gm_centr, 'minspantree': _gm_mst, 'neighbors': _gm_neighbors,
+         'successors': lambda g, v, nargout=1: _gm_neighbors(g, v, dirn='o'), 'predecessors': lambda g, v, nargout=1: _gm_neighbors(g, v, dirn='i'), 'bfsearch': _gm_search('b'), 'dfsearch': _gm_search('d'), 'toposort': _gm_topo,
+         'maxflow': _gm_maxflow, 'plot': _gm_plot, 'addnode': _gm_edit('addnode'), 'addedge': _gm_edit('addedge'), 'rmedge': _gm_edit('rmedge'), 'rmnode': _gm_edit('rmnode'), 'subgraph': _gm_edit('subgraph'),
+         'adjacency': lambda g, *a, nargout=1: _BI['sparse'](_r(_gr_adj(g, bool(a)))), 'laplacian': lambda g, nargout=1: _BI['sparse'](_r(np.diag(_gr_adj(g, False).sum(1)) - _gr_adj(g, False))),
+         'isdag': lambda g, nargout=1: _gr_isdag(g), 'flipedge': lambda g, nargout=1: _gr_make(g.cls, g.x['n'], g.x['t'], g.x['s'], g.x['w'], g.x['names']),
+         'findnode': lambda g, v, nargout=1: _colv([g.x['names'].index(q) + 1.0 if q in (g.x['names'] or []) else 0.0 for q in _cellstrs_any(v)])}
+def _gr_isdag(g):
+    try: _gm_topo(g); return True
+    except MError: return False
+
+# ---------------------------------------------------------------- pdepe and ode15i
+@bi('pdepe')
+def _b_pdepe(m, pdefun, icfun, bcfun, xmesh, tspan, opts=None, nargout=1):
+    from scipy.integrate import solve_ivp
+    m = int(_f(m)); x, t = _flat(xmesh).astype(float), _flat(tspan).astype(float); n = x.size
+    u0 = np.column_stack([_flat(_callf(icfun, float(v))) for v in x]); p = u0.shape[0]; cv = lambda v: _r(np.asarray(v, dtype=float).reshape(-1, 1))
+    xm = (x[1:] + x[:-1]) / 2; h = np.diff(x); zl = x[0] == 0 and m > 0
+    vol = np.empty(n); vol[1:-1] = (xm[1:] ** (m + 1) - xm[:-1] ** (m + 1)) / (m + 1); vol[0] = (xm[0] ** (m + 1) - x[0] ** (m + 1)) / (m + 1); vol[-1] = (x[-1] ** (m + 1) - xm[-1] ** (m + 1)) / (m + 1)
+    pde = lambda xx, tt, u, du: [np.broadcast_to(_flat(q).astype(float), (p,)) for q in _callf(pdefun, float(xx), float(tt), cv(u), cv(du), nargout=3)]
+    def parts(tt, U):
+        F, S, C = np.empty((p, n - 1)), np.empty((p, n)), np.empty((p, n)); src = np.zeros((p, n)); cap = np.zeros((p, n))
+        for i in range(n - 1):
+            um, du = (U[:, i] + U[:, i + 1]) / 2, (U[:, i + 1] - U[:, i]) / h[i]; c, f, s = pde(xm[i], tt, um, du); F[:, i] = f * xm[i] ** m
+            wl, wr = (xm[i] ** (m + 1) - x[i] ** (m + 1)) / (m + 1), (x[i + 1] ** (m + 1) - xm[i] ** (m + 1)) / (m + 1)
+            src[:, i] += s * wl; src[:, i + 1] += s * wr; cap[:, i] += c * wl; cap[:, i + 1] += c * wr
+        return F, src, cap
+    def bc(tt, U): return [np.broadcast_to(_flat(q).astype(float), (p,)) for q in _callf(bcfun, float(x[0]), cv(U[:, 0]), float(x[-1]), cv(U[:, -1]), float(tt), nargout=4)]
+    pl, ql, pr, qr = bc(t[0], u0); dl, dr = (ql == 0) & (not zl), qr == 0
+    G = 1e8 * max(1.0, 1.0 / (t[-1] - t[0]))
+    def rhs(tt, y):
+        U = y.reshape(p, n, order='C'); F, src, cap = parts(tt, U); pl, ql, pr, qr = bc(tt, U); R = src.copy(); R[:, :-1] += F; R[:, 1:] -= F
+        if not zl:
+            R[:, 0] -= np.where(ql != 0, -pl / np.where(ql != 0, ql, 1) * x[0] ** m, 0)
+        R[:, -1] += np.where(qr != 0, -pr / np.where(qr != 0, qr, 1) * x[-1] ** m, 0)
+        D = np.where(cap > 1e-300, R / np.where(cap > 1e-300, cap, 1), G * R)
+        D[dl, 0] = -G * pl[dl]; D[dr, -1] = -G * pr[dr]
+        return D.ravel()
+    for q in np.flatnonzero(dl): u0[q, 0] -= pl[q]
+    for q in np.flatnonzero(dr): u0[q, -1] -= pr[q]
+    r = solve_ivp(rhs, (t[0], t[-1]), u0.ravel(), method='BDF', t_eval=t, rtol=1e-5, atol=1e-8)
+    if not r.success: raise MError('pdepe: time integration has failed (%s).' % r.message)
+    Y = r.y.reshape(p, n, -1); out = np.transpose(Y, (2, 1, 0))
+    return _r(out[:, :, 0]) if p == 1 else _r(np.asfortranarray(out))
+def _i_newton(f, t, y, yp0, tol=1e-12):
+    v = yp0.copy()
+    for _ in range(50):
+        r = f(t, y, v); J = np.empty((r.size, v.size))
+        for j in range(v.size):
+            h = 1e-7 * max(1, abs(v[j])); q = v.copy(); q[j] += h; J[:, j] = (f(t, y, q) - r) / h
+        d = np.linalg.lstsq(J, -r, rcond=None)[0]; v = v + d
+        if np.abs(d).max() < tol * (1 + np.abs(v).max()): break
+    return v
+@bi('ode15i')
+def _b_ode15i(fun, tspan, y0, yp0, opts=None, nargout=2):
+    """fully implicit F(t, y, y') = 0: variable-step BDF2 with Newton iterations"""
+    f = lambda t, y, v: _flat(_callf(fun, float(t), _colv(y), _colv(v))).astype(float)
+    ts = _flat(tspan).astype(float); y = _flat(y0).astype(float); yp = _flat(yp0).astype(float); o = opts
+    rt = float(_optv(o, 'RelTol', 1e-3) or 1e-3) * 0.02; at = float(_f(_optv(o, 'AbsTol', 1e-6) or 1e-6)) * 0.1
+    t0, t1 = ts[0], ts[-1]; sg = 1 if t1 > t0 else -1; T, Y = [t0], [y.copy()]; h = 1e-4 * abs(t1 - t0); t = t0; hp = None; yo = None
+    while (t1 - t) * sg > 1e-14 * abs(t1 - t0):
+        h = min(h, abs(t1 - t)); H = h * sg
+        if yo is None: a, base = 1 / H, -y / H
+        else: w = H / hp; a = (1 + 2 * w) / ((1 + w) * H); base = (-(1 + w) * y + w * w / (1 + w) * yo) / H
+        pred = y + H * yp if yo is None else y + H * yp; z = pred.copy(); ok = False
+        for _ in range(12):
+            v = a * z + base; r = f(t + H, z, v); J = np.empty((r.size, z.size))
+            for j in range(z.size):
+                e = 1e-7 * max(1, abs(z[j])); q = z.copy(); q[j] += e; J[:, j] = (f(t + H, q, a * q + base) - r) / e
+            d = np.linalg.lstsq(J, -r, rcond=None)[0]; z = z + d
+            if np.abs(d / (np.abs(z) * rt + at)).max() < 1e-2: ok = True; break
+        v = a * z + base; e = np.abs((z - (y + H * (yp + v) / 2)) / (np.abs(z) * rt + at)).max() if ok else 1e9
+        if e <= 1: yo, hp, t, y, yp = y, H, t + H, z, v; T.append(t); Y.append(y.copy())
+        h *= min(2.5, max(0.2, 0.9 * (e + 1e-12) ** (-1 / 3)))
+        if h < 1e-14 * max(abs(t), abs(t1 - t0)): raise MError('ode15i: unable to meet integration tolerances without reducing the step size below the smallest value allowed.')
+    T, Y = np.array(T), np.array(Y)
+    if ts.size > 2:
+        from scipy.interpolate import CubicSpline
+        s = np.argsort(T); Y = CubicSpline(T[s], Y[s])(ts); T = ts
+    if nargout <= 1: return MStruct({'x': _r(T.reshape(1, -1)), 'y': _r(Y.T), 'solver': 'ode15i'})
+    return _colv(T), _r(Y)
+@bi('decic')
+def _b_decic(fun, t0, y0, fy, yp0, fyp, *a, nargout=2):
+    f = lambda t, y, v: _flat(_callf(fun, float(t), _colv(y), _colv(v))).astype(float)
+    y, v = _flat(y0).astype(float), _flat(yp0).astype(float); n = y.size; fy = _flat(fy) if _numel(fy) else np.zeros(n); fp = _flat(fyp) if _numel(fyp) else np.zeros(n); fr = [i for i in range(n) if not fy[i]] + [n + i for i in range(n) if not fp[i]]; z = np.r_[y, v]
+    for _ in range(100):
+        r = f(_f(t0), z[:n], z[n:]); J = np.empty((r.size, len(fr)))
+        for k, j in enumerate(fr): q = z.copy(); e = 1e-7 * max(1, abs(q[j])); q[j] += e; J[:, k] = (f(_f(t0), q[:n], q[n:]) - r) / e
+        d = np.linalg.lstsq(J, -r, rcond=None)[0]; z[fr] += d
+        if np.abs(d).max() < 1e-12: break
+    return _colv(z[:n]), _colv(z[n:]), float(np.linalg.norm(f(_f(t0), z[:n], z[n:])))
+
+# ---------------------------------------------------------------- problem-based optimization
+class MOExpr(object):
+    """expression in optimization variables: fn(vals) -> 2-D array; lin = {var: matrix}, c when linear"""
+    __slots__ = ('sh', 'fn', 'vars', 'lin', 'c', 'cls', 'nm', 'lb', 'ub', 'typ', 'txt')
+    def __init__(self, sh, fn, vars, lin=None, c=None, cls='optim.problemdef.OptimizationExpression', txt=''):
+        self.sh, self.fn, self.vars, self.lin, self.c, self.cls, self.txt = sh, fn, dict(vars), lin, c, cls, txt
+        self.nm = self.lb = self.ub = self.typ = None
+class MOCon(object):
+    __slots__ = ('L', 'rel')
+    def __init__(self, L, rel): self.L, self.rel = L, rel        # L (<=|==) 0
+@bi('optimvar')
+def _b_optimvar(name, *a, nargout=1):
+    a = list(a); dims = []
+    while a and type(a[0]) not in (str, MStr): dims += [int(v) for v in _flat(a.pop(0))]
+    dims = tuple(dims + [1]) if len(dims) == 1 else tuple(dims or (1, 1)); o = _o2(a); nm = _s(name); N = int(np.prod(dims))
+    v = MOExpr(dims, lambda V: V[nm], {}, {nm: np.eye(N)}, np.zeros(N), 'optim.problemdef.OptimizationVariable', nm)
+    b = lambda k, d: np.broadcast_to(_na(o[k]).astype(float) if k in o and _numel(o[k]) else d, dims).copy()
+    v.nm, v.lb, v.ub, v.typ = nm, b('lowerbound', -np.inf), b('upperbound', np.inf), _s(o.get('type', 'continuous')).lower(); v.vars = {nm: v}
+    return v
+def _ox(x):
+    if type(x) is MOExpr: return x
+    A = np.atleast_2d(np.asarray(_na(x), dtype=float)); return MOExpr(A.shape, lambda V: A, {}, {}, A.ravel(order='F'))
+def _ox_bin(a, b, f, kind, txt):
+    a, b = _ox(a), _ox(b); vs = {**a.vars, **b.vars}
+    sh = np.broadcast_shapes(a.sh, b.sh) if kind != '@' else (np.zeros(a.sh) @ np.zeros(b.sh)).shape if 1 not in (int(np.prod(a.sh)), int(np.prod(b.sh))) else np.broadcast_shapes(a.sh, b.sh)
+    if kind == '@' and 1 in (int(np.prod(a.sh)), int(np.prod(b.sh))): kind = '*'; f = np.multiply
+    lin = c = None; ex = lambda q: np.arange(int(np.prod(q))).reshape(q, order='F')
+    if a.lin is not None and b.lin is not None:
+        if kind in '+-':
+            s = 1 if kind == '+' else -1; ia, ib = np.broadcast_to(ex(a.sh), sh).ravel(order='F'), np.broadcast_to(ex(b.sh), sh).ravel(order='F'); lin = {k: M[ia] for k, M in a.lin.items()}
+            for k, M in b.lin.items(): lin[k] = lin.get(k, 0) + s * M[ib]
+            c = a.c[ia] + s * b.c[ib]
+        elif not a.lin or not b.lin:
+            K, L, left = (a, b, True) if not a.lin else (b, a, False)
+            if kind == '*' or (kind == '/' and L is a):
+                ik, il = np.broadcast_to(ex(K.sh), sh).ravel(order='F'), np.broadcast_to(ex(L.sh), sh).ravel(order='F'); w = K.c[ik] if kind == '*' else 1 / K.c[ik]; lin = {k: M[il] * w[:, None] for k, M in L.lin.items()}; c = L.c[il] * w
+            elif kind == '@':
+                C = K.c.reshape(K.sh, order='F'); T = np.kron(np.eye(L.sh[1]), C) if left else np.kron(C.T, np.eye(L.sh[0])); lin = {k: T @ M for k, M in L.lin.items()}; c = T @ L.c
+    return MOExpr(sh, lambda V: f(a.fn(V), b.fn(V)), vs, lin, c, txt=txt)
+def _ox_un(x, f, sh=None, T=None, txt=''):
+    lin = {k: T @ M for k, M in x.lin.items()} if T is not None and x.lin is not None else None
+    return MOExpr(sh or x.sh, lambda V: f(x.fn(V)), x.vars, lin, T @ x.c if lin is not None else None, txt=txt)
+def _ox_hook(op, f, kind):
+    f0 = globals().get(op)
+    if f0 is None: return
+    def g(a, b):
+        if type(a) is MOExpr or type(b) is MOExpr:
+            if kind in ('<', '>', '='): return MOCon(_ox_bin(a, b, np.subtract, '-', '') if kind != '>' else _ox_bin(b, a, np.subtract, '-', ''), '==' if kind == '=' else '<=')
+            return _ox_bin(a, b, f, kind, '')
+        return f0(a, b)
+    globals()[op] = g
+for _o, _gq, _k in (('_plus', np.add, '+'), ('_minus', np.subtract, '-'), ('_times', np.multiply, '*'), ('_rdiv', np.divide, '/'), ('_rdivide', np.divide, '/'), ('_mtimes', np.matmul, '@'), ('_mul', np.matmul, '@'), ('_mrdiv', np.divide, '/'), ('_mrdivide', np.divide, '/'), ('_div', np.divide, '/'),
+                   ('_pow', np.power, '^'), ('_power', np.power, '^'), ('_mpow', np.power, '^'), ('_mpower', np.power, '^'), ('_le', None, '<'), ('_ge', None, '>'), ('_eq', None, '=')):
+    _ox_hook(_o, _gq, _k)
+for _o in ('_uminus', '_neg'):
+    if _o in globals():
+        def _mk_neg(f0): return lambda a: _ox_un(a, np.negative, None, -np.eye(int(np.prod(a.sh)))) if type(a) is MOExpr else f0(a)
+        globals()[_o] = _mk_neg(globals()[_o])
+for _o in ('_transpose', '_ctranspose', '_tr', '_ctr'):
+    if _o in globals():
+        def _mk_tr(f0):
+            def g(a):
+                if type(a) is not MOExpr: return f0(a)
+                p = np.arange(int(np.prod(a.sh))).reshape(a.sh, order='F').T.ravel(order='F'); return _ox_un(a, np.transpose, a.sh[::-1], np.eye(p.size)[p])
+            return g
+        globals()[_o] = _mk_tr(globals()[_o])
+def _ox_bi(name, mk):
+    f0 = _BI.get(name)
+    def g(x=None, *a, nargout=1):
+        if type(x) is MOExpr: return mk(x, *a)
+        return f0(x, *a, nargout=nargout)
+    _BI[name] = g
+def _ox_sum(x, dim=None, *a):
+    I = np.arange(int(np.prod(x.sh))).reshape(x.sh, order='F')
+    if type(dim) is str or (dim is None and 1 in x.sh): return _ox_un(x, lambda v: np.array([[v.sum()]]), (1, 1), np.ones((1, I.size)))
+    d = 0 if dim is None else int(_f(dim)) - 1; sh = (1, x.sh[1]) if d == 0 else (x.sh[0], 1); J = I if d == 0 else I.T; T = np.zeros((J.shape[1], I.size))
+    for k in range(J.shape[1]): T[k, J[:, k]] = 1
+    return _ox_un(x, lambda v: v.sum(axis=d, keepdims=True), sh, T)
+_ox_bi('sum', _ox_sum); _ox_bi('mean', lambda x, *a: _ox_bin(_ox_sum(x), float(1 / np.prod(x.sh)), np.multiply, '*', ''))
+_ox_bi('prod', lambda x, *a: _ox_un(x, lambda v: np.array([[v.prod()]]), (1, 1))); _ox_bi('dot', lambda x, y, *a: _ox_sum(_ox_bin(x, y, np.multiply, '*', '')))
+_ox_bi('norm', lambda x, *a: _ox_un(x, lambda v: np.array([[np.sqrt((v ** 2).sum())]]), (1, 1)))
+for _k, _gq in (('exp', np.exp), ('log', np.log), ('sqrt', np.sqrt), ('sin', np.sin), ('cos', np.cos), ('tan', np.tan), ('abs', np.abs), ('tanh', np.tanh), ('atan', np.arctan)):
+    _ox_bi(_k, (lambda q: lambda x: _ox_un(x, q))(_gq))
+@bi('fcn2optimexpr')
+def _b_fcn2optimexpr(f, *a, nargout=1):
+    vs = {}
+    for x in a:
+        if type(x) is MOExpr: vs.update(x.vars)
+    fn = lambda V: np.atleast_2d(np.asarray(_na(_callf(f, *[_r(x.fn(V)) if type(x) is MOExpr else x for x in a])), dtype=float))
+    return MOExpr(fn({k: np.ones(v.sh) for k, v in vs.items()}).shape, fn, vs)
+_idx_num0 = _idx
+def _idx(A, args, nargout=1):
+    if type(A) is MOExpr:
+        if type(args) is not list: args = args(A)
+        I = _idx_num0(_r(np.arange(1.0, np.prod(A.sh) + 1).reshape(A.sh, order='F')), args); I = np.atleast_2d(np.asarray(_na(I))).astype(int) - 1; p = I.ravel(order='F')
+        return _ox_un(A, lambda v: v.ravel(order='F')[p].reshape(I.shape, order='F'), I.shape, np.eye(int(np.prod(A.sh)))[p])
+    return _idx_num0(A, args, nargout)
+_shape_num0 = _shape
+def _shape(x): return tuple(x.sh) if type(x) is MOExpr else (tuple(x.L.sh) if type(x) is MOCon else _shape_num0(x))
+_class_num0 = _class
+def _class(x): return x.cls if type(x) is MOExpr else ('optim.problemdef.OptimizationConstraint' if type(x) is MOCon else _class_num0(x))
+_dispstr_num0 = _dispstr
+def _dispstr(name, x):
+    if type(x) in (MOExpr, MOCon): return '%s = \n\n  %s %s\n\n' % (name, _szstr(_shape(x)), _class(x).split('.')[-1])
+    return _dispstr_num0(name, x)
+_fld_num0 = _fld
+def _fld(S, name):
+    if type(S) is MOExpr and S.nm: return {'Name': S.nm, 'LowerBound': _r(S.lb), 'UpperBound': _r(S.ub), 'Type': S.typ}[name if type(name) is str else _s(name)]
+    return _fld_num0(S, name)
+_setv_num0 = _setv
+def _setv(cur, own, path, rhs):
+    if type(cur) is MOExpr and cur.nm and path[0][0] == '.':
+        n = path[0][1] if type(path[0][1]) is str else _s(path[0][1]); k = {'LowerBound': 'lb', 'UpperBound': 'ub'}.get(n)
+        if k is None: raise MError("Unable to set property '%s'." % n)
+        v = rhs if len(path) == 1 else _setv(_r(getattr(cur, k)), False, path[1:], rhs); setattr(cur, k, np.broadcast_to(_na(v).astype(float), cur.sh).copy()); return cur
+    if (cur is None or (type(cur) is np.ndarray and cur.size == 0)) and type(rhs) in (MOCon, MOExpr) and path[0][0] == '()': raise MError('Indexed assignment into optimization arrays is not supported here; build the array with vectorized expressions or [ ].')
+    return _setv_num0(cur, own, path, rhs)
+def _oc_cat(items, vertical):
+    if all(type(x) is MOCon for x in items):
+        return MStruct({'c%d' % (i + 1): x for i, x in enumerate(items)})
+    E_ = [_ox(x) for x in items if type(x) is MOExpr or _numel(x)]; f = np.vstack if vertical else np.hstack; fn = lambda V: f([e.fn(V) for e in E_]); vs = {}
+    for e in E_: vs.update(e.vars)
+    sh = f([np.zeros(e.sh) for e in E_]).shape; lin = c = None
+    if all(e.lin is not None for e in E_):
+        off, I = 0, []
+        for e in E_: k = int(np.prod(e.sh)); I.append(np.arange(off, off + k).reshape(e.sh, order='F')); off += k
+        p = f(I).ravel(order='F'); lin = {}
+        for v in {k for e in E_ for k in e.lin}: m = next(e.lin[v].shape[1] for e in E_ if v in e.lin); lin[v] = np.vstack([e.lin.get(v, np.zeros((int(np.prod(e.sh)), m))) for e in E_])[p]
+        c = np.concatenate([e.c for e in E_])[p]
+    return MOExpr(sh, fn, vs, lin, c)
+_hcat_num0, _vcat_num0 = _hcat, _vcat
+def _hcat(items):
+    items = list(items); return _oc_cat(items, False) if any(type(x) in (MOExpr, MOCon) for x in items) else _hcat_num0(items)
+def _vcat(items):
+    items = list(items); return _oc_cat(items, True) if any(type(x) in (MOExpr, MOCon) for x in items) else _vcat_num0(items)
+@bi('optimproblem', 'eqnproblem')
+def _b_optimproblem(*a, nargout=1):
+    o = _o2(a); g = lambda k, d: o.get(k, d)
+    return MNew('optim.problemdef.OptimizationProblem', {'Description': g('description', ''), 'ObjectiveSense': g('objectivesense', 'minimize'), 'Objective': g('objective', _E()), 'Constraints': g('constraints', MStruct()), 'Equations': g('equations', MStruct())}, {'solve': _op_solve, 'show': _op_show, 'prob2struct': _op_struct}, handle=True)
+def _op_cons(P):
+    out = []
+    for S in (P.f['Constraints'], P.f['Equations']):
+        if type(S) is MOCon: out.append(('c', S))
+        elif type(S) is MStruct: out += [(k, c) for k, c in S.f.items() if type(c) is MOCon]
+    return out
+def _op_mats(P):
+    obj = P.f['Objective']; obj = obj if type(obj) is MOExpr else None; C = _op_cons(P); vs = dict(obj.vars) if obj else {}
+    for _, c in C: vs.update(c.L.vars)
+    names = sorted(vs); off = {}; n = 0
+    for k in names: off[k] = n; n += int(np.prod(vs[k].sh))
+    split = lambda x: {k: x[off[k]:off[k] + int(np.prod(vs[k].sh))].reshape(vs[k].sh, order='F') for k in names}
+    row = lambda e: sum((np.pad(M, ((0, 0), (off[k], n - off[k] - M.shape[1]))) for k, M in e.lin.items()), np.zeros((int(np.prod(e.sh)), n)))
+    return obj, C, vs, names, n, split, row
+def _op_struct(P, *a, nargout=1):
+    obj, C, vs, names, n, split, row = _op_mats(P); f = lambda q: [c for _, c in C if c.rel == q and c.L.lin is not None]; st = lambda L, q: _r(np.vstack(q)) if L else _E()
+    I, Q = f('<='), f('=='); return MStruct({'f': _colv(row(obj)[0]) if obj is not None and obj.lin is not None else _E(), 'Aineq': st(I, [row(c.L) for c in I]), 'bineq': st(I, [-c.L.c.reshape(-1, 1) for c in I]), 'Aeq': st(Q, [row(c.L) for c in Q]), 'beq': st(Q, [-c.L.c.reshape(-1, 1) for c in Q]),
+                                             'lb': _colv(np.concatenate([vs[k].lb.ravel(order='F') for k in names])), 'ub': _colv(np.concatenate([vs[k].ub.ravel(order='F') for k in names]))})
+def _op_show(P, nargout=0):
+    obj, C, vs, *_ = _op_mats(P); _EMIT[0]('out', '\n  OptimizationProblem : %s\n\n\tSolve for:\n       %s\n\n\t%d constraint group(s)\n\n' % (P.f['Description'], ', '.join(sorted(vs)), len(C)))
+def _op_solve(P, x0=None, *a, nargout=1):
+    from scipy import optimize as so
+    obj, C, vs, names, n, split, row = _op_mats(P); sg = -1.0 if _s(P.f['ObjectiveSense']).lower().startswith('max') else 1.0
+    lb, ub = np.concatenate([vs[k].lb.ravel(order='F') for k in names]), np.concatenate([vs[k].ub.ravel(order='F') for k in names]); integ = np.concatenate([np.full(int(np.prod(vs[k].sh)), vs[k].typ == 'integer') for k in names])
+    linc = all(c.L.lin is not None for _, c in C); start = np.concatenate([_na(x0.f[k]).astype(float).ravel(order='F') for k in names]) if type(x0) is MStruct else None; flag, solver = 1.0, 'fmincon'
+    if (obj is None or obj.lin is not None) and linc:
+        c = sg * row(obj)[0] if obj is not None else np.zeros(n); I, Q = [row(q.L) for _, q in C if q.rel == '<='], [row(q.L) for _, q in C if q.rel == '==']; bi_, be = [-q.L.c for _, q in C if q.rel == '<='], [-q.L.c for _, q in C if q.rel == '==']
+        cons = ([so.LinearConstraint(np.vstack(I), -np.inf, np.concatenate(bi_))] if I else []) + ([so.LinearConstraint(np.vstack(Q), np.concatenate(be), np.concatenate(be))] if Q else [])
+        r = so.milp(c, constraints=cons, bounds=so.Bounds(lb, ub), integrality=integ.astype(int)); solver = 'intlinprog' if integ.any() else 'linprog'
+        flag = {0: 1.0, 2: -2.0, 3: -3.0}.get(r.status, 0.0); x = r.x
+    else:
+        if integ.any(): raise MError('Nonlinear problems with integer variables are not supported in this simulator.')
+        F = (lambda z: sg * float(obj.fn(split(z)).ravel()[0])) if obj is not None else (lambda z: 0.0)
+        if start is None: start = np.where(np.isfinite(lb) & np.isfinite(ub), (lb + ub) / 2, np.where(np.isfinite(lb), lb + 1, np.where(np.isfinite(ub), ub - 1, 0.0)))
+        if obj is None and all(q.rel == '==' for _, q in C):
+            r = so.least_squares(lambda z: np.concatenate([q.L.fn(split(z)).ravel() for _, q in C]), np.clip(start, lb, ub), bounds=(lb, ub), xtol=1e-14, ftol=1e-14, gtol=1e-14); x = r.x; solver = 'fsolve'; flag = 1.0 if np.abs(r.fun).max() < 1e-6 else -2.0
+        else:
+            cons = [{'type': 'ineq' if q.rel == '<=' else 'eq', 'fun': (lambda q: lambda z: (-1 if q.rel == '<=' else 1) * q.L.fn(split(z)).ravel())(q)} for _, q in C]
+            r = so.minimize(F, np.clip(start, lb, ub), method='SLSQP', bounds=list(zip([None if v == -np.inf else v for v in lb], [None if v == np.inf else v for v in ub])), constraints=cons, options={'maxiter': 1000, 'ftol': 1e-12}); x = r.x
+            bad = max([0.0] + [float(np.max(q.L.fn(split(x)) if q.rel == '<=' else np.abs(q.L.fn(split(x))))) for _, q in C]); flag = 1.0 if bad < 1e-6 and (r.success or r.status == 8) else -2.0; solver = 'fmincon' if C or np.isfinite(lb).any() or np.isfinite(ub).any() else 'fminunc'
+    if x is None or flag < 0: S = MStruct({k: _E() for k in names}); fv = _E(); _EMIT[0]('out', '\nNo feasible solution found.\n\n' if flag != -3 else '\nProblem is unbounded.\n\n')
+    else: x = np.where(integ, np.round(x), x); S = MStruct({k: _r(v) for k, v in split(x).items()}); fv = float(obj.fn(split(x)).ravel()[0]) if obj is not None else 0.0
+    return (S, fv, flag, MStruct({'solver': solver}))[:nargout] if nargout > 1 else S
+@bi('evaluate')
+def _b_evaluate(e, S, nargout=1): return _r(e.fn({k: np.atleast_2d(np.asarray(_na(v), dtype=float)).reshape(e.vars[k].sh) if k in e.vars else None for k, v in S.f.items()}))
+
+# ---------------------------------------------------------------- more solvers
+@bi('secondordercone')
+def _b_soc(A, b, d, gamma, nargout=1): return MNew('optim.coneprog.SecondOrderConeConstraint', {'A': A, 'b': b, 'd': d, 'gamma': gamma})
+@bi('coneprog')
+def _b_coneprog(f, soc, A=None, b=None, Aeq=None, beq=None, lb=None, ub=None, *a, nargout=1):
+    from scipy import optimize as so
+    c = _flat(f).astype(float); n = c.size; cones = [soc] if type(soc) is MNew else (list(soc.a.ravel()) if type(soc) is MCell else [soc]); K = []
+    e = lambda v: v is not None and _numel(v) > 0
+    for q in cones: K.append((_mm(q.f['A']), _flat(q.f['b']).astype(float), _flat(q.f['d']).astype(float), _f(q.f['gamma'])))
+    # barrier path following on s = d'x - gamma, s^2 - |Ax - b|^2 > 0
+    Ai = _mm(A) if e(A) else np.zeros((0, n)); bi_ = _flat(b).astype(float) if e(b) else np.zeros(0)
+    if e(lb): L = _flat(lb).astype(float); k = np.isfinite(L); Ai = np.vstack([Ai, -np.eye(n)[k]]); bi_ = np.r_[bi_, -L[k]]
+    if e(ub): U = _flat(ub).astype(float); k = np.isfinite(U); Ai = np.vstack([Ai, np.eye(n)[k]]); bi_ = np.r_[bi_, U[k]]
+    Ae = _mm(Aeq) if e(Aeq) else np.zeros((0, n)); be = _flat(beq).astype(float) if e(beq) else np.zeros(0)
+    xp = np.linalg.lstsq(Ae, be, rcond=None)[0] if len(Ae) else np.zeros(n)
+    from scipy.linalg import null_space
+    Z = null_space(Ae) if len(Ae) else np.eye(n)
+    def slack(x): return np.r_[[d @ x - g - np.linalg.norm(M @ x - v) for M, v, d, g in K], bi_ - Ai @ x]
+    r = so.minimize(lambda z: -z[-1], np.r_[np.zeros(Z.shape[1]), slack(xp).min() - 1], method='SLSQP', constraints=[{'type': 'ineq', 'fun': lambda z: slack(xp + Z @ z[:-1]) - z[-1]}, {'type': 'ineq', 'fun': lambda z: 1 - z[-1]}], options={'maxiter': 500})
+    x = xp + Z @ r.x[:-1]
+    if slack(x).min() <= 1e-9:
+        if slack(x).min() < -1e-7: return ((_E(), _E(), -2.0) + (MStruct(),))[:max(nargout, 1)] if nargout > 1 else _E()
+    def bar(x, t):
+        g, H, v = t * c, np.zeros((n, n)), t * c @ x
+        for M, q, d, gm in K:
+            s, u = d @ x - gm, M @ x - q; w = s * s - u @ u
+            if s <= 0 or w <= 0: return np.inf, g, H
+            gw = 2 * s * d - 2 * M.T @ u; v -= math.log(w); g = g - gw / w; H = H + np.outer(gw, gw) / w ** 2 - (2 * np.outer(d, d) - 2 * M.T @ M) / w
+        s = bi_ - Ai @ x
+        if (s <= 0).any(): return np.inf, g, H
+        return v - np.log(s).sum(), g + Ai.T @ (1 / s), H + (Ai.T / s ** 2) @ Ai
+    t = 1.0; m = 2 * len(K) + len(bi_)
+    while m / t > 1e-9:
+        for _ in range(60):
+            v, g, H = bar(x, t); gz = Z.T @ g; st = -np.linalg.lstsq(Z.T @ H @ Z, gz, rcond=None)[0]
+            if -gz @ st < 1e-10: break
+            s = 1.0; dx = Z @ st
+            while s > 1e-14 and not bar(x + s * dx, t)[0] <= v + 1e-4 * s * gz @ st: s *= .5
+            x = x + s * dx
+            if np.abs(x).max() > 1e12: return (_E(), -np.inf, -3.0)[:nargout] if nargout > 1 else _E()
+        t *= 8
+    return (_colv(x), float(c @ x), 1.0, MStruct({'iterations': 0.0}))[:nargout] if nargout > 1 else _colv(x)
+@bi('fgoalattain')
+def _b_fgoalattain(fun, x0, goal, weight, A=None, b=None, Aeq=None, beq=None, lb=None, ub=None, nonlcon=None, opts=None, nargout=1):
+    from scipy import optimize as so
+    sh = _na(x0).shape; n = int(np.prod(sh)); F = lambda x: _flat(_callf(fun, _shape_like(x, sh))).astype(float); g, w = _flat(goal).astype(float), _flat(weight).astype(float); e = lambda v: v is not None and _numel(v) > 0
+    X0 = _vecx(x0); q0 = (F(X0) - g) / np.where(w == 0, 1, w); C = [{'type': 'ineq', 'fun': lambda z: g + w * z[-1] - F(z[:-1])}]
+    if e(A): Am, bm = _mm(A), _flat(b); C.append({'type': 'ineq', 'fun': lambda z: bm - Am @ z[:-1]})
+    if e(Aeq): Aq, bq = _mm(Aeq), _flat(beq); C.append({'type': 'eq', 'fun': lambda z: Aq @ z[:-1] - bq})
+    if nonlcon is not None and type(nonlcon) is MFunc:
+        C += [{'type': 'ineq', 'fun': lambda z: -_nonlcon_vals(nonlcon, z[:-1], sh)[0]}, {'type': 'eq', 'fun': lambda z: _nonlcon_vals(nonlcon, z[:-1], sh)[1]}]
+    L = _vecx(lb) if e(lb) else np.full(n, -np.inf); U = _vecx(ub) if e(ub) else np.full(n, np.inf); fin = lambda v: float(v) if np.isfinite(v) else None
+    r = so.minimize(lambda z: z[-1], np.r_[X0, q0.max()], method='SLSQP', constraints=C, bounds=[(fin(p), fin(q)) for p, q in zip(L, U)] + [(None, None)], options={'maxiter': 1000, 'ftol': 1e-12})
+    x = r.x[:-1]; o = (_shape_like(x, sh), _r(F(x).reshape(1, -1)), float(r.x[-1]), 1.0 if r.success else 0.0); return o[:nargout] if nargout > 1 else o[0]
+def _global_opts(a):
+    o = next((x for x in a if type(x) is MStruct), None); return o, _o2([x for x in a if type(x) is not MStruct])
+def _gp_minimise(f, lo, hi, isint, N, seeds=None, con=None):
+    """minimise an expensive function: Latin-hypercube start, Gaussian-process surrogate, expected improvement"""
+    from scipy.stats import norm
+    from scipy import optimize as so
+    d = lo.size; rs = _R.rs; sc = lambda u: np.where(isint, np.round(lo + u * (hi - lo)), lo + u * (hi - lo)); n0 = min(max(4, 2 * d + 2), max(N // 2, 2))
+    U = [(np.array([p for p in q]) - lo) / np.where(hi > lo, hi - lo, 1) for q in (seeds or [])] + list(np.column_stack([(rs.permutation(n0) + rs.random_sample(n0)) / n0 for _ in range(d)])); U = U[:max(n0, len(seeds or []))]; Y = [f(sc(u)) for u in U]
+    def fit(X, y, l):
+        K = np.exp(-0.5 * ((X[:, None] - X) ** 2).sum(2) / l ** 2) + 1e-6 * np.eye(len(X)); L = np.linalg.cholesky(K); a = np.linalg.solve(L.T, np.linalg.solve(L, y)); s2 = max(y @ a / len(y), 1e-12); return L, a, s2, -0.5 * len(y) * math.log(s2) - np.log(np.diag(L)).sum()
+    while len(Y) < N:
+        X, y = np.array(U), np.array(Y); ok = np.isfinite(y); y = np.where(ok, y, y[ok].max() if ok.any() else 0); mu, sd = y.mean(), y.std() or 1; z = (y - mu) / sd
+        ls = max((0.05, 0.1, 0.2, 0.35, 0.6, 1.0, 2.0), key=lambda l: fit(X, z, l)[3]); L, a, s2, _ = fit(X, z, ls)
+        def ei(u):
+            k = np.exp(-0.5 * ((np.atleast_2d(u)[:, None] - X) ** 2).sum(2) / ls ** 2); m = k @ a; v = np.linalg.solve(L, k.T); s = np.sqrt(np.maximum(s2 * (1 - (v ** 2).sum(0)), 1e-14)); q = (z.min() - 0.01 - m) / s; return s * (q * norm.cdf(q) + norm.pdf(q))
+        C = np.vstack([rs.random_sample((400 * d, d)), np.clip(X[np.argmin(z)] + 0.05 * rs.standard_normal((60, d)), 0, 1)]); u = C[int(np.argmax(ei(C)))]; r = so.minimize(lambda q: -float(ei(q)[0]), u, bounds=[(0, 1)] * d, method='L-BFGS-B', options={'maxiter': 30}); u = r.x if -r.fun >= ei(u)[0] else u
+        if min(np.abs(sc(u) - sc(q)).max() for q in U) < 1e-10: u = rs.random_sample(d)
+        U.append(u); Y.append(f(sc(u)))
+    k = int(np.nanargmin(np.where(np.isfinite(Y), Y, np.inf)))
+    return sc(U[k]), float(Y[k]), np.array([sc(u) for u in U]), np.array(Y)
+@bi('surrogateopt')
+def _b_surrogateopt(fun, lb, ub, intcon=None, *a, nargout=1):
+    from scipy import optimize as so
+    L, U = _vecx(lb), _vecx(ub); sh = _na(lb).shape; isint = np.zeros(L.size, bool); opts = next((x for x in (intcon,) + a if type(x) is MStruct), None)
+    if intcon is not None and type(intcon) is not MStruct and _numel(intcon): isint[_flat(intcon).astype(int) - 1] = True
+    def f(x):
+        r = _callf(fun, _shape_like(x, sh))
+        if type(r) is MStruct: g = _flat(r.f['Ineq']) if 'Ineq' in r.f and _numel(r.f['Ineq']) else np.zeros(0); return float(_f(r.f['Fval'])) + 1e4 * float(np.maximum(g, 0).sum())
+        return float(_f(r))
+    N = int(_optv(opts, 'MaxFunctionEvaluations', 0) or 0) or max(200, 50 * L.size); G = min(N, 60 + 10 * L.size); x, v, X, Y = _gp_minimise(f, L, U, isint, G); cnt = G
+    if not isint.any() and N > G:
+        r = so.minimize(f, x, method='Nelder-Mead', bounds=list(zip(L, U)), options={'maxfev': N - G, 'xatol': 1e-8, 'fatol': 1e-10}); cnt += r.nfev
+        if r.fun < v: x, v = r.x, float(r.fun)
+    o = (_shape_like(x, sh), v, 0.0, MStruct({'funccount': float(cnt), 'elapsedtime': 0.0})); return o[:nargout] if nargout > 1 else o[0]
+@bi('optimizableVariable')
+def _b_optvariable(name, rng, *a, nargout=1):
+    o = _o2(a); return MNew('optimizableVariable', {'Name': _s(name), 'Range': rng, 'Type': _s(o.get('type', 'categorical' if type(rng) in (MCell, MStr) else 'real')), 'Transform': _s(o.get('transform', 'none')), 'Optimize': True})
+@bi('bayesopt')
+def _b_bayesopt(fun, vars_, *a, nargout=1):
+    vs = [vars_] if type(vars_) is MNew else [v for v in vars_.a.ravel(order='F')]; o = _o2(a); lo, hi, it, cats = [], [], [], []
+    for v in vs:
+        t = v.f['Type']; c = _cellstrs_any(v.f['Range']) if t == 'categorical' else None; r = (0.0, len(c) - 1.0) if c else [float(q) for q in _flat(v.f['Range'])]; lg = v.f['Transform'] == 'log'; lo.append(math.log(r[0]) if lg else r[0]); hi.append(math.log(r[1]) if lg else r[1]); it.append(t in ('integer', 'categorical') and not lg); cats.append(c)
+    def tab(x):
+        c = []
+        for v, q, k in zip(vs, x, cats): q = math.exp(q) if v.f['Transform'] == 'log' else q; c.append(MCat(np.array([[int(q)]]), k) if k else np.array([[round(q) if v.f['Type'] == 'integer' else q]], dtype=float))
+        return MTable(c, [v.f['Name'] for v in vs])
+    x, f, X, Y = _gp_minimise(lambda x: _f(_callf(fun, tab(x))), np.array(lo), np.array(hi), np.array(it), int(_f(o.get('maxobjectiveevaluations', 30.0))))
+    if _t(o['verbose']) if 'verbose' in o else True: _EMIT[0]('out', '\nOptimization completed: %d function evaluations.\nBest observed objective function value = %s\n\n' % (len(Y), _g(f, 5)))
+    return MNew('BayesianOptimization', {'XAtMinObjective': tab(x), 'MinObjective': f, 'XTrace': _vcat([tab(q) for q in X]), 'ObjectiveTrace': _colv(Y), 'NumObjectiveEvaluations': float(len(Y))}, {'bestPoint': lambda s, *k, nargout=1: s.f['XAtMinObjective']})
+
+# ---------------------------------------------------------------- more plots
+@bi('stackedplot')
+def _b_stackedplot(*a, nargout=0):
+    T = a[0]
+    if type(T) is MTable:
+        k0 = 1 if T.rt else 0; x = T.cols[0] if T.rt else None; ys = [(n, c) for n, c in zip(T.names[k0:], T.cols[k0:]) if type(c) is np.ndarray]
+    else:
+        M = a[1] if len(a) > 1 and type(a[1]) is np.ndarray else T; x = T if M is not T else None; M = _mm(M); ys = [('Column %d' % (j + 1), M[:, j:j + 1]) for j in range(M.shape[1])]
+    n = len(ys)
+    for i, (nm, y) in enumerate(ys):
+        _BI['subplot'](float(n), 1.0, float(i + 1)); _BI['plot'](*([_r(y)] if x is None else [x, _r(y)])); _BI['ylabel'](nm)
+@bi('plotmatrix')
+def _b_plotmatrix(X, Y=None, *a, nargout=0):
+    X = _mm(X); Z = X if Y is None or type(Y) is str else _mm(Y); r, c = Z.shape[1], X.shape[1]
+    for i in range(r):
+        for j in range(c):
+            _BI['subplot'](float(r), float(c), float(i * c + j + 1))
+            if Z is X and i == j: _BI['histogram'](_r(X[:, j]))
+            else: _BI['scatter'](_colv(X[:, j]), _colv(Z[:, i]), 6.0, 'filled')
+@bi('contour3')
+def _b_contour3(*a, nargout=0):
+    a = [x for x in a if type(x) is not str]; Z = _mm(a[-1] if len(a) in (1, 3) else a[-2]); X, Y = (_mm(a[0]), _mm(a[1])) if len(a) >= 3 else np.meshgrid(np.arange(1.0, Z.shape[1] + 1), np.arange(1.0, Z.shape[0] + 1)); X, Y = np.broadcast_arrays(X if X.shape == Z.shape else X.reshape(1, -1), Y if Y.shape == Z.shape else Y.reshape(-1, 1)) if X.shape != Z.shape else (X, Y)
+    L = _flat(a[-1]) if len(a) in (2, 4) else np.array([10.0]); lv = np.linspace(Z.min(), Z.max(), int(L[0]) + 2)[1:-1] if L.size == 1 else L; ax = _prep_ax(); ax['is3d'] = True
+    for k, v in enumerate(lv):
+        for P in _contour_segments(X, Y, Z, v): _add_line(ax, P[:, 0], P[:, 1], {'color': _COLORORDER[k % 7]}, {}, z=np.full(len(P), v))
+    _touch()
+def _contour_segments(X, Y, Z, v):
+    seg = []
+    for i in range(Z.shape[0] - 1):
+        for j in range(Z.shape[1] - 1):
+            c = [(i, j), (i, j + 1), (i + 1, j + 1), (i + 1, j)]; p = []
+            for a, b in zip(c, c[1:] + c[:1]):
+                za, zb = Z[a] - v, Z[b] - v
+                if za * zb < 0: t = za / (za - zb); p.append((X[a] + t * (X[b] - X[a]), Y[a] + t * (Y[b] - Y[a])))
+            for q in range(0, len(p) - 1, 2): seg += [p[q], p[q + 1], (np.nan, np.nan)]
+    return [np.array(seg)] if seg else []
+@bi('isosurface')
+def _b_isosurface(*a, nargout=0):
+    a = [x for x in a if type(x) is not str]
+    if len(a) >= 4: X, Y, Z, V = [_na(q).astype(float) for q in a[:4]]; iso = _f(a[4]) if len(a) > 4 else float(V.mean())
+    else: V = _na(a[0]).astype(float); iso = _f(a[1]) if len(a) > 1 else float(V.mean()); Y, X, Z = np.meshgrid(*[np.arange(1.0, s + 1) for s in V.shape], indexing='ij')
+    P = np.stack([X, Y, Z], -1); cor = [(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0), (0, 0, 1), (1, 0, 1), (1, 1, 1), (0, 1, 1)]; tet = [(0, 5, 1, 6), (0, 1, 2, 6), (0, 2, 3, 6), (0, 3, 7, 6), (0, 7, 4, 6), (0, 4, 5, 6)]; T = []
+    lo, hi = [np.full(tuple(s - 1 for s in V.shape), q) for q in (np.inf, -np.inf)]; S = tuple(s - 1 for s in V.shape)
+    for c in cor: v = V[c[0]:c[0] + S[0], c[1]:c[1] + S[1], c[2]:c[2] + S[2]]; lo, hi = np.minimum(lo, v), np.maximum(hi, v)
+    for i, j, k in np.argwhere((lo < iso) & (hi >= iso)):
+        p = [P[i + c[0], j + c[1], k + c[2]] for c in cor]; w = [V[i + c[0], j + c[1], k + c[2]] - iso for c in cor]
+        for t in tet:
+            I, O = [q for q in t if w[q] >= 0], [q for q in t if w[q] < 0]; m = lambda q, r: p[q] + (p[r] - p[q]) * (w[q] / (w[q] - w[r]))
+            if len(I) == 1 or len(O) == 1: s, r = (I[0], O) if len(I) == 1 else (O[0], I); T.append([m(s, q) for q in r])
+            elif len(I) == 2: a1, a2, b1, b2 = m(I[0], O[0]), m(I[0], O[1]), m(I[1], O[0]), m(I[1], O[1]); T += [[a1, a2, b1], [b1, a2, b2]]
+    T = np.array(T).reshape(-1, 3, 3); VT = T.reshape(-1, 3)
+    if nargout: F = np.arange(1.0, len(VT) + 1).reshape(-1, 3); return MStruct({'vertices': _r(VT), 'faces': _r(F)}) if nargout == 1 else (_r(F), _r(VT))
+    ax = _prep_ax(); ax['is3d'] = True; ax['traces'].append({'t': 'mesh3', 'x': _jl(VT[:, 0]), 'y': _jl(VT[:, 1]), 'z': _jl(VT[:, 2]), 'color': _COLORORDER[0], 'alpha': 1, 'legendable': False}); _touch()
+@bi('ribbon')
+def _b_ribbon(*a, nargout=0):
+    Z = _mm(a[0] if len(a) == 1 else a[1]); y = np.arange(1.0, len(Z) + 1) if len(a) == 1 else _flat(a[0]); ax = _prep_ax(); ax['is3d'] = True
+    for j in range(Z.shape[1]): ax['traces'].append({'t': 'surface', 'x': _jl(np.tile([j + .625, j + 1.375], (len(Z), 1))), 'y': _jl(np.column_stack([y, y])), 'z': _jl(np.column_stack([Z[:, j]] * 2)), 'edge': None, 'legendable': False, 'h': _newhandle(('ax', _gcf()['id'], ax['key']))})
+    _touch()
+@bi('fseminf')
+def _b_fseminf(fun, x0, nt, seminfcon, A=None, b=None, Aeq=None, beq=None, lb=None, ub=None, *a, nargout=1):
+    nt = int(_f(nt)); S0 = np.full((nt, 2), np.nan); r = _callf(seminfcon, x0, _r(S0), nargout=3 + nt); s = r[-1]
+    con = lambda x, nargout=2: (lambda q: (_colv(np.concatenate([_flat(q[0])] + [_flat(k) for k in q[2:2 + nt]])), q[1]))(_callf(seminfcon, x, s, nargout=3 + nt))
+    return _BI['fmincon'](fun, x0, A, b, Aeq, beq, lb, ub, MFunc(con, '@seminf', 1), nargout=nargout)
+_init_ns()
+_summ_num0 = _summ
+def _summ(v, inner=False):
+    if type(v) in (MOExpr, MOCon): return ('%s %s' if inner else '[%s %s]') % (_szstr(_shape(v)), _class(v).split('.')[-1])
+    return _summ_num0(v, inner)
+_ws_value_num0 = _ws_value
+def _ws_value(v):
+    if type(v) in (MOExpr, MOCon, MNew, MCat, MDict): return '%s %s' % (_szstr(_shape(v)), _class(v).split('.')[-1])
+    if type(v) is MTable and v.rt: return '%s timetable' % _szstr(_shape(v))
+    return _ws_value_num0(v)
+
+
+# =====================================================================================
+# mlrt_stat2 (2.6): state-space models, HAC/FGLS, regARIMA, Markov switching, Bayesian and mixed linear
+# models, maximum likelihood, tests, finance, clustering, trees and other learners
+# =====================================================================================
+def _nhess(f, x, h=1e-4):
+    x = np.asarray(x, float); n = x.size; H = np.zeros((n, n)); d = h * np.maximum(1, np.abs(x)) ; f0 = f(x); I = np.diag(d)
+    for i in range(n):
+        H[i, i] = (f(x + I[i]) - 2 * f0 + f(x - I[i])) / d[i] ** 2
+        for j in range(i): H[i, j] = H[j, i] = (f(x + I[i] + I[j]) - f(x + I[i] - I[j]) - f(x - I[i] + I[j]) + f(x - I[i] - I[j])) / (4 * d[i] * d[j])
+    return H
+def _fminr(f, x0, rounds=3):
+    """robust local minimiser: BFGS and Nelder-Mead in turn"""
+    from scipy.optimize import minimize
+    g = lambda x: (lambda v: v if np.isfinite(v) else 1e10)(f(x)); x = np.asarray(x0, float); v = g(x)
+    for _ in range(rounds):
+        o = v
+        for m, op in (('BFGS', {'maxiter': 500}), ('Nelder-Mead', {'maxiter': 400 * x.size, 'maxfev': 600 * x.size, 'xatol': 1e-9, 'fatol': 1e-10})):
+            r = minimize(g, x, method=m, options=op)
+            if r.fun < v: x, v = r.x, float(r.fun)
+        if o - v < 1e-9 * (1 + abs(v)): break
+    return x, v
+def _pinvh(H):
+    try: return np.linalg.inv(H)
+    except np.linalg.LinAlgError: return np.linalg.pinv(H)
+def _coltab(names, b, se, dof=None, extra=None):
+    t = b / np.where(se > 0, se, np.nan); p = 2 * (_st().t.sf(np.abs(t), dof) if dof else _st().norm.sf(np.abs(t)))
+    return MTable([b.reshape(-1, 1), se.reshape(-1, 1), t.reshape(-1, 1), p.reshape(-1, 1)], ['Value', 'StandardError', 'TStatistic', 'PValue'], list(names))
+def _ptab(T, title=''):
+    _EMIT[0]('out', (' \n%s\n \n' % title if title else '') + _tb_disp_body(T) + '\n')
+def _ret(r, nargout): return tuple(r[:nargout]) if nargout > 1 else r[0]
+def _yes(o, k, d=True): return bool(_t(o[k])) if k in o and type(o[k]) is not str else (d if k not in o else o[k].lower() in ('on', 'true'))
+def _icpt(X, o, d=True): return np.column_stack([np.ones(len(X)), X]) if _yes(o, 'intercept', d) else X
+
+# ---------------------------------------------------------------- likelihood-based tests, robust covariance
+def _chi_test(st, k, alpha):
+    p = float(_st().chi2.sf(st, k)); return p < alpha, p, float(st), float(_st().chi2.ppf(1 - alpha, k))
+@bi('lratiotest')
+def _b_lratiotest(u, r, dof, alpha=0.05, nargout=1): return _ret(_chi_test(2 * (_f(u) - _f(r)), _f(dof), _f(alpha)), nargout)
+@bi('lmtest')
+def _b_lmtest(s, C, dof, alpha=0.05, nargout=1): s = _flat(s).astype(float); return _ret(_chi_test(s @ _mm(C) @ s, _f(dof), _f(alpha)), nargout)
+@bi('waldtest')
+def _b_waldtest(r, R, V, alpha=0.05, nargout=1): r, R = _flat(r).astype(float), _mm(R); return _ret(_chi_test(r @ np.linalg.solve(R @ _mm(V) @ R.T, r), r.size, _f(alpha)), nargout)
+@bi('aicbic')
+def _b_aicbic(L, k, n=None, *a, nargout=1):
+    L, k = _mm(L), _mm(k); r = [_r(-2 * L + 2 * k)]
+    if n is not None: r.append(_r(-2 * L + k * np.log(_mm(n))))
+    return _ret(r, nargout)
+_HACW = {'BT': (1.1447, 1, lambda z: np.maximum(1 - np.abs(z), 0)), 'PZ': (2.6614, 2, lambda z: np.where(np.abs(z) <= .5, 1 - 6 * z ** 2 + 6 * np.abs(z) ** 3, 2 * np.maximum(1 - np.abs(z), 0) ** 3)),
+         'QS': (1.3221, 2, lambda z: np.where(z == 0, 1.0, 25 / (12 * np.pi ** 2 * np.where(z == 0, 1, z) ** 2) * (np.sin(6 * np.pi * z / 5) / np.where(z == 0, 1, 6 * np.pi * z / 5) - np.cos(6 * np.pi * z / 5)))),
+         'TR': (0.6611, 2, lambda z: (np.abs(z) <= 1) * 1.0), 'TH': (1.7462, 2, lambda z: np.where(np.abs(z) <= 1, (1 + np.cos(np.pi * z)) / 2, 0))}
+@bi('hac')
+def _b_hac(X, y=None, *a, nargout=1):
+    a = list(a)
+    if type(X) is MStruct:
+        a = ([y] if y is not None else []) + a; h = X.h; D, yy = h.get('D'), h.get('Y')
+        if D is None: raise MError('hac: pass X and y (a fitted model does not keep its data here).')
+        o = _o2(a); names = h['names']
+    else:
+        if type(X) is MTable:
+            a = ([y] if y is not None else []) + a; o = _o2(a); nm = _s(o['responsevariable']) if 'responsevariable' in o else X.names[-1]; yy = X.cols[X.names.index(nm)].ravel(); pn = [n for n in X.names if n != nm]; D = np.column_stack([X.cols[X.names.index(n)] for n in pn])
+        else: o = _o2(a); D, yy = _mm(X), _flat(y).astype(float); D = D.T if D.shape[0] == 1 and yy.size > 1 else D; pn = ['x%d' % (j + 1) for j in range(D.shape[1])]
+        ok = ~(np.isnan(yy) | np.isnan(D).any(1)); yy, D = yy[ok], D[ok]; names = (['Const'] if _yes(o, 'intercept') else []) + pn; D = _icpt(D, o)
+    b, e, XX = _ols(D, yy); T, k = D.shape; typ = _s(o.get('type', 'HAC')).upper(); w = o.get('weights', 'HC0' if typ == 'HC' else 'BT'); w = _s(w).upper() if type(w) in (str, MStr) else w
+    if typ == 'HC':
+        h = np.einsum('ij,jk,ik->i', D, XX, D); om = {'CLM': np.full(T, e @ e / (T - k)), 'HC0': e ** 2, 'HC1': e ** 2 * T / (T - k), 'HC2': e ** 2 / (1 - h), 'HC3': e ** 2 / (1 - h) ** 2, 'HC4': e ** 2 / (1 - h) ** np.minimum(4, h / h.mean())}
+        om = om[w] if type(w) is str else _flat(w); V = XX @ (D.T * om) @ D @ XX
+    else:
+        Z = D * e[:, None]
+        if _f(o.get('whiten', 0.0)) > 0: p = int(_f(o['whiten'])); L = np.column_stack([Z[p - i - 1:T - i - 1] for i in range(p)]); Phi = np.linalg.lstsq(L, Z[p:], rcond=None)[0]; Zw = Z[p:] - L @ Phi
+        else: Zw, Phi = Z, None
+        n = len(Zw); c, q, ker = _HACW.get(w if type(w) is str else 'BT', _HACW['BT']); bw = o.get('bandwidth')
+        if type(bw) is not float:
+            W = Zw[:, 1:] if names[0] in ('Const', '(Intercept)') and k > 1 else Zw; num = den = 0.0
+            for j in range(W.shape[1]):
+                z = W[:, j]; r = float(z[1:] @ z[:-1] / (z[:-1] @ z[:-1])); s2 = float(np.mean((z[1:] - r * z[:-1]) ** 2)); den += s2 ** 2 / (1 - r) ** 4; num += 4 * r ** 2 * s2 ** 2 / ((1 - r) ** 6 * (1 + r) ** 2) if q == 1 else 4 * r ** 2 * s2 ** 2 / (1 - r) ** 8
+            bw = c * (num / den * n) ** (1 / 3 if q == 1 else 1 / 5)
+        S = Zw.T @ Zw; ww = ker(np.arange(1, n) / bw) if type(w) is str else _flat(w)
+        for l in range(1, n):
+            if l > ww.size or (ww[l - 1] == 0 and w != 'QS'): break
+            G = Zw[l:].T @ Zw[:-l]; S += ww[l - 1] * (G + G.T)
+        if Phi is not None: p = len(Phi) // k; M = np.linalg.inv(np.eye(k) - sum(Phi[i * k:(i + 1) * k] for i in range(p))); S = M.T @ S @ M * T / n
+        V = XX @ S @ XX * (T / (T - k) if _yes(o, 'smallt') else 1)
+    se = np.sqrt(np.diag(V))
+    if _s(o.get('display', 'cov' if nargout else 'cov')).lower() != 'off' and nargout < 1 or 'display' in o and _s(o['display']).lower() != 'off': _ptab(MTable([_colv(b), _colv(se)], ['Coeff', 'SE'], names), 'Estimator type: %s\nEstimation method: %s' % (typ, w))
+    return _ret((_r(V), _colv(se), _colv(b)), nargout)
+@bi('fgls')
+def _b_fgls(X, y=None, *a, nargout=1):
+    from scipy.linalg import toeplitz, solve_triangular
+    o = _o2(a); D = _icpt(_mm(X), o); yy = _flat(y).astype(float); T, k = D.shape; mdl = _s(o.get('innovmdl', 'AR')).upper(); p = int(_f(o.get('arlags', 1.0))); b, e, XX = _ols(D, yy)
+    for _ in range(int(_f(o.get('numiter', 1.0)))):
+        if mdl == 'AR':
+            L = np.column_stack([e[p - i - 1:T - i - 1] for i in range(p)]); ph = np.linalg.lstsq(L, e[p:], rcond=None)[0]; u = e[p:] - L @ ph; s2 = u @ u / (T - p)
+            ps = np.zeros(max(T, 2000)); ps[0] = 1
+            for j in range(1, ps.size): ps[j] = sum(ph[i] * ps[j - i - 1] for i in range(min(p, j)))
+            g = np.array([ps[:ps.size - l] @ ps[l:] for l in range(T)]) * s2; Om = toeplitz(g)
+        else: hh = np.einsum('ij,jk,ik->i', D, XX, D); Om = np.diag({'HC0': e ** 2, 'HC1': e ** 2 * T / (T - k), 'HC2': e ** 2 / (1 - hh), 'HC3': e ** 2 / (1 - hh) ** 2, 'CLM': np.full(T, e @ e / (T - k))}.get(mdl, e ** 2))
+        C = np.linalg.cholesky(Om); Dw, yw = solve_triangular(C, D, lower=True), solve_triangular(C, yy, lower=True); b, _, V = _ols(Dw, yw); e = yy - D @ b
+    se = np.sqrt(np.diag(V))
+    if 'display' in o and _s(o['display']).lower() != 'off': _ptab(MTable([_colv(b), _colv(se)], ['Coeff', 'SE'], (['Const'] if _yes(o, 'intercept') else []) + ['x%d' % (j + 1) for j in range(_mm(X).shape[1])]), 'OLS Estimates')
+    return _ret((_colv(b), _colv(se), _r(V), None), nargout)
+@bi('chowtest')
+def _b_chowtest(X, y, bp, *a, nargout=1):
+    o = _o2(a); D, yy = _icpt(_mm(X), o), _flat(y).astype(float); T, k = D.shape; al = _f(o.get('alpha', .05)); R = []
+    s = lambda A, z: float((lambda e: e @ e)(z - A @ np.linalg.lstsq(A, z, rcond=None)[0]))
+    for m in _flat(bp).astype(int):
+        if _s(o.get('test', 'breakpoint')).lower() == 'forecast': r0, r1 = s(D, yy), s(D[:m], yy[:m]); q, d = T - m, m - k
+        else: r0, r1 = s(D, yy), s(D[:m], yy[:m]) + s(D[m:], yy[m:]); q, d = k, T - 2 * k
+        F = ((r0 - r1) / q) / (r1 / d); p = _st().f.sf(F, q, d); R.append((p < al, p, F, _st().f.ppf(1 - al, q, d)))
+    R = np.array(R); return _ret((_r(R[:, 0].reshape(1, -1) > 0),) + tuple(_r(R[:, j].reshape(1, -1)) for j in (1, 2, 3)), nargout)
+def _recres(D, y):
+    T, k = D.shape; w, B = np.zeros(T - k), []
+    P = np.linalg.pinv(D[:k].T @ D[:k]); b = P @ D[:k].T @ y[:k]
+    for t in range(k, T): x = D[t]; f = 1 + x @ P @ x; v = y[t] - x @ b; w[t - k] = v / math.sqrt(f); K = P @ x / f; b = b + K * v; P = P - np.outer(K, x @ P); B.append(b)
+    return w, np.array(B).T
+@bi('recreg')
+def _b_recreg(X, y, *a, nargout=0):
+    o = _o2(a); D = _icpt(_mm(X), o); w, B = _recres(D, _flat(y).astype(float))
+    if not nargout: _BI['plot'](_r(np.arange(D.shape[1] + 1.0, len(D) + 1).reshape(-1, 1)), _r(B.T)); _BI['title']('Recursive coefficients')
+    return _ret((_r(B), None), nargout) if nargout else None
+@bi('cusumtest')
+def _b_cusumtest(X, y, *a, nargout=0):
+    o = _o2(a); D = _icpt(_mm(X), o); T, k = D.shape; w, _ = _recres(D, _flat(y).astype(float)); n = T - k; W = np.cumsum(w) / np.std(w, ddof=1); al = _f(o.get('alpha', .05)); c = {.01: 1.143, .05: .948, .1: .850}.get(round(al, 4), .948); bd = c * math.sqrt(n) * (1 + 2 * np.arange(1, n + 1) / n); h = bool((np.abs(W) > bd).any())
+    if not nargout: t = _r(np.arange(k + 1.0, T + 1).reshape(-1, 1)); _BI['plot'](t, _r(np.column_stack([W, bd, -bd]))); _BI['title']('CUSUM test'); _BI['legend']('CUSUM', 'Upper bound', 'Lower bound'); return None
+    return _ret((h, _r(np.r_[np.zeros(0), W].reshape(1, -1))), nargout)
+@bi('collintest')
+def _b_collintest(X, *a, nargout=0):
+    o = _o2(a); nm = X.names if type(X) is MTable else None; D = np.column_stack(X.cols) if type(X) is MTable else _mm(X); S = D / np.linalg.norm(D, axis=0); _, s, V = np.linalg.svd(S, full_matrices=False); ph = (V.T / s) ** 2; P = (ph / ph.sum(1, keepdims=True)).T; ci = s[0] / s
+    if not nargout or _s(o.get('display', 'off')) == 'on': _ptab(MTable([_colv(s), _colv(ci)] + [P[:, [j]] for j in range(len(s))], ['sValue', 'condIdx'] + list(nm or ['Var%d' % (j + 1) for j in range(len(s))])), 'Variance Decomposition')
+    return _ret((_colv(s), _colv(ci), _r(P)), nargout) if nargout else None
+@bi('corrplot')
+def _b_corrplot(X, *a, nargout=0):
+    nm = list(X.names) if type(X) is MTable else None; D = np.column_stack([c for c in X.cols if type(c) is np.ndarray]) if type(X) is MTable else _mm(X); R = np.corrcoef(D.T); n, k = D.shape
+    if nargout: tt = R * np.sqrt((n - 2) / np.maximum(1 - R ** 2, 1e-300)); return _ret((_r(R), _r(np.where(np.eye(k) > 0, 1, 2 * _st().t.sf(np.abs(tt), n - 2)))), nargout)
+    for i in range(k):
+        for j in range(k):
+            _BI['subplot'](float(k), float(k), float(i * k + j + 1))
+            if i == j: _BI['histogram'](_r(D[:, j]))
+            else: _BI['scatter'](_colv(D[:, j]), _colv(D[:, i]), 6.0, 'filled'); _BI['title']('%.2f' % R[i, j])
+            if i == k - 1: _BI['xlabel'](nm[j] if nm else 'var%d' % (j + 1))
+            if j == 0: _BI['ylabel'](nm[i] if nm else 'var%d' % (i + 1))
+@bi('vratiotest')
+def _b_vratiotest(y, *a, nargout=1):
+    o = _o2(a); y = _flat(y).astype(float); q = int(_f(o.get('period', 2.0))); iid = _yes(o, 'iid', False); T = y.size - 1; n = T // q * q; y = y[:n + 1]; d = np.diff(y); mu = d.mean(); s1 = ((d - mu) ** 2).sum() / (n - 1); m = q * (n - q + 1) * (1 - q / n); sq = ((y[q:] - y[:-q] - q * mu) ** 2).sum() / m; r = sq / s1
+    if iid: v = 2 * (2 * q - 1) * (q - 1) / (3 * q * n)
+    else: e = (d - mu) ** 2; v = sum((2 * (q - j) / q) ** 2 * (e[j:] @ e[:-j]) / e.sum() ** 2 for j in range(1, q))
+    z = (r - 1) / math.sqrt(v); al = _f(o.get('alpha', .05)); p = 2 * _st().norm.sf(abs(z)); return _ret((bool(p < al), float(p), float(z), float(_st().norm.ppf(1 - al / 2)), float(r)), nargout)
+@bi('gctest')
+def _b_gctest(c, e=None, *a, nargout=1):
+    a = list(a); Z = None
+    if a and type(a[0]) is not str: Z = _mm(a.pop(0))
+    o = _o2(a); Y1, Y2 = _mm(c), _mm(e); p = int(_f(o.get('numlags', 1.0))); T = len(Y1); con = _yes(o, 'constant'); lag = lambda Y: np.column_stack([Y[p - i - 1:T - i - 1] for i in range(p)]); y = Y2[p:]; R = np.column_stack(([np.ones(T - p)] if con else []) + [lag(Y2)] + ([lag(Z)] if Z is not None else [])); U = np.column_stack([R, lag(Y1)]); q = p * Y1.shape[1] * Y2.shape[1]; al = _f(o.get('alpha', .05))
+    B = np.linalg.lstsq(U, y, rcond=None)[0]; E = y - U @ B; S = E.T @ E / (T - p); k0 = R.shape[1]; V = np.kron(S, np.linalg.inv(U.T @ U)); ix = np.concatenate([np.arange(k0, U.shape[1]) + j * U.shape[1] for j in range(Y2.shape[1])]); b = B.T.ravel()[ix]; W = float(b @ np.linalg.solve(V[np.ix_(ix, ix)], b))
+    if _s(o.get('test', 'chi-square')).lower() == 'f': d2 = T - p - U.shape[1]; F = W / q * d2 / (T - p); return _ret((bool(_st().f.sf(F, q, d2) < al), float(_st().f.sf(F, q, d2)), float(F), float(_st().f.ppf(1 - al, q, d2))), nargout)
+    return _ret(_chi_test(W, q, al), nargout)
+@bi('arma2ar')
+def _b_arma2ar(ar, ma, n=None, nargout=1): return _arma_conv([-v for v in _lagc(ma)], [-v for v in _lagc(ar)], n, -1)
+@bi('arma2ma')
+def _b_arma2ma(ar, ma, n=None, nargout=1): return _arma_conv(_lagc(ar), _lagc(ma), n, 1)
+def _lagc(v): return [] if v is None or _numel(v) == 0 else ([float(_f(q)) for q in v.a.ravel()] if type(v) is MCell else [float(q) for q in _flat(v)])
+def _arma_conv(ph, th, n, sg):
+    N = int(_f(n)) if n is not None and _numel(n) else 1000; ps = np.zeros(N + 1); ps[0] = 1
+    for j in range(1, N + 1): ps[j] = (th[j - 1] if j <= len(th) else 0) + sum(ph[i] * ps[j - i - 1] for i in range(min(len(ph), j)))
+    r = sg * ps[1:]
+    if n is None: k = np.flatnonzero(np.abs(r) > 1e-6); r = r[:(k[-1] + 1 if k.size else 1)]
+    return _r(r.reshape(1, -1))
+
+# ---------------------------------------------------------------- state-space models
+def _ss_default0(A, B, st=None):
+    m = len(A); BB = B @ B.T
+    if st is None:
+        ev = np.abs(np.linalg.eigvals(A)) if m else np.zeros(0)
+        if (ev < 1 - 1e-10).all(): st = [0] * m
+        else:
+            st = []
+            for i in range(m): st.append(1 if A[i, i] == 1 and np.abs(np.delete(A[i], i)).sum() == 0 and BB[i, i] == 0 else 2)
+            ch = [i for i in range(m) if st[i] == 2]
+            for i in ch:   # a stationary block that depends on no unstable state
+                R = {i}
+                while True:
+                    N = R | {j for r in R for j in range(m) if A[r, j]}
+                    if N == R: break
+                    R = N
+                J = sorted(R)
+                if np.abs(np.linalg.eigvals(A[np.ix_(J, J)])).max() < 1 - 1e-10: st[i] = 0
+    a, P = np.zeros(m), np.zeros((m, m)); s = [i for i in range(m) if st[i] == 0]
+    if s:
+        from scipy.linalg import solve_discrete_lyapunov
+        J = np.ix_(s, s); P[J] = solve_discrete_lyapunov(A[J], BB[J])
+    for i in range(m):
+        if st[i] == 1: a[i] = 1
+        if st[i] == 2: P[i, i] = 1e7
+    return a, P
+def _ss_filter(M, Y):
+    A, B, C, D, a, P = M; Q, R = B @ B.T, D @ D.T; T, n = Y.shape; m = len(A); ll = 0.0; out = dict(ap=np.zeros((T, m)), Pp=np.zeros((T, m, m)), af=np.zeros((T, m)), Pf=np.zeros((T, m, m)))
+    I = np.eye(m)
+    for t in range(T):
+        a = A @ a; P = A @ P @ A.T + Q; out['ap'][t], out['Pp'][t] = a, P; ok = ~np.isnan(Y[t])
+        if ok.any():
+            Ct = C[ok]; v = Y[t, ok] - Ct @ a; F = Ct @ P @ Ct.T + R[np.ix_(ok, ok)]
+            try: L = np.linalg.cholesky(F)
+            except np.linalg.LinAlgError: return -np.inf, out
+            z = np.linalg.solve(L, v); ll -= .5 * (ok.sum() * math.log(2 * math.pi) + 2 * np.log(np.diag(L)).sum() + z @ z); K = np.linalg.solve(F, Ct @ P).T; a = a + K @ v; J = I - K @ Ct; P = J @ P @ J.T + K @ R[np.ix_(ok, ok)] @ K.T
+        out['af'][t], out['Pf'][t] = a, P
+    return ll, out
+def _ss_smooth(M, o):
+    A = M[0]; T = len(o['af']); a, P = o['af'].copy(), o['Pf'].copy()
+    for t in range(T - 2, -1, -1): G = o['Pf'][t] @ A.T @ np.linalg.pinv(o['Pp'][t + 1], hermitian=True); a[t] += G @ (a[t + 1] - o['ap'][t + 1]); P[t] += G @ (P[t + 1] - o['Pp'][t + 1]) @ G.T
+    return a, P
+@bi('ssm')
+def _b_ssm(*a, nargout=1):
+    a = list(a)
+    if type(a[0]) is MFunc: return MNew('ssm', {'ParamMap': a[0]}, _SSM_M, _ss_show, x={'map': a[0]})
+    pos = []
+    while a and type(a[0]) not in (str, MStr): pos.append(_mm(a.pop(0)))
+    o = _o2(a); A, B, C = pos[:3]; D = pos[3] if len(pos) > 3 and pos[3].size else np.zeros((len(C), 1)); g = lambda k: _mm(o[k]) if k in o and _numel(o[k]) else None
+    return _ss_obj(A, B, C, D, g('mean0'), g('cov0'), [int(v) for v in _flat(o['statetype'])] if 'statetype' in o and _numel(o['statetype']) else None)
+def _ss_obj(A, B, C, D, m0, P0, st): return MNew('ssm', {'A': _r(A), 'B': _r(B), 'C': _r(C), 'D': _r(D), 'Mean0': _r(m0) if m0 is not None else _E(), 'Cov0': _r(P0) if P0 is not None else _E(), 'StateType': _r(np.array([st], float)) if st else _E()}, _SSM_M, _ss_show, x={'raw': (A, B, C, D, m0, P0, st)})
+def _ss_show(x):
+    if 'raw' not in x.x: return 'State-space model type: ssm\n\nThis state-space model is created using an implicit parameter-to-matrix mapping function.\n\n'
+    A, B, C, D = x.x['raw'][:4]; return 'State-space model type: ssm\n\nState vector length: %d\nObservation vector length: %d\nState disturbance vector length: %d\nObservation innovation vector length: %d\nUnknown parameters for estimation: %s\n\nA =\n%s\nB =\n%s\nC =\n%s\nD =\n%s\n' % (len(A), len(C), B.shape[1], D.shape[1], sum(int(np.isnan(q).sum()) for q in (A, B, C, D)) or 'None', *[_body(_r(q)) + '\n' for q in (A, B, C, D)])
+def _ss_mats(S, th=None):
+    if 'map' in S.x:
+        r = _callf(S.x['map'], _colv(th), nargout=S.x.get('nout', 4)) if th is not None else None
+        if r is None: raise MError('The model has unknown parameters: use estimate, or give their values.')
+        r = [None if v is None or _numel(v) == 0 else _mm(v) for v in r]; r += [None] * (7 - len(r)); A, B, C, D, m0, P0, st = r[:7]; st = [int(v) for v in st.ravel()] if st is not None else None; D = D if D is not None else np.zeros((len(C), 1))
+    else:
+        A, B, C, D, m0, P0, st = S.x['raw']
+        if th is not None:
+            k, L = 0, []
+            for q in (A, B, C, D, m0, P0):
+                if q is None: L.append(q); continue
+                f = q.ravel(order='F').copy(); n = np.isnan(f); f[n] = th[k:k + n.sum()]; k += int(n.sum()); L.append(f.reshape(q.shape, order='F'))
+            A, B, C, D, m0, P0 = L
+        elif any(np.isnan(q).any() for q in (A, B, C, D)): raise MError('The model has unknown parameters (NaN): estimate them first.')
+    d0, dP = _ss_default0(A, B, st); return A, B, C, D, (m0.ravel() if m0 is not None else d0), (P0 if P0 is not None else dP)
+def _ss_nout(S):
+    if 'map' in S.x and 'nout' not in S.x:
+        f = S.x['map']; S.x['nout'] = 4
+        for n in (7, 6, 5, 4, 3):
+            try: _callf(f, _colv(S.x['p0']), nargout=n); S.x['nout'] = n; break
+            except MError: continue
+def _ss_estimate(S, Y, p0=None, *a, nargout=1):
+    Y = _mm(Y); Y = Y.T if len(Y) == 1 and ('map' in S.x or len(S.x['raw'][2]) != Y.shape[1]) else Y; o = _o2(a); p0 = _flat(p0).astype(float)
+    if 'map' in S.x: S.x['p0'] = p0; _ss_nout(S)
+    lb, ub = [(_vecx(o[k]) if k in o and _numel(o[k]) else None) for k in ('lb', 'ub')]
+    def nl(th):
+        if (lb is not None and (th < lb).any()) or (ub is not None and (th > ub).any()): return np.inf
+        try: return -_ss_filter(_ss_mats(S, th), Y)[0]
+        except (np.linalg.LinAlgError, ValueError): return np.inf
+    th, v = _fminr(nl, p0); V = _pinvh(_nhess(nl, th)); se = np.sqrt(np.maximum(np.diag(V), 0)); L = -v; k, T = th.size, len(Y); t = th / np.where(se > 0, se, np.nan)
+    if _s(o.get('display', 'on')).lower() != 'off':
+        A, B, C, D, m, P = _ss_mats(S, th); f = _ss_filter((A, B, C, D, m, P), Y)[1]; sd = np.sqrt(np.diag(f['Pf'][-1])); xf = f['af'][-1]
+        rows = ''.join(' c(%d)    |%s  %s  %s  %s \n' % (i + 1, ('%.5f' % th[i]).rjust(10), ('%.5f' % se[i]).rjust(10), ('%.5f' % t[i]).rjust(10), ('%.5f' % (2 * _st().norm.sf(abs(t[i])))).rjust(9)) for i in range(k))
+        fin = ''.join('          |  Final State   Std Dev     t Stat    Prob \n' if i < 0 else ' x(%d)    |%s  %s  %s  %s \n' % (i + 1, ('%.5f' % xf[i]).rjust(10), ('%.5f' % sd[i]).rjust(10), ('%.5f' % (xf[i] / sd[i] if sd[i] > 0 else np.inf)).rjust(10), ('%.5f' % (2 * _st().norm.sf(abs(xf[i] / sd[i])) if sd[i] > 0 else 0)).rjust(9)) for i in range(-1, len(xf)))
+        _EMIT[0]('out', 'Method: Maximum likelihood (fminunc)\nSample size: %d\nLogarithmic  likelihood: %s\nAkaike   info criterion: %s\nBayesian info criterion: %s\n          |     Coeff       Std Err    t Stat     Prob  \n--------------------------------------------------\n%s          |\n%s' % (T, *[('%.6g' % q).rjust(12) for q in (L, -2 * L + 2 * k, -2 * L + k * math.log(T))], rows, fin))
+    A, B, C, D, m, P = _ss_mats(S, th); E = _ss_obj(A, B, C, D, m.reshape(-1, 1), P, None); return _ret((E, _colv(th), _r(V), float(L), MStruct({'ExitFlag': 1.0})), nargout)
+def _ss_run(S, Y, o): Y = _mm(Y); M = _ss_mats(S, _flat(o['params']).astype(float) if 'params' in o else None); Y = Y.T if Y.shape[1] != len(M[2]) and len(Y) == len(M[2]) else Y; return (M,) + _ss_filter(M, Y)
+def _ss_out(a, P, k1, k2):
+    f = {k1: _ccol([_colv(v) for v in a]), k2: _ccol([_r(v) for v in P])}
+    return f
+def _ss_mfilter(S, Y, *a, nargout=1): M, L, f = _ss_run(S, Y, _o2(a)); return _ret((_r(f['af']), float(L), MStruct(_ss_out(f['af'], f['Pf'], 'FilteredStates', 'FilteredStatesCov'))), nargout)
+def _ss_msmooth(S, Y, *a, nargout=1): M, L, f = _ss_run(S, Y, _o2(a)); s, P = _ss_smooth(M, f); return _ret((_r(s), float(L), MStruct(_ss_out(s, P, 'SmoothedStates', 'SmoothedStatesCov'))), nargout)
+def _ss_mforecast(S, h, Y, *a, nargout=1):
+    M, L, f = _ss_run(S, Y, _o2(a)); A, B, C, D = M[:4]; x, P = f['af'][-1], f['Pf'][-1]; O = [[], [], [], []]
+    for _ in range(int(_f(h))): x = A @ x; P = A @ P @ A.T + B @ B.T; O[0].append(C @ x); O[1].append(np.diag(C @ P @ C.T + D @ D.T)); O[2].append(x); O[3].append(np.diag(P))
+    return _ret([_r(np.array(q)) for q in O], nargout)
+def _ss_msim(S, T, *a, nargout=1):
+    A, B, C, D, m, P = _ss_mats(S); T = int(_f(T)); w, V = np.linalg.eigh(P); w = np.where(w > 1e6, 0, np.maximum(w, 0)); x = m + V @ (np.sqrt(w) * _R.nrm((len(m), 1)).ravel()); X, Y, U, E = [], [], _R.nrm((T, B.shape[1])), _R.nrm((T, D.shape[1]))
+    for t in range(T): x = A @ x + B @ U[t]; X.append(x); Y.append(C @ x + D @ E[t])
+    return _ret((_r(np.array(Y)), _r(np.array(X)), _r(U), _r(E)), nargout)
+_SSM_M = {'estimate': _ss_estimate, 'filter': _ss_mfilter, 'smooth': _ss_msmooth, 'forecast': _ss_mforecast, 'simulate': _ss_msim}
+
+# ---------------------------------------------------------------- regression with ARIMA errors
+@bi('regARIMA')
+def _b_regarima(*a, nargout=1):
+    a = list(a); n = [int(_f(a.pop(0))) for _ in range(3)] if len(a) >= 3 and type(a[0]) is float else [0, 0, 0]; o = _o2(a)
+    if 'arlags' in o: n[0] = int(max(_flat(o['arlags'])))
+    if 'malags' in o: n[2] = int(max(_flat(o['malags'])))
+    if 'd' in o: n[1] = int(_f(o['d']))
+    return _ra_obj(*n, None, 'intercept' not in o or np.isnan(_f(o['intercept'])))
+def _ra_obj(p, d, q, e, ic):
+    cr = lambda v: MCell(np.array([list(v)], dtype=object).reshape(1, -1)); N = np.nan
+    return MNew('regARIMA', {'Description': '"Regression with ARIMA(%d,%d,%d) Error Model (Gaussian Distribution)"' % (p, d, q), 'Distribution': MStruct({'Name': 'Gaussian'}), 'Intercept': e['c'] if e else N, 'Beta': _r(np.array([e['b']])) if e and len(e['b']) else _E(), 'P': float(p + d), 'D': float(d), 'Q': float(q), 'AR': cr(e['ph'] if e else [N] * p), 'MA': cr(e['th'] if e else [N] * q), 'Variance': e['s2'] if e else N}, _RA_M, x={'n': (p, d, q), 'e': e, 'ic': ic})
+def _ra_estimate(S, y, *a, nargout=1):
+    from scipy.optimize import minimize
+    p, d, q = S.x['n']; o = _o2(a); y = _flat(y).astype(float); X = _mm(o['x'])[-y.size:] if 'x' in o else np.zeros((y.size, 0)); ic = S.x['ic'] and d == 0; D = np.column_stack([np.ones(y.size), X]) if ic else X; k = D.shape[1]; dy, dD = np.diff(y, d), np.diff(D, d, axis=0); n = dy.size
+    def spl(t): return t[:k], t[k:k + p], t[k + p:k + p + q]
+    def nl(t, s2=None):
+        b, ph, th = spl(t); u = dy - dD @ b
+        if s2 is None:
+            L, e = _arma_loglik(u, 0.0, ph, th, 1.0)
+            if e is None: return np.inf
+            F2 = -2 * L - n * math.log(2 * math.pi); ld = _arma_ldet(ph, th, n); s2 = max((F2 - ld) / n, 1e-300); return .5 * (n * math.log(2 * math.pi * s2) + ld + n)
+        return -_arma_loglik(u, 0.0, ph, th, s2)[0]
+    b0 = np.linalg.lstsq(dD, dy, rcond=None)[0] if k else np.zeros(0); t, v = _fminr(nl, np.r_[b0, np.full(p, .1), np.full(q, .05)] if p + q else b0) if k + p + q else (np.zeros(0), nl(np.zeros(0))); b, ph, th = spl(t); u = dy - dD @ b; L1 = _arma_loglik(u, 0.0, ph, th, 1.0)[0]; ld = _arma_ldet(ph, th, n); s2 = (-2 * L1 - n * math.log(2 * math.pi) - ld) / n
+    full = np.r_[t, s2]; V = _pinvh(_nhess(lambda z: nl(z[:-1], z[-1]) if z[-1] > 0 else 1e10, full)); se = np.sqrt(np.maximum(np.diag(V), 0)); nm = (['Intercept'] if ic else []) + ['AR{%d}' % (i + 1) for i in range(p)] + ['MA{%d}' % (i + 1) for i in range(q)] + ['Beta(%d)' % (i + 1) for i in range(X.shape[1])] + ['Variance']; j = int(ic); ix = list(range(j)) + list(range(k, k + p + q)) + list(range(j, k)) + [len(full) - 1]
+    e = {'c': float(b[0]) if ic else 0.0, 'b': b[j:], 'ph': ph, 'th': th, 's2': float(s2), 'y': y, 'X': X, 'D': D, 'bb': b, 'L': -v, 'tab': _coltab(nm, full[ix], se[ix])}; M = _ra_obj(p, d, q, e, ic)
+    if _s(o.get('display', 'params')).lower() != 'off': _ra_summ(M)
+    return _ret((M, _r(V[np.ix_(ix, ix)]), float(-v), MStruct({'X': _colv(full[ix])})), nargout)
+def _arma_ldet(ph, th, n):
+    T, R = _arma_ss(ph, th); Q = R @ R.T
+    from scipy.linalg import solve_discrete_lyapunov
+    P = solve_discrete_lyapunov(T, Q); s = 0.0
+    for t in range(n):
+        F = P[0, 0]; s += math.log(F); K = P[:, 0] / F; N = T @ (P - np.outer(K, P[0])) @ T.T + Q
+        if np.abs(N - P).max() < 1e-15: s += (n - t - 1) * math.log(N[0, 0]); break
+        P = N
+    return s
+def _ra_summ(M, nargout=0): _ptab(M.x['e']['tab'], '    Regression with ARMA(%d,%d) Error Model (Gaussian Distribution):' % (M.x['n'][0], M.x['n'][2]))
+def _ra_infer(M, y=None, *a, nargout=1): e = M.x['e']; p, d, q = M.x['n']; u = e['y'] - e['D'] @ e['bb']; L, r = _arma_loglik(np.diff(u, d), 0.0, e['ph'], e['th'], e['s2']); return _ret((_colv(np.r_[np.zeros(d), r]), _colv(u), _r(np.full((u.size, 1), e['s2'])), float(L)), nargout)
+def _ra_forecast(M, h, *a, nargout=1):
+    a = list(a)
+    if a and type(a[0]) not in (str, MStr): a.pop(0)
+    o = _o2(a); e = M.x['e']; p, d, q = M.x['n']; h = int(_f(h)); u = e['y'] - e['D'] @ e['bb']; w = np.diff(u, d); r = _arma_loglik(w, 0.0, e['ph'], e['th'], e['s2'])[1]; w, r = list(w), list(r)
+    for _ in range(h): w.append(sum(c * w[-i - 1] for i, c in enumerate(e['ph'])) + sum(c * r[-i - 1] for i, c in enumerate(e['th']))); r.append(0.0)
+    f = np.array(w[-h:]); lv = [np.diff(u, i)[-1] for i in range(d)]
+    for i in range(d - 1, -1, -1): f = lv[i] + np.cumsum(f)
+    ar = np.r_[1, -np.asarray(e['ph'])]
+    for _ in range(d): ar = np.convolve(ar, [1, -1])
+    ps = np.r_[1.0, np.zeros(h - 1)]; th = np.r_[1, e['th']]
+    for j in range(1, h): ps[j] = (th[j] if j < th.size else 0) - sum(ar[i] * ps[j - i] for i in range(1, min(j, ar.size - 1) + 1))
+    y = f + e['c'] + (_mm(o['xf'])[:h] @ e['b'] if 'xf' in o else 0); return _ret((_colv(y), _colv(e['s2'] * np.cumsum(ps ** 2)), _colv(f)), nargout)
+_RA_M = {'estimate': _ra_estimate, 'summarize': _ra_summ, 'infer': _ra_infer, 'forecast': _ra_forecast}
+
+# ---------------------------------------------------------------- Markov-switching autoregressions
+def _ms_sub(M):
+    """(k, p, c, [A1..Ap], S) of a submodel; None when parameters are unknown"""
+    h = M.h
+    if h['model'] == 'arima':
+        p = h['p']
+        if h.get('est'): return 1, p, np.array([float(h['c'])]), [np.array([[float(v)]]) for v in h['phi']], np.array([[float(h['s2'])]])
+        return 1, p, None, None, None
+    k, p, C = h['k'], h['p'], _mm(M.f['Constant']).ravel(); S = _mm(M.f['Covariance']); Ar = [_mm(q) for q in M.f['AR'].a.ravel()] if p else []
+    return k, p, (None if np.isnan(C).any() else C), Ar, (None if np.isnan(S).any() else S)
+@bi('msVAR')
+def _b_msvar(mc, subs, *a, nargout=1):
+    L = [subs] if type(subs) is MStruct else list(subs.a.ravel(order='F')); s = [_ms_sub(m) for m in L]; P = _mm(mc.f['P'])
+    if len(P) != len(s): raise MError('The number of submodels must equal the number of states of the switching mechanism.')
+    return _ms_obj(P, s[0][0], max(q[1] for q in s), [None if q[2] is None or q[4] is None else q[2:] for q in s], [q[1] for q in s])
+def _ms_obj(P, k, p, th, ps, L=None):
+    return MNew('msVAR', {'NumStates': float(len(P)), 'NumSeries': float(k), 'StateNames': MStr(np.array([[str(i + 1) for i in range(len(P))]], dtype=object)), 'Switch': _b_dtmc_q(P), 'Submodels': MCell(np.array([MNew('varm', {'Constant': _colv(t[0]), 'AR': MCell(np.array([[_r(q) for q in t[1]]] if t[1] else [], dtype=object).reshape(1, -1)), 'Covariance': _r(t[2])}) if t else _E() for t in th] + [None], dtype=object)[:-1].reshape(-1, 1))}, _MS_M, x={'P': P, 'k': k, 'p': p, 'th': th, 'ps': ps, 'L': L})
+def _b_dtmc_q(P): return MStruct({'P': _r(P), 'StateNames': _ccol([str(i + 1) for i in range(len(P))], True), 'NumStates': float(len(P))}, {'model': 'dtmc'})
+_dtmc_st0 = _BI['dtmc']
+@bi('dtmc')
+def _b_dtmc_nan(P, *a, nargout=1): return _b_dtmc_q(_mm(P)) if np.isnan(_mm(P)).any() else _dtmc_st0(P, *a, nargout=nargout)
+for _j in ('_vcat', '_hcat'):
+    def _mk_tsm(f0):
+        def f(items):
+            items = list(items); return _ccol(items) if len(items) > 1 and all(_is_tsm(q) for q in items) else f0(items)
+        return f
+    globals()[_j] = _mk_tsm(globals()[_j])
+def _ms_dens(S, Y):
+    p = S['p']; T = len(Y) - p; Z = [np.column_stack([np.ones(T)] + [Y[p - i - 1:len(Y) - i - 1] for i in range(q)]) for q in S['ps']]; y = Y[p:]; O = np.empty((T, len(S['P'])))
+    for j, (c, A, V) in enumerate(S['th']):
+        E = y - Z[j] @ np.vstack([c.reshape(1, -1)] + [q.T for q in A[:S['ps'][j]]]); C = np.linalg.cholesky(V); z = np.linalg.solve(C, E.T); O[:, j] = -.5 * (Y.shape[1] * math.log(2 * math.pi) + (z ** 2).sum(0)) - np.log(np.diag(C)).sum()
+    return O, Z, y
+def _ergodic(P): n = len(P); return np.linalg.lstsq(np.vstack([P.T - np.eye(n), np.ones(n)]), np.r_[np.zeros(n), 1], rcond=None)[0]
+def _ms_filter(S, Y, s0=None):
+    O, Z, y = _ms_dens(S, Y); T, n = O.shape; P = S['P']; F, Q = np.empty((T, n)), np.empty((T, n)); xi = s0 if s0 is not None else _ergodic(P); L = 0.0
+    for t in range(T): Q[t] = xi @ P if t else xi; m = O[t].max(); w = Q[t] * np.exp(O[t] - m); s = w.sum(); L += m + math.log(s); F[t] = xi = w / s
+    G = F.copy(); J = np.zeros((n, n))
+    for t in range(T - 2, -1, -1): R = np.where(Q[t + 1] > 0, G[t + 1] / np.where(Q[t + 1] > 0, Q[t + 1], 1), 0); K = F[t][:, None] * P * R; J += K; G[t] = K.sum(1)
+    return L, F, G, J, Z, y
+def _ms_estimate(S, M0, Y, *a, nargout=1):
+    Y = _mm(Y); Y = Y.T if len(Y) == 1 else Y; o = _o2(a); X = dict(M0.x); ps = S.x['ps']; X['ps'] = ps; X['p'] = max(ps); L0 = -np.inf; it = int(_f(o.get('maxiterations', 1000.0))); tol = _f(o.get('tolerance', 1e-6)); LL = []; k = Y.shape[1]
+    if any(t is None for t in X['th']) or np.isnan(X['P']).any(): raise MError('The initial model Mdl0 must be fully specified: a transition matrix and submodels with all parameter values.')
+    s0 = None
+    for _ in range(it):
+        L, F, G, J, Z, y = _ms_filter(X, Y, s0); LL.append(L)
+        if L - L0 < tol * 1e-2 and L0 > -np.inf: break
+        L0 = L; th = []
+        for j in range(len(X['P'])):
+            w = G[:, j]; Zw = Z[j] * w[:, None]; B = np.linalg.lstsq(Zw.T @ Z[j], Zw.T @ y, rcond=None)[0]; E = y - Z[j] @ B; V = (E.T * w) @ E / w.sum(); th.append((B[0], [B[1 + i * k:1 + (i + 1) * k].T for i in range(ps[j])], V + 1e-10 * np.eye(k) * np.trace(V)))
+        X = dict(X, P=J / J.sum(1, keepdims=True), th=th); s0 = G[0]
+    M = _ms_obj(X['P'], k, X['p'], X['th'], ps, L); return _ret((M, _r(G), float(L), None), nargout)
+def _ms_y(Y): Y = _mm(Y); return Y.T if len(Y) == 1 else Y
+def _ms_sim(S, T, *a, nargout=1):
+    X = S.x; T, n, p, k = int(_f(T)), len(X['P']), X['p'], X['k']; U = _R.rs.random_sample(T + 100); E = _R.nrm((T + 100, k)); s = int(np.searchsorted(np.cumsum(_ergodic(X['P'])), U[0]).clip(0, n - 1)); Y = np.zeros((T + 100 + p, k)); q = []
+    for t in range(T + 100):
+        if t: s = int(np.searchsorted(np.cumsum(X['P'][s]), U[t]).clip(0, n - 1))
+        c, A, V = X['th'][s]; Y[t + p] = c + sum((A[i] @ Y[t + p - i - 1] for i in range(len(A))), np.zeros(k)) + np.linalg.cholesky(V) @ E[t]; q.append(s + 1.0)
+    return _ret((_r(Y[-T:]), _E(), _colv(q[-T:])), nargout)
+def _ms_summ(S, nargout=0):
+    X = S.x; n = len(X['P']); _EMIT[0]('out', '\nDescription\n%d-Dimensional msVAR Model with %d Submodels\n\nSwitch\nEstimated Transition Matrix:\n%s\n%s\nSubmodels\n' % (X['k'], n, _body(_r(X['P'])), 'LogLikelihood  %.4f\n' % X['L'] if X['L'] is not None else ''))
+    r, v = [], []
+    for j, (c, A, V) in enumerate(X['th']):
+        for i, q in enumerate(c): r.append('State %d Constant(%d)' % (j + 1, i + 1)); v.append(q)
+        for l, M in enumerate(A):
+            for i in np.ndindex(*M.shape): r.append('State %d AR{%d}(%d,%d)' % (j + 1, l + 1, i[0] + 1, i[1] + 1)); v.append(M[i])
+        r.append('State %d Variance' % (j + 1) if X['k'] == 1 else 'State %d det(Cov)' % (j + 1)); v.append(np.linalg.det(V))
+    _EMIT[0]('out', _tb_disp_body(MTable([_colv(v)], ['Estimate'], r)) + '\n')
+def _ms_forecast(S, Y, h, *a, nargout=1):
+    X = S.x; Y = _ms_y(Y); h = int(_f(h)); _, F, *_r0 = _ms_filter(X, Y); xi = F[-1]; H = [Y[-i - 1] for i in range(max(X['p'], 1))]; O = []
+    for _ in range(h): xi = xi @ X['P']; f = sum(w * (c + sum((A[i] @ H[i] for i in range(len(A))), np.zeros(X['k']))) for w, (c, A, V) in zip(xi, X['th'])); O.append(f); H = [f] + H[:-1]
+    return _r(np.array(O))
+_MS_M = {'estimate': _ms_estimate, 'smooth': lambda S, Y, *a, nargout=1: (lambda r: _ret((_r(r[2]), float(r[0])), nargout))(_ms_filter(S.x, _ms_y(Y))), 'filter': lambda S, Y, *a, nargout=1: (lambda r: _ret((_r(r[1]), float(r[0])), nargout))(_ms_filter(S.x, _ms_y(Y))), 'simulate': _ms_sim, 'summarize': _ms_summ, 'forecast': _ms_forecast}
+
+# ---------------------------------------------------------------- Bayesian linear regression
+@bi('bayeslm')
+def _b_bayeslm(p, *a, nargout=1):
+    o = _o2(a); p = int(_f(p)); mt = _s(o.get('modeltype', 'diffuse')).lower(); ic = _yes(o, 'intercept'); k = p + ic; nm = (['Intercept'] if ic else []) + (_cellstrs_any(o['varnames'])[:p] if 'varnames' in o else ['Beta(%d)' % (i + 1) for i in range(p)])
+    if mt not in ('diffuse', 'conjugate', 'semiconjugate'): raise MError("bayeslm: model type '%s' is not supported in this simulator (use diffuse, conjugate or semiconjugate)." % mt)
+    f = {'NumPredictors': float(p), 'Intercept': ic, 'VarNames': _ccol(nm)}
+    if mt != 'diffuse': V = _mm(o['v']) if 'v' in o else 1e5 * np.eye(k) if mt == 'conjugate' else 1e4 * np.eye(k); f.update(Mu=_colv(_flat(o['mu'])) if 'mu' in o else np.zeros((k, 1)), V=_r(V), A=_f(o.get('a', 3.0)), B=_f(o.get('b', 1.0)))
+    return MNew(mt + 'blm', f, _BL_M, x={'mt': mt, 'nm': nm})
+def _bl_estimate(S, X, y, *a, nargout=1):
+    o = _o2(a); D = _mm(X); D = D.T if len(D) == 1 and _numel(y) > 1 else D; D = np.column_stack([np.ones(len(D)), D]) if S.f['Intercept'] else D; y = _flat(y).astype(float); ok = ~(np.isnan(y) | np.isnan(D).any(1)); D, y = D[ok], y[ok]; n, k = D.shape; XX = D.T @ D; mt = S.x['mt']; b, e, _ = _ols(D, y); sse = e @ e; dr = None; ml = None
+    from scipy.special import gammaln
+    if mt == 'diffuse': m, V, A, B = b, np.linalg.inv(XX), (n - k) / 2, 2 / sse
+    elif mt == 'conjugate':
+        m0 = _flat(S.f['Mu']).astype(float); V0 = np.linalg.inv(_mm(S.f['V'])); a0, b0 = _f(S.f['A']), _f(S.f['B']); V = np.linalg.inv(V0 + XX); m = V @ (V0 @ m0 + XX @ b); A = a0 + n / 2; B = 1 / (1 / b0 + .5 * (y @ y + m0 @ V0 @ m0 - m @ np.linalg.solve(V, m)))
+        ml = -.5 * n * math.log(2 * math.pi) + .5 * (np.linalg.slogdet(V)[1] + np.linalg.slogdet(V0)[1]) + gammaln(A) - gammaln(a0) - a0 * math.log(b0) + A * math.log(B)
+    else:
+        m0 = _flat(S.f['Mu']).astype(float); V0 = np.linalg.inv(_mm(S.f['V'])); a0, b0 = _f(S.f['A']), _f(S.f['B']); N, bi_ = int(_f(o.get('numdraws', 10000.0))), int(_f(o.get('burnin', 1000.0))); s2 = sse / (n - k); dr = np.empty((N, k + 1)); Xy = D.T @ y; yy = y @ y; g = _R.rs.standard_gamma(a0 + n / 2, N + bi_); z = _R.nrm((N + bi_, k))
+        for t in range(N + bi_):
+            H = V0 + XX / s2; L = np.linalg.cholesky(H); mu = np.linalg.solve(H, V0 @ m0 + Xy / s2); be = mu + np.linalg.solve(L.T, z[t]); s2 = (1 / b0 + .5 * (yy - 2 * be @ Xy + be @ XX @ be)) / g[t]
+            if t >= bi_: dr[t - bi_, :k] = be; dr[t - bi_, k] = s2
+    if dr is None:
+        nu = 2 * A; sc = np.sqrt(np.diag(V) / (A * B)); t = _st().t; mean = np.r_[m, 1 / (B * (A - 1)) if A > 1 else np.nan]; sd = np.r_[sc * math.sqrt(nu / (nu - 2)), 1 / (B * (A - 1) * math.sqrt(A - 2)) if A > 2 else np.nan]; q = t.ppf(.975, nu); ig = _st().invgamma(A, scale=1 / B); ci = np.column_stack([np.r_[m - q * sc, ig.ppf(.025)], np.r_[m + q * sc, ig.ppf(.975)]]); pos = np.r_[t.cdf(m / sc, nu), 1.0]; dist = ['t (%.2f, %.2f^2, %6.4g)' % (u, v, nu) for u, v in zip(m, sc)] + ['IG(%.2f, %8.2g)' % (A, B)]; Cv = V / (B * (A - 1))
+        P = MNew('conjugateblm', {'NumPredictors': S.f['NumPredictors'], 'Intercept': S.f['Intercept'], 'VarNames': S.f['VarNames'], 'Mu': _colv(m), 'V': _r(V), 'A': float(A), 'B': float(B)}, _BL_M, x={'mt': 'conjugate', 'nm': S.x['nm']})
+    else:
+        mean, sd = dr.mean(0), dr.std(0, ddof=1); ci = np.quantile(dr, [.025, .975], axis=0).T; pos = (dr > 0).mean(0); dist = ['Empirical'] * (k + 1); Cv = np.cov(dr[:, :k].T).reshape(k, k); P = MNew('empiricalblm', {'NumPredictors': S.f['NumPredictors'], 'Intercept': S.f['Intercept'], 'VarNames': S.f['VarNames'], 'NumDraws': float(len(dr)), 'BetaDraws': _r(dr[:, :k].T), 'Sigma2Draws': _r(dr[:, k:].T)}, _BL_M, x={'mt': 'emp', 'nm': S.x['nm'], 'dr': dr})
+    C = np.zeros((k + 1, k + 1)); C[:k, :k] = Cv; C[k, k] = sd[-1] ** 2; T = MTable([_colv(mean), _colv(sd), ci, _colv(pos), MStr(np.array(dist, dtype=object).reshape(-1, 1)), C], ['Mean', 'Std', 'CI95', 'Positive', 'Distribution', 'Covariances'], S.x['nm'] + ['Sigma2'])
+    if _yes(o, 'display'): _EMIT[0]('out', 'Method: %s\nNumber of observations: %d\nNumber of predictors:   %d\n%s \n' % ('Analytic posterior distributions' if dr is None else 'Gibbs sampling with %d draws' % len(dr), n, k, 'Log marginal likelihood: %.6g\n' % ml if ml is not None else '')); _ptab(MTable(T.cols[:4] + [MCell(np.array(dist, dtype=object).reshape(-1, 1))], T.names[:5], T.rownames))
+    return _ret((P, T, None if ml is None else float(ml)), nargout)
+def _bl_draw(S, N):
+    if S.x['mt'] == 'emp': d = S.x['dr'][_R.rs.randint(0, len(S.x['dr']), N)]; return d[:, :-1], d[:, -1]
+    if S.x['mt'] == 'diffuse': raise MError('simulate: the diffuse prior is improper.')
+    A, B, m, V = _f(S.f['A']), _f(S.f['B']), _flat(S.f['Mu']), _mm(S.f['V']); s2 = 1 / (B * _R.rs.standard_gamma(A, N)); L = np.linalg.cholesky(V); z = _R.nrm((N, len(m))) @ L.T; return m + z * (np.sqrt(s2)[:, None] if S.x['mt'] == 'conjugate' else 1), s2
+def _bl_sim(S, *a, nargout=1): o = _o2(a); b, s = _bl_draw(S, int(_f(o.get('numdraws', 1.0)))); return _ret((_r(b.T), _r(s.reshape(1, -1))), nargout)
+def _bl_fc(S, X, *a, nargout=1):
+    D = _mm(X); D = np.column_stack([np.ones(len(D)), D]) if S.f['Intercept'] else D
+    if S.x['mt'] == 'emp': b, s = S.x['dr'][:, :-1], S.x['dr'][:, -1]; return _ret((_colv(D @ b.mean(0)), _r(D @ np.cov(b.T).reshape(D.shape[1], -1) @ D.T + s.mean() * np.eye(len(D)))), nargout)
+    A, B = _f(S.f['A']), _f(S.f['B']); return _ret((_colv(D @ _flat(S.f['Mu'])), _r((np.eye(len(D)) + D @ _mm(S.f['V']) @ D.T) / (B * (A - 1)))), nargout)
+_BL_M = {'estimate': _bl_estimate, 'simulate': _bl_sim, 'forecast': _bl_fc}
+
+# ---------------------------------------------------------------- linear mixed-effects models
+@bi('fitlme')
+def _b_fitlme(T, formula, *a, nargout=1):
+    from scipy.linalg import block_diag
+    o = _o2(a); f = _s(formula).replace(' ', ''); re_ = re.findall(r'\(([^()|]+)\|([^()]+)\)', f); fx = re.sub(r'\+?\([^()|]+\|[^()]+\)', '', f); fx = fx + '1' if fx.endswith('~') else fx.replace('~+', '~')
+    if not re_: raise MError('The formula must contain at least one random-effects term, such as (1|group).')
+    txt = lambda c: [str(v) for v in (_cat_text(c)[:, 0] if type(c) in (MCat, MCell, MStr) else c[:, 0])]; T0 = MTable([_c_cellstr(c) if type(c) is MCat else (MCell(c.a) if type(c) is MStr else c) for c in T.cols], T.names); y, D, names, *_ = _tb_model_from_table(T0, [fx], 'lm'); reml = _s(o.get('fitmethod', 'ML')).upper() == 'REML'; n, p = D.shape; G = []
+    for ex, g in re_:
+        ps = ex.split('+'); ic = not any(q in ('0', '-1') for q in ps) and '-1' not in ex; vs = [q for q in ps if q not in ('0', '1', '-1')]; Z = np.column_stack(([np.ones(n)] if ic else []) + [T.cols[T.names.index(v)][:, 0] for v in vs]); lab = [':'.join(q) for q in zip(*[txt(T.cols[T.names.index(v)]) for v in g.split(':')])]; lv = sorted(set(lab), key=lambda q: (0, float(q), '') if re.fullmatch(r'-?[\d.]+', q) else (1, 0, q)); pos = {q: i for i, q in enumerate(lv)}; q = Z.shape[1]; W = np.zeros((n, q * len(lv)))
+        for i, l in enumerate(lab): W[i, pos[l] * q:(pos[l] + 1) * q] = Z[i]
+        G.append({'Z': W, 'q': q, 'm': len(lv), 'lv': lv, 'g': g, 'nm': (['(Intercept)'] if ic else []) + vs})
+    ZZ = np.column_stack([g['Z'] for g in G]); ZtZ, ZtX, Zty = ZZ.T @ ZZ, ZZ.T @ D, ZZ.T @ y; XtX, Xty, yy = D.T @ D, D.T @ y, y @ y; diag = _s(o.get('covariancepattern', 'FullCholesky')).lower() == 'diagonal'
+    def lam(t):
+        k, B = 0, []
+        for g in G:
+            q = g['q']; L = np.zeros((q, q)); ix = np.diag_indices(q) if diag else np.tril_indices(q); r = len(ix[0]); L[ix] = t[k:k + r]; k += r; B.append(np.kron(np.eye(g['m']), L))
+        return block_diag(*B)
+    def solve(t):
+        L = lam(t); C = np.linalg.cholesky(L.T @ ZtZ @ L + np.eye(len(L))); cu = np.linalg.solve(C, L.T @ Zty); RX = np.linalg.solve(C, L.T @ ZtX); M = XtX - RX.T @ RX; b = np.linalg.solve(M, Xty - RX.T @ cu); r2 = yy - cu @ cu - b @ (Xty - RX.T @ cu); u = np.linalg.solve(C.T, cu - RX @ b); return L, C, M, b, u, r2
+    def dev(t):
+        try: L, C, M, b, u, r2 = solve(t)
+        except np.linalg.LinAlgError: return 1e12
+        ld = 2 * np.log(np.diag(C)).sum(); d = n - p if reml else n; return ld + (np.linalg.slogdet(M)[1] if reml else 0) + d * (1 + math.log(2 * math.pi * r2 / d))
+    t0 = np.concatenate([np.ones(g['q']) if diag else np.eye(g['q'])[np.tril_indices(g['q'])] for g in G]); t, v = _fminr(dev, t0); L, C, M, b, u, r2 = solve(t); s2 = r2 / (n - p if reml else n); V = s2 * np.linalg.inv(M); se = np.sqrt(np.diag(V)); df = n - p; ts = b / se; pv = 2 * _st().t.sf(np.abs(ts), df); q = _st().t.ppf(.975, df); R = L @ u; k = 0; psi = []
+    for g in G: m = g['q']; Lg = L[k:k + m, k:k + m]; psi.append(s2 * Lg @ Lg.T); g['u'] = R[k:k + m * g['m']].reshape(-1, m); k += m * g['m']
+    nt = p + t.size + 1; ll = -v / 2; neff = n - p if reml else n; co = MTable([_ccol(names)] + [_colv(z) for z in (b, se, ts, np.full(p, float(df)), pv, b - q * se, b + q * se)], ['Name', 'Estimate', 'SE', 'tStat', 'DF', 'pValue', 'Lower', 'Upper']); crit = MTable([np.array([[z]]) for z in (-2 * ll + 2 * nt, -2 * ll + nt * math.log(neff), ll, -2 * ll)], ['AIC', 'BIC', 'LogLikelihood', 'Deviance'])
+    x = dict(b=b, V=V, G=G, psi=psi, s2=s2, D=D, ZZ=ZZ, R=R, y=y, names=names, fx=fx, T=T0, nt=nt, ll=ll, re=re_); return MNew('LinearMixedModel', {'Coefficients': co, 'NumObservations': float(n), 'NumCoefficients': float(p), 'DFE': float(df), 'MSE': float(s2), 'LogLikelihood': ll, 'ModelCriterion': crit, 'FitMethod': 'REML' if reml else 'ML', 'Formula': f, 'CoefficientCovariance': _r(V), 'CoefficientNames': _ccol(names, True)}, _LME_M, _lme_show, x=x)
+def _lme_cov(S):
+    r = []
+    for g, P in zip(S.x['G'], S.x['psi']):
+        for i in range(g['q']):
+            for j in range(i + 1): sd = np.sqrt(np.diag(P)); r.append((g['g'], g['nm'][i], g['nm'][j], 'std' if i == j else 'corr', sd[i] if i == j else P[i, j] / (sd[i] * sd[j]) if sd[i] * sd[j] else np.nan))
+    return r
+def _lme_show(S):
+    f = S.f; s = '\nLinear mixed-effects model fit by %s\n\nModel information:\n    Number of observations            %4d\n    Fixed effects coefficients        %4d\n    Random effects coefficients       %4d\n    Covariance parameters             %4d\n\nFormula:\n    %s\n\nModel fit statistics:\n%s\nFixed effects coefficients (95%% CIs):\n%s\nRandom effects covariance parameters:\n' % (f['FitMethod'], f['NumObservations'], f['NumCoefficients'], S.x['ZZ'].shape[1], S.x['nt'] - len(S.x['b']), f['Formula'], _tb_disp_body(f['ModelCriterion']), _tb_disp_body(f['Coefficients']))
+    r = _lme_cov(S); return s + _tb_disp_body(MTable([_ccol([q[i] for q in r]) for i in range(4)] + [_colv([q[4] for q in r])], ['Group', 'Name1', 'Name2', 'Type', 'Estimate'])) + '\nGroup: Error\n    Res Std    %s\n\n' % _g(math.sqrt(S.x['s2']), 5)
+def _lme_re(S, *a, nargout=1):
+    r = []; [r.append((g['g'], l, nm, g['u'][i, j])) for g in S.x['G'] for i, l in enumerate(g['lv']) for j, nm in enumerate(g['nm'])]; return _ret((_colv([q[3] for q in r]), MTable([_ccol([q[i] for q in r]) for i in range(3)], ['Group', 'Level', 'Name'])), nargout)
+def _lme_cp(S, nargout=1): return _ret((_ccol([_r(P) for P in S.x['psi']]), float(S.x['s2'])), nargout)
+def _lme_compare(S, B, nargout=1):
+    st = 2 * (B.x['ll'] - S.x['ll']); d = B.x['nt'] - S.x['nt']; g = lambda q: [float(q.x['nt']), q.f['ModelCriterion'].cols[0][0, 0], q.f['ModelCriterion'].cols[1][0, 0], q.x['ll']]; M = np.array([g(S) + [np.nan] * 3, g(B) + [st, float(d), _st().chi2.sf(st, d)]]); return MTable([_ccol(['Model1', 'Model2'])] + [M[:, [j]] for j in range(7)], ['Model', 'DF', 'AIC', 'BIC', 'LogLik', 'LRStat', 'deltaDF', 'pValue'])
+_LME_M = {'fixedEffects': lambda S, nargout=1: _ret((_colv(S.x['b']), MTable([_ccol(S.x['names'])], ['Name']), S.f['Coefficients']), nargout), 'randomEffects': _lme_re, 'covarianceParameters': _lme_cp, 'compare': _lme_compare,
+          'fitted': lambda S, *a, nargout=1: _colv(S.x['D'] @ S.x['b'] + (S.x['ZZ'] @ S.x['R'] if _yes(_o2(a), 'conditional') else 0)), 'residuals': lambda S, *a, nargout=1: _colv(S.x['y'] - S.x['D'] @ S.x['b'] - (S.x['ZZ'] @ S.x['R'] if _yes(_o2(a), 'conditional') else 0)),
+          'predict': lambda S, *a, nargout=1: _colv(S.x['D'] @ S.x['b'] + S.x['ZZ'] @ S.x['R']) if not a or type(a[0]) is str else _bad('predict: new data are not supported for mixed models in this simulator.')}
+def _bad(m): raise MError(m)
+
+# ---------------------------------------------------------------- maximum likelihood, robust regression, legacy fits
+@bi('mle')
+def _b_mle(d, *a, nargout=1):
+    o = _o2(a); x = _flat(d).astype(float); x = x[~np.isnan(x)]; al = _f(o.get('alpha', .05)); fn = None
+    for k, g in (('pdf', lambda f: lambda t: -np.log(np.maximum(_flat(_callf(f, _colv(x), *[float(v) for v in t])), 1e-300)).sum()), ('logpdf', lambda f: lambda t: -_flat(_callf(f, _colv(x), *[float(v) for v in t])).sum()), ('nloglf', lambda f: lambda t: _f(_callf(f, _r(t.reshape(1, -1)), _colv(x), _r(np.zeros((x.size, 1), bool)), _colv(np.ones(x.size)))))):
+        if k in o and type(o[k]) is MFunc: fn = g(o[k])
+    if fn is None:
+        nm = _s(o.get('distribution', 'normal')); S = _b_fitdist(_colv(x), nm); th = np.array([_f(v) for k, v in S.f.items() if k != 'DistributionName'], float)
+        if nm.lower().startswith('norm'): th[1] *= math.sqrt((x.size - 1) / x.size)
+        fn = lambda t: -np.log(np.maximum(_flat(_BI['pdf'](nm, _colv(x), *[float(v) for v in t])), 1e-300)).sum()
+    else:
+        L, U = [(_vecx(o[k]) if k in o else None) for k in ('lowerbound', 'upperbound')]; f0 = fn; fn = lambda t: np.inf if (L is not None and (t < L).any()) or (U is not None and (t > U).any()) else f0(t); th, _ = _fminr(fn, _flat(o['start']).astype(float))
+    if nargout < 2: return _r(th.reshape(1, -1))
+    se = np.sqrt(np.maximum(np.diag(_pinvh(_nhess(fn, th))), 0)); z = _st().norm.ppf(1 - al / 2); return _r(th.reshape(1, -1)), _r(np.vstack([th - z * se, th + z * se]))
+@bi('normfit')
+def _b_normfit(x, alpha=.05, nargout=1):
+    x = _flat(x).astype(float); n = x.size; m, s = x.mean(), x.std(ddof=1); al = _f(alpha); q = _st().t.ppf(1 - al / 2, n - 1) * s / math.sqrt(n); c = _st().chi2.ppf([1 - al / 2, al / 2], n - 1); return _ret((float(m), float(s), _colv([m - q, m + q]), _colv(s * np.sqrt((n - 1) / c))), nargout)
+@bi('robustfit')
+def _b_robustfit(X, y, wfun='bisquare', tune=None, const='on', nargout=1):
+    D, y = _mm(X), _flat(y).astype(float); D = D.T if len(D) == 1 else D; D = np.column_stack([np.ones(len(D)), D]) if _s(const) == 'on' else D; w0 = _s(wfun) if _numel(wfun) else 'bisquare'
+    W = {'bisquare': (4.685, lambda r: (np.abs(r) < 1) * (1 - r ** 2) ** 2), 'huber': (1.345, lambda r: 1 / np.maximum(1, np.abs(r))), 'cauchy': (2.385, lambda r: 1 / (1 + r ** 2)), 'andrews': (1.339, lambda r: (np.abs(r) < np.pi) * np.sinc(r / np.pi)), 'fair': (1.4, lambda r: 1 / (1 + np.abs(r))), 'logistic': (1.205, lambda r: np.where(r == 0, 1, np.tanh(r) / np.where(r == 0, 1, r))), 'welsch': (2.985, lambda r: np.exp(-r ** 2)), 'talwar': (2.795, lambda r: (np.abs(r) < 1) * 1.0), 'ols': (1.0, lambda r: np.ones_like(r))}
+    c, wf = W[w0]; c = _f(tune) if tune is not None and _numel(tune) else c; n, k = D.shape; Q, R = np.linalg.qr(D); h = np.minimum(.9999, (Q ** 2).sum(1)); af = 1 / np.sqrt(1 - h); b = np.linalg.solve(R, Q.T @ y); tiny = 1e-6 * (y.std(ddof=1) or 1); mad = lambda r: np.median(np.sort(np.abs(r))[max(k, 1) - 1:]) / .6745
+    for _ in range(100): r = (y - D @ b) * af; s = mad(r); w = wf(r / (max(s, tiny) * c)); sw = np.sqrt(w); b0, b = b, np.linalg.lstsq(D * sw[:, None], y * sw, rcond=None)[0]; 
+    r = (y - D @ b); ra = r * af; s = mad(ra); u = ra / (max(s, tiny) * c); e = 1e-4; ols = math.sqrt(((y - D @ np.linalg.lstsq(D, y, rcond=None)[0]) ** 2).sum() / (n - k)); ps = lambda q: q * wf(q); d = (ps(u + e) - ps(u - e)) / (2 * e); m1 = d.mean(); m2 = ((1 - h) * ps(u) ** 2).sum() / (n - k); K = 1 + k / n * (1 - m1) / m1; rs = K * math.sqrt(m2) * s * c / m1; ss = max(rs, math.sqrt((ols ** 2 * k ** 2 + rs ** 2 * n) / (k ** 2 + n))); Ri = np.linalg.inv(R); V = Ri @ Ri.T * ss ** 2; se = np.sqrt(np.diag(V)); t = b / se
+    return _ret((_colv(b), MStruct({'ols_s': ols, 'robust_s': float(rs), 'mad_s': float(s), 's': float(ss), 'resid': _colv(r), 'rstud': _colv(ra / ss), 'se': _colv(se), 'covb': _r(V), 't': _colv(t), 'p': _colv(2 * _st().t.sf(np.abs(t), n - k)), 'w': _colv(w), 'dfe': float(n - k), 'h': _colv(h)})), nargout)
+for _n0, _f1 in (('nanmean', np.nanmean), ('nanmedian', np.nanmedian), ('nansum', np.nansum), ('nanmax', np.nanmax), ('nanmin', np.nanmin), ('nanstd', lambda x, axis: np.nanstd(x, axis=axis, ddof=1)), ('nanvar', lambda x, axis: np.nanvar(x, axis=axis, ddof=1))):
+    if _n0 not in _BI: _BI[_n0] = (lambda g, nm: lambda x, *a, nargout=1: (lambda A: _r(np.atleast_1d(g(A, axis=(int(_f(a[-1])) - 1 if a and nm not in ('nanmax', 'nanmin', 'nanstd', 'nanvar') else 0 if len(A) > 1 else 1))).reshape((1, -1) if not (a and nm not in ('nanmax', 'nanmin', 'nanstd', 'nanvar') and int(_f(a[-1])) == 2) else (-1, 1))))(_mm(x)))(_f1, _n0)
+@bi('stepwiselm')
+def _b_stepwiselm(X, *a, nargout=1):
+    from itertools import combinations
+    a = list(a)
+    if type(X) is not MTable: y = a.pop(0); D = _mm(X); X = MTable([D[:, [j]] for j in range(D.shape[1])] + [_colv(_flat(y))], ['x%d' % (j + 1) for j in range(D.shape[1])] + ['y'])
+    st = _s(a.pop(0)) if len(a) % 2 else 'constant'; o = _o2(a); up = _s(o.get('upper', 'interactions')).lower(); pe, pr = _f(o.get('penter', .05)), _f(o.get('premove', .1)); resp = _s(o['responsevar']) if 'responsevar' in o else X.names[-1]; vs = [n for n in X.names if n != resp]
+    if '~' in st: resp, S, _ = _parse_formula(st, X); S = list(S)
+    else: S = [] if st == 'constant' else [(v,) for v in vs] + ([tuple(c) for c in combinations(vs, 2)] if st == 'interactions' else [])
+    U = [(v,) for v in vs] + ([tuple(c) for c in combinations(vs, 2)] if up in ('interactions', 'quadratic') else []) + ([(v, v) for v in vs] if up in ('quadratic', 'purequadratic') else []) if '~' not in up else list(_parse_formula(_s(o['upper']), X)[1]); y = X.cols[X.names.index(resp)].ravel().astype(float); vb = _f(o.get('verbose', 1.0)); n = y.size; fm = lambda t: '*'.join(t) if len(set(t)) == len(t) else t[0] + '^2'
+    def fit(S): D = _tb_design(X, S, True)[0]; e = y - D @ np.linalg.lstsq(D, y, rcond=None)[0]; return e @ e, n - np.linalg.matrix_rank(D)
+    def pv(s0, d0, s1, d1): F = ((s0 - s1) / (d0 - d1)) / (s1 / d1) if d0 > d1 else 0; return float(_st().f.sf(F, d0 - d1, d1)) if d0 > d1 else 1.0, F
+    sub = lambda a, b: a != b and all(q in b for q in a) and len(a) < len(b)
+    for k in range(1, 200):
+        s0, d0 = fit(S); C = [t for t in U if t not in S and all((q,) in S for q in t if len(t) > 1)]; B = [(pv(s0, d0, *fit(S + [t])), t) for t in C]; B = min(B, key=lambda q: q[0][0]) if B else None
+        if B and B[0][0] < pe: S.append(B[1]); w = 'Adding'
+        else:
+            R = [(pv(*fit([q for q in S if q != t]), s0, d0), t) for t in S if not any(sub(t, q) for q in S)]; B = max(R, key=lambda q: q[0][0]) if R else None
+            if not B or B[0][0] <= pr: break
+            S.remove(B[1]); w = 'Removing'
+        if vb > 0: _EMIT[0]('out', '%d. %s %s, FStat = %s, pValue = %s\n' % (k, w, fm(B[1]), _g(B[0][1], 5), _g(B[0][0], 6)))
+    S = sorted(S, key=lambda t: (len(t), [vs.index(q) for q in t])); return _tb_fitlm(X, '%s ~ 1%s' % (resp, ''.join(' + ' + (':'.join(t) if len(set(t)) == len(t) else t[0] + '^2') for t in S)))
+
+# ---------------------------------------------------------------- finance
+def _bs(S, K, r, T, v, q=0.0):
+    S, K, r, T, v, q = np.broadcast_arrays(*[_mm(z) for z in (S, K, r, T, v, q)]); s = v * np.sqrt(T); d1 = (np.log(S / K) + (r - q + v ** 2 / 2) * T) / s; return S, K, r, T, v, q, d1, d1 - s
+_NC = lambda z: _st().norm.cdf(z); _NDF = lambda z: _st().norm.pdf(z)
+@bi('blsprice')
+def _b_blsprice(*a, nargout=1): S, K, r, T, v, q, a1, a2 = _bs(*a); A, B = S * np.exp(-q * T), K * np.exp(-r * T); return _ret((_r(A * _NC(a1) - B * _NC(a2)), _r(B * _NC(-a2) - A * _NC(-a1))), nargout)
+@bi('blsdelta')
+def _b_blsdelta(*a, nargout=1): S, K, r, T, v, q, a1, a2 = _bs(*a); e = np.exp(-q * T); return _ret((_r(e * _NC(a1)), _r(e * (_NC(a1) - 1))), nargout)
+@bi('blsgamma')
+def _b_blsgamma(*a, nargout=1): S, K, r, T, v, q, a1, a2 = _bs(*a); return _r(np.exp(-q * T) * _NDF(a1) / (S * v * np.sqrt(T)))
+@bi('blsvega')
+def _b_blsvega(*a, nargout=1): S, K, r, T, v, q, a1, a2 = _bs(*a); return _r(S * np.exp(-q * T) * _NDF(a1) * np.sqrt(T))
+@bi('blsrho')
+def _b_blsrho(*a, nargout=1): S, K, r, T, v, q, a1, a2 = _bs(*a); e = K * T * np.exp(-r * T); return _ret((_r(e * _NC(a2)), _r(-e * _NC(-a2))), nargout)
+@bi('blstheta')
+def _b_blstheta(*a, nargout=1): S, K, r, T, v, q, a1, a2 = _bs(*a); e, d = np.exp(-q * T), np.exp(-r * T); z = -S * _NDF(a1) * v * e / (2 * np.sqrt(T)); return _ret((_r(z + q * S * _NC(a1) * e - r * K * d * _NC(a2)), _r(z - q * S * _NC(-a1) * e + r * K * d * _NC(-a2))), nargout)
+@bi('blsimpv')
+def _b_blsimpv(S, K, r, T, val, *a, nargout=1):
+    from scipy.optimize import brentq
+    a = list(a); q = 0.0; put = False
+    while a:
+        z = a.pop(0)
+        if type(z) in (str, MStr) and a:
+            w = a.pop(0); k = _s(z).lower(); q = w if k == 'yield' else q; put = ('put' in _cellstrs_any(w)[0].lower() if type(w) in (MCell, str, MStr) else not _t(w)) if k == 'class' else put
+    P = np.broadcast_arrays(*[_mm(z) for z in (S, K, r, T, val, q)]); R = np.full(P[0].shape, np.nan)
+    for i in np.ndindex(*R.shape):
+        s, k, rr, t, v, y = [float(z[i]) for z in P]; f = lambda x: _f(_b_blsprice(s, k, rr, t, x, y, nargout=2)[int(put)]) - v
+        try: R[i] = brentq(f, 1e-8, 10, xtol=1e-12)
+        except ValueError: pass
+    return _r(R)
+@bi('price2ret')
+def _b_price2ret(P, t=None, m='Continuous', *a, nargout=1):
+    x = _mm(P); o = _o2(a); m = _s(o.get('method', m)); one = len(x) == 1; x = x.T if one else x; tt = _flat(t).astype(float) if t is not None and type(t) is not str and _numel(t) else np.arange(len(x)); d = np.diff(tt)[:, None]; r = (np.diff(np.log(x), axis=0) if not m.lower().startswith(('p', 's')) else x[1:] / x[:-1] - 1) / d; return _ret((_r(r.T if one else r), _colv(d)), nargout)
+@bi('ret2price')
+def _b_ret2price(R, S0=1.0, *a, nargout=1):
+    r = _mm(R); one = len(r) == 1; r = r.T if one else r; per = any(type(q) is str and q.lower().startswith(('p', 's')) for q in a); c = np.cumprod(1 + r, axis=0) if per else np.exp(np.cumsum(r, axis=0)); p = np.vstack([np.ones((1, r.shape[1])), c]) * _mm(S0 if _numel(S0) else 1.0); return _r(p.T if one else p)
+@bi('irr')
+def _b_irr(c, nargout=1):
+    from scipy.optimize import brentq
+    c = _flat(c).astype(float); f = lambda r: (c / (1 + r) ** np.arange(c.size)).sum(); g = np.r_[np.linspace(-.99, 1, 400), np.linspace(1, 100, 400)]; v = [f(x) for x in g]; R = [brentq(f, g[i], g[i + 1]) for i in range(len(g) - 1) if v[i] * v[i + 1] < 0]; return float(min(R, key=abs)) if R else float('nan')
+@bi('pvvar')
+def _b_pvvar(c, r, *a, nargout=1): c = _flat(c).astype(float); return float((c / (1 + _f(r)) ** np.arange(c.size)).sum())
+@bi('pvfix')
+def _b_pvfix(r, n, p, fv=0.0, due=0.0, nargout=1): r, n = _f(r), _f(n); return float(_f(p) * (1 + r * _f(due)) * ((1 - (1 + r) ** -n) / r if r else n) + _f(fv) * (1 + r) ** -n)
+@bi('fvfix')
+def _b_fvfix(r, n, p, pv=0.0, due=0.0, nargout=1): r, n = _f(r), _f(n); return float(_f(p) * (1 + r * _f(due)) * (((1 + r) ** n - 1) / r if r else n) + _f(pv) * (1 + r) ** n)
+@bi('payper')
+def _b_payper(r, n, pv, fv=0.0, due=0.0, nargout=1): r, n = _f(r), _f(n); return float((_f(pv) - _f(fv) * (1 + r) ** -n) / ((1 + r * _f(due)) * ((1 - (1 + r) ** -n) / r if r else n)))
+@bi('sharpe')
+def _b_sharpe(R, c=0.0, nargout=1): R = _mm(R); R = R.T if len(R) == 1 else R; return _r(((R - _mm(c)).mean(0) / R.std(0, ddof=1)).reshape(1, -1))
+@bi('maxdrawdown')
+def _b_maxdd(P, *a, nargout=1):
+    P = _mm(P); P = P.T if len(P) == 1 else P; m = np.maximum.accumulate(P, axis=0); d = 1 - P / m; i = d.argmax(0); return _ret((_r(d.max(0).reshape(1, -1)), _r(np.array([[P[:q + 1, j].argmax() + 1.0 for j, q in enumerate(i)], i + 1.0]))), nargout)
+def _qp(H, f, Aeq, beq, lb, ub, Ai=None, bi_=None):
+    a = [_r(H), _colv(f), _r(Ai) if Ai is not None else _E(), _colv(bi_) if bi_ is not None else _E(), _r(Aeq), _colv(beq), _colv(lb), _colv(ub)]; e = _EMIT[0]; _EMIT[0] = lambda *q: None
+    try: return _flat(_BI['quadprog'](*a, nargout=1)).astype(float)
+    finally: _EMIT[0] = e
+def _pf_frontier(mu, C, N, x):
+    from scipy.optimize import linprog
+    n = mu.size; Ae, be = np.ones((1, n)), np.array([x['budget']]); lb, ub = x['lb'], x['ub']; Ai, bi_ = x.get('Ai'), x.get('bi'); w0 = _qp(2 * C, np.zeros(n), Ae, be, lb, ub, Ai, bi_); r = linprog(-mu, A_ub=Ai, b_ub=bi_, A_eq=Ae, b_eq=be, bounds=list(zip(lb, [None if np.isinf(v) else v for v in ub])))
+    if r.x is None: raise MError('Portfolio: the set of feasible portfolios is empty or unbounded.')
+    hi = -r.fun; W = [w0]
+    for t in np.linspace(mu @ w0, hi, N)[1:]: W.append(_qp(2 * C, np.zeros(n), np.vstack([Ae, mu]), np.r_[be, t], lb, ub, Ai, bi_) if t < hi - 1e-12 else r.x)
+    return np.array(W)
+@bi('portopt')
+def _b_portopt(mu, C, N=10.0, ret=None, *a, nargout=0):
+    mu, C = _flat(mu).astype(float), _mm(C); N = int(_f(N)) if N is not None and _numel(N) else 10; W = _pf_frontier(mu, C, N, {'budget': 1.0, 'lb': np.zeros(mu.size), 'ub': np.ones(mu.size)}); s, m = np.sqrt(np.einsum('ij,jk,ik->i', W, C, W)), W @ mu
+    if not nargout: _BI['plot'](_colv(s), _colv(m)); _BI['title']('Mean-Variance-Efficient Frontier'); _BI['xlabel']('Risk (Standard Deviation)'); _BI['ylabel']('Expected Return'); return None
+    return _ret((_colv(s), _colv(m), _r(W)), nargout)
+@bi('Portfolio')
+def _b_portfolio(*a, nargout=1):
+    o = _o2(a); f = {'Name': _s(o.get('name', '')), 'AssetMean': _E(), 'AssetCovar': _E(), 'RiskFreeRate': o.get('riskfreerate', 0.0), 'LowerBound': o.get('lowerbound', _E()), 'UpperBound': o.get('upperbound', _E()), 'LowerBudget': o.get('lowerbudget', o.get('budget', _E())), 'UpperBudget': o.get('upperbudget', o.get('budget', _E())), 'AInequality': o.get('ainequality', _E()), 'bInequality': o.get('binequality', _E()), 'AssetList': o.get('assetlist', _E())}
+    if 'assetmean' in o: f['AssetMean'] = _colv(_flat(o['assetmean']))
+    if 'assetcovar' in o: f['AssetCovar'] = o['assetcovar']
+    return MNew('Portfolio', f, _PF_M)
+def _pf_x(P):
+    mu, C = _flat(P.f['AssetMean']).astype(float), _mm(P.f['AssetCovar']); n = mu.size; g = lambda k, d: np.broadcast_to(_flat(P.f[k]).astype(float), (n,)) if _numel(P.f[k]) else np.full(n, d)
+    if _numel(P.f['LowerBudget']) == 0: raise MError('Portfolio: set the constraints first, for example with setDefaultConstraints.')
+    x = {'budget': _f(P.f['UpperBudget']), 'lb': g('LowerBound', -np.inf), 'ub': g('UpperBound', np.inf)}
+    if _numel(P.f['AInequality']): x.update(Ai=_mm(P.f['AInequality']), bi=_flat(P.f['bInequality']).astype(float))
+    x['lb'] = np.where(np.isinf(x['lb']), -1e6, x['lb']); return mu, C, x
+def _pf_set(**k):
+    def f(P, *a, nargout=1): Q = P.copy(); [Q.f.__setitem__(n, v(*a) if callable(v) else v) for n, v in k.items()]; return Q
+    return f
+def _pf_moments(P, W, nargout=1): mu, C = _flat(P.f['AssetMean']).astype(float), _mm(P.f['AssetCovar']); W = _mm(W); return _ret((_colv(np.sqrt(np.einsum('ji,jk,ki->i', W, C, W))), _colv(mu @ W)), nargout)
+def _pf_front(P, N=10.0, nargout=1): mu, C, x = _pf_x(P); return _r(_pf_frontier(mu, C, int(_f(N)), x).T)
+def _pf_sharpe(P, *a, nargout=1):
+    from scipy.optimize import minimize_scalar
+    mu, C, x = _pf_x(P); rf = _f(P.f['RiskFreeRate']) if _numel(P.f['RiskFreeRate']) else 0.0; W = _pf_frontier(mu, C, 2, x); lo, hi = mu @ W[0], mu @ W[1]; n = mu.size; port = lambda t: _qp(2 * C, np.zeros(n), np.vstack([np.ones(n), mu]), np.array([x['budget'], t]), x['lb'], x['ub'], x.get('Ai'), x.get('bi')); S = lambda w: (mu @ w - rf) / math.sqrt(w @ C @ w); r = minimize_scalar(lambda t: -S(port(t)), bounds=(lo, hi), method='bounded', options={'xatol': 1e-12}); return _colv(max([port(r.x), W[1], W[0]], key=S))
+def _pf_byret(P, t, nargout=1): mu, C, x = _pf_x(P); n = mu.size; return _r(np.column_stack([_qp(2 * C, np.zeros(n), np.vstack([np.ones(n), mu]), np.array([x['budget'], v]), x['lb'], x['ub'], x.get('Ai'), x.get('bi')) for v in _flat(t).astype(float)]))
+def _pf_plot(P, N=30.0, *a, nargout=0): W = _pf_front(P, N if type(N) is float else 30.0); s, m = _pf_moments(P, W, nargout=2); _BI['plot'](s, m); _BI['title']('Efficient Frontier'); _BI['xlabel']('Standard Deviation of Portfolio Returns'); _BI['ylabel']('Mean of Portfolio Returns')
+_PF_M = {'setAssetMoments': _pf_set(AssetMean=lambda m, C: _colv(_flat(m)), AssetCovar=lambda m, C: C), 'estimateAssetMoments': _pf_set(AssetMean=lambda R, *a: _colv(_mm(R).mean(0)), AssetCovar=lambda R, *a: _r(np.cov(_mm(R).T))), 'setDefaultConstraints': _pf_set(LowerBound=0.0, LowerBudget=1.0, UpperBudget=1.0), 'setBounds': _pf_set(LowerBound=lambda l, u=None, *a: l, UpperBound=lambda l, u=None, *a: _E() if u is None else u), 'setBudget': _pf_set(LowerBudget=lambda l, u=None: l, UpperBudget=lambda l, u=None: l if u is None else u), 'setInequality': _pf_set(AInequality=lambda A, b: A, bInequality=lambda A, b: b),
+         'estimateFrontier': _pf_front, 'estimatePortMoments': _pf_moments, 'estimatePortRisk': lambda P, W, nargout=1: _pf_moments(P, W, nargout=2)[0], 'estimatePortReturn': lambda P, W, nargout=1: _pf_moments(P, W, nargout=2)[1], 'estimateMaxSharpeRatio': _pf_sharpe, 'estimateFrontierLimits': lambda P, nargout=1: _pf_front(P, 2.0), 'estimateFrontierByReturn': _pf_byret, 'plotFrontier': _pf_plot}
+_NBER = '1857-06 1858-12,1860-10 1861-06,1865-04 1867-12,1869-06 1870-12,1873-10 1879-03,1882-03 1885-05,1887-03 1888-04,1890-07 1891-05,1893-01 1894-06,1895-12 1897-06,1899-06 1900-12,1902-09 1904-08,1907-05 1908-06,1910-01 1912-01,1913-01 1914-12,1918-08 1919-03,1920-01 1921-07,1923-05 1924-07,1926-10 1927-11,1929-08 1933-03,1937-05 1938-06,1945-02 1945-10,1948-11 1949-10,1953-07 1954-05,1957-08 1958-04,1960-04 1961-02,1969-12 1970-11,1973-11 1975-03,1980-01 1980-07,1981-07 1982-11,1990-07 1991-03,2001-03 2001-11,2007-12 2009-06,2020-02 2020-04'
+@bi('recessionplot')
+def _b_recessionplot(*a, nargout=0):
+    """shaded NBER recessions (peak and trough months) on the current axes"""
+    o = _o2(a); ax = _ax_from(_gobjs(o['axes'])[0]) if 'axes' in o else _gca(); xl = _g_auto(ax, 'xlim'); yl = _g_auto(ax, 'ylim'); u = _date_unit(xl, ax.get('xdate')); f = lambda s: _pydt.datetime(int(s[:4]), int(s[5:7]), 15); R = [[u(f(v)) for v in q.split()] for q in _NBER.split(',')]
+    if 'recessions' in o and type(o['recessions']) is np.ndarray: R = _mm(o['recessions']).tolist()
+    ax['ylim'] = list(yl); ax['xlim'] = list(xl); H = []
+    for p, t in R:
+        if t < xl[0] or p > xl[1]: continue
+        tr = {'t': 'fill', 'x': [p, t, t, p, p], 'y': [yl[0], yl[0], yl[1], yl[1], yl[0]], 'color': '#7F7F7F', 'alpha': .25, 'edge': 'none', 'name': '', 'legendable': False}; tr['h'] = _newhandle(('tr', tr)); ax['traces'].insert(0, tr); H.append(tr['h'])
+    _touch(); return _r(np.array(H).reshape(-1, 1)) if nargout else None
+def _ax_from(ob): return _g_ax(ob)
+def _date_unit(xl, xdate=False):
+    """how dates are measured on this axis: calendar years, days since 1970, or MATLAB datenum"""
+    if not xdate and 1700 < xl[0] < 2300 and xl[1] < 2300: return lambda d: d.year + (d.timetuple().tm_yday - 1) / 365.25
+    if xl[1] > 5e5: return lambda d: d.toordinal() + 366.0
+    return lambda d: (d - _EPOCH).total_seconds() / 86400
+
+# ---------------------------------------------------------------- distances and clustering
+_DIST = {'euclidean': 'euclidean', 'squaredeuclidean': 'sqeuclidean', 'cityblock': 'cityblock', 'chebychev': 'chebyshev', 'cosine': 'cosine', 'correlation': 'correlation', 'minkowski': 'minkowski', 'hamming': 'hamming', 'jaccard': 'jaccard', 'mahalanobis': 'mahalanobis', 'seuclidean': 'seuclidean'}
+def _pd(X, Y, m, a):
+    from scipy.spatial.distance import cdist
+    k = {}
+    if m == 'minkowski': k['p'] = _f(a[0]) if a else 2.0
+    if m == 'mahalanobis': k['VI'] = np.linalg.inv(_mm(a[0]) if a else np.cov(X.T).reshape(X.shape[1], -1))
+    if m == 'seuclidean': k['V'] = _flat(a[0]) ** 2 if a else X.var(0, ddof=1)
+    if m not in _DIST: raise MError("Unrecognized distance '%s'." % m)
+    return cdist(X, Y, _DIST[m], **k)
+@bi('pdist')
+def _b_pdist(X, m='euclidean', *a, nargout=1): X = _mm(X); return _r(_pd(X, X, _s(m).lower(), a)[np.triu_indices(len(X), 1)].reshape(1, -1))
+@bi('pdist2')
+def _b_pdist2(X, Y, m='euclidean', *a, nargout=1):
+    a = list(a); sm = None
+    if len(a) >= 2 and type(a[-2]) is str: sm = a[-2].lower(); k = int(_f(a[-1])); a = a[:-2]
+    D = _pd(_mm(X), _mm(Y), _s(m).lower(), a)
+    if sm: i = np.argsort(D if sm == 'smallest' else -D, axis=0, kind='stable')[:k]; return _ret((_r(np.take_along_axis(D, i, 0)), _r(i + 1.0)), nargout)
+    return _r(D)
+@bi('squareform')
+def _b_squareform(y, *a, nargout=1):
+    from scipy.spatial.distance import squareform
+    y = _mm(y); return _r(squareform(y.ravel()) if 1 in y.shape else squareform(y, checks=False).reshape(1, -1))
+@bi('linkage')
+def _b_linkage(y, method='single', metric='euclidean', *a, nargout=1):
+    from scipy.cluster.hierarchy import linkage
+    y = _mm(y); d = y.ravel() if len(y) == 1 else _flat(_b_pdist(_r(y), metric)); Z = linkage(d, _s(method).lower()); Z[:, :2] += 1; return _r(Z[:, :3])
+def _zpy(Z):
+    Z = _mm(Z).copy(); Z[:, :2] -= 1; n = len(Z) + 1; c = np.ones(2 * n - 1)
+    for i, (p, q, _) in enumerate(Z): c[n + i] = c[int(p)] + c[int(q)]
+    return np.column_stack([Z, c[n:]])
+@bi('cluster')
+def _b_cluster(Z, *a, nargout=1):
+    from scipy.cluster.hierarchy import fcluster
+    o = _o2(a); return _colv(fcluster(_zpy(Z), int(_f(o['maxclust'])), 'maxclust') if 'maxclust' in o else fcluster(_zpy(Z), _f(o['cutoff']) * (1 - 1e-12), _s(o.get('criterion', 'inconsistent')))).astype(float)
+@bi('cophenet')
+def _b_cophenet(Z, Y=None, nargout=1):
+    from scipy.cluster.hierarchy import cophenet
+    d = cophenet(_zpy(Z)); return _r(d.reshape(1, -1)) if Y is None else _ret((float(np.corrcoef(d, _flat(Y))[0, 1]), _r(d.reshape(1, -1))), nargout)
+@bi('dendrogram')
+def _b_dendrogram(Z, *a, nargout=0):
+    from scipy.cluster.hierarchy import dendrogram
+    P = float(_f(a[0])) if a and type(a[0]) is float else 30.0; Q = _zpy(Z); d = dendrogram(Q, no_plot=True, **({'truncate_mode': 'lastp', 'p': int(P)} if 0 < P < len(Q) + 1 else {})); X = np.column_stack([np.array(d['icoord']) / 10 + .5, np.full(len(d['icoord']), np.nan)]).ravel(); Y = np.column_stack([np.array(d['dcoord']), np.full(len(d['dcoord']), np.nan)]).ravel(); ax = _prep_ax(); h = _add_line(ax, X, Y, {'color': _COLORORDER[0]}, {}); n = len(d['ivl']); ax['xticks'] = list(range(1, n + 1)); ax['xticklabels'] = [str(int(v) + 1) if v.isdigit() else v for v in d['ivl']]; ax['xlim'] = [0, n + 1]; _touch(); return h if nargout else None
+@bi('silhouette')
+def _b_silhouette(X, g, *a, nargout=0):
+    X = _mm(X); g = _flat(g) if type(g) is np.ndarray else np.array(_cellstrs_any(g)); D = _pd(X, X, _s(a[0]).lower() if a else 'squaredeuclidean', ()); u = np.unique(g); M = np.column_stack([D[:, g == k].sum(1) for k in u]); n = np.array([(g == k).sum() for k in u]); own = np.searchsorted(u, g); i = np.arange(len(X)); A = M[i, own] / np.maximum(n[own] - 1, 1); B = M / n; B[i, own] = np.inf; b = B.min(1); s = np.where(n[own] > 1, (b - A) / np.maximum(A, b), 1.0)
+    if not nargout: _BI['barh'](_r(np.concatenate([np.sort(s[g == k]) for k in u]).reshape(-1, 1))); _BI['xlabel']('Silhouette Value'); return None
+    return _colv(s)
+@bi('fitgmdist')
+def _b_fitgmdist(X, k, *a, nargout=1):
+    o = _o2(a); X = _mm(X); X = X.T if len(X) == 1 else X; n, d = X.shape; k = int(_f(k)); dg = _s(o.get('covariancetype', 'full')) == 'diagonal'; sh = _yes(o, 'sharedcovariance', False); rg = _f(o.get('regularizationvalue', 0.0)); best = None; op = o.get('options'); mx = int(_f(_optv(op, 'MaxIter', 1000.0) or 1000.0)) if op is not None else 1000
+    def lp(mu, S, w): O = np.empty((n, k)); [O.__setitem__((slice(None), j), (lambda C, z: math.log(w[j]) - .5 * d * math.log(2 * math.pi) - np.log(np.diag(C)).sum() - .5 * (np.linalg.solve(C, z.T) ** 2).sum(0))(np.linalg.cholesky(S[j]), X - mu[j])) for j in range(k)]; return O
+    for _ in range(int(_f(o.get('replicates', 1.0)))):
+        mu = [X[_R.rs.randint(n)]]
+        while len(mu) < k: D = ((X[:, None] - np.array(mu)) ** 2 / X.var(0)).sum(2).min(1); mu.append(X[_R.rs.choice(n, p=D / D.sum())])
+        mu, S, w = np.array(mu), np.array([np.diag(X.var(0, ddof=1))] * k), np.full(k, 1 / k); L0 = -np.inf
+        for it in range(mx):
+            try: O = lp(mu, S, w)
+            except np.linalg.LinAlgError: raise MError('Ill-conditioned covariance created at iteration %d.' % (it + 1))
+            m = O.max(1, keepdims=True); s = np.exp(O - m).sum(1); L = float((m[:, 0] + np.log(s)).sum()); R = np.exp(O - m) / s[:, None]
+            if L - L0 < 1e-9 * abs(L): break
+            L0 = L; N = R.sum(0); w = N / n; mu = R.T @ X / N[:, None]; S = np.array([(lambda z: (z.T * R[:, j]) @ z / N[j] + rg * np.eye(d))(X - mu[j]) for j in range(k)])
+            if sh: S = np.array([np.tensordot(w, S, 1)] * k)
+            if dg: S = np.array([np.diag(np.diag(q)) for q in S])
+        if best is None or L > best[0]: best = (L, mu, S, w, it)
+    L, mu, S, w, it = best; q = (d if dg else d * (d + 1) // 2) * (1 if sh else k) + k * d + k - 1; Sg = _r(S[0]) if k == 1 or sh else np.asfortranarray(np.moveaxis(S, 0, -1)); return _gm_obj(_r(mu), Sg, w, {'NegativeLogLikelihood': -L, 'AIC': -2 * L + 2 * q, 'BIC': -2 * L + q * math.log(n), 'Converged': it < mx - 1, 'NumIterations': float(it + 1)}, (mu, S, w))
+@bi('gmdistribution')
+def _b_gmdist(mu, S, w=None, nargout=1):
+    m, V = _mm(mu), _na(S).astype(float); k = len(m); V = V.reshape(V.shape + (1,)) if V.ndim < 3 else V; Q = np.array([V[:, :, min(j, V.shape[2] - 1)] for j in range(k)]); w = np.full(k, 1 / k) if w is None else _flat(w) / _flat(w).sum(); return _gm_obj(mu, S, w, {}, (m, Q, w))
+def _gm_obj(mu, S, w, extra, x): return MNew('gmdistribution', {'NumVariables': float(x[0].shape[1]), 'DistributionName': 'gaussian mixture distribution', 'NumComponents': float(len(x[0])), 'ComponentProportion': _r(np.asarray(w).reshape(1, -1)), **extra, 'mu': mu, 'Sigma': S}, _GMD_M, x=x)
+def _gm_dens(G, X): mu, S, w = G.x; X = _mm(X); X = X.T if X.shape[1] != mu.shape[1] else X; return np.column_stack([w[j] * np.exp(-.5 * (np.linalg.solve(C, (X - mu[j]).T) ** 2).sum(0)) / (np.prod(np.diag(C)) * (2 * math.pi) ** (mu.shape[1] / 2)) for j, C in enumerate(np.linalg.cholesky(S))])
+def _gm_rand(G, n=1.0, nargout=1): mu, S, w = G.x; n = int(_f(n)); j = np.searchsorted(np.cumsum(w), _R.rs.random_sample(n)).clip(0, len(w) - 1); z = _R.nrm((n, mu.shape[1])); C = np.linalg.cholesky(S); return _ret((_r(mu[j] + np.einsum('nij,nj->ni', C[j], z)), _colv(j + 1.0)), nargout)
+_GMD_M = {'pdf': lambda G, X, nargout=1: _colv(_gm_dens(G, X).sum(1)), 'posterior': lambda G, X, nargout=1: (lambda D: _ret((_r(D / D.sum(1, keepdims=True)), float(-np.log(D.sum(1)).sum())), nargout))(_gm_dens(G, X)), 'cluster': lambda G, X, nargout=1: (lambda D: _ret((_colv(D.argmax(1) + 1.0), float(-np.log(D.sum(1)).sum()), _r(D / D.sum(1, keepdims=True))), nargout))(_gm_dens(G, X)), 'random': _gm_rand}
+
+# ---------------------------------------------------------------- learners
+def _xy(X, y, a):
+    a = list(a); nm = None
+    if type(X) is MTable:
+        r = y
+        if type(r) in (str, MStr):
+            s = _s(r); 
+            if '~' in s: s, rhs = s.replace(' ', '').split('~'); pr = rhs.split('+')
+            else: pr = [n for n in X.names if n != s]
+            yy = X.cols[X.names.index(s)]
+        else: pr, yy = X.names, r
+        nm = list(pr); D = np.column_stack([X.cols[X.names.index(n)].astype(float) for n in pr])
+    else: D, yy = _mm(X), y
+    return D, yy, nm or ['x%d' % (j + 1) for j in range(D.shape[1])], _o2(a)
+def _lab(y):
+    """codes, class list, and a function that turns codes back into labels of the original type"""
+    if type(y) in (MCell, MStr, MCat, str):
+        t = np.array(_cellstrs_any(y), dtype=object); u = list(y.cats) if type(y) is MCat else sorted(set(t)); c = np.array([u.index(v) for v in t]); mk = lambda q: MCat(np.asarray(q).reshape(-1, 1), u) if type(y) is MCat else (MStr if type(y) is MStr else MCell)(np.array([u[i] for i in q], dtype=object).reshape(-1, 1)); return c, u, mk
+    f = _flat(y); u, c = np.unique(f, return_inverse=True); return c, u, lambda q: _r(u[q].reshape(-1, 1))
+def _tree_grow(X, Y, w, K, mxs, leaf, par, mtry=None):
+    """CART: Gini (K classes) or squared error; nodes = [var, cut, left, right, value, n]"""
+    N = []; n0 = len(X); C = np.eye(K)[Y] * w[:, None] if K else None
+    def val(ix): return C[ix].sum(0) / w[ix].sum() if K else np.array([(w[ix] @ Y[ix]) / w[ix].sum()])
+    def split(ix):
+        best = (1e-12, None, None); W = w[ix]; tw = W.sum(); vs = range(X.shape[1]) if mtry is None else _R.rs.choice(X.shape[1], mtry, replace=False)
+        for j in vs:
+            o = np.argsort(X[ix, j], kind='stable'); x = X[ix, j][o]; k = np.flatnonzero(x[1:] > x[:-1]); k = k[(k + 1 >= leaf) & (len(ix) - k - 1 >= leaf)]
+            if not k.size: continue
+            cw = np.cumsum(W[o])[k]
+            if K: S = np.cumsum(C[ix][o], 0); T = S[-1]; L = S[k]; g = (L ** 2).sum(1) / cw + ((T - L) ** 2).sum(1) / (tw - cw) - (T ** 2).sum() / tw
+            else: S = np.cumsum(W[o] * Y[ix][o]); T = S[-1]; L = S[k]; g = L ** 2 / cw + (T - L) ** 2 / (tw - cw) - T ** 2 / tw
+            i = int(np.argmax(g))
+            if g[i] > best[0] * (1 + 1e-10): best = (g[i], j, (x[k[i]] + x[k[i] + 1]) / 2)
+        return best
+    Q = [np.arange(n0)]; N.append([None, None, -1, -1, val(Q[0]), n0, Q[0]]); h = 0; ns = 0
+    while h < len(N) and ns < mxs:
+        ix = N[h][6]
+        if len(ix) >= par:
+            g, j, c = split(ix)
+            if j is not None: m = X[ix, j] < c; N[h][0:4] = [j, c, len(N), len(N) + 1]; ns += 1; [N.append([None, None, -1, -1, val(q), len(q), q]) for q in (ix[m], ix[~m])]
+        h += 1
+    for q in N: q[6] = None
+    return N
+def _tree_eval(N, X):
+    out = np.empty((len(X), N[0][4].size)); st = [(0, np.arange(len(X)))]
+    while st:
+        i, ix = st.pop(); j, c, l, r, v = N[i][:5]
+        if j is None or not ix.size: out[ix] = v; continue
+        m = X[ix, j] < c; st += [(l, ix[m]), (r, ix[~m])]
+    return out
+def _svm_smo(K, y, C, tol=1e-3):
+    n = y.size; a = np.zeros(n); G = -np.ones(n); d = np.diag(K)
+    for _ in range(200000):
+        up, lo = ((a < C - 1e-12) & (y > 0)) | ((a > 1e-12) & (y < 0)), ((a < C - 1e-12) & (y < 0)) | ((a > 1e-12) & (y > 0)); v = -y * G; i = int(np.argmax(np.where(up, v, -np.inf))); m = v[i]; b = m - v; 
+        if m - np.min(np.where(lo, v, np.inf)) < tol: break
+        q = np.maximum(d[i] + d - 2 * K[i], 1e-12); j = int(np.argmax(np.where(lo & (b > 0), b ** 2 / q, -np.inf))); t = b[j] / q[j]; t = min(t, C - a[i] if y[i] > 0 else a[i], a[j] if y[j] > 0 else C - a[j]); a[i] += y[i] * t; a[j] -= y[j] * t; G += y * t * (K[i] - K[j])
+    v = -y * G; f = (a > 1e-8) & (a < C - 1e-8); return a, float(v[f].mean() if f.any() else (m + np.min(np.where(lo, v, np.inf))) / 2)
+def _learn(cls, kind, fit):
+    """model constructor: fit(D, target, K, options) -> (score function, extra properties)"""
+    def ctor(X, y=None, *a, nargout=1):
+        D, yy, nm, o = _xy(X, y, a); return _mk_model(cls, kind, fit, D, yy, nm, o)
+    return ctor
+def _mk_model(cls, kind, fit, D, yy, nm, o):
+    c, u, mk = _lab(yy) if kind == 'c' else (_flat(yy).astype(float), None, None); ok = ~np.isnan(D).any(1); ok &= True if kind == 'c' else ~np.isnan(c); D, c = D[ok], c[ok]; mu, sd = np.zeros(D.shape[1]), np.ones(D.shape[1])
+    if _yes(o, 'standardize', False): mu, sd = D.mean(0), D.std(0, ddof=1); sd = np.where(sd > 0, sd, 1)
+    sc, ex = fit((D - mu) / sd, c, len(u) if kind == 'c' else 0, o); f = {'PredictorNames': _ccol(nm, True), 'ResponseName': 'Y'}
+    if kind == 'c': f['ClassNames'] = mk(np.arange(len(u)))
+    f['NumObservations'] = float(len(D)); f.update(ex); M = MNew(cls, f, _ML_M, x=dict(sc=lambda Z: sc((Z - mu) / sd), kind=kind, u=u, mk=mk, nm=nm, D=D, c=c, y=yy, o=o, fit=fit, cls=cls))
+    for k in ('crossval', 'kfold', 'holdout', 'leaveout', 'cvpartition'):
+        if k in o and not (k == 'crossval' and not _yes(o, k)): return _ml_cv(M, *(() if k == 'crossval' else (k, o[k])))
+    return M
+def _ml_X(M, X): return np.column_stack([X.cols[X.names.index(n)].astype(float) for n in M.x['nm']]) if type(X) is MTable else _mm(X)
+def _ml_predict(M, X, *a, nargout=1): S = M.x['sc'](_ml_X(M, X)); return _ret((M.x['mk'](S.argmax(1)), _r(S)), nargout) if M.x['kind'] == 'c' else _colv(S.ravel())
+def _ml_err(M, D, c): S = M.x['sc'](D); return float(np.mean(S.argmax(1) != c)) if M.x['kind'] == 'c' else float(np.mean((S.ravel() - c) ** 2))
+def _ml_code(M, y): return _flat(y).astype(float) if M.x['kind'] == 'r' else np.array([list(M.x['u']).index(v) if v in list(M.x['u']) else -1 for v in (_cellstrs_any(y) if type(y) is not np.ndarray and type(y) is not float else list(_flat(y)))])
+def _ml_loss(M, X, y=None, *a, nargout=1): y = X.cols[X.names.index(_s(y))] if type(X) is MTable and type(y) in (str, MStr) else y; return _ml_err(M, _ml_X(M, X), _ml_code(M, y))
+def _ml_cv(M, *a, nargout=1):
+    o = _o2(a); x = M.x; n = len(x['D'])
+    if 'cvpartition' in o: f = o['cvpartition'].x
+    elif 'leaveout' in o: f = np.arange(n)
+    elif 'holdout' in o: f = np.where(np.argsort(np.argsort(_R.rs.random_sample(n))) < int(round(n * _f(o['holdout']))), 0, -1)
+    else: f = _folds(n, int(_f(o.get('kfold', 10.0))), x['c'] if x['kind'] == 'c' else None)
+    P = np.full((n, len(x['u']) if x['kind'] == 'c' else 1), np.nan); L = []; oo = {k: v for k, v in x['o'].items() if k not in ('crossval', 'kfold', 'holdout', 'leaveout', 'cvpartition')}; Mo = []
+    for k in range(int(f.max()) + 1): tr, te = f != k, f == k; Y = np.array(x['c'])[tr]; m = _mk_model(x['cls'], x['kind'], x['fit'], x['D'][tr], _r(Y.astype(float).reshape(-1, 1)), x['nm'], oo); S = m.x['sc'](x['D'][te]); Mo.append(m); P[te] = S if x['kind'] == 'r' or S.shape[1] == P.shape[1] else (lambda Z: (Z.__setitem__((slice(None), np.asarray(m.x['u']).astype(int)), S), Z)[1])(np.zeros((te.sum(), P.shape[1]))); L.append(np.mean(P[te].argmax(1) != x['c'][te]) if x['kind'] == 'c' else np.mean((P[te].ravel() - x['c'][te]) ** 2))
+    return MNew('ClassificationPartitionedModel' if x['kind'] == 'c' else 'RegressionPartitionedModel', {'CrossValidatedModel': x['cls'], 'KFold': float(len(L)), 'NumObservations': float(n), 'Trained': _ccol(Mo)}, {'kfoldLoss': lambda s, *b, nargout=1: _colv(L) if _s(_o2(b).get('mode', 'average')) == 'individual' else float(np.average(L, weights=[(f == k).sum() for k in range(len(L))])), 'kfoldPredict': lambda s, *b, nargout=1: _ret((x['mk'](P.argmax(1)), _r(P)), nargout) if x['kind'] == 'c' else _colv(P)})
+def _folds(n, k, c=None):
+    f = np.empty(n, int); p = _R.rs.random_sample(n); o = np.argsort(p) if c is None else np.lexsort((p, c)); f[o] = np.arange(n) % k; return f
+@bi('cvpartition')
+def _b_cvpartition(g, *a, nargout=1):
+    a = list(a); c = None
+    if type(g) is float: n = int(g)
+    else: c = _lab(g)[0]; n = c.size
+    o = _o2(a) if len(a) % 2 == 0 else _o2(a + [1.0]); f = _folds(n, int(_f(o['kfold'])), c) if 'kfold' in o else np.arange(n) if 'leaveout' in o else np.where(np.argsort(np.argsort(_R.rs.random_sample(n))) < (int(round(n * _f(o['holdout']))) if _f(o['holdout']) < 1 else int(_f(o['holdout']))), 0, -1); K = int(f.max()) + 1; pick = lambda i: 0 if i is None else int(_f(i)) - 1
+    return MNew('cvpartition', {'NumObservations': float(n), 'NumTestSets': float(K), 'TrainSize': _r(np.array([[float((f != k).sum()) for k in range(K)]])), 'TestSize': _r(np.array([[float((f == k).sum()) for k in range(K)]]))}, {'training': lambda s, i=None, nargout=1: _r((f != pick(i)).reshape(-1, 1)), 'test': lambda s, i=None, nargout=1: _r((f == pick(i)).reshape(-1, 1))}, x=f)
+def _ft_tree(D, c, K, o): n = len(D); lf = int(_f(o.get('minleafsize', 1.0))); N = _tree_grow(D, c, np.ones(n), K, int(_f(o['maxnumsplits'])) if 'maxnumsplits' in o else n - 1, lf, int(_f(o.get('minparentsize', max(10.0, 2.0 * lf)))) if 'minparentsize' in o or 'minleafsize' not in o else max(10, 2 * lf)); return (lambda Z: _tree_eval(N, Z)), {'NumNodes': float(len(N)), 'CutPredictorIndex': _colv([0.0 if q[0] is None else q[0] + 1.0 for q in N]), 'CutPoint': _colv([np.nan if q[0] is None else q[1] for q in N]), 'NodeSize': _colv([float(q[5]) for q in N]), '_nodes': N}
+def _ft_knn(D, c, K, o):
+    k = int(_f(o.get('numneighbors', 1.0))); m = _s(o.get('distance', 'euclidean')).lower(); wt = _s(o.get('distanceweight', 'equal'))
+    def f(Z): d = _pd(Z, D, m, ()); i = np.argsort(d, 1, kind='stable')[:, :k]; w = np.ones(i.shape) if wt == 'equal' else 1 / np.maximum(np.take_along_axis(d, i, 1), 1e-12) ** (2 if wt == 'squaredinverse' else 1); S = np.zeros((len(Z), K)); np.add.at(S, (np.arange(len(Z))[:, None], c[i]), w); S /= S.sum(1, keepdims=True); return S + 1e-12 * (S.max(1, keepdims=True) == S) * (np.arange(K) == c[i[:, 0]][:, None])
+    return f, {'Distance': m, 'NumNeighbors': float(k)}
+def _ft_svm(D, c, K, o):
+    if K != 2: raise MError('fitcsvm supports two classes; use fitcknn, fitctree or fitcdiscr for more classes.')
+    y = np.where(c == 1, 1.0, -1.0); s = _f(o['kernelscale']) if type(o.get('kernelscale')) is float else (np.median(_pd(D, D, 'euclidean', ())) if 'kernelscale' in o else 1.0); kf = _s(o.get('kernelfunction', 'linear')).lower(); p = _f(o.get('polynomialorder', 3.0)); ker = lambda A, B: np.exp(-_pd(A / s, B / s, 'squaredeuclidean', ())) if kf in ('rbf', 'gaussian') else ((1 + A @ B.T / s ** 2) ** p if kf == 'polynomial' else A @ B.T / s ** 2); al, b = _svm_smo(ker(D, D) , y, _f(o.get('boxconstraint', 1.0))); sv = al > 1e-8; ay = (al * y)[sv]; SV = D[sv]; g = lambda Z: ker(Z, SV) @ ay + b; ex = {'Alpha': _colv(al[sv]), 'Bias': b, 'SupportVectors': _r(SV), 'BoxConstraints': _f(o.get('boxconstraint', 1.0))}
+    if kf == 'linear': ex['Beta'] = _colv(SV.T @ ay / s)
+    return (lambda Z: (lambda v: np.column_stack([-v, v]))(g(Z))), ex
+def _ft_nb(D, c, K, o): m, s, w = np.array([D[c == k].mean(0) for k in range(K)]), np.array([D[c == k].std(0, ddof=1) for k in range(K)]), np.bincount(c, minlength=K) / len(c); return (lambda Z: _softmax(np.column_stack([math.log(w[k]) - (np.log(s[k]) + .5 * ((Z - m[k]) / s[k]) ** 2).sum(1) for k in range(K)]))), {'Prior': _r(w.reshape(1, -1)), 'Mu': _r(m), 'SigmaByClass': _r(s)}
+def _ft_da(D, c, K, o):
+    t = _s(o.get('discrimtype', 'linear')).lower(); m, w = np.array([D[c == k].mean(0) for k in range(K)]), np.bincount(c, minlength=K) / len(c); E = D - m[c]; S = E.T @ E / (len(D) - K); V = [np.cov(D[c == k].T).reshape(S.shape) for k in range(K)] if t.endswith('quadratic') else [S] * K; V = [np.diag(np.diag(v)) for v in V] if t.startswith('diag') else V; Vi = [np.linalg.inv(v) for v in V]; ld = [np.linalg.slogdet(v)[1] for v in V]
+    return (lambda Z: _softmax(np.column_stack([math.log(w[k]) - .5 * ld[k] - .5 * np.einsum('ij,jk,ik->i', Z - m[k], Vi[k], Z - m[k]) for k in range(K)]))), {'DiscrimType': t, 'Prior': _r(w.reshape(1, -1)), 'Mu': _r(m), 'Sigma': _r(S)}
+def _softmax(L): L = L - L.max(1, keepdims=True); e = np.exp(L); return e / e.sum(1, keepdims=True)
+def _ft_ens(D, c, K, o):
+    n = len(D); T = int(_f(o.get('numlearningcycles', 100.0))); me = _s(o.get('method', 'Bag' if K else 'LSBoost')).lower(); lr = _f(o.get('learnrate', 1.0)); p = D.shape[1]; Ns, al = [], []; w = np.full(n, 1 / n)
+    if me == 'bag':
+        mt = o.get('numvariablestosample', None); mt = int(_f(mt)) if type(mt) is float else (None if type(mt) is str else max(1, int(math.ceil(math.sqrt(p) if K else p / 3)))); lf = int(_f(o.get('minleafsize', 1.0 if K else 5.0))); oob = np.zeros((n, K or 1)); cnt = np.zeros(n)
+        for _ in range(T):
+            i = _R.rs.randint(0, n, n); N = _tree_grow(D[i], c[i], np.ones(n), K, n - 1, lf, max(2 * lf, 2 if K else 10), mt if mt and mt < p else None); Ns.append(N); q = np.setdiff1d(np.arange(n), i); oob[q] += _tree_eval(N, D[q]); cnt[q] += 1
+        g = cnt > 0; q = oob[g] / cnt[g][:, None]; e = float(np.mean(q.argmax(1) != c[g]) if K else np.mean((q.ravel() - c[g]) ** 2)); return (lambda Z: sum(_tree_eval(N, Z) for N in Ns) / T), {'Method': 'Bag', 'NumTrained': float(T), '_oob': e}
+    if not K:
+        F0 = c.mean(); F = np.full(n, F0)
+        for _ in range(T): N = _tree_grow(D, c - F, np.ones(n), 0, int(_f(o.get('maxnumsplits', 10.0))), 5, 10); Ns.append(N); F = F + lr * _tree_eval(N, D).ravel()
+        return (lambda Z: F0 + lr * sum(_tree_eval(N, Z) for N in Ns)), {'Method': 'LSBoost', 'NumTrained': float(T)}
+    for _ in range(T):          # AdaBoostM1 / M2 (SAMME weights)
+        N = _tree_grow(D, c, w * n, K, int(_f(o.get('maxnumsplits', 10.0))), 1, 2); h = _tree_eval(N, D).argmax(1); e = w[h != c].sum()
+        if e >= 1 - 1 / K: break
+        a_ = lr * (math.log((1 - max(e, 1e-10)) / max(e, 1e-10)) + math.log(K - 1)) / 2; Ns.append(N); al.append(a_)
+        if e < 1e-10: break
+        w = w * np.exp(2 * a_ * (h != c)); w /= w.sum()
+    return (lambda Z: sum(a_ * np.eye(K)[_tree_eval(N, Z).argmax(1)] for a_, N in zip(al, Ns))), {'Method': 'AdaBoost', 'NumTrained': float(len(Ns))}
+def _tree_view(M, *a, nargout=0):
+    N = M.f['_nodes']; nm = M.x['nm']; v = lambda q: (lambda s: s.strip().strip("'"))(_summ(M.x['mk'](np.array([q[4].argmax()])))) if M.x['kind'] == 'c' else _g(float(q[4][0]), 6); u = M.x['u']; u = [_num2s(q) if type(q) is not str else q for q in u] if u is not None else None; s = ''
+    for i, q in enumerate(N): s += '%2d  ' % (i + 1) + ('if %s<%s then node %d elseif %s>=%s then node %d else %s\n' % (nm[q[0]], _g(q[1], 6), q[2] + 1, nm[q[0]], _g(q[1], 6), q[3] + 1, u[q[4].argmax()] if u is not None else v(q)) if q[0] is not None else ('class = %s\n' % u[q[4].argmax()] if u is not None else 'fit = %s\n' % v(q)))
+    _EMIT[0]('out', '\nDecision tree for %s\n%s\n' % ('classification' if u is not None else 'regression', s))
+def _tree_imp(M, nargout=1):
+    N = M.f.get('_nodes'); p = len(M.x['nm']); r = np.zeros(p); n = N[0][5]; K = M.x['kind'] == 'c'
+    imp = lambda q: 1 - (q[4] ** 2).sum() if K else 0.0
+    D, c = M.x['D'], M.x['c']; st = [(0, np.arange(len(D)))]
+    while st:
+        i, ix = st.pop(); q = N[i]
+        if q[0] is None: continue
+        m = D[ix, q[0]] < q[1]; L, R = ix[m], ix[~m]; r[q[0]] += (imp(q) * len(ix) - imp(N[q[2]]) * len(L) - imp(N[q[3]]) * len(R)) / n if K else (np.var(c[ix]) * len(ix) - np.var(c[L]) * len(L) - np.var(c[R]) * len(R)) / n; st += [(q[2], L), (q[3], R)]
+    return _r((r / max(1, sum(q[0] is not None for q in N))).reshape(1, -1))
+_ML_M = {'predict': _ml_predict, 'loss': _ml_loss, 'resubLoss': lambda M, *a, nargout=1: _ml_err(M, M.x['D'], M.x['c']), 'resubPredict': lambda M, *a, nargout=1: _ml_predict(M, _r(M.x['D']), nargout=nargout), 'crossval': _ml_cv, 'view': _tree_view, 'predictorImportance': _tree_imp, 'oobLoss': lambda M, *a, nargout=1: M.f['_oob']}
+for _nm, _cls, _k, _ft in (('fitctree', 'ClassificationTree', 'c', _ft_tree), ('fitrtree', 'RegressionTree', 'r', _ft_tree), ('fitcknn', 'ClassificationKNN', 'c', _ft_knn), ('fitcsvm', 'ClassificationSVM', 'c', _ft_svm), ('fitcnb', 'ClassificationNaiveBayes', 'c', _ft_nb), ('fitcdiscr', 'ClassificationDiscriminant', 'c', _ft_da), ('fitcensemble', 'ClassificationEnsemble', 'c', _ft_ens), ('fitrensemble', 'RegressionEnsemble', 'r', _ft_ens)):
+    _BI[_nm] = _learn(_cls, _k, _ft)
+@bi('TreeBagger')
+def _b_treebagger(T, X, y, *a, nargout=1):
+    o = _o2(a); D, yy, nm, _ = _xy(X, y, []); k = 'r' if _s(o.get('method', 'classification')).lower() == 'regression' else 'c'; o = {q: v for q, v in o.items() if q != 'method'}; o.update(method='Bag', numlearningcycles=T); o.update({'numvariablestosample': o['numpredictorstosample']} if 'numpredictorstosample' in o else {}); M = _mk_model('TreeBagger', k, _ft_ens, D, yy, nm, o); M.f['NumTrees'] = T; M.m = dict(M.m, oobError=lambda s, *b, nargout=1: s.f['_oob']); P0 = _ml_predict
+    if k == 'c': M.m['predict'] = lambda s, Z, *b, nargout=1: (lambda r: _ret((_c_cellstr(r[0]) if type(r[0]) is MCat else r[0] if type(r[0]) is MCell else _ccol([_num2s(v) for v in _flat(r[0])]),) + r[1:], nargout))(P0(s, Z, nargout=2))
+    return M
+_mnew_body0 = _mnew_body
+def _mnew_body(x):
+    if any(k.startswith('_') for k in x.f): x = MNew(x.cls, {k: v for k, v in x.f.items() if not k.startswith('_')}, x.m, x.show)
+    return _mnew_body0(x)
+@bi('confusionmat')
+def _b_confusionmat(g, h, *a, nargout=1):
+    if type(g) is np.ndarray and type(h) in (np.ndarray, float): u = np.unique(np.r_[_flat(g), _flat(h)]); L, A, B = _r(u.reshape(-1, 1)), np.searchsorted(u, _flat(g)), np.searchsorted(u, _flat(h))
+    else: s, t = _cellstrs_any(g), _cellstrs_any(h); u = list(g.cats) if type(g) is MCat else list(dict.fromkeys(s + t)); u += [q for q in t if q not in u]; L, A, B = _ccol(u), [u.index(q) for q in s], [u.index(q) for q in t]
+    M = np.zeros((len(u), len(u))); np.add.at(M, (A, B), 1); return _ret((_r(M), L), nargout)
+@bi('perfcurve')
+def _b_perfcurve(lab, sc, pos, *a, nargout=1):
+    l = np.array(_cellstrs_any(lab)) == _s(pos) if type(lab) not in (np.ndarray,) else _flat(lab) == _f(pos); s = _flat(sc).astype(float); o = np.argsort(-s, kind='stable'); s, l = s[o], l[o]; e = np.r_[np.flatnonzero(np.diff(s)), s.size - 1]; tp, fp = np.cumsum(l)[e], np.cumsum(~l)[e]; X, Y = np.r_[0, fp / (~l).sum()], np.r_[0, tp / l.sum()]; return _ret((_colv(X), _colv(Y), _colv(np.r_[s[0], s[e]]), float(np.sum(np.diff(X) * (Y[1:] + Y[:-1]) / 2))), nargout)
+
+# ---------------------------------------------------------------- samplers, copulas, smoothing
+@bi('mhsample')
+def _b_mhsample(start, n, *a, nargout=1):
+    o = _o2(a); x = _mm(start).ravel(); n = int(_f(n)); b, th = int(_f(o.get('burnin', 0.0))), int(_f(o.get('thin', 1.0))); w = lambda v: _r(v.reshape(1, -1)); lp = (lambda v: _f(_callf(o['logpdf'], w(v)))) if 'logpdf' in o else (lambda v: math.log(max(_f(_callf(o['pdf'], w(v))), 1e-300))); sym = _yes(o, 'symmetric', False); q = None if sym else (lambda u, v: _f(_callf(o['logproppdf'], w(u), w(v)))) if 'logproppdf' in o else (lambda u, v: math.log(max(_f(_callf(o['proppdf'], w(u), w(v))), 1e-300))); l = lp(x); out, acc = np.empty((n, x.size)), 0
+    for i in range(-b, n * th):
+        y = _flat(_callf(o['proprnd'], w(x))).astype(float); m = lp(y); r = m - l + (0 if sym else q(x, y) - q(y, x))
+        if math.log(max(_R.rs.random_sample(), 1e-300)) < r: x, l = y, m; acc += 1
+        if i >= 0 and (i + 1) % th == 0: out[i // th] = x
+    return _ret((_r(out), acc / (n * th + b)), nargout)
+@bi('slicesample')
+def _b_slicesample(x0, n, *a, nargout=1):
+    o = _o2(a); x = _mm(x0).ravel().astype(float); n = int(_f(n)); w = np.broadcast_to(_flat(o.get('width', 10.0)).astype(float), x.shape); b, th = int(_f(o.get('burnin', 0.0))), int(_f(o.get('thin', 1.0))); r = _R.rs.random_sample; lp = (lambda v: _f(_callf(o['logpdf'], _r(v.reshape(1, -1))))) if 'logpdf' in o else (lambda v: (lambda p: math.log(p) if p > 0 else -np.inf)(_f(_callf(o['pdf'], _r(v.reshape(1, -1)))))); out = np.empty((n, x.size)); ne = 0
+    for i in range(-b, n * th):
+        z = lp(x) + math.log(max(r(), 1e-300)); L = x - w * r(x.size); R = L + w
+        if x.size == 1:
+            while lp(L) > z: L = L - w; ne += 1
+            while lp(R) > z: R = R + w; ne += 1
+        while True:
+            y = L + (R - L) * r(x.size); ne += 1
+            if lp(y) > z: x = y; break
+            L, R = np.where(y < x, y, L), np.where(y >= x, y, R)
+        if i >= 0 and (i + 1) % th == 0: out[i // th] = x
+    return _ret((_r(out), ne / (n * th + b)), nargout)
+@bi('mvtrnd')
+def _b_mvtrnd(C, df, n=1.0, nargout=1): C = _mm(C); s = np.sqrt(np.diag(C)); L = np.linalg.cholesky(C / np.outer(s, s)); n, v = int(_f(n)), _f(df); return _r(_R.nrm((n, len(C))) @ L.T / np.sqrt(2 * _R.rs.standard_gamma(v / 2, n) / v)[:, None])
+def _cop_rho(r): r = _mm(r); return np.array([[1, r[0, 0]], [r[0, 0], 1.0]]) if r.size == 1 else r
+@bi('copularnd')
+def _b_copularnd(f, r, *a, nargout=1):
+    f = _s(f).lower(); n = int(_f(a[-1]))
+    if f == 'gaussian': C = _cop_rho(r); return _r(_NC(_R.nrm((n, len(C))) @ np.linalg.cholesky(C).T))
+    if f == 't': return _r(_st().t.cdf(_mm(_b_mvtrnd(_r(_cop_rho(r)), a[0], float(n))), _f(a[0])))
+    th = _f(r); u, w = _R.rs.random_sample((2, n))
+    if f == 'clayton': v = u * (w ** (-th / (1 + th)) - 1 + u ** th) ** (-1 / th) if th else w
+    elif f == 'frank': v = -np.log1p(w * math.expm1(-th) / (w + (1 - w) * np.exp(-th * u))) / th if th else w
+    else: raise MError("copularnd: family '%s' is not supported (Gaussian, t, Clayton, Frank)." % f)
+    return _r(np.column_stack([u, v]))
+@bi('copulafit')
+def _b_copulafit(f, U, *a, nargout=1):
+    from scipy.special import gammaln
+    f = _s(f).lower(); U = _mm(U)
+    if f == 'gaussian': return _r(np.corrcoef(_st().norm.ppf(U).T))
+    if f == 't':
+        t = _st().t
+        def nl(v): X = t.ppf(U, v); R = np.corrcoef(X.T); d = X.shape[1]; q = np.einsum('ij,jk,ik->i', X, np.linalg.inv(R), X); return -(gammaln((v + d) / 2) + (d - 1) * gammaln(v / 2) - d * gammaln((v + 1) / 2) - .5 * np.linalg.slogdet(R)[1] - (v + d) / 2 * np.log1p(q / v) + (v + 1) / 2 * np.log1p(X ** 2 / v).sum(1)).sum(), R
+        from scipy.optimize import minimize_scalar
+        r = minimize_scalar(lambda s: nl(math.exp(s))[0], bounds=(math.log(1), math.log(200)), method='bounded'); v = math.exp(r.x); return _ret((_r(nl(v)[1]), v), nargout)
+    u, v = U[:, 0], U[:, 1]; from scipy.optimize import minimize_scalar
+    if f == 'clayton': g = lambda s: -(math.log1p(s) - (1 + s) * np.log(u * v) - (2 + 1 / s) * np.log(u ** -s + v ** -s - 1)).sum(); b = (1e-6, 40)
+    elif f == 'frank': g = lambda s: -np.log(np.maximum(s * -math.expm1(-s) * np.exp(-s * (u + v)) / (-math.expm1(-s) - (-np.expm1(-s * u)) * (-np.expm1(-s * v))) ** 2, 1e-300)).sum(); b = (-50, 50)
+    else: raise MError("copulafit: family '%s' is not supported (Gaussian, t, Clayton, Frank)." % f)
+    return float(minimize_scalar(g, bounds=b, method='bounded', options={'xatol': 1e-8}).x)
+@bi('smooth')
+def _b_smooth(*a, nargout=1):
+    a = list(a); me = 'moving'
+    if type(a[-1]) in (str, MStr): me = _s(a.pop()).lower()
+    if len(a) >= 2 and _numel(a[1]) == _numel(a[0]) and _numel(a[0]) > 1: x, y = _flat(a[0]).astype(float), _flat(a[1]).astype(float); a = a[2:]
+    else: y = _flat(a[0]).astype(float); x = np.arange(1.0, y.size + 1); a = a[1:]
+    n = y.size; sp = _f(a[0]) if a else 5.0; sp = int(math.ceil(sp * n)) if sp < 1 else int(sp); o = np.argsort(x, kind='stable'); X, Y = x[o], y[o]
+    if me == 'moving': h = (min(sp, n) - 1) // 2; c = np.r_[0, np.cumsum(Y)]; R = np.array([(lambda k: (c[i + k + 1] - c[i - k]) / (2 * k + 1))(min(h, i, n - 1 - i)) for i in range(n)])
+    else:
+        dg = 2 if 'loess' in me else 1; rob = np.ones(n); sp = min(max(sp, dg + 1), n)
+        for it in range(6 if me.startswith('r') else 1):
+            R = np.empty(n)
+            for i in range(n): d = np.abs(X - X[i]); k = np.argsort(d, kind='stable')[:sp]; m = d[k].max(); w = np.sqrt((1 - (d[k] / m) ** 3) ** 3 * rob[k]) if m > 0 else np.sqrt(rob[k]); R[i] = np.linalg.lstsq(np.vander(X[k] - X[i], dg + 1) * w[:, None], Y[k] * w, rcond=None)[0][-1]
+            e = Y - R; s = 6 * np.median(np.abs(e)); rob = np.where(np.abs(e) < s, (1 - (e / s) ** 2) ** 2, 0) if s > 0 else rob
+    out = np.empty(n); out[o] = R; return _colv(out)
+_init_ns()
+
+
+# =====================================================================================
+# mlrt_dyn3 (2.7): DYNARE-MINI, third-order perturbation (with Andreasen et al. pruning),
+# identification, and estimation of occasionally binding constraints with the inversion filter
+#   y = ys + gz z + 1/2 gzz z^2 + 1/2 ghs2 + 1/6 gzzz z^3 + 1/2 gzss z,   z = (states(-1), u)
+# =====================================================================================
+def _dyn_third(M):
+    """F_www at the steady state: per equation a dict {(a, b, c): value} over all ordered triples"""
+    from itertools import permutations
+    sp = _sy(); wsyms = list(M.sym_p) + list(M.sym_0) + list(M.sym_m) + list(M.sym_e); pos = {s: i for i, s in enumerate(wsyms)}
+    pv = {sp.Symbol(k): v for k, v in zip(M.params, _dyn_params_vector(M))}; pt = {e: 0.0 for e in M.sym_e}
+    for i in range(len(M.dyn_endo)):
+        for s in (M.sym_p[i], M.sym_0[i], M.sym_m[i]): pt[s] = float(M.ys[i])
+    T = []
+    for eq in M.res:
+        e = eq.xreplace(pv); vs = [s for s in e.free_symbols if s in pos]; d = {}
+        for i, a in enumerate(vs):
+            da = sp.diff(e, a)
+            for j in range(i, len(vs)):
+                dab = sp.diff(da, vs[j])
+                if dab == 0: continue
+                for k in range(j, len(vs)):
+                    g = sp.diff(dab, vs[k])
+                    if g == 0: continue
+                    v = complex(sp.N(g.xreplace(pt)))
+                    if abs(v.imag) > 1e-8 or not np.isfinite(v.real): _dyn_err('third derivatives are not finite at the steady state')
+                    if v.real != 0:
+                        for q in set(permutations((pos[a], pos[vs[j]], pos[vs[k]]))): d[q] = v.real
+        T.append(d)
+    return T
+
+def _dyn_order3(M):
+    o2 = M.o2; fp, f0, fm, fe = _dyn_jacobians(M); n, ne = fp.shape[0], fe.shape[1]; ns, nz, S = o2['ns'], o2['nz'], o2['S']; st = o2['states']; gz = o2['gz']; G2 = o2['gzz'].reshape(n, nz, nz); Sig = M.Sigma_e
+    Mz = np.vstack([S @ gz, np.zeros((ne, nz))]); Mzz = np.zeros((nz, nz, nz)); Mzz[:ns] = np.tensordot(S, G2, 1); Es = np.zeros((n, nz)); Es[st, np.arange(ns)] = 1.0; Eu = np.hstack([np.zeros((ne, ns)), np.eye(ne)]); wz = np.vstack([gz @ Mz, gz, Es, Eu])
+    wzz = np.zeros((3 * n + ne, nz, nz)); wzz[:n] = np.einsum('npq,pi,qj->nij', G2, Mz, Mz, optimize=True) + np.tensordot(gz, Mzz, 1); wzz[n:2 * n] = G2
+    H2, H3 = _dyn_hessian(M), _dyn_third(M); sym = lambda X: X + X.transpose(0, 1, 3, 2) + X.transpose(0, 3, 2, 1)      # X[.., i, j, k] built as (ij)(k)
+    R = np.zeros((n, nz, nz, nz))
+    for k in range(n):
+        for (a, b, c), v in H3[k].items(): R[k] += v * np.einsum('i,j,k->ijk', wz[a], wz[b], wz[c])
+        X = np.zeros((nz, nz, nz))
+        for (a, b), v in H2[k].items():
+            if wzz[a].any(): X += v * np.multiply.outer(wzz[a], wz[b])
+        R[k] += sym(X[None])[0]
+    R += np.tensordot(fp, sym(np.einsum('npq,pij,qk->nijk', G2, Mzz, Mz, optimize=True)), 1)
+    gs = gz[:, :ns]; A = f0 + fp @ gs @ S; Ai = np.linalg.inv(A); X = -np.tensordot(Ai, R, 1); B, C = -Ai @ fp, Mz.copy()
+    for _ in range(60):                                       # doubling: X = D + B X (Mz x Mz x Mz)
+        dX = np.tensordot(B, np.einsum('nijk,ia,jb,kc->nabc', X, C, C, C, optimize=True), 1); X = X + dX
+        if np.abs(dX).max() < 1e-15 * max(1.0, np.abs(X).max()): break
+        B, C = B @ B, C @ C
+    g3 = X; gu = gz[:, ns:]; hs = o2['ghs2']; Guu = G2[:, ns:, ns:]; Shs = np.zeros(nz); Shs[:ns] = S @ hs; W2 = np.zeros(3 * n + ne); W2[:n] = np.einsum('nuv,uv->n', Guu, Sig) + hs + gs @ (S @ hs); W2[n:2 * n] = hs; GuM = np.einsum('nup,pj->nuj', G2[:, ns:, :], Mz)
+    r = np.zeros((n, nz)); V = gu @ Sig @ gu.T; SG = np.einsum('au,uv,bvj->abj', gu, Sig, GuM, optimize=True)
+    for k in range(n):
+        for (a, b), v in H2[k].items():
+            r[k] += v * W2[a] * wz[b]
+            if a < n and b < n: r[k] += 2 * v * SG[a, b]
+        for (a, b, c), v in H3[k].items():
+            if a < n and b < n: r[k] += v * V[a, b] * wz[c]
+    r += fp @ (np.einsum('nuvp,uv,pj->nj', g3[:, ns:, ns:, :], Sig, Mz, optimize=True) + np.einsum('npq,p,qj->nj', G2, Shs, Mz, optimize=True)); K = np.kron(np.eye(nz), A) + np.kron(Mz.T, fp)
+    gss = np.linalg.solve(K, -r.reshape(-1, order='F')).reshape(n, nz, order='F'); M.o3 = {'gzzz': g3, 'gzss': gss}
+    return M.o3
+
+_dyn_o2_simulate0 = _dyn_o2_simulate
+def _dyn_o2_simulate(M, E, y0=None, pruning=False):
+    o3 = getattr(M, 'o3', None)
+    if not o3: return _dyn_o2_simulate0(M, E, y0, pruning)
+    o2 = M.o2; n, T, st, ns, nz = len(M.dyn_endo), len(E), o2['states'], o2['ns'], o2['nz']; gz, G2, hs, gss = o2['gz'], o2['gzz'].reshape(n, nz, nz), o2['ghs2'], o3['gzss']; G3 = o3['gzzz'].reshape(n * nz * nz, nz); out = np.zeros((n, T)); gs = gz[:, :ns]
+    cub = lambda z: (((G3 @ z).reshape(n * nz, nz) @ z).reshape(n, nz) @ z) / 6
+    y = np.zeros(n) if y0 is None else np.array(y0, float); yf, y2, y3 = y.copy(), np.zeros(n), np.zeros(n)
+    with np.errstate(all='ignore'):
+        for t in range(T):
+            if pruning:
+                z = np.concatenate([yf[st], E[t]]); s2 = np.concatenate([y2[st], np.zeros(len(E[t]))]); a, b = gz @ z, gs @ y2[st] + .5 * (G2 @ z) @ z + .5 * hs; c = gs @ y3[st] + (G2 @ z) @ s2 + cub(z) + .5 * gss @ z; yf, y2, y3 = a, b, c; out[:, t] = a + b + c
+            else: z = np.concatenate([y[st], E[t]]); y = gz @ z + .5 * (G2 @ z) @ z + .5 * hs + cub(z) + .5 * gss @ z; out[:, t] = y
+    return out
+
+_dyn_o2_print_policy0 = _dyn_o2_print_policy
+def _dyn_o2_print_policy(M, vl, vi):
+    _dyn_o2_print_policy0(M, vl, vi); o3 = getattr(M, 'o3', None)
+    if not o3: return
+    nz = M.o2['nz']; nm = ['%s(-1)' % M.dyn_endo[i] for i in M.o2['states']] + list(M.exo); R, D = [], []
+    for i in range(nz):
+        c = .5 * o3['gzss'][vi, i]
+        if np.abs(c).max() > 1e-14: R.append('%s,sigma,sigma' % nm[i]); D.append(c)
+    for i in range(nz):
+        for j in range(i, nz):
+            for k in range(j, nz):
+                c = o3['gzzz'][vi, i, j, k] * (1 / 6 if i == j == k else .5 if i == j or j == k else 1)
+                if np.abs(c).max() > 1e-14: R.append('%s,%s,%s' % (nm[i], nm[j], nm[k])); D.append(c)
+    if R: _out(_dyn_table('THIRD-ORDER TERMS', R, vl, np.array(D), '%12.6f'))
+
+_dyn_order2_d3 = _dyn_order2
+def _dyn_order2(M):
+    r = _dyn_order2_d3(M)
+    if getattr(M, 'want3', False): _dyn_order3(M)
+    else: M.o3 = None
+    return r
+_dyn_stoch_simul_d3 = _dyn_stoch_simul
+def _dyn_stoch_simul(M, opts, varlist):
+    k = int(float(opts.get('order', 1)))
+    if k > 3: _dyn_err('order=1, 2 and 3 are available in this simulator.')
+    M.want3 = k == 3; M.o3 = None
+    if k == 3: opts = dict(opts, order='2')
+    try: return _dyn_stoch_simul_d3(M, opts, varlist)
+    finally: M.want3 = False
+
+# ---------------------------------------------------------------- identification
+def _dyn_identification(M, opts, line=None):
+    """local identification at one point: rank of the derivatives of the reduced form and of the moments of the observables"""
+    from scipy.linalg import solve_discrete_lyapunov
+    if not hasattr(M, 'ys'): _dyn_steady(M, quiet=True)
+    lik = _DynLik(M); base = np.array(_dyn_params_vector(M), float); Sig = _dyn_sigma(M).copy(); it = []
+    if getattr(M, 'estparams', None):
+        for q in _dyn_parse_estparams(M):
+            if q['kind'] in ('param', 'stderr'): it.append((q['kind'], q['name'], q['prior'].mean if q['prior'].mean is not None and np.isfinite(q['prior'].mean) else q['init']))
+    else: it = [('stderr', e, math.sqrt(Sig[i, i])) for i, e in enumerate(M.exo)] + [('param', p, base[i]) for i, p in enumerate(M.params)]
+    th0 = np.array([q[2] for q in it], float); obs = [M.dyn_endo.index(v) for v in (M.varobs or M.endo)]; L = int(float(opts.get('ar', 1))); sd0 = np.sqrt(np.diag(Sig)); C = np.where(np.outer(sd0, sd0) > 0, Sig / np.where(np.outer(sd0, sd0) > 0, np.outer(sd0, sd0), 1), np.eye(len(sd0)))
+    def f(th):
+        p, sd = base.copy(), sd0.copy()
+        for (k, nm, _), v in zip(it, th):
+            if k == 'param': p[M.params.index(nm)] = v
+            else: sd[M.exo.index(nm)] = v
+        r = lik.solve(p)
+        if r is None: _dyn_err('identification: the model has no unique stable solution at the point where it is checked', line)
+        ys, P, Q = r; W = Q @ (C * np.outer(sd, sd)) @ Q.T; tau = np.concatenate([ys, P.ravel(), W[np.tril_indices(len(W))]]); V = solve_discrete_lyapunov(P * (1 - 1e-12), W); m = [ys[obs], V[np.ix_(obs, obs)][np.tril_indices(len(obs))]]; A = V
+        for _ in range(L): A = P @ A; m.append(A[np.ix_(obs, obs)].ravel())
+        return tau, np.concatenate(m)
+    D = [[], []]
+    for j in range(len(th0)):
+        h = 1e-4 * max(abs(th0[j]), 1e-2); g = []
+        for s in (1, 2):
+            e = np.zeros(len(th0)); e[j] = s * h; a, b = f(th0 + e), f(th0 - e); g.append([(u - v) / (2 * s * h) for u, v in zip(a, b)])
+        for q in (0, 1): D[q].append((4 * g[0][q] - g[1][q]) / 3)
+    nm = [('SE_' + q[1]) if q[0] == 'stderr' else q[1] for q in it]; ok = []; _out('\n==== Identification analysis ====\n\nTesting %s (%d parameters)\n\n' % ('prior mean' if getattr(M, 'estparams', None) else 'current parameter values', len(nm)))
+    for q, (J, txt, w) in enumerate(((D[0], 'REDUCED-FORM (steady state, transition and shock matrices)', 'reduced form'), (D[1], 'MOMENTS (mean and autocovariances up to lag %d of %s)' % (L, ', '.join(M.varobs or M.endo)), 'moments of the observed variables'))):
+        J = np.array(J).T; J = np.where(np.abs(J) < 1e-9 * max(1.0, np.abs(J).max()), 0, J); s = np.linalg.norm(J, axis=0); s1 = np.where(s > 0, s, 1); Z = J / s1; U, d, Vt = np.linalg.svd(Z, full_matrices=True); d = np.r_[d, np.zeros(max(0, len(nm) - len(d)))]; rk = int((d > 1e-6 * d[0]).sum()); ok.append((J, rk)); _out('%s\n  rank %d of %d' % (txt, rk, len(nm)))
+        if rk == len(nm): _out(': all parameters are identified in the %s.\n\n' % w); continue
+        _out('\n'); zero = [nm[j] for j in range(len(nm)) if s[j] == 0]
+        for z in zero: _out('    %s is not identified: it has no effect on the %s.\n' % (z, w))
+        N = Vt[rk:]; G = [j for j in range(len(nm)) if s[j] > 0 and np.abs(N[:, j]).max() > 1e-4]
+        if G: _out('    not separately identified (collinear effects): %s\n' % ', '.join(nm[j] for j in G))
+        _out('\n')
+    M.ident = {'names': nm, 'theta': th0, 'J_reduced': ok[0][0], 'J_moments': ok[1][0], 'rank_reduced': float(ok[0][1]), 'rank_moments': float(ok[1][1])}
+    Z = ok[1][0] / np.where(np.linalg.norm(ok[1][0], axis=0) > 0, np.linalg.norm(ok[1][0], axis=0), 1); cc = np.abs(Z.T @ Z) - np.eye(len(nm)); pr = sorted(((cc[i, j], nm[i], nm[j]) for i in range(len(nm)) for j in range(i)), reverse=True)[:5]
+    if pr and pr[0][0] > .9: _out('Closest pairs (|cosine| of their effects on the moments):\n' + ''.join('    %-12s %-12s %.4f\n' % (b, a, c) for c, a, b in pr if c > .9) + '\n')
+
+# ---------------------------------------------------------------- occbin: inversion-filter likelihood
+import ast as _ast
+class _OccVec(_ast.NodeTransformer):
+    def visit_BoolOp(self, nd):
+        self.generic_visit(nd); r = nd.values[0]
+        for v in nd.values[1:]: r = _ast.BinOp(r, _ast.BitAnd() if isinstance(nd.op, _ast.And) else _ast.BitOr(), v)
+        return r
+    def visit_UnaryOp(self, nd):
+        self.generic_visit(nd); return _ast.UnaryOp(_ast.Invert(), nd.operand) if isinstance(nd.op, _ast.Not) else nd
+def _occ_cond_vec(text, M):
+    known = set(M.endo) | set(M.exo); t = re.sub(r'\b([A-Za-z_]\w*)\s*\(\s*([+-]?\s*\d+)\s*\)', lambda m: _dyn_symname(m.group(1), int(m.group(2).replace(' ', ''))) if m.group(1) in known else m.group(0), text); t = t.replace('^', '**').replace('&&', ' and ').replace('||', ' or ').replace('~=', '!='); t = re.sub(r'(?<![<>=!])!(?!=)', ' not ', t); t = re.sub(r'~', ' not ', t).strip()
+    code = compile(_ast.fix_missing_locations(_OccVec().visit(_ast.parse(t, mode='eval'))), '<occbin>', 'eval'); env = {'__builtins__': {}, 'exp': np.exp, 'log': np.log, 'sqrt': np.sqrt, 'abs': np.abs, 'max': np.maximum, 'min': np.minimum}; return lambda v: eval(code, env, v)
+class _OccLik(object):
+    def __init__(self, M, H=40, maxit=30):
+        sp = _sy()
+        if getattr(M, 'occ', None) is None: _occ_setup(M)
+        self.M, self.H, self.maxit, n = M, H, maxit, len(M.dyn_endo); self.cons = [(_occ_cond_vec(c['bind'][0], M), _occ_cond_vec(c['relax'][0], M) if c['relax'] else None) for c in M.occ['cons']]; sub = {}
+        for i in range(n): sub[M.sym_p[i]] = M.sym_0[i]; sub[M.sym_m[i]] = M.sym_0[i]
+        for e in M.sym_e: sub[e] = 0
+        self.fn = {}; args = list(M.sym_par) + list(M.sym_0)
+        for key in range(1, 2 ** len(self.cons)):
+            try: F = sp.Matrix(_occ_regime_res(M, {c['name']: bool(key >> i & 1) for i, c in enumerate(M.occ['cons'])}))
+            except MError:
+                if len(self.cons) == 1: raise
+                continue
+            self.fn[key] = [sp.lambdify([args], (F.jacobian(s) if s is not None else F).xreplace(sub), modules='numpy') for s in (M.sym_p, M.sym_0, M.sym_m, M.sym_e, None)]
+        self.pv = None
+    def loglik(self, P, Q, S, ys, obs, Y, presample=0, keep=False):
+        M, H, n = self.M, self.H, len(ys); a = list(self.pv) + list(ys); par = dict(zip(M.params, self.pv)); T, k = Y.shape; mats, cache, PP = {}, {}, None; ne = Q.shape[1]; zero = (0,) * H
+        if k != ne: raise MError('The occbin inversion filter needs as many observed variables as shocks (%d observed, %d shocks).' % (k, ne))
+        Pw = np.empty((H + 1, n, n)); Pw[0] = np.eye(n)
+        for h in range(H): Pw[h + 1] = P @ Pw[h]
+        try: Si = np.linalg.inv(S); ldS = np.linalg.slogdet(S)[1]
+        except np.linalg.LinAlgError: return -np.inf
+        def dec(rg):
+            r = cache.get(rg)
+            if r is None:
+                L = max(j for j in range(H) if rg[j]) + 1; Pn, Rn = P, np.zeros(n); Ps, Rs = [None] * L, [None] * L
+                for j in range(L - 1, -1, -1):
+                    if rg[j] not in mats:
+                        if rg[j]:
+                            if rg[j] not in self.fn: raise np.linalg.LinAlgError
+                            mats[rg[j]] = [np.asarray(f(a), float).reshape(n, -1) for f in self.fn[rg[j]]]
+                        else: J = _DLIK[0].jac; mats[0] = [np.asarray(f(a), float).reshape(n, -1) if f is not None else np.zeros((n, 0)) for f in J] + [np.zeros((n, 1))]
+                    A, B, C_, D, c = mats[rg[j]]; G = np.linalg.inv(A @ Pn + B); Pn, Rn = -G @ C_, -G @ (c.ravel() + A @ Rn); Ps[j], Rs[j] = Pn, Rn
+                r = cache[rg] = (Ps, Rs, -G @ D)
+            return r
+        y0, guess, ll, X = np.zeros(n), zero, 0.0, []
+        for t in range(T):
+            rg = guess; seen = set(); ok = ~np.isnan(Y[t]); idx = [obs[i] for i in range(k) if ok[i]]; tgt = Y[t][ok] - ys[idx]
+            for _ in range(self.maxit):
+                if rg == zero: Ps, Rs, Qt = [], [], Q; T0, R0 = P, np.zeros(n)
+                else: Ps, Rs, Qt = dec(rg); T0, R0 = Ps[0], Rs[0]
+                ZQ = Qt[idx]; base = T0 @ y0 + R0
+                try: e = np.linalg.solve(ZQ, tgt - base[idx]) if ok.all() else np.linalg.lstsq(ZQ, tgt - base[idx], rcond=None)[0] if len(idx) else np.zeros(ne)
+                except np.linalg.LinAlgError: return -np.inf
+                y = base + Qt @ e; path = np.empty((H + 1, n)); path[0] = y; L = max(len(Ps), 1)
+                for j in range(1, L): path[j] = Ps[j] @ path[j - 1] + Rs[j]
+                path[L:] = Pw[1:H + 2 - L] @ path[L - 1]; lv = path + ys; v = dict(par); prev = np.vstack([y0 + ys, lv[:-2]])
+                for i, nm in enumerate(M.dyn_endo): v[nm] = lv[:-1, i]; v[nm + '__p1'] = lv[1:, i]; v[nm + '__m1'] = prev[:, i]
+                for nm in M.exo: v[nm] = 0.0
+                w = np.array(rg); new = np.zeros(H, int)
+                for i, (fb, fr) in enumerate(self.cons): was = (w >> i & 1) > 0; b = np.broadcast_to(fb(v), (H,)); r = ~np.broadcast_to(fr(v), (H,)) if fr is not None else b; new |= np.where(was, r, b).astype(int) << i
+                new = tuple(int(q) for q in new)
+                if new == rg: break
+                if new in seen: return -np.inf
+                seen.add(rg); rg = new
+            else: return -np.inf
+            if keep: X.append((y, e, rg[0]))
+            if t >= presample and ok.any():
+                if not ok.all(): W = ZQ @ S @ ZQ.T; u = tgt - base[idx]; ll -= .5 * (len(idx) * math.log(2 * math.pi) + np.linalg.slogdet(W)[1] + u @ np.linalg.solve(W, u))
+                else: ll -= .5 * (k * math.log(2 * math.pi) + ldS + e @ Si @ e) + np.linalg.slogdet(ZQ)[1]
+            y0 = y; guess = rg[1:] + (0,)
+        return (ll, X) if keep else ll
+_OLIK, _DLIK = [None], [None]
+_DynLik_solve0 = _DynLik.solve
+def _dynlik_solve(self, pvec):
+    if _OLIK[0] is not None: _OLIK[0].pv = np.array(pvec, float); _DLIK[0] = self
+    return _DynLik_solve0(self, pvec)
+_DynLik.solve = _dynlik_solve
+_kalman_loglik_o0 = _kalman_loglik
+def _kalman_loglik(P, Q, S, ys, obs_idx, Y, presample=0, prefilter=False, Hm=None):
+    if _OLIK[0] is None: return _kalman_loglik_o0(P, Q, S, ys, obs_idx, Y, presample, prefilter, Hm)
+    if Hm is not None or prefilter: raise MError('Measurement error and prefilter are not available with the occbin inversion filter.')
+    try: r = _OLIK[0].loglik(P, Q, S, ys, obs_idx, Y, presample)
+    except np.linalg.LinAlgError: return -np.inf
+    return r
+_dyn_estimation_o0 = _dyn_estimation
+def _dyn_estimation(M, opts, varlist, line):
+    o = getattr(M, 'occ_opts', None) or {}
+    if getattr(M, 'occ', None) is None or not any(k.startswith('likelihood_') for k in list(o) + list(opts)): return _dyn_estimation_o0(M, opts, varlist, line)
+    if any('piecewise_kalman' in k for k in list(o) + list(opts)): _warn('The piecewise Kalman filter is not available in this simulator; the inversion filter is used instead.')
+    _OLIK[0] = _OccLik(M, int(float(o.get('likelihood_check_ahead_periods', 40))), int(float(o.get('likelihood_maxit', 30))))
+    _out('Likelihood: occbin inversion filter (piecewise-linear solution).\n')
+    try:
+        _dyn_estimation_o0(M, opts, varlist, line); r = _DynLik(M).solve(_dyn_params_vector(M)); L = _OLIK[0].loglik(r[1], r[2], _dyn_sigma(M), r[0], [M.dyn_endo.index(v) for v in M.varobs], _dyn_load_data(M, opts), keep=True) if r else None; b = (L[0], L[1], r[0]) if type(L) is tuple else None
+        if b: n = len(M.endo); M.occ_sm = (np.array([q[0] for q in b[1]])[:, :n] + np.asarray(b[2])[:n], np.array([q[1] for q in b[1]]), np.array([[float(q[2] >> i & 1) for i in range(len(M.occ['cons']))] for q in b[1]]))
+    finally: _OLIK[0] = _DLIK[0] = None
+
+_dyn_workspace_d3 = _dyn_workspace
+def _dyn_workspace(M):
+    _dyn_workspace_d3(M); oo = _BASE.get('oo_'); o3 = getattr(M, 'o3', None); dr = oo.f.get('dr') if oo is not None else None
+    if o3 and type(dr) is MStruct: n = len(M.dyn_endo); ns = M.o2['ns']; dr.f.update(ghxxx=_r(o3['gzzz'][:, :ns, :ns, :ns].reshape(n, -1)), ghuuu=_r(o3['gzzz'][:, ns:, ns:, ns:].reshape(n, -1)), ghxss=_r(o3['gzss'][:, :ns]), ghuss=_r(o3['gzss'][:, ns:]))
+    q = getattr(M, 'ident', None)
+    if q and oo is not None: oo.f['identification'] = MStruct({'names': _ccol(q['names']), 'theta': _r(q['theta'].reshape(-1, 1)), 'J_reduced_form': _r(q['J_reduced']), 'J_moments': _r(q['J_moments']), 'rank_reduced_form': q['rank_reduced'], 'rank_moments': q['rank_moments']})
+    s = getattr(M, 'occ_sm', None)
+    if s and oo is not None: ob = oo.f.get('occbin'); ob = ob if type(ob) is MStruct else MStruct(); ob.f['smoother'] = MStruct({'alphahat': _r(s[0]), 'etahat': _r(s[1]), 'regime_history': _r(s[2])}); oo.f['occbin'] = ob
+_init_ns()
+
+# object methods are callable as functions: register the names that are not builtins yet, so that help, Tab completion and exist() know them
+def _method_stub(n):
+    def f(*a, nargout=1): raise MError("Undefined function '%s' for input arguments of type '%s'." % (n, _class(a[0]) if a else 'double'), 'MATLAB:UndefinedFunction')
+    return f
+for _mt in (_GR_M, _SSM_M, _RA_M, _MS_M, _BL_M, _LME_M, _PF_M, _GMD_M, _ML_M, {'kfoldLoss': 0, 'kfoldPredict': 0, 'solve': 0, 'fetchOutputs': 0, 'clearCache': 0, 'bestPoint': 0, 'oobError': 0, 'prob2struct': 0}):
+    for _mn in _mt:
+        if _mn not in _BI: _BI[_mn] = _method_stub(_mn)
+if 'missing' not in _BI: _BI['missing'] = lambda nargout=1: MStr(np.array([[None]], dtype=object))
+_init_ns()
+def _mk_isequal(f0):
+    def _isequal_new(a, b, *more, nargout=1):
+        if type(a) is MCat or type(b) is MCat: r = _shape(a) == _shape(b) and np.array_equal(_cat_text(a), _cat_text(b))
+        elif type(a) is MTable and type(b) is MTable: r = a.names == b.names and a.rt == b.rt and a.height() == b.height() and all(_isequal_new(p, q) for p, q in zip(a.cols, b.cols))
+        elif type(a) is MDict or type(b) is MDict: r = type(a) is type(b) and set(a.d) == set(b.d) and all(_isequal_new(v, b.d[k]) for k, v in a.d.items())
+        elif type(a) is MNew or type(b) is MNew: r = a is b or (type(a) is type(b) and a.cls == b.cls and set(a.f) == set(b.f) and all(_isequal_new(a.fld(k), b.fld(k)) for k in a.f))
+        else: return f0(a, b, *more, nargout=nargout)
+        return bool(r and (not more or _isequal_new(a, *more)))
+    return _isequal_new
+for _nm in ('isequal', 'isequaln'): _BI[_nm] = _mk_isequal(_BI[_nm])
 _init_ns()

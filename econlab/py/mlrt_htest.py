@@ -551,7 +551,7 @@ def _b_bootstrp(nboot, bootfun, *data, nargout=1):
     out = []
     idxs = []
     for b in range(B):
-        idx = _R.rs.randint(0, n, n)
+        idx = _R.ints(0, n - 1, n).astype(int)
         idxs.append(idx)
         v = _callf(bootfun, *[_take_rows(d, idx) for d in data])
         out.append(np.asarray(_n(v), dtype=float).ravel(order='F'))
@@ -1074,7 +1074,7 @@ def _garch_simulate(M, n, *a, nargout=1):
     V, Y = [], []
     for t in range(T + burn):
         s = h['k'] + sum(h['g'][i] * s2[-1 - i] for i in range(P)) + sum(h['al'][j] * e[-1 - j] ** 2 for j in range(Q))
-        et = math.sqrt(s) * _R.rs.standard_normal()
+        et = math.sqrt(s) * _R.nrm()
         s2.append(s); e.append(et)
         V.append(s); Y.append(et + h['mu'])
     V, Y = np.array(V[burn:]), np.array(Y[burn:])

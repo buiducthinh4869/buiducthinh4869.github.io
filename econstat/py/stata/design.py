@@ -84,6 +84,9 @@ def build_design(ip, d, tokens, mask, override=None, levels_from=None, base_over
                 else:
                     lv = sorted(np.unique(vals[mask]).tolist())
                 base = None
+                if c.base is None and ip is not None and getattr(ip, 'fvbase', None) and c.var in ip.fvbase:
+                    fb = ip.fvbase[c.var]
+                    c.base = fb
                 if c.base == 'none':
                     base = None
                 elif c.base is None:
@@ -212,7 +215,7 @@ def _split_name(name, w=12):
     return [abbrev(name, w)]
 
 
-def coef_table(ip, est, stat='t', robust=None, level=95, depvar=None, beta=None, show_base=False,
+def coef_table(ip, est, stat='t', robust=None, level=None, depvar=None, beta=None, show_base=False,
                extra_rows=None, eq_title=None, colhead=None, width=78, eform=False, aux=None,
                header=True, footer=True):
     """Print a standard Stata coefficient table.
@@ -221,6 +224,8 @@ def coef_table(ip, est, stat='t', robust=None, level=95, depvar=None, beta=None,
     aux: list of groups, each a list of (label, b, se, show_z, lo, hi) printed after a separator
          (ancillary parameters such as /cut1, /lnalpha, var(e.y)); lo/hi None -> b -/+ crit*se.
     header/footer: print the column header / the closing rule (for multi-equation tables)."""
+    level = ip.level if level is None else level
+    ip._last_eform = bool(eform)
     names = est['names']
     b = np.asarray(est['b'], float)
     V = np.asarray(est['V'], float)
@@ -244,7 +249,7 @@ def coef_table(ip, est, stat='t', robust=None, level=95, depvar=None, beta=None,
             ip.txt(f'{dv[0]:>12} |\n')
         tail = '     [95% conf. interval]' if beta is None else '                  Beta'
         if level != 95 and beta is None:
-            tail = f'     [{level}% conf. interval]'
+            tail = f'     [{level:g}% conf. interval]'
         lab = colhead or hdr2
         ip.txt(f'{dv[-1]:>12} | {lab}{statlab}{tail}\n')
     ip.txt('-' * 13 + '+' + '-' * 64 + '\n')

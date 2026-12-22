@@ -109,7 +109,7 @@ def _b_mvnrnd(mu, sigma, n=None, nargout=1):
         if np.min(w) < -1e-10 * max(1.0, np.max(np.abs(w))):
             raise MError('SIGMA must be a positive semi-definite matrix.')
         L = V @ np.diag(np.sqrt(np.clip(w, 0, None)))
-    Z = _R.rs.standard_normal((rows, d))
+    Z = _R.nrm((rows, d))
     return _r(M + Z @ L.T)
 
 # ---- probability distribution objects
@@ -663,7 +663,7 @@ def _b_fitlm(X, y=None, *a, nargout=1):
         'Residuals': MStruct({'Raw': _r(resid.reshape(-1, 1))}), 'CoefficientCovariance': _r(XtXi * mse), 'Formula': formula,
         'LogLikelihood': -0.5 * n * (math.log(2 * math.pi * sse / n) + 1),
     }, {'model': 'lm', 'title': 'Linear regression model:', 'formula': formula, 'names': names, 'est': b, 'se': se, 't': tst, 'p': np.asarray(pv),
-        'n': n, 'dfe': dfe, 'rmse': math.sqrt(mse) if mse == mse else np.nan, 'r2': r2, 'r2a': r2a, 'F': F, 'Fp': Fp, 'const': const, 'b': b, 'cov': XtXi * mse})
+        'n': n, 'dfe': dfe, 'rmse': math.sqrt(mse) if mse == mse else np.nan, 'r2': r2, 'r2a': r2a, 'F': F, 'Fp': Fp, 'const': const, 'b': b, 'cov': XtXi * mse, 'D': D, 'Y': Yo})
     return S
 
 def _islm(x):

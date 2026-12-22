@@ -133,7 +133,7 @@ def _b_lasso(X, y, *a, nargout=1):
     fi['MSE'] = _r(mse_fit.reshape(1, -1)[:, ::-1])
     if 'cv' in o:
         K = int(_f(o['cv']))
-        perm = _R.rs.permutation(n)
+        perm = _R.perm(n)
         folds = np.array_split(perm, K)
         errs = np.zeros((K, len(lams)))
         for f_, te in enumerate(folds):
@@ -315,11 +315,11 @@ def _b_randsample(pop, k, *a, nargout=1):
         repl = True if not a or (a and type(a[0]) is not str and _t(a[0])) else repl
         idx = _R.rs.choice(P.size, kk, replace=repl, p=w / w.sum())
     elif repl:
-        idx = _R.rs.randint(0, P.size, kk)
+        idx = _R.ints(0, P.size - 1, kk).astype(int)
     else:
         if kk > P.size:
             raise MError('K must be less than or equal to N for sampling without replacement.')
-        idx = _R.rs.permutation(P.size)[:kk]
+        idx = _R.perm(P.size)[:kk]
     return _r(P[idx].reshape(-1, 1))
 
 @bi('datasample')
@@ -334,9 +334,9 @@ def _b_datasample(data, k, *a, nargout=1):
     if w is not None:
         idx = _R.rs.choice(n, kk, replace=repl, p=w / w.sum())
     elif repl:
-        idx = _R.rs.randint(0, n, kk)
+        idx = _R.ints(0, n - 1, kk).astype(int)
     else:
-        idx = _R.rs.permutation(n)[:kk]
+        idx = _R.perm(n)[:kk]
     if vec:
         flat = A.ravel(order='F')[idx]
         out = flat.reshape(1, -1) if (A.ndim == 2 and A.shape[0] == 1) else flat.reshape(-1, 1)

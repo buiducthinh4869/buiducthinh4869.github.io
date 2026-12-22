@@ -11,6 +11,36 @@ def is_missing(x):
     return x is None or (isinstance(x, float) and math.isnan(x))
 
 
+_QNAN = 0x7FF8000000000000
+
+
+def miss_val(ch=''):
+    """A missing value: '' is ., 'a'..'z' are .a-.z (kept in the payload of the NaN)."""
+    import struct
+    code = ord(ch) - 96 if ch else 0
+    return struct.unpack('<d', struct.pack('<Q', _QNAN | (code << 40)))[0]
+
+
+def miss_txt(x):
+    """'.', '.a', ..., '.z' for a missing value."""
+    import struct
+    try:
+        c = (struct.unpack('<Q', struct.pack('<d', x))[0] >> 40) & 0x1F
+    except (TypeError, struct.error):
+        return '.'
+    return '.' + chr(96 + c) if 1 <= c <= 26 else '.'
+
+
+def miss_key(a):
+    """Numbers with missings mapped above every nonmissing value, in Stata's order . < .a < ... < .z."""
+    a = np.asarray(a, dtype=float)
+    m = np.isnan(a)
+    if not m.any():
+        return a
+    code = (np.ascontiguousarray(a).view(np.uint64) >> np.uint64(40)) & np.uint64(0x1F)
+    return np.where(m, 8.98846567431158e307 * (1 + code.astype(float) / 4096), a)
+
+
 def _strip0(s):
     # drop leading zero: 0.5 -> .5, -0.5 -> -.5
     if s.startswith('0.'):
@@ -23,7 +53,7 @@ def _strip0(s):
 def g_fmt(x, w=9):
     """Emulate Stata %w.0g: at most w chars, max digits, no trailing zeros."""
     if is_missing(x):
-        return '.'
+        return miss_txt(x)
     x = float(x)
     if x == 0:
         return '0'
@@ -84,7 +114,7 @@ def fmt_num(x, fmt):
     if typ == 's':
         s = str(x)
     elif is_missing(x):
-        s = '.'
+        s = miss_txt(x)
     else:
         x = float(x)
         if typ == 'f':
@@ -140,7 +170,7 @@ def fmt_any(v, fmt=None):
 def num_to_macro(x):
     """String form of a number stored in a macro / displayed by `=exp'."""
     if is_missing(x):
-        return '.'
+        return miss_txt(x)
     if isinstance(x, (int, np.integer)):
         return str(int(x))
     x = float(x)
@@ -160,7 +190,7 @@ def num_to_macro(x):
 def display_num(x):
     """Default numeric display in `display` (Stata uses %10.0g-like, max 8 sig digits)."""
     if is_missing(x):
-        return '.'
+        return miss_txt(x)
     x = float(x)
     if x == int(x) and abs(x) < 1e10:
         return str(int(x))

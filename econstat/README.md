@@ -14,7 +14,8 @@ EconStat runs do-files entirely in the browser (Python/Pyodide), for teaching an
 - Open a folder on your computer (Chrome/Edge) so `use`, `save`, `graph export`, `esttab using`, `outreg2`, `log using` read and write it directly; in other browsers, drag files in and download results.
 - Your data never leave your computer.
 - Large files (e.g. CEPII BACI): files over 32 MB are read straight from disk when needed instead of being copied into the browser's memory; `import delimited` and `use` read them block by block. Load only what you need with `use varlist if exp using file.dta` (the `if` is applied while reading). Everything in memory is stored as double, so a year of BACI (~10 million rows) needs about 0.5 GB, and the browser allows about 2–4 GB in total.
-- Eight example do-files in English (`examples/do_en`) and Vietnamese (`examples/do`), all using real data downloaded directly from GitHub. Type `help` for the list of supported commands.
+- Eight example do-files in English (`examples/do_en`) and Vietnamese (`examples/do`), all using real data downloaded directly from GitHub. Type `help` for the list of supported commands and `help <command>` for syntax and options; the [Compatibility](https://buiducthinh4869.github.io/econstat/compat.html?lang=en) page says what was checked against published numbers and what is missing.
+- **Run on this computer:** `local/econstat_local.py` runs do-files with the Python on your computer (faster, no browser memory limit).
 
 **Important:** EconStat is an emulator for teaching and research and is not a substitute for commercial statistical software. All results are for reference only; users are responsible for checking them with official software before using them in research, theses or publications. EconStat accepts no liability for how results are used.
 
@@ -51,21 +52,26 @@ Tám do-file trong `examples/do` (bản tiếng Anh tương ứng trong `example
 | `7_Matching_LaLonde_PSM_MDM_DiD.do` | PSM, kernel, IPW, DR, Mahalanobis, matching + DiD | LaLonde (1986); Dehejia & Wahba (1999) |
 | `8_DSGE_NewKeynesian_RBC.do` | DSGE: New Keynesian tuyến tính (dsge), RBC phi tuyến (dsgenl), ma trận chính sách, trạng thái dừng, IRF, kịch bản giả định, sai số chuẩn robust, dự báo động, ước lượng Bayes | usmacro2 (FRED); Stata [DSGE] Intro 3e |
 
-## Giới hạn
-- Hỗ trợ khoảng 210 lệnh có trong bộ do-file mẫu (thư mục `examples/do`).
-- Bộ sinh số ngẫu nhiên khác phần mềm thương mại: dữ liệu mô phỏng bằng `rnormal`/`runiform` cho kết quả gần nhưng không trùng từng chữ số.
-- `teffects psmatch`: sai số chuẩn theo Abadie–Imbens (2006), chưa hiệu chỉnh cho propensity score ước lượng (AI 2016).
-- `teffects nnmatch`: đã đối chiếu với kết quả công bố trên cattaneo2 (hệ số và sai số chuẩn AI robust khớp đến mọi chữ số với ví dụ đã công bố, kể cả ematch và biasadj); chưa có `osample()`, `generate()`, `dtolerance()`.
-- `kmatch`: băng thông theo quy tắc pair-matching, sai số chuẩn coi trọng số là cố định.
-- `ppmlhdfe`: chưa hỗ trợ `d()`/`predict`; `margins` chưa hỗ trợ sau poisson, nbreg, tobit, ologit, mlogit.
-- `synth2`: tối ưu hóa V bằng Nelder–Mead; trọng số có thể lệch nhẹ so với phần mềm thương mại.
+## Độ tương thích
+Trang [Độ tương thích](https://buiducthinh4869.github.io/econstat/compat.html) liệt kê từng nhóm lệnh: đã đối chiếu với số liệu công bố, chưa đối chiếu, gần đúng, hỗ trợ một phần, và những lệnh chưa có. Gõ `help <lệnh>` để xem cú pháp, tùy chọn và ví dụ ngay trong Results. Tùy chọn không được hỗ trợ sẽ báo lỗi thay vì bị bỏ qua.
 
-- `xtabond2` với difference GMM in ra Wald chi2 đúng thay vì `chi2(0) = .` như bản gốc; `xtdpdsys` one-step không robust có thể lệch nhẹ sai số chuẩn so với `xtdpd`.
-- `xtunitroot breitung, robust` chưa hỗ trợ; `xtcointtest` mới có `kao` (pedroni/westerlund cần thư viện biên dịch).
-- `xthreg`: thuật toán theo Hansen (1999) (bản gốc là thư viện Mata biên dịch) nên lưới ngưỡng/bootstrap có thể lệch nhẹ; `qregpd` chưa có `optimize(mcmc)`; `xtmg, robust` chưa hỗ trợ; RE logit/probit dùng Gauss–Hermite thích nghi 12 điểm.
+- `runiform()` dùng bộ sinh mt64 như Stata 14 trở lên; `rnormal()` và các phân phối khác có thể không trùng từng số.
+- Giá trị khuyết `.a`-`.z` dùng được trong phiên làm việc nhưng khi lưu hoặc đọc `.dta` sẽ thành `.`.
+- Đồ thị vẽ bằng matplotlib; tệp `.gph` chỉ mở lại được trong EconStat.
+
+## Chạy trên máy (local engine)
+`local/econstat_local.py` chạy do-file bằng Python trên máy của bạn, trang web chỉ là giao diện: nhanh hơn, không bị giới hạn bộ nhớ của trình duyệt, đọc và lưu thẳng vào một thư mục.
+
+```
+pip install numpy scipy pandas matplotlib openpyxl sympy
+python econstat_local.py --dir "thư_mục_dữ_liệu"
+```
+Sau đó bấm **Chạy trên máy** và dán mã truy cập. Chương trình chỉ nghe ở 127.0.0.1 và chỉ nhận yêu cầu có mã từ trang EconStat.
 
 ## Phát triển
 - Engine: `py/stata/` (thông dịch do-file, quản lý dữ liệu, ước lượng, đồ thị). `py/rdpkg/`: phần tính toán của gói rdrobust/rddensity (GPL-3.0, Calonico, Cattaneo, Farrell, Titiunik; Cattaneo, Jansson, Ma).
 - Chạy thử một do-file trên máy: `python3 tests/run_do.py examples/do/5_RDD_Senate.do /tmp/work`
+- Kiểm tra với số liệu công bố: `python3 tests/reference.py`. So với log của Stata thật: `python3 tests/compare_log.py file.do file.log [thư mục dữ liệu]`.
+- Thêm lệnh mới: khai báo trong `py/stata/helpdb.py` (dùng cho `help` và trang Độ tương thích).
 - Sau khi sửa engine hoặc do-file mẫu: `python3 tools_build.py` để tạo lại `py.zip` và `examples/manifest.json`.
 - Song ngữ: chữ giao diện nằm trong `i18n.js` (mỗi khóa có bản [vi, en]); thông báo của engine dùng `stata.i18n.tr(vi, en)`.

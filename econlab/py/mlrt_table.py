@@ -4,12 +4,13 @@
 # =====================================================================================
 class MTable(object):
     """columns: list of values with n rows (2-D float/bool ndarray n x k, or MCell n x 1 of char)"""
-    __slots__ = ('cols', 'names', 'rownames', 'desc')
+    __slots__ = ('cols', 'names', 'rownames', 'desc', 'rt')
     def __init__(self, cols, names, rownames=None, desc=''):
-        self.cols = cols
+        self.cols = [np.array([[c]]) if type(c) in (float, bool) else c for c in cols]
         self.names = names
         self.rownames = rownames
         self.desc = desc
+        self.rt = None          # name of the row-times column: the table is a timetable
     def height(self):
         if self.cols:
             return _tb_nrows(self.cols[0])
@@ -190,7 +191,7 @@ def _body(x):
     return _body_tb0(x)
 
 def _tb_size(T):
-    return (T.height(), len(T.names))
+    return (T.height(), len(T.names) - (1 if T.rt else 0))
 
 _shape_tb0 = _shape
 def _shape(x):
@@ -633,7 +634,7 @@ def _b_height(T, nargout=1):
 
 @bi('width')
 def _b_width(T, nargout=1):
-    return float(len(T.names)) if type(T) is MTable else float(_shape(T)[1])
+    return float(_tb_size(T)[1]) if type(T) is MTable else float(_shape(T)[1])
 
 def _tb_only(name, fn):
     base = _BI.get(name)
@@ -1091,8 +1092,8 @@ def _b_writetable(T, fname=None, *a, nargout=1):
 
 # ---- generic functions on tables
 _tb_only('size', lambda T, d=None, nargout=1: (float(_tb_size(T)[int(_f(d)) - 1]) if d is not None and int(_f(d)) <= 2 else 1.0) if d is not None else
-         ((float(T.height()), float(len(T.names))) if nargout >= 2 else _r(np.array([[float(T.height()), float(len(T.names))]]))))
-_tb_only('numel', lambda T, nargout=1: float(T.height() * len(T.names)))
+         (tuple(float(v) for v in _tb_size(T)) if nargout >= 2 else _r(np.array([[float(v) for v in _tb_size(T)]]))))
+_tb_only('numel', lambda T, nargout=1: float(T.height() * _tb_size(T)[1]))
 _tb_only('isempty', lambda T, nargout=1: T.height() == 0 or len(T.names) == 0)
 _tb_only('length', lambda T, nargout=1: float(max(T.height(), len(T.names)) if T.height() and T.names else 0))
 _tb_only('fieldnames', lambda T, nargout=1: MCell(np.array(T.names + ['Properties', 'Row', 'Variables'], dtype=object).reshape(-1, 1)))

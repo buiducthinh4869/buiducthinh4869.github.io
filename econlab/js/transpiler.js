@@ -5,7 +5,7 @@
 (function (root) {
   'use strict';
 
-  const KW = new Set(['if', 'elseif', 'else', 'end', 'for', 'parfor', 'while', 'switch', 'case', 'otherwise', 'try', 'catch',
+  const KW = new Set(['if', 'elseif', 'else', 'end', 'for', 'parfor', 'spmd', 'while', 'switch', 'case', 'otherwise', 'try', 'catch',
     'function', 'return', 'break', 'continue', 'global', 'persistent']);
   const CMDWORDS = new Set(['yyaxis', 'cd', 'profile', 'enumeration', 'hold', 'grid', 'clc', 'clear', 'close', 'format', 'axis', 'figure', 'clearvars', 'box', 'warning',
     'more', 'rng', 'legend', 'colorbar', 'drawnow', 'shg', 'pkg', 'clf', 'help', 'doc', 'who', 'whos', 'load', 'save', 'cd',
@@ -262,6 +262,12 @@
         switch (t.v) {
           case 'if': return this.parseIf();
           case 'for': case 'parfor': return this.parseFor();
+          case 'spmd': {   // one worker: the body runs once
+            this.next();
+            if (this.isOp('(')) this.skipParenGroup();
+            this.t.splice(this.p, 0, Object.assign({}, t, { k: 'kw', v: 'if' }), Object.assign({}, t, { k: 'id', v: 'true' }));
+            return this.parseIf();
+          }
           case 'while': return this.parseWhile();
           case 'switch': return this.parseSwitch();
           case 'try': return this.parseTry();

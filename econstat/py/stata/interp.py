@@ -8,14 +8,16 @@ import numpy as np
 
 from . import expr as E
 from .data import Data
-from .errors import StataError, ExitDo
+from .errors import StataError, ExitDo, BreakLoop, ContinueLoop
 from .fmt import fmt_num, num_to_macro, display_num
+from .mt64 import MT64
 from .syntax import split_top, find_top, unquote, find_cq_end
 
 BIGFILES = os.environ.get('STATAWEB_BIGFILES', '/bigfiles')   # read-only mount of large input files (worker.js)
 
 COMMANDS = {}
 ALIASES = {}
+PREFIXES = {}      # name -> fn(ip, name, spec, inner command, by) for `prefix spec: command`
 
 
 def command(*names):
@@ -26,9 +28,29 @@ def command(*names):
     return deco
 
 
+def prefix(*names):
+    def deco(fn):
+        for n in names:
+            PREFIXES[n] = fn
+        return fn
+    return deco
+
+
 def alias(full, *shorts):
     for s in shorts:
         ALIASES[s] = full
+
+
+_LEVEL_RE = re.compile(r'(?<![A-Za-z_])l(?:e|ev|eve|evel)\(\s*([\d.]+)\s*\)')
+# commands that parse their own text after a comma (or pass it to another command)
+NOCHECK = {'predict', 'display', 'local', 'global', 'matrix', 'mata', 'scalar', 'program', 'syntax', 'args', 'file', 'post', 'postfile', 'postclose', 'char',
+           'notes', 'note', 'label', 'help', 'search', 'net', 'ssc', 'ado', 'set', 'estat', 'graph', 'gr', 'twoway', 'tw', 'scatter', 'line',
+           'connected', 'esttab', 'estout', 'estimates', 'outreg2', 'eststo', 'estpost', 'coefplot', 'macro', 'tokenize', 'gettoken',
+           'marksample', 'markout', 'ereturn', 'return', 'python', 'frame', 'mi', 'putexcel', 'putdocx', 'collect', 'log', 'cmdlog', 'which',
+           'version', 'timer', 'assert', 'query', 'update', 'window', 'translate', 'type', 'irf', 'capture', 'confirm', 'count', 'cls', 'clear',
+           'constraint', 'dsge', 'dsgenl', 'bayes', 'bayesstats', 'bayesgraph', 'bayesirf', 'rdrobust', 'rdplot', 'rdbwselect', 'rddensity',
+           'gmm', 'nl', 'ml', 'mlexp', 'numlist', 'error', 'exit', 'do', 'run', 'include', 'cd', 'recode', 'table', 'svyset', 'sem', 'mixed',
+           'melogit', 'meprobit', 'mepoisson', 'xtmixed', 'test', 'drop', 'keep', 'unab', 'fvunab', 'tsunab', 'power', 'sampsi'}
 
 
 # ---------------------------------------------------------------- output
@@ -205,6 +227,15 @@ class Interp:
         self.noisy = 0
         self.preserved = []
         self.rng = np.random.default_rng(123456789)
+        self.mt = MT64(123456789)
+        self.level = 95.0
+        self.dframes = {'default': self.data}   # data frames; self.data is the current one
+        self.cur_frame = 'default'
+        self.fvbase = {}
+        self.last_if = None
+        self.progclass = {}
+        self.pending_r = None
+        self.bymark = None
         self.seed = 123456789
         self.linesize = 80
         self.graphs = {}
@@ -408,7 +439,8 @@ class Interp:
         if m:
             v = self.get_return(s[0], m.group(1))
             return v if isinstance(v, str) else num_to_macro(v)
-        raise StataError(f'extended macro function not supported: {s}', 198)
+        from .lang import extended
+        return extended(self, s)
 
     # ---------------- returns
     def get_return(self, kind, raw):
@@ -423,6 +455,8 @@ class Interp:
             return R.macros[raw]
         if raw in R.matrices:
             return R.matrices[raw]
+        if raw == 'table' and kind == 'r' and self.est is not None and self.est.get('V') is not None:
+            return self._r_table()
         if kind == 'e' and raw == 'sample':
             return self.e_sample()
         return E.MISS if raw not in ('cmd', 'depvar', 'title', 'vce', 'clustvar') else ''
@@ -442,8 +476,8 @@ class Interp:
             'current_date': now.strftime('%e %b %Y').strip(),
             'current_time': now.strftime('%H:%M:%S'),
             'pi': math.pi, 'N': float(self.data.n), 'k': float(len(self.data.vars)),
-            'version': 18.0, 'stata_version': 18.0, 'linesize': float(self.linesize),
-            'pwd': os.getcwd(), 'level': 95.0, 'seed': str(self.seed), 'filename': self.data.filename,
+            'version': 18.0, 'stata_version': 18.0, 'born_date': '', 'username': '', 'tmpdir': '/tmp', 'sysdir_plus': '/ado/plus/', 'sysdir_personal': '/ado/personal/', 'MP': 0.0, 'SE': 1.0, 'processors': 1.0, 'frame': self.cur_frame, 'trace': 'off', 'type': 'float', 'matsize': 800.0, 'maxlong': 2147483620.0, 'max_matdim': 11000.0, 'Mons': 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec', 'Months': 'January February March April May June July August September October November December', 'Wdays': 'Sun Mon Tue Wed Thu Fri Sat', 'obs_t': 'long', 'epsfloat': 2.0 ** -23, 'smallestdouble': 2.2250738585072014e-308, 'hostname': 'web', 'mode': '', 'console': '', 'varabbrev': 'on', 'emptycells': 'keep', 'sortedby': ' '.join(self.data.sortedby), 'width': 0.0, 'noisily': 0.0 if self.quiet and not self.noisy else 1.0, 'userversion': 18.0, 'dyndoc_version': 2.0, 'clevel': 95.0, 'cformat': '', 'dp': 'period', 'linesize': float(self.linesize),
+            'pwd': os.getcwd(), 'level': self.level, 'seed': str(self.seed), 'filename': self.data.filename,
             'maxvar': 5000.0, 'alpha': 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'os': 'Unix', 'dirsep': '/',
             'mindouble': -8.9884656743e+307, 'maxdouble': 8.9884656743e+307, 'epsdouble': 2.220446e-16,
             'rc': float(self.rc), 'scheme': self.scheme, 'more': 'off', 'changed': 0.0,
@@ -470,10 +504,31 @@ class Interp:
         est = est or self.est
         names = est['names']
         name = name.strip()
-        if ':' in name:
-            name = name.split(':', 1)[1]
+        m = re.match(r'^\[(.+?)\](?:_b\[)?([^\]]*)\]?$', name)
+        if m:
+            name = f'{m.group(1)}:{m.group(2) or "_cons"}'
         if name in names:
             return name
+        if ':' in name:
+            q, v = name.split(':', 1)
+            eqs = list(dict.fromkeys(n.split(':', 1)[0] for n in names if ':' in n))
+            if q.startswith('#') and q[1:].isdigit() and int(q[1:]) <= len(eqs):
+                q = eqs[int(q[1:]) - 1]
+            for n in names:
+                if ':' in n and n.split(':', 1)[0] == q and canon_coef(n.split(':', 1)[1]) == canon_coef(v):
+                    return n
+            if v == '_cons' and '/' + q in names:
+                return '/' + q
+            name = v
+            if name in names:
+                return name
+        elif '/' + name in names:
+            return '/' + name
+        eqs = [n.split(':', 1)[0] for n in names if ':' in n]
+        if eqs and not any(n == name for n in names):
+            for n in names:
+                if n.split(':', 1)[0] == eqs[0] and ':' in n and canon_coef(n.split(':', 1)[1]) == canon_coef(name):
+                    return n
         canon = canon_coef(name)
         for n in names:
             if canon_coef(n) == canon:
@@ -492,7 +547,30 @@ class Interp:
             R = self.e if m.group(1) == 'e' else self.r
             if m.group(2) in R.matrices:
                 return R.matrices[m.group(2)]
+            if name == 'r(table)' and self.est is not None and self.est.get('V') is not None:
+                return self._r_table()
         raise StataError(f'matrix {name} not found', 111)
+
+    def _r_table(self):
+        """r(table) left behind by the last estimation command."""
+        from scipy import stats as sps
+        e = self.est
+        b, V = np.asarray(e['b'], float), np.asarray(e['V'], float)
+        df = e.get('df_r')
+        se = np.sqrt(np.maximum(np.diag(V), 0))
+        D = sps.t(df) if df else sps.norm
+        c = float(D.ppf(0.5 + self.level / 200))
+        ef = bool(getattr(self, '_last_eform', False))
+        with np.errstate(all='ignore'):
+            z = np.where(se > 0, b / se, np.nan)
+            p = 2 * D.sf(np.abs(z))
+            lo, hi = np.where(se > 0, b - c * se, np.nan), np.where(se > 0, b + c * se, np.nan)
+            sx = np.where(se > 0, se, np.nan)
+            if ef:
+                b, sx, lo, hi = np.exp(b), sx * np.exp(b), np.exp(lo), np.exp(hi)
+        k = len(b)
+        T = np.vstack([b, sx, z, p, lo, hi, np.full(k, df if df else np.nan), np.full(k, c), np.full(k, float(ef))])
+        return E.Matrix(T, ['b', 'se', 't' if df else 'z', 'pvalue', 'll', 'ul', 'df', 'crit', 'eform'], e['names'])
 
     # ---------------- random numbers
     def rand(self, f, args, n):
@@ -500,12 +578,23 @@ class Interp:
         g = self.rng
         a = [float(x) if not isinstance(x, np.ndarray) else x for x in args]
         if f in ('runiform', 'uniform'):
+            r = self.mt.random(size)
             if len(a) == 2:
-                r = g.uniform(a[0], a[1], size)
-            else:
-                r = g.random(size)
+                r = a[0] + (a[1] - a[0]) * r
         elif f == 'runiformint':
-            r = g.integers(int(a[0]), int(a[1]) + 1, size).astype(float)
+            r = a[0] + np.floor((a[1] - a[0] + 1) * self.mt.random(size))
+        elif f in ('rweibull', 'rcauchy', 'rlaplace', 'rigaussian', 'rhypergeometric'):
+            u = self.mt.random(size)
+            if f == 'rweibull':
+                r = (a[2] if len(a) > 2 else 0.0) + a[1] * (-np.log(u)) ** (1 / a[0])
+            elif f == 'rcauchy':
+                r = a[0] + a[1] * np.tan(math.pi * (u - 0.5))
+            elif f == 'rlaplace':
+                r = a[0] - a[1] * np.sign(u - 0.5) * np.log1p(-2 * np.abs(u - 0.5))
+            elif f == 'rigaussian':
+                r = g.wald(a[0], a[1], size)
+            else:
+                r = g.hypergeometric(int(a[1]), int(a[0] - a[1]), int(a[2]), size).astype(float)
         elif f == 'rnormal':
             m = a[0] if len(a) > 0 else 0.0
             s = a[1] if len(a) > 1 else 1.0
@@ -697,6 +786,11 @@ class Interp:
             self.out.write('r(909);\n\n', 'err')
             self.rc = 909
             return 909
+        except (OverflowError, np.linalg.LinAlgError) as e:
+            self.err(f'numerical overflow or singular matrix ({e}); convergence not achieved\n')
+            self.out.write('r(430);\n\n', 'err')
+            self.rc = 430
+            return 430
         except Exception as e:  # noqa: BLE001  internal error -> Stata-like failure
             import traceback
             self.err(f'internal error: {type(e).__name__}: {e}\n')
@@ -742,7 +836,17 @@ class Interp:
             if t == '}' or t.startswith('}') and t[1:].strip() == '':
                 i += 1
                 continue
-            if not t.endswith('{') and (t in ('mata', 'mata:') or t.startswith(('program', 'progra', 'progr', 'prog', 'pro ', 'pr '))):
+            if not t.endswith('{') and (t in ('mata', 'mata:', 'python', 'python:') or t.startswith(('program', 'progra', 'progr', 'prog', 'pro ', 'pr '))):
+                if t.startswith('python'):
+                    from .lang import run_python
+                    j = i + 1
+                    while j < i1 and lines[j].text.strip() != 'end':
+                        j += 1
+                    if top:
+                        self.echo_block(lines, i, min(j, i1 - 1))
+                    run_python(self, '\n'.join(lines[x].raw for x in range(i + 1, min(j, i1))))
+                    i = j + 1
+                    continue
                 from .progs import program_header, run_mata
                 pname = None if t in ('mata', 'mata:') else program_header(self.expand(t))
                 if t in ('mata', 'mata:') or pname:
@@ -752,7 +856,10 @@ class Interp:
                     if top:
                         self.echo_block(lines, i, min(j, i1 - 1))
                     if pname:
+                        if pname in self.programs:
+                            raise StataError(f'program {pname} already defined', 110)
                         self.programs[pname] = lines[i + 1:j]
+                        self.progclass[pname] = self.expand(t).split(',', 1)[1] if ',' in t else ''
                     else:
                         run_mata(self, '\n'.join(self.expand(lines[x].text) for x in range(i + 1, min(j, i1))))
                     i = j + 1
@@ -843,6 +950,10 @@ class Interp:
                 self.loop_depth += 1
                 try:
                     self.exec_block(lines, i + 1, j)
+                except ContinueLoop:
+                    pass
+                except BreakLoop:
+                    break
                 finally:
                     self.loop_depth -= 1
                 guard += 1
@@ -852,7 +963,12 @@ class Interp:
         if word == 'if' or (word == 'else' and hx.split()[1:2] == ['if']):
             return self.do_if(lines, i, j)
         if word == 'else':
-            # stray else (executed as part of if)
+            if self.last_if is False:
+                self.exec_block(lines, i + 1, j)
+            return after
+        if word == 'frame' and len(hx.split()) >= 2:
+            from .lang import in_frame
+            in_frame(self, hx.split()[1], lambda: self.exec_block(lines, i + 1, j))
             return after
         if word in ('program',):
             return after
@@ -929,7 +1045,12 @@ class Interp:
         try:
             for it in items:
                 self.locals[name] = it
-                self.exec_block(lines, a, b)
+                try:
+                    self.exec_block(lines, a, b)
+                except ContinueLoop:
+                    continue
+                except BreakLoop:
+                    break
         finally:
             self.loop_depth -= 1
 
@@ -944,7 +1065,12 @@ class Interp:
         try:
             for v in vals:
                 self.locals[m.group(1)] = num_to_macro(v)
-                self.exec_block(lines, a, b)
+                try:
+                    self.exec_block(lines, a, b)
+                except ContinueLoop:
+                    continue
+                except BreakLoop:
+                    break
         finally:
             self.loop_depth -= 1
 
@@ -985,8 +1111,11 @@ class Interp:
                     if re.match(r'^(noisily|noisil|noisi|nois|noi)\b', rest):
                         self.err(e.msg + '\n')
                         self.out.write(f'r({e.rc});\n', 'err')
-                except Exception:  # noqa: BLE001
+                except (ExitDo, BreakLoop, ContinueLoop):
+                    raise
+                except Exception as e:  # noqa: BLE001
                     self.rc = 198
+                    self.internal_err = f'{type(e).__name__}: {e}'
                 finally:
                     self.quiet -= 1
             return
@@ -1028,15 +1157,30 @@ class Interp:
                 c = c[0] if len(c) else 0
             if c != 0:
                 self.dispatch(rest, by)
+            self.last_if = bool(c != 0)
             return
-        if s.startswith('else'):
+        if re.match(r'^else\b', s):
+            if self.last_if is False:
+                self.last_if = None
+                self.dispatch(s[4:].strip(), by)
             return
+        m = re.match(r'^([A-Za-z_]\w*)', s)
+        pre = PREFIXES.get(ALIASES.get(m.group(1), m.group(1))) if m else None
+        if pre:
+            k = find_top(s, ':')
+            if k > 0:
+                return pre(self, m.group(1), s[len(m.group(1)):k].strip(), s[k + 1:].strip(), by)
+            if m.group(1) not in COMMANDS and ALIASES.get(m.group(1)) not in COMMANDS:
+                raise StataError(f'{m.group(1)}: a colon and a command are required', 198)
         m = re.match(r'^([A-Za-z_][A-Za-z0-9_]*)(.*)$', s, re.S)
         if not m:
             if s.startswith('}') or s.startswith('{'):
                 return
             raise StataError(f'unrecognized command: {s.split()[0]}', 199)
         cmd, rest = m.group(1), m.group(2)
+        if cmd in self.programs:
+            from .progs import call_program
+            return call_program(self, cmd, rest, by)
         if rest and rest[0] not in ' \t,(":=' and cmd not in ('di', 'display'):
             # e.g. "gen x" glued forms are fine; for weird tokens keep going
             pass
@@ -1050,9 +1194,27 @@ class Interp:
                 fn = COMMANDS[full]
         if fn is None and cmd in self.programs:
             from .progs import call_program
-            return call_program(self, cmd, rest)
+            return call_program(self, cmd, rest, by)
         if fn is None:
+            from .lang import autoload
+            if autoload(self, cmd):
+                from .progs import call_program
+                return call_program(self, cmd, rest, by)
             raise StataError(f'command {cmd} is unrecognized', 199)
+        if ',' in rest and full not in NOCHECK:
+            k = find_top(rest, ',')
+            if k >= 0:
+                from .optcheck import check
+                red = check(self, full, fn, rest, k, by)
+                if red is not None:
+                    return red()
+                lm = _LEVEL_RE.search(rest[k:])
+                if lm:
+                    old, self.level = self.level, float(lm.group(1))
+                    try:
+                        return fn(self, full, rest, by)
+                    finally:
+                        self.level = old
         return fn(self, full, rest, by)
 
     # ---------------- estimates
@@ -1181,4 +1343,4 @@ def canon_coef(name):
 
 
 def load_commands():
-    from . import cmds_core, cmds_data, cmds_stats, estim, causal, causal2, tables, graphs, cmds_more, cmds_ext, models, tsuni, tsreg, tsarima, tsarch, tsvar, tsirf, tssvar, tsvec, tsardl, xtdiag, xtgls, xtab2, xtdpdoff, xtunit, xtnl, xtiv, xtht, xtmg, xthreg, xtqr, qrpd, xtcoint, progs, dsge, dsgebayes  # noqa: F401
+    from . import cmds_core, cmds_data, cmds_stats, estim, hdfe, mlcore, postest, resample, mlmodels, regmore, treat, statsmore, surv, tabs17, datamore, survey, semmod, causal, causal2, tables, graphs, graphs2, cmds_more, cmds_ext, models, tsuni, tsreg, tsarima, tsarch, tsvar, tsirf, tssvar, tsvec, tsardl, xtdiag, xtgls, xtab2, xtdpdoff, xtunit, xtnl, xtiv, xtht, xtmg, xthreg, xtqr, qrpd, xtcoint, progs, lang, dsge, dsgebayes  # noqa: F401

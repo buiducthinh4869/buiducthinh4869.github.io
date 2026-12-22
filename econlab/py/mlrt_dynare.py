@@ -732,7 +732,7 @@ def _dyn_stoch_simul(M, opts, varlist):
     sim = None
     if periods > 0:
         T = periods + drop
-        E = _R.rs.standard_normal((T, len(M.exo))) @ L.T if M.exo else np.zeros((T, 0))
+        E = _R.nrm((T, len(M.exo))) @ L.T if M.exo else np.zeros((T, 0))
         y = np.zeros(len(M.dyn_endo))
         sim = np.zeros((len(M.dyn_endo), T))
         for t in range(T):
@@ -989,7 +989,7 @@ def _b_dynare(name=None, *a, nargout=0):
         _BASE.clear()
     import time as _time
     t0 = _time.time()
-    _out('Starting Dynare-mini (EconLab simulator: perturbation of order 1 or 2, perfect foresight, Bayesian estimation).\nStarting preprocessing of the model file ...\n')
+    _out('Starting Dynare-mini (EconLab simulator: perturbation of order 1, 2 or 3, perfect foresight, Bayesian estimation).\nStarting preprocessing of the model file ...\n')
     M = _dyn_parse(src, nm)
     _dyn_policy_prepare(M)
     _dyn_build(M)
@@ -1084,7 +1084,7 @@ def _b_dynare(name=None, *a, nargout=0):
         elif kind == 'irf_shocks':
             continue
         elif kind == 'identification':
-            _dyn_err("'identification' is not available in this simulator.", line)
+            _dyn_identification(M, _dyn_opts(opts), line)
         elif kind == 'model_diagnostics':
             _dyn_model_diagnostics(M)
         elif kind in ('write_latex_dynamic_model', 'write_latex_static_model', 'model_info', 'options_'):

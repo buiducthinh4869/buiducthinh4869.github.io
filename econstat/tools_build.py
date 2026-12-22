@@ -1,6 +1,12 @@
 """Build py.zip (engine) and examples/manifest.json. Run before committing."""
 import json, os, zipfile
 root = os.path.dirname(os.path.abspath(__file__))
+import subprocess, sys
+subprocess.run([sys.executable, os.path.join(root, 'py', 'stata', 'optscan.py')], check=True)   # option names per command -> optspec.py
+sys.path.insert(0, os.path.join(root, 'py'))
+from stata.helpdb import entries, missing
+from stata.interp import COMMANDS
+json.dump({'entries': entries(), 'missing': missing(), 'n': len(COMMANDS)}, open(os.path.join(root, 'compat.json'), 'w'), ensure_ascii=False)
 with zipfile.ZipFile(os.path.join(root, 'py.zip'), 'w', zipfile.ZIP_DEFLATED) as z:
     for pkg in ('stata', 'rdpkg'):
         for f in sorted(os.listdir(os.path.join(root, 'py', pkg))):
@@ -14,7 +20,7 @@ print('built', os.path.getsize(os.path.join(root, 'py.zip')), 'bytes;', len(ex['
 
 import re, time
 v = time.strftime('%Y%m%d%H%M%S')
-for fn in ('index.html', 'editor.html'):
+for fn in ('index.html', 'editor.html', 'compat.html'):
     path = os.path.join(root, fn)
     txt = open(path, encoding='utf-8').read()
     txt = re.sub(r'(\?v=)(__V__|\d{14})', lambda m: m.group(1) + v, txt)

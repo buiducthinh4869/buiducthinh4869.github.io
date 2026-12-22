@@ -25,6 +25,27 @@
     stop: ['■ Dừng', '■ Stop'],
     stopT: ['Dừng lệnh đang chạy (khởi động lại engine)', 'Stop the running command (restarts the engine)'],
     help: ['Hướng dẫn', 'Guide'],
+    compat: ['Độ tương thích', 'Compatibility'],
+    compatTitle: ['Độ tương thích — EconStat', 'Compatibility — EconStat'],
+    compatBack: ['← EconStat', '← EconStat'],
+    compatLead: ['EconStat có {0} lệnh. Bảng dưới cho biết mỗi nhóm lệnh khớp với Stata đến đâu.', 'EconStat has {0} commands. The table shows how closely each group matches Stata.'],
+    compatHow: ['"Đã đối chiếu" nghĩa là ít nhất một ví dụ của nhóm lệnh đã được so với số in trong sách hướng dẫn Stata hoặc bài báo gốc (xem tests/reference.py). "Chưa đối chiếu" nghĩa là viết theo công thức trong tài liệu nhưng chưa so với Stata thật. Nếu có Stata, bạn có thể so sánh bằng tests/compare_log.py.',
+      '"Checked" means at least one example of the group was compared with numbers printed in the Stata manuals or the original papers (see tests/reference.py). "Not compared yet" means written from the documented formulas but not yet compared with real Stata. If you have Stata, tests/compare_log.py compares a log for you.'],
+    compatFind: ['Tìm lệnh…', 'Find a command…'],
+    cCmd: ['Lệnh', 'Command'], cWhat: ['Nội dung', 'What it does'], cStat: ['Mức khớp', 'Match'], cMiss: ['Chưa có', 'Not available'], cAll: ['Tất cả', 'All'], cNone: ['Không có lệnh nào khớp.', 'No command matches.'],
+    csS: ['Đã đối chiếu', 'Checked'], csC: ['Chưa đối chiếu', 'Not compared yet'], csA: ['Gần đúng', 'Approximate'], csP: ['Một phần', 'Partial'],
+    local: ['💻 Chạy trên máy', '💻 Run on this computer'],
+    localT: ['Chạy do-file bằng Python trên máy của bạn: nhanh hơn, dùng hết RAM, đọc và lưu thẳng vào thư mục', 'Run do-files with Python on your computer: faster, all your memory, reads and saves in a folder directly'],
+    locOn: ['\n(đang dùng Python trên máy này)\n', '\n(using Python on this computer)\n'],
+    locOff: ['\n(đã quay lại chạy trong trình duyệt)\n', '\n(back to running in the browser)\n'],
+    locErr: ['bộ máy trên máy bạn', 'local engine'],
+    locLost: ['mất kết nối với econstat_local.py. Hãy chạy lại chương trình rồi tải lại trang, hoặc bấm "Chạy trên máy" để quay về trình duyệt.', 'lost the connection to econstat_local.py. Start it again and reload the page, or press "Run on this computer" to go back to the browser.'],
+    locMount: ['(Khi chạy trên máy, thư mục làm việc là thư mục --dir của econstat_local.py.)', '(With the local engine, the working folder is the --dir folder of econstat_local.py.)'],
+    locOld: ['\nBản econstat_local.py trên máy đã cũ, hãy tải lại.\n', '\nYour econstat_local.py is out of date; download it again.\n'],
+    locCode: ['Nhập mã truy cập mà econstat_local.py in ra (dòng "Access code"):', 'Enter the access code printed by econstat_local.py (the "Access code" line):'],
+    locBad: ['\nMã truy cập không đúng.\n', '\nWrong access code.\n'],
+    locHelp: ['\nChưa thấy bộ máy trên máy bạn ({1}). Các bước:\n  1. Cài Python 3.10 trở lên, rồi:  pip install numpy scipy pandas matplotlib openpyxl sympy\n  2. Tải tệp  {0}\n     và chạy:  python econstat_local.py --dir "thư_mục_dữ_liệu"\n  3. Bấm lại "Chạy trên máy" và dán mã truy cập. Chrome có thể hỏi quyền truy cập mạng nội bộ: chọn Cho phép.\nDữ liệu và do-file chỉ đi giữa trang này và máy của bạn.\n\n',
+      '\nNo local engine found ({1}). Steps:\n  1. Install Python 3.10 or later, then:  pip install numpy scipy pandas matplotlib openpyxl sympy\n  2. Download  {0}\n     and run:  python econstat_local.py --dir "your_data_folder"\n  3. Press "Run on this computer" again and paste the access code. Chrome may ask for permission to reach the local network: choose Allow.\nYour data and do-files travel only between this page and your computer.\n\n'],
     langT: ['Ngôn ngữ / Language', 'Language / Ngôn ngữ'],
     openDo: ['Mở .do', 'Open .do'],
     newDo: ['Mới', 'New'],
@@ -60,15 +81,19 @@
 <li>Trình duyệt khác: kéo thả file vào trang hoặc dùng <b>Tải file lên</b>; tải kết quả bằng nút ⬇ trong Files hoặc <b>Tải tất cả</b>.</li>
 <li>Đường dẫn Windows trong do-file (vd. <code>D:\\...\\data.dta</code>) tự quy về file cùng tên trong thư mục làm việc.</li>
 <li>Dữ liệu chỉ xử lý trong trình duyệt của bạn, không gửi đi đâu.</li>
-<li>Gõ <code>help</code> để xem danh sách lệnh được hỗ trợ: quản lý dữ liệu, thống kê mô tả, hồi quy, dữ liệu bảng, chuỗi thời gian, suy diễn nhân quả (IV, DID, PSM, RDD, SCM), bảng kết quả và đồ thị.</li>
-<li>Số ngẫu nhiên (<code>rnormal</code>, <code>runiform</code>) không trùng chuỗi của phần mềm thương mại, nên dữ liệu mô phỏng cho kết quả gần nhưng không giống hệt.</li>
+<li>Gõ <code>help</code> để xem danh sách lệnh, <code>help &lt;lệnh&gt;</code> để xem cú pháp, tùy chọn và ví dụ. Trang <a href="compat.html">Độ tương thích</a> ghi rõ lệnh nào đã đối chiếu với số liệu công bố, lệnh nào gần đúng, lệnh nào chưa có.</li>
+<li><b>Chạy trên máy</b>: dùng Python cài trên máy bạn thay cho trình duyệt, nhanh hơn và không bị giới hạn bộ nhớ.</li>
+<li>Tùy chọn EconStat không hỗ trợ sẽ báo lỗi thay vì bị bỏ qua.</li>
+<li><code>runiform()</code> dùng bộ sinh mt64 như Stata 14 trở lên; <code>rnormal()</code> và các phân phối khác dùng nghịch đảo hàm phân phối nên có thể không trùng từng số.</li>
 <li>Đổi ngôn ngữ giao diện bằng nút <b>VI / EN</b> ở góc trên.</li>`,
       `<li><b>Open working folder</b> (Chrome/Edge): pick a folder on your computer. <code>use</code>, <code>save</code>, <code>graph export</code>, <code>esttab using</code>, <code>outreg2</code> and <code>log using</code> read and write that folder directly.</li>
 <li>Other browsers: drag files onto the page or use <b>Upload files</b>; download results with the ⬇ button in Files or <b>Download all</b>.</li>
 <li>Windows paths in a do-file (e.g. <code>D:\\...\\data.dta</code>) resolve to the file of the same name in the working folder.</li>
 <li>Your data is processed only in your browser and is never sent anywhere.</li>
-<li>Type <code>help</code> for the list of supported commands: data management, descriptive statistics, regression, panel data, time series, causal inference (IV, DID, PSM, RDD, SCM), output tables and graphs.</li>
-<li>Random numbers (<code>rnormal</code>, <code>runiform</code>) do not follow the sequence of commercial software, so simulated data give close but not identical results.</li>
+<li>Type <code>help</code> for the list of commands and <code>help &lt;command&gt;</code> for syntax, options and an example. The <a href="compat.html">Compatibility</a> page says which commands were checked against published numbers, which are approximate and which are missing.</li>
+<li><b>Run on this computer</b>: use the Python installed on your computer instead of the browser; faster and without the browser's memory limit.</li>
+<li>Options EconStat does not support raise an error instead of being ignored.</li>
+<li><code>runiform()</code> uses the mt64 generator of Stata 14 and later; <code>rnormal()</code> and other distributions use the inverse distribution function, so single draws may differ.</li>
 <li>Switch the interface language with the <b>VI / EN</b> button at the top.</li>`],
     // status line and messages from app.js / worker.js
     st_loadPy: ['Đang tải Python (Pyodide)…', 'Loading Python (Pyodide)…'],

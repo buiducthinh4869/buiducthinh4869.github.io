@@ -670,6 +670,11 @@ def cmd_psgraph(ip, cmd, rest, by):
 # ================================================================ teffects psmatch
 @command('teffects')
 def cmd_teffects(ip, cmd, rest, by):
+    sub_ = rest.split()[0] if rest.split() else ''
+    sub_ = sub_.split('(')[0]
+    if sub_ in ('ra', 'ipw', 'ipwra', 'aipw'):
+        from .treat import teffects_ee
+        return teffects_ee(ip, sub_, rest.strip()[len(sub_):])
     rest = rest.strip()
     sub = rest.split()[0]
     if sub not in ('psmatch', 'nnmatch'):

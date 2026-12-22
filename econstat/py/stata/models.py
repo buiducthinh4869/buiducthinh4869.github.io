@@ -169,6 +169,9 @@ def _poisson_fit(X, y, off, b0=None):
 @command('poisson')
 def cmd_poisson(ip, cmd, rest, by):
     p = parse_command(rest)
+    if p.weight or len((parse_vce(p.opts, multi=True)[1] or chr(0)).split()) > 1:
+        from .mlmodels import w_poisson
+        return w_poisson(ip, rest)
     toks = split_top(p.body)
     cons = not p.opts.has('noconstant', 4)
     d, yv, yy, cols, mask, Xall, names, info, active = _setup(ip, p, toks[0], toks[1:], cons)
@@ -312,6 +315,9 @@ def _nb_fun(X, y, off):
 @command('nbreg')
 def cmd_nbreg(ip, cmd, rest, by):
     p = parse_command(rest)
+    if p.weight:
+        from .mlmodels import w_nbreg
+        return w_nbreg(ip, rest)
     toks = split_top(p.body)
     disp = (p.opts.get('dispersion', 1) or 'mean').strip()
     if not disp.startswith('m'):
@@ -431,6 +437,9 @@ def cmd_nbreg(ip, cmd, rest, by):
 @command('tobit')
 def cmd_tobit(ip, cmd, rest, by):
     p = parse_command(rest)
+    if p.weight:
+        from .mlmodels import w_tobit
+        return w_tobit(ip, rest)
     toks = split_top(p.body)
     cons = not p.opts.has('noconstant', 4)
     d, yv, yy, cols, mask, Xall, names, info, active = _setup(ip, p, toks[0], toks[1:], cons)
@@ -518,10 +527,11 @@ def cmd_tobit(ip, cmd, rest, by):
     r2p = 1 - ll / ll0 if cons else np.nan
     ls, se_ls = th[-1], math.sqrt(max(Vall[-1, -1], 0))
     sig2 = math.exp(2 * ls)
-    zc = sps.norm.ppf(0.975)
+    dft = n - kk
+    zc = sps.t.ppf(0.5 + ip.level / 200, dft)
     nunc, nl, nr = int(unc.sum()), int(left.sum()), int(right.sum())
-    est = {'nomargins': True, 'names': names, 'b': b, 'V': V, 'colinfo': info, 'df_r': None, 'depvar': yv, 'sample': mask,
-           'cmd': 'tobit', 'stat': 'z', 'vce': vce,
+    est = {'nomargins': True, 'names': names, 'b': b, 'V': V, 'colinfo': info, 'df_r': dft, 'depvar': yv, 'sample': mask,
+           'cmd': 'tobit', 'stat': 't', 'vce': vce,
            'scalars': {'N': n, 'N_unc': nunc, 'N_lc': nl, 'N_rc': nr, 'll': ll, 'll_0': ll0, 'chi2': stat,
                        'r2_p': r2p, 'df_m': kk, 'p': pv, 'sigma': math.sqrt(sig2),
                        'llopt': lo if np.isfinite(lo) else E.MISS, 'ulopt': hi if np.isfinite(hi) else E.MISS},
@@ -558,7 +568,7 @@ def cmd_tobit(ip, cmd, rest, by):
             ip_.txt(f'{note:>78}\n')
         aux = [[(f'var(e.{yv})', sig2, 2 * sig2 * se_ls, False,
                  _sexp(2 * (ls - zc * se_ls)), _sexp(2 * (ls + zc * se_ls)))]]
-        coef_table(ip_, est, 'z', robust=rob, aux=aux)
+        coef_table(ip_, est, 't', robust=rob, aux=aux)
 
     def predict(ip_, kind, m_):
         xb = _predict_linear(ip_, est, 'xb')
@@ -585,6 +595,9 @@ def _cat_labels(d, v, cats):
 @command('ologit', 'oprobit')
 def cmd_ologit(ip, cmd, rest, by):
     p = parse_command(rest)
+    if p.weight:
+        from .mlmodels import w_ologit
+        return w_ologit(ip, cmd, rest)
     toks = split_top(p.body)
     d, yv, yy, cols, mask, Xall, names, info, active = _setup(ip, p, toks[0], toks[1:], cons=True)
     # drop the constant: identified through cutpoints
@@ -764,6 +777,9 @@ def _outcome_index(oc, cats, labs):
 @command('mlogit')
 def cmd_mlogit(ip, cmd, rest, by):
     p = parse_command(rest)
+    if p.weight:
+        from .mlmodels import w_mlogit
+        return w_mlogit(ip, cmd, rest)
     toks = split_top(p.body)
     cons = not p.opts.has('noconstant', 4)
     d, yv, yy, cols, mask, Xall, names0, info0, active = _setup(ip, p, toks[0], toks[1:], cons)

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n-doc="compatTitle">EconStat</title>
+<meta name="description" content="EconStat: which Stata commands are available, how closely they match, and what is missing.">
+<link rel="stylesheet" href="style.css?v=20261222150850">
+<style>
+body{display:block;height:auto;overflow:auto}
+.cw{max-width:1100px;margin:0 auto;padding:18px 16px 48px}
+.cw h1{font-size:22px;margin:0 0 6px}.cw p{margin:6px 0;line-height:1.5}
+.flt{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;position:sticky;top:0;background:inherit;padding:8px 0}
+.flt input{flex:1 1 220px;padding:7px 9px;border:1px solid #b8c4d0;border-radius:4px;font:inherit}
+.flt button{padding:6px 10px}.flt button.on{background:#1a476f;color:#fff}
+.tw{overflow-x:auto}
+table.ct{border-collapse:collapse;width:100%;font-size:14px}
+.ct th,.ct td{padding:7px 8px;border-bottom:1px solid #dde4ea;vertical-align:top;text-align:left}
+.ct th{border-bottom:2px solid #1a476f}
+.ct tr.g td{font-weight:600;background:#eef3f7;color:#1a476f}
+.ct code{font-size:13px;overflow-wrap:anywhere}
+.ct .nt{color:#5b6875;font-size:13px}
+.st{white-space:nowrap;font-weight:600}
+.st.S{color:#1b6e3c}.st.C{color:#1a476f}.st.A{color:#8a5a00}.st.P{color:#a03a2a}
+</style>
+</head>
+<body>
+<div class="cw">
+  <p><a href="index.html" data-i18n="compatBack"></a> · <span class="lang"><button data-lang="vi">VI</button><button data-lang="en">EN</button></span></p>
+  <h1 data-i18n="compat"></h1>
+  <p id="lead"></p>
+  <p data-i18n="compatHow"></p>
+  <div class="flt"><input id="q" data-i18n-ph="compatFind"><span id="fs"></span></div>
+  <div class="tw"><table class="ct"><thead><tr><th data-i18n="cCmd"></th><th data-i18n="cWhat"></th><th data-i18n="cStat"></th></tr></thead><tbody id="tb"></tbody></table></div>
+  <h2 data-i18n="cMiss"></h2>
+  <div class="tw"><table class="ct"><tbody id="ms"></tbody></table></div>
+</div>
+<script>window.APP_V="20261222150850";</script>
+<script src="i18n.js?v=20261222150850"></script>
+<script>
+(async function () {
+  const D = await (await fetch('compat.json?v=' + window.APP_V)).json();
+  const $ = (s) => document.querySelector(s), T = (...a) => I18N.t(...a), en = () => I18N.lang === 'en';
+  const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  let only = '';
+  function draw() {
+    const q = $('#q').value.trim().toLowerCase(), n = { S: 0, C: 0, A: 0, P: 0 };
+    let h = '', g = '';
+    for (const e of D.entries) {
+      n[e.status]++;
+      if (only && e.status !== only) continue;
+      if (q && !(e.names.join(' ') + e.vi + e.en + e.syntax).toLowerCase().includes(q)) continue;
+      const gr = e.group[en() ? 1 : 0];
+      if (gr !== g) { h += `<tr class="g"><td colspan="3">${esc(gr)}</td></tr>`; g = gr; }
+      const nt = e.note[en() ? 1 : 0] || e.note[0];
+      h += `<tr><td><b>${esc(e.names.join(', '))}</b><br><code>${esc(e.syntax)}</code></td><td>${esc(en() ? e.en : e.vi)}${nt ? `<div class="nt">${esc(nt)}</div>` : ''}</td><td class="st ${e.status}">${T('cs' + e.status)}</td></tr>`;
+    }
+    $('#tb').innerHTML = h || `<tr><td colspan="3">${T('cNone')}</td></tr>`;
+    $('#ms').innerHTML = D.missing.map((m) => `<tr><td><b>${esc(m.names)}</b></td><td>${esc(en() ? m.en : m.vi)}</td></tr>`).join('');
+    $('#lead').textContent = T('compatLead', D.n);
+    $('#fs').innerHTML = ['', 'S', 'C', 'A', 'P'].map((s) => `<button data-s="${s}" class="${s === only ? 'on' : ''}">${s ? T('cs' + s) + ' (' + n[s] + ')' : T('cAll')}</button>`).join(' ');
+    document.querySelectorAll('#fs button').forEach((b) => { b.onclick = () => { only = b.dataset.s; draw(); }; });
+  }
+  $('#q').oninput = draw;
+  window.addEventListener('langchange', draw);
+  draw();
+})();
+</script>
+</body>
+</html>

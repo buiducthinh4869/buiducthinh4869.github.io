@@ -715,6 +715,10 @@ def _draw_plot(ip, fig, ptxt, idx):
     o = p.opts
     if typ == 'function':
         return _draw_function(ip, fig, p, idx)
+    from .graphs2 import EXTRA_TYPES, draw_extra
+    if typ in EXTRA_TYPES:
+        lb = next((q.group(1) for q in (re.search(r'label\(\s*\d+\s+"([^"]*)"', r) for r in o.all('legend')) if q), None)
+        return draw_extra(ip, fig, typ, p, idx, lb)
     vars_ = d.expand_varlist(split_top(p.body))
     mask = ip.mark(p)
     if getattr(fig, 'extra_mask', None) is not None:
@@ -1020,13 +1024,23 @@ def _standalone_kdensity(ip, rest):
 @command('graph', 'gr')
 def cmd_graph(ip, cmd, rest, by):
     r = rest.strip()
-    sub = r.split()[0] if r.split() else ''
+    sub = re.match(r'\w*', r).group(0)
     body = r[len(sub):].strip()
     if sub in ('twoway', 'tw'):
         return cmd_twoway(ip, 'twoway', body, by)
     if sub == 'export':
         return _graph_export(ip, body)
-    if sub == 'save':
+    if sub in ('save', 'use'):
+        from .graphs2 import graph_file
+        return graph_file(ip, sub, body)
+    if sub == 'pie':
+        from .graphs2 import graph_pie
+        return graph_pie(ip, body)
+    if sub == 'rename':
+        a, b = body.split(',')[0].split()
+        for q in (ip.graphs, getattr(ip, 'figs', {})):
+            if a in q:
+                q[b] = q.pop(a)
         return
     if sub in ('set', 'query', 'describe', 'dir'):
         return
@@ -1264,7 +1278,7 @@ def cmd_qnorm(ip, cmd, rest, by):
     p = parse_command(rest)
     d = ip.data
     v = d.resolve(split_top(p.body)[0])
-    x = np.sort(d.cols[v][~np.isnan(d.cols[v])])
+    x = np.sort(d.cols[v][ip.mark(p) & ~np.isnan(d.cols[v])])
     n = len(x)
     q = sps.norm.ppf(np.arange(1, n + 1) / (n + 1), x.mean(), x.std(ddof=1))
     fig = Figure(ip)
@@ -1286,36 +1300,6 @@ def cmd_rvfplot(ip, cmd, rest, by):
     fig = Figure(ip)
     fig.ax.scatter(yhat, f.e, s=10, color=stata_color('navy'))
     fig.set_default_titles(xtitle='Fitted values', ytitle='Residuals')
-    apply_global_options(fig, p.opts)
-    finish_graph(ip, fig, p.opts)
-
-
-@command('marginsplot')
-def cmd_marginsplot(ip, cmd, rest, by):
-    p = parse_command(rest)
-    m = getattr(ip, 'margins_last', None)
-    if m is None:
-        raise StataError('previous command was not margins', 301)
-    rows = m['rows']
-    fig = Figure(ip)
-    ax = fig.ax
-    if m['at']:
-        xs = np.array([v for _, v in m['at']], dtype=float)
-    else:
-        xs = np.arange(1, len(rows) + 1, dtype=float)
-    ys = np.array([r[1] for r in rows])
-    lo = np.array([r[3] for r in rows])
-    hi = np.array([r[4] for r in rows])
-    ax.vlines(xs, lo, hi, color=stata_color('navy'), lw=1.4)
-    ax.scatter(xs, lo, marker='_', color=stata_color('navy'), s=80)
-    ax.scatter(xs, hi, marker='_', color=stata_color('navy'), s=80)
-    ax.plot(xs, ys, '-o', color=stata_color('navy'), ms=5)
-    if not m['at']:
-        ax.set_xticks(xs)
-        ax.set_xticklabels(m['labels'], fontsize=8.5)
-    title = 'Average marginal effects of ' + m['xvar'] + ' with 95% CIs' if m['xvar'] else 'Predictive margins with 95% CIs'
-    fig.set_default_titles(title=title, xtitle=m['over'] or (m['at'][0][0] if m['at'] else ''),
-                           ytitle=f'Effects on Linear Prediction' if m['xvar'] else 'Linear Prediction')
     apply_global_options(fig, p.opts)
     finish_graph(ip, fig, p.opts)
 

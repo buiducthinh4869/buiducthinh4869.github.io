@@ -15,7 +15,7 @@ button.danger { color: var(--err); }
 .lang { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
 .lang button { border: 0; border-radius: 0; padding: 5px 9px; font-size: 12px; font-weight: 600; color: var(--muted); }
 .lang button + button { border-left: 1px solid var(--line); }
-.lang button.on { background: var(--accent); color: #fff; }
+#btnLocal.on, .lang button.on { background: var(--accent); color: #fff; }
 .tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .help { color: var(--accent); }
 .layout { flex: 1; display: grid; grid-template-columns: 230px 1fr 280px; gap: 8px; padding: 8px; min-height: 0; }

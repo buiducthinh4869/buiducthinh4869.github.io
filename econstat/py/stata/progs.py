@@ -3,11 +3,11 @@ import re
 
 import numpy as np
 
-from .errors import StataError, ExitDo
+from .errors import StataError, ExitDo, BreakLoop, ContinueLoop
 from .interp import command
 from .syntax import split_top, find_top, unquote, parse_command
 from .expr import Matrix
-from .fmt import num_to_macro
+from .fmt import num_to_macro, g_fmt
 
 PROG_RE = re.compile(r'^(?:program|progra|progr|prog|pro|pr)(?:\s+(?:define|defin|defi|def|de))?\s+'
                      r'([A-Za-z_]\w*)\b(.*)$')
@@ -20,14 +20,40 @@ def program_header(t):
     return m.group(1)
 
 
-def call_program(ip, name, rest):
-    body = ip.programs[name]
+def call_program(ip, name, rest, by=None):
     rest = rest.strip()
+    if by:
+        from .cmds_stats import by_loop
+        d = ip.data
+
+        def run(sel):
+            keep = np.flatnonzero(sel)
+            tag = ip.tempname('__')
+            v = np.zeros(d.n)
+            v[keep] = 1
+            d.add_var(tag, v, 'byte')
+            ip.bymark = tag
+            try:
+                call_program(ip, name, rest)
+            finally:
+                ip.bymark = None
+                if tag in d.cols:
+                    d.drop_vars([tag])
+        return by_loop(ip, by, run)
+    body = ip.programs[name]
     fr = {'0': rest}
     for k, tok in enumerate(split_top(rest), 1):
         fr[str(k)] = unquote(tok)
     ip.frames.append(fr)
     ip.depth = getattr(ip, 'depth', 0) + 1
+    if ip.depth > 64:
+        ip.depth -= 1
+        ip.frames.pop()
+        raise StataError('system limit exceeded: programs nested too deeply', 1000)
+    outer, ip.pending_r = getattr(ip, 'pending_r', None), None
+    kind = ip.progclass.get(name, '')
+    npres = len(ip.preserved)
+    before = set(ip.data.vars)
     try:
         ip.exec_block(body, 0, len(body), top=False)
     except ExitDo:
@@ -35,6 +61,15 @@ def call_program(ip, name, rest):
     finally:
         ip.depth -= 1
         ip.frames.pop()
+        if len(ip.preserved) > npres:          # preserve without restore: undone when the program ends
+            ip.data = ip.preserved[npres]
+            del ip.preserved[npres:]
+        tmp = [v for v in ip.data.vars if v.startswith('__0') and v not in before]
+        if tmp:
+            ip.data.drop_vars(tmp)
+        if 'rclass' in kind or ip.pending_r is not None:
+            ip.r = ip.pending_r or type(ip.r)()
+        ip.pending_r = outer
 
 
 @command('args')
@@ -206,10 +241,10 @@ def char_value(ip, s):
 
 # ---------------------------------------------------------------- Mata
 _TOK = re.compile(r'''\s*(?:
-    (?P<num>(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)|
+    (?P<num>(?:\d+(?:\.(?!\.)\d*)?|\.\d+)(?:[eE][+-]?\d+)?)|
     (?P<str>"[^"]*")|
     (?P<id>[A-Za-z_]\w*)|
-    (?P<op>\[\||\|\]|:==|:!=|:>=|:<=|:\*|:\+|:-|:/|:\^|:>|:<|:&|:\||\+\+|--|==|!=|>=|<=|&&|\|\||[-+*/^'(),\\\[\]=<>!&|{};.:])
+    (?P<op>\[\||\|\]|\.\.|::|:==|:!=|:>=|:<=|:\*|:\+|:-|:/|:\^|:>|:<|:&|:\||\+\+|--|==|!=|>=|<=|&&|\|\||[-+*/^'(),\\\[\]=<>!&|{};.:?\#])
     )''', re.X)
 
 
@@ -317,19 +352,48 @@ class _P:
         if tk[0] == 'id' and tk[1] == 'for':
             self.next()
             self.expect('(')
-            a = self.expr()
+            a = self.expr() if not self.isop(';') else ('const', np.zeros((1, 1)))
             self.expect(';')
-            c = self.expr()
+            c = self.expr() if not self.isop(';') else ('const', np.ones((1, 1)))
             self.expect(';')
-            inc = self.expr()
+            inc = self.expr() if not self.isop(')') else ('const', np.zeros((1, 1)))
             self.expect(')')
             return ('for', a, c, inc, self.block())
+        if tk[0] == 'id' and tk[1] == 'do':
+            self.next()
+            body = self.block()
+            while self.isop(';'):
+                self.next()
+            self.next()
+            self.expect('(')
+            c = self.expr()
+            self.expect(')')
+            return ('block', [body, ('while', c, body)])
+        if tk[0] == 'id' and tk[1] in ('break', 'continue'):
+            self.next()
+            return (tk[1],)
+        if tk[0] == 'id' and tk[1] == 'return':
+            self.next()
+            if self.isop('('):
+                self.next()
+                if self.isop(')'):
+                    self.next()
+                    return ('return', None)
+                e = self.expr()
+                self.expect(')')
+                return ('return', e)
+            return ('return', None)
         e = self.expr()
         return ('expr', e)
 
     # expressions
     def expr(self):
         left = self.orx()
+        if self.isop('?'):
+            self.next()
+            a = self.expr()
+            self.expect(':')
+            return ('cond', left, a, self.expr())
         if self.isop('='):
             self.next()
             right = self.expr()
@@ -358,6 +422,13 @@ class _P:
         return a
 
     def add(self):
+        a = self.sum_()
+        if self.isop('..', '::'):
+            op = self.next()[1]
+            return ('seq', op, a, self.sum_())
+        return a
+
+    def sum_(self):
         a = self.mul()
         while self.isop('+', '-', ':+', ':-'):
             op = self.next()[1]
@@ -366,7 +437,7 @@ class _P:
 
     def mul(self):
         a = self.unary()
-        while self.isop('*', '/', ':*', ':/'):
+        while self.isop('*', '/', ':*', ':/', '#'):
             op = self.next()[1]
             a = ('bin', op, a, self.unary())
         return a
@@ -430,6 +501,10 @@ class _P:
             return ('const', tk[1][1:-1])
         if tk == ('op', '.'):
             return ('const', np.array([[np.nan]]))
+        if tk == ('op', '&') and self.peek()[0] == 'id':
+            return ('ref', self.next()[1])
+        if tk[0] == 'op' and tk[1] in ('++', '--') and self.peek()[0] == 'id':
+            return ('preincr', self.next()[1], 1 if tk[1] == '++' else -1)
         if tk[0] == 'id':
             if self.isop('('):
                 self.next()
@@ -474,8 +549,11 @@ class Mata:
     def __init__(self, ip):
         self.ip = ip
         self.vars = {}
+        self.funcs = {}
 
     def run(self, src):
+        from .matafn import extract_functions
+        src = extract_functions(self, src)
         st = _P(_tokenize(src)).program()
         for s in st:
             self.exec(s, show=True)
@@ -488,7 +566,12 @@ class Mata:
         elif k == 'while':
             guard = 0
             while _num(self.ev(s[1])) != 0:
-                self.exec(s[2])
+                try:
+                    self.exec(s[2])
+                except ContinueLoop:
+                    pass
+                except BreakLoop:
+                    break
                 guard += 1
                 if guard > 10_000_000:
                     raise StataError('mata: infinite loop', 3000)
@@ -500,8 +583,20 @@ class Mata:
         elif k == 'for':
             self.ev(s[1])
             while _num(self.ev(s[2])) != 0:
-                self.exec(s[4])
+                try:
+                    self.exec(s[4])
+                except ContinueLoop:
+                    pass
+                except BreakLoop:
+                    break
                 self.ev(s[3])
+        elif k == 'break':
+            raise BreakLoop()
+        elif k == 'continue':
+            raise ContinueLoop()
+        elif k == 'return':
+            from .matafn import MataReturn
+            raise MataReturn(self.ev(s[1]) if s[1] is not None else None)
         elif k == 'expr':
             e = s[1]
             v = self.ev(e)
@@ -517,10 +612,24 @@ class Mata:
         if isinstance(v, str):
             self.ip.txt(f'  {v}\n')
             return
+        if isinstance(v, tuple):
+            return
         a = _a2(v)
-        for r in a:
-            self.ip.txt('  ' + '  '.join(str(x) if a.dtype == object else
-                                         ('.' if np.isnan(x) else f'{x:.7g}') for x in r) + '\n')
+        if a.size == 1:
+            x = a.flat[0]
+            self.ip.txt(f'  {x if isinstance(x, str) else g_fmt(x, 10)}\n')
+            return
+        cells = [[x if isinstance(x, str) else g_fmt(x, 10).strip() for x in r] for r in a]
+        w = max([len(c) for r in cells for c in r] + [1]) + 2
+        k = a.shape[1]
+        lw = len(str(a.shape[0]))
+        self.ip.txt(' ' * (lw + 3) + ''.join(f'{j + 1:>{w}}' for j in range(k)) + '\n')
+        self.ip.txt(' ' * (lw + 1) + ' +' + '-' * (w * k + 2) + '+\n')
+        for i, r in enumerate(cells):
+            self.ip.txt(f'{i + 1:>{lw + 1}} |')
+            self.ip.res(''.join(f'{c:>{w}}' for c in r))
+            self.ip.txt('  |\n')
+        self.ip.txt(' ' * (lw + 1) + ' +' + '-' * (w * k + 2) + '+\n')
 
     def assign(self, lhs, val):
         if lhs[0] == 'name':
@@ -533,7 +642,14 @@ class Mata:
             return
         if lhs[0] == 'sub':
             X = self.vars[lhs[1][1]]
-            X[self._sub(lhs, X)] = val
+            if isinstance(val, str) and X.dtype != object:
+                raise StataError('mata: type mismatch', 3250)
+            idx = self._sub(lhs, X)
+            v = val if isinstance(val, str) else _a2(val)
+            tgt = np.empty(np.shape(X[idx])) if not isinstance(X[idx], str) else np.empty(())
+            if not isinstance(v, str):
+                v = v.flat[0] if v.size == 1 else np.asarray(v).reshape(tgt.shape)
+            X[idx] = v
             return
         raise StataError('mata: invalid assignment', 3000)
 
@@ -589,6 +705,17 @@ class Mata:
             v = self.ev(e[2])
             self.assign(e[1], v)
             return v
+        if k == 'cond':
+            return self.ev(e[2]) if _num(self.ev(e[1])) != 0 else self.ev(e[3])
+        if k == 'ref':
+            return ('fn', e[1])
+        if k == 'preincr':
+            self.vars[e[1]] = self.vars[e[1]] + e[2]
+            return self.vars[e[1]]
+        if k == 'seq':
+            a, b = _num(self.ev(e[2])), _num(self.ev(e[3]))
+            v = np.arange(a, b + (1 if b >= a else -1), 1 if b >= a else -1, dtype=float)
+            return v.reshape(1, -1) if e[1] == '..' else v.reshape(-1, 1)
         if k == 'incr':
             nm = e[1][1]
             old = self.vars[nm]
@@ -611,7 +738,17 @@ class Mata:
             rows = []
             for row in e[1]:
                 rows.append(np.hstack([_a2(self.ev(x)) for x in row]))
+            rows = [r for r in rows if r.shape[1] or len(rows) == 1]
+            if any(r.dtype == object for r in rows):
+                rows = [r.astype(object) for r in rows]
             return np.vstack(rows)
+        if k == 'bin' and e[1] in ('&', '|'):
+            a = self.ev(e[2])
+            if np.size(a) == 1:
+                t = _num(a) != 0
+                if (e[1] == '&' and not t) or (e[1] == '|' and t):
+                    return np.array([[float(t)]])
+            return self.binop(e[1], a, self.ev(e[3]))
         if k == 'bin':
             return self.binop(e[1], self.ev(e[2]), self.ev(e[3]))
         if k == 'call':
@@ -634,8 +771,19 @@ class Mata:
             if A.shape[1] != B.shape[0]:
                 raise StataError('mata: *: 3200 conformability error', 3200)
             return A @ B
+        if A.dtype == object or B.dtype == object:
+            if op in ('+', ':+'):
+                return np.array([str(x) + str(y) for x, y in np.broadcast(A, B)], dtype=object).reshape(np.broadcast(A, B).shape)
+            if op in ('==', '!='):
+                same = A.shape == B.shape and bool(np.all(A == B)) if not (A.size == 1 or B.size == 1) else None
+                r = (A == B) if same is None else np.array([[same]])
+                return (r if op == '==' else ~np.asarray(r, bool)).astype(float)
+        if op == '#':
+            return np.kron(A, B)
         if op in ('/', ':/'):
-            return A / B
+            with np.errstate(all='ignore'):
+                r = A / B
+            return np.where(np.isfinite(r), r, np.nan)
         if op in ('+', ':+'):
             return A + B
         if op in ('-', ':-'):
@@ -672,6 +820,12 @@ class Mata:
 
     def call(self, f, args):
         ip = self.ip
+        if f in self.funcs:
+            from .matafn import call_user
+            return call_user(self, f, args)
+        if f in ('eigensystem', 'symeigensystem', 'svd', 'fullsvd', 'qrd', 'lud', 'eigensystemselecti', 'hqrd'):
+            from .matafn import multi_out
+            return multi_out(self, f, args)
         if f in ('st_view', 'st_data'):
             if f == 'st_view':
                 tgt = args[0][1] if args[0][0] == 'assign' else args[0]
@@ -796,7 +950,8 @@ class Mata:
         if f in ('display', 'printf'):
             self.show(ev[0])
             return None
-        raise StataError(f'mata: function {f}() not supported in this web emulator', 3499)
+        from .matafn import builtin
+        return builtin(self, f, ev, args)
 
 
 def get_mata(ip):

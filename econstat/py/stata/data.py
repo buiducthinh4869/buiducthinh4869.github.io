@@ -6,6 +6,7 @@ import re
 import numpy as np
 
 from .errors import StataError
+from .fmt import miss_key
 
 NUM_TYPES = ('byte', 'int', 'long', 'float', 'double')
 
@@ -220,9 +221,14 @@ class Data:
                 key = float(value)
             except (TypeError, ValueError):
                 return None
-            for k, t in lab.items():
-                if float(k) == key:
-                    return t
+            t = lab.get(key)
+            if t is not None:
+                return t
+            if key != key:
+                kk = float(miss_key(np.array([key]))[0])
+                for k, t in lab.items():
+                    if k != k and float(miss_key(np.array([k]))[0]) == kk:
+                        return t
         return None
 
     def sort(self, keys, stable=True):
@@ -235,16 +241,20 @@ class Data:
             if is_str_type(self.types[k]):
                 arrays.append(np.array([str(s) for s in a], dtype=object))
             else:
-                arrays.append(np.where(np.isnan(a), np.inf, a))
+                arrays.append(miss_key(a))
         idx = np.lexsort(arrays) if all(a.dtype != object for a in arrays) else _lexsort_obj(arrays)
         self.reorder(idx)
         self.sortedby = list(keys)
 
 
 def _lexsort_obj(arrays):
-    n = len(arrays[0])
-    keys = list(zip(*reversed(arrays)))
-    return np.array(sorted(range(n), key=lambda i: keys[i]), dtype=int)
+    out = []
+    for a in arrays:
+        if a.dtype == object:
+            _, a = np.unique(a.astype(str), return_inverse=True)
+            a = a.ravel()
+        out.append(a)
+    return np.lexsort(out)
 
 
 _NAME_RE = re.compile(r'^[A-Za-z_][A-Za-z0-9_]{0,31}$')

@@ -1,18 +1,18 @@
 iso2,name_en,name_vi,listings,shops,median_usd,median_search_position
-US,United States,Hoa Kỳ,17473,8015,24.99,0.5043
+US,United States,Hoa Kỳ,17473,8015,25.0,0.5043
 GB,United Kingdom,Vương quốc Anh,3888,1561,21.7299,0.4806
 CA,Canada,Canada,1373,678,18.932,0.5268
 CN,China,Trung Quốc,1041,141,12.88,0.4231
-PK,Pakistan,Pakistan,959,498,92.0,0.489
-UA,Ukraine,Ukraina,957,416,61.0,0.3931
-TR,Turkey,Thổ Nhĩ Kỳ,917,464,46.0,0.473
+PK,Pakistan,Pakistan,959,498,91.0,0.489
+UA,Ukraine,Ukraina,957,416,62.42,0.3931
+TR,Turkey,Thổ Nhĩ Kỳ,917,464,46.5,0.473
 ID,Indonesia,Indonesia,912,178,94.5105,0.619
 AU,Australia,Úc,907,327,29.99,0.5953
 DE,Germany,Đức,880,497,21.4757,0.5208
-IN,India,Ấn Độ,871,375,94.4788,0.449
+IN,India,Ấn Độ,871,375,94.99,0.449
 LV,Latvia,Latvia,623,219,25.7988,0.5094
 FR,France,Pháp,414,238,26.5623,0.5551
-TH,Thailand,Thái Lan,385,158,43.16,0.4917
+TH,Thailand,Thái Lan,385,158,41.8,0.4917
 HK,Hong Kong,Hồng Kông,357,115,24.8947,0.5451
 JP,Japan,Nhật Bản,324,56,269.9,0.5861
 IT,Italy,Ý,293,109,64.4162,0.5831
@@ -23,7 +23,7 @@ GR,Greece,Hy Lạp,249,65,95.7102,0.406
 ES,Spain,Tây Ban Nha,243,106,16.1309,0.5154
 SG,Singapore,Singapore,232,31,20.1324,0.5695
 IL,Israel,Israel,200,79,51.0,0.4265
-VN,Vietnam,Việt Nam,167,76,33.7,0.458
+VN,Vietnam,Việt Nam,167,76,32.99,0.458
 MA,Morocco,Maroc,161,47,82.09,0.6334
 NL,Netherlands,Hà Lan,130,72,33.3104,0.5882
 MY,Malaysia,Malaysia,128,59,24.5707,0.269

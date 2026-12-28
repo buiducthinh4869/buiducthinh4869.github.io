@@ -1,5 +1,5 @@
 iso2,name_en,name_vi,listings,shops,median_usd,median_search_position
-US,United States,Hoa Kỳ,17473,8015,25.0,0.5043
+US,United States,Hoa Kỳ,17473,8015,24.99,0.5043
 GB,United Kingdom,Vương quốc Anh,3888,1561,21.7299,0.4806
 CA,Canada,Canada,1373,678,18.932,0.5268
 CN,China,Trung Quốc,1041,141,12.88,0.4231
@@ -24,7 +24,7 @@ ES,Spain,Tây Ban Nha,243,106,16.1309,0.5154
 SG,Singapore,Singapore,232,31,20.1324,0.5695
 IL,Israel,Israel,200,79,51.0,0.4265
 VN,Vietnam,Việt Nam,167,76,32.44,0.458
-MA,Morocco,Maroc,161,47,82.09,0.6334
+MA,Morocco,Maroc,160,46,83.195,0.6338
 NL,Netherlands,Hà Lan,130,72,33.3104,0.5882
 MY,Malaysia,Malaysia,128,59,24.5707,0.269
 LT,Lithuania,Litva,123,68,48.3928,0.4082
@@ -32,7 +32,7 @@ RO,Romania,Romania,113,53,23.08,0.3684
 ZA,South Africa,Cộng hòa Nam Phi,89,24,15.99,0.4527
 CY,Cyprus,Cộng hòa Síp,72,16,83.8809,0.4768
 SK,Slovakia,Slovakia,72,10,91.4087,0.8332
-NZ,New Zealand,New Zealand,70,31,21.7244,0.3458
+NZ,New Zealand,New Zealand,70,31,21.593,0.3458
 CZ,Czech Republic,Cộng hòa Séc,68,18,23.1103,0.4741
 EE,Estonia,Estonia,59,24,59.99,0.6042
 AT,Austria,Áo,57,37,24.7341,0.4819
@@ -54,7 +54,7 @@ FI,Finland,Phần Lan,21,11,42.4781,0.3271
 HR,Croatia,Croatia,18,12,20.4325,0.5976
 GE,Georgia,Gruzia,17,12,79.99,0.465
 DK,Denmark,Đan Mạch,13,9,32.0,0.6703
-EG,Egypt,Ai Cập,12,9,16.94,0.7049
+EG,Egypt,Ai Cập,12,9,18.44,0.7049
 PE,Peru,Peru,12,9,25.99,0.5138
 KZ,Kazakhstan,Kazakhstan,8,4,,
 CL,Chile,Chile,7,5,,

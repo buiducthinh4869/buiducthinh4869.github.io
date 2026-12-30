@@ -39,3 +39,6 @@
 .sa .sa-src li{margin:.3rem 0}
 
 @media (max-width:599px){.sa-gbar .sa-gb-l,.sa-gbar .sa-gb-none{display:none}.sa-gbar .sa-chips:has(> .sa-gb-none:only-child){display:none}}
+.sa .sa-learn{margin:.5rem 0 0 1.2rem;padding:0;max-width:46rem}.sa .sa-learn li{margin:.5rem 0;line-height:1.55}
+.sa .sa-tscroll{overflow-x:auto;max-width:100%}
+.sa .sa-tscroll .sa-t3{min-width:640px}.sa .sa-tscroll .sa-t3 td,.sa .sa-tscroll .sa-t3 th{white-space:nowrap}

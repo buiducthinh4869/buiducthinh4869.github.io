@@ -262,7 +262,8 @@
         if (k === "n_stocks") v = S.nf(m.n_stocks);
         if (k === "n_trials") v = S.nf(m.n_trials);
         if (k === "valid") v = S.date(m.valid[0]) + " – " + S.date(m.valid[1]);
-        if (k === "holdout") v = S.date(m.holdout.from);
+        if (k === "holdout") v = m.holdout.to ? S.date(m.holdout.from) + " – " + S.date(m.holdout.to) : S.date(m.holdout.from);
+        else if (k === "opened") v = m.holdout.opened_at ? S.date(m.holdout.opened_at.slice(0, 10)) : "–";
         if (k === "dsr") { var d = (m.dsr || []).filter(function (r) { return r.horizon === "month"; }).sort(function (a, b) { return b.n_trials - a.n_trials; })[0]; v = d ? S.nf(d.dsr, 2) : null; }
         e.textContent = v == null ? "–" : v;
       });

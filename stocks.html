@@ -12,7 +12,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css?v=20261216n">
 <link rel="stylesheet" href="assets/atlas_toc.css?v=20261215d">
-<link rel="stylesheet" href="assets/stocks.css?v=20261215i">
+<link rel="stylesheet" href="assets/stocks.css?v=20261230a">
 <link rel="stylesheet" href="assets/stocks_hero.css?v=20261215q">
 <link rel="stylesheet" href="assets/stocks_p12.css?v=20261215i">
 <link rel="stylesheet" href="assets/stocks_top.css?v=20261215k">
@@ -95,7 +95,7 @@
     <h3><span data-l="en">Raw and calibrated</span><span data-l="vi" lang="vi">Thô và đã hiệu chỉnh</span></h3>
     <p><span data-l="en">Raw estimates tend to overstate the gaps between stocks. The calibrated estimate shrinks them by how much past rankings actually came true, so a calibrated estimate is the one to read.</span><span data-l="vi" lang="vi">Ước lượng thô thường phóng đại khoảng cách giữa các mã. Ước lượng đã hiệu chỉnh co chúng lại theo mức xếp hạng quá khứ đã thành hiện thực, nên đây là con số nên đọc.</span></p>
     <h3><span data-l="en">How it is checked</span><span data-l="vi" lang="vi">Kiểm tra ra sao</span></h3>
-    <p data-num-ok><span data-l="en">Every past ranking date is compared with what happened next. The main score is the rank correlation (IC) between the ranking and later excess returns, and how often the top group beat the bottom group. Results from 2023 on are kept closed as a holdout for a final test, so no realised result after 2022 appears on this page.</span><span data-l="vi" lang="vi">Mỗi ngày xếp hạng quá khứ được so với những gì xảy ra sau đó. Thước đo chính là tương quan hạng (IC) giữa thứ hạng và lợi suất vượt thị trường sau đó, cùng số lần nhóm cao thắng nhóm thấp. Kết quả từ 2023 được giữ lại làm holdout cho phép thử cuối, nên trang không có kết quả thực tế nào sau 2022.</span></p>
+    <p data-num-ok><span data-l="en">Every past ranking date is compared with what happened next. The main score is the rank correlation (IC) between the ranking and later excess returns, and how often the top group beat the bottom group. Results from 2023 to November 2026 were kept closed as a holdout and opened once for a final test, after the models were frozen; the section on the final test shows them as summaries, and no single stock’s result after 2022 appears on this page.</span><span data-l="vi" lang="vi">Mỗi ngày xếp hạng quá khứ được so với những gì xảy ra sau đó. Thước đo chính là tương quan hạng (IC) giữa thứ hạng và lợi suất vượt thị trường sau đó, cùng số lần nhóm cao thắng nhóm thấp. Kết quả từ 2023 đến tháng 11/2026 được giữ kín làm holdout và mở một lần cho phép thử cuối, sau khi mô hình đã đóng băng; mục bài kiểm tra cuối hiện chúng dưới dạng số tổng hợp, và trang không có kết quả của từng mã sau 2022.</span></p>
     <h3><span data-l="en">What it is not</span><span data-l="vi" lang="vi">Trang này không phải là gì</span></h3>
     <p><span data-l="en">This is research on whether public data carry information about later returns. It is not advice, it shows no prices, and a stock's place in the ranking says nothing certain about its future.</span><span data-l="vi" lang="vi">Đây là nghiên cứu xem dữ liệu công khai có chứa thông tin về lợi suất sau đó hay không. Trang không phải lời khuyên, không hiện giá, và vị trí của một mã trong bảng xếp hạng không nói điều gì chắc chắn về tương lai của nó.</span></p>
     </div>
@@ -140,6 +140,48 @@
     </figure>
     <h3 class="sa-h3 sa-h3s"><span data-l="en">How often each rank group beat the market</span><span data-l="vi" lang="vi">Mỗi nhóm hạng đã vượt thị trường bao nhiêu lần</span></h3>
     <figure class="hs-fig" data-sa="beat">
+      <div class="hs-bar"></div>
+      <p class="hs-take"></p>
+      <div class="hs-plot"></div>
+      <p class="hs-note"></p>
+    </figure>
+  </section>
+  <section class="at-sec" id="sa-test" aria-labelledby="h-sa-test">
+    <div class="at-head">
+      <h2 id="h-sa-test"><span data-l="en">The final test: months the models never saw</span><span data-l="vi" lang="vi">Bài kiểm tra cuối: những tháng mô hình chưa từng thấy</span></h2>
+      <p class="at-how" data-num-ok><span data-l="en">The results from January 2023 to November 2026 were kept closed while the models were built. They were opened once, after both configurations were frozen. What held, what went the other way, and what was learned.</span><span data-l="vi" lang="vi">Kết quả từ tháng 1/2023 đến tháng 11/2026 được giữ kín trong lúc xây dựng mô hình. Chúng được mở một lần, sau khi cả hai cấu hình đã đóng băng. Điều gì còn giữ, điều gì đi ngược, và học được gì.</span></p>
+    </div>
+    <figure class="hs-fig" data-sa="ho_sum">
+      <div class="hs-bar"></div>
+      <p class="hs-take"></p>
+      <div class="hs-plot"></div>
+      <p class="hs-note"></p>
+    </figure>
+    <figure class="hs-fig" data-sa="ho_year">
+      <div class="hs-bar"></div>
+      <p class="hs-take"></p>
+      <div class="hs-plot"></div>
+      <p class="hs-note"></p>
+    </figure>
+    <figure class="hs-fig" data-sa="ho_sig">
+      <div class="hs-bar"></div>
+      <p class="hs-take"></p>
+      <div class="hs-plot"></div>
+      <p class="hs-note"></p>
+    </figure>
+    <figure class="hs-fig" data-sa="ho_dec">
+      <div class="hs-bar"></div>
+      <p class="hs-take"></p>
+      <div class="hs-plot"></div>
+      <p class="hs-note"></p>
+    </figure>
+    <figure class="hs-fig" data-sa="ho_sec">
+      <div class="hs-bar"></div>
+      <p class="hs-take"></p>
+      <div class="hs-plot"></div>
+      <p class="hs-note"></p>
+    </figure>
+    <figure class="hs-fig" data-sa="ho_learn">
       <div class="hs-bar"></div>
       <p class="hs-take"></p>
       <div class="hs-plot"></div>
@@ -263,7 +305,7 @@
   <section class="at-sec at-about" id="sa-about" aria-labelledby="h-sa-about">
     <div class="at-head">
     <h2 id="h-sa-about"><span data-l="en">About this atlas</span><span data-l="vi" lang="vi">Về bản đồ này</span></h2>
-    <p class="at-how"><span data-l="en">Sources and licences, the full method with its equations, the closed holdout, the number of trials, limits, and the version history.</span><span data-l="vi" lang="vi">Nguồn và giấy phép, phương pháp đầy đủ kèm phương trình, holdout còn đóng, số lần thử, giới hạn và lịch sử phiên bản.</span></p>
+    <p class="at-how"><span data-l="en">Sources and licences, the full method with its equations, the holdout opened once, the number of trials, limits, and the version history.</span><span data-l="vi" lang="vi">Nguồn và giấy phép, phương pháp đầy đủ kèm phương trình, holdout đã mở một lần, số lần thử, giới hạn và lịch sử phiên bản.</span></p>
     </div>
     <details class="at-pfold" id="sa-about-fold">
     <summary><span data-l="en">Open: sources, method, limits, versions</span><span data-l="vi" lang="vi">Mở: nguồn, phương pháp, giới hạn, phiên bản</span></summary>
@@ -282,8 +324,8 @@
     <h3><span data-l="en">Calibration and checks</span><span data-l="vi" lang="vi">Hiệu chỉnh và kiểm định</span></h3>
     <p><span data-l="en">The calibrated estimate multiplies the raw one by the within-date slope of later excess returns on past estimates. A horizon counts as a signal only when its rank correlation passes a test that allows for overlapping periods, and the top group beats the bottom group often enough. The validation window and the number of trials are listed below.</span><span data-l="vi" lang="vi">Ước lượng đã hiệu chỉnh bằng ước lượng thô nhân với độ dốc trong cùng ngày của lợi suất vượt thị trường sau đó theo ước lượng quá khứ. Một tầm chỉ được coi là có tín hiệu khi tương quan hạng qua phép thử có tính đến các giai đoạn chồng nhau, và nhóm cao thắng nhóm thấp đủ thường xuyên. Cửa sổ kiểm định và số lần thử ở dưới.</span></p>
     <p data-num-ok><span data-l="en">Validation window: <span data-meta="valid"></span>. Model versions tried in total: <span data-meta="n_trials"></span>. Deflated Sharpe ratio (DSR) of the monthly portfolio, allowing for every trial: <span data-meta="dsr"></span>.</span><span data-l="vi" lang="vi">Cửa sổ kiểm định: <span data-meta="valid"></span>. Tổng số phiên bản mô hình đã thử: <span data-meta="n_trials"></span>. DSR của danh mục theo tháng, tính cả mọi lần thử: <span data-meta="dsr"></span>.</span></p>
-    <h3><span data-l="en">The holdout is still closed</span><span data-l="vi" lang="vi">Holdout vẫn còn đóng</span></h3>
-    <p data-num-ok><span data-l="en">Realised results from <span data-meta="holdout"></span> on have not been opened. They are kept for one final test of the frozen model. Rankings after 2022 appear on this page as estimates only.</span><span data-l="vi" lang="vi">Kết quả thực tế từ <span data-meta="holdout"></span> chưa được mở. Chúng được giữ cho một phép thử cuối của mô hình đã đóng băng. Xếp hạng sau 2022 chỉ hiện trên trang dưới dạng ước lượng.</span></p>
+    <h3><span data-l="en">The holdout was opened once</span><span data-l="vi" lang="vi">Holdout đã mở một lần</span></h3>
+    <p data-num-ok><span data-l="en">Realised results for <span data-meta="holdout"></span> were opened once on <span data-meta="opened"></span>, after the configurations of both models were committed. They are shown as summaries in the final test; a single stock’s rankings after 2022 appear as estimates only. From December 2026 on, the clean test is the live weekly record.</span><span data-l="vi" lang="vi">Kết quả thực tế của <span data-meta="holdout"></span> đã được mở một lần ngày <span data-meta="opened"></span>, sau khi cấu hình của cả hai mô hình đã được commit. Chúng hiện dưới dạng số tổng hợp ở mục bài kiểm tra cuối; xếp hạng sau 2022 của từng mã chỉ là ước lượng. Từ tháng 12/2026, phép thử sạch là sổ ghi xếp hạng sống hằng tuần.</span></p>
     <h3><span data-l="en">Limits</span><span data-l="vi" lang="vi">Giới hạn</span></h3>
     <ul>
       <li data-num-ok><span data-l="en">The sample is short: the year horizon rests on about two independent periods, so its calibration is weak.</span><span data-l="vi" lang="vi">Mẫu ngắn: tầm năm dựa trên khoảng hai giai đoạn độc lập, nên hiệu chỉnh của tầm này yếu.</span></li>
@@ -308,7 +350,7 @@
 </footer>
 <script src="assets/site.js?v=20261213n"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
-<script src="assets/stocks_core.js?v=20261215q" defer></script>
+<script src="assets/stocks_core.js?v=20261230a" defer></script>
 <script src="assets/stocks_sect.js?v=20261215i" defer></script>
 <script src="assets/stocks_bar.js?v=20261215i" defer></script>
 <!-- SCRIPTS:HERO -->
@@ -326,6 +368,7 @@
 <script src="assets/stocks_top_panel.js?v=20261215k" defer></script>
 <script src="assets/stocks_top.js?v=20261215k" defer></script>
 <script src="assets/stocks_p1_trust.js?v=20261215i" defer></script>
+<script src="assets/stocks_test.js?v=20261230a" defer></script>
 <script src="assets/stocks_p2_steps.js?v=20261215i" defer></script>
 <script src="assets/stocks_p2_diag.js?v=20261215i" defer></script>
 <script src="assets/stocks_p2_bayes.js?v=20261215i" defer></script>

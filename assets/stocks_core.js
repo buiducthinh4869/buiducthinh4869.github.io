@@ -264,6 +264,9 @@
         if (k === "valid") v = S.date(m.valid[0]) + " – " + S.date(m.valid[1]);
         if (k === "holdout") v = m.holdout.to ? S.date(m.holdout.from) + " – " + S.date(m.holdout.to) : S.date(m.holdout.from);
         else if (k === "opened") v = m.holdout.opened_at ? S.date(m.holdout.opened_at.slice(0, 10)) : "–";
+        if (k === "live_model") v = m.live ? m.live.model : "fm-0.9";
+        if (k === "live_from") v = m.live ? S.date(m.live.from) : "–";
+        if (k === "calib_months") v = m.live ? S.nf(m.live.calib_months) : "–";
         if (k === "dsr") { var d = (m.dsr || []).filter(function (r) { return r.horizon === "month"; }).sort(function (a, b) { return b.n_trials - a.n_trials; })[0]; v = d ? S.nf(d.dsr, 2) : null; }
         e.textContent = v == null ? "–" : v;
       });

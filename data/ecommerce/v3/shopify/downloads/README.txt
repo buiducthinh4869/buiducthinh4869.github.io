@@ -1,4 +1,4 @@
-Shopify chapter of the E-commerce atlas, version 3. Etsy data to 29 December 2026, Tiki daily panel to 30 December 2026; other tables are single readings (26 November to 14 December 2026).
+Shopify chapter of the E-commerce atlas, version 3. Etsy data to 31 December 2026, Tiki daily panel to 1 January 2027; other tables are single readings (26 November to 14 December 2026).
 
 figures.csv: one row per number shown in the version 3 figures (scatter plots and tables are left out).
 Columns: figure, view (options chosen, joined by |), row, series, value, low and high (95% interval, where computed), n (units behind the number).

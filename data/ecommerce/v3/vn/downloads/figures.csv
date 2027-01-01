@@ -1,12 +1,10 @@
 ﻿figure,view,row,series,value,low,high,n
-vn_pricechange,freq,"On discount, one day and three sellers left out",Changed price,0.030263,0.0188898,0.0468217,13614
-vn_pricechange,freq,"At the original price, same left out",Changed price,0.00744587,0.004876,0.0101013,65674
-vn_pricechange,freq,"On discount, all readings",Changed price,0.0565566,0.0353513,0.0800675,22809
-vn_pricechange,freq,"At the original price, all readings",Changed price,0.00812497,0.00527588,0.0110617,71631
-vn_pricechange,freq,"Official stores, all readings",Changed price,0.0397216,0.0152562,0.0582619,26585
-vn_pricechange,freq,"Other sellers, all readings",Changed price,0.0120256,0.00804149,0.0165384,67855
-vn_pricechange,day,To 16 Dec,Price went up,0.01,0.00167323,0.0217469,2600
-vn_pricechange,day,To 16 Dec,Price went down,0.00653846,0.000879589,0.0151907,2600
+vn_pricechange,freq,"On discount, one day and three sellers left out",Changed price,0.0400813,0.0266101,0.0674394,15743
+vn_pricechange,freq,"At the original price, same left out",Changed price,0.00825576,0.00522873,0.011899,74978
+vn_pricechange,freq,"On discount, all readings",Changed price,0.0739926,0.0530958,0.106331,26354
+vn_pricechange,freq,"At the original price, all readings",Changed price,0.0101761,0.0067433,0.0139862,81072
+vn_pricechange,freq,"Official stores, all readings",Changed price,0.0484052,0.0231314,0.0674072,30348
+vn_pricechange,freq,"Other sellers, all readings",Changed price,0.0169439,0.0121689,0.022291,77078
 vn_pricechange,day,To 17 Dec,Price went up,0.0492931,0.0229252,0.0833633,2617
 vn_pricechange,day,To 17 Dec,Price went down,0.00420329,0.000897765,0.00794272,2617
 vn_pricechange,day,To 18 Dec,Price went up,0.00727412,0.000454997,0.0160531,2612
@@ -31,10 +29,14 @@ vn_pricechange,day,To 29 Dec,Price went up,0.00574241,0.00133231,0.0123357,2438
 vn_pricechange,day,To 29 Dec,Price went down,0.00287121,0.000834568,0.00493771,2438
 vn_pricechange,day,To 30 Dec,Price went up,0.00235756,0.0,0.00523406,2545
 vn_pricechange,day,To 30 Dec,Price went down,0.00353635,0.000407822,0.00719125,2545
-vn_pricechange,size,−30% or more,Price went down,0.0496795,,,
-vn_pricechange,size,−10 to −30%,Price went down,0.116987,,,
-vn_pricechange,size,−5 to −10%,Price went down,0.096688,,,
-vn_pricechange,size,up to −5%,Price went down,0.271902,,,
+vn_pricechange,day,To 31 Dec,Price went up,0.0192827,0.0036959,0.0498609,2593
+vn_pricechange,day,To 31 Dec,Price went down,0.00154261,0.0,0.00287637,2593
+vn_pricechange,day,To 1 Jan,Price went up,0.106132,0.0694944,0.145749,2544
+vn_pricechange,day,To 1 Jan,Price went down,0.0133648,0.00489315,0.0244181,2544
+vn_pricechange,size,−30% or more,Price went down,0.04,,,
+vn_pricechange,size,−10 to −30%,Price went down,0.0947748,,,
+vn_pricechange,size,−5 to −10%,Price went down,0.0724324,,,
+vn_pricechange,size,up to −5%,Price went down,0.194234,,,
 vn_pricechange,size,up to +5%,Price went down,,,,
 vn_pricechange,size,+5 to +10%,Price went down,,,,
 vn_pricechange,size,+10 to +30%,Price went down,,,,
@@ -43,45 +45,35 @@ vn_pricechange,size,−30% or more,Price went up,,,,
 vn_pricechange,size,−10 to −30%,Price went up,,,,
 vn_pricechange,size,−5 to −10%,Price went up,,,,
 vn_pricechange,size,up to −5%,Price went up,,,,
-vn_pricechange,size,up to +5%,Price went up,0.176282,,,
-vn_pricechange,size,+5 to +10%,Price went up,0.104167,,,
-vn_pricechange,size,+10 to +30%,Price went up,0.082265,,,
-vn_pricechange,size,+30% or more,Price went up,0.10203,,,
-vn_delivery,route,Same province,p10,1.0,,,4130
-vn_delivery,route,Same province,p25,1.0,,,4130
-vn_delivery,route,Same province,p50,2.0,2.0,2.0,4130
-vn_delivery,route,Same province,p75,2.0,,,4130
-vn_delivery,route,Same province,p90,3.0,,,4130
-vn_delivery,route,Same region,p10,2.0,,,494
-vn_delivery,route,Same region,p25,2.0,,,494
-vn_delivery,route,Same region,p50,3.0,3.0,3.0,494
-vn_delivery,route,Same region,p75,3.0,,,494
-vn_delivery,route,Same region,p90,4.0,,,494
-vn_delivery,route,Neighbouring region,p10,3.0,,,104
-vn_delivery,route,Neighbouring region,p25,3.0,,,104
-vn_delivery,route,Neighbouring region,p50,4.0,3.0,4.0,104
-vn_delivery,route,Neighbouring region,p75,4.0,,,104
-vn_delivery,route,Neighbouring region,p90,5.0,,,104
-vn_delivery,route,Between Hanoi and Ho Chi Minh City,p10,3.0,,,2181
-vn_delivery,route,Between Hanoi and Ho Chi Minh City,p25,3.0,,,2181
-vn_delivery,route,Between Hanoi and Ho Chi Minh City,p50,4.0,4.0,4.0,2181
-vn_delivery,route,Between Hanoi and Ho Chi Minh City,p75,5.0,,,2181
-vn_delivery,route,Between Hanoi and Ho Chi Minh City,p90,5.0,,,2181
-vn_delivery,route,Far region,p10,4.0,,,124
-vn_delivery,route,Far region,p25,4.0,,,124
-vn_delivery,route,Far region,p50,4.0,4.0,5.0,124
-vn_delivery,route,Far region,p75,5.0,,,124
-vn_delivery,route,Far region,p90,6.0,,,124
-vn_delivery,day,"Tue 22 Dec, read about 8:00",p10,1.0,,,5663
-vn_delivery,day,"Tue 22 Dec, read about 8:00",p25,1.0,,,5663
-vn_delivery,day,"Tue 22 Dec, read about 8:00",p50,2.0,1.0,2.0,5663
-vn_delivery,day,"Tue 22 Dec, read about 8:00",p75,3.0,,,5663
-vn_delivery,day,"Tue 22 Dec, read about 8:00",p90,4.0,,,5663
-vn_delivery,day,"Wed 23 Dec, read about 15:00",p10,2.0,,,5658
-vn_delivery,day,"Wed 23 Dec, read about 15:00",p25,2.0,,,5658
-vn_delivery,day,"Wed 23 Dec, read about 15:00",p50,2.0,2.0,2.0,5658
-vn_delivery,day,"Wed 23 Dec, read about 15:00",p75,4.0,,,5658
-vn_delivery,day,"Wed 23 Dec, read about 15:00",p90,5.0,,,5658
+vn_pricechange,size,up to +5%,Price went up,0.243243,,,
+vn_pricechange,size,+5 to +10%,Price went up,0.122883,,,
+vn_pricechange,size,+10 to +30%,Price went up,0.0976577,,,
+vn_pricechange,size,+30% or more,Price went up,0.134775,,,
+vn_delivery,route,Same province,p10,1.0,,,4907
+vn_delivery,route,Same province,p25,1.0,,,4907
+vn_delivery,route,Same province,p50,2.0,2.0,2.0,4907
+vn_delivery,route,Same province,p75,3.0,,,4907
+vn_delivery,route,Same province,p90,4.0,,,4907
+vn_delivery,route,Same region,p10,2.0,,,508
+vn_delivery,route,Same region,p25,2.0,,,508
+vn_delivery,route,Same region,p50,3.0,3.0,3.0,508
+vn_delivery,route,Same region,p75,4.0,,,508
+vn_delivery,route,Same region,p90,5.0,,,508
+vn_delivery,route,Neighbouring region,p10,3.0,,,111
+vn_delivery,route,Neighbouring region,p25,3.0,,,111
+vn_delivery,route,Neighbouring region,p50,4.0,3.0,4.0,111
+vn_delivery,route,Neighbouring region,p75,5.0,,,111
+vn_delivery,route,Neighbouring region,p90,6.0,,,111
+vn_delivery,route,Between Hanoi and Ho Chi Minh City,p10,3.0,,,2260
+vn_delivery,route,Between Hanoi and Ho Chi Minh City,p25,4.0,,,2260
+vn_delivery,route,Between Hanoi and Ho Chi Minh City,p50,4.0,4.0,4.0,2260
+vn_delivery,route,Between Hanoi and Ho Chi Minh City,p75,5.0,,,2260
+vn_delivery,route,Between Hanoi and Ho Chi Minh City,p90,10.0,,,2260
+vn_delivery,route,Far region,p10,4.0,,,129
+vn_delivery,route,Far region,p25,4.0,,,129
+vn_delivery,route,Far region,p50,5.0,4.0,5.0,129
+vn_delivery,route,Far region,p75,5.0,,,129
+vn_delivery,route,Far region,p90,10.0,,,129
 vn_delivery,day,"Thu 24 Dec, read about 10:00",p10,1.0,,,5661
 vn_delivery,day,"Thu 24 Dec, read about 10:00",p25,1.0,,,5661
 vn_delivery,day,"Thu 24 Dec, read about 10:00",p50,2.0,1.0,2.0,5661
@@ -112,29 +104,39 @@ vn_delivery,day,"Wed 30 Dec, read about 13:00",p25,3.0,,,5592
 vn_delivery,day,"Wed 30 Dec, read about 13:00",p50,5.0,4.0,5.0,5592
 vn_delivery,day,"Wed 30 Dec, read about 13:00",p75,5.0,,,5592
 vn_delivery,day,"Wed 30 Dec, read about 13:00",p90,9.0,,,5592
-vn_delivery,origin,Marked as imported,p10,1.0,,,1076
-vn_delivery,origin,Marked as imported,p25,2.0,,,1076
-vn_delivery,origin,Marked as imported,p50,3.0,2.0,3.0,1076
-vn_delivery,origin,Marked as imported,p75,4.0,,,1076
-vn_delivery,origin,Marked as imported,p90,4.0,,,1076
-vn_delivery,origin,Not marked as imported,p10,1.0,,,5927
-vn_delivery,origin,Not marked as imported,p25,2.0,,,5927
-vn_delivery,origin,Not marked as imported,p50,3.0,2.0,3.0,5927
-vn_delivery,origin,Not marked as imported,p75,4.0,,,5927
-vn_delivery,origin,Not marked as imported,p90,5.0,,,5927
-vn_reference,start,From one reading to the next,Equal to the last price charged,0.960494,,,405
-vn_reference,start,From one reading to the next,Above it,0.0320988,,,405
-vn_reference,start,From one reading to the next,Below it,0.00740741,,,405
-vn_reference,start,From 26 Nov to the latest reading,Equal to the last price charged,0.88,,,100
-vn_reference,start,From 26 Nov to the latest reading,Above it,0.09,,,100
-vn_reference,start,From 26 Nov to the latest reading,Below it,0.03,,,100
-vn_reference,change,Selling price went up,Original price unchanged,0.871264,,,870
-vn_reference,change,Selling price went up,Original price raised,0.12069,,,870
-vn_reference,change,Selling price went up,Original price lowered,0.00804598,,,870
-vn_reference,change,Selling price went down,Original price unchanged,0.893214,,,1002
-vn_reference,change,Selling price went down,Original price raised,0.0159681,,,1002
-vn_reference,change,Selling price went down,Original price lowered,0.0908184,,,1002
-vn_soldmove,,Price went up,Sold count rose,0.0846485,0.0327919,0.127956,697
-vn_soldmove,,Price went down,Sold count rose,0.0427632,0.0154429,0.0714508,912
-vn_soldmove,,"Same items, days without a change",Sold count rose,0.0162641,0.0024046,0.0334016,8239
-vn_soldmove,,Items that never changed price,Sold count rose,0.00582732,0.00205049,0.012335,69157
+vn_delivery,day,"Thu 31 Dec, read about 11:00",p10,6.0,,,5594
+vn_delivery,day,"Thu 31 Dec, read about 11:00",p25,6.0,,,5594
+vn_delivery,day,"Thu 31 Dec, read about 11:00",p50,6.0,6.0,8.0,5594
+vn_delivery,day,"Thu 31 Dec, read about 11:00",p75,11.0,,,5594
+vn_delivery,day,"Thu 31 Dec, read about 11:00",p90,11.0,,,5594
+vn_delivery,day,"Fri 1 Jan, read about 11:00",p10,4.0,,,6228
+vn_delivery,day,"Fri 1 Jan, read about 11:00",p25,4.0,,,6228
+vn_delivery,day,"Fri 1 Jan, read about 11:00",p50,4.0,4.0,5.0,6228
+vn_delivery,day,"Fri 1 Jan, read about 11:00",p75,10.0,,,6228
+vn_delivery,day,"Fri 1 Jan, read about 11:00",p90,10.0,,,6228
+vn_delivery,origin,Marked as imported,p10,1.0,,,1215
+vn_delivery,origin,Marked as imported,p25,2.0,,,1215
+vn_delivery,origin,Marked as imported,p50,3.0,2.0,3.0,1215
+vn_delivery,origin,Marked as imported,p75,4.0,,,1215
+vn_delivery,origin,Marked as imported,p90,5.0,,,1215
+vn_delivery,origin,Not marked as imported,p10,1.0,,,6654
+vn_delivery,origin,Not marked as imported,p25,2.0,,,6654
+vn_delivery,origin,Not marked as imported,p50,3.0,3.0,3.0,6654
+vn_delivery,origin,Not marked as imported,p75,4.0,,,6654
+vn_delivery,origin,Not marked as imported,p90,6.0,,,6654
+vn_reference,start,From one reading to the next,Equal to the last price charged,0.962791,,,430
+vn_reference,start,From one reading to the next,Above it,0.0302326,,,430
+vn_reference,start,From one reading to the next,Below it,0.00697674,,,430
+vn_reference,start,From 26 Nov to the latest reading,Equal to the last price charged,0.763158,,,38
+vn_reference,start,From 26 Nov to the latest reading,Above it,0.184211,,,38
+vn_reference,start,From 26 Nov to the latest reading,Below it,0.0526316,,,38
+vn_reference,change,Selling price went up,Original price unchanged,0.810355,,,1661
+vn_reference,change,Selling price went up,Original price raised,0.181818,,,1661
+vn_reference,change,Selling price went up,Original price lowered,0.00782661,,,1661
+vn_reference,change,Selling price went down,Original price unchanged,0.868941,,,1114
+vn_reference,change,Selling price went down,Original price raised,0.016158,,,1114
+vn_reference,change,Selling price went down,Original price lowered,0.114901,,,1114
+vn_soldmove,,Price went up,Sold count rose,0.0538625,0.0190306,0.0967606,1411
+vn_soldmove,,Price went down,Sold count rose,0.0436508,0.0164167,0.0728312,1008
+vn_soldmove,,"Same items, days without a change",Sold count rose,0.0146044,0.00307179,0.0304993,13626
+vn_soldmove,,Items that never changed price,Sold count rose,0.00548215,0.00187434,0.0117043,75153

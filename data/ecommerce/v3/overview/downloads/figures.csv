@@ -1,14 +1,14 @@
 ﻿figure,view,row,series,value,low,high,n
-ov_wait,median,"Tiki: order to door, within Vietnam",p10,1.0,,,7003
-ov_wait,median,"Tiki: order to door, within Vietnam",p25,2.0,,,7003
-ov_wait,median,"Tiki: order to door, within Vietnam",p50,3.0,2.0,3.0,7003
-ov_wait,median,"Tiki: order to door, within Vietnam",p75,4.0,,,7003
-ov_wait,median,"Tiki: order to door, within Vietnam",p90,5.0,,,7003
-ov_wait,median,Etsy: until the seller ships,p10,2.0,,,71898
-ov_wait,median,Etsy: until the seller ships,p25,3.0,,,71898
-ov_wait,median,Etsy: until the seller ships,p50,5.0,5.0,5.0,71898
-ov_wait,median,Etsy: until the seller ships,p75,7.0,,,71898
-ov_wait,median,Etsy: until the seller ships,p90,10.0,,,71898
+ov_wait,median,"Tiki: order to door, within Vietnam",p10,1.0,,,7869
+ov_wait,median,"Tiki: order to door, within Vietnam",p25,2.0,,,7869
+ov_wait,median,"Tiki: order to door, within Vietnam",p50,3.0,3.0,3.0,7869
+ov_wait,median,"Tiki: order to door, within Vietnam",p75,4.0,,,7869
+ov_wait,median,"Tiki: order to door, within Vietnam",p90,6.0,,,7869
+ov_wait,median,Etsy: until the seller ships,p10,2.0,,,71461
+ov_wait,median,Etsy: until the seller ships,p25,3.0,,,71461
+ov_wait,median,Etsy: until the seller ships,p50,5.0,5.0,5.0,71461
+ov_wait,median,Etsy: until the seller ships,p75,7.0,,,71461
+ov_wait,median,Etsy: until the seller ships,p90,10.0,,,71461
 ov_wait,median,"Amazon: US to Vietnam, read on 26 November",p10,12.0,,,6431
 ov_wait,median,"Amazon: US to Vietnam, read on 26 November",p25,12.0,,,6431
 ov_wait,median,"Amazon: US to Vietnam, read on 26 November",p50,12.0,12.0,12.0,6431
@@ -19,21 +19,21 @@ ov_wait,median,"Amazon: US to Vietnam, read on 14 December",p25,22.0,,,61
 ov_wait,median,"Amazon: US to Vietnam, read on 14 December",p50,22.0,,,61
 ov_wait,median,"Amazon: US to Vietnam, read on 14 December",p75,23.0,,,61
 ov_wait,median,"Amazon: US to Vietnam, read on 14 December",p90,24.0,,,61
-ov_wait,median,Etsy subgroup: dispatch plus transit to the US,p10,6.0,,,6815
-ov_wait,median,Etsy subgroup: dispatch plus transit to the US,p25,8.0,,,6815
-ov_wait,median,Etsy subgroup: dispatch plus transit to the US,p50,14.0,12.0,16.0,6815
-ov_wait,median,Etsy subgroup: dispatch plus transit to the US,p75,22.0,,,6815
-ov_wait,median,Etsy subgroup: dispatch plus transit to the US,p90,30.0,,,6815
-ov_wait,range,"Tiki: order to door, within Vietnam",p10,1.0,,,7003
-ov_wait,range,"Tiki: order to door, within Vietnam",p25,2.0,,,7003
-ov_wait,range,"Tiki: order to door, within Vietnam",p50,3.0,2.0,3.0,7003
-ov_wait,range,"Tiki: order to door, within Vietnam",p75,4.0,,,7003
-ov_wait,range,"Tiki: order to door, within Vietnam",p90,5.0,,,7003
-ov_wait,range,Etsy: until the seller ships,p10,2.0,,,71898
-ov_wait,range,Etsy: until the seller ships,p25,3.0,,,71898
-ov_wait,range,Etsy: until the seller ships,p50,5.0,5.0,5.0,71898
-ov_wait,range,Etsy: until the seller ships,p75,7.0,,,71898
-ov_wait,range,Etsy: until the seller ships,p90,10.0,,,71898
+ov_wait,median,Etsy subgroup: dispatch plus transit to the US,p10,6.0,,,6762
+ov_wait,median,Etsy subgroup: dispatch plus transit to the US,p25,8.0,,,6762
+ov_wait,median,Etsy subgroup: dispatch plus transit to the US,p50,14.0,12.0,16.0,6762
+ov_wait,median,Etsy subgroup: dispatch plus transit to the US,p75,22.0,,,6762
+ov_wait,median,Etsy subgroup: dispatch plus transit to the US,p90,30.0,,,6762
+ov_wait,range,"Tiki: order to door, within Vietnam",p10,1.0,,,7869
+ov_wait,range,"Tiki: order to door, within Vietnam",p25,2.0,,,7869
+ov_wait,range,"Tiki: order to door, within Vietnam",p50,3.0,3.0,3.0,7869
+ov_wait,range,"Tiki: order to door, within Vietnam",p75,4.0,,,7869
+ov_wait,range,"Tiki: order to door, within Vietnam",p90,6.0,,,7869
+ov_wait,range,Etsy: until the seller ships,p10,2.0,,,71461
+ov_wait,range,Etsy: until the seller ships,p25,3.0,,,71461
+ov_wait,range,Etsy: until the seller ships,p50,5.0,5.0,5.0,71461
+ov_wait,range,Etsy: until the seller ships,p75,7.0,,,71461
+ov_wait,range,Etsy: until the seller ships,p90,10.0,,,71461
 ov_wait,range,"Amazon: US to Vietnam, read on 26 November",p10,12.0,,,6431
 ov_wait,range,"Amazon: US to Vietnam, read on 26 November",p25,12.0,,,6431
 ov_wait,range,"Amazon: US to Vietnam, read on 26 November",p50,12.0,12.0,12.0,6431
@@ -44,11 +44,11 @@ ov_wait,range,"Amazon: US to Vietnam, read on 14 December",p25,22.0,,,61
 ov_wait,range,"Amazon: US to Vietnam, read on 14 December",p50,22.0,,,61
 ov_wait,range,"Amazon: US to Vietnam, read on 14 December",p75,23.0,,,61
 ov_wait,range,"Amazon: US to Vietnam, read on 14 December",p90,24.0,,,61
-ov_wait,range,Etsy subgroup: dispatch plus transit to the US,p10,6.0,,,6815
-ov_wait,range,Etsy subgroup: dispatch plus transit to the US,p25,8.0,,,6815
-ov_wait,range,Etsy subgroup: dispatch plus transit to the US,p50,14.0,12.0,16.0,6815
-ov_wait,range,Etsy subgroup: dispatch plus transit to the US,p75,22.0,,,6815
-ov_wait,range,Etsy subgroup: dispatch plus transit to the US,p90,30.0,,,6815
+ov_wait,range,Etsy subgroup: dispatch plus transit to the US,p10,6.0,,,6762
+ov_wait,range,Etsy subgroup: dispatch plus transit to the US,p25,8.0,,,6762
+ov_wait,range,Etsy subgroup: dispatch plus transit to the US,p50,14.0,12.0,16.0,6762
+ov_wait,range,Etsy subgroup: dispatch plus transit to the US,p75,22.0,,,6762
+ov_wait,range,Etsy subgroup: dispatch plus transit to the US,p90,30.0,,,6762
 ov_steer,,First 4 results,Amazon's Choice,0.21875,0.183398,0.242188,128
 ov_steer,,First 4 results,Best Seller,0.164062,0.0859375,0.234375,128
 ov_steer,,First 4 results,Sponsored,0.015625,0.0,0.046875,128
@@ -61,32 +61,32 @@ ov_steer,,Whole first page,Sponsored,0.00831444,0.0,0.0257611,1323
 ov_steer,,All pages read,Amazon's Choice,0.00336857,0.00294844,0.00369416,8609
 ov_steer,,All pages read,Best Seller,0.0392612,0.024854,0.0591843,8609
 ov_steer,,All pages read,Sponsored,0.0159136,0.0075081,0.0248453,8609
-ov_rank,,Shop age,Against the newest listings,0.13293,0.0602682,0.205592,2519
-ov_rank,,Shop age,Against lower-placed results,0.0993458,0.0384484,0.160243,2519
-ov_rank,,Shop's lifetime sales,Against the newest listings,-0.225244,-0.297601,-0.152886,2519
-ov_rank,,Shop's lifetime sales,Against lower-placed results,0.116736,0.0543503,0.179122,2519
-ov_rank,,Price,Against the newest listings,0.0380048,-0.0406789,0.116689,2508
-ov_rank,,Price,Against lower-placed results,-0.124773,-0.184435,-0.0651113,2508
-ov_rank,,Handling time stated,Against the newest listings,0.033332,-0.0524424,0.119106,2096
-ov_rank,,Handling time stated,Against lower-placed results,-0.00460182,-0.0778076,0.068604,2096
+ov_rank,,Shop age,Against the newest listings,0.194244,0.135128,0.25336,3091
+ov_rank,,Shop age,Against lower-placed results,0.1,0.0389443,0.161057,3091
+ov_rank,,Shop's lifetime sales,Against the newest listings,0.0240149,-0.0367669,0.0847966,3091
+ov_rank,,Shop's lifetime sales,Against lower-placed results,0.117082,0.0546654,0.179499,3091
+ov_rank,,Price,Against the newest listings,0.129294,0.0711242,0.187463,3080
+ov_rank,,Price,Against lower-placed results,-0.124326,-0.184224,-0.0644278,3080
+ov_rank,,Handling time stated,Against the newest listings,0.126461,0.0615928,0.191329,2771
+ov_rank,,Handling time stated,Against lower-placed results,-0.00579305,-0.0791485,0.0675624,2771
 ov_refprice,share,Lazada,Share of items below a reference price,0.797852,0.771412,0.821902,2607
 ov_refprice,share,"Amazon, “List” price",Share of items below a reference price,0.414279,0.400214,0.427471,6037
-ov_refprice,share,Etsy,Share of items below a reference price,0.377052,0.349621,0.402362,35820
+ov_refprice,share,Etsy,Share of items below a reference price,0.379619,0.353673,0.408777,35612
 ov_refprice,share,"Amazon, “Typical” price",Share of items below a reference price,0.282922,0.272257,0.295479,6037
 ov_refprice,share,Tiki,Share of items below a reference price,0.237012,0.136303,0.350372,2637
 ov_refprice,share,Shopify stores,Share of items below a reference price,0.115934,0.108809,0.122911,3026889
 ov_refprice,depth,Lazada,Median cut from the reference price,0.334374,0.31695,0.357798,2080
-ov_refprice,depth,Etsy,Median cut from the reference price,0.29,0.25,0.3,13506
 ov_refprice,depth,Shopify stores,Median cut from the reference price,0.2875,0.2675,0.3025,350920
+ov_refprice,depth,Etsy,Median cut from the reference price,0.28,0.25,0.3,13519
 ov_refprice,depth,"Amazon, “List” price",Median cut from the reference price,0.259356,0.250146,0.268336,2501
 ov_refprice,depth,Tiki,Median cut from the reference price,0.232432,0.191824,0.273281,625
 ov_refprice,depth,"Amazon, “Typical” price",Median cut from the reference price,0.19257,0.18399,0.197385,1708
-ov_refcheck,,From one reading to the next,Equal to the last price charged,0.960494,,,405
-ov_refcheck,,From one reading to the next,Above it,0.0320988,,,405
-ov_refcheck,,From one reading to the next,Below it,0.00740741,,,405
-ov_refcheck,,From 26 Nov to the latest reading,Equal to the last price charged,0.88,,,100
-ov_refcheck,,From 26 Nov to the latest reading,Above it,0.09,,,100
-ov_refcheck,,From 26 Nov to the latest reading,Below it,0.03,,,100
+ov_refcheck,,From one reading to the next,Equal to the last price charged,0.962791,,,430
+ov_refcheck,,From one reading to the next,Above it,0.0302326,,,430
+ov_refcheck,,From one reading to the next,Below it,0.00697674,,,430
+ov_refcheck,,From 26 Nov to the latest reading,Equal to the last price charged,0.763158,,,38
+ov_refcheck,,From 26 Nov to the latest reading,Above it,0.184211,,,38
+ov_refcheck,,From 26 Nov to the latest reading,Below it,0.0526316,,,38
 ov_lorenz,,0,Everyone the same,0,,,
 ov_lorenz,,1,Everyone the same,1,,,
 ov_lorenz,,0.0,"Shopify, stores by products listed",0.0,,,
@@ -148,56 +148,56 @@ ov_lorenz,,0.999091,"Shopify, stores by products listed",0.93293,,,
 ov_lorenz,,1.0,"Shopify, stores by products listed",1.0,,,
 ov_lorenz,,0.0,"Etsy, shops by items sold",0.0,,,
 ov_lorenz,,0.0333333,"Etsy, shops by items sold",0.0,,,
-ov_lorenz,,0.0666667,"Etsy, shops by items sold",2.24478e-08,,,
-ov_lorenz,,0.1,"Etsy, shops by items sold",5.79885e-06,,,
-ov_lorenz,,0.133333,"Etsy, shops by items sold",2.24854e-05,,,
-ov_lorenz,,0.166667,"Etsy, shops by items sold",5.96721e-05,,,
-ov_lorenz,,0.2,"Etsy, shops by items sold",0.000129258,,,
-ov_lorenz,,0.233333,"Etsy, shops by items sold",0.000247794,,,
-ov_lorenz,,0.266667,"Etsy, shops by items sold",0.000436494,,,
-ov_lorenz,,0.3,"Etsy, shops by items sold",0.000719875,,,
-ov_lorenz,,0.333333,"Etsy, shops by items sold",0.00112564,,,
-ov_lorenz,,0.366667,"Etsy, shops by items sold",0.0016998,,,
-ov_lorenz,,0.4,"Etsy, shops by items sold",0.00248408,,,
-ov_lorenz,,0.433333,"Etsy, shops by items sold",0.00353456,,,
-ov_lorenz,,0.466667,"Etsy, shops by items sold",0.00490764,,,
-ov_lorenz,,0.5,"Etsy, shops by items sold",0.00669793,,,
-ov_lorenz,,0.533333,"Etsy, shops by items sold",0.00903292,,,
-ov_lorenz,,0.566667,"Etsy, shops by items sold",0.0120526,,,
-ov_lorenz,,0.6,"Etsy, shops by items sold",0.0159471,,,
-ov_lorenz,,0.633333,"Etsy, shops by items sold",0.0209761,,,
-ov_lorenz,,0.666667,"Etsy, shops by items sold",0.0274887,,,
-ov_lorenz,,0.7,"Etsy, shops by items sold",0.035897,,,
-ov_lorenz,,0.733333,"Etsy, shops by items sold",0.0468215,,,
-ov_lorenz,,0.766667,"Etsy, shops by items sold",0.0611017,,,
-ov_lorenz,,0.8,"Etsy, shops by items sold",0.079842,,,
-ov_lorenz,,0.81,"Etsy, shops by items sold",0.0866768,,,
-ov_lorenz,,0.82,"Etsy, shops by items sold",0.0942226,,,
-ov_lorenz,,0.83,"Etsy, shops by items sold",0.102525,,,
-ov_lorenz,,0.84,"Etsy, shops by items sold",0.111668,,,
-ov_lorenz,,0.85,"Etsy, shops by items sold",0.121722,,,
-ov_lorenz,,0.86,"Etsy, shops by items sold",0.132917,,,
-ov_lorenz,,0.87,"Etsy, shops by items sold",0.145334,,,
-ov_lorenz,,0.88,"Etsy, shops by items sold",0.159133,,,
-ov_lorenz,,0.89,"Etsy, shops by items sold",0.174555,,,
-ov_lorenz,,0.9,"Etsy, shops by items sold",0.191947,,,
-ov_lorenz,,0.91,"Etsy, shops by items sold",0.211748,,,
-ov_lorenz,,0.92,"Etsy, shops by items sold",0.234334,,,
-ov_lorenz,,0.93,"Etsy, shops by items sold",0.260438,,,
-ov_lorenz,,0.94,"Etsy, shops by items sold",0.291074,,,
-ov_lorenz,,0.95,"Etsy, shops by items sold",0.327734,,,
-ov_lorenz,,0.96,"Etsy, shops by items sold",0.372816,,,
-ov_lorenz,,0.97,"Etsy, shops by items sold",0.430207,,,
-ov_lorenz,,0.98,"Etsy, shops by items sold",0.509074,,,
-ov_lorenz,,0.982,"Etsy, shops by items sold",0.528467,,,
-ov_lorenz,,0.984,"Etsy, shops by items sold",0.549741,,,
-ov_lorenz,,0.986,"Etsy, shops by items sold",0.573284,,,
-ov_lorenz,,0.988,"Etsy, shops by items sold",0.598857,,,
-ov_lorenz,,0.99,"Etsy, shops by items sold",0.627514,,,
-ov_lorenz,,0.992,"Etsy, shops by items sold",0.660662,,,
-ov_lorenz,,0.994,"Etsy, shops by items sold",0.699448,,,
-ov_lorenz,,0.996,"Etsy, shops by items sold",0.747616,,,
-ov_lorenz,,0.998,"Etsy, shops by items sold",0.816889,,,
+ov_lorenz,,0.0666667,"Etsy, shops by items sold",2.19308e-07,,,
+ov_lorenz,,0.1,"Etsy, shops by items sold",6.15649e-06,,,
+ov_lorenz,,0.133333,"Etsy, shops by items sold",2.37834e-05,,,
+ov_lorenz,,0.166667,"Etsy, shops by items sold",6.22523e-05,,,
+ov_lorenz,,0.2,"Etsy, shops by items sold",0.000133915,,,
+ov_lorenz,,0.233333,"Etsy, shops by items sold",0.000255688,,,
+ov_lorenz,,0.266667,"Etsy, shops by items sold",0.000448903,,,
+ov_lorenz,,0.3,"Etsy, shops by items sold",0.000737893,,,
+ov_lorenz,,0.333333,"Etsy, shops by items sold",0.00115093,,,
+ov_lorenz,,0.366667,"Etsy, shops by items sold",0.00173492,,,
+ov_lorenz,,0.4,"Etsy, shops by items sold",0.0025304,,,
+ov_lorenz,,0.433333,"Etsy, shops by items sold",0.00359425,,,
+ov_lorenz,,0.466667,"Etsy, shops by items sold",0.00498316,,,
+ov_lorenz,,0.5,"Etsy, shops by items sold",0.00679165,,,
+ov_lorenz,,0.533333,"Etsy, shops by items sold",0.00914869,,,
+ov_lorenz,,0.566667,"Etsy, shops by items sold",0.0121924,,,
+ov_lorenz,,0.6,"Etsy, shops by items sold",0.0161113,,,
+ov_lorenz,,0.633333,"Etsy, shops by items sold",0.0211657,,,
+ov_lorenz,,0.666667,"Etsy, shops by items sold",0.0277068,,,
+ov_lorenz,,0.7,"Etsy, shops by items sold",0.0361433,,,
+ov_lorenz,,0.733333,"Etsy, shops by items sold",0.047095,,,
+ov_lorenz,,0.766667,"Etsy, shops by items sold",0.0614012,,,
+ov_lorenz,,0.8,"Etsy, shops by items sold",0.0801705,,,
+ov_lorenz,,0.81,"Etsy, shops by items sold",0.0870181,,,
+ov_lorenz,,0.82,"Etsy, shops by items sold",0.0945717,,,
+ov_lorenz,,0.83,"Etsy, shops by items sold",0.102879,,,
+ov_lorenz,,0.84,"Etsy, shops by items sold",0.112022,,,
+ov_lorenz,,0.85,"Etsy, shops by items sold",0.122073,,,
+ov_lorenz,,0.86,"Etsy, shops by items sold",0.133264,,,
+ov_lorenz,,0.87,"Etsy, shops by items sold",0.145674,,,
+ov_lorenz,,0.88,"Etsy, shops by items sold",0.159464,,,
+ov_lorenz,,0.89,"Etsy, shops by items sold",0.17487,,,
+ov_lorenz,,0.9,"Etsy, shops by items sold",0.192239,,,
+ov_lorenz,,0.91,"Etsy, shops by items sold",0.211996,,,
+ov_lorenz,,0.92,"Etsy, shops by items sold",0.234537,,,
+ov_lorenz,,0.93,"Etsy, shops by items sold",0.260572,,,
+ov_lorenz,,0.94,"Etsy, shops by items sold",0.291154,,,
+ov_lorenz,,0.95,"Etsy, shops by items sold",0.32776,,,
+ov_lorenz,,0.96,"Etsy, shops by items sold",0.372819,,,
+ov_lorenz,,0.97,"Etsy, shops by items sold",0.430225,,,
+ov_lorenz,,0.98,"Etsy, shops by items sold",0.509156,,,
+ov_lorenz,,0.982,"Etsy, shops by items sold",0.52857,,,
+ov_lorenz,,0.984,"Etsy, shops by items sold",0.549902,,,
+ov_lorenz,,0.986,"Etsy, shops by items sold",0.573467,,,
+ov_lorenz,,0.988,"Etsy, shops by items sold",0.599055,,,
+ov_lorenz,,0.99,"Etsy, shops by items sold",0.627746,,,
+ov_lorenz,,0.992,"Etsy, shops by items sold",0.660892,,,
+ov_lorenz,,0.994,"Etsy, shops by items sold",0.699659,,,
+ov_lorenz,,0.996,"Etsy, shops by items sold",0.747822,,,
+ov_lorenz,,0.998,"Etsy, shops by items sold",0.817042,,,
 ov_lorenz,,1.0,"Etsy, shops by items sold",1.0,,,
 ov_lorenz,,0.0,"Lazada, items by units sold",0.0,,,
 ov_lorenz,,0.03,"Lazada, items by units sold",0.0,,,
@@ -305,7 +305,7 @@ ov_top,,"Tiki, items by units sold",Largest 1%,0.905362,0.544881,0.920331,17301
 ov_top,,"Tiki, items by units sold",Largest 10%,0.98874,0.898272,0.993451,17301
 ov_top,,"Lazada, items by units sold",Largest 1%,0.782982,0.564263,0.830832,5015
 ov_top,,"Lazada, items by units sold",Largest 10%,0.980412,0.950294,0.989449,5015
-ov_top,,"Etsy, shops by items sold",Largest 1%,0.372589,,,34277
-ov_top,,"Etsy, shops by items sold",Largest 10%,0.808069,,,34277
+ov_top,,"Etsy, shops by items sold",Largest 1%,0.372218,,,34108
+ov_top,,"Etsy, shops by items sold",Largest 10%,0.807772,,,34108
 ov_top,,"Shopify, stores by products listed",Largest 1%,0.44635,,,22558
 ov_top,,"Shopify, stores by products listed",Largest 10%,0.833196,,,22558

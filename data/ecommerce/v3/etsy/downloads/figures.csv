@@ -1,352 +1,352 @@
 ﻿figure,view,row,series,value,low,high,n
-et_door,all|all,Shops with no sale in the window,p10,2.0,,,17521
-et_door,all|all,Shops with no sale in the window,p25,3.0,,,17521
-et_door,all|all,Shops with no sale in the window,p50,5.0,5.0,5.0,17521
-et_door,all|all,Shops with no sale in the window,p75,7.0,,,17521
-et_door,all|all,Shops with no sale in the window,p90,15.0,,,17521
-et_door,all|all,Under 1 item a day,p10,2.0,,,26527
-et_door,all|all,Under 1 item a day,p25,3.0,,,26527
-et_door,all|all,Under 1 item a day,p50,5.0,5.0,5.0,26527
-et_door,all|all,Under 1 item a day,p75,7.0,,,26527
-et_door,all|all,Under 1 item a day,p90,12.0,,,26527
-et_door,all|all,1 to under 5 a day,p10,2.0,,,16949
-et_door,all|all,1 to under 5 a day,p25,3.0,,,16949
-et_door,all|all,1 to under 5 a day,p50,5.0,4.0,5.0,16949
-et_door,all|all,1 to under 5 a day,p75,7.0,,,16949
-et_door,all|all,1 to under 5 a day,p90,10.0,,,16949
+et_door,all|all,Shops with no sale in the window,p10,2.0,,,16275
+et_door,all|all,Shops with no sale in the window,p25,3.0,,,16275
+et_door,all|all,Shops with no sale in the window,p50,5.0,5.0,5.0,16275
+et_door,all|all,Shops with no sale in the window,p75,7.0,,,16275
+et_door,all|all,Shops with no sale in the window,p90,15.0,,,16275
+et_door,all|all,Under 1 item a day,p10,2.0,,,27446
+et_door,all|all,Under 1 item a day,p25,3.0,,,27446
+et_door,all|all,Under 1 item a day,p50,5.0,5.0,5.0,27446
+et_door,all|all,Under 1 item a day,p75,7.0,,,27446
+et_door,all|all,Under 1 item a day,p90,12.0,,,27446
+et_door,all|all,1 to under 5 a day,p10,2.0,,,16781
+et_door,all|all,1 to under 5 a day,p25,3.0,,,16781
+et_door,all|all,1 to under 5 a day,p50,5.0,4.0,5.0,16781
+et_door,all|all,1 to under 5 a day,p75,7.0,,,16781
+et_door,all|all,1 to under 5 a day,p90,10.0,,,16781
 et_door,all|all,5 to under 20 a day,p10,2.0,,,8471
 et_door,all|all,5 to under 20 a day,p25,3.0,,,8471
 et_door,all|all,5 to under 20 a day,p50,5.0,4.0,5.0,8471
 et_door,all|all,5 to under 20 a day,p75,6.0,,,8471
 et_door,all|all,5 to under 20 a day,p90,10.0,,,8471
-et_door,all|all,20 or more a day,p10,1.0,,,2428
-et_door,all|all,20 or more a day,p25,2.0,,,2428
-et_door,all|all,20 or more a day,p50,3.0,3.0,5.0,2428
-et_door,all|all,20 or more a day,p75,6.0,,,2428
-et_door,all|all,20 or more a day,p90,8.0,,,2428
-et_door,all|mto,Shops with no sale in the window,p10,3.0,,,8884
-et_door,all|mto,Shops with no sale in the window,p25,5.0,,,8884
-et_door,all|mto,Shops with no sale in the window,p50,6.0,6.0,7.0,8884
-et_door,all|mto,Shops with no sale in the window,p75,10.0,,,8884
-et_door,all|mto,Shops with no sale in the window,p90,25.0,,,8884
-et_door,all|mto,Under 1 item a day,p10,3.0,,,13438
-et_door,all|mto,Under 1 item a day,p25,5.0,,,13438
-et_door,all|mto,Under 1 item a day,p50,6.0,5.0,6.0,13438
-et_door,all|mto,Under 1 item a day,p75,10.0,,,13438
-et_door,all|mto,Under 1 item a day,p90,15.0,,,13438
-et_door,all|mto,1 to under 5 a day,p10,2.0,,,10187
-et_door,all|mto,1 to under 5 a day,p25,3.0,,,10187
-et_door,all|mto,1 to under 5 a day,p50,5.0,5.0,5.0,10187
-et_door,all|mto,1 to under 5 a day,p75,7.0,,,10187
-et_door,all|mto,1 to under 5 a day,p90,10.0,,,10187
-et_door,all|mto,5 to under 20 a day,p10,2.0,,,5232
-et_door,all|mto,5 to under 20 a day,p25,3.0,,,5232
-et_door,all|mto,5 to under 20 a day,p50,5.0,4.0,5.0,5232
-et_door,all|mto,5 to under 20 a day,p75,7.0,,,5232
-et_door,all|mto,5 to under 20 a day,p90,10.0,,,5232
-et_door,all|mto,20 or more a day,p10,1.0,,,1670
-et_door,all|mto,20 or more a day,p25,2.0,,,1670
-et_door,all|mto,20 or more a day,p50,4.0,3.0,5.0,1670
-et_door,all|mto,20 or more a day,p75,6.0,,,1670
-et_door,all|mto,20 or more a day,p90,9.0,,,1670
-et_door,all|ready,Shops with no sale in the window,p10,2.0,,,8637
-et_door,all|ready,Shops with no sale in the window,p25,2.0,,,8637
-et_door,all|ready,Shops with no sale in the window,p50,3.0,3.0,3.0,8637
-et_door,all|ready,Shops with no sale in the window,p75,5.0,,,8637
-et_door,all|ready,Shops with no sale in the window,p90,7.0,,,8637
-et_door,all|ready,Under 1 item a day,p10,2.0,,,13089
-et_door,all|ready,Under 1 item a day,p25,2.0,,,13089
-et_door,all|ready,Under 1 item a day,p50,3.0,3.0,3.0,13089
-et_door,all|ready,Under 1 item a day,p75,5.0,,,13089
-et_door,all|ready,Under 1 item a day,p90,10.0,,,13089
-et_door,all|ready,1 to under 5 a day,p10,1.0,,,6762
-et_door,all|ready,1 to under 5 a day,p25,2.0,,,6762
-et_door,all|ready,1 to under 5 a day,p50,3.0,3.0,3.0,6762
-et_door,all|ready,1 to under 5 a day,p75,5.0,,,6762
-et_door,all|ready,1 to under 5 a day,p90,8.0,,,6762
-et_door,all|ready,5 to under 20 a day,p10,2.0,,,3239
-et_door,all|ready,5 to under 20 a day,p25,2.0,,,3239
-et_door,all|ready,5 to under 20 a day,p50,4.0,3.0,5.0,3239
-et_door,all|ready,5 to under 20 a day,p75,6.0,,,3239
-et_door,all|ready,5 to under 20 a day,p90,7.0,,,3239
-et_door,all|ready,20 or more a day,p10,2.0,,,758
-et_door,all|ready,20 or more a day,p25,2.0,,,758
-et_door,all|ready,20 or more a day,p50,3.0,2.0,5.0,758
-et_door,all|ready,20 or more a day,p75,5.0,,,758
-et_door,all|ready,20 or more a day,p90,7.0,,,758
-et_door,all|pers,Shops with no sale in the window,p10,2.0,,,3213
-et_door,all|pers,Shops with no sale in the window,p25,3.0,,,3213
-et_door,all|pers,Shops with no sale in the window,p50,6.0,5.0,7.0,3213
-et_door,all|pers,Shops with no sale in the window,p75,14.0,,,3213
-et_door,all|pers,Shops with no sale in the window,p90,28.0,,,3213
-et_door,all|pers,Under 1 item a day,p10,2.0,,,6682
-et_door,all|pers,Under 1 item a day,p25,5.0,,,6682
-et_door,all|pers,Under 1 item a day,p50,7.0,6.0,7.0,6682
-et_door,all|pers,Under 1 item a day,p75,10.0,,,6682
-et_door,all|pers,Under 1 item a day,p90,21.0,,,6682
-et_door,all|pers,1 to under 5 a day,p10,2.0,,,5358
-et_door,all|pers,1 to under 5 a day,p25,3.0,,,5358
-et_door,all|pers,1 to under 5 a day,p50,5.0,5.0,6.0,5358
-et_door,all|pers,1 to under 5 a day,p75,10.0,,,5358
-et_door,all|pers,1 to under 5 a day,p90,14.0,,,5358
-et_door,all|pers,5 to under 20 a day,p10,2.0,,,2960
-et_door,all|pers,5 to under 20 a day,p25,3.0,,,2960
-et_door,all|pers,5 to under 20 a day,p50,5.0,5.0,5.0,2960
-et_door,all|pers,5 to under 20 a day,p75,7.0,,,2960
-et_door,all|pers,5 to under 20 a day,p90,10.0,,,2960
-et_door,all|pers,20 or more a day,p10,1.0,,,1112
-et_door,all|pers,20 or more a day,p25,2.0,,,1112
-et_door,all|pers,20 or more a day,p50,4.0,3.0,5.0,1112
-et_door,all|pers,20 or more a day,p75,7.0,,,1112
-et_door,all|pers,20 or more a day,p90,9.0,,,1112
-et_door,us|all,Shops with no sale in the window,p10,2.0,,,8248
-et_door,us|all,Shops with no sale in the window,p25,3.0,,,8248
-et_door,us|all,Shops with no sale in the window,p50,5.0,5.0,5.0,8248
-et_door,us|all,Shops with no sale in the window,p75,7.0,,,8248
-et_door,us|all,Shops with no sale in the window,p90,14.0,,,8248
-et_door,us|all,Under 1 item a day,p10,2.0,,,11882
-et_door,us|all,Under 1 item a day,p25,3.0,,,11882
-et_door,us|all,Under 1 item a day,p50,5.0,5.0,5.0,11882
-et_door,us|all,Under 1 item a day,p75,7.0,,,11882
-et_door,us|all,Under 1 item a day,p90,10.0,,,11882
-et_door,us|all,1 to under 5 a day,p10,2.0,,,7462
-et_door,us|all,1 to under 5 a day,p25,2.0,,,7462
-et_door,us|all,1 to under 5 a day,p50,5.0,4.0,5.0,7462
-et_door,us|all,1 to under 5 a day,p75,7.0,,,7462
-et_door,us|all,1 to under 5 a day,p90,10.0,,,7462
-et_door,us|all,5 to under 20 a day,p10,2.0,,,4191
-et_door,us|all,5 to under 20 a day,p25,3.0,,,4191
-et_door,us|all,5 to under 20 a day,p50,5.0,3.0,5.0,4191
-et_door,us|all,5 to under 20 a day,p75,5.0,,,4191
-et_door,us|all,5 to under 20 a day,p90,9.0,,,4191
-et_door,us|all,20 or more a day,p10,1.0,,,1371
-et_door,us|all,20 or more a day,p25,2.0,,,1371
-et_door,us|all,20 or more a day,p50,3.0,2.0,5.0,1371
-et_door,us|all,20 or more a day,p75,6.0,,,1371
-et_door,us|all,20 or more a day,p90,7.0,,,1371
-et_door,us|mto,Shops with no sale in the window,p10,3.0,,,4492
-et_door,us|mto,Shops with no sale in the window,p25,5.0,,,4492
-et_door,us|mto,Shops with no sale in the window,p50,6.0,5.0,6.0,4492
-et_door,us|mto,Shops with no sale in the window,p75,8.0,,,4492
-et_door,us|mto,Shops with no sale in the window,p90,21.0,,,4492
-et_door,us|mto,Under 1 item a day,p10,3.0,,,6374
-et_door,us|mto,Under 1 item a day,p25,5.0,,,6374
-et_door,us|mto,Under 1 item a day,p50,6.0,5.0,7.0,6374
-et_door,us|mto,Under 1 item a day,p75,10.0,,,6374
-et_door,us|mto,Under 1 item a day,p90,14.0,,,6374
-et_door,us|mto,1 to under 5 a day,p10,2.0,,,4440
-et_door,us|mto,1 to under 5 a day,p25,3.0,,,4440
-et_door,us|mto,1 to under 5 a day,p50,5.0,5.0,6.0,4440
-et_door,us|mto,1 to under 5 a day,p75,7.0,,,4440
-et_door,us|mto,1 to under 5 a day,p90,10.0,,,4440
-et_door,us|mto,5 to under 20 a day,p10,2.0,,,2788
-et_door,us|mto,5 to under 20 a day,p25,3.0,,,2788
-et_door,us|mto,5 to under 20 a day,p50,5.0,4.0,5.0,2788
-et_door,us|mto,5 to under 20 a day,p75,7.0,,,2788
-et_door,us|mto,5 to under 20 a day,p90,10.0,,,2788
-et_door,us|mto,20 or more a day,p10,1.0,,,888
-et_door,us|mto,20 or more a day,p25,3.0,,,888
-et_door,us|mto,20 or more a day,p50,5.0,3.0,5.0,888
-et_door,us|mto,20 or more a day,p75,6.0,,,888
-et_door,us|mto,20 or more a day,p90,9.0,,,888
-et_door,us|ready,Shops with no sale in the window,p10,2.0,,,3756
-et_door,us|ready,Shops with no sale in the window,p25,2.0,,,3756
-et_door,us|ready,Shops with no sale in the window,p50,3.0,3.0,3.0,3756
-et_door,us|ready,Shops with no sale in the window,p75,5.0,,,3756
-et_door,us|ready,Shops with no sale in the window,p90,7.0,,,3756
-et_door,us|ready,Under 1 item a day,p10,2.0,,,5508
-et_door,us|ready,Under 1 item a day,p25,2.0,,,5508
-et_door,us|ready,Under 1 item a day,p50,3.0,3.0,3.0,5508
-et_door,us|ready,Under 1 item a day,p75,5.0,,,5508
-et_door,us|ready,Under 1 item a day,p90,7.0,,,5508
-et_door,us|ready,1 to under 5 a day,p10,1.0,,,3022
-et_door,us|ready,1 to under 5 a day,p25,2.0,,,3022
-et_door,us|ready,1 to under 5 a day,p50,3.0,3.0,3.0,3022
-et_door,us|ready,1 to under 5 a day,p75,5.0,,,3022
-et_door,us|ready,1 to under 5 a day,p90,7.0,,,3022
-et_door,us|ready,5 to under 20 a day,p10,1.0,,,1403
-et_door,us|ready,5 to under 20 a day,p25,2.0,,,1403
-et_door,us|ready,5 to under 20 a day,p50,3.0,2.0,5.0,1403
-et_door,us|ready,5 to under 20 a day,p75,5.0,,,1403
-et_door,us|ready,5 to under 20 a day,p90,5.0,,,1403
-et_door,us|ready,20 or more a day,p10,2.0,,,483
-et_door,us|ready,20 or more a day,p25,2.0,,,483
-et_door,us|ready,20 or more a day,p50,2.0,2.0,3.0,483
-et_door,us|ready,20 or more a day,p75,3.0,,,483
-et_door,us|ready,20 or more a day,p90,6.0,,,483
-et_door,us|pers,Shops with no sale in the window,p10,3.0,,,1186
-et_door,us|pers,Shops with no sale in the window,p25,3.0,,,1186
-et_door,us|pers,Shops with no sale in the window,p50,6.0,5.0,7.0,1186
-et_door,us|pers,Shops with no sale in the window,p75,10.0,,,1186
-et_door,us|pers,Shops with no sale in the window,p90,28.0,,,1186
-et_door,us|pers,Under 1 item a day,p10,3.0,,,2244
-et_door,us|pers,Under 1 item a day,p25,5.0,,,2244
-et_door,us|pers,Under 1 item a day,p50,7.0,6.0,7.0,2244
-et_door,us|pers,Under 1 item a day,p75,10.0,,,2244
-et_door,us|pers,Under 1 item a day,p90,20.0,,,2244
-et_door,us|pers,1 to under 5 a day,p10,2.0,,,1956
-et_door,us|pers,1 to under 5 a day,p25,3.0,,,1956
-et_door,us|pers,1 to under 5 a day,p50,6.0,5.0,7.0,1956
-et_door,us|pers,1 to under 5 a day,p75,9.0,,,1956
-et_door,us|pers,1 to under 5 a day,p90,15.0,,,1956
-et_door,us|pers,5 to under 20 a day,p10,2.0,,,1377
-et_door,us|pers,5 to under 20 a day,p25,3.0,,,1377
-et_door,us|pers,5 to under 20 a day,p50,5.0,5.0,5.0,1377
-et_door,us|pers,5 to under 20 a day,p75,7.0,,,1377
-et_door,us|pers,5 to under 20 a day,p90,10.0,,,1377
-et_door,us|pers,20 or more a day,p10,2.0,,,560
-et_door,us|pers,20 or more a day,p25,3.0,,,560
-et_door,us|pers,20 or more a day,p50,5.0,4.0,6.0,560
-et_door,us|pers,20 or more a day,p75,7.0,,,560
-et_door,us|pers,20 or more a day,p90,10.0,,,560
-et_door,gb|all,Shops with no sale in the window,p10,2.0,,,1608
-et_door,gb|all,Shops with no sale in the window,p25,3.0,,,1608
-et_door,gb|all,Shops with no sale in the window,p50,5.0,3.0,5.0,1608
-et_door,gb|all,Shops with no sale in the window,p75,7.0,,,1608
-et_door,gb|all,Shops with no sale in the window,p90,14.0,,,1608
-et_door,gb|all,Under 1 item a day,p10,2.0,,,2079
-et_door,gb|all,Under 1 item a day,p25,2.0,,,2079
-et_door,gb|all,Under 1 item a day,p50,3.0,3.0,3.0,2079
-et_door,gb|all,Under 1 item a day,p75,6.0,,,2079
-et_door,gb|all,Under 1 item a day,p90,10.0,,,2079
-et_door,gb|all,1 to under 5 a day,p10,2.0,,,2354
-et_door,gb|all,1 to under 5 a day,p25,2.0,,,2354
-et_door,gb|all,1 to under 5 a day,p50,4.0,3.0,5.0,2354
-et_door,gb|all,1 to under 5 a day,p75,5.0,,,2354
-et_door,gb|all,1 to under 5 a day,p90,10.0,,,2354
-et_door,gb|all,5 to under 20 a day,p10,1.0,,,821
-et_door,gb|all,5 to under 20 a day,p25,2.0,,,821
-et_door,gb|all,5 to under 20 a day,p50,3.0,3.0,3.0,821
-et_door,gb|all,5 to under 20 a day,p75,6.0,,,821
-et_door,gb|all,5 to under 20 a day,p90,10.0,,,821
-et_door,gb|all,20 or more a day,p10,1.0,,,538
-et_door,gb|all,20 or more a day,p25,1.0,,,538
-et_door,gb|all,20 or more a day,p50,2.0,1.0,4.0,538
-et_door,gb|all,20 or more a day,p75,4.0,,,538
-et_door,gb|all,20 or more a day,p90,7.0,,,538
-et_door,gb|mto,Shops with no sale in the window,p10,3.0,,,830
-et_door,gb|mto,Shops with no sale in the window,p25,5.0,,,830
-et_door,gb|mto,Shops with no sale in the window,p50,5.0,5.0,7.0,830
-et_door,gb|mto,Shops with no sale in the window,p75,10.0,,,830
-et_door,gb|mto,Shops with no sale in the window,p90,21.0,,,830
-et_door,gb|mto,Under 1 item a day,p10,2.0,,,1008
-et_door,gb|mto,Under 1 item a day,p25,3.0,,,1008
-et_door,gb|mto,Under 1 item a day,p50,5.0,5.0,5.0,1008
-et_door,gb|mto,Under 1 item a day,p75,7.0,,,1008
-et_door,gb|mto,Under 1 item a day,p90,14.0,,,1008
-et_door,gb|mto,1 to under 5 a day,p10,2.0,,,1681
-et_door,gb|mto,1 to under 5 a day,p25,3.0,,,1681
-et_door,gb|mto,1 to under 5 a day,p50,5.0,3.0,5.0,1681
-et_door,gb|mto,1 to under 5 a day,p75,5.0,,,1681
-et_door,gb|mto,1 to under 5 a day,p90,10.0,,,1681
-et_door,gb|mto,5 to under 20 a day,p10,1.0,,,657
-et_door,gb|mto,5 to under 20 a day,p25,2.0,,,657
-et_door,gb|mto,5 to under 20 a day,p50,3.0,3.0,5.0,657
-et_door,gb|mto,5 to under 20 a day,p75,7.0,,,657
-et_door,gb|mto,5 to under 20 a day,p90,12.0,,,657
-et_door,gb|mto,20 or more a day,p10,1.0,,,465
-et_door,gb|mto,20 or more a day,p25,1.0,,,465
-et_door,gb|mto,20 or more a day,p50,1.0,1.0,4.0,465
-et_door,gb|mto,20 or more a day,p75,4.0,,,465
-et_door,gb|mto,20 or more a day,p90,7.0,,,465
-et_door,gb|ready,Shops with no sale in the window,p10,2.0,,,778
-et_door,gb|ready,Shops with no sale in the window,p25,2.0,,,778
-et_door,gb|ready,Shops with no sale in the window,p50,3.0,3.0,3.0,778
-et_door,gb|ready,Shops with no sale in the window,p75,5.0,,,778
-et_door,gb|ready,Shops with no sale in the window,p90,7.0,,,778
-et_door,gb|ready,Under 1 item a day,p10,2.0,,,1071
-et_door,gb|ready,Under 1 item a day,p25,2.0,,,1071
-et_door,gb|ready,Under 1 item a day,p50,3.0,3.0,3.0,1071
-et_door,gb|ready,Under 1 item a day,p75,3.0,,,1071
-et_door,gb|ready,Under 1 item a day,p90,7.0,,,1071
-et_door,gb|ready,1 to under 5 a day,p10,1.0,,,673
-et_door,gb|ready,1 to under 5 a day,p25,2.0,,,673
-et_door,gb|ready,1 to under 5 a day,p50,2.0,2.0,3.0,673
-et_door,gb|ready,1 to under 5 a day,p75,5.0,,,673
-et_door,gb|ready,1 to under 5 a day,p90,6.0,,,673
-et_door,gb|ready,5 to under 20 a day,p10,1.0,,,164
-et_door,gb|ready,5 to under 20 a day,p25,2.0,,,164
-et_door,gb|ready,5 to under 20 a day,p50,3.0,2.0,3.0,164
-et_door,gb|ready,5 to under 20 a day,p75,3.0,,,164
-et_door,gb|ready,5 to under 20 a day,p90,7.0,,,164
-et_door,gb|pers,Shops with no sale in the window,p10,3.0,,,320
-et_door,gb|pers,Shops with no sale in the window,p25,3.0,,,320
-et_door,gb|pers,Shops with no sale in the window,p50,5.0,4.0,7.0,320
-et_door,gb|pers,Shops with no sale in the window,p75,7.0,,,320
-et_door,gb|pers,Shops with no sale in the window,p90,21.0,,,320
+et_door,all|all,20 or more a day,p10,1.0,,,2488
+et_door,all|all,20 or more a day,p25,2.0,,,2488
+et_door,all|all,20 or more a day,p50,3.0,3.0,4.0,2488
+et_door,all|all,20 or more a day,p75,6.0,,,2488
+et_door,all|all,20 or more a day,p90,7.0,,,2488
+et_door,all|mto,Shops with no sale in the window,p10,3.0,,,8329
+et_door,all|mto,Shops with no sale in the window,p25,5.0,,,8329
+et_door,all|mto,Shops with no sale in the window,p50,6.0,6.0,7.0,8329
+et_door,all|mto,Shops with no sale in the window,p75,10.0,,,8329
+et_door,all|mto,Shops with no sale in the window,p90,25.0,,,8329
+et_door,all|mto,Under 1 item a day,p10,3.0,,,13684
+et_door,all|mto,Under 1 item a day,p25,5.0,,,13684
+et_door,all|mto,Under 1 item a day,p50,6.0,5.0,6.0,13684
+et_door,all|mto,Under 1 item a day,p75,10.0,,,13684
+et_door,all|mto,Under 1 item a day,p90,15.0,,,13684
+et_door,all|mto,1 to under 5 a day,p10,2.0,,,10160
+et_door,all|mto,1 to under 5 a day,p25,3.0,,,10160
+et_door,all|mto,1 to under 5 a day,p50,5.0,5.0,5.0,10160
+et_door,all|mto,1 to under 5 a day,p75,7.0,,,10160
+et_door,all|mto,1 to under 5 a day,p90,10.0,,,10160
+et_door,all|mto,5 to under 20 a day,p10,2.0,,,5240
+et_door,all|mto,5 to under 20 a day,p25,3.0,,,5240
+et_door,all|mto,5 to under 20 a day,p50,5.0,5.0,5.0,5240
+et_door,all|mto,5 to under 20 a day,p75,7.0,,,5240
+et_door,all|mto,5 to under 20 a day,p90,10.0,,,5240
+et_door,all|mto,20 or more a day,p10,1.0,,,1721
+et_door,all|mto,20 or more a day,p25,2.0,,,1721
+et_door,all|mto,20 or more a day,p50,4.0,3.0,5.0,1721
+et_door,all|mto,20 or more a day,p75,6.0,,,1721
+et_door,all|mto,20 or more a day,p90,8.0,,,1721
+et_door,all|ready,Shops with no sale in the window,p10,2.0,,,7946
+et_door,all|ready,Shops with no sale in the window,p25,2.0,,,7946
+et_door,all|ready,Shops with no sale in the window,p50,3.0,3.0,3.0,7946
+et_door,all|ready,Shops with no sale in the window,p75,5.0,,,7946
+et_door,all|ready,Shops with no sale in the window,p90,7.0,,,7946
+et_door,all|ready,Under 1 item a day,p10,2.0,,,13762
+et_door,all|ready,Under 1 item a day,p25,2.0,,,13762
+et_door,all|ready,Under 1 item a day,p50,3.0,3.0,3.0,13762
+et_door,all|ready,Under 1 item a day,p75,5.0,,,13762
+et_door,all|ready,Under 1 item a day,p90,10.0,,,13762
+et_door,all|ready,1 to under 5 a day,p10,1.0,,,6621
+et_door,all|ready,1 to under 5 a day,p25,2.0,,,6621
+et_door,all|ready,1 to under 5 a day,p50,3.0,3.0,3.0,6621
+et_door,all|ready,1 to under 5 a day,p75,5.0,,,6621
+et_door,all|ready,1 to under 5 a day,p90,9.0,,,6621
+et_door,all|ready,5 to under 20 a day,p10,2.0,,,3231
+et_door,all|ready,5 to under 20 a day,p25,2.0,,,3231
+et_door,all|ready,5 to under 20 a day,p50,4.0,3.0,5.0,3231
+et_door,all|ready,5 to under 20 a day,p75,6.0,,,3231
+et_door,all|ready,5 to under 20 a day,p90,7.0,,,3231
+et_door,all|ready,20 or more a day,p10,2.0,,,767
+et_door,all|ready,20 or more a day,p25,2.0,,,767
+et_door,all|ready,20 or more a day,p50,3.0,2.0,5.0,767
+et_door,all|ready,20 or more a day,p75,5.0,,,767
+et_door,all|ready,20 or more a day,p90,7.0,,,767
+et_door,all|pers,Shops with no sale in the window,p10,2.0,,,3013
+et_door,all|pers,Shops with no sale in the window,p25,3.0,,,3013
+et_door,all|pers,Shops with no sale in the window,p50,6.0,5.0,7.0,3013
+et_door,all|pers,Shops with no sale in the window,p75,15.0,,,3013
+et_door,all|pers,Shops with no sale in the window,p90,28.0,,,3013
+et_door,all|pers,Under 1 item a day,p10,3.0,,,6776
+et_door,all|pers,Under 1 item a day,p25,5.0,,,6776
+et_door,all|pers,Under 1 item a day,p50,7.0,6.0,7.0,6776
+et_door,all|pers,Under 1 item a day,p75,10.0,,,6776
+et_door,all|pers,Under 1 item a day,p90,20.0,,,6776
+et_door,all|pers,1 to under 5 a day,p10,2.0,,,5319
+et_door,all|pers,1 to under 5 a day,p25,3.0,,,5319
+et_door,all|pers,1 to under 5 a day,p50,5.0,5.0,6.0,5319
+et_door,all|pers,1 to under 5 a day,p75,9.0,,,5319
+et_door,all|pers,1 to under 5 a day,p90,12.4,,,5319
+et_door,all|pers,5 to under 20 a day,p10,2.0,,,2992
+et_door,all|pers,5 to under 20 a day,p25,3.0,,,2992
+et_door,all|pers,5 to under 20 a day,p50,5.0,5.0,5.0,2992
+et_door,all|pers,5 to under 20 a day,p75,7.0,,,2992
+et_door,all|pers,5 to under 20 a day,p90,10.0,,,2992
+et_door,all|pers,20 or more a day,p10,1.0,,,1087
+et_door,all|pers,20 or more a day,p25,2.0,,,1087
+et_door,all|pers,20 or more a day,p50,4.0,3.0,5.0,1087
+et_door,all|pers,20 or more a day,p75,6.0,,,1087
+et_door,all|pers,20 or more a day,p90,9.0,,,1087
+et_door,us|all,Shops with no sale in the window,p10,2.0,,,7766
+et_door,us|all,Shops with no sale in the window,p25,3.0,,,7766
+et_door,us|all,Shops with no sale in the window,p50,5.0,5.0,5.0,7766
+et_door,us|all,Shops with no sale in the window,p75,7.0,,,7766
+et_door,us|all,Shops with no sale in the window,p90,15.0,,,7766
+et_door,us|all,Under 1 item a day,p10,2.0,,,12176
+et_door,us|all,Under 1 item a day,p25,3.0,,,12176
+et_door,us|all,Under 1 item a day,p50,5.0,5.0,5.0,12176
+et_door,us|all,Under 1 item a day,p75,7.0,,,12176
+et_door,us|all,Under 1 item a day,p90,10.0,,,12176
+et_door,us|all,1 to under 5 a day,p10,2.0,,,7403
+et_door,us|all,1 to under 5 a day,p25,2.0,,,7403
+et_door,us|all,1 to under 5 a day,p50,5.0,4.0,5.0,7403
+et_door,us|all,1 to under 5 a day,p75,7.0,,,7403
+et_door,us|all,1 to under 5 a day,p90,10.0,,,7403
+et_door,us|all,5 to under 20 a day,p10,2.0,,,4283
+et_door,us|all,5 to under 20 a day,p25,3.0,,,4283
+et_door,us|all,5 to under 20 a day,p50,5.0,3.0,5.0,4283
+et_door,us|all,5 to under 20 a day,p75,6.0,,,4283
+et_door,us|all,5 to under 20 a day,p90,9.0,,,4283
+et_door,us|all,20 or more a day,p10,2.0,,,1363
+et_door,us|all,20 or more a day,p25,2.0,,,1363
+et_door,us|all,20 or more a day,p50,3.0,2.0,4.525,1363
+et_door,us|all,20 or more a day,p75,6.0,,,1363
+et_door,us|all,20 or more a day,p90,7.0,,,1363
+et_door,us|mto,Shops with no sale in the window,p10,3.0,,,4277
+et_door,us|mto,Shops with no sale in the window,p25,5.0,,,4277
+et_door,us|mto,Shops with no sale in the window,p50,6.0,5.0,6.0,4277
+et_door,us|mto,Shops with no sale in the window,p75,8.0,,,4277
+et_door,us|mto,Shops with no sale in the window,p90,21.0,,,4277
+et_door,us|mto,Under 1 item a day,p10,3.0,,,6423
+et_door,us|mto,Under 1 item a day,p25,5.0,,,6423
+et_door,us|mto,Under 1 item a day,p50,6.0,5.0,7.0,6423
+et_door,us|mto,Under 1 item a day,p75,10.0,,,6423
+et_door,us|mto,Under 1 item a day,p90,14.0,,,6423
+et_door,us|mto,1 to under 5 a day,p10,2.0,,,4416
+et_door,us|mto,1 to under 5 a day,p25,3.0,,,4416
+et_door,us|mto,1 to under 5 a day,p50,5.0,5.0,6.0,4416
+et_door,us|mto,1 to under 5 a day,p75,7.0,,,4416
+et_door,us|mto,1 to under 5 a day,p90,10.0,,,4416
+et_door,us|mto,5 to under 20 a day,p10,2.0,,,2891
+et_door,us|mto,5 to under 20 a day,p25,3.0,,,2891
+et_door,us|mto,5 to under 20 a day,p50,5.0,4.0,5.0,2891
+et_door,us|mto,5 to under 20 a day,p75,7.0,,,2891
+et_door,us|mto,5 to under 20 a day,p90,10.0,,,2891
+et_door,us|mto,20 or more a day,p10,1.1,,,872
+et_door,us|mto,20 or more a day,p25,3.0,,,872
+et_door,us|mto,20 or more a day,p50,4.0,3.0,5.0,872
+et_door,us|mto,20 or more a day,p75,6.0,,,872
+et_door,us|mto,20 or more a day,p90,7.0,,,872
+et_door,us|ready,Shops with no sale in the window,p10,2.0,,,3489
+et_door,us|ready,Shops with no sale in the window,p25,2.0,,,3489
+et_door,us|ready,Shops with no sale in the window,p50,3.0,3.0,3.0,3489
+et_door,us|ready,Shops with no sale in the window,p75,5.0,,,3489
+et_door,us|ready,Shops with no sale in the window,p90,7.0,,,3489
+et_door,us|ready,Under 1 item a day,p10,2.0,,,5753
+et_door,us|ready,Under 1 item a day,p25,2.0,,,5753
+et_door,us|ready,Under 1 item a day,p50,3.0,3.0,3.0,5753
+et_door,us|ready,Under 1 item a day,p75,5.0,,,5753
+et_door,us|ready,Under 1 item a day,p90,8.0,,,5753
+et_door,us|ready,1 to under 5 a day,p10,1.0,,,2987
+et_door,us|ready,1 to under 5 a day,p25,2.0,,,2987
+et_door,us|ready,1 to under 5 a day,p50,3.0,2.0,3.0,2987
+et_door,us|ready,1 to under 5 a day,p75,5.0,,,2987
+et_door,us|ready,1 to under 5 a day,p90,7.0,,,2987
+et_door,us|ready,5 to under 20 a day,p10,1.0,,,1392
+et_door,us|ready,5 to under 20 a day,p25,2.0,,,1392
+et_door,us|ready,5 to under 20 a day,p50,3.0,2.0,5.0,1392
+et_door,us|ready,5 to under 20 a day,p75,5.0,,,1392
+et_door,us|ready,5 to under 20 a day,p90,5.0,,,1392
+et_door,us|ready,20 or more a day,p10,2.0,,,491
+et_door,us|ready,20 or more a day,p25,2.0,,,491
+et_door,us|ready,20 or more a day,p50,2.0,2.0,3.0,491
+et_door,us|ready,20 or more a day,p75,3.0,,,491
+et_door,us|ready,20 or more a day,p90,5.0,,,491
+et_door,us|pers,Shops with no sale in the window,p10,3.0,,,1104
+et_door,us|pers,Shops with no sale in the window,p25,3.0,,,1104
+et_door,us|pers,Shops with no sale in the window,p50,6.0,5.0,7.0,1104
+et_door,us|pers,Shops with no sale in the window,p75,10.0,,,1104
+et_door,us|pers,Shops with no sale in the window,p90,28.0,,,1104
+et_door,us|pers,Under 1 item a day,p10,3.0,,,2283
+et_door,us|pers,Under 1 item a day,p25,5.0,,,2283
+et_door,us|pers,Under 1 item a day,p50,7.0,6.0,7.0,2283
+et_door,us|pers,Under 1 item a day,p75,10.0,,,2283
+et_door,us|pers,Under 1 item a day,p90,18.0,,,2283
+et_door,us|pers,1 to under 5 a day,p10,2.0,,,1925
+et_door,us|pers,1 to under 5 a day,p25,3.0,,,1925
+et_door,us|pers,1 to under 5 a day,p50,6.0,5.0,7.0,1925
+et_door,us|pers,1 to under 5 a day,p75,9.0,,,1925
+et_door,us|pers,1 to under 5 a day,p90,15.0,,,1925
+et_door,us|pers,5 to under 20 a day,p10,2.0,,,1402
+et_door,us|pers,5 to under 20 a day,p25,3.0,,,1402
+et_door,us|pers,5 to under 20 a day,p50,5.0,5.0,5.0,1402
+et_door,us|pers,5 to under 20 a day,p75,7.0,,,1402
+et_door,us|pers,5 to under 20 a day,p90,10.0,,,1402
+et_door,us|pers,20 or more a day,p10,2.0,,,547
+et_door,us|pers,20 or more a day,p25,3.0,,,547
+et_door,us|pers,20 or more a day,p50,5.0,3.7375,5.0,547
+et_door,us|pers,20 or more a day,p75,6.0,,,547
+et_door,us|pers,20 or more a day,p90,8.4,,,547
+et_door,gb|all,Shops with no sale in the window,p10,2.0,,,1435
+et_door,gb|all,Shops with no sale in the window,p25,3.0,,,1435
+et_door,gb|all,Shops with no sale in the window,p50,5.0,3.0,5.0,1435
+et_door,gb|all,Shops with no sale in the window,p75,7.0,,,1435
+et_door,gb|all,Shops with no sale in the window,p90,14.0,,,1435
+et_door,gb|all,Under 1 item a day,p10,2.0,,,2320
+et_door,gb|all,Under 1 item a day,p25,2.0,,,2320
+et_door,gb|all,Under 1 item a day,p50,3.0,3.0,3.0,2320
+et_door,gb|all,Under 1 item a day,p75,5.0,,,2320
+et_door,gb|all,Under 1 item a day,p90,10.0,,,2320
+et_door,gb|all,1 to under 5 a day,p10,2.0,,,2272
+et_door,gb|all,1 to under 5 a day,p25,2.0,,,2272
+et_door,gb|all,1 to under 5 a day,p50,4.0,3.0,5.0,2272
+et_door,gb|all,1 to under 5 a day,p75,5.0,,,2272
+et_door,gb|all,1 to under 5 a day,p90,10.0,,,2272
+et_door,gb|all,5 to under 20 a day,p10,1.0,,,850
+et_door,gb|all,5 to under 20 a day,p25,2.0,,,850
+et_door,gb|all,5 to under 20 a day,p50,3.0,3.0,3.0,850
+et_door,gb|all,5 to under 20 a day,p75,5.0,,,850
+et_door,gb|all,5 to under 20 a day,p90,10.0,,,850
+et_door,gb|all,20 or more a day,p10,1.0,,,513
+et_door,gb|all,20 or more a day,p25,1.0,,,513
+et_door,gb|all,20 or more a day,p50,2.0,1.0,4.0,513
+et_door,gb|all,20 or more a day,p75,4.0,,,513
+et_door,gb|all,20 or more a day,p90,6.0,,,513
+et_door,gb|mto,Shops with no sale in the window,p10,3.0,,,706
+et_door,gb|mto,Shops with no sale in the window,p25,5.0,,,706
+et_door,gb|mto,Shops with no sale in the window,p50,5.0,5.0,7.0,706
+et_door,gb|mto,Shops with no sale in the window,p75,10.0,,,706
+et_door,gb|mto,Shops with no sale in the window,p90,21.0,,,706
+et_door,gb|mto,Under 1 item a day,p10,2.0,,,1105
+et_door,gb|mto,Under 1 item a day,p25,3.0,,,1105
+et_door,gb|mto,Under 1 item a day,p50,5.0,5.0,5.0,1105
+et_door,gb|mto,Under 1 item a day,p75,7.0,,,1105
+et_door,gb|mto,Under 1 item a day,p90,14.0,,,1105
+et_door,gb|mto,1 to under 5 a day,p10,2.0,,,1695
+et_door,gb|mto,1 to under 5 a day,p25,3.0,,,1695
+et_door,gb|mto,1 to under 5 a day,p50,5.0,3.0,5.0,1695
+et_door,gb|mto,1 to under 5 a day,p75,5.0,,,1695
+et_door,gb|mto,1 to under 5 a day,p90,10.0,,,1695
+et_door,gb|mto,5 to under 20 a day,p10,1.0,,,690
+et_door,gb|mto,5 to under 20 a day,p25,2.0,,,690
+et_door,gb|mto,5 to under 20 a day,p50,3.0,3.0,4.525,690
+et_door,gb|mto,5 to under 20 a day,p75,6.0,,,690
+et_door,gb|mto,5 to under 20 a day,p90,10.0,,,690
+et_door,gb|mto,20 or more a day,p10,1.0,,,438
+et_door,gb|mto,20 or more a day,p25,1.0,,,438
+et_door,gb|mto,20 or more a day,p50,1.0,1.0,4.0,438
+et_door,gb|mto,20 or more a day,p75,4.0,,,438
+et_door,gb|mto,20 or more a day,p90,6.0,,,438
+et_door,gb|ready,Shops with no sale in the window,p10,1.0,,,729
+et_door,gb|ready,Shops with no sale in the window,p25,2.0,,,729
+et_door,gb|ready,Shops with no sale in the window,p50,3.0,3.0,3.0,729
+et_door,gb|ready,Shops with no sale in the window,p75,5.0,,,729
+et_door,gb|ready,Shops with no sale in the window,p90,7.0,,,729
+et_door,gb|ready,Under 1 item a day,p10,2.0,,,1215
+et_door,gb|ready,Under 1 item a day,p25,2.0,,,1215
+et_door,gb|ready,Under 1 item a day,p50,3.0,2.0,3.0,1215
+et_door,gb|ready,Under 1 item a day,p75,3.0,,,1215
+et_door,gb|ready,Under 1 item a day,p90,7.0,,,1215
+et_door,gb|ready,1 to under 5 a day,p10,1.0,,,577
+et_door,gb|ready,1 to under 5 a day,p25,2.0,,,577
+et_door,gb|ready,1 to under 5 a day,p50,3.0,2.0,3.0,577
+et_door,gb|ready,1 to under 5 a day,p75,5.0,,,577
+et_door,gb|ready,1 to under 5 a day,p90,7.0,,,577
+et_door,gb|ready,5 to under 20 a day,p10,1.0,,,160
+et_door,gb|ready,5 to under 20 a day,p25,2.0,,,160
+et_door,gb|ready,5 to under 20 a day,p50,3.0,2.0,3.0,160
+et_door,gb|ready,5 to under 20 a day,p75,4.0,,,160
+et_door,gb|ready,5 to under 20 a day,p90,9.1,,,160
+et_door,gb|pers,Shops with no sale in the window,p10,3.0,,,305
+et_door,gb|pers,Shops with no sale in the window,p25,3.0,,,305
+et_door,gb|pers,Shops with no sale in the window,p50,5.0,4.0,7.0,305
+et_door,gb|pers,Shops with no sale in the window,p75,7.0,,,305
+et_door,gb|pers,Shops with no sale in the window,p90,21.0,,,305
 et_door,gb|pers,Under 1 item a day,p10,2.0,,,461
 et_door,gb|pers,Under 1 item a day,p25,3.0,,,461
 et_door,gb|pers,Under 1 item a day,p50,5.0,4.0,5.0,461
 et_door,gb|pers,Under 1 item a day,p75,7.0,,,461
 et_door,gb|pers,Under 1 item a day,p90,10.0,,,461
-et_door,gb|pers,1 to under 5 a day,p10,2.0,,,653
-et_door,gb|pers,1 to under 5 a day,p25,3.0,,,653
-et_door,gb|pers,1 to under 5 a day,p50,5.0,3.0,5.0,653
-et_door,gb|pers,1 to under 5 a day,p75,7.0,,,653
-et_door,gb|pers,1 to under 5 a day,p90,10.0,,,653
-et_door,gb|pers,5 to under 20 a day,p10,1.0,,,380
-et_door,gb|pers,5 to under 20 a day,p25,2.0,,,380
-et_door,gb|pers,5 to under 20 a day,p50,4.0,3.0,5.0,380
-et_door,gb|pers,5 to under 20 a day,p75,7.0,,,380
-et_door,gb|pers,5 to under 20 a day,p90,10.0,,,380
-et_door,gb|pers,20 or more a day,p10,1.0,,,311
-et_door,gb|pers,20 or more a day,p25,1.0,,,311
-et_door,gb|pers,20 or more a day,p50,1.0,1.0,3.0,311
-et_door,gb|pers,20 or more a day,p75,3.5,,,311
-et_door,gb|pers,20 or more a day,p90,6.0,,,311
-et_door,cn|all,Shops selling under 1 item a day,p10,3.0,,,125
-et_door,cn|all,Shops selling under 1 item a day,p25,5.0,,,125
-et_door,cn|all,Shops selling under 1 item a day,p50,6.0,5.0,9.7625,125
-et_door,cn|all,Shops selling under 1 item a day,p75,10.0,,,125
-et_door,cn|all,Shops selling under 1 item a day,p90,42.0,,,125
-et_door,cn|all,Shops selling 1 or more a day,p10,3.0,,,1133
-et_door,cn|all,Shops selling 1 or more a day,p25,4.0,,,1133
-et_door,cn|all,Shops selling 1 or more a day,p50,6.0,4.0,6.0,1133
-et_door,cn|all,Shops selling 1 or more a day,p75,6.0,,,1133
-et_door,cn|all,Shops selling 1 or more a day,p90,7.0,,,1133
-et_door,cn|mto,Shops selling under 1 item a day,p10,3.0,,,89
-et_door,cn|mto,Shops selling under 1 item a day,p25,5.0,,,89
-et_door,cn|mto,Shops selling under 1 item a day,p50,9.0,5.0,42.0,89
-et_door,cn|mto,Shops selling under 1 item a day,p75,35.0,,,89
-et_door,cn|mto,Shops selling under 1 item a day,p90,42.0,,,89
-et_door,cn|mto,Shops selling 1 or more a day,p10,2.1,,,222
-et_door,cn|mto,Shops selling 1 or more a day,p25,4.0,,,222
-et_door,cn|mto,Shops selling 1 or more a day,p50,5.0,4.0,7.0,222
-et_door,cn|mto,Shops selling 1 or more a day,p75,10.0,,,222
-et_door,cn|mto,Shops selling 1 or more a day,p90,23.7,,,222
-et_door,cn|ready,Shops selling 1 or more a day,p10,3.0,,,911
-et_door,cn|ready,Shops selling 1 or more a day,p25,5.0,,,911
-et_door,cn|ready,Shops selling 1 or more a day,p50,6.0,4.0,6.0,911
-et_door,cn|ready,Shops selling 1 or more a day,p75,6.0,,,911
-et_door,cn|ready,Shops selling 1 or more a day,p90,6.0,,,911
+et_door,gb|pers,1 to under 5 a day,p10,2.0,,,664
+et_door,gb|pers,1 to under 5 a day,p25,3.0,,,664
+et_door,gb|pers,1 to under 5 a day,p50,5.0,3.0,5.0,664
+et_door,gb|pers,1 to under 5 a day,p75,7.0,,,664
+et_door,gb|pers,1 to under 5 a day,p90,10.0,,,664
+et_door,gb|pers,5 to under 20 a day,p10,1.0,,,391
+et_door,gb|pers,5 to under 20 a day,p25,2.0,,,391
+et_door,gb|pers,5 to under 20 a day,p50,3.0,3.0,5.0,391
+et_door,gb|pers,5 to under 20 a day,p75,7.0,,,391
+et_door,gb|pers,5 to under 20 a day,p90,10.0,,,391
+et_door,gb|pers,20 or more a day,p10,1.0,,,305
+et_door,gb|pers,20 or more a day,p25,1.0,,,305
+et_door,gb|pers,20 or more a day,p50,2.0,1.0,3.0,305
+et_door,gb|pers,20 or more a day,p75,3.0,,,305
+et_door,gb|pers,20 or more a day,p90,6.0,,,305
+et_door,cn|all,Shops selling under 1 item a day,p10,3.0,,,124
+et_door,cn|all,Shops selling under 1 item a day,p25,5.0,,,124
+et_door,cn|all,Shops selling under 1 item a day,p50,6.0,5.0,10.0,124
+et_door,cn|all,Shops selling under 1 item a day,p75,10.0,,,124
+et_door,cn|all,Shops selling under 1 item a day,p90,42.0,,,124
+et_door,cn|all,Shops selling 1 or more a day,p10,3.0,,,1123
+et_door,cn|all,Shops selling 1 or more a day,p25,4.0,,,1123
+et_door,cn|all,Shops selling 1 or more a day,p50,6.0,4.0,6.0,1123
+et_door,cn|all,Shops selling 1 or more a day,p75,6.0,,,1123
+et_door,cn|all,Shops selling 1 or more a day,p90,7.0,,,1123
+et_door,cn|mto,Shops selling under 1 item a day,p10,3.0,,,87
+et_door,cn|mto,Shops selling under 1 item a day,p25,5.0,,,87
+et_door,cn|mto,Shops selling under 1 item a day,p50,7.0,5.0,42.0,87
+et_door,cn|mto,Shops selling under 1 item a day,p75,35.0,,,87
+et_door,cn|mto,Shops selling under 1 item a day,p90,42.0,,,87
+et_door,cn|mto,Shops selling 1 or more a day,p10,3.0,,,215
+et_door,cn|mto,Shops selling 1 or more a day,p25,4.0,,,215
+et_door,cn|mto,Shops selling 1 or more a day,p50,5.0,4.0,7.0,215
+et_door,cn|mto,Shops selling 1 or more a day,p75,10.0,,,215
+et_door,cn|mto,Shops selling 1 or more a day,p90,24.0,,,215
+et_door,cn|ready,Shops selling 1 or more a day,p10,3.0,,,908
+et_door,cn|ready,Shops selling 1 or more a day,p25,5.0,,,908
+et_door,cn|ready,Shops selling 1 or more a day,p50,6.0,4.0,6.0,908
+et_door,cn|ready,Shops selling 1 or more a day,p75,6.0,,,908
+et_door,cn|ready,Shops selling 1 or more a day,p90,6.0,,,908
 et_door,cn|pers,Shops selling under 1 item a day,p10,3.0,,,81
 et_door,cn|pers,Shops selling under 1 item a day,p25,5.0,,,81
 et_door,cn|pers,Shops selling under 1 item a day,p50,9.0,5.0,42.0,81
 et_door,cn|pers,Shops selling under 1 item a day,p75,42.0,,,81
 et_door,cn|pers,Shops selling under 1 item a day,p90,42.0,,,81
-et_door,cn|pers,Shops selling 1 or more a day,p10,2.0,,,191
-et_door,cn|pers,Shops selling 1 or more a day,p25,3.0,,,191
-et_door,cn|pers,Shops selling 1 or more a day,p50,4.0,4.0,5.2625,191
-et_door,cn|pers,Shops selling 1 or more a day,p75,7.0,,,191
-et_door,cn|pers,Shops selling 1 or more a day,p90,10.0,,,191
-et_door,vn|all,Shops selling under 1 item a day,p10,3.0,,,160
-et_door,vn|all,Shops selling under 1 item a day,p25,5.0,,,160
-et_door,vn|all,Shops selling under 1 item a day,p50,7.0,5.0,7.0,160
-et_door,vn|all,Shops selling under 1 item a day,p75,10.0,,,160
-et_door,vn|all,Shops selling under 1 item a day,p90,28.0,,,160
+et_door,cn|pers,Shops selling 1 or more a day,p10,2.7,,,188
+et_door,cn|pers,Shops selling 1 or more a day,p25,3.0,,,188
+et_door,cn|pers,Shops selling 1 or more a day,p50,4.5,4.0,5.0,188
+et_door,cn|pers,Shops selling 1 or more a day,p75,7.0,,,188
+et_door,cn|pers,Shops selling 1 or more a day,p90,10.0,,,188
+et_door,vn|all,Shops selling under 1 item a day,p10,3.0,,,157
+et_door,vn|all,Shops selling under 1 item a day,p25,5.0,,,157
+et_door,vn|all,Shops selling under 1 item a day,p50,7.0,5.0,7.0,157
+et_door,vn|all,Shops selling under 1 item a day,p75,10.0,,,157
+et_door,vn|all,Shops selling under 1 item a day,p90,28.0,,,157
 et_door,vn|all,Shops selling 1 or more a day,p10,5.0,,,445
 et_door,vn|all,Shops selling 1 or more a day,p25,5.0,,,445
-et_door,vn|all,Shops selling 1 or more a day,p50,6.0,5.0,7.0,445
+et_door,vn|all,Shops selling 1 or more a day,p50,6.0,5.0,9.0,445
 et_door,vn|all,Shops selling 1 or more a day,p75,9.0,,,445
 et_door,vn|all,Shops selling 1 or more a day,p90,18.0,,,445
-et_door,vn|mto,Shops selling under 1 item a day,p10,5.0,,,115
-et_door,vn|mto,Shops selling under 1 item a day,p25,5.0,,,115
-et_door,vn|mto,Shops selling under 1 item a day,p50,7.0,5.0,7.0,115
-et_door,vn|mto,Shops selling under 1 item a day,p75,10.0,,,115
-et_door,vn|mto,Shops selling under 1 item a day,p90,15.0,,,115
+et_door,vn|mto,Shops selling under 1 item a day,p10,5.0,,,112
+et_door,vn|mto,Shops selling under 1 item a day,p25,5.0,,,112
+et_door,vn|mto,Shops selling under 1 item a day,p50,7.0,5.0,7.0,112
+et_door,vn|mto,Shops selling under 1 item a day,p75,10.0,,,112
+et_door,vn|mto,Shops selling under 1 item a day,p90,15.0,,,112
 et_door,vn|mto,Shops selling 1 or more a day,p10,5.0,,,274
 et_door,vn|mto,Shops selling 1 or more a day,p25,6.0,,,274
-et_door,vn|mto,Shops selling 1 or more a day,p50,7.0,6.0,10.525,274
+et_door,vn|mto,Shops selling 1 or more a day,p50,7.0,6.0,18.0,274
 et_door,vn|mto,Shops selling 1 or more a day,p75,14.75,,,274
 et_door,vn|mto,Shops selling 1 or more a day,p90,18.0,,,274
 et_door,vn|ready,Shops selling 1 or more a day,p10,3.0,,,171
@@ -354,453 +354,453 @@ et_door,vn|ready,Shops selling 1 or more a day,p25,5.0,,,171
 et_door,vn|ready,Shops selling 1 or more a day,p50,5.0,3.0,7.0,171
 et_door,vn|ready,Shops selling 1 or more a day,p75,7.0,,,171
 et_door,vn|ready,Shops selling 1 or more a day,p90,8.0,,,171
-et_door,vn|pers,Shops selling under 1 item a day,p10,3.0,,,46
-et_door,vn|pers,Shops selling under 1 item a day,p25,5.0,,,46
-et_door,vn|pers,Shops selling under 1 item a day,p50,5.0,5.0,7.0,46
-et_door,vn|pers,Shops selling under 1 item a day,p75,8.5,,,46
-et_door,vn|pers,Shops selling under 1 item a day,p90,14.0,,,46
-et_door,vn|pers,Shops selling 1 or more a day,p10,5.0,,,278
-et_door,vn|pers,Shops selling 1 or more a day,p25,6.0,,,278
-et_door,vn|pers,Shops selling 1 or more a day,p50,7.0,6.0,14.7625,278
-et_door,vn|pers,Shops selling 1 or more a day,p75,15.0,,,278
-et_door,vn|pers,Shops selling 1 or more a day,p90,18.0,,,278
-et_door,id|all,Shops selling under 1 item a day,p10,5.0,,,1464
-et_door,id|all,Shops selling under 1 item a day,p25,7.0,,,1464
-et_door,id|all,Shops selling under 1 item a day,p50,15.0,7.0,21.0,1464
-et_door,id|all,Shops selling under 1 item a day,p75,21.0,,,1464
-et_door,id|all,Shops selling under 1 item a day,p90,26.8,,,1464
-et_door,id|all,Shops selling 1 or more a day,p10,3.0,,,211
-et_door,id|all,Shops selling 1 or more a day,p25,5.0,,,211
-et_door,id|all,Shops selling 1 or more a day,p50,7.0,5.0,10.0,211
-et_door,id|all,Shops selling 1 or more a day,p75,10.0,,,211
-et_door,id|all,Shops selling 1 or more a day,p90,10.0,,,211
-et_door,id|mto,Shops selling under 1 item a day,p10,7.0,,,1004
-et_door,id|mto,Shops selling under 1 item a day,p25,12.0,,,1004
-et_door,id|mto,Shops selling under 1 item a day,p50,15.0,12.0,21.0,1004
-et_door,id|mto,Shops selling under 1 item a day,p75,21.0,,,1004
-et_door,id|mto,Shops selling under 1 item a day,p90,28.0,,,1004
-et_door,id|mto,Shops selling 1 or more a day,p10,5.0,,,114
-et_door,id|mto,Shops selling 1 or more a day,p25,5.0,,,114
-et_door,id|mto,Shops selling 1 or more a day,p50,8.0,7.0,10.0,114
-et_door,id|mto,Shops selling 1 or more a day,p75,10.0,,,114
-et_door,id|mto,Shops selling 1 or more a day,p90,10.0,,,114
-et_door,id|ready,Shops selling under 1 item a day,p10,2.0,,,460
-et_door,id|ready,Shops selling under 1 item a day,p25,5.0,,,460
-et_door,id|ready,Shops selling under 1 item a day,p50,7.0,5.0,14.0,460
-et_door,id|ready,Shops selling under 1 item a day,p75,14.0,,,460
-et_door,id|ready,Shops selling under 1 item a day,p90,14.0,,,460
-et_door,id|pers,Shops selling under 1 item a day,p10,7.0,,,991
-et_door,id|pers,Shops selling under 1 item a day,p25,7.0,,,991
-et_door,id|pers,Shops selling under 1 item a day,p50,15.0,7.0,21.0,991
-et_door,id|pers,Shops selling under 1 item a day,p75,21.0,,,991
-et_door,id|pers,Shops selling under 1 item a day,p90,21.0,,,991
-et_door,id|pers,Shops selling 1 or more a day,p10,5.0,,,114
-et_door,id|pers,Shops selling 1 or more a day,p25,7.0,,,114
-et_door,id|pers,Shops selling 1 or more a day,p50,9.5,7.0,10.0,114
-et_door,id|pers,Shops selling 1 or more a day,p75,10.0,,,114
-et_door,id|pers,Shops selling 1 or more a day,p90,10.0,,,114
-et_door,th|all,Shops selling under 1 item a day,p10,4.0,,,487
-et_door,th|all,Shops selling under 1 item a day,p25,5.0,,,487
-et_door,th|all,Shops selling under 1 item a day,p50,8.0,6.0,15.0,487
-et_door,th|all,Shops selling under 1 item a day,p75,15.0,,,487
-et_door,th|all,Shops selling under 1 item a day,p90,28.0,,,487
-et_door,th|all,Shops selling 1 or more a day,p10,5.0,,,272
-et_door,th|all,Shops selling 1 or more a day,p25,5.0,,,272
-et_door,th|all,Shops selling 1 or more a day,p50,6.0,5.0,7.0,272
-et_door,th|all,Shops selling 1 or more a day,p75,10.0,,,272
-et_door,th|all,Shops selling 1 or more a day,p90,15.0,,,272
-et_door,th|mto,Shops selling under 1 item a day,p10,5.0,,,280
-et_door,th|mto,Shops selling under 1 item a day,p25,9.0,,,280
-et_door,th|mto,Shops selling under 1 item a day,p50,15.0,9.0,28.0,280
-et_door,th|mto,Shops selling under 1 item a day,p75,20.0,,,280
-et_door,th|mto,Shops selling under 1 item a day,p90,28.0,,,280
-et_door,th|mto,Shops selling 1 or more a day,p10,5.0,,,238
-et_door,th|mto,Shops selling 1 or more a day,p25,5.0,,,238
-et_door,th|mto,Shops selling 1 or more a day,p50,5.0,5.0,8.0,238
-et_door,th|mto,Shops selling 1 or more a day,p75,10.0,,,238
-et_door,th|mto,Shops selling 1 or more a day,p90,15.0,,,238
-et_door,th|ready,Shops selling under 1 item a day,p10,3.0,,,207
-et_door,th|ready,Shops selling under 1 item a day,p25,5.0,,,207
-et_door,th|ready,Shops selling under 1 item a day,p50,5.0,5.0,6.0,207
-et_door,th|ready,Shops selling under 1 item a day,p75,6.0,,,207
-et_door,th|ready,Shops selling under 1 item a day,p90,14.0,,,207
-et_door,th|pers,Shops selling under 1 item a day,p10,5.0,,,160
-et_door,th|pers,Shops selling under 1 item a day,p25,7.0,,,160
-et_door,th|pers,Shops selling under 1 item a day,p50,15.0,7.0,20.0,160
-et_door,th|pers,Shops selling under 1 item a day,p75,20.0,,,160
-et_door,th|pers,Shops selling under 1 item a day,p90,28.0,,,160
-et_door,th|pers,Shops selling 1 or more a day,p10,4.0,,,157
-et_door,th|pers,Shops selling 1 or more a day,p25,5.0,,,157
-et_door,th|pers,Shops selling 1 or more a day,p50,8.0,7.0,10.0,157
-et_door,th|pers,Shops selling 1 or more a day,p75,10.0,,,157
-et_door,th|pers,Shops selling 1 or more a day,p90,15.0,,,157
-et_door_country,all,Vietnam,3 days or less,0.0942149,,,605
-et_door_country,all,Vietnam,4–7 days,0.598347,,,605
-et_door_country,all,Vietnam,8–13 days,0.112397,,,605
-et_door_country,all,Vietnam,14 days or more,0.195041,,,605
-et_door_country,all,All countries except Vietnam,3 days or less,0.416304,,,68856
-et_door_country,all,All countries except Vietnam,4–7 days,0.389799,,,68856
-et_door_country,all,All countries except Vietnam,8–13 days,0.103288,,,68856
-et_door_country,all,All countries except Vietnam,14 days or more,0.0906094,,,68856
-et_door_country,all,Indonesia,3 days or less,0.0608955,,,1675
-et_door_country,all,Indonesia,4–7 days,0.278806,,,1675
-et_door_country,all,Indonesia,8–13 days,0.137313,,,1675
-et_door_country,all,Indonesia,14 days or more,0.522985,,,1675
-et_door_country,all,Thailand,3 days or less,0.0750988,,,759
-et_door_country,all,Thailand,4–7 days,0.461133,,,759
-et_door_country,all,Thailand,8–13 days,0.172596,,,759
-et_door_country,all,Thailand,14 days or more,0.291173,,,759
-et_door_country,all,China,3 days or less,0.146264,,,1258
-et_door_country,all,China,4–7 days,0.745628,,,1258
-et_door_country,all,China,8–13 days,0.0524642,,,1258
-et_door_country,all,China,14 days or more,0.0556439,,,1258
-et_door_country,all,India,3 days or less,0.454827,,,2579
-et_door_country,all,India,4–7 days,0.382319,,,2579
-et_door_country,all,India,8–13 days,0.0663048,,,2579
-et_door_country,all,India,14 days or more,0.0965491,,,2579
-et_door_country,all,United States,3 days or less,0.428834,,,33155
-et_door_country,all,United States,4–7 days,0.39448,,,33155
-et_door_country,all,United States,8–13 days,0.0995023,,,33155
-et_door_country,all,United States,14 days or more,0.0771829,,,33155
-et_door_country,all,United Kingdom,3 days or less,0.534324,,,7400
-et_door_country,all,United Kingdom,4–7 days,0.318919,,,7400
-et_door_country,all,United Kingdom,8–13 days,0.0821622,,,7400
-et_door_country,all,United Kingdom,14 days or more,0.0645946,,,7400
-et_door_country,all,Germany,3 days or less,0.56431,,,2348
-et_door_country,all,Germany,4–7 days,0.290886,,,2348
-et_door_country,all,Germany,8–13 days,0.0907155,,,2348
-et_door_country,all,Germany,14 days or more,0.0540886,,,2348
-et_door_country,all,Other countries,3 days or less,0.388782,,,19682
-et_door_country,all,Other countries,4–7 days,0.405294,,,19682
-et_door_country,all,Other countries,8–13 days,0.121634,,,19682
-et_door_country,all,Other countries,14 days or more,0.0842902,,,19682
-et_door_country,mto,Vietnam,3 days or less,0.0462725,,,389
-et_door_country,mto,Vietnam,4–7 days,0.575835,,,389
-et_door_country,mto,Vietnam,8–13 days,0.136247,,,389
-et_door_country,mto,Vietnam,14 days or more,0.241645,,,389
-et_door_country,mto,All countries except Vietnam,3 days or less,0.264366,,,38371
-et_door_country,mto,All countries except Vietnam,4–7 days,0.467984,,,38371
-et_door_country,mto,All countries except Vietnam,8–13 days,0.141174,,,38371
-et_door_country,mto,All countries except Vietnam,14 days or more,0.126476,,,38371
-et_door_country,mto,Indonesia,3 days or less,0.0152057,,,1118
-et_door_country,mto,Indonesia,4–7 days,0.158318,,,1118
-et_door_country,mto,Indonesia,8–13 days,0.15653,,,1118
-et_door_country,mto,Indonesia,14 days or more,0.669946,,,1118
-et_door_country,mto,Thailand,3 days or less,0.030888,,,518
-et_door_country,mto,Thailand,4–7 days,0.380309,,,518
-et_door_country,mto,Thailand,8–13 days,0.210425,,,518
-et_door_country,mto,Thailand,14 days or more,0.378378,,,518
-et_door_country,mto,China,3 days or less,0.199357,,,311
-et_door_country,mto,China,4–7 days,0.44373,,,311
-et_door_country,mto,China,8–13 days,0.160772,,,311
-et_door_country,mto,China,14 days or more,0.196141,,,311
-et_door_country,mto,India,3 days or less,0.252414,,,725
-et_door_country,mto,India,4–7 days,0.441379,,,725
-et_door_country,mto,India,8–13 days,0.111724,,,725
-et_door_country,mto,India,14 days or more,0.194483,,,725
-et_door_country,mto,United States,3 days or less,0.243639,,,18983
-et_door_country,mto,United States,4–7 days,0.508771,,,18983
-et_door_country,mto,United States,8–13 days,0.14434,,,18983
-et_door_country,mto,United States,14 days or more,0.10325,,,18983
-et_door_country,mto,United Kingdom,3 days or less,0.417367,,,4641
-et_door_country,mto,United Kingdom,4–7 days,0.396251,,,4641
-et_door_country,mto,United Kingdom,8–13 days,0.0971773,,,4641
-et_door_country,mto,United Kingdom,14 days or more,0.0892049,,,4641
-et_door_country,mto,Germany,3 days or less,0.474186,,,1259
-et_door_country,mto,Germany,4–7 days,0.364575,,,1259
-et_door_country,mto,Germany,8–13 days,0.0881652,,,1259
-et_door_country,mto,Germany,14 days or more,0.0730739,,,1259
-et_door_country,mto,Other countries,3 days or less,0.250277,,,10816
-et_door_country,mto,Other countries,4–7 days,0.477903,,,10816
-et_door_country,mto,Other countries,8–13 days,0.157175,,,10816
-et_door_country,mto,Other countries,14 days or more,0.114645,,,10816
-et_door_country,ready,Vietnam,3 days or less,0.180556,,,216
-et_door_country,ready,Vietnam,4–7 days,0.638889,,,216
-et_door_country,ready,Vietnam,8–13 days,0.0694444,,,216
+et_door,vn|pers,Shops selling under 1 item a day,p10,3.0,,,45
+et_door,vn|pers,Shops selling under 1 item a day,p25,5.0,,,45
+et_door,vn|pers,Shops selling under 1 item a day,p50,5.0,5.0,7.0,45
+et_door,vn|pers,Shops selling under 1 item a day,p75,9.0,,,45
+et_door,vn|pers,Shops selling under 1 item a day,p90,14.0,,,45
+et_door,vn|pers,Shops selling 1 or more a day,p10,5.0,,,277
+et_door,vn|pers,Shops selling 1 or more a day,p25,6.0,,,277
+et_door,vn|pers,Shops selling 1 or more a day,p50,7.0,6.0,15.0,277
+et_door,vn|pers,Shops selling 1 or more a day,p75,15.0,,,277
+et_door,vn|pers,Shops selling 1 or more a day,p90,18.0,,,277
+et_door,id|all,Shops selling under 1 item a day,p10,5.0,,,1400
+et_door,id|all,Shops selling under 1 item a day,p25,7.0,,,1400
+et_door,id|all,Shops selling under 1 item a day,p50,15.0,8.95,21.0,1400
+et_door,id|all,Shops selling under 1 item a day,p75,21.0,,,1400
+et_door,id|all,Shops selling under 1 item a day,p90,21.3,,,1400
+et_door,id|all,Shops selling 1 or more a day,p10,3.0,,,224
+et_door,id|all,Shops selling 1 or more a day,p25,5.0,,,224
+et_door,id|all,Shops selling 1 or more a day,p50,7.0,5.0,10.0,224
+et_door,id|all,Shops selling 1 or more a day,p75,10.0,,,224
+et_door,id|all,Shops selling 1 or more a day,p90,10.0,,,224
+et_door,id|mto,Shops selling under 1 item a day,p10,7.0,,,964
+et_door,id|mto,Shops selling under 1 item a day,p25,15.0,,,964
+et_door,id|mto,Shops selling under 1 item a day,p50,15.0,12.475,21.0,964
+et_door,id|mto,Shops selling under 1 item a day,p75,21.0,,,964
+et_door,id|mto,Shops selling under 1 item a day,p90,28.0,,,964
+et_door,id|mto,Shops selling 1 or more a day,p10,5.0,,,119
+et_door,id|mto,Shops selling 1 or more a day,p25,5.5,,,119
+et_door,id|mto,Shops selling 1 or more a day,p50,8.0,6.7375,10.0,119
+et_door,id|mto,Shops selling 1 or more a day,p75,10.0,,,119
+et_door,id|mto,Shops selling 1 or more a day,p90,10.0,,,119
+et_door,id|ready,Shops selling under 1 item a day,p10,2.0,,,436
+et_door,id|ready,Shops selling under 1 item a day,p25,5.0,,,436
+et_door,id|ready,Shops selling under 1 item a day,p50,7.0,5.0,14.0,436
+et_door,id|ready,Shops selling under 1 item a day,p75,14.0,,,436
+et_door,id|ready,Shops selling under 1 item a day,p90,14.0,,,436
+et_door,id|pers,Shops selling under 1 item a day,p10,7.0,,,971
+et_door,id|pers,Shops selling under 1 item a day,p25,7.0,,,971
+et_door,id|pers,Shops selling under 1 item a day,p50,15.0,7.0,21.0,971
+et_door,id|pers,Shops selling under 1 item a day,p75,21.0,,,971
+et_door,id|pers,Shops selling under 1 item a day,p90,21.0,,,971
+et_door,id|pers,Shops selling 1 or more a day,p10,5.0,,,118
+et_door,id|pers,Shops selling 1 or more a day,p25,7.0,,,118
+et_door,id|pers,Shops selling 1 or more a day,p50,9.0,7.0,10.0,118
+et_door,id|pers,Shops selling 1 or more a day,p75,10.0,,,118
+et_door,id|pers,Shops selling 1 or more a day,p90,10.0,,,118
+et_door,th|all,Shops selling under 1 item a day,p10,4.0,,,484
+et_door,th|all,Shops selling under 1 item a day,p25,5.0,,,484
+et_door,th|all,Shops selling under 1 item a day,p50,8.0,6.0,15.0,484
+et_door,th|all,Shops selling under 1 item a day,p75,15.0,,,484
+et_door,th|all,Shops selling under 1 item a day,p90,28.0,,,484
+et_door,th|all,Shops selling 1 or more a day,p10,5.0,,,268
+et_door,th|all,Shops selling 1 or more a day,p25,5.0,,,268
+et_door,th|all,Shops selling 1 or more a day,p50,6.0,5.0,7.0,268
+et_door,th|all,Shops selling 1 or more a day,p75,10.0,,,268
+et_door,th|all,Shops selling 1 or more a day,p90,15.0,,,268
+et_door,th|mto,Shops selling under 1 item a day,p10,5.0,,,278
+et_door,th|mto,Shops selling under 1 item a day,p25,9.0,,,278
+et_door,th|mto,Shops selling under 1 item a day,p50,15.0,8.0,26.3375,278
+et_door,th|mto,Shops selling under 1 item a day,p75,20.0,,,278
+et_door,th|mto,Shops selling under 1 item a day,p90,28.0,,,278
+et_door,th|mto,Shops selling 1 or more a day,p10,5.0,,,234
+et_door,th|mto,Shops selling 1 or more a day,p25,5.0,,,234
+et_door,th|mto,Shops selling 1 or more a day,p50,5.0,5.0,7.0,234
+et_door,th|mto,Shops selling 1 or more a day,p75,10.0,,,234
+et_door,th|mto,Shops selling 1 or more a day,p90,15.0,,,234
+et_door,th|ready,Shops selling under 1 item a day,p10,3.0,,,206
+et_door,th|ready,Shops selling under 1 item a day,p25,5.0,,,206
+et_door,th|ready,Shops selling under 1 item a day,p50,5.0,5.0,6.525,206
+et_door,th|ready,Shops selling under 1 item a day,p75,6.0,,,206
+et_door,th|ready,Shops selling under 1 item a day,p90,14.0,,,206
+et_door,th|pers,Shops selling under 1 item a day,p10,5.0,,,161
+et_door,th|pers,Shops selling under 1 item a day,p25,7.0,,,161
+et_door,th|pers,Shops selling under 1 item a day,p50,15.0,7.0,20.0,161
+et_door,th|pers,Shops selling under 1 item a day,p75,20.0,,,161
+et_door,th|pers,Shops selling under 1 item a day,p90,28.0,,,161
+et_door,th|pers,Shops selling 1 or more a day,p10,4.5,,,156
+et_door,th|pers,Shops selling 1 or more a day,p25,5.0,,,156
+et_door,th|pers,Shops selling 1 or more a day,p50,8.0,6.0,10.0,156
+et_door,th|pers,Shops selling 1 or more a day,p75,10.0,,,156
+et_door,th|pers,Shops selling 1 or more a day,p90,15.0,,,156
+et_door_country,all,Vietnam,3 days or less,0.0930233,,,602
+et_door_country,all,Vietnam,4–7 days,0.598007,,,602
+et_door_country,all,Vietnam,8–13 days,0.112957,,,602
+et_door_country,all,Vietnam,14 days or more,0.196013,,,602
+et_door_country,all,All countries except Vietnam,3 days or less,0.417988,,,68423
+et_door_country,all,All countries except Vietnam,4–7 days,0.389401,,,68423
+et_door_country,all,All countries except Vietnam,8–13 days,0.102129,,,68423
+et_door_country,all,All countries except Vietnam,14 days or more,0.0904813,,,68423
+et_door_country,all,Indonesia,3 days or less,0.0621921,,,1624
+et_door_country,all,Indonesia,4–7 days,0.274631,,,1624
+et_door_country,all,Indonesia,8–13 days,0.133005,,,1624
+et_door_country,all,Indonesia,14 days or more,0.530172,,,1624
+et_door_country,all,Thailand,3 days or less,0.0744681,,,752
+et_door_country,all,Thailand,4–7 days,0.468085,,,752
+et_door_country,all,Thailand,8–13 days,0.168883,,,752
+et_door_country,all,Thailand,14 days or more,0.288564,,,752
+et_door_country,all,China,3 days or less,0.145148,,,1247
+et_door_country,all,China,4–7 days,0.747394,,,1247
+et_door_country,all,China,8–13 days,0.0513232,,,1247
+et_door_country,all,China,14 days or more,0.0561347,,,1247
+et_door_country,all,India,3 days or less,0.451953,,,2560
+et_door_country,all,India,4–7 days,0.384766,,,2560
+et_door_country,all,India,8–13 days,0.0660156,,,2560
+et_door_country,all,India,14 days or more,0.0972656,,,2560
+et_door_country,all,United States,3 days or less,0.43039,,,32991
+et_door_country,all,United States,4–7 days,0.393713,,,32991
+et_door_country,all,United States,8–13 days,0.0989058,,,32991
+et_door_country,all,United States,14 days or more,0.0769907,,,32991
+et_door_country,all,United Kingdom,3 days or less,0.543978,,,7390
+et_door_country,all,United Kingdom,4–7 days,0.31908,,,7390
+et_door_country,all,United Kingdom,8–13 days,0.0738836,,,7390
+et_door_country,all,United Kingdom,14 days or more,0.0630582,,,7390
+et_door_country,all,Germany,3 days or less,0.573328,,,2332
+et_door_country,all,Germany,4–7 days,0.281732,,,2332
+et_door_country,all,Germany,8–13 days,0.0904803,,,2332
+et_door_country,all,Germany,14 days or more,0.0544597,,,2332
+et_door_country,all,Other countries,3 days or less,0.386593,,,19527
+et_door_country,all,Other countries,4–7 days,0.405848,,,19527
+et_door_country,all,Other countries,8–13 days,0.122497,,,19527
+et_door_country,all,Other countries,14 days or more,0.0850617,,,19527
+et_door_country,mto,Vietnam,3 days or less,0.0414508,,,386
+et_door_country,mto,Vietnam,4–7 days,0.580311,,,386
+et_door_country,mto,Vietnam,8–13 days,0.134715,,,386
+et_door_country,mto,Vietnam,14 days or more,0.243523,,,386
+et_door_country,mto,All countries except Vietnam,3 days or less,0.266926,,,38093
+et_door_country,mto,All countries except Vietnam,4–7 days,0.467251,,,38093
+et_door_country,mto,All countries except Vietnam,8–13 days,0.139186,,,38093
+et_door_country,mto,All countries except Vietnam,14 days or more,0.126637,,,38093
+et_door_country,mto,Indonesia,3 days or less,0.0156971,,,1083
+et_door_country,mto,Indonesia,4–7 days,0.147738,,,1083
+et_door_country,mto,Indonesia,8–13 days,0.154201,,,1083
+et_door_country,mto,Indonesia,14 days or more,0.682364,,,1083
+et_door_country,mto,Thailand,3 days or less,0.0292969,,,512
+et_door_country,mto,Thailand,4–7 days,0.390625,,,512
+et_door_country,mto,Thailand,8–13 days,0.205078,,,512
+et_door_country,mto,Thailand,14 days or more,0.375,,,512
+et_door_country,mto,China,3 days or less,0.198675,,,302
+et_door_country,mto,China,4–7 days,0.433775,,,302
+et_door_country,mto,China,8–13 days,0.165563,,,302
+et_door_country,mto,China,14 days or more,0.201987,,,302
+et_door_country,mto,India,3 days or less,0.239774,,,709
+et_door_country,mto,India,4–7 days,0.449929,,,709
+et_door_country,mto,India,8–13 days,0.111425,,,709
+et_door_country,mto,India,14 days or more,0.198872,,,709
+et_door_country,mto,United States,3 days or less,0.246517,,,18879
+et_door_country,mto,United States,4–7 days,0.507813,,,18879
+et_door_country,mto,United States,8–13 days,0.14238,,,18879
+et_door_country,mto,United States,14 days or more,0.103289,,,18879
+et_door_country,mto,United Kingdom,3 days or less,0.427708,,,4634
+et_door_country,mto,United Kingdom,4–7 days,0.398576,,,4634
+et_door_country,mto,United Kingdom,8–13 days,0.0865343,,,4634
+et_door_country,mto,United Kingdom,14 days or more,0.0871817,,,4634
+et_door_country,mto,Germany,3 days or less,0.488782,,,1248
+et_door_country,mto,Germany,4–7 days,0.349359,,,1248
+et_door_country,mto,Germany,8–13 days,0.088141,,,1248
+et_door_country,mto,Germany,14 days or more,0.0737179,,,1248
+et_door_country,mto,Other countries,3 days or less,0.247996,,,10726
+et_door_country,mto,Other countries,4–7 days,0.477252,,,10726
+et_door_country,mto,Other countries,8–13 days,0.15868,,,10726
+et_door_country,mto,Other countries,14 days or more,0.116073,,,10726
+et_door_country,ready,Vietnam,3 days or less,0.185185,,,216
+et_door_country,ready,Vietnam,4–7 days,0.62963,,,216
+et_door_country,ready,Vietnam,8–13 days,0.0740741,,,216
 et_door_country,ready,Vietnam,14 days or more,0.111111,,,216
-et_door_country,ready,All countries except Vietnam,3 days or less,0.607545,,,30485
-et_door_country,ready,All countries except Vietnam,4–7 days,0.291389,,,30485
-et_door_country,ready,All countries except Vietnam,8–13 days,0.0556011,,,30485
-et_door_country,ready,All countries except Vietnam,14 days or more,0.045465,,,30485
-et_door_country,ready,Indonesia,3 days or less,0.152603,,,557
-et_door_country,ready,Indonesia,4–7 days,0.520646,,,557
-et_door_country,ready,Indonesia,8–13 days,0.0987433,,,557
-et_door_country,ready,Indonesia,14 days or more,0.228007,,,557
-et_door_country,ready,Thailand,3 days or less,0.170124,,,241
-et_door_country,ready,Thailand,4–7 days,0.634855,,,241
-et_door_country,ready,Thailand,8–13 days,0.0912863,,,241
-et_door_country,ready,Thailand,14 days or more,0.103734,,,241
-et_door_country,ready,China,3 days or less,0.128828,,,947
-et_door_country,ready,China,4–7 days,0.844773,,,947
-et_door_country,ready,China,8–13 days,0.0168955,,,947
-et_door_country,ready,China,14 days or more,0.0095037,,,947
-et_door_country,ready,India,3 days or less,0.533981,,,1854
-et_door_country,ready,India,4–7 days,0.359223,,,1854
-et_door_country,ready,India,8–13 days,0.0485437,,,1854
-et_door_country,ready,India,14 days or more,0.0582524,,,1854
-et_door_country,ready,United States,3 days or less,0.676898,,,14172
-et_door_country,ready,United States,4–7 days,0.241391,,,14172
-et_door_country,ready,United States,8–13 days,0.039444,,,14172
-et_door_country,ready,United States,14 days or more,0.0422664,,,14172
-et_door_country,ready,United Kingdom,3 days or less,0.731062,,,2759
-et_door_country,ready,United Kingdom,4–7 days,0.188837,,,2759
-et_door_country,ready,United Kingdom,8–13 days,0.0569047,,,2759
-et_door_country,ready,United Kingdom,14 days or more,0.0231968,,,2759
-et_door_country,ready,Germany,3 days or less,0.668503,,,1089
-et_door_country,ready,Germany,4–7 days,0.205693,,,1089
-et_door_country,ready,Germany,8–13 days,0.0936639,,,1089
-et_door_country,ready,Germany,14 days or more,0.0321396,,,1089
-et_door_country,ready,Other countries,3 days or less,0.557749,,,8866
-et_door_country,ready,Other countries,4–7 days,0.316716,,,8866
-et_door_country,ready,Other countries,8–13 days,0.0782766,,,8866
-et_door_country,ready,Other countries,14 days or more,0.0472592,,,8866
-et_door_country,pers,Vietnam,3 days or less,0.058642,,,324
-et_door_country,pers,Vietnam,4–7 days,0.558642,,,324
-et_door_country,pers,Vietnam,8–13 days,0.126543,,,324
-et_door_country,pers,Vietnam,14 days or more,0.256173,,,324
-et_door_country,pers,All countries except Vietnam,3 days or less,0.285281,,,18813
-et_door_country,pers,All countries except Vietnam,4–7 days,0.392388,,,18813
-et_door_country,pers,All countries except Vietnam,8–13 days,0.168235,,,18813
-et_door_country,pers,All countries except Vietnam,14 days or more,0.154096,,,18813
-et_door_country,pers,Indonesia,3 days or less,0.0316742,,,1105
-et_door_country,pers,Indonesia,4–7 days,0.255204,,,1105
-et_door_country,pers,Indonesia,8–13 days,0.113122,,,1105
-et_door_country,pers,Indonesia,14 days or more,0.6,,,1105
-et_door_country,pers,Thailand,3 days or less,0.0599369,,,317
-et_door_country,pers,Thailand,4–7 days,0.29653,,,317
-et_door_country,pers,Thailand,8–13 days,0.264984,,,317
+et_door_country,ready,All countries except Vietnam,3 days or less,0.607715,,,30330
+et_door_country,ready,All countries except Vietnam,4–7 days,0.291625,,,30330
+et_door_country,ready,All countries except Vietnam,8–13 days,0.0555885,,,30330
+et_door_country,ready,All countries except Vietnam,14 days or more,0.0450709,,,30330
+et_door_country,ready,Indonesia,3 days or less,0.155268,,,541
+et_door_country,ready,Indonesia,4–7 days,0.528651,,,541
+et_door_country,ready,Indonesia,8–13 days,0.090573,,,541
+et_door_country,ready,Indonesia,14 days or more,0.225508,,,541
+et_door_country,ready,Thailand,3 days or less,0.170833,,,240
+et_door_country,ready,Thailand,4–7 days,0.633333,,,240
+et_door_country,ready,Thailand,8–13 days,0.0916667,,,240
+et_door_country,ready,Thailand,14 days or more,0.104167,,,240
+et_door_country,ready,China,3 days or less,0.128042,,,945
+et_door_country,ready,China,4–7 days,0.847619,,,945
+et_door_country,ready,China,8–13 days,0.0148148,,,945
+et_door_country,ready,China,14 days or more,0.00952381,,,945
+et_door_country,ready,India,3 days or less,0.533225,,,1851
+et_door_country,ready,India,4–7 days,0.359806,,,1851
+et_door_country,ready,India,8–13 days,0.0486224,,,1851
+et_door_country,ready,India,14 days or more,0.0583468,,,1851
+et_door_country,ready,United States,3 days or less,0.676375,,,14112
+et_door_country,ready,United States,4–7 days,0.241071,,,14112
+et_door_country,ready,United States,8–13 days,0.0407455,,,14112
+et_door_country,ready,United States,14 days or more,0.0418084,,,14112
+et_door_country,ready,United Kingdom,3 days or less,0.739478,,,2756
+et_door_country,ready,United Kingdom,4–7 days,0.185414,,,2756
+et_door_country,ready,United Kingdom,8–13 days,0.0526125,,,2756
+et_door_country,ready,United Kingdom,14 days or more,0.0224964,,,2756
+et_door_country,ready,Germany,3 days or less,0.670664,,,1084
+et_door_country,ready,Germany,4–7 days,0.203875,,,1084
+et_door_country,ready,Germany,8–13 days,0.0931734,,,1084
+et_door_country,ready,Germany,14 days or more,0.0322878,,,1084
+et_door_country,ready,Other countries,3 days or less,0.555505,,,8801
+et_door_country,ready,Other countries,4–7 days,0.318827,,,8801
+et_door_country,ready,Other countries,8–13 days,0.0784002,,,8801
+et_door_country,ready,Other countries,14 days or more,0.0472674,,,8801
+et_door_country,pers,Vietnam,3 days or less,0.0590062,,,322
+et_door_country,pers,Vietnam,4–7 days,0.559006,,,322
+et_door_country,pers,Vietnam,8–13 days,0.124224,,,322
+et_door_country,pers,Vietnam,14 days or more,0.257764,,,322
+et_door_country,pers,All countries except Vietnam,3 days or less,0.286999,,,18676
+et_door_country,pers,All countries except Vietnam,4–7 days,0.393071,,,18676
+et_door_country,pers,All countries except Vietnam,8–13 days,0.165828,,,18676
+et_door_country,pers,All countries except Vietnam,14 days or more,0.154102,,,18676
+et_door_country,pers,Indonesia,3 days or less,0.0312213,,,1089
+et_door_country,pers,Indonesia,4–7 days,0.254362,,,1089
+et_door_country,pers,Indonesia,8–13 days,0.110193,,,1089
+et_door_country,pers,Indonesia,14 days or more,0.604224,,,1089
+et_door_country,pers,Thailand,3 days or less,0.0567823,,,317
+et_door_country,pers,Thailand,4–7 days,0.312303,,,317
+et_door_country,pers,Thailand,8–13 days,0.252366,,,317
 et_door_country,pers,Thailand,14 days or more,0.378549,,,317
-et_door_country,pers,China,3 days or less,0.301471,,,272
-et_door_country,pers,China,4–7 days,0.397059,,,272
-et_door_country,pers,China,8–13 days,0.183824,,,272
-et_door_country,pers,China,14 days or more,0.117647,,,272
+et_door_country,pers,China,3 days or less,0.29368,,,269
+et_door_country,pers,China,4–7 days,0.401487,,,269
+et_door_country,pers,China,8–13 days,0.185874,,,269
+et_door_country,pers,China,14 days or more,0.118959,,,269
 et_door_country,pers,India,3 days or less,0.445217,,,575
 et_door_country,pers,India,4–7 days,0.353043,,,575
 et_door_country,pers,India,8–13 days,0.132174,,,575
 et_door_country,pers,India,14 days or more,0.0695652,,,575
-et_door_country,pers,United States,3 days or less,0.254642,,,7324
-et_door_country,pers,United States,4–7 days,0.435281,,,7324
-et_door_country,pers,United States,8–13 days,0.177908,,,7324
-et_door_country,pers,United States,14 days or more,0.132168,,,7324
-et_door_country,pers,United Kingdom,3 days or less,0.466824,,,2125
-et_door_country,pers,United Kingdom,4–7 days,0.330824,,,2125
-et_door_country,pers,United Kingdom,8–13 days,0.110118,,,2125
-et_door_country,pers,United Kingdom,14 days or more,0.0922353,,,2125
-et_door_country,pers,Germany,3 days or less,0.49353,,,541
-et_door_country,pers,Germany,4–7 days,0.340111,,,541
-et_door_country,pers,Germany,8–13 days,0.0702403,,,541
-et_door_country,pers,Germany,14 days or more,0.0961183,,,541
-et_door_country,pers,Other countries,3 days or less,0.282423,,,6554
-et_door_country,pers,Other countries,4–7 days,0.399756,,,6554
-et_door_country,pers,Other countries,8–13 days,0.191486,,,6554
-et_door_country,pers,Other countries,14 days or more,0.126335,,,6554
-et_door_round,all,1,All goods,0.0571087,,,
-et_door_round,all,2,All goods,0.177001,,,
-et_door_round,all,3,All goods,0.186306,,,
-et_door_round,all,4,All goods,0.0329355,,,
-et_door_round,all,5,All goods,0.198949,,,
-et_door_round,all,6,All goods,0.0539375,,,
-et_door_round,all,7,All goods,0.10131,,,
-et_door_round,all,8,All goods,0.0126568,,,
-et_door_round,all,9,All goods,0.0113216,,,
-et_door_round,all,10,All goods,0.0746891,,,
+et_door_country,pers,United States,3 days or less,0.260708,,,7261
+et_door_country,pers,United States,4–7 days,0.434789,,,7261
+et_door_country,pers,United States,8–13 days,0.172703,,,7261
+et_door_country,pers,United States,14 days or more,0.1318,,,7261
+et_door_country,pers,United Kingdom,3 days or less,0.468956,,,2126
+et_door_country,pers,United Kingdom,4–7 days,0.336312,,,2126
+et_door_country,pers,United Kingdom,8–13 days,0.104892,,,2126
+et_door_country,pers,United Kingdom,14 days or more,0.0898401,,,2126
+et_door_country,pers,Germany,3 days or less,0.505556,,,540
+et_door_country,pers,Germany,4–7 days,0.32963,,,540
+et_door_country,pers,Germany,8–13 days,0.0685185,,,540
+et_door_country,pers,Germany,14 days or more,0.0962963,,,540
+et_door_country,pers,Other countries,3 days or less,0.278504,,,6499
+et_door_country,pers,Other countries,4–7 days,0.400677,,,6499
+et_door_country,pers,Other countries,8–13 days,0.193414,,,6499
+et_door_country,pers,Other countries,14 days or more,0.127404,,,6499
+et_door_round,all,1,All goods,0.0570381,,,
+et_door_round,all,2,All goods,0.176502,,,
+et_door_round,all,3,All goods,0.188508,,,
+et_door_round,all,4,All goods,0.0327032,,,
+et_door_round,all,5,All goods,0.199563,,,
+et_door_round,all,6,All goods,0.0541974,,,
+et_door_round,all,7,All goods,0.100712,,,
+et_door_round,all,8,All goods,0.0120905,,,
+et_door_round,all,9,All goods,0.0113628,,,
+et_door_round,all,10,All goods,0.0737185,,,
 et_door_round,all,11,All goods,0.0,,,
-et_door_round,all,12,All goods,0.00381095,,,
+et_door_round,all,12,All goods,0.0037503,,,
 et_door_round,all,13,All goods,0.0,,,
-et_door_round,all,14,All goods,0.0140894,,,
-et_door_round,all,15,All goods,0.0191104,,,
+et_door_round,all,14,All goods,0.0140076,,,
+et_door_round,all,15,All goods,0.0191573,,,
 et_door_round,all,16,All goods,0.0,,,
 et_door_round,all,17,All goods,0.0,,,
-et_door_round,all,18,All goods,0.00446466,,,
+et_door_round,all,18,All goods,0.00447797,,,
 et_door_round,all,19,All goods,0.0,,,
-et_door_round,all,20,All goods,0.010348,,,
-et_door_round,all,21,All goods,0.0125038,,,
-et_door_round,all,22+,All goods,0.0294584,,,
-et_door_round,mto,1,Made to order,0.046203,,,
-et_door_round,mto,2,Made to order,0.0805825,,,
-et_door_round,mto,3,Made to order,0.138939,,,
-et_door_round,mto,4,Made to order,0.0287469,,,
-et_door_round,mto,5,Made to order,0.236496,,,
-et_door_round,mto,6,Made to order,0.0720067,,,
-et_door_round,mto,7,Made to order,0.128486,,,
-et_door_round,mto,8,Made to order,0.0184964,,,
-et_door_round,mto,9,Made to order,0.0183188,,,
-et_door_round,mto,10,Made to order,0.0988506,,,
+et_door_round,all,20,All goods,0.0101314,,,
+et_door_round,all,21,All goods,0.0125383,,,
+et_door_round,all,22+,All goods,0.0295406,,,
+et_door_round,mto,1,Made to order,0.0456636,,,
+et_door_round,mto,2,Made to order,0.0802116,,,
+et_door_round,mto,3,Made to order,0.142255,,,
+et_door_round,mto,4,Made to order,0.029284,,,
+et_door_round,mto,5,Made to order,0.237722,,,
+et_door_round,mto,6,Made to order,0.0731333,,,
+et_door_round,mto,7,Made to order,0.125696,,,
+et_door_round,mto,8,Made to order,0.0174784,,,
+et_door_round,mto,9,Made to order,0.0184494,,,
+et_door_round,mto,10,Made to order,0.0970767,,,
 et_door_round,mto,11,Made to order,0.0,,,
-et_door_round,mto,12,Made to order,0.0055058,,,
+et_door_round,mto,12,Made to order,0.00549394,,,
 et_door_round,mto,13,Made to order,0.0,,,
-et_door_round,mto,14,Made to order,0.016695,,,
-et_door_round,mto,15,Made to order,0.0289752,,,
+et_door_round,mto,14,Made to order,0.0165585,,,
+et_door_round,mto,15,Made to order,0.0291562,,,
 et_door_round,mto,16,Made to order,0.0,,,
 et_door_round,mto,17,Made to order,0.0,,,
-et_door_round,mto,18,Made to order,0.00718037,,,
+et_door_round,mto,18,Made to order,0.00720601,,,
 et_door_round,mto,19,Made to order,0.0,,,
-et_door_round,mto,20,Made to order,0.0133205,,,
-et_door_round,mto,21,Made to order,0.017786,,,
-et_door_round,mto,22+,Made to order,0.0434121,,,
-et_door_round,ready,1,Not made to order,0.0703402,,,
-et_door_round,ready,2,Not made to order,0.293982,,,
-et_door_round,ready,3,Not made to order,0.243774,,,
-et_door_round,ready,4,Not made to order,0.0380175,,,
-et_door_round,ready,5,Not made to order,0.153394,,,
-et_door_round,ready,6,Not made to order,0.0320148,,,
-et_door_round,ready,7,Not made to order,0.0683392,,,
-et_door_round,ready,8,Not made to order,0.0055718,,,
-et_door_round,ready,9,Not made to order,0.00283208,,,
-et_door_round,ready,10,Not made to order,0.0453748,,,
+et_door_round,mto,20,Made to order,0.0131599,,,
+et_door_round,mto,21,Made to order,0.0178873,,,
+et_door_round,mto,22+,Made to order,0.0435683,,,
+et_door_round,ready,1,Not made to order,0.0708077,,,
+et_door_round,ready,2,Not made to order,0.293068,,,
+et_door_round,ready,3,Not made to order,0.244502,,,
+et_door_round,ready,4,Not made to order,0.0368423,,,
+et_door_round,ready,5,Not made to order,0.15337,,,
+et_door_round,ready,6,Not made to order,0.0312742,,,
+et_door_round,ready,7,Not made to order,0.0704674,,,
+et_door_round,ready,8,Not made to order,0.0055681,,,
+et_door_round,ready,9,Not made to order,0.00278405,,,
+et_door_round,ready,10,Not made to order,0.0454419,,,
 et_door_round,ready,11,Not made to order,0.0,,,
-et_door_round,ready,12,Not made to order,0.00175466,,,
+et_door_round,ready,12,Not made to order,0.0016395,,,
 et_door_round,ready,13,Not made to order,0.0,,,
-et_door_round,ready,14,Not made to order,0.0109281,,,
-et_door_round,ready,15,Not made to order,0.00714176,,,
+et_door_round,ready,14,Not made to order,0.0109197,,,
+et_door_round,ready,15,Not made to order,0.00705293,,,
 et_door_round,ready,16,Not made to order,0.0,,,
 et_door_round,ready,17,Not made to order,0.0,,,
-et_door_round,ready,18,Not made to order,0.00116977,,,
+et_door_round,ready,18,Not made to order,0.00117549,,,
 et_door_round,ready,19,Not made to order,0.0,,,
-et_door_round,ready,20,Not made to order,0.00674157,,,
-et_door_round,ready,21,Not made to order,0.00609512,,,
-et_door_round,ready,22+,Not made to order,0.0125289,,,
-et_door_round,pers,1,Personalisable,0.0476043,,,
-et_door_round,pers,2,Personalisable,0.095105,,,
-et_door_round,pers,3,Personalisable,0.139967,,,
-et_door_round,pers,4,Personalisable,0.0380317,,,
-et_door_round,pers,5,Personalisable,0.188761,,,
-et_door_round,pers,6,Personalisable,0.0524164,,,
-et_door_round,pers,7,Personalisable,0.11425,,,
-et_door_round,pers,8,Personalisable,0.0196626,,,
-et_door_round,pers,9,Personalisable,0.0260789,,,
-et_door_round,pers,10,Personalisable,0.115492,,,
+et_door_round,ready,20,Not made to order,0.00646518,,,
+et_door_round,ready,21,Not made to order,0.00606304,,,
+et_door_round,ready,22+,Not made to order,0.0125592,,,
+et_door_round,pers,1,Personalisable,0.0469068,,,
+et_door_round,pers,2,Personalisable,0.0935008,,,
+et_door_round,pers,3,Personalisable,0.143795,,,
+et_door_round,pers,4,Personalisable,0.0361703,,,
+et_door_round,pers,5,Personalisable,0.191901,,,
+et_door_round,pers,6,Personalisable,0.0524835,,,
+et_door_round,pers,7,Personalisable,0.115286,,,
+et_door_round,pers,8,Personalisable,0.0177203,,,
+et_door_round,pers,9,Personalisable,0.0260072,,,
+et_door_round,pers,10,Personalisable,0.11341,,,
 et_door_round,pers,11,Personalisable,0.0,,,
-et_door_round,pers,12,Personalisable,0.00714064,,,
+et_door_round,pers,12,Personalisable,0.00729661,,,
 et_door_round,pers,13,Personalisable,0.0,,,
-et_door_round,pers,14,Personalisable,0.0197661,,,
-et_door_round,pers,15,Personalisable,0.0404636,,,
+et_door_round,pers,14,Personalisable,0.0194402,,,
+et_door_round,pers,15,Personalisable,0.0404962,,,
 et_door_round,pers,16,Personalisable,0.0,,,
 et_door_round,pers,17,Personalisable,0.0,,,
-et_door_round,pers,18,Personalisable,0.010297,,,
+et_door_round,pers,18,Personalisable,0.0103716,,,
 et_door_round,pers,19,Personalisable,0.0,,,
-et_door_round,pers,20,Personalisable,0.0119011,,,
-et_door_round,pers,21,Personalisable,0.0294422,,,
-et_door_round,pers,22+,Personalisable,0.04362,,,
-et_door_gap,all,Vietnam,Simple gap,-33.495,-39.229,-27.7611,605
-et_door_gap,all,Vietnam,Same category and kind of goods,-25.2781,-33.3806,-17.1756,605
-et_door_gap,all,Indonesia,Simple gap,-36.827,-42.1008,-31.5531,1675
-et_door_gap,all,Indonesia,Same category and kind of goods,-33.7447,-45.2987,-22.1906,1675
-et_door_gap,all,Thailand,Simple gap,-35.4066,-39.0149,-31.7983,759
-et_door_gap,all,Thailand,Same category and kind of goods,-32.4155,-41.2009,-23.6301,759
-et_door_gap,mto,Vietnam,Simple gap,-22.8969,-26.4494,-19.3444,389
-et_door_gap,mto,Vietnam,Same category and kind of goods,-18.838,-23.779,-13.8971,389
-et_door_gap,mto,Indonesia,Simple gap,-26.0036,-28.468,-23.5391,1118
-et_door_gap,mto,Indonesia,Same category and kind of goods,-35.9546,-54.1035,-17.8056,1118
-et_door_gap,mto,Thailand,Simple gap,-24.4354,-27.2409,-21.6298,518
-et_door_gap,mto,Thailand,Same category and kind of goods,-26.6892,-35.5693,-17.8091,518
-et_door_gap,ready,Vietnam,Simple gap,-43.9076,-61.3961,-26.4191,216
-et_door_gap,ready,Vietnam,Same category and kind of goods,-34.2898,-56.0599,-12.5196,216
-et_door_gap,ready,Indonesia,Simple gap,-46.7028,-61.0423,-32.3634,557
-et_door_gap,ready,Indonesia,Same category and kind of goods,-39.6536,-54.0918,-25.2155,557
-et_door_gap,ready,Thailand,Simple gap,-44.9507,-56.8853,-33.0161,241
-et_door_gap,ready,Thailand,Same category and kind of goods,-39.2997,-52.1749,-26.4246,241
-et_door_gap,pers,Vietnam,Simple gap,-24.6861,-30.2107,-19.1615,324
-et_door_gap,pers,Vietnam,Same category and kind of goods,-19.9537,-25.5943,-14.313,324
-et_door_gap,pers,Indonesia,Simple gap,-27.3829,-31.4441,-23.3216,1105
-et_door_gap,pers,Indonesia,Same category and kind of goods,-27.2901,-41.9728,-12.6074,1105
-et_door_gap,pers,Thailand,Simple gap,-24.5566,-29.4142,-19.699,317
-et_door_gap,pers,Thailand,Same category and kind of goods,-23.8298,-31.3616,-16.298,317
-et_door_weighted,all,All countries,Each listing counts once,5.0,5.0,5.0,71896
-et_door_weighted,all,All countries,Weighted by the shop's sales,4.0,3.0,4.0,21306
-et_door_weighted,all,United States,Each listing counts once,5.0,5.0,5.0,33154
-et_door_weighted,all,United States,Weighted by the shop's sales,3.0,3.0,4.0,10534
-et_door_weighted,all,United Kingdom,Each listing counts once,3.0,3.0,5.0,7400
-et_door_weighted,all,United Kingdom,Weighted by the shop's sales,3.0,2.0,3.525,2369
-et_door_weighted,all,Germany,Each listing counts once,3.0,3.0,3.525,2347
-et_door_weighted,all,Germany,Weighted by the shop's sales,3.0,2.0,3.0,863
-et_door_weighted,all,China,Each listing counts once,6.0,5.0,6.0,1258
-et_door_weighted,all,China,Weighted by the shop's sales,5.0,4.0,5.0,224
-et_door_weighted,all,India,Each listing counts once,5.0,3.0,5.0,2579
-et_door_weighted,all,India,Weighted by the shop's sales,4.0,3.0,5.0,631
-et_door_weighted,all,Indonesia,Each listing counts once,14.0,7.0,18.0,1675
-et_door_weighted,all,Indonesia,Weighted by the shop's sales,7.0,5.0,7.525,244
-et_door_weighted,all,Thailand,Each listing counts once,7.0,5.0,10.0,759
-et_door_weighted,all,Thailand,Weighted by the shop's sales,6.0,5.0,7.0,242
-et_door_weighted,all,Vietnam,Each listing counts once,6.0,5.0,7.0,605
-et_door_weighted,all,Vietnam,Weighted by the shop's sales,7.0,6.475,9.0,183
-et_door_weighted,all,Other countries,Each listing counts once,5.0,5.0,5.0,19682
-et_door_weighted,all,Other countries,Weighted by the shop's sales,5.0,5.0,5.0,5370
-et_door_weighted,mto,All countries,Each listing counts once,5.0,5.0,5.0,39411
-et_door_weighted,mto,All countries,Weighted by the shop's sales,5.0,5.0,5.0,11742
-et_door_weighted,mto,United States,Each listing counts once,5.0,5.0,6.0,18982
-et_door_weighted,mto,United States,Weighted by the shop's sales,5.0,4.0,5.0,5907
-et_door_weighted,mto,United Kingdom,Each listing counts once,5.0,3.475,5.0,4641
-et_door_weighted,mto,United Kingdom,Weighted by the shop's sales,4.0,3.0,5.0,1441
-et_door_weighted,mto,Germany,Each listing counts once,4.0,3.0,5.0,1258
-et_door_weighted,mto,Germany,Weighted by the shop's sales,3.0,2.0,4.0,476
-et_door_weighted,mto,China,Each listing counts once,5.0,4.2375,7.0,311
-et_door_weighted,mto,China,Weighted by the shop's sales,4.0,3.0,5.0,117
-et_door_weighted,mto,India,Each listing counts once,5.0,5.0,7.0,725
-et_door_weighted,mto,India,Weighted by the shop's sales,5.0,4.0,6.0,186
-et_door_weighted,mto,Indonesia,Each listing counts once,15.0,10.0,21.0,1118
-et_door_weighted,mto,Indonesia,Weighted by the shop's sales,7.0,5.0,10.0,163
-et_door_weighted,mto,Thailand,Each listing counts once,10.0,7.0,15.0,518
-et_door_weighted,mto,Thailand,Weighted by the shop's sales,7.0,5.0,7.0,190
-et_door_weighted,mto,Vietnam,Each listing counts once,7.0,6.0,10.0,389
-et_door_weighted,mto,Vietnam,Weighted by the shop's sales,7.0,6.0,9.0,140
-et_door_weighted,mto,Other countries,Each listing counts once,5.0,5.0,6.0,10816
-et_door_weighted,mto,Other countries,Weighted by the shop's sales,5.0,5.0,6.0,2966
-et_door_weighted,ready,All countries,Each listing counts once,3.0,3.0,3.0,32485
-et_door_weighted,ready,All countries,Weighted by the shop's sales,3.0,2.0,3.0,9941
-et_door_weighted,ready,United States,Each listing counts once,3.0,3.0,3.0,14172
-et_door_weighted,ready,United States,Weighted by the shop's sales,2.0,2.0,3.0,4831
-et_door_weighted,ready,United Kingdom,Each listing counts once,3.0,3.0,3.0,2759
-et_door_weighted,ready,United Kingdom,Weighted by the shop's sales,2.0,2.0,3.0,964
-et_door_weighted,ready,Germany,Each listing counts once,3.0,2.0,3.0,1089
-et_door_weighted,ready,Germany,Weighted by the shop's sales,2.0,2.0,3.0,404
-et_door_weighted,ready,China,Each listing counts once,6.0,4.0,6.0,947
-et_door_weighted,ready,China,Weighted by the shop's sales,5.0,3.0,7.0,114
-et_door_weighted,ready,India,Each listing counts once,3.0,2.475,5.0,1854
-et_door_weighted,ready,India,Weighted by the shop's sales,3.0,2.0,5.0,458
-et_door_weighted,ready,Indonesia,Each listing counts once,7.0,5.0,14.0,557
-et_door_weighted,ready,Indonesia,Weighted by the shop's sales,5.0,3.0,10.0,82
-et_door_weighted,ready,Thailand,Each listing counts once,5.0,5.0,7.0,241
-et_door_weighted,ready,Thailand,Weighted by the shop's sales,6.0,5.0,7.0,54
+et_door_round,pers,20,Personalisable,0.0116225,,,
+et_door_round,pers,21,Personalisable,0.0296034,,,
+et_door_round,pers,22+,Personalisable,0.0439881,,,
+et_door_gap,all,Vietnam,Simple gap,-33.7625,-39.479,-28.0459,602
+et_door_gap,all,Vietnam,Same category and kind of goods,-25.8739,-33.9298,-17.818,602
+et_door_gap,all,Indonesia,Simple gap,-36.8456,-42.2867,-31.4044,1624
+et_door_gap,all,Indonesia,Same category and kind of goods,-34.002,-46.03,-21.974,1624
+et_door_gap,all,Thailand,Simple gap,-35.618,-39.2266,-32.0093,752
+et_door_gap,all,Thailand,Same category and kind of goods,-32.7736,-41.6544,-23.8927,752
+et_door_gap,mto,Vietnam,Simple gap,-23.6263,-26.9896,-20.2631,386
+et_door_gap,mto,Vietnam,Same category and kind of goods,-20.036,-25.1877,-14.8844,386
+et_door_gap,mto,Indonesia,Simple gap,-26.2017,-28.7024,-23.7009,1083
+et_door_gap,mto,Indonesia,Same category and kind of goods,-36.3557,-55.3709,-17.3405,1083
+et_door_gap,mto,Thailand,Simple gap,-24.8417,-27.6323,-22.051,512
+et_door_gap,mto,Thailand,Same category and kind of goods,-26.9657,-36.0041,-17.9274,512
+et_door_gap,ready,Vietnam,Simple gap,-43.4362,-61.199,-25.6734,216
+et_door_gap,ready,Vietnam,Same category and kind of goods,-34.0753,-55.9695,-12.1812,216
+et_door_gap,ready,Indonesia,Simple gap,-46.4279,-61.2222,-31.6337,541
+et_door_gap,ready,Indonesia,Same category and kind of goods,-39.393,-54.4711,-24.3148,541
+et_door_gap,ready,Thailand,Simple gap,-44.8714,-56.8864,-32.8564,240
+et_door_gap,ready,Thailand,Same category and kind of goods,-39.9506,-52.8136,-27.0877,240
+et_door_gap,pers,Vietnam,Simple gap,-24.8348,-30.3985,-19.271,322
+et_door_gap,pers,Vietnam,Same category and kind of goods,-20.3877,-26.4865,-14.2889,322
+et_door_gap,pers,Indonesia,Simple gap,-27.6132,-31.6956,-23.5309,1089
+et_door_gap,pers,Indonesia,Same category and kind of goods,-27.1357,-42.2393,-12.0322,1089
+et_door_gap,pers,Thailand,Simple gap,-25.0571,-29.8394,-20.2749,317
+et_door_gap,pers,Thailand,Same category and kind of goods,-24.1928,-31.7217,-16.6638,317
+et_door_weighted,all,All countries,Each listing counts once,5.0,5.0,5.0,71461
+et_door_weighted,all,All countries,Weighted by the shop's sales,4.0,3.0,4.0,21686
+et_door_weighted,all,United States,Each listing counts once,5.0,5.0,5.0,32991
+et_door_weighted,all,United States,Weighted by the shop's sales,3.0,3.0,3.0,10706
+et_door_weighted,all,United Kingdom,Each listing counts once,3.0,3.0,4.0,7390
+et_door_weighted,all,United Kingdom,Weighted by the shop's sales,3.0,3.0,3.0,2427
+et_door_weighted,all,Germany,Each listing counts once,3.0,3.0,3.0,2332
+et_door_weighted,all,Germany,Weighted by the shop's sales,3.0,2.0,3.0,881
+et_door_weighted,all,China,Each listing counts once,6.0,4.0,6.0,1247
+et_door_weighted,all,China,Weighted by the shop's sales,5.0,4.0,5.0,218
+et_door_weighted,all,India,Each listing counts once,5.0,3.0,5.0,2560
+et_door_weighted,all,India,Weighted by the shop's sales,3.0,3.0,5.0,651
+et_door_weighted,all,Indonesia,Each listing counts once,14.0,7.0,18.0,1624
+et_door_weighted,all,Indonesia,Weighted by the shop's sales,7.0,5.0,10.0,228
+et_door_weighted,all,Thailand,Each listing counts once,7.0,5.0,10.0,752
+et_door_weighted,all,Thailand,Weighted by the shop's sales,6.0,5.0,7.0,244
+et_door_weighted,all,Vietnam,Each listing counts once,6.0,5.0,7.0,602
+et_door_weighted,all,Vietnam,Weighted by the shop's sales,7.0,7.0,9.0,181
+et_door_weighted,all,Other countries,Each listing counts once,5.0,5.0,5.0,19527
+et_door_weighted,all,Other countries,Weighted by the shop's sales,5.0,5.0,5.0,5491
+et_door_weighted,mto,All countries,Each listing counts once,5.0,5.0,5.0,39134
+et_door_weighted,mto,All countries,Weighted by the shop's sales,5.0,5.0,5.0,11918
+et_door_weighted,mto,United States,Each listing counts once,5.0,5.0,6.0,18879
+et_door_weighted,mto,United States,Weighted by the shop's sales,5.0,4.0,5.0,5989
+et_door_weighted,mto,United Kingdom,Each listing counts once,5.0,3.0,5.0,4634
+et_door_weighted,mto,United Kingdom,Weighted by the shop's sales,4.0,3.0,5.0,1468
+et_door_weighted,mto,Germany,Each listing counts once,4.0,3.0,5.0,1248
+et_door_weighted,mto,Germany,Weighted by the shop's sales,3.0,2.0,4.0,486
+et_door_weighted,mto,China,Each listing counts once,5.0,5.0,9.0,302
+et_door_weighted,mto,China,Weighted by the shop's sales,4.0,3.0,5.0,114
+et_door_weighted,mto,India,Each listing counts once,6.0,5.0,7.0,709
+et_door_weighted,mto,India,Weighted by the shop's sales,5.0,5.0,5.525,195
+et_door_weighted,mto,Indonesia,Each listing counts once,15.0,10.0,21.0,1083
+et_door_weighted,mto,Indonesia,Weighted by the shop's sales,7.0,6.0,10.0,152
+et_door_weighted,mto,Thailand,Each listing counts once,10.0,7.0,15.0,512
+et_door_weighted,mto,Thailand,Weighted by the shop's sales,6.0,5.0,7.0,191
+et_door_weighted,mto,Vietnam,Each listing counts once,7.0,6.0,9.0,386
+et_door_weighted,mto,Vietnam,Weighted by the shop's sales,7.0,7.0,9.0,138
+et_door_weighted,mto,Other countries,Each listing counts once,5.0,5.0,6.0,10726
+et_door_weighted,mto,Other countries,Weighted by the shop's sales,5.0,5.0,6.0,3027
+et_door_weighted,ready,All countries,Each listing counts once,3.0,3.0,3.0,32327
+et_door_weighted,ready,All countries,Weighted by the shop's sales,3.0,2.0,3.0,10153
+et_door_weighted,ready,United States,Each listing counts once,3.0,3.0,3.0,14112
+et_door_weighted,ready,United States,Weighted by the shop's sales,2.0,2.0,3.0,4927
+et_door_weighted,ready,United Kingdom,Each listing counts once,3.0,2.0,3.0,2756
+et_door_weighted,ready,United Kingdom,Weighted by the shop's sales,2.0,2.0,3.0,995
+et_door_weighted,ready,Germany,Each listing counts once,3.0,2.0,3.0,1084
+et_door_weighted,ready,Germany,Weighted by the shop's sales,2.0,2.0,3.0,413
+et_door_weighted,ready,China,Each listing counts once,6.0,4.0,6.0,945
+et_door_weighted,ready,China,Weighted by the shop's sales,5.0,3.0,7.0,111
+et_door_weighted,ready,India,Each listing counts once,3.0,2.0,5.0,1851
+et_door_weighted,ready,India,Weighted by the shop's sales,3.0,2.0,5.0,470
+et_door_weighted,ready,Indonesia,Each listing counts once,7.0,5.0,14.0,541
+et_door_weighted,ready,Indonesia,Weighted by the shop's sales,5.0,3.0,10.0,77
+et_door_weighted,ready,Thailand,Each listing counts once,5.0,5.0,7.0,240
+et_door_weighted,ready,Thailand,Weighted by the shop's sales,6.0,5.0,7.0,55
 et_door_weighted,ready,Vietnam,Each listing counts once,5.0,3.0,7.0,216
 et_door_weighted,ready,Vietnam,Weighted by the shop's sales,7.0,5.0,9.0,47
-et_door_weighted,ready,Other countries,Each listing counts once,3.0,3.0,3.0,8866
-et_door_weighted,ready,Other countries,Weighted by the shop's sales,3.0,3.0,4.0,2478
-et_door_weighted,pers,All countries,Each listing counts once,5.0,5.0,6.0,19325
-et_door_weighted,pers,All countries,Weighted by the shop's sales,5.0,5.0,5.0,6566
-et_door_weighted,pers,United States,Each listing counts once,5.0,5.0,6.0,7323
-et_door_weighted,pers,United States,Weighted by the shop's sales,5.0,4.0,5.0,2719
-et_door_weighted,pers,United Kingdom,Each listing counts once,4.0,3.0,5.0,2125
-et_door_weighted,pers,United Kingdom,Weighted by the shop's sales,4.0,3.0,5.0,867
-et_door_weighted,pers,Germany,Each listing counts once,4.0,3.0,5.0,541
-et_door_weighted,pers,Germany,Weighted by the shop's sales,3.0,2.0,3.0,262
-et_door_weighted,pers,China,Each listing counts once,5.0,4.0,7.0,272
-et_door_weighted,pers,China,Weighted by the shop's sales,4.0,4.0,5.0,119
+et_door_weighted,ready,Other countries,Each listing counts once,3.0,3.0,3.0,8801
+et_door_weighted,ready,Other countries,Weighted by the shop's sales,3.0,3.0,4.0,2538
+et_door_weighted,pers,All countries,Each listing counts once,5.0,5.0,6.0,19187
+et_door_weighted,pers,All countries,Weighted by the shop's sales,5.0,5.0,5.0,6627
+et_door_weighted,pers,United States,Each listing counts once,5.0,5.0,6.0,7261
+et_door_weighted,pers,United States,Weighted by the shop's sales,5.0,4.0,5.0,2734
+et_door_weighted,pers,United Kingdom,Each listing counts once,4.0,3.0,5.0,2126
+et_door_weighted,pers,United Kingdom,Weighted by the shop's sales,4.0,3.0,5.0,878
+et_door_weighted,pers,Germany,Each listing counts once,3.0,3.0,5.0,540
+et_door_weighted,pers,Germany,Weighted by the shop's sales,3.0,2.0,3.0,267
+et_door_weighted,pers,China,Each listing counts once,5.0,4.0,7.0,269
+et_door_weighted,pers,China,Weighted by the shop's sales,4.0,3.0,5.0,115
 et_door_weighted,pers,India,Each listing counts once,5.0,3.0,7.0,575
-et_door_weighted,pers,India,Weighted by the shop's sales,3.0,2.0,4.0,169
-et_door_weighted,pers,Indonesia,Each listing counts once,15.0,7.0,21.0,1105
-et_door_weighted,pers,Indonesia,Weighted by the shop's sales,7.0,5.0,10.0,132
+et_door_weighted,pers,India,Weighted by the shop's sales,3.0,2.0,4.0,174
+et_door_weighted,pers,Indonesia,Each listing counts once,15.0,7.0,21.0,1089
+et_door_weighted,pers,Indonesia,Weighted by the shop's sales,7.0,6.0,10.0,123
 et_door_weighted,pers,Thailand,Each listing counts once,10.0,7.0,15.0,317
-et_door_weighted,pers,Thailand,Weighted by the shop's sales,7.0,5.0,8.0,123
-et_door_weighted,pers,Vietnam,Each listing counts once,7.0,6.0,10.0,324
-et_door_weighted,pers,Vietnam,Weighted by the shop's sales,7.0,7.0,9.0,114
-et_door_weighted,pers,Other countries,Each listing counts once,5.0,5.0,6.0,6554
-et_door_weighted,pers,Other countries,Weighted by the shop's sales,5.0,5.0,6.0,1985
-et_door_transit,,United States,p10,3.0,,,1184
-et_door_transit,,United States,p25,4.0,,,1184
-et_door_transit,,United States,p50,5.0,5.0,5.0,1184
-et_door_transit,,United States,p75,7.0,,,1184
-et_door_transit,,United States,p90,10.0,,,1184
-et_door_transit,,Ukraine,p10,10.0,,,165
-et_door_transit,,Ukraine,p25,15.0,,,165
-et_door_transit,,Ukraine,p50,20.0,17.0,20.0,165
-et_door_transit,,Ukraine,p75,24.0,,,165
-et_door_transit,,Ukraine,p90,30.0,,,165
-et_door_transit,,United Kingdom,p10,7.0,,,161
-et_door_transit,,United Kingdom,p25,8.0,,,161
-et_door_transit,,United Kingdom,p50,14.0,10.0,14.0,161
-et_door_transit,,United Kingdom,p75,20.0,,,161
-et_door_transit,,United Kingdom,p90,25.0,,,161
+et_door_weighted,pers,Thailand,Weighted by the shop's sales,7.0,5.0,8.0,124
+et_door_weighted,pers,Vietnam,Each listing counts once,7.0,6.0,10.0,322
+et_door_weighted,pers,Vietnam,Weighted by the shop's sales,7.0,7.0,9.0,113
+et_door_weighted,pers,Other countries,Each listing counts once,5.0,5.0,6.0,6499
+et_door_weighted,pers,Other countries,Weighted by the shop's sales,5.0,5.0,6.0,2023
+et_door_transit,,United States,p10,3.0,,,1175
+et_door_transit,,United States,p25,4.0,,,1175
+et_door_transit,,United States,p50,5.0,5.0,5.0,1175
+et_door_transit,,United States,p75,7.0,,,1175
+et_door_transit,,United States,p90,10.0,,,1175
+et_door_transit,,United Kingdom,p10,7.0,,,162
+et_door_transit,,United Kingdom,p25,8.25,,,162
+et_door_transit,,United Kingdom,p50,14.0,10.0,14.0,162
+et_door_transit,,United Kingdom,p75,20.0,,,162
+et_door_transit,,United Kingdom,p90,25.0,,,162
+et_door_transit,,Ukraine,p10,10.0,,,162
+et_door_transit,,Ukraine,p25,15.0,,,162
+et_door_transit,,Ukraine,p50,20.0,17.0,20.0,162
+et_door_transit,,Ukraine,p75,21.0,,,162
+et_door_transit,,Ukraine,p90,30.0,,,162
 et_door_transit,,Canada,p10,5.0,,,112
 et_door_transit,,Canada,p25,5.0,,,112
 et_door_transit,,Canada,p50,8.0,7.0,10.0,112
@@ -817,8 +817,8 @@ et_door_transit,,India,p50,8.0,7.0,10.0,39
 et_door_transit,,India,p75,15.0,,,39
 et_door_transit,,India,p90,16.8,,,39
 et_door_transit,,Bulgaria,p10,5.0,,,35
-et_door_transit,,Bulgaria,p25,10.0,,,35
-et_door_transit,,Bulgaria,p50,20.0,14.475,20.0,35
+et_door_transit,,Bulgaria,p25,9.0,,,35
+et_door_transit,,Bulgaria,p50,20.0,12.0,20.0,35
 et_door_transit,,Bulgaria,p75,25.0,,,35
 et_door_transit,,Bulgaria,p90,30.0,,,35
 et_door_transit,,France,p10,5.0,,,35
@@ -831,11 +831,11 @@ et_door_transit,,China,p25,10.5,,,34
 et_door_transit,,China,p50,15.0,14.0,18.0,34
 et_door_transit,,China,p75,20.0,,,34
 et_door_transit,,China,p90,27.1,,,34
-et_door_transit,,Germany,p10,7.0,,,31
-et_door_transit,,Germany,p25,11.5,,,31
-et_door_transit,,Germany,p50,15.0,12.0,15.0,31
-et_door_transit,,Germany,p75,20.0,,,31
-et_door_transit,,Germany,p90,25.0,,,31
+et_door_transit,,Germany,p10,7.0,,,32
+et_door_transit,,Germany,p25,11.75,,,32
+et_door_transit,,Germany,p50,15.0,12.0,17.5,32
+et_door_transit,,Germany,p75,20.0,,,32
+et_door_transit,,Germany,p90,24.6,,,32
 et_door_transit,,Greece,p10,4.0,,,31
 et_door_transit,,Greece,p25,6.0,,,31
 et_door_transit,,Greece,p50,15.0,10.0,15.0,31
@@ -846,57 +846,57 @@ et_door_transit,,Poland,p25,9.25,,,30
 et_door_transit,,Poland,p50,14.5,12.0,16.0,30
 et_door_transit,,Poland,p75,20.0,,,30
 et_door_transit,,Poland,p90,25.5,,,30
-et_rank_traits,new,Shop's lifetime sales (log),Top 100 minus comparison group,-0.225244,-0.297601,-0.152886,7483
-et_rank_traits,new,Shop age,Top 100 minus comparison group,0.13293,0.0602682,0.205592,7483
-et_rank_traits,new,Shop's average rating,Top 100 minus comparison group,-0.0287367,-0.101414,0.0439403,6753
-et_rank_traits,new,Number of photos,Top 100 minus comparison group,-0.201743,-0.2753,-0.128187,7483
-et_rank_traits,new,Has a video,Top 100 minus comparison group,-0.208577,-0.281157,-0.135998,7483
-et_rank_traits,new,Personalisable,Top 100 minus comparison group,-0.143486,-0.218024,-0.068948,7483
-et_rank_traits,new,Price (log),Top 100 minus comparison group,0.0380048,-0.0406789,0.116689,7438
-et_rank_traits,new,Handling time stated,Top 100 minus comparison group,0.033332,-0.0524424,0.119106,5940
-et_rank_traits,fresh,Shop's lifetime sales (log),Top 100 minus comparison group,-0.0606061,-0.315038,0.193826,801
-et_rank_traits,fresh,Shop age,Top 100 minus comparison group,0.0207936,-0.212597,0.254184,801
-et_rank_traits,fresh,Shop's average rating,Top 100 minus comparison group,-0.295138,-0.837435,0.24716,284
-et_rank_traits,fresh,Number of photos,Top 100 minus comparison group,0.118782,-0.174388,0.411951,801
-et_rank_traits,fresh,Has a video,Top 100 minus comparison group,0.196903,-0.0583128,0.452118,801
-et_rank_traits,fresh,Personalisable,Top 100 minus comparison group,-0.0647578,-0.271796,0.142281,801
-et_rank_traits,fresh,Price (log),Top 100 minus comparison group,0.120657,-0.144425,0.385739,797
-et_rank_traits,fresh,Handling time stated,Top 100 minus comparison group,0.198861,-0.172939,0.570662,455
-et_rank_traits,low,Shop's lifetime sales (log),Top 100 minus comparison group,0.116736,0.0543503,0.179122,19084
-et_rank_traits,low,Shop age,Top 100 minus comparison group,0.0993458,0.0384484,0.160243,19084
-et_rank_traits,low,Shop's average rating,Top 100 minus comparison group,0.0493565,-0.0128038,0.111517,17180
-et_rank_traits,low,Number of photos,Top 100 minus comparison group,-0.0235353,-0.0935271,0.0464566,19084
-et_rank_traits,low,Has a video,Top 100 minus comparison group,-0.00375962,-0.066374,0.0588548,19084
-et_rank_traits,low,Personalisable,Top 100 minus comparison group,0.0184718,-0.0505346,0.0874782,19084
-et_rank_traits,low,Price (log),Top 100 minus comparison group,-0.124773,-0.184435,-0.0651113,19018
-et_rank_traits,low,Handling time stated,Top 100 minus comparison group,-0.00460182,-0.0778076,0.068604,16870
-et_demand,sales|price,Under US$10,Items sold per shop per day,4.36768,4.08407,4.63895,3643
-et_demand,sales|price,US$10 to under 25,Items sold per shop per day,3.02016,2.84692,3.202,4501
-et_demand,sales|price,US$25 to under 50,Items sold per shop per day,2.38007,2.22023,2.57626,3491
-et_demand,sales|price,US$50 to under 100,Items sold per shop per day,1.64422,1.46449,1.82659,2035
-et_demand,sales|price,US$100 or more,Items sold per shop per day,0.958824,0.825042,1.10431,1627
-et_demand,sales|proc,3 days or less,Items sold per shop per day,2.59201,2.43688,2.74957,6231
-et_demand,sales|proc,4–7 days,Items sold per shop per day,2.51966,2.36651,2.6717,5109
-et_demand,sales|proc,8–13 days,Items sold per shop per day,3.28983,2.97796,3.75065,1230
-et_demand,sales|proc,14 days or more,Items sold per shop per day,2.5818,2.2047,3.02935,657
-et_demand,views|price,Under US$10,Views per listing per day,2.45904,2.17899,2.75119,7050
-et_demand,views|price,US$10 to under 25,Views per listing per day,2.71973,2.38252,3.11507,10337
-et_demand,views|price,US$25 to under 50,Views per listing per day,2.97571,2.67412,3.37979,7715
-et_demand,views|price,US$50 to under 100,Views per listing per day,1.95763,1.68768,2.25392,5883
-et_demand,views|price,US$100 or more,Views per listing per day,2.32938,1.99201,2.70326,5408
-et_demand,views|proc,3 days or less,Views per listing per day,2.55876,2.30985,2.83212,13321
-et_demand,views|proc,4–7 days,Views per listing per day,2.40617,2.08569,2.76712,13737
-et_demand,views|proc,8–13 days,Views per listing per day,2.82579,2.22739,3.50309,3580
-et_demand,views|proc,14 days or more,Views per listing per day,3.29055,2.71347,3.94823,2183
-et_demand,fav|price,Under US$10,New favourites per 100 listings per day,6.6987,6.00896,7.38044,7050
-et_demand,fav|price,US$10 to under 25,New favourites per 100 listings per day,7.75507,6.82466,8.95411,10337
-et_demand,fav|price,US$25 to under 50,New favourites per 100 listings per day,7.08264,6.28799,7.96716,7715
-et_demand,fav|price,US$50 to under 100,New favourites per 100 listings per day,5.0965,4.27201,5.92544,5883
-et_demand,fav|price,US$100 or more,New favourites per 100 listings per day,4.54598,3.83247,5.44587,5408
-et_demand,fav|proc,3 days or less,New favourites per 100 listings per day,5.93985,5.42939,6.58756,13321
-et_demand,fav|proc,4–7 days,New favourites per 100 listings per day,6.35262,5.61337,7.08045,13737
-et_demand,fav|proc,8–13 days,New favourites per 100 listings per day,7.19372,5.70776,9.12479,3580
-et_demand,fav|proc,14 days or more,New favourites per 100 listings per day,8.53677,6.64155,10.9391,2183
+et_rank_traits,new,Shop's lifetime sales (log),Top 100 minus comparison group,0.0240149,-0.0367669,0.0847966,21227
+et_rank_traits,new,Shop age,Top 100 minus comparison group,0.194244,0.135128,0.25336,21227
+et_rank_traits,new,Shop's average rating,Top 100 minus comparison group,-0.0277161,-0.0865822,0.0311499,19068
+et_rank_traits,new,Number of photos,Top 100 minus comparison group,-0.0167654,-0.0693536,0.0358227,21227
+et_rank_traits,new,Has a video,Top 100 minus comparison group,-0.0804347,-0.13427,-0.0265992,21227
+et_rank_traits,new,Personalisable,Top 100 minus comparison group,0.0602303,0.00337008,0.117091,21227
+et_rank_traits,new,Price (log),Top 100 minus comparison group,0.129294,0.0711242,0.187463,21160
+et_rank_traits,new,Handling time stated,Top 100 minus comparison group,0.126461,0.0615928,0.191329,18815
+et_rank_traits,fresh,Shop's lifetime sales (log),Top 100 minus comparison group,0.0294362,-0.127324,0.186197,2913
+et_rank_traits,fresh,Shop age,Top 100 minus comparison group,0.0551933,-0.115699,0.226085,2913
+et_rank_traits,fresh,Shop's average rating,Top 100 minus comparison group,0.0923183,-0.0838293,0.268466,1259
+et_rank_traits,fresh,Number of photos,Top 100 minus comparison group,0.0420449,-0.108179,0.192269,2913
+et_rank_traits,fresh,Has a video,Top 100 minus comparison group,0.0399967,-0.111447,0.191441,2913
+et_rank_traits,fresh,Personalisable,Top 100 minus comparison group,0.13527,-0.0217958,0.292335,2913
+et_rank_traits,fresh,Price (log),Top 100 minus comparison group,-0.0624575,-0.212153,0.0872383,2902
+et_rank_traits,fresh,Handling time stated,Top 100 minus comparison group,-0.00412094,-0.144543,0.136301,2157
+et_rank_traits,low,Shop's lifetime sales (log),Top 100 minus comparison group,0.117082,0.0546654,0.179499,18975
+et_rank_traits,low,Shop age,Top 100 minus comparison group,0.1,0.0389443,0.161057,18975
+et_rank_traits,low,Shop's average rating,Top 100 minus comparison group,0.0522051,-0.00959743,0.114008,17124
+et_rank_traits,low,Number of photos,Top 100 minus comparison group,-0.024119,-0.0940393,0.0458013,18975
+et_rank_traits,low,Has a video,Top 100 minus comparison group,-0.00329073,-0.0658757,0.0592943,18975
+et_rank_traits,low,Personalisable,Top 100 minus comparison group,0.0175991,-0.0514293,0.0866275,18975
+et_rank_traits,low,Price (log),Top 100 minus comparison group,-0.124326,-0.184224,-0.0644278,18909
+et_rank_traits,low,Handling time stated,Top 100 minus comparison group,-0.00579305,-0.0791485,0.0675624,16772
+et_demand,sales|price,Under US$10,Items sold per shop per day,4.39448,4.1571,4.66528,3625
+et_demand,sales|price,US$10 to under 25,Items sold per shop per day,2.99345,2.83404,3.17554,4484
+et_demand,sales|price,US$25 to under 50,Items sold per shop per day,2.33172,2.14517,2.52575,3474
+et_demand,sales|price,US$50 to under 100,Items sold per shop per day,1.65863,1.4647,1.85597,2024
+et_demand,sales|price,US$100 or more,Items sold per shop per day,0.948179,0.820952,1.10478,1621
+et_demand,sales|proc,3 days or less,Items sold per shop per day,2.5755,2.40552,2.74803,6220
+et_demand,sales|proc,4–7 days,Items sold per shop per day,2.52634,2.35815,2.70163,5089
+et_demand,sales|proc,8–13 days,Items sold per shop per day,3.24253,2.87358,3.6649,1206
+et_demand,sales|proc,14 days or more,Items sold per shop per day,2.61207,2.18316,3.07087,654
+et_demand,views|price,Under US$10,Views per listing per day,2.64262,2.34395,2.93253,7049
+et_demand,views|price,US$10 to under 25,Views per listing per day,2.92967,2.57071,3.36191,10340
+et_demand,views|price,US$25 to under 50,Views per listing per day,3.09921,2.76294,3.47373,7704
+et_demand,views|price,US$50 to under 100,Views per listing per day,2.08799,1.7957,2.41771,5894
+et_demand,views|price,US$100 or more,Views per listing per day,2.44051,2.05827,2.89933,5411
+et_demand,views|proc,3 days or less,Views per listing per day,2.69348,2.48249,2.94495,13392
+et_demand,views|proc,4–7 days,Views per listing per day,2.59304,2.29823,2.95328,13751
+et_demand,views|proc,8–13 days,Views per listing per day,2.9732,2.40376,3.70859,3506
+et_demand,views|proc,14 days or more,Views per listing per day,3.42636,2.82731,4.08094,2177
+et_demand,fav|price,Under US$10,New favourites per 100 listings per day,6.82002,6.07304,7.57349,7049
+et_demand,fav|price,US$10 to under 25,New favourites per 100 listings per day,7.85349,6.76877,9.09039,10340
+et_demand,fav|price,US$25 to under 50,New favourites per 100 listings per day,7.19769,6.3896,8.20962,7704
+et_demand,fav|price,US$50 to under 100,New favourites per 100 listings per day,5.24012,4.44082,6.1514,5894
+et_demand,fav|price,US$100 or more,New favourites per 100 listings per day,4.65103,3.90718,5.63183,5411
+et_demand,fav|proc,3 days or less,New favourites per 100 listings per day,5.93233,5.3923,6.53385,13392
+et_demand,fav|proc,4–7 days,New favourites per 100 listings per day,6.50491,5.74105,7.28936,13751
+et_demand,fav|proc,8–13 days,New favourites per 100 listings per day,7.35433,6.01145,9.35325,3506
+et_demand,fav|proc,14 days or more,New favourites per 100 listings per day,8.86488,6.90464,10.8472,2177
 et_track,vac,2026-12-15,All shops in the cohort,0.00303701,0.00233945,0.00398608,
 et_track,vac,2026-12-16,All shops in the cohort,0.00615795,0.00507713,0.00749111,
 et_track,vac,2026-12-17,All shops in the cohort,0.00802446,0.00655808,0.00949083,
@@ -912,6 +912,8 @@ et_track,vac,2026-12-26,All shops in the cohort,0.0277309,0.0251315,0.0305234,
 et_track,vac,2026-12-27,All shops in the cohort,0.025671,0.0231332,0.0281423,
 et_track,vac,2026-12-28,All shops in the cohort,0.0254259,0.0231483,0.0279653,
 et_track,vac,2026-12-29,All shops in the cohort,0.025,0.0226546,0.0276725,
+et_track,vac,2026-12-30,All shops in the cohort,0.0252627,0.0230433,0.0274904,
+et_track,vac,2026-12-31,All shops in the cohort,0.0252387,0.0226886,0.0277249,
 et_track,vac,2026-12-15,Mostly made to order,0.00264831,0.00158898,0.00384004,
 et_track,vac,2026-12-16,Mostly made to order,0.00584407,0.00425023,0.00770687,
 et_track,vac,2026-12-17,Mostly made to order,0.00799893,0.00599587,0.0100053,
@@ -927,6 +929,8 @@ et_track,vac,2026-12-26,Mostly made to order,0.0277778,0.0240945,0.0313249,
 et_track,vac,2026-12-27,Mostly made to order,0.0256201,0.0219338,0.0293098,
 et_track,vac,2026-12-28,Mostly made to order,0.0264485,0.0229005,0.0302693,
 et_track,vac,2026-12-29,Mostly made to order,0.0260573,0.0225034,0.0302933,
+et_track,vac,2026-12-30,Mostly made to order,0.0269383,0.023236,0.0302236,
+et_track,vac,2026-12-31,Mostly made to order,0.026442,0.0231504,0.029737,
 et_track,vac,2026-12-15,Mostly not made to order,0.00339271,0.00218103,0.00460742,
 et_track,vac,2026-12-16,Mostly not made to order,0.00644534,0.00486136,0.00815092,
 et_track,vac,2026-12-17,Mostly not made to order,0.0080478,0.00634069,0.0101207,
@@ -942,6 +946,8 @@ et_track,vac,2026-12-26,Mostly not made to order,0.0276881,0.0248262,0.0310405,
 et_track,vac,2026-12-27,Mostly not made to order,0.0257175,0.0221114,0.0293204,
 et_track,vac,2026-12-28,Mostly not made to order,0.0244933,0.0216275,0.0279746,
 et_track,vac,2026-12-29,Mostly not made to order,0.0240349,0.0207908,0.0271575,
+et_track,vac,2026-12-30,Mostly not made to order,0.0237322,0.0208562,0.0263552,
+et_track,vac,2026-12-31,Mostly not made to order,0.0241401,0.0210069,0.0278924,
 et_track,proc,2026-12-15,All shops in the cohort,0.00777454,0.00489513,0.0118763,
 et_track,proc,2026-12-16,All shops in the cohort,0.00947882,0.00587243,0.0141546,
 et_track,proc,2026-12-17,All shops in the cohort,0.0109003,0.00748019,0.0157292,
@@ -957,6 +963,8 @@ et_track,proc,2026-12-26,All shops in the cohort,0.00423847,0.00209829,0.0070397
 et_track,proc,2026-12-27,All shops in the cohort,0.00492794,0.00341756,0.00653974,
 et_track,proc,2026-12-28,All shops in the cohort,0.00232529,0.00150985,0.00363607,
 et_track,proc,2026-12-29,All shops in the cohort,0.00847694,0.00569256,0.0117937,
+et_track,proc,2026-12-30,All shops in the cohort,0.0101542,0.00671613,0.0146275,
+et_track,proc,2026-12-31,All shops in the cohort,0.00674599,0.00443687,0.0095031,
 et_track,proc,2026-12-15,Mostly made to order,0.0106486,0.00581114,0.0169668,
 et_track,proc,2026-12-16,Mostly made to order,0.0150623,0.00915771,0.0215861,
 et_track,proc,2026-12-17,Mostly made to order,0.0119706,0.00824978,0.0161815,
@@ -972,6 +980,8 @@ et_track,proc,2026-12-26,Mostly made to order,0.00584669,0.00217063,0.0104584,
 et_track,proc,2026-12-27,Mostly made to order,0.00596723,0.00401356,0.0083135,
 et_track,proc,2026-12-28,Mostly made to order,0.00282225,0.00153239,0.00505896,
 et_track,proc,2026-12-29,Mostly made to order,0.00820697,0.0057734,0.0112508,
+et_track,proc,2026-12-30,Mostly made to order,0.0122137,0.00677183,0.0184823,
+et_track,proc,2026-12-31,Mostly made to order,0.0081016,0.00462579,0.0130431,
 et_track,proc,2026-12-15,Mostly not made to order,0.00390752,0.00166854,0.00734379,
 et_track,proc,2026-12-16,Mostly not made to order,0.00204716,0.00117897,0.00298624,
 et_track,proc,2026-12-17,Mostly not made to order,0.00947733,0.00405995,0.0193501,
@@ -987,48 +997,56 @@ et_track,proc,2026-12-26,Mostly not made to order,0.00209371,0.000579798,0.00432
 et_track,proc,2026-12-27,Mostly not made to order,0.00354277,0.00225954,0.00506267,
 et_track,proc,2026-12-28,Mostly not made to order,0.00166317,0.000833247,0.00287064,
 et_track,proc,2026-12-29,Mostly not made to order,0.00883674,0.00447363,0.0151206,
-et_track,sales,2026-12-16,All shops in the cohort,4.67131,4.51269,4.82415,
-et_track,sales,2026-12-17,All shops in the cohort,3.75234,3.62794,3.88711,
-et_track,sales,2026-12-18,All shops in the cohort,3.25713,3.14516,3.37758,
-et_track,sales,2026-12-19,All shops in the cohort,2.71485,2.60903,2.80909,
-et_track,sales,2026-12-20,All shops in the cohort,3.02092,2.91041,3.14606,
-et_track,sales,2026-12-21,All shops in the cohort,2.89378,2.78765,3.01412,
-et_track,sales,2026-12-22,All shops in the cohort,2.38906,2.29985,2.47988,
-et_track,sales,2026-12-23,All shops in the cohort,2.24661,2.15491,2.33492,
-et_track,sales,2026-12-24,All shops in the cohort,2.10726,1.9907,2.20373,
-et_track,sales,2026-12-25,All shops in the cohort,1.8762,1.78748,1.97868,
-et_track,sales,2026-12-26,All shops in the cohort,2.08623,1.97636,2.1638,
-et_track,sales,2026-12-27,All shops in the cohort,2.29702,2.20001,2.39772,
-et_track,sales,2026-12-28,All shops in the cohort,3.61185,3.47573,3.74764,
-et_track,sales,2026-12-29,All shops in the cohort,2.72651,2.62265,2.84565,
-et_track,sales,2026-12-16,Mostly made to order,5.85958,5.63962,6.1111,
-et_track,sales,2026-12-17,Mostly made to order,4.58642,4.3945,4.81101,
-et_track,sales,2026-12-18,Mostly made to order,3.86874,3.66559,4.05894,
-et_track,sales,2026-12-19,Mostly made to order,3.10973,2.97629,3.26805,
-et_track,sales,2026-12-20,Mostly made to order,3.42082,3.25577,3.62035,
-et_track,sales,2026-12-21,Mostly made to order,3.18888,3.01241,3.34606,
-et_track,sales,2026-12-22,Mostly made to order,2.50456,2.34955,2.67667,
-et_track,sales,2026-12-23,Mostly made to order,2.30512,2.17937,2.45779,
-et_track,sales,2026-12-24,Mostly made to order,2.08256,1.95363,2.19449,
-et_track,sales,2026-12-25,Mostly made to order,1.89254,1.77697,2.02159,
-et_track,sales,2026-12-26,Mostly made to order,2.36022,2.23369,2.48609,
-et_track,sales,2026-12-27,Mostly made to order,2.47388,2.33726,2.63056,
-et_track,sales,2026-12-28,Mostly made to order,3.97225,3.77482,4.20065,
-et_track,sales,2026-12-29,Mostly made to order,2.96213,2.80412,3.13054,
-et_track,sales,2026-12-16,Mostly not made to order,3.58332,3.41637,3.77084,
-et_track,sales,2026-12-17,Mostly not made to order,2.98946,2.85391,3.16787,
-et_track,sales,2026-12-18,Mostly not made to order,2.69862,2.56292,2.8796,
-et_track,sales,2026-12-19,Mostly not made to order,2.35464,2.22164,2.50743,
-et_track,sales,2026-12-20,Mostly not made to order,2.65604,2.51431,2.80495,
-et_track,sales,2026-12-21,Mostly not made to order,2.62443,2.45924,2.7909,
-et_track,sales,2026-12-22,Mostly not made to order,2.28353,2.15681,2.41563,
-et_track,sales,2026-12-23,Mostly not made to order,2.19318,2.05431,2.34031,
-et_track,sales,2026-12-24,Mostly not made to order,2.1298,1.9735,2.26776,
-et_track,sales,2026-12-25,Mostly not made to order,1.8613,1.73402,1.9752,
-et_track,sales,2026-12-26,Mostly not made to order,1.83639,1.73104,1.94421,
-et_track,sales,2026-12-27,Mostly not made to order,2.13579,1.99649,2.2821,
-et_track,sales,2026-12-28,Mostly not made to order,3.28317,3.0805,3.47161,
-et_track,sales,2026-12-29,Mostly not made to order,2.51144,2.35255,2.65574,
+et_track,proc,2026-12-30,Mostly not made to order,0.0074101,0.00394637,0.0133707,
+et_track,proc,2026-12-31,Mostly not made to order,0.00494509,0.00263739,0.00704846,
+et_track,sales,2026-12-16,All shops in the cohort,4.65591,4.49773,4.80721,
+et_track,sales,2026-12-17,All shops in the cohort,3.74192,3.61866,3.87527,
+et_track,sales,2026-12-18,All shops in the cohort,3.24894,3.13836,3.36797,
+et_track,sales,2026-12-19,All shops in the cohort,2.70919,2.60375,2.80256,
+et_track,sales,2026-12-20,All shops in the cohort,3.01463,2.90454,3.13953,
+et_track,sales,2026-12-21,All shops in the cohort,2.88754,2.78179,3.00689,
+et_track,sales,2026-12-22,All shops in the cohort,2.3842,2.29528,2.47461,
+et_track,sales,2026-12-23,All shops in the cohort,2.2429,2.15152,2.33128,
+et_track,sales,2026-12-24,All shops in the cohort,2.1035,1.98754,2.19949,
+et_track,sales,2026-12-25,All shops in the cohort,1.8733,1.78512,1.97549,
+et_track,sales,2026-12-26,All shops in the cohort,2.08268,1.97362,2.16021,
+et_track,sales,2026-12-27,All shops in the cohort,2.29292,2.19702,2.39384,
+et_track,sales,2026-12-28,All shops in the cohort,3.60108,3.46671,3.73617,
+et_track,sales,2026-12-29,All shops in the cohort,2.7204,2.61734,2.83853,
+et_track,sales,2026-12-30,All shops in the cohort,2.59636,2.49244,2.70574,
+et_track,sales,2026-12-31,All shops in the cohort,2.85153,2.7521,2.96902,
+et_track,sales,2026-12-16,Mostly made to order,5.83804,5.6193,6.08745,
+et_track,sales,2026-12-17,Mostly made to order,4.57299,4.38284,4.79518,
+et_track,sales,2026-12-18,Mostly made to order,3.85843,3.65638,4.04731,
+et_track,sales,2026-12-19,Mostly made to order,3.1032,2.96993,3.26074,
+et_track,sales,2026-12-20,Mostly made to order,3.41375,3.24961,3.61367,
+et_track,sales,2026-12-21,Mostly made to order,3.1831,3.00704,3.34037,
+et_track,sales,2026-12-22,Mostly made to order,2.50088,2.34636,2.67289,
+et_track,sales,2026-12-23,Mostly made to order,2.30237,2.17644,2.45475,
+et_track,sales,2026-12-24,Mostly made to order,2.08028,1.95201,2.19127,
+et_track,sales,2026-12-25,Mostly made to order,1.89092,1.77548,2.01885,
+et_track,sales,2026-12-26,Mostly made to order,2.35699,2.23131,2.48174,
+et_track,sales,2026-12-27,Mostly made to order,2.47036,2.33432,2.62536,
+et_track,sales,2026-12-28,Mostly made to order,3.96091,3.76443,4.1881,
+et_track,sales,2026-12-29,Mostly made to order,2.95671,2.7995,3.12325,
+et_track,sales,2026-12-30,Mostly made to order,2.76812,2.62242,2.91736,
+et_track,sales,2026-12-31,Mostly made to order,3.05686,2.91832,3.22003,
+et_track,sales,2026-12-16,Mostly not made to order,3.57355,3.40701,3.76043,
+et_track,sales,2026-12-17,Mostly not made to order,2.98179,2.84608,3.15951,
+et_track,sales,2026-12-18,Mostly not made to order,2.69237,2.55836,2.87324,
+et_track,sales,2026-12-19,Mostly not made to order,2.34978,2.21789,2.50205,
+et_track,sales,2026-12-20,Mostly not made to order,2.65045,2.50975,2.79796,
+et_track,sales,2026-12-21,Mostly not made to order,2.61777,2.45223,2.78229,
+et_track,sales,2026-12-22,Mostly not made to order,2.2776,2.15166,2.40927,
+et_track,sales,2026-12-23,Mostly not made to order,2.18858,2.05059,2.33478,
+et_track,sales,2026-12-24,Mostly not made to order,2.12469,1.9696,2.26204,
+et_track,sales,2026-12-25,Mostly not made to order,1.85722,1.73054,1.9707,
+et_track,sales,2026-12-26,Mostly not made to order,1.83255,1.72804,1.93975,
+et_track,sales,2026-12-27,Mostly not made to order,2.13115,1.99281,2.27668,
+et_track,sales,2026-12-28,Mostly not made to order,3.27293,3.07114,3.46004,
+et_track,sales,2026-12-29,Mostly not made to order,2.50469,2.34735,2.6491,
+et_track,sales,2026-12-30,Mostly not made to order,2.43947,2.29629,2.58883,
+et_track,sales,2026-12-31,Mostly not made to order,2.66408,2.51291,2.83933,
 et_track,fav,2026-12-16,All shops in the cohort,9.45549,8.48471,10.2671,
 et_track,fav,2026-12-17,All shops in the cohort,8.18525,7.44533,8.81318,
 et_track,fav,2026-12-18,All shops in the cohort,7.423,6.78806,8.11684,
@@ -1043,6 +1061,8 @@ et_track,fav,2026-12-26,All shops in the cohort,7.5151,6.73904,8.1848,
 et_track,fav,2026-12-27,All shops in the cohort,8.60831,7.92173,9.27639,
 et_track,fav,2026-12-28,All shops in the cohort,11.3117,10.4216,12.3072,
 et_track,fav,2026-12-29,All shops in the cohort,9.08838,8.37558,9.95152,
+et_track,fav,2026-12-30,All shops in the cohort,8.90254,8.18385,9.72525,
+et_track,fav,2026-12-31,All shops in the cohort,8.7648,7.98818,9.64949,
 et_track,fav,2026-12-16,Mostly made to order,10.4928,9.12244,11.6109,
 et_track,fav,2026-12-17,Mostly made to order,9.04939,8.09721,9.98003,
 et_track,fav,2026-12-18,Mostly made to order,8.30948,7.48622,9.23321,
@@ -1057,6 +1077,8 @@ et_track,fav,2026-12-26,Mostly made to order,8.23791,7.31925,9.5727,
 et_track,fav,2026-12-27,Mostly made to order,9.10042,8.14314,10.4093,
 et_track,fav,2026-12-28,Mostly made to order,11.8303,10.3664,13.2465,
 et_track,fav,2026-12-29,Mostly made to order,9.72366,8.8114,10.9657,
+et_track,fav,2026-12-30,Mostly made to order,9.74348,8.64896,10.6593,
+et_track,fav,2026-12-31,Mostly made to order,9.32608,8.08004,10.4417,
 et_track,fav,2026-12-16,Mostly not made to order,8.34525,7.37486,9.31666,
 et_track,fav,2026-12-17,Mostly not made to order,7.26177,6.44036,8.28851,
 et_track,fav,2026-12-18,Mostly not made to order,6.47576,5.72531,7.32335,
@@ -1071,3 +1093,5 @@ et_track,fav,2026-12-26,Mostly not made to order,6.74079,5.92877,7.59726,
 et_track,fav,2026-12-27,Mostly not made to order,8.08147,7.19673,9.10026,
 et_track,fav,2026-12-28,Mostly not made to order,10.7566,9.29747,12.0309,
 et_track,fav,2026-12-29,Mostly not made to order,8.4084,7.28135,9.64553,
+et_track,fav,2026-12-30,Mostly not made to order,8.00295,7.01378,9.12228,
+et_track,fav,2026-12-31,Mostly not made to order,8.16568,7.03726,9.1653,

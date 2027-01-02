@@ -1,15 +1,15 @@
 iso2,name_en,name_vi,listings,shops,median_usd,median_search_position
-US,United States,Hoa Kỳ,17473,8015,24.99,0.5043
+US,United States,Hoa Kỳ,17474,8016,24.99,0.5043
 GB,United Kingdom,Vương quốc Anh,3888,1561,21.7299,0.4806
 CA,Canada,Canada,1373,678,18.932,0.5268
 CN,China,Trung Quốc,1041,141,12.88,0.4231
 PK,Pakistan,Pakistan,959,498,91.0,0.489
-UA,Ukraine,Ukraina,957,416,65.0,0.3931
+UA,Ukraine,Ukraina,957,416,66.7,0.3931
 TR,Turkey,Thổ Nhĩ Kỳ,917,464,46.5,0.473
 ID,Indonesia,Indonesia,912,178,94.5105,0.619
 AU,Australia,Úc,907,327,29.99,0.5953
 DE,Germany,Đức,880,497,21.4972,0.5208
-IN,India,Ấn Độ,871,375,94.99,0.449
+IN,India,Ấn Độ,871,375,95.0,0.449
 LV,Latvia,Latvia,623,219,25.7988,0.5094
 FR,France,Pháp,414,238,26.5623,0.5551
 TH,Thailand,Thái Lan,385,158,41.8,0.4917
@@ -38,7 +38,7 @@ EE,Estonia,Estonia,59,24,59.99,0.6042
 AT,Austria,Áo,57,37,24.7341,0.4819
 KR,South Korea,Hàn Quốc,56,33,6.545,0.4755
 PT,Portugal,Bồ Đào Nha,54,35,39.7897,0.4647
-MX,Mexico,México,51,24,39.91,0.2994
+MX,Mexico,México,51,24,35.7714,0.2994
 BE,Belgium,Bỉ,50,25,14.7867,0.4653
 BR,Brazil,Brasil,45,14,10.0,0.3365
 CH,Switzerland,Thụy Sĩ,44,22,76.2639,0.5547
